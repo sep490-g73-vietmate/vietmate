@@ -1,0 +1,119 @@
+### Maven / build output ###
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+.mvn/wrapper/dists/
+dependency-reduced-pom.xml
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+buildNumber.properties
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+out/
+bin/
+
+### Spring Boot ###
+HELP.md
+spring-boot-devtools.properties
+
+### Secrets and local configuration (never commit) ###
+# DB password, Gemini / Google Maps API keys, SMTP password live here
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-secret*.properties
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+### Uploaded files and runtime data ###
+# User uploads (avatars, photos, booking files, ID card and portrait photos – GBR-17)
+uploads/
+/storage/
+/data/
+/tmp/
+
+### Logs and crash files ###
+logs/
+*.log
+*.log.*
+hs_err_pid*
+replay_pid*
+
+### Java ###
+*.class
+*.jar
+!**/src/main/**/*.jar
+*.war
+*.ear
+*.nar
+
+### Front-end tooling (if added later) ###
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm/
+
+### Claude Code (personal notes and settings, kept on each machine only) ###
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+
+### STS / Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+.metadata/
+.recommenders/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code (share launch and settings, ignore the rest) ###
+.vscode/*
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/extensions.json
+.history/
+
+### Office and diagram temp files (reports kept next to the code) ###
+~$*
+*.tmp
+*.bkp
+*.drawio.bkp
+.$*.drawio
+.$*.drawio.bkp
+
+### OS ###
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
