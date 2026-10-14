@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Email Verification – VietMate</title>
+  <style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style>
+</head>
+<!-- SCR-03 Email Verification | module: account | owner: Long | UC02. Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-[72px] max-w-[1440px] mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm" data-path="kham-pha-chuyen-di" href="#"><img alt="VietMate Logo" class="h-8 w-auto object-contain" th:src="@{/img/logo.svg}" src="/img/logo.svg"><span class="font-headline-sm text-headline-sm text-primary-container tracking-tight">VietMate</span></a><nav class="hidden md:flex items-center gap-space-lg" data-active-classes="text-primary-container font-semibold"><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="cam-nang-du-lich" href="#">Cẩm nang du lịch</a></nav></div><div class="flex items-center gap-space-md"><a class="px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container hover:bg-surface-container transition-all" data-path="dang-nhap" href="#">Đăng nhập</a><a class="px-space-lg py-space-sm rounded-xl font-label-lg text-label-lg bg-primary-container text-on-primary hover:bg-primary shadow-sm transition-all flex items-center justify-center" data-path="dang-ky" href="#">Đăng ký</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-[72px] min-h-[calc(100vh-280px)] bg-background"><div class="flex flex-col w-full items-center justify-center py-space-xl px-margin relative">
+<!-- Subtle ambient decorative glow shapes -->
+<div class="absolute -top-10 left-1/2 -translate-x-1/2 w-[540px] h-[340px] bg-primary-fixed/25 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute top-1/3 -right-20 w-[280px] h-[280px] bg-secondary-container/30 rounded-full blur-2xl pointer-events-none -z-10"></div>
+<!-- Main Centered Authentication Card (440px standard width) -->
+<div class="w-[440px] max-w-full bg-surface-container-lowest rounded-xl shadow-md p-8 relative">
+<!-- Header Area -->
+<div class="flex flex-col items-center text-center">
+<!-- Shield / Security Category Badge -->
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container mb-space-sm">
+<span class="material-symbols-outlined text-[15px] text-primary-container" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="font-label-sm text-label-sm tracking-wider uppercase">BẢO MẬT TÀI KHOẢN</span>
+</div>
+<!-- Main Headline -->
+<h1 class="font-headline-md text-headline-md text-on-surface">
+        Xác thực email
+      </h1>
+<!-- Description -->
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1.5 mb-3">
+        Nhập mã gồm 6 chữ số đã gửi tới hộp thư của bạn
+      </p>
+<!-- Destination Email Pill with Edit Option -->
+<div class="inline-flex items-center gap-2 px-3 py-1.5 bg-surface-container-low rounded-xl text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[18px]">mark_email_read</span>
+<span class="font-label-lg text-label-lg font-semibold text-on-surface tracking-tight" id="display-email">nguyenvana@gmail.com</span>
+<button class="flex items-center justify-center text-on-surface-variant hover:text-primary-container p-0.5 rounded transition-colors" onclick="promptEmailEdit()" title="Đổi địa chỉ email" type="button">
+<span class="material-symbols-outlined text-[16px]">edit</span>
+</button>
+</div>
+</div>
+<!-- OTP Form Section -->
+<form class="mt-space-md" onsubmit="event.preventDefault(); handleVerification();">
+<!-- 6-digit OTP Inputs Flex Grid -->
+<div class="flex items-center justify-between gap-2.5 my-5" id="otp-container">
+<input class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-xl bg-error-container/20 text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest transition-all" data-index="0" inputmode="numeric" maxlength="1" type="text" value="4">
+<input class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-xl bg-error-container/20 text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest transition-all" data-index="1" inputmode="numeric" maxlength="1" type="text" value="8">
+<input class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-xl bg-error-container/20 text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest transition-all" data-index="2" inputmode="numeric" maxlength="1" type="text" value="2">
+<input class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-xl bg-error-container/20 text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest transition-all" data-index="3" inputmode="numeric" maxlength="1" type="text" value="9">
+<input class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-xl bg-error-container/20 text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest transition-all" data-index="4" inputmode="numeric" maxlength="1" type="text" value="1">
+<input class="w-12 h-14 text-center font-headline-md text-headline-md font-bold rounded-xl bg-error-container/20 text-on-surface shadow-sm focus:outline-none focus:bg-surface-container-lowest transition-all" data-index="5" inputmode="numeric" maxlength="1" type="text" value="0">
+</div>
+<!-- Prominent Error Banner Directly Below OTP Inputs -->
+<div class="flex items-center justify-center gap-1.5 py-2 px-3 bg-error-container/30 text-on-error-container rounded-lg mb-4 text-center" id="error-message">
+<span class="material-symbols-outlined text-[17px] text-error">error</span>
+<span class="font-label-md text-label-md font-medium text-error">Mã không đúng hoặc đã hết hạn</span>
+</div>
+<!-- Countdown Expiry Timer Indicator -->
+<div class="flex items-center justify-between mb-5 px-1 text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Mã có hiệu lực trong:</span>
+</div>
+<span class="font-label-lg text-label-lg font-semibold text-primary" id="countdown-timer">02:45</span>
+</div>
+<!-- Primary Confirmation Button -->
+<button class="w-full h-[46px] bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]" type="submit">
+<span>Xác nhận</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Resend & Help Interactivity -->
+<div class="mt-5 text-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Chưa nhận được mã?
+          <button class="font-label-lg text-label-lg font-semibold text-primary-container hover:underline ml-1 cursor-pointer transition-colors" id="btn-resend" onclick="handleResendCode()" type="button">
+            Gửi lại mã
+          </button>
+</p>
+</div>
+<!-- Back to Registration / Switch Account Links -->
+<div class="mt-4 pt-4 bg-surface-container-low/40 rounded-xl flex items-center justify-around px-2 py-2">
+<a class="inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">arrow_back</span>
+<span>Quay lại đăng ký</span>
+</a>
+<span class="text-surface-dim font-light">|</span>
+<a class="inline-flex items-center gap-1 font-label-md text-label-md text-on-surface-variant hover:text-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined text-[16px]">switch_account</span>
+<span>Tài khoản khác</span>
+</a>
+</div>
+</form>
+</div>
+<!-- Bottom Security and Trust Badges (Matching Registration & Login) -->
+<div class="mt-6 flex flex-wrap items-center justify-center gap-6 text-on-surface-variant max-w-[440px]">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container">lock</span>
+<span class="font-label-sm text-label-sm">Bảo mật SSL 256-bit</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container">bolt</span>
+<span class="font-label-sm text-label-sm">Mã tức thì qua email</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container">support_agent</span>
+<span class="font-label-sm text-label-sm">Hỗ trợ 24/7</span>
+</div>
+</div>
+</div>
+<script>
+  // Countdown Timer Logic
+  (function initTimer() {
+    let timeLeft = 165; // 2 minutes 45 seconds
+    const timerElem = document.getElementById('countdown-timer');
+    const resendBtn = document.getElementById('btn-resend');
+
+    const interval = setInterval(() => {
+      if (timeLeft <= 0) {
+        clearInterval(interval);
+        if (timerElem) timerElem.textContent = "00:00";
+        if (resendBtn) resendBtn.classList.add('text-primary');
+        return;
+      }
+      timeLeft--;
+      const minutes = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+      const seconds = (timeLeft % 60).toString().padStart(2, '0');
+      if (timerElem) timerElem.textContent = `${minutes}:${seconds}`;
+    }, 1000);
+  })();
+
+  // Resend code simulated handler
+  function handleResendCode() {
+    const errorMsg = document.getElementById('error-message');
+    if (errorMsg) {
+      errorMsg.className = "flex items-center justify-center gap-1.5 py-2 px-3 bg-secondary-container/40 text-on-surface rounded-lg mb-4 text-center";
+      errorMsg.innerHTML = '<span class="material-symbols-outlined text-[17px] text-primary-container">mark_email_read</span><span class="font-label-md text-label-md font-medium text-primary">Mã xác thực mới đã được gửi tới email!</span>';
+    }
+  }
+
+  // Quick edit email helper
+  function promptEmailEdit() {
+    const emailElem = document.getElementById('display-email');
+    if (!emailElem) return;
+    const currentEmail = emailElem.textContent.trim();
+    const newEmail = window.prompt("Nhập địa chỉ email mới:", currentEmail);
+    if (newEmail && newEmail.includes('@')) {
+      emailElem.textContent = newEmail;
+      handleResendCode();
+    }
+  }
+
+  // OTP inputs auto navigation and backspace handler
+  const inputs = document.querySelectorAll('#otp-container input');
+  inputs.forEach((input, idx) => {
+    input.addEventListener('keyup', (e) => {
+      if (e.key >= '0' && e.key <= '9') {
+        input.value = e.key;
+        if (idx < inputs.length - 1) inputs[idx + 1].focus();
+      } else if (e.key === 'Backspace') {
+        if (idx > 0 && !input.value) {
+          inputs[idx - 1].focus();
+        }
+      }
+    });
+
+    input.addEventListener('focus', () => {
+      input.select();
+    });
+  });
+
+  function handleVerification() {
+    const errorMsg = document.getElementById('error-message');
+    let enteredCode = "";
+    inputs.forEach(i => enteredCode += i.value);
+    
+    if (enteredCode.length < 6) {
+      if (errorMsg) {
+        errorMsg.className = "flex items-center justify-center gap-1.5 py-2 px-3 bg-error-container/30 text-on-error-container rounded-lg mb-4 text-center";
+        errorMsg.innerHTML = '<span class="material-symbols-outlined text-[17px] text-error">error</span><span class="font-label-md text-label-md font-medium text-error">Vui lòng nhập đủ 6 chữ số</span>';
+      }
+    } else {
+      // Show simulated pending state
+      if (errorMsg) {
+        errorMsg.className = "flex items-center justify-center gap-1.5 py-2 px-3 bg-surface-container rounded-lg mb-4 text-center";
+        errorMsg.innerHTML = '<span class="material-symbols-outlined text-[17px] animate-spin text-primary-container">progress_activity</span><span class="font-label-md text-label-md font-medium text-on-surface">Đang kiểm tra mã xác thực...</span>';
+      }
+    }
+  }
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.03)] pt-space-xl pb-space-lg"><div class="max-w-[1440px] mx-auto px-margin"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><img alt="VietMate Logo" class="h-7 w-auto object-contain" th:src="@{/img/logo.svg}" src="/img/logo.svg"><span class="font-headline-sm text-headline-sm text-primary-container">VietMate</span></div><p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs leading-relaxed">Nền tảng lập kế hoạch du lịch nhóm thông minh, kết nối bạn bè và khám phá vẻ đẹp Việt Nam cùng nhau.</p></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Về VietMate</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Giới thiệu</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Đội ngũ</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Cơ hội nghề nghiệp</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Báo chí &amp; Tin tức</li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Khám phá &amp; Kế hoạch</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chuyến đi cộng đồng</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Lên lịch trình thông minh</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chia sẻ chi phí nhóm</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Cẩm nang du lịch</li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Hỗ trợ &amp; Điều khoản</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Trung tâm trợ giúp</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Quy tắc cộng đồng</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Điều khoản dịch vụ</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chính sách bảo mật</li></ul></div></div><div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-md bg-surface-container-low/40 rounded-xl px-space-md py-space-sm"><p class="font-body-sm text-body-sm text-on-surface-variant">© 2025 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</p><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Facebook</span><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Instagram</span><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">TikTok</span><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">YouTube</span></div></div></div></footer></body></html>

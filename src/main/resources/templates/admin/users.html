@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>User Accounts – VietMate</title>
+</head>
+<!-- SCR-39 User Accounts | module: admin | owner: Tỉnh | UC78, UC84. Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm">V</div><div class="flex flex-col"><span class="font-headline-sm text-title-md text-on-surface font-bold tracking-tight">VietMate</span></div></div><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">Admin Portal</span></div><div class="px-space-md py-space-sm"><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-label-lg shadow-sm"><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Tổng quan</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="nguoi-dung" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>Người dùng</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="chuyen-di-de-xuat" href="#"><span class="material-symbols-outlined text-[20px]">map</span><span>Chuyến đi đề xuất</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="bao-cao-vi-pham" href="#"><span class="material-symbols-outlined text-[20px]">flag</span><span>Báo cáo vi phạm</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="loai-vi-pham" href="#"><span class="material-symbols-outlined text-[20px]">category</span><span>Loại vi phạm</span></a></nav></div></div><div class="p-space-md bg-surface-container-lowest"><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-error-container hover:text-on-error-container transition-all" data-path="dang-xuat" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span>Đăng xuất</span></a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">home</span><span>Hệ thống</span><span class="text-outline-variant">/</span><span class="text-on-surface font-semibold">Quản trị</span></div><div class="relative w-80"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span><input class="w-full h-10 pl-10 pr-4 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Tìm kiếm dữ liệu, người dùng, báo cáo..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span>Hệ thống hoạt động</span></div><div class="relative flex items-center justify-center w-10 h-10 rounded-xl hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></div><div class="flex items-center gap-3 pl-space-sm"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Quản trị viên hệ thống</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">admin@vietmate.vn</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full relative">
+<!-- Content Canvas Area -->
+<div class="px-space-xl py-space-lg flex flex-col gap-space-lg max-w-[1440px] mx-auto w-full">
+<!-- Header Section -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Quản lý tài khoản người dùng</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">Tra cứu, phân quyền, kiểm duyệt tài khoản và xử lý vi phạm trong cộng đồng VietMate.</p>
+</div>
+<div class="flex items-center gap-space-sm self-start lg:self-center">
+<button class="h-[42px] px-4 rounded-xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container-low transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">file_download</span>
+<span>Xuất danh sách</span>
+</button>
+<button class="h-[42px] px-4 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container transition-all flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Thêm người dùng mới</span>
+</button>
+</div>
+</div>
+<!-- Quick Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Tổng người dùng</span>
+<span class="font-headline-md text-headline-md text-on-surface font-bold mt-1">24,850</span>
+<span class="font-label-sm text-label-sm text-primary mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">trending_up</span> +12.4% tháng này
+          </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">groups</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Đang hoạt động</span>
+<span class="font-headline-md text-headline-md text-on-surface font-bold mt-1">24,682</span>
+<span class="font-label-sm text-label-sm text-secondary mt-1">99.3% trạng thái ổn định</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Đang bị khóa</span>
+<span class="font-headline-md text-headline-md text-error font-bold mt-1">168</span>
+<span class="font-label-sm text-label-sm text-on-error-container mt-1">Chiếm 0.67% tổng tài khoản</span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[24px]">lock</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface-variant">Bị báo cáo trong tuần</span>
+<span class="font-headline-md text-headline-md text-tertiary font-bold mt-1">45</span>
+<span class="font-label-sm text-label-sm text-tertiary-container mt-1 font-medium flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">priority_high</span> Cần rà soát ưu tiên
+          </span>
+</div>
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[24px]">report</span>
+</div>
+</div>
+</div>
+<!-- Search & Filter Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-sm items-center">
+<!-- Search Input -->
+<div class="md:col-span-5 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-10 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tìm theo email hoặc tên..." type="text" value="Hoàng Nam"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">cancel</span>
+</button>
+</div>
+<!-- Filter: Trạng thái -->
+<div class="md:col-span-2 relative">
+<select class="w-full h-11 px-3.5 appearance-none rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest cursor-pointer transition-all pr-8">
+<option>Tất cả trạng thái</option>
+<option selected="">Hoạt động</option>
+<option>Bị khóa</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+</div>
+<!-- Filter: Mức độ báo cáo -->
+<div class="md:col-span-3 relative">
+<select class="w-full h-11 px-3.5 appearance-none rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest cursor-pointer transition-all pr-8">
+<option>Tất cả mức độ</option>
+<option selected="">Có báo cáo (&gt;0)</option>
+<option>Báo cáo nghiêm trọng (≥3)</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+</div>
+<!-- Filter: Sắp xếp -->
+<div class="md:col-span-2 relative">
+<select class="w-full h-11 px-3.5 appearance-none rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest cursor-pointer transition-all pr-8">
+<option>Mới nhất</option>
+<option selected="">Bị báo cáo nhiều nhất</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-2">
+<span class="font-medium text-on-surface">Đang lọc:</span>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm flex items-center gap-1">
+            Có báo cáo (&gt;0)
+            <span class="material-symbols-outlined text-[14px] cursor-pointer">close</span>
+</span>
+<button class="text-primary hover:underline ml-2 font-label-sm text-label-sm">Đặt lại bộ lọc</button>
+</div>
+<div>
+<span>Hiển thị <span class="font-semibold text-on-surface">10</span> trong <span class="font-semibold text-on-surface">24,850</span> người dùng</span>
+</div>
+</div>
+</div>
+<!-- User Data Table -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<th class="py-3.5 px-4 w-12 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox"/>
+</th>
+<th class="py-3.5 px-4">Người dùng</th>
+<th class="py-3.5 px-4">Email &amp; Liên hệ</th>
+<th class="py-3.5 px-4">Ngày tham gia</th>
+<th class="py-3.5 px-4">Số lần bị báo cáo</th>
+<th class="py-3.5 px-4">Trạng thái</th>
+<th class="py-3.5 px-4 text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
+<!-- Row 1: Hoàng Nam (Active with modal/drawer trigger) -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors">
+<td class="py-4 px-4 text-center">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="relative">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait photo of a young Vietnamese male traveler wearing an outdoor navy windbreaker in front of misty Sapa mountains, crisp natural daylight, friendly expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDecTtrMaLrEaMVPOgZmA40VuutBAJbcU09NfilMwjIGnXPaSnPXEgT9z17Wl4_LLYAFXiJpErihPEqb2ecAT8nH88cKS8vzkaKkgDICXgNd-shIFqE2aODr3yvZXSTFWFxtlKjvFNMDqTcPMxWyqjFMfunoEKkA9vTq4pIQUioEmA8bymaWdq6QrRPVURCXm6H1VXPXVFVlg39pXY5V9XH8UBB54kvyg308iH-m8F1G5_wPFWGmZVNMg"/>
+<span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-surface-container-lowest flex items-center justify-center text-primary text-[10px]">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold flex items-center gap-1.5">
+                      Hoàng Nam
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed">Chủ chuyến</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">@nam_traveler</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-medium">hoangnam.travel@gmail.com</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0912 849 201</span>
+</div>
+</td>
+<td class="py-4 px-4 text-on-surface-variant">15/03/2024</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">warning</span> 5 lần
+                </span>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Hoạt động
+                </span>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 px-3 rounded-lg bg-surface-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">lock</span> Khóa
+                  </button>
+<button class="h-8 px-3 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm hover:bg-primary transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span> Xem báo cáo
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Lê Thảo -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-4 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait photo of a young Vietnamese woman backpacker with warm friendly smile, cafe background in Da Lat Vietnam, soft natural morning lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8Bm4B4kdVNYS3ymorJOazLBdrEJYMw1m0ttZvC6lpapO6D8pWA-6DG9F6J-XbRKFA9TcDiMzFhxYBq635WX-d9sbSFafGbM3Af_gXBjPA4tbVYsxTS_0fVDaLV8MIdiw69Wjyl1bCq2DWBd8du4ThRFGDIAKyMtDnTzCLmWwegxgpoAClW38iwOX9ihF1pV3w3uzgX7YJhXyf8tH4FlUdvmaYqUZQ3SyajNU-BN4TwnZIZgLWkZNfCw"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold flex items-center gap-1.5">
+                      Lê Thảo
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container-high text-on-surface-variant">Đã CCCD</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">@thao_le99</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-medium">thaole.trip@outlook.com</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0984 321 992</span>
+</div>
+</td>
+<td class="py-4 px-4 text-on-surface-variant">28/08/2024</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">flag</span> 1 lần
+                </span>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Hoạt động
+                </span>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 px-3 rounded-lg bg-surface-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">lock</span> Khóa
+                  </button>
+<button class="h-8 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span> Xem báo cáo
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Đặng Khoa -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-4 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait photo of a Vietnamese male software engineer and camper in casual hoodie, urban Da Nang backdrop, soft ambient lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuATaqDVYZbj7sI4QZLhrt8bZR-HsAfU3n6CzxWsikOhxECKT38mqwI27XE_ohHwxwDcwAPxiJaoZUAA4MBJIFFfBgikN0-m2QgCq5hIyZd7R6HYMZsqU4T9CV7rXk4agiu1Iy9OzZfdN3jlq1ALMHUeeAFnvF5uAPifitTSl4UHwVZ0f7wW6f7ldTRuTSX_MKo-FW2uafFpZG41Pjii4_gk2U0fui_Nei7sdjCwACXV2HrOYwK51ozRoA"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Đặng Khoa</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">@dangkhoa_89</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-medium">khoadang.dev@gmail.com</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0905 112 409</span>
+</div>
+</td>
+<td class="py-4 px-4 text-on-surface-variant">12/01/2024</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">flag</span> 2 lần
+                </span>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Hoạt động
+                </span>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 px-3 rounded-lg bg-surface-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">lock</span> Khóa
+                  </button>
+<button class="h-8 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span> Xem báo cáo
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Row 4: user_88329 (Locked) -->
+<tr class="bg-error-container/20 hover:bg-error-container/30 transition-colors">
+<td class="py-4 px-4 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-high flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-[20px]">person_off</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold line-through opacity-80">user_88329</span>
+<span class="font-label-sm text-label-sm text-error">@tindungden24h</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-medium">vaytiennhanh247@gmail.com</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0888 999 111</span>
+</div>
+</td>
+<td class="py-4 px-4 text-on-surface-variant">20/10/2024</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[14px]">dangerous</span> 12 lần
+                </span>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-error"></span> Bị khóa
+                </span>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 px-3 rounded-lg bg-primary-fixed text-on-primary-fixed font-label-md text-label-md hover:bg-primary-fixed-dim transition-all flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[16px]">lock_open</span> Mở khóa
+                  </button>
+<button class="h-8 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span> Xem báo cáo
+                  </button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Minh Long (Active, Clean) -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-4 px-4 text-center">
+<input class="w-4 h-4 rounded text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary font-bold">ML</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold flex items-center gap-1.5">
+                      Minh Long
+                      <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary-fixed text-on-secondary-fixed">Chủ chuyến uy tín</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">@minhlong_leader</span>
+</div>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="flex flex-col">
+<span class="font-medium">minhlong.lead@vietmate.vn</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0945 889 001</span>
+</div>
+</td>
+<td class="py-4 px-4 text-on-surface-variant">10/11/2023</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  0 lần
+                </span>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-medium">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Hoạt động
+                </span>
+</td>
+<td class="py-4 px-4 text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="h-8 px-3 rounded-lg bg-surface-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">lock</span> Khóa
+                  </button>
+<button class="h-8 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">visibility</span> Xem báo cáo
+                  </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="p-space-md bg-surface-container-lowest flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hiển thị <span class="font-semibold text-on-surface">1-5</span> trên <span class="font-semibold text-on-surface">24,850</span> người dùng</span>
+<div class="flex items-center gap-1 font-label-md text-label-md">
+<button class="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-1 disabled:opacity-50">
+<span class="material-symbols-outlined text-[16px]">chevron_left</span> Trước
+          </button>
+<button class="w-9 h-9 rounded-lg bg-primary text-on-primary font-semibold flex items-center justify-center">1</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center transition-all">2</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center transition-all">3</button>
+<span class="px-2 text-outline">...</span>
+<button class="w-9 h-9 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container flex items-center justify-center transition-all">2,485</button>
+<button class="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-1">
+            Sau <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Overlays Layer (Drawer + Modal Displayed Concurrently for Visual Review) -->
+<!-- 1. Side Drawer: "Lịch sử báo cáo người dùng" (Docked Right, 400px) -->
+<aside class="fixed right-0 top-16 bottom-0 w-[400px] bg-surface-container-lowest z-40 shadow-xl flex flex-col justify-between">
+<div class="flex flex-col overflow-y-auto">
+<!-- Drawer Header -->
+<div class="p-space-lg bg-surface-container-low/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[22px]">history_toggle_off</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">Lịch sử bị báo cáo</span>
+</div>
+<button class="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- User Mini Profile in Drawer -->
+<div class="p-space-md mx-space-md mt-space-md bg-surface-container-lowest rounded-xl shadow-sm flex items-center gap-3">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Portrait photo of Hoang Nam, Vietnamese male in travel outdoor clothing" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqE4VPwTJ_xuctifvT9uoV0sO7perlzkHZOUp5wj4tCZ_VOHrkCdxwNT41PI3ZlpdDi1e9-BsbTI8GoXJB7jhWfQSklCfwE66ps3z8F9DTozIeugL6zAdBpCKhaxwCqC3vD9RsGbzMakqHgKCkTet33iZiwqT_LVkT3eG8jZp4fiJw-5kWfHjlYUm4GrK8ISlzE5AKpLVJoAhJdL-uawzws_kVVmI8Uyh1tOfCpnBgN7vCGC4h7IVABw"/>
+<div class="flex flex-col flex-1">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface font-bold">Hoàng Nam</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">5 báo cáo</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">@nam_traveler</span>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Điểm uy tín:</span>
+<div class="flex-1 h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-error rounded-full w-[42%]"></div>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-error">42%</span>
+</div>
+</div>
+</div>
+<!-- Reports Timeline / List -->
+<div class="p-space-md flex flex-col gap-3">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Danh sách báo cáo gần đây</span>
+<!-- Report Item 1 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low/70 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary">#RP-10492</span>
+<span class="font-label-sm text-label-sm text-outline">10 phút trước</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium leading-snug">"Tour săn mây Tà Xùa giá siêu rẻ 499k - Yêu cầu cọc 100% qua STK cá nhân"</p>
+<div class="flex flex-wrap items-center gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-medium">Lừa đảo / Đòi cọc</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">Đang chờ xử lý</span>
+</div>
+<div class="text-[12px] text-on-surface-variant flex items-center justify-between pt-1">
+<span>Bởi: <strong class="text-on-surface">Minh Long</strong></span>
+<span class="text-primary font-medium">Uy tín: 98%</span>
+</div>
+</div>
+<!-- Report Item 2 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low/70 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface-variant">#RP-09821</span>
+<span class="font-label-sm text-label-sm text-outline">3 ngày trước</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium leading-snug">"Hủy kèo không hoàn tiền cọc xe ôm"</p>
+<div class="flex flex-wrap items-center gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-medium">Gian lận tiền cọc</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Đã cảnh cáo</span>
+</div>
+</div>
+<!-- Report Item 3 -->
+<div class="p-3.5 rounded-xl bg-surface-container-low/70 flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface-variant">#RP-08412</span>
+<span class="font-label-sm text-label-sm text-outline">2 tuần trước</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface font-medium leading-snug">"Spam link nhóm Telegram lạ trong thảo luận"</p>
+<div class="flex flex-wrap items-center gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-medium">Spam</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Đã xóa bài</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Drawer Footer Quick Action -->
+<div class="p-space-md bg-surface-container-lowest shadow-[0_-4px_12px_rgba(0,0,0,0.03)] flex flex-col gap-2">
+<button class="w-full h-11 rounded-xl bg-error text-on-error font-label-lg text-label-lg shadow-sm hover:bg-tertiary-container transition-all flex items-center justify-center gap-2 font-semibold">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Khóa tài khoản này ngay</span>
+</button>
+</div>
+</aside>
+<!-- 2. Centered Confirm Modal: "Khóa tài khoản này?" (520px wide with subtle backdrop overlay) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/30 backdrop-blur-[2px] flex items-center justify-center p-4">
+<div class="bg-surface-container-lowest w-full max-w-[520px] rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-in fade-in zoom-in duration-150">
+<!-- Modal Header -->
+<div class="px-space-lg pt-space-lg pb-space-sm flex items-start justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-error-container text-error flex items-center justify-center">
+<span class="material-symbols-outlined text-[24px]">lock_person</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Khóa tài khoản này?</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tạm ngưng quyền truy cập và hoạt động của thành viên.</span>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- User Summary Mini-card -->
+<div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-label-md">HN</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold leading-tight">Hoàng Nam</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">@nam_traveler · hoangnam.travel@gmail.com</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">5 vi phạm</span>
+</div>
+<!-- Reason Dropdown -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Lý do khóa tài khoản <span class="text-error">*</span></label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 appearance-none rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all pr-8">
+<option selected="">Vi phạm chính sách: Lừa đảo tiền cọc / Gian lận tài chính</option>
+<option>Spam tin nhắn / Link độc hại cộng đồng</option>
+<option>Nội dung công kích, xúc phạm thành viên khác</option>
+<option>Mạo danh thông tin cá nhân / Tài khoản giả mạo</option>
+<option>Lý do khác...</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-outline pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Description Textarea -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Mô tả lý do gửi đến người dùng</label>
+<textarea class="w-full p-3 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none" placeholder="Nhập chi tiết căn cứ xử lý vi phạm để gửi email thông báo cho thành viên..." rows="3">Tài khoản có dấu hiệu thu tiền đặt cọc trái phép ngoài nền tảng và nhận 5 báo cáo lừa đảo từ thành viên.</textarea>
+</div>
+<!-- Duration Options -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold">Thời hạn áp dụng</label>
+<div class="grid grid-cols-3 gap-2">
+<label class="flex items-center justify-center p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<input class="mr-2 text-primary focus:ring-0" name="duration" type="radio"/>
+<span class="font-label-md text-label-md text-on-surface">Khóa 7 ngày</span>
+</label>
+<label class="flex items-center justify-center p-2.5 rounded-xl bg-secondary-container text-on-secondary-fixed cursor-pointer transition-all font-semibold">
+<input checked="" class="mr-2 text-primary focus:ring-0" name="duration" type="radio"/>
+<span class="font-label-md text-label-md">Khóa 30 ngày</span>
+</label>
+<label class="flex items-center justify-center p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<input class="mr-2 text-primary focus:ring-0" name="duration" type="radio"/>
+<span class="font-label-md text-label-md text-on-surface">Vĩnh viễn</span>
+</label>
+</div>
+</div>
+<!-- System Notice Box -->
+<div class="p-3 rounded-xl bg-secondary-fixed/50 flex items-start gap-2.5 text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">info</span>
+<p class="font-label-sm text-label-sm leading-relaxed">
+<strong>Lưu ý:</strong> Người dùng sẽ được báo qua email kèm lý do cụ thể và hướng dẫn khiếu nại (nếu có). Tài khoản sẽ bị đăng xuất khỏi tất cả thiết bị ngay lập tức.
+          </p>
+</div>
+</div>
+<!-- Modal Actions -->
+<div class="p-space-lg bg-surface-container-low/50 flex items-center justify-end gap-space-sm">
+<button class="h-11 px-5 rounded-xl bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container transition-all">
+          Hủy
+        </button>
+<button class="h-11 px-5 rounded-xl bg-error text-on-error font-label-lg text-label-lg shadow-sm hover:bg-tertiary-container transition-all flex items-center gap-2 font-semibold">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Xác nhận khóa tài khoản</span>
+</button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
