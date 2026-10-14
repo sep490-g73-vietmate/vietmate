@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Sign In – VietMate</title>
+  <style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style>
+</head>
+<!-- SCR-04 Sign In | module: account | owner: Long | UC03, UC04. Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-[72px] max-w-[1440px] mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm" data-path="kham-pha-chuyen-di" href="#"><img alt="VietMate Logo" class="h-8 w-auto object-contain" th:src="@{/img/logo.svg}" src="/img/logo.svg"/><span class="font-headline-sm text-headline-sm text-primary-container tracking-tight">VietMate</span></a><nav class="hidden md:flex items-center gap-space-lg" data-active-classes="text-primary-container font-semibold"><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="cam-nang-du-lich" href="#">Cẩm nang du lịch</a></nav></div><div class="flex items-center gap-space-md"><a class="px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container hover:bg-surface-container transition-all" data-path="dang-nhap" href="#">Đăng nhập</a><a class="px-space-lg py-space-sm rounded-xl font-label-lg text-label-lg bg-primary-container text-on-primary hover:bg-primary shadow-sm transition-all flex items-center justify-center" data-path="dang-ky" href="#">Đăng ký</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-[72px] min-h-[calc(100vh-280px)] bg-background"><div class="flex flex-col w-full items-center justify-center py-space-xl px-margin min-h-[calc(100vh-160px)] relative overflow-hidden">
+<!-- Subtle decorative ambient blobs -->
+<div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary-fixed/30 blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute -bottom-28 -right-20 w-[420px] h-[420px] rounded-full bg-secondary-container/35 blur-3xl pointer-events-none -z-10"></div>
+<!-- Main Auth Card Container -->
+<div class="w-full max-w-[460px] bg-surface-container-lowest rounded-xl shadow-md p-8 md:p-10 flex flex-col relative z-10 transition-all duration-200">
+<!-- Top Pill Badge -->
+<div class="flex justify-center mb-space-sm">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/60 text-primary-container font-label-md text-label-md">
+<span class="text-sm">✈️</span>
+<span class="tracking-wide uppercase font-semibold">Chào mừng trở lại</span>
+</div>
+</div>
+<!-- Title & Subtitle -->
+<div class="text-center mb-space-lg">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-2">Đăng nhập</h1>
+<p class="font-body-md text-body-md text-secondary">
+        Chào mừng bạn quay lại! Cùng tiếp tục những hành trình tuyệt vời.
+      </p>
+</div>
+<!-- Interactive State Switcher Tabs (Demo: Normal vs Error vs Locked) -->
+<div class="flex items-center justify-center gap-1.5 p-1 mb-space-md bg-surface-container rounded-lg text-secondary font-label-sm text-label-sm">
+<button class="flex-1 py-1 px-2 rounded font-medium text-center transition-all bg-surface-container-lowest text-on-surface shadow-sm" id="tab-error-btn" onclick="switchState('error')" type="button">
+        Báo lỗi mật khẩu
+      </button>
+<button class="flex-1 py-1 px-2 rounded font-medium text-center transition-all hover:text-on-surface" id="tab-locked-btn" onclick="switchState('locked')" type="button">
+        Tài khoản bị khóa
+      </button>
+<button class="flex-1 py-1 px-2 rounded font-medium text-center transition-all hover:text-on-surface" id="tab-normal-btn" onclick="switchState('normal')" type="button">
+        Trạng thái chuẩn
+      </button>
+</div>
+<!-- Notice 1: Password / Email Error State -->
+<div class="mb-space-md p-3.5 rounded-lg bg-error-container/40 text-on-error-container flex items-start gap-2.5 transition-all" id="alert-error">
+<span class="material-symbols-outlined text-error text-[20px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">error</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-error leading-snug">Đăng nhập không thành công</span>
+<span class="font-body-sm text-body-sm text-on-error-container">Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.</span>
+</div>
+</div>
+<!-- Notice 2: Locked Account Notice -->
+<div class="hidden mb-space-md p-3.5 rounded-lg bg-tertiary-fixed/40 text-on-tertiary-fixed flex items-start gap-2.5 transition-all" id="alert-locked">
+<span class="material-symbols-outlined text-tertiary text-[20px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">lock_person</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-tertiary leading-snug">Tài khoản tạm thời bị khóa</span>
+<span class="font-body-sm text-body-sm text-on-surface leading-relaxed mt-0.5">
+          Tài khoản của bạn đã bị khóa do bảo mật. Vui lòng liên hệ: 
+          <a class="font-medium text-primary-container hover:underline ml-0.5" href="mailto:hotro@vietmate.vn">hotro@vietmate.vn</a>
+</span>
+</div>
+</div>
+<!-- Form Section -->
+<form class="flex flex-col gap-space-md" onsubmit="event.preventDefault();">
+<!-- Email Field -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold" for="email-input">
+          Email
+        </label>
+<div class="relative">
+<input class="w-full h-[44px] px-3.5 pl-10 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container/20 transition-all placeholder:text-outline" id="email-input" placeholder="vidu@vietmate.vn" type="email" value="traveler@vietmate.vn"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">mail</span>
+</div>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold" for="password-input">
+            Mật khẩu
+          </label>
+<a class="font-label-md text-label-md text-primary-container hover:text-primary hover:underline transition-colors" href="#">
+            Quên mật khẩu?
+          </a>
+</div>
+<div class="relative">
+<input class="w-full h-[44px] px-3.5 pl-10 pr-11 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container/20 transition-all placeholder:text-outline" id="password-input" placeholder="Nhập mật khẩu của bạn" type="password" value="vietmate2025"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px] pointer-events-none">lock</span>
+<button aria-label="Ẩn hiện mật khẩu" class="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-on-surface p-1 rounded-md transition-colors" id="toggle-password" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember Me Checkbox -->
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center gap-2.5 cursor-pointer select-none group">
+<input checked="" class="w-4 h-4 rounded text-primary-container focus:ring-primary-container/30 transition cursor-pointer accent-primary-container" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant group-hover:text-on-surface transition-colors">
+            Ghi nhớ đăng nhập trên thiết bị này
+          </span>
+</label>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-[46px] rounded-xl bg-primary-container text-on-primary font-title-md text-title-md hover:bg-primary shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 mt-2 group" type="submit">
+<span>Đăng nhập</span>
+<span class="material-symbols-outlined text-[20px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</button>
+</form>
+<!-- Social Login Divider -->
+<div class="relative my-6 flex items-center justify-center">
+<div class="w-full h-[1px] bg-surface-container-highest"></div>
+<span class="absolute px-3 bg-surface-container-lowest font-label-md text-label-md text-secondary">
+        Hoặc đăng nhập bằng
+      </span>
+</div>
+<!-- Google Button -->
+<button class="w-full h-[44px] rounded-xl bg-surface-container-low/70 hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-all flex items-center justify-center gap-3 shadow-sm hover:shadow" type="button">
+<svg class="w-4 h-4 shrink-0" viewbox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+</svg>
+<span>Tiếp tục với Google</span>
+</button>
+<!-- Switch to Register Link -->
+<div class="mt-space-lg text-center font-body-sm text-body-sm text-secondary">
+      Chưa có tài khoản?
+      <a class="font-semibold text-primary-container hover:text-primary hover:underline ml-1" href="#">
+        Đăng ký
+      </a>
+</div>
+</div>
+<!-- Trust Indicators Below Card -->
+<div class="w-full max-w-[540px] mt-space-lg flex flex-wrap items-center justify-center gap-y-3 gap-x-6 text-secondary font-label-md text-label-md">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span>Bảo mật SSL 256-bit</span>
+</div>
+<div class="w-1 h-1 rounded-full bg-outline-variant hidden sm:block"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span>Xác thực an toàn thành viên &amp; Admin</span>
+</div>
+<div class="w-1 h-1 rounded-full bg-outline-variant hidden sm:block"></div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[17px] text-primary-container" style="font-variation-settings: 'FILL' 1;">headset_mic</span>
+<span>Hỗ trợ 24/7</span>
+</div>
+</div>
+</div>
+<script>
+  function togglePasswordVisibility() {
+    const pwdInput = document.getElementById('password-input');
+    const eyeIcon = document.getElementById('eye-icon');
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      eyeIcon.textContent = 'visibility_off';
+    } else {
+      pwdInput.type = 'password';
+      eyeIcon.textContent = 'visibility';
+    }
+  }
+
+  function switchState(state) {
+    const errorBox = document.getElementById('alert-error');
+    const lockedBox = document.getElementById('alert-locked');
+    const tabError = document.getElementById('tab-error-btn');
+    const tabLocked = document.getElementById('tab-locked-btn');
+    const tabNormal = document.getElementById('tab-normal-btn');
+    const pwdField = document.getElementById('password-input');
+
+    // Reset tab active classes
+    [tabError, tabLocked, tabNormal].forEach(el => {
+      el.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      el.classList.add('hover:text-on-surface');
+    });
+
+    if (state === 'error') {
+      errorBox.classList.remove('hidden');
+      lockedBox.classList.add('hidden');
+      tabError.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabError.classList.remove('hover:text-on-surface');
+      pwdField.classList.add('ring-1', 'ring-error/40');
+    } else if (state === 'locked') {
+      errorBox.classList.add('hidden');
+      lockedBox.classList.remove('hidden');
+      tabLocked.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabLocked.classList.remove('hover:text-on-surface');
+      pwdField.classList.remove('ring-1', 'ring-error/40');
+    } else {
+      errorBox.classList.add('hidden');
+      lockedBox.classList.add('hidden');
+      tabNormal.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+      tabNormal.classList.remove('hover:text-on-surface');
+      pwdField.classList.remove('ring-1', 'ring-error/40');
+    }
+  }
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.03)] pt-space-xl pb-space-lg"><div class="max-w-[1440px] mx-auto px-margin"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><img alt="VietMate Logo" class="h-7 w-auto object-contain" th:src="@{/img/logo.svg}" src="/img/logo.svg"/><span class="font-headline-sm text-headline-sm text-primary-container">VietMate</span></div><p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs leading-relaxed">Nền tảng lập kế hoạch du lịch nhóm thông minh, kết nối bạn bè và khám phá vẻ đẹp Việt Nam cùng nhau.</p></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Về VietMate</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Giới thiệu</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Đội ngũ</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Cơ hội nghề nghiệp</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Báo chí &amp; Tin tức</li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Khám phá &amp; Kế hoạch</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chuyến đi cộng đồng</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Lên lịch trình thông minh</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chia sẻ chi phí nhóm</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Cẩm nang du lịch</li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Hỗ trợ &amp; Điều khoản</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Trung tâm trợ giúp</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Quy tắc cộng đồng</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Điều khoản dịch vụ</li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chính sách bảo mật</li></ul></div></div><div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-md bg-surface-container-low/40 rounded-xl px-space-md py-space-sm"><p class="font-body-sm text-body-sm text-on-surface-variant">© 2025 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</p><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Facebook</span><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Instagram</span><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">TikTok</span><span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">YouTube</span></div></div></div></footer></body></html>

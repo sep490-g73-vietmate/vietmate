@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Admin Dashboard – VietMate</title>
+</head>
+<!-- SCR-38 Admin Dashboard | module: admin | owner: Tỉnh | UC77. Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm">V</div><div class="flex flex-col"><span class="font-headline-sm text-title-md text-on-surface font-bold tracking-tight">VietMate</span></div></div><span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">Admin Portal</span></div><div class="px-space-md py-space-sm"><nav class="flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary font-label-lg shadow-sm"><a aria-current="page" class="flex items-center gap-3 px-space-md py-2.5 rounded-xl transition-all bg-primary-container text-on-primary font-label-lg shadow-sm" data-path="tong-quan" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span>Tổng quan</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="nguoi-dung" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>Người dùng</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="chuyen-di-de-xuat" href="#"><span class="material-symbols-outlined text-[20px]">map</span><span>Chuyến đi đề xuất</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="bao-cao-vi-pham" href="#"><span class="material-symbols-outlined text-[20px]">flag</span><span>Báo cáo vi phạm</span></a><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="loai-vi-pham" href="#"><span class="material-symbols-outlined text-[20px]">category</span><span>Loại vi phạm</span></a></nav></div></div><div class="p-space-md bg-surface-container-lowest"><a class="flex items-center gap-3 px-space-md py-2.5 rounded-xl text-on-surface-variant font-label-lg text-label-lg hover:bg-error-container hover:text-on-error-container transition-all" data-path="dang-xuat" href="#"><span class="material-symbols-outlined text-[20px]">logout</span><span>Đăng xuất</span></a></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/90 backdrop-blur-xl z-40 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">home</span><span>Hệ thống</span><span class="text-outline-variant">/</span><span class="text-on-surface font-semibold">Quản trị</span></div><div class="relative w-80"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span><input class="w-full h-10 pl-10 pr-4 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Tìm kiếm dữ liệu, người dùng, báo cáo..." type="text"/></div></div><div class="flex items-center gap-space-md"><div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span><span>Hệ thống hoạt động</span></div><div class="relative flex items-center justify-center w-10 h-10 rounded-xl hover:bg-surface-container-low text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface-container-lowest"></span></div><div class="flex items-center gap-3 pl-space-sm"><div class="flex flex-col text-right hidden sm:flex"><span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">Quản trị viên hệ thống</span><span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">admin@vietmate.vn</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full">
+<div class="px-space-lg py-space-lg space-y-space-lg max-w-[1440px] mx-auto w-full">
+<!-- Header Action Area -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Tổng quan hệ thống</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Theo dõi số liệu tăng trưởng, hoạt động cộng đồng và xử lý nội dung vi phạm thời gian thực.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<!-- Date Selector Pill -->
+<div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-container-lowest shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">calendar_today</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">7 ngày qua (18/10 - 24/10/2025)</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant cursor-pointer">expand_more</span>
+</div>
+<!-- Comparative Badge -->
+<div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<span class="text-primary font-semibold">So với tuần trước:</span>
+<span class="inline-flex items-center text-primary font-bold">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+            +14.2%
+          </span>
+</div>
+<!-- Export Action Button -->
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:opacity-95 transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Xuất báo cáo</span>
+</button>
+</div>
+</div>
+<!-- 4 KPI Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- KPI 1: Người dùng -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Người dùng</span>
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant">
+<span class="material-symbols-outlined text-[22px]">group</span>
+</div>
+</div>
+<div class="mt-3 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">24,850</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+              +12.5%
+            </span>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-container-low/50 -mx-5 -mb-5 px-5 py-3 rounded-b-xl flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">1,420 đang trực tuyến • 385 mới hôm nay</span>
+</div>
+</div>
+<!-- KPI 2: Chuyến đi -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Chuyến đi</span>
+<div class="w-10 h-10 rounded-xl bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">route</span>
+</div>
+</div>
+<div class="mt-3 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">3,620</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+              +8.4%
+            </span>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-container-low/50 -mx-5 -mb-5 px-5 py-3 rounded-b-xl flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">840 đang diễn ra • 2,780 hoàn thành</span>
+</div>
+</div>
+<!-- KPI 3: Chuyến đi đề xuất -->
+<div class="bg-surface-container-lowest rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-on-surface-variant">Chuyến đi đề xuất</span>
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[22px]">auto_awesome</span>
+</div>
+</div>
+<div class="mt-3 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">412</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+              +18.1%
+            </span>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-container-low/50 -mx-5 -mb-5 px-5 py-3 rounded-b-xl flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">95 nhân bản nhiều • 28 chờ duyệt</span>
+</div>
+</div>
+<!-- KPI 4: Báo cáo chờ xử lý (Urgent Amber State) -->
+<div class="bg-gradient-to-br from-tertiary-fixed/30 to-surface-container-lowest rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-tertiary-container/10 rounded-full blur-2xl -mr-6 -mt-6"></div>
+<div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Báo cáo chờ xử lý</span>
+<span class="w-2 h-2 rounded-full bg-tertiary animate-ping"></span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-tertiary-container text-on-tertiary flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[22px]">gpp_maybe</span>
+</div>
+</div>
+<div class="mt-3 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg text-tertiary font-bold tracking-tight">18</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-sm font-bold">
+              Cần xử lý: 5 cọc
+            </span>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-tertiary-fixed/20 -mx-5 -mb-5 px-5 py-3 rounded-b-xl flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium truncate">5 ưu tiên cao • Phản hồi TB: 32p</span>
+</div>
+</div>
+</div>
+<!-- Visual Charts Grid (2 Columns) -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-space-lg">
+<!-- Chart Left: Người dùng mới theo ngày -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Người dùng mới theo ngày</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Xu hướng đăng ký thành viên và kích hoạt tài khoản</p>
+</div>
+<div class="flex items-center bg-surface-container-low p-1 rounded-xl">
+<button class="px-2.5 py-1 text-label-sm font-label-sm rounded-lg bg-surface-container-lowest text-primary font-bold shadow-xs" type="button">7 ngày</button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface" type="button">30 ngày</button>
+<button class="px-2.5 py-1 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface" type="button">90 ngày</button>
+</div>
+</div>
+<!-- Legend -->
+<div class="flex items-center gap-6 mt-4">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tuần này (Tổng: 1,670)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-1 bg-outline-variant"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tuần trước</span>
+</div>
+</div>
+<!-- SVG Line Chart with Tooltips & Gradients -->
+<div class="relative w-full h-64 mt-6">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 600 240">
+<defs>
+<lineargradient id="primaryAreaGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#2563EB" stop-opacity="0.28"></stop>
+<stop offset="100%" stop-color="#2563EB" stop-opacity="0.0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid horizontal guidelines -->
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="40" x2="580" y1="20" y2="20"></line>
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="40" x2="580" y1="70" y2="70"></line>
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="40" x2="580" y1="120" y2="120"></line>
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="40" x2="580" y1="170" y2="170"></line>
+<line stroke="#e0e3e5" stroke-width="1.5" x1="40" x2="580" y1="220" y2="220"></line>
+<!-- Y-Axis Values -->
+<text class="text-[11px] font-sans" fill="#737686" text-anchor="end" x="30" y="24">400</text>
+<text class="text-[11px] font-sans" fill="#737686" text-anchor="end" x="30" y="74">300</text>
+<text class="text-[11px] font-sans" fill="#737686" text-anchor="end" x="30" y="124">200</text>
+<text class="text-[11px] font-sans" fill="#737686" text-anchor="end" x="30" y="174">100</text>
+<text class="text-[11px] font-sans" fill="#737686" text-anchor="end" x="30" y="224">0</text>
+<!-- Prior Week Comparison Line (Dashed) -->
+<path d="M 60 175 Q 140 160, 220 145 T 380 115 T 470 95 T 560 65" fill="none" stroke="#c3c6d7" stroke-dasharray="4 4" stroke-width="2"></path>
+<!-- Area Fill Current Week -->
+<path d="M 60 180 L 140 167 L 220 150 L 300 135 L 380 95 L 470 70 L 560 47 L 560 220 L 60 220 Z" fill="url(#primaryAreaGrad)"></path>
+<!-- Current Week Line -->
+<path d="M 60 180 L 140 167 L 220 150 L 300 135 L 380 95 L 470 70 L 560 47" fill="none" stroke="#2563EB" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Data Points with hover circles -->
+<circle cx="60" cy="180" fill="#FFFFFF" r="4.5" stroke="#2563EB" stroke-width="2.5"></circle>
+<circle cx="140" cy="167" fill="#FFFFFF" r="4.5" stroke="#2563EB" stroke-width="2.5"></circle>
+<circle cx="220" cy="150" fill="#FFFFFF" r="4.5" stroke="#2563EB" stroke-width="2.5"></circle>
+<circle cx="300" cy="135" fill="#FFFFFF" r="4.5" stroke="#2563EB" stroke-width="2.5"></circle>
+<circle cx="380" cy="95" fill="#FFFFFF" r="4.5" stroke="#2563EB" stroke-width="2.5"></circle>
+<circle cx="470" cy="70" fill="#FFFFFF" r="4.5" stroke="#2563EB" stroke-width="2.5"></circle>
+<circle cx="560" cy="47" fill="#2563EB" r="6" stroke="#FFFFFF" stroke-width="2"></circle>
+<!-- Highlight pill for peak Sunday -->
+<rect fill="#2563EB" height="22" rx="6" width="68" x="525" y="16"></rect>
+<text class="text-[11px] font-bold" fill="#FFFFFF" text-anchor="middle" x="559" y="31">CN: 385</text>
+<!-- X-Axis Labels -->
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="60" y="238">Thứ 2</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="140" y="238">Thứ 3</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="220" y="238">Thứ 4</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="300" y="238">Thứ 5</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="380" y="238">Thứ 6</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="470" y="238">Thứ 7</text>
+<text class="text-[12px] font-bold" fill="#2563EB" text-anchor="middle" x="560" y="238">Chủ nhật</text>
+</svg>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-container-low px-4 py-2.5 rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">trending_up</span>
+<span class="font-body-sm text-body-sm text-on-surface">Cao điểm tăng trưởng tập trung vào thứ 6 - Chủ nhật trước thềm các tour cuối tuần.</span>
+</div>
+</div>
+<!-- Chart Right: Chuyến đi tạo mới theo tuần -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Chuyến đi tạo mới theo tuần</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Phân bổ chuyến đi theo chế độ hiển thị</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-semibold">TB: 185 chuyến/tuần</span>
+</div>
+</div>
+<!-- Legend -->
+<div class="flex items-center gap-6 mt-4">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded bg-primary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chuyến công khai</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded bg-secondary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chuyến riêng tư nhóm</span>
+</div>
+</div>
+<!-- SVG Bar Chart -->
+<div class="relative w-full h-64 mt-6">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 500 240">
+<!-- Grid horizontal guidelines -->
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="20" x2="480" y1="30" y2="30"></line>
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="20" x2="480" y1="80" y2="80"></line>
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="20" x2="480" y1="130" y2="130"></line>
+<line stroke="#eceef0" stroke-dasharray="3 3" stroke-width="1" x1="20" x2="480" y1="180" y2="180"></line>
+<line stroke="#e0e3e5" stroke-width="1.5" x1="20" x2="480" y1="210" y2="210"></line>
+<!-- Bars Week 39: 142 total (90 + 52) -->
+<g class="transition-opacity hover:opacity-90 cursor-pointer">
+<rect fill="#bec6e0" height="70" rx="4" width="22" x="50" y="140"></rect>
+<rect fill="#2563EB" height="100" rx="4" width="22" x="76" y="110"></rect>
+<text class="text-[11px] font-semibold" fill="#434655" text-anchor="middle" x="74" y="98">142</text>
+</g>
+<!-- Bars Week 40: 168 total (108 + 60) -->
+<g class="transition-opacity hover:opacity-90 cursor-pointer">
+<rect fill="#bec6e0" height="82" rx="4" width="22" x="135" y="128"></rect>
+<rect fill="#2563EB" height="118" rx="4" width="22" x="161" y="92"></rect>
+<text class="text-[11px] font-semibold" fill="#434655" text-anchor="middle" x="159" y="80">168</text>
+</g>
+<!-- Bars Week 41: 195 total (125 + 70) -->
+<g class="transition-opacity hover:opacity-90 cursor-pointer">
+<rect fill="#bec6e0" height="95" rx="4" width="22" x="220" y="115"></rect>
+<rect fill="#2563EB" height="138" rx="4" width="22" x="246" y="72"></rect>
+<text class="text-[11px] font-semibold" fill="#434655" text-anchor="middle" x="244" y="60">195</text>
+</g>
+<!-- Bars Week 42: 210 total (135 + 75) -->
+<g class="transition-opacity hover:opacity-90 cursor-pointer">
+<rect fill="#bec6e0" height="105" rx="4" width="22" x="305" y="105"></rect>
+<rect fill="#2563EB" height="150" rx="4" width="22" x="331" y="60"></rect>
+<text class="text-[11px] font-semibold" fill="#434655" text-anchor="middle" x="329" y="48">210</text>
+</g>
+<!-- Bars Week 43: 245 total (160 + 85) -->
+<g class="transition-opacity hover:opacity-90 cursor-pointer">
+<rect fill="#bec6e0" height="125" rx="4" width="22" x="390" y="85"></rect>
+<rect fill="#2563EB" height="170" rx="4" width="22" x="416" y="40"></rect>
+<text class="text-[11px] font-bold" fill="#004ac6" text-anchor="middle" x="414" y="28">245</text>
+</g>
+<!-- X-Axis Labels -->
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="74" y="228">Tuần 39</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="159" y="228">Tuần 40</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="244" y="228">Tuần 41</text>
+<text class="text-[12px] font-medium" fill="#434655" text-anchor="middle" x="329" y="228">Tuần 42</text>
+<text class="text-[12px] font-bold" fill="#004ac6" text-anchor="middle" x="414" y="228">Tuần 43</text>
+</svg>
+</div>
+</div>
+<div class="mt-4 pt-3 bg-surface-container-low px-4 py-2.5 rounded-xl flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+<span class="font-body-sm text-body-sm text-on-surface">Tỷ lệ chuyến công khai mở rộng thành viên tăng 28% trong tháng 10.</span>
+</div>
+</div>
+</div>
+<!-- Table Section: Báo cáo chờ xử lý -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Table Header & Action Filter Bar -->
+<div class="p-6 bg-surface-container-lowest flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold">Báo cáo chờ xử lý</h2>
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm font-bold">18 báo cáo</span>
+</div>
+<!-- Filter tabs & search -->
+<div class="flex flex-wrap items-center gap-3">
+<div class="flex items-center bg-surface-container-low p-1 rounded-xl">
+<button class="px-3 py-1.5 text-label-sm font-label-sm rounded-lg bg-surface-container-lowest text-primary font-bold shadow-xs" type="button">Tất cả</button>
+<button class="px-3 py-1.5 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface" type="button">Lừa đảo / Cọc</button>
+<button class="px-3 py-1.5 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface" type="button">Spam</button>
+<button class="px-3 py-1.5 text-label-sm font-label-sm rounded-lg text-on-surface-variant hover:text-on-surface" type="button">Quấy rối</button>
+</div>
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[18px]">search</span>
+<input class="w-full h-9 pl-9 pr-3 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Tìm theo mã hoặc người dùng..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Table Body -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<th class="py-3 px-6">Mã &amp; Đối tượng bị báo cáo</th>
+<th class="py-3 px-4">Loại vi phạm</th>
+<th class="py-3 px-4">Người báo cáo &amp; Uy tín</th>
+<th class="py-3 px-4">Thời gian gửi</th>
+<th class="py-3 px-4">Độ ưu tiên</th>
+<th class="py-3 px-6 text-right">Thao tác</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-sm text-body-sm">
+<!-- Row 1: Urgent Scam -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-error-container text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">report</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-semibold">#RP-10492</span>
+<span class="font-title-md text-title-md font-bold text-on-surface">Tour săn mây Tà Xùa giá siêu rẻ 499k</span>
+</div>
+<p class="text-on-surface-variant text-body-sm mt-0.5">Bị tố cáo bởi người dùng: <span class="font-medium text-on-surface">Hoàng Nam (@nam_traveler)</span></p>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold flex items-center gap-1 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Lừa đảo / Đòi cọc
+                </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Minh Long</span>
+<span class="text-primary text-[12px] font-semibold">Điểm uy tín: 98%</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                10 phút trước
+              </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm font-bold">Khẩn cấp</span>
+</td>
+<td class="py-4 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-tertiary text-on-tertiary font-label-md text-label-md font-semibold hover:opacity-90 transition-all shadow-sm" type="button">
+                    Xử lý ngay
+                  </button>
+<button class="w-8 h-8 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Finance non-transparency -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-semibold">#RP-10488</span>
+<span class="font-title-md text-title-md font-bold text-on-surface">Chuyến phượt Hà Giang - Không minh bạch quỹ</span>
+</div>
+<p class="text-on-surface-variant text-body-sm mt-0.5">Bị tố cáo bởi người dùng: <span class="font-medium text-on-surface">Lê Thảo (@thao_le99)</span></p>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Không minh bạch quỹ
+                </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Thảo My</span>
+<span class="text-primary text-[12px] font-semibold">Đã xác minh CCCD</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                35 phút trước
+              </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">Cao</span>
+</td>
+<td class="py-4 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:opacity-90 transition-all shadow-sm" type="button">
+                    Xử lý
+                  </button>
+<button class="w-8 h-8 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Spam loan message -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">mark_email_unread</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-semibold">#RP-10485</span>
+<span class="font-title-md text-title-md font-bold text-on-surface">Spam tin nhắn mời vay tiền qua nhóm chat</span>
+</div>
+<p class="text-on-surface-variant text-body-sm mt-0.5">Bị tố cáo bởi tài khoản: <span class="font-medium text-on-surface">user_88329 (@tindungden24h)</span></p>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold flex items-center gap-1 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                  Spam quảng cáo
+                </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Trần Quốc Bảo</span>
+<span class="text-on-surface-variant text-[12px]">Thành viên VIP (12 chuyến)</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                1 giờ trước
+              </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">Trung bình</span>
+</td>
+<td class="py-4 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:opacity-90 transition-all shadow-sm" type="button">
+                    Xử lý
+                  </button>
+<button class="w-8 h-8 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Harassment -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed-dim text-on-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">person_off</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-semibold">#RP-10481</span>
+<span class="font-title-md text-title-md font-bold text-on-surface">Quấy rối thành viên nữ qua tin nhắn riêng</span>
+</div>
+<p class="text-on-surface-variant text-body-sm mt-0.5">Bị tố cáo bởi thành viên: <span class="font-medium text-on-surface">Đặng Khoa (@dangkhoa_89)</span></p>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                  Quấy rối thành viên
+                </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Nguyễn Thu Hà</span>
+<span class="text-primary text-[12px] font-semibold">Điểm uy tín: 100%</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                2 giờ trước
+              </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold">Cao</span>
+</td>
+<td class="py-4 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:opacity-90 transition-all shadow-sm" type="button">
+                    Xử lý
+                  </button>
+<button class="w-8 h-8 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Fake itinerary deposit -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-error-container text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-semibold">#RP-10476</span>
+<span class="font-title-md text-title-md font-bold text-on-surface">Cắm trại Hồ Trị An - Yêu cầu chuyển khoản ngoài app</span>
+</div>
+<p class="text-on-surface-variant text-body-sm mt-0.5">Bị tố cáo bởi chủ phòng: <span class="font-medium text-on-surface">CampingGroupSG (@camping_hcm)</span></p>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold flex items-center gap-1 w-fit">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                  Lừa đảo / Đòi cọc
+                </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex flex-col">
+<span class="font-medium text-on-surface">Phạm Tuấn Anh</span>
+<span class="text-primary text-[12px] font-semibold">Điểm uy tín: 95%</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                3 giờ trước
+              </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm font-bold">Khẩn cấp</span>
+</td>
+<td class="py-4 px-6 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-tertiary text-on-tertiary font-label-md text-label-md font-semibold hover:opacity-90 transition-all shadow-sm" type="button">
+                    Xử lý ngay
+                  </button>
+<button class="w-8 h-8 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">more_vert</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="p-4 bg-surface-container-lowest flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+          Hiển thị <span class="font-semibold text-on-surface">1-5</span> trên tổng số <span class="font-semibold text-on-surface">18</span> báo cáo cần giải quyết
+        </span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-high transition-all disabled:opacity-50" type="button">
+            Trước
+          </button>
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm font-bold" type="button">1</button>
+<button class="w-8 h-8 rounded-xl hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm" type="button">2</button>
+<button class="w-8 h-8 rounded-xl hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm" type="button">3</button>
+<button class="w-8 h-8 rounded-xl hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm" type="button">4</button>
+</div>
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all" type="button">
+            Sau
+          </button>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

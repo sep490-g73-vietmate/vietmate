@@ -19,7 +19,7 @@ CREATE DATABASE IF NOT EXISTS vietmate CHARACTER SET utf8mb4 COLLATE utf8mb4_uni
 USE vietmate;
 
 -- ---------------------------------------------------------------------
--- Drop old tables (any order: foreign key checks are off)
+-- Drop old tables (any order: foreign key checks are off). Add new tables here too.
 -- ---------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS users;
@@ -63,8 +63,11 @@ DROP TABLE IF EXISTS report_categories;
 DROP TABLE IF EXISTS violation_reports;
 SET FOREIGN_KEY_CHECKS = 1;
 
+-- Each module below has ONE owner: only that person edits its section.
+-- Sections are ordered so that every foreign key points to an earlier table.
+
 -- ---------------------------------------------------------------------
--- FE-01 Account, profile and connections
+-- MODULE account – owner: Long
 -- ---------------------------------------------------------------------
 
 CREATE TABLE users (
@@ -185,7 +188,7 @@ CREATE TABLE account_verifications (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- FE-02 / FE-03 Itinerary
+-- MODULE itinerary – owner: Bắc
 -- ---------------------------------------------------------------------
 
 CREATE TABLE trips (
@@ -312,7 +315,7 @@ CREATE TABLE reminders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- FE-04 Group and permission management
+-- MODULE member – owner: Bắc
 -- ---------------------------------------------------------------------
 
 CREATE TABLE trip_members (
@@ -442,7 +445,7 @@ CREATE TABLE trip_criteria (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- FE-05 Trip discovery and joining
+-- MODULE discovery – owner: Tùng
 -- ---------------------------------------------------------------------
 
 CREATE TABLE join_requests (
@@ -478,7 +481,7 @@ CREATE TABLE favorite_trips (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- FE-06 In-trip interaction
+-- MODULE community – owner: Long
 -- ---------------------------------------------------------------------
 
 CREATE TABLE posts (
@@ -539,22 +542,9 @@ CREATE TABLE messages (
   CONSTRAINT chk_messages_body   CHECK (content IS NOT NULL OR image_paths IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE location_shares (
-  id         BIGINT        NOT NULL AUTO_INCREMENT,
-  trip_id    BIGINT        NOT NULL,
-  user_id    BIGINT        NOT NULL,
-  latitude   DECIMAL(10,7) NOT NULL,
-  longitude  DECIMAL(10,7) NOT NULL,
-  is_active  BOOLEAN       NOT NULL DEFAULT TRUE COMMENT 'Only the latest position is kept (GBR-12)',
-  created_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_location_shares_trip_user (trip_id, user_id),
-  CONSTRAINT fk_location_shares_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
-  CONSTRAINT fk_location_shares_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT chk_location_shares_lat CHECK (latitude BETWEEN -90 AND 90),
-  CONSTRAINT chk_location_shares_lng CHECK (longitude BETWEEN -180 AND 180)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- ---------------------------------------------------------------------
+-- MODULE groupplan – owner: Tùng
+-- ---------------------------------------------------------------------
 
 CREATE TABLE activity_suggestions (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
@@ -647,6 +637,31 @@ CREATE TABLE group_notes (
   CONSTRAINT fk_group_notes_users FOREIGN KEY (created_by) REFERENCES users (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ---------------------------------------------------------------------
+-- MODULE place – owner: Tỉnh
+-- ---------------------------------------------------------------------
+
+CREATE TABLE location_shares (
+  id         BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id    BIGINT        NOT NULL,
+  user_id    BIGINT        NOT NULL,
+  latitude   DECIMAL(10,7) NOT NULL,
+  longitude  DECIMAL(10,7) NOT NULL,
+  is_active  BOOLEAN       NOT NULL DEFAULT TRUE COMMENT 'Only the latest position is kept (GBR-12)',
+  created_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_location_shares_trip_user (trip_id, user_id),
+  CONSTRAINT fk_location_shares_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_location_shares_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_location_shares_lat CHECK (latitude BETWEEN -90 AND 90),
+  CONSTRAINT chk_location_shares_lng CHECK (longitude BETWEEN -180 AND 180)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- MODULE expense – owner: Tỉnh
+-- ---------------------------------------------------------------------
+
 CREATE TABLE expenses (
   id           BIGINT        NOT NULL AUTO_INCREMENT,
   trip_id      BIGINT        NOT NULL,
@@ -684,7 +699,7 @@ CREATE TABLE expense_shares (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- FE-07 History and recommended trips
+-- MODULE history – owner: Ánh
 -- ---------------------------------------------------------------------
 
 CREATE TABLE companion_reviews (
@@ -741,7 +756,7 @@ CREATE TABLE recommended_feedbacks (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- FE-08 Administration and system
+-- MODULE notification – owner: Ánh
 -- ---------------------------------------------------------------------
 
 CREATE TABLE notifications (
@@ -757,6 +772,10 @@ CREATE TABLE notifications (
   KEY idx_notifications_user_read (user_id, is_read, created_at),
   CONSTRAINT fk_notifications_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- MODULE admin – owner: Tỉnh
+-- ---------------------------------------------------------------------
 
 CREATE TABLE report_categories (
   id          BIGINT       NOT NULL AUTO_INCREMENT,

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Publish Trip Settings – VietMate</title>
+</head>
+<!-- SCR-19 Publish Trip Settings | module: member | owner: Bắc | UC39, UC40. Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-28 max-w-[1440px] mx-auto px-margin flex flex-col justify-between"><div class="h-16 flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm group" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[22px]">explore</span></div><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">VietMate</span></a><nav class="hidden lg:flex items-center gap-space-lg" data-active-classes="text-primary font-title-md"><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="dashboard" href="#">Bảng điều khiển</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a></nav></div><div class="flex items-center gap-space-md"><button aria-label="Thông báo" class="relative p-space-sm rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute top-1.5 right-1.5 w-4 h-4 bg-tertiary text-on-tertiary rounded-full font-label-sm text-label-sm flex items-center justify-center font-bold">3</span></button><div class="relative flex items-center gap-space-sm pl-space-sm cursor-pointer group"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="hidden sm:inline-block font-label-lg text-label-lg text-on-surface font-medium">Minh Long</span><span class="material-symbols-outlined text-[18px] text-on-surface-variant group-hover:rotate-180 transition-transform duration-200">expand_more</span><div class="absolute right-0 top-full mt-space-xs w-56 bg-surface-container-lowest rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.08)] py-space-xs hidden group-hover:block transition-all"><a class="flex items-center gap-space-sm px-space-md py-space-sm font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" data-path="ho-so" href="#"><span class="material-symbols-outlined text-[18px]">account_circle</span>Hồ sơ</a><a class="flex items-center gap-space-sm px-space-md py-space-sm font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" data-path="ban-be" href="#"><span class="material-symbols-outlined text-[18px]">group</span>Bạn bè</a><a class="flex items-center gap-space-sm px-space-md py-space-sm font-body-sm text-body-sm text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface" data-path="lich-su-chuyen-di" href="#"><span class="material-symbols-outlined text-[18px]">history</span>Lịch sử chuyến đi</a><div class="h-px bg-surface-container my-space-xs"></div><a class="flex items-center gap-space-sm px-space-md py-space-sm font-body-sm text-body-sm text-error hover:bg-error-container hover:text-on-error-container" data-path="dang-xuat" href="#"><span class="material-symbols-outlined text-[18px]">logout</span>Đăng xuất</a></div></div></div></div><div class="h-12 flex items-center justify-between overflow-x-auto scrollbar-none"><div class="flex items-center gap-space-md shrink-0 pr-space-md"><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[16px]">map</span><span>Chuyến đi hiện tại:</span></div><span class="font-title-md text-title-md text-on-surface truncate max-w-md">Khám phá Đà Nẵng - Hội An cùng hội bạn thân 4N3Đ</span></div><nav class="flex items-center gap-space-lg shrink-0" data-active-classes="text-primary border-b-2 border-primary font-label-lg pb-space-xs"><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors pb-space-xs" data-path="chi-tiet-lich-trinh" href="#">Chi tiết lịch trình</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors pb-space-xs" data-path="ngan-sach-va-tep" href="#">Ngân sách &amp; tệp</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors pb-space-xs" data-path="lo-trinh-va-lich" href="#">Lộ trình &amp; lịch</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors pb-space-xs" data-path="thanh-vien-va-phan-quyen" href="#">Thành viên &amp; phân quyền</a><a aria-current="page" class="transition-colors text-primary border-b-2 border-primary font-label-lg pb-space-xs" data-path="cai-dat-cong-khai" href="#">Cài đặt công khai</a></nav></div></div></header><main class="w-full pt-28 bg-background min-h-[calc(100vh-280px)]"><div class="flex flex-col w-full">
+<!-- Main Workspace -->
+<div class="max-w-[1440px] w-full mx-auto px-margin py-space-lg space-y-space-lg">
+<!-- Top Breadcrumbs & Page Heading Header -->
+<div class="space-y-space-sm">
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+<a class="hover:text-primary transition-colors flex items-center gap-1" href="#">
+<span class="material-symbols-outlined text-[16px]">home</span>
+<span>Trang chủ</span>
+</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-primary transition-colors" href="#">Bảng điều khiển</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface-variant truncate max-w-xs">Khám phá Đà Nẵng - Hội An 4N3Đ</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Cài đặt công khai</span>
+</nav>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md pt-space-xs">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Cài đặt Công khai Chuyến đi</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Đăng tải chuyến đi lên mục Khám phá để kết nối thêm những người bạn đồng hành phù hợp với lịch trình.</p>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto bg-surface-container px-space-md py-space-xs rounded-xl shadow-sm">
+<div class="flex items-center gap-2">
+<span class="relative flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" id="status-ping"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" id="status-dot"></span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Trạng thái:</span>
+<span class="font-label-md text-label-md text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-semibold" id="status-indicator-badge">Đang công khai (Live)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Notice Banner -->
+<div class="bg-primary/5 rounded-xl p-space-md flex items-start sm:items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined text-[24px]">schedule</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface">Chỉ chuyến sắp diễn ra mới được công khai</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary text-on-primary">Khởi hành: 15/12/2024</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Hệ thống tự động ẩn chuyến đi khi lịch trình bắt đầu hoặc khi nhóm đã đủ thành viên. Bạn có thể mở lại bất cứ lúc nào.</p>
+</div>
+</div>
+<a class="hidden sm:inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline shrink-0" href="#">
+<span>Quy tắc cộng đồng</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</a>
+</div>
+<!-- Grid Content Area (2 Columns Asymmetrical Split) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- LEFT COLUMN: Settings Form (7 cols ~ 58%) -->
+<div class="lg:col-span-7 space-y-space-lg">
+<!-- 1. Primary Toggle Switch Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-md">
+<div class="flex items-start justify-between gap-space-md">
+<div class="space-y-1">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-title-md text-title-md text-on-surface">Công khai chuyến đi để tìm bạn đồng hành</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium" id="badge-publish-state">Đang hoạt động</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Chuyến đi sẽ hiển thị công khai trên bảng tin Khám phá chuyến đi của cộng đồng VietMate với thông tin đã chọn.</p>
+</div>
+<!-- Custom Switch Interactive -->
+<label class="relative inline-flex items-center cursor-pointer shrink-0 mt-1">
+<input checked="" class="sr-only peer" id="toggle-publish" type="checkbox">
+<div class="w-14 h-8 bg-surface-container-high peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-surface-container-lowest after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-surface-container-lowest after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary-container shadow-inner"></div>
+</label>
+</div>
+<div class="pt-space-sm flex items-center gap-space-md text-on-surface-variant font-label-md text-label-md bg-surface-container-low p-space-sm rounded-lg">
+<span class="material-symbols-outlined text-[20px] text-primary">visibility</span>
+<span>Hiển thị với hơn <strong>45,000+</strong> thành viên xê dịch đang theo dõi khu vực Đà Nẵng &amp; Hội An</span>
+</div>
+</div>
+<!-- 2. Section: Tiêu chí tuyển thành viên đồng hành -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-lg">
+<div class="flex items-center justify-between pb-space-xs">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Tiêu chí tuyển thành viên đồng hành</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Thiết lập các tiêu chí phù hợp giúp thuật toán gợi ý thành viên có cùng thói quen và ngân sách.</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[28px]">group_add</span>
+</div>
+<!-- Age Range Control -->
+<div class="space-y-space-sm bg-surface-container-low/70 p-space-md rounded-xl">
+<div class="flex items-center justify-between">
+<label class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">cake</span>
+<span>Độ tuổi mong muốn</span>
+</label>
+<span class="font-label-lg text-label-lg font-bold text-primary px-3 py-1 bg-surface-container-lowest rounded-lg shadow-sm" id="age-range-display">20 - 32 tuổi</span>
+</div>
+<div class="pt-2 px-1">
+<div class="relative flex items-center">
+<input class="w-full h-2 bg-secondary-container rounded-lg appearance-none cursor-pointer accent-primary-container" id="age-slider" max="45" min="18" type="range" value="32">
+</div>
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm mt-2">
+<span>18 tuổi (Sinh viên)</span>
+<span class="font-medium text-primary">Khoảng vàng: 20 - 32</span>
+<span>50+ tuổi (Trung niên)</span>
+</div>
+</div>
+</div>
+<!-- Gender Target Select -->
+<div class="space-y-space-xs">
+<label class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">wc</span>
+<span>Giới tính thành viên cần tuyển</span>
+</label>
+<div class="grid grid-cols-3 gap-space-sm pt-1">
+<button class="gender-btn py-2.5 px-space-md rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all bg-primary-container text-on-primary font-semibold shadow-sm" data-gender="all" type="button">
+<span class="material-symbols-outlined text-[18px]">group</span>
+<span>Tất cả</span>
+</button>
+<button class="gender-btn py-2.5 px-space-md rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all bg-surface-container-low text-on-surface hover:bg-surface-container" data-gender="female" type="button">
+<span class="material-symbols-outlined text-[18px]">female</span>
+<span>Chỉ Nữ</span>
+</button>
+<button class="gender-btn py-2.5 px-space-md rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all bg-surface-container-low text-on-surface hover:bg-surface-container" data-gender="male" type="button">
+<span class="material-symbols-outlined text-[18px]">male</span>
+<span>Chỉ Nam</span>
+</button>
+</div>
+</div>
+<!-- Budget Segmented Control -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">account_balance_wallet</span>
+<span>Mức ngân sách dự kiến</span>
+</label>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Quỹ chung tạm tính: <strong class="text-on-surface font-semibold">~3.500.000 đ/người</strong></span>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-space-xs pt-1">
+<button class="budget-btn p-space-sm rounded-xl text-center bg-surface-container-low hover:bg-surface-container transition-all" type="button">
+<span class="block font-title-md text-title-md text-on-surface">Tiết kiệm</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mt-0.5">&lt; 2.000.000 đ</span>
+</button>
+<button class="budget-btn p-space-sm rounded-xl text-center bg-primary-container text-on-primary font-semibold shadow-sm transition-all" type="button">
+<span class="block font-title-md text-title-md">Tiêu chuẩn</span>
+<span class="block font-label-sm text-label-sm text-on-primary-container opacity-90 mt-0.5">2 - 5.000.000 đ</span>
+</button>
+<button class="budget-btn p-space-sm rounded-xl text-center bg-surface-container-low hover:bg-surface-container transition-all" type="button">
+<span class="block font-title-md text-title-md text-on-surface">Thoải mái</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mt-0.5">5 - 10.000.000 đ</span>
+</button>
+<button class="budget-btn p-space-sm rounded-xl text-center bg-surface-container-low hover:bg-surface-container transition-all" type="button">
+<span class="block font-title-md text-title-md text-on-surface">Cao cấp</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant mt-0.5">&gt; 10.000.000 đ</span>
+</button>
+</div>
+</div>
+<!-- Trip Tags & Interests -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">local_activity</span>
+<span>Phong cách &amp; Sở thích chuyến đi</span>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Chọn tối đa 6 thẻ</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Nhấp vào để thêm hoặc bớt các thẻ mô tả không khí chuyến đi của bạn.</p>
+<div class="flex flex-wrap gap-2 pt-2" id="tags-container">
+<!-- Selected Chips (Active Cobalt) -->
+<button class="chip-item active px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-secondary-container text-primary font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span>
+<span># Check-in sống ảo</span>
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+<button class="chip-item active px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-secondary-container text-primary font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">restaurant</span>
+<span># Ẩm thực đường phố</span>
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+<button class="chip-item active px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-secondary-container text-primary font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">temple_buddhist</span>
+<span># Khám phá văn hóa</span>
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+<button class="chip-item active px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-secondary-container text-primary font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">party_mode</span>
+<span># Thích chụp ảnh</span>
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+<button class="chip-item active px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-secondary-container text-primary font-semibold shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">navigation</span>
+<span># Tự do &amp; Linh hoạt</span>
+<span class="material-symbols-outlined text-[14px]">close</span>
+</button>
+<!-- Unselected Chips (Neutral) -->
+<button class="chip-item px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[16px]">hotel</span>
+<span># Nghỉ dưỡng cao cấp</span>
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+<button class="chip-item px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[16px]">hiking</span>
+<span># Trekking &amp; Leo núi</span>
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+<button class="chip-item px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[16px]">nightlife</span>
+<span># Tiệc tùng &amp; Nightlife</span>
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+<button class="chip-item px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[16px]">spa</span>
+<span># Du lịch chữa lành</span>
+<span class="material-symbols-outlined text-[14px]">add</span>
+</button>
+</div>
+</div>
+<!-- Slots Needed Stepper -->
+<div class="bg-surface-container-low/70 p-space-md rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<div>
+<label class="font-title-md text-title-md text-on-surface block">Số chỗ trống cần tuyển thêm</label>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hiện có: <strong>5/8 người</strong> (Nhóm mong muốn 8 bạn)</span>
+</div>
+<div class="flex items-center gap-space-sm bg-surface-container-lowest px-space-md py-space-xs rounded-xl shadow-sm self-start sm:self-auto">
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all" id="btn-decrease" type="button">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<div class="px-space-sm text-center min-w-[70px]">
+<span class="font-headline-sm text-headline-sm text-primary font-bold" id="slots-number">3</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block -mt-1">chỗ trống</span>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all" id="btn-increase" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+<!-- Intro Message Textarea -->
+<div class="space-y-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-title-md text-title-md text-on-surface flex items-center gap-2" for="trip-intro">
+<span class="material-symbols-outlined text-[18px] text-secondary">chat</span>
+<span>Lời giới thiệu chuyến đi &amp; Tiêu chí kết nối</span>
+</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="char-count">278 / 500 ký tự</span>
+</div>
+<textarea class="w-full bg-surface-container-lowest text-on-surface font-body-md text-body-md p-space-md rounded-xl outline-none focus:ring-2 focus:ring-primary shadow-inner resize-y transition-all placeholder:text-outline-variant" id="trip-intro" maxlength="500" rows="4">Chào các bạn! Nhóm mình gồm 5 người (3 nam, 2 nữ tuổi từ 22-28) vui vẻ, dễ tính, đam mê ăn uống và chụp ảnh. Lịch trình khám phá Đà Nẵng - Hội An đã chốt 85%, cần tìm thêm 3 bạn cùng gu để cùng thuê xe, chia sẻ tiền phòng và thử trọn các món ngon miền Trung!</textarea>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">info</span>
+<span>Chia sẻ về phong cách sinh hoạt, gu ăn uống hoặc chi phí chia đều sẽ tăng 80% cơ hội tìm được bạn đồng hành ưng ý.</span>
+</p>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Live Preview & Action Container (5 cols ~ 42%) -->
+<div class="lg:col-span-5 space-y-space-lg lg:sticky lg:top-32">
+<!-- Header for Preview -->
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">preview</span>
+<span class="font-title-md text-title-md text-on-surface">Xem trước hiển thị thực tế</span>
+</div>
+<div class="flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full font-label-sm text-label-sm">
+<span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+<span>Cập nhật thời gian thực</span>
+</div>
+</div>
+<!-- Live Preview Trip Card -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-md transition-all hover:shadow-xl group">
+<!-- Cover Image Container with Badges -->
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="Breathtaking aerial wide angle shot of the Golden Bridge in Ba Na Hills Da Nang Vietnam enveloped in mystical morning fog and rolling emerald green mountains, golden balustrade packed with happy travelers, crisp cinematic daylight with subtle sky hues" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMtJ8Kjx4MKEVhoUwMXvbvFHV-79xs9Q0v7nHSr3bPQRFvbD6z2DFdJNV5hFz4SUclyvXfhklM18MIWl0cAHs2DOSFqvejeQ7j39vO2SjX8HSjNBaIW6MteOd7y2RpP0Zqp_0VfqFkBKu38Uik6nmj_u-5P-TslC8JsIX0g2dveUxfcB-c1T-xCIaFAMdfpeSGOPN7F5xLSVOPdnNlTggUtl8QThFx4332LD0cqXPrsRtcQxsYoSkCeA">
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/80 via-transparent to-black/20"></div>
+<!-- Top Overlaid Badges -->
+<div class="absolute top-3 left-3 right-3 flex items-center justify-between">
+<span class="px-3 py-1 rounded-full font-label-sm text-label-sm font-bold bg-emerald-500 text-on-primary shadow-sm flex items-center gap-1" id="preview-slots-badge">
+<span class="material-symbols-outlined text-[14px]">person_add</span>
+<span id="preview-slots-text">Đang nhận thêm 3 người</span>
+</span>
+<span class="px-3 py-1 rounded-full font-label-sm text-label-sm font-medium bg-surface-container-lowest/90 backdrop-blur-md text-on-surface shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">calendar_today</span>
+<span>15/12 - 19/12/2024</span>
+</span>
+</div>
+<!-- Bottom Image Title/Destination Overlay -->
+<div class="absolute bottom-3 left-3 right-3 text-on-primary space-y-0.5">
+<div class="flex items-center gap-1 font-label-sm text-label-sm opacity-90">
+<span class="material-symbols-outlined text-[14px]">location_on</span>
+<span>Đà Nẵng &amp; Phố cổ Hội An, Quảng Nam</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm font-bold leading-tight drop-shadow-sm text-on-primary">Khám phá Đà Nẵng - Hội An cùng hội bạn thân 4N3Đ</h3>
+</div>
+</div>
+<!-- Card Body Content -->
+<div class="p-space-lg space-y-space-md">
+<!-- Host Bar -->
+<div class="flex items-center justify-between pb-space-sm bg-surface-container-low/50 p-space-sm rounded-xl">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary font-bold flex items-center justify-center font-title-md shadow-sm">ML</div>
+<span class="absolute -bottom-1 -right-1 bg-primary text-on-primary rounded-full w-4 h-4 flex items-center justify-center text-[10px]">
+<span class="material-symbols-outlined text-[12px]">verified</span>
+</span>
+</div>
+<div>
+<span class="font-title-md text-title-md text-on-surface block leading-tight">Minh Long <span class="font-label-sm text-label-sm text-primary font-normal">(Trưởng nhóm)</span></span>
+<div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+<span class="text-amber-500 font-bold">★ 4.9</span>
+<span>• 18 chuyến thành công</span>
+</div>
+</div>
+</div>
+<!-- Stacked collaborator avatars -->
+<div class="flex items-center -space-x-2 overflow-hidden">
+<div class="w-7 h-7 rounded-full bg-surface-container-high flex items-center justify-center font-label-sm text-label-sm text-on-surface font-semibold shadow-sm">TH</div>
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center font-label-sm text-label-sm text-on-secondary-container font-semibold shadow-sm">MA</div>
+<div class="w-7 h-7 rounded-full bg-tertiary-fixed flex items-center justify-center font-label-sm text-label-sm text-on-tertiary-fixed font-semibold shadow-sm">VN</div>
+<div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center font-label-sm text-label-sm text-on-surface-variant font-semibold shadow-sm">+2</div>
+</div>
+</div>
+<!-- Quick Specs Matrix (4 Columns Bento) -->
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="bg-surface-container-low p-2.5 rounded-xl space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">payments</span>
+<span>Ngân sách dự kiến</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-on-surface block" id="preview-budget-val">~3.500.000 đ</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-xl space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">cake</span>
+<span>Độ tuổi phù hợp</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-on-surface block" id="preview-age-val">20 - 32 tuổi</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-xl space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">wc</span>
+<span>Giới tính mong muốn</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-on-surface block" id="preview-gender-val">Tất cả (Nam &amp; Nữ)</span>
+</div>
+<div class="bg-surface-container-low p-2.5 rounded-xl space-y-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">groups</span>
+<span>Thành viên hiện tại</span>
+</span>
+<span class="font-title-md text-title-md font-bold text-primary block" id="preview-members-val">5/8 người (Còn 3)</span>
+</div>
+</div>
+<!-- Dynamic Preview Tags -->
+<div class="space-y-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Phong cách nhóm:</span>
+<div class="flex flex-wrap gap-1.5 pt-1" id="preview-tags-list">
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary/10 text-primary font-medium">#Check-in sống ảo</span>
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary/10 text-primary font-medium">#Ẩm thực đường phố</span>
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary/10 text-primary font-medium">#Khám phá văn hóa</span>
+<span class="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary/10 text-primary font-medium">#Thích chụp ảnh</span>
+</div>
+</div>
+<!-- Intro Quote Excerpt -->
+<div class="bg-surface-container-low/60 rounded-xl p-space-sm relative">
+<span class="material-symbols-outlined text-[18px] text-primary/40 absolute top-2 left-2">format_quote</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant italic pl-5 line-clamp-3" id="preview-intro-text">
+                Chào các bạn! Nhóm mình gồm 5 người (3 nam, 2 nữ tuổi từ 22-28) vui vẻ, dễ tính, đam mê ăn uống và chụp ảnh. Lịch trình khám phá Đà Nẵng - Hội An đã chốt 85%, cần tìm thêm 3 bạn cùng gu để cùng thuê xe, chia sẻ tiền phòng và thử trọn các món ngon miền Trung!
+              </p>
+</div>
+<!-- Mock Public Button (How outsiders see it) -->
+<div class="pt-space-xs">
+<button class="w-full h-11 bg-primary text-on-primary font-label-lg text-label-lg font-bold rounded-xl flex items-center justify-center gap-2 opacity-95 cursor-not-allowed shadow-sm" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">how_to_reg</span>
+<span>Gửi yêu cầu tham gia chuyến đi (Chế độ xem trước)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Publishing Controls & Actions Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm space-y-space-md">
+<div class="space-y-space-sm">
+<button class="w-full h-12 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-title-md text-title-md font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.99]" id="btn-save-publish" type="button">
+<span class="material-symbols-outlined text-[20px]">send</span>
+<span>Cập nhật cài đặt công khai</span>
+</button>
+<button class="w-full h-10 bg-surface-container-lowest hover:bg-error/5 text-error rounded-xl font-label-lg text-label-lg font-semibold transition-all flex items-center justify-center gap-2" id="btn-unpublish" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility_off</span>
+<span>Gỡ công khai chuyến đi (Chuyển về Bản nháp)</span>
+</button>
+</div>
+<div class="pt-space-xs space-y-2 text-center">
+<a class="inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline font-semibold" href="#">
+<span>Xem trực tiếp trên trang Khám phá</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</a>
+<p class="font-label-sm text-label-sm text-on-surface-variant leading-relaxed">
+              Mọi thay đổi sẽ có hiệu lực ngay lập tức đối với người dùng đang duyệt chuyến đi trên VietMate.
+            </p>
+</div>
+</div>
+<!-- Group Match Compatibility Tip -->
+<div class="bg-secondary-container/40 rounded-xl p-space-md flex items-center gap-space-md shadow-sm">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<div class="text-on-surface space-y-0.5">
+<h4 class="font-title-md text-title-md font-bold">VietMate Smart Match</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Hệ thống sẽ lọc trước các ứng viên có lịch sử du lịch uy tín và xác minh CCCD/Hộ chiếu.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+    (function() {
+      // 1. Textarea Sync with Preview
+      const tripIntro = document.getElementById('trip-intro');
+      const charCount = document.getElementById('char-count');
+      const previewIntroText = document.getElementById('preview-intro-text');
+
+      if (tripIntro && charCount && previewIntroText) {
+        tripIntro.addEventListener('input', (e) => {
+          const val = e.target.value;
+          charCount.textContent = `${val.length} / 500 ký tự`;
+          previewIntroText.textContent = val.trim() ? val : 'Chưa có lời nhắn gửi giới thiệu...';
+        });
+      }
+
+      // 2. Stepper for Slots
+      let currentSlots = 3;
+      const totalMembers = 5;
+      const btnDecrease = document.getElementById('btn-decrease');
+      const btnIncrease = document.getElementById('btn-increase');
+      const slotsNumber = document.getElementById('slots-number');
+      const previewSlotsText = document.getElementById('preview-slots-text');
+      const previewMembersVal = document.getElementById('preview-members-val');
+
+      function updateSlots() {
+        if (slotsNumber) slotsNumber.textContent = currentSlots;
+        if (previewSlotsText) previewSlotsText.textContent = `Đang nhận thêm ${currentSlots} người`;
+        if (previewMembersVal) previewMembersVal.textContent = `${totalMembers}/${totalMembers + currentSlots} người (Còn ${currentSlots})`;
+      }
+
+      if (btnDecrease && btnIncrease) {
+        btnDecrease.addEventListener('click', () => {
+          if (currentSlots > 1) {
+            currentSlots--;
+            updateSlots();
+          }
+        });
+        btnIncrease.addEventListener('click', () => {
+          if (currentSlots < 10) {
+            currentSlots++;
+            updateSlots();
+          }
+        });
+      }
+
+      // 3. Age Range Slider
+      const ageSlider = document.getElementById('age-slider');
+      const ageRangeDisplay = document.getElementById('age-range-display');
+      const previewAgeVal = document.getElementById('preview-age-val');
+
+      if (ageSlider && ageRangeDisplay && previewAgeVal) {
+        ageSlider.addEventListener('input', (e) => {
+          const maxAge = e.target.value;
+          const label = `20 - ${maxAge} tuổi`;
+          ageRangeDisplay.textContent = label;
+          previewAgeVal.textContent = label;
+        });
+      }
+
+      // 4. Gender Selector
+      const genderButtons = document.querySelectorAll('.gender-btn');
+      const previewGenderVal = document.getElementById('preview-gender-val');
+
+      genderButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          genderButtons.forEach(b => {
+            b.className = 'gender-btn py-2.5 px-space-md rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all bg-surface-container-low text-on-surface hover:bg-surface-container';
+          });
+          btn.className = 'gender-btn py-2.5 px-space-md rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 transition-all bg-primary-container text-on-primary font-semibold shadow-sm';
+
+          const gender = btn.getAttribute('data-gender');
+          if (previewGenderVal) {
+            if (gender === 'female') previewGenderVal.textContent = 'Chỉ Nữ';
+            else if (gender === 'male') previewGenderVal.textContent = 'Chỉ Nam';
+            else previewGenderVal.textContent = 'Tất cả (Nam & Nữ)';
+          }
+        });
+      });
+
+      // 5. Budget Level Selector
+      const budgetButtons = document.querySelectorAll('.budget-btn');
+      const previewBudgetVal = document.getElementById('preview-budget-val');
+
+      budgetButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          budgetButtons.forEach(b => {
+            b.className = 'budget-btn p-space-sm rounded-xl text-center bg-surface-container-low hover:bg-surface-container transition-all';
+            const h = b.querySelector('.font-title-md');
+            if (h) h.className = 'block font-title-md text-title-md text-on-surface';
+            const s = b.querySelector('.font-label-sm');
+            if (s) s.className = 'block font-label-sm text-label-sm text-on-surface-variant mt-0.5';
+          });
+
+          btn.className = 'budget-btn p-space-sm rounded-xl text-center bg-primary-container text-on-primary font-semibold shadow-sm transition-all';
+          const title = btn.querySelector('.font-title-md');
+          if (title) title.className = 'block font-title-md text-title-md text-on-primary';
+          const sub = btn.querySelector('.font-label-sm');
+          if (sub) sub.className = 'block font-label-sm text-label-sm text-on-primary-container opacity-90 mt-0.5';
+
+          if (previewBudgetVal && sub) {
+            previewBudgetVal.textContent = sub.textContent.trim();
+          }
+        });
+      });
+
+      // 6. Interactive Tags Selection
+      const chipButtons = document.querySelectorAll('.chip-item');
+      const previewTagsList = document.getElementById('preview-tags-list');
+
+      function syncPreviewTags() {
+        if (!previewTagsList) return;
+        previewTagsList.innerHTML = '';
+        const activeChips = document.querySelectorAll('.chip-item.active');
+        activeChips.forEach(chip => {
+          const textSpan = chip.querySelector('span:nth-child(2)');
+          if (textSpan) {
+            const pill = document.createElement('span');
+            pill.className = 'px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-primary/10 text-primary font-medium';
+            pill.textContent = textSpan.textContent.replace(' ', '');
+            previewTagsList.appendChild(pill);
+          }
+        });
+      }
+
+      chipButtons.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const isActive = chip.classList.contains('active');
+          const lastIcon = chip.querySelector('span:last-child');
+          if (isActive) {
+            chip.classList.remove('active');
+            chip.className = 'chip-item px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-surface-container-low text-on-surface-variant hover:bg-surface-container';
+            if (lastIcon) lastIcon.textContent = 'add';
+          } else {
+            chip.classList.add('active');
+            chip.className = 'chip-item active px-3.5 py-1.5 rounded-full font-label-md text-label-md flex items-center gap-1.5 transition-all bg-secondary-container text-primary font-semibold shadow-sm';
+            if (lastIcon) lastIcon.textContent = 'close';
+          }
+          syncPreviewTags();
+        });
+      });
+
+      // 7. Master Toggle Publish Switch
+      const togglePublish = document.getElementById('toggle-publish');
+      const statusIndicatorBadge = document.getElementById('status-indicator-badge');
+      const statusPing = document.getElementById('status-ping');
+      const statusDot = document.getElementById('status-dot');
+      const badgePublishState = document.getElementById('badge-publish-state');
+      const btnUnpublish = document.getElementById('btn-unpublish');
+      const previewSlotsBadge = document.getElementById('preview-slots-badge');
+
+      function setPublishState(isLive) {
+        if (isLive) {
+          if (statusIndicatorBadge) {
+            statusIndicatorBadge.className = 'font-label-md text-label-md text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-semibold';
+            statusIndicatorBadge.textContent = 'Đang công khai (Live)';
+          }
+          if (badgePublishState) {
+            badgePublishState.className = 'font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium';
+            badgePublishState.textContent = 'Đang hoạt động';
+          }
+          if (statusPing) statusPing.classList.remove('hidden');
+          if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-3 w-3 bg-emerald-500';
+          if (btnUnpublish) btnUnpublish.classList.remove('hidden');
+          if (previewSlotsBadge) previewSlotsBadge.style.opacity = '1';
+        } else {
+          if (statusIndicatorBadge) {
+            statusIndicatorBadge.className = 'font-label-md text-label-md text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full font-semibold';
+            statusIndicatorBadge.textContent = 'Chưa công khai (Bản nháp)';
+          }
+          if (badgePublishState) {
+            badgePublishState.className = 'font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-medium';
+            badgePublishState.textContent = 'Bản nháp riêng tư';
+          }
+          if (statusPing) statusPing.classList.add('hidden');
+          if (statusDot) statusDot.className = 'relative inline-flex rounded-full h-3 w-3 bg-slate-400';
+          if (btnUnpublish) btnUnpublish.classList.add('hidden');
+          if (previewSlotsBadge) previewSlotsBadge.style.opacity = '0.5';
+        }
+      }
+
+      if (togglePublish) {
+        togglePublish.addEventListener('change', (e) => {
+          setPublishState(e.target.checked);
+        });
+      }
+
+      if (btnUnpublish && togglePublish) {
+        btnUnpublish.addEventListener('click', () => {
+          togglePublish.checked = false;
+          setPublishState(false);
+        });
+      }
+
+      // Save notification feedback
+      const btnSave = document.getElementById('btn-save-publish');
+      if (btnSave) {
+        btnSave.addEventListener('click', () => {
+          const originalText = btnSave.innerHTML;
+          btnSave.innerHTML = `<span class="material-symbols-outlined text-[20px] animate-spin">sync</span><span>Đang lưu cập nhật...</span>`;
+          setTimeout(() => {
+            btnSave.innerHTML = `<span class="material-symbols-outlined text-[20px]">check_circle</span><span>Đã cập nhật thành công!</span>`;
+            setTimeout(() => {
+              btnSave.innerHTML = originalText;
+            }, 2000);
+          }, 600);
+        });
+      }
+
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.03)] mt-space-xl"><div class="max-w-[1440px] mx-auto px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-xl"><div class="space-y-space-md"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary"><span class="material-symbols-outlined text-[20px]">explore</span></div><span class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">VietMate</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Nền tảng đồng hành lập kế hoạch du lịch nhóm thông minh, tối ưu trải nghiệm và gắn kết mọi hành trình khắp Việt Nam.</p><div class="flex items-center gap-space-sm pt-space-xs"><div class="flex items-center gap-space-xs px-space-sm py-1 bg-surface-container-low rounded-lg text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[16px]">language</span><span>Tiếng Việt</span></div><div class="flex items-center gap-space-xs px-space-sm py-1 bg-surface-container-low rounded-lg text-on-surface-variant font-label-sm text-label-sm"><span class="material-symbols-outlined text-[16px]">payments</span><span>VND (₫)</span></div></div></div><div class="space-y-space-sm"><h3 class="font-title-md text-title-md text-on-surface">Về VietMate</h3><ul class="space-y-space-xs"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Giới thiệu nền tảng</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Đội ngũ phát triển</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Cơ hội nghề nghiệp</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Tin tức &amp; Báo chí</a></li></ul></div><div class="space-y-space-sm"><h3 class="font-title-md text-title-md text-on-surface">Khám phá &amp; Kế hoạch</h3><ul class="space-y-space-xs"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Lịch trình mẫu 63 tỉnh thành</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Cộng đồng xê dịch</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Công cụ chia tiền nhóm</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Bản đồ điểm đến hot</a></li></ul></div><div class="space-y-space-sm"><h3 class="font-title-md text-title-md text-on-surface">Hỗ trợ &amp; Điều khoản</h3><ul class="space-y-space-xs"><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Trung tâm trợ giúp 24/7</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Chính sách bảo mật</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Điều khoản dịch vụ</a></li><li class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors"><a href="#">Quy chuẩn cộng đồng</a></li></ul></div></div><div class="pt-space-md flex flex-col sm:flex-row items-center justify-between text-on-surface-variant font-label-sm text-label-sm gap-space-sm"><p>© 2025 VietMate Technologies Ltd. Tất cả quyền được bảo lưu.</p><div class="flex items-center gap-space-md"><span class="hover:text-on-surface transition-colors cursor-pointer">Bảo mật thông tin</span><span class="hover:text-on-surface transition-colors cursor-pointer">Khả năng tiếp cận</span><span class="hover:text-on-surface transition-colors cursor-pointer">Sơ đồ trang</span></div></div></div></footer></body></html>
