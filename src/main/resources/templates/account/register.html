@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!-- Màn hình Đăng ký tài khoản (UC01 - Figma Node 23:457) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Đăng ký tài khoản')}"></head>
+<body>
+<div th:replace="~{layout/main :: header('register')}"></div>
+
+<main class="vm-main">
+  <section class="vm-auth">
+    <!-- Ambient Lighting Blobs -->
+    <div class="vm-auth__blob-1" aria-hidden="true"></div>
+    <div class="vm-auth__blob-2" aria-hidden="true"></div>
+
+    <div class="vm-card">
+      <div class="vm-card__head">
+        <span class="vm-pill">
+          <img th:src="@{/images/icon-compass.svg}" alt="" style="width:14px;height:14px">
+          <span>KHÁM PHÁ VIỆT NAM</span>
+        </span>
+        <h1>Tạo tài khoản VietMate</h1>
+        <p>Bắt đầu lên lịch trình và chia sẻ chi phí cùng bạn bè</p>
+      </div>
+
+      <!-- General Error Alert -->
+      <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}">
+        <img class="vm-alert__icon" th:src="@{/images/alert-circle.svg}" alt="Lỗi">
+        <div class="vm-alert__body">
+          <strong>Đăng ký không thành công</strong>
+          <span th:text="${errorMessage}">Vui lòng kiểm tra lại thông tin.</span>
+        </div>
+      </div>
+
+      <form class="vm-form" th:action="@{/register}" th:object="${registerRequest}" method="post">
+        <!-- Field 1: Họ và tên -->
+        <div class="vm-field">
+          <label class="vm-label" for="fullName">HỌ VÀ TÊN</label>
+          <input class="vm-input" th:field="*{fullName}" id="fullName" placeholder="Nguyễn Văn A" required
+                 th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+          <span class="vm-field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+        </div>
+
+        <!-- Field 2: Email -->
+        <div class="vm-field">
+          <label class="vm-label" for="email">EMAIL</label>
+          <div class="vm-input-wrap vm-input-wrap--has-icon">
+            <span class="vm-input__icon-left">
+              <img th:src="@{/images/icon-mail.svg}" alt="">
+            </span>
+            <input class="vm-input" th:field="*{email}" id="email" type="email" placeholder="traveler@vietmate.vn" required autocomplete="email"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+          </div>
+          <span class="vm-field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+        </div>
+
+        <!-- Field 3: Mật khẩu -->
+        <div class="vm-field">
+          <label class="vm-label" for="password">MẬT KHẨU</label>
+          <div class="vm-input-wrap vm-input-wrap--has-icon vm-input-wrap--has-action">
+            <span class="vm-input__icon-left">
+              <img th:src="@{/images/icon-lock.svg}" alt="">
+            </span>
+            <input class="vm-input" th:field="*{password}" id="password" type="password" placeholder="••••••••" required autocomplete="new-password"
+                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+            <button type="button" class="vm-input__toggle" onclick="togglePasswordVisibility('password', this)" title="Hiện hoặc ẩn mật khẩu">
+              <img th:src="@{/images/eye.svg}" alt="Ẩn/Hiện mật khẩu">
+            </button>
+          </div>
+          <div class="vm-hint-rule">
+            <img th:src="@{/images/icon-info-hint.svg}" alt="">
+            <span>Tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số</span>
+          </div>
+          <span class="vm-field__error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+        </div>
+
+        <!-- Field 4: Xác nhận mật khẩu -->
+        <div class="vm-field">
+          <label class="vm-label" for="confirmPassword">XÁC NHẬN MẬT KHẨU</label>
+          <div class="vm-input-wrap vm-input-wrap--has-icon vm-input-wrap--has-action">
+            <span class="vm-input__icon-left">
+              <img th:src="@{/images/icon-lock.svg}" alt="">
+            </span>
+            <input class="vm-input" th:field="*{confirmPassword}" id="confirmPassword" type="password" placeholder="••••••••" required autocomplete="new-password"
+                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+            <button type="button" class="vm-input__toggle" onclick="togglePasswordVisibility('confirmPassword', this)" title="Hiện hoặc ẩn xác nhận mật khẩu">
+              <img th:src="@{/images/eye.svg}" alt="Ẩn/Hiện mật khẩu">
+            </button>
+          </div>
+          <span class="vm-field__error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+        </div>
+
+        <!-- Terms & Conditions Checkbox -->
+        <div class="vm-field">
+          <label class="vm-check">
+            <input type="checkbox" th:field="*{agreeTerms}" id="agreeTerms" required>
+            <span>Tôi đồng ý với <a th:href="@{/terms}" style="color:var(--vm-primary);font-weight:500">Điều khoản dịch vụ</a> và <a th:href="@{/privacy}" style="color:var(--vm-primary);font-weight:500">Chính sách quyền riêng tư</a> của VietMate</span>
+          </label>
+          <span class="vm-field__error" th:if="${#fields.hasErrors('agreeTerms')}" th:errors="*{agreeTerms}"></span>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="vm-btn vm-btn--primary vm-btn--block" type="submit">Đăng ký →</button>
+      </form>
+
+      <!-- Social Registration Divider -->
+      <div class="vm-divider">Hoặc đăng ký bằng</div>
+
+      <!-- Google Quick Registration -->
+      <a class="vm-btn vm-btn--soft vm-btn--block" th:href="@{/oauth2/authorization/google}">
+        <img th:src="@{/images/google.svg}" alt="Google" style="width:18px;height:18px">
+        <span>Tiếp tục với Google</span>
+      </a>
+
+      <!-- Bottom Link -->
+      <p class="vm-switch">Đã có tài khoản? <a th:href="@{/sign-in}">Đăng nhập</a></p>
+    </div>
+
+    <!-- Value Props Micro-Bar (Figma 23:552) -->
+    <div class="vm-value-props">
+      <span class="vm-value-props__item">
+        <img th:src="@{/images/icon-shield-sm.svg}" alt="" style="width:14px;height:14px">
+        <span>Lập nhóm không giới hạn</span>
+      </span>
+      <span class="vm-value-props__dot">•</span>
+      <span class="vm-value-props__item">
+        <img th:src="@{/images/icon-lock-sm.svg}" alt="" style="width:14px;height:14px">
+        <span>Chia tiền sòng phẳng</span>
+      </span>
+      <span class="vm-value-props__dot">•</span>
+      <span class="vm-value-props__item">
+        <img th:src="@{/images/icon-support-sm.svg}" alt="" style="width:14px;height:14px">
+        <span>Bảo mật dữ liệu tuyệt đối</span>
+      </span>
+    </div>
+  </section>
+</main>
+
+<div th:replace="~{layout/main :: footer}"></div>
+
+<script>
+  function togglePasswordVisibility(fieldId, btn) {
+    const input = document.getElementById(fieldId);
+    if (!input) return;
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.style.opacity = '0.5';
+    } else {
+      input.type = 'password';
+      btn.style.opacity = '1';
+    }
+  }
+</script>
+</body>
+</html>

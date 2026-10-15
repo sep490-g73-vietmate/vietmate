@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- Màn hình Xác thực email (UC02 - Figma Node 23:654) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Xác thực email')}"></head>
+<body>
+<div th:replace="~{layout/main :: header('')}"></div>
+
+<main class="vm-main">
+  <section class="vm-auth">
+    <!-- Ambient Lighting Blobs -->
+    <div class="vm-auth__blob-1" aria-hidden="true"></div>
+    <div class="vm-auth__blob-2" aria-hidden="true"></div>
+
+    <div class="vm-card" style="max-width: 440px;">
+      <div class="vm-card__head" style="margin-bottom: 16px;">
+        <span class="vm-pill">
+          <img th:src="@{/images/icon-shield-badge.svg}" alt="" style="width:14px;height:14px">
+          <span>BẢO MẬT TÀI KHOẢN</span>
+        </span>
+        <h1>Xác thực email</h1>
+        <p>Nhập mã gồm 6 chữ số đã gửi tới hộp thư của bạn</p>
+
+        <!-- Destination Email Pill -->
+        <div class="vm-email-pill" th:if="${email != null and !email.isEmpty()}">
+          <img th:src="@{/images/icon-mail.svg}" alt="" style="width:14px;height:14px">
+          <span th:text="${email}">nguyenvana@gmail.com</span>
+          <a class="vm-email-pill__edit" th:href="@{/register}" title="Đổi email">
+            <img th:src="@{/images/icon-edit-pencil.svg}" alt="Sửa">
+          </a>
+        </div>
+      </div>
+
+      <!-- Error Banner Directly Below Header / Inputs -->
+      <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}">
+        <img class="vm-alert__icon" th:src="@{/images/alert-circle.svg}" alt="Lỗi">
+        <div class="vm-alert__body">
+          <strong>Xác thực thất bại</strong>
+          <span th:text="${errorMessage}">Mã không đúng hoặc đã hết hạn</span>
+        </div>
+      </div>
+
+      <!-- Resent Notification -->
+      <div class="vm-alert vm-alert--success" th:if="${param.resent}">
+        <div class="vm-alert__body">
+          <strong>Đã gửi lại mã mới</strong>
+          <span>Vui lòng kiểm tra hộp thư email của bạn (hoặc console server ở chế độ dev).</span>
+        </div>
+      </div>
+
+      <!-- Verification Form -->
+      <form id="verifyForm" class="vm-form" th:action="@{/verify-email}" method="post">
+        <input type="hidden" name="email" th:value="${email}">
+        <input type="hidden" id="fullCode" name="code" th:value="${code}">
+
+        <!-- 6-digit OTP Inputs Flex Grid (Figma 23:679) -->
+        <div class="vm-otp-grid">
+          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" autofocus autocomplete="one-time-code" data-index="0">
+          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
+          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
+          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
+          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="4">
+          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="5">
+        </div>
+
+        <!-- Countdown Expiry Timer (Figma 23:703) -->
+        <div class="vm-countdown">
+          <img th:src="@{/images/icon-clock-timer.svg}" alt="" style="width:15px;height:15px">
+          <span>Mã có hiệu lực trong: <strong id="timer">15:00</strong></span>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="vm-btn vm-btn--primary vm-btn--block" type="submit">Xác nhận →</button>
+      </form>
+
+      <!-- Resend & Help Interactivity (Figma 23:716) -->
+      <form th:action="@{/resend-verification}" method="post" style="margin:0">
+        <input type="hidden" name="email" th:value="${email}">
+        <div class="vm-resend">
+          <span>Chưa nhận được mã? </span>
+          <button type="submit">Gửi lại mã</button>
+        </div>
+      </form>
+
+      <!-- Back to Registration / Switch Account Links (Figma 23:720) -->
+      <div class="vm-back-links">
+        <a th:href="@{/register}">Quay lại đăng ký</a>
+        <span>|</span>
+        <a th:href="@{/sign-in}">Tài khoản khác</a>
+      </div>
+    </div>
+
+    <!-- Bottom Security and Trust Badges (Figma 23:734) -->
+    <div class="vm-trust">
+      <span class="vm-trust-item">
+        <img th:src="@{/images/icon-lock-sm.svg}" alt="">
+        <span>Bảo mật SSL 256-bit</span>
+      </span>
+      <span class="vm-trust-dot" aria-hidden="true"></span>
+      <span class="vm-trust-item">
+        <img th:src="@{/images/icon-mail-fast.svg}" alt="" style="width:14px;height:14px">
+        <span>Mã tức thì qua email</span>
+      </span>
+      <span class="vm-trust-dot" aria-hidden="true"></span>
+      <span class="vm-trust-item">
+        <img th:src="@{/images/icon-support-sm.svg}" alt="">
+        <span>Hỗ trợ 24/7</span>
+      </span>
+    </div>
+  </section>
+</main>
+
+<div th:replace="~{layout/main :: footer}"></div>
+
+<script>
+  // OTP input auto-advance and paste handling
+  const otpInputs = document.querySelectorAll('.vm-otp-input');
+  const fullCodeInput = document.getElementById('fullCode');
+  const verifyForm = document.getElementById('verifyForm');
+
+  function updateFullCode() {
+    let code = '';
+    otpInputs.forEach(input => code += input.value);
+    fullCodeInput.value = code;
+  }
+
+  otpInputs.forEach((input, index) => {
+    input.addEventListener('input', (e) => {
+      const val = e.target.value.replace(/[^0-9]/g, '');
+      input.value = val ? val[0] : '';
+      updateFullCode();
+      if (input.value && index < otpInputs.length - 1) {
+        otpInputs[index + 1].focus();
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && index > 0) {
+        otpInputs[index - 1].focus();
+      }
+    });
+
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const pasteData = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '');
+      if (pasteData) {
+        for (let i = 0; i < otpInputs.length; i++) {
+          otpInputs[i].value = pasteData[i] || '';
+        }
+        updateFullCode();
+        const nextIndex = Math.min(pasteData.length, otpInputs.length - 1);
+        otpInputs[nextIndex].focus();
+      }
+    });
+  });
+
+  // Countdown timer 15:00
+  let timeLeft = 15 * 60;
+  const timerElement = document.getElementById('timer');
+  const timerInterval = setInterval(() => {
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timerElement.textContent = '00:00 (Hết hạn)';
+      timerElement.style.color = 'var(--vm-error)';
+      return;
+    }
+    timeLeft--;
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerElement.textContent = `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+  }, 1000);
+</script>
+</body>
+</html>

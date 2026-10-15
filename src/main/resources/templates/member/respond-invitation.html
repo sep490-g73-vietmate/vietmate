@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Respond to Invitation – VietMate</title>
+</head>
+<!-- SCR-18 Respond to Invitation | module: member | owner: Bắc | UC34. Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-background font-body-md text-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-[1440px] mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm group" data-path="bang-dieu-khien" href="#"><div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-[24px]">explore</span></div><span class="font-headline-sm text-headline-sm text-primary tracking-tight">VietMate</span></a><nav class="hidden md:flex items-center gap-space-xs" data-active-classes="bg-secondary-container text-on-secondary-fixed font-title-md"><a aria-current="page" class="px-space-md py-space-sm rounded-xl transition-all bg-secondary-container text-on-secondary-fixed font-title-md" data-path="bang-dieu-khien" href="#">Bảng điều khiển</a><a class="px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a><a class="px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a></nav></div><div class="flex items-center gap-space-md"><button class="relative p-space-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-xl transition-colors focus:outline-none" type="button"><span class="material-symbols-outlined text-[24px]">notifications</span><span class="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-tertiary font-label-sm text-label-sm text-on-tertiary leading-none">3</span></button><div class="relative group"><button class="flex items-center gap-space-sm p-space-xs pr-space-md rounded-xl bg-surface-container-low hover:bg-surface-container-high transition-colors focus:outline-none" type="button"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label-lg text-label-lg text-on-surface hidden sm:inline-block">Minh Long</span><span class="material-symbols-outlined text-[20px] text-on-surface-variant">expand_more</span></button><div class="absolute right-0 top-full mt-space-xs w-56 bg-surface-container-lowest rounded-xl shadow-[0_4px_6px_-1px_rgba(15,23,42,0.07),0_2px_4px_-2px_rgba(15,23,42,0.05)] py-space-xs hidden group-hover:block transition-all z-50"><div class="px-space-md py-space-sm"><p class="font-label-lg text-label-lg text-on-surface font-semibold">Minh Long</p><p class="font-body-sm text-body-sm text-on-surface-variant">minhlong@vietmate.vn</p></div><div class="h-px bg-surface-container-high my-space-xs"></div><a class="flex items-center gap-space-sm px-space-md py-space-sm font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="ho-so-ca-nhan" href="#"><span class="material-symbols-outlined text-[18px]">account_circle</span>Hồ sơ</a><a class="flex items-center gap-space-sm px-space-md py-space-sm font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="ban-be" href="#"><span class="material-symbols-outlined text-[18px]">group</span>Bạn bè</a><a class="flex items-center gap-space-sm px-space-md py-space-sm font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="lich-su-chuyen-di" href="#"><span class="material-symbols-outlined text-[18px]">history</span>Lịch sử chuyến đi</a><div class="h-px bg-surface-container-high my-space-xs"></div><a class="flex items-center gap-space-sm px-space-md py-space-sm font-label-lg text-label-lg text-tertiary hover:bg-surface-container-high transition-colors" data-path="dang-nhap" href="#"><span class="material-symbols-outlined text-[18px]">logout</span>Đăng xuất</a></div></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Interactive State Switcher Bar (Demo Showcase) -->
+<section class="w-full bg-surface-container-low/80 backdrop-blur-sm sticky top-16 z-30 px-margin py-space-sm shadow-sm">
+<div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">tune</span>
+<span class="font-label-lg text-label-lg text-on-surface font-semibold">Chế độ xem mẫu:</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant hidden md:inline">Chuyển đổi trạng thái phản hồi lời mời</span>
+</div>
+<div class="inline-flex p-1 bg-surface-container rounded-xl shadow-inner gap-1">
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 bg-surface-container-lowest text-primary shadow-sm font-semibold" id="btn-state-valid" onclick="switchInviteState('valid')" type="button">
+<span class="material-symbols-outlined text-[18px]">mark_email_read</span>
+<span>1. Lời mời hợp lệ (Chấp nhận / Từ chối)</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium" id="btn-state-expired" onclick="switchInviteState('expired')" type="button">
+<span class="material-symbols-outlined text-[18px]">history_toggle_off</span>
+<span>2. Lời mời hết hiệu lực / Thu hồi</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Canvas Body -->
+<div class="w-full py-space-xl px-margin flex items-center justify-center relative">
+<!-- Decorative Ambient Soft Glows -->
+<div class="absolute top-10 left-1/2 -translate-x-1/2 w-[760px] h-[340px] bg-gradient-to-br from-primary-fixed/25 via-secondary-container/20 to-transparent blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute bottom-10 right-1/4 w-[420px] h-[280px] bg-gradient-to-tl from-tertiary-fixed/20 via-primary-fixed/10 to-transparent blur-3xl pointer-events-none -z-10"></div>
+<!-- ========================================================================= -->
+<!-- STATE 1: LỜI MỜI HỢP LỆ (VALID INVITATION CARD - ~820px MAX WIDTH)         -->
+<!-- ========================================================================= -->
+<article class="w-full max-w-[820px] bg-surface-container-lowest rounded-xl shadow-lg transition-all duration-300 overflow-hidden flex flex-col" id="view-valid-invite">
+<!-- 1. Header Banner & Host Info -->
+<header class="p-space-lg sm:p-space-xl bg-gradient-to-b from-surface-container-low to-surface-container-lowest flex flex-col gap-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-semibold tracking-wide shadow-xs">
+<span class="material-symbols-outlined text-[16px]">forward_to_inbox</span>
+            Lời mời tham gia chuyến đi mới
+          </span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant bg-surface-container-high px-2.5 py-1 rounded-full">
+<span class="material-symbols-outlined text-[14px]">schedule</span>
+            Gửi 2 giờ trước
+          </span>
+</div>
+<div class="space-y-space-xs">
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">
+            Minh Long đã mời bạn cùng đồng hành
+          </h1>
+<div class="relative bg-surface-container-low p-space-md rounded-xl mt-space-sm">
+<p class="font-body-md text-body-md text-on-surface italic leading-relaxed">
+              “Chào bạn! Nhóm chúng mình đang lên kế hoạch khám phá miền Trung tháng 12 này và rất muốn có bạn đồng hành cùng trải nghiệm những khoảnh khắc tuyệt vời nhất!”
+            </p>
+</div>
+</div>
+<!-- Sender / Host Card -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md pt-space-xs">
+<div class="flex items-center gap-space-md">
+<div class="relative">
+<div class="w-12 h-12 rounded-full bg-primary-container text-on-primary font-title-md text-title-md flex items-center justify-center shadow-md">
+<span>ML</span>
+</div>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-primary text-[14px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Minh Long</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                  Trip Owner • Trưởng nhóm
+                </span>
+</div>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center text-amber-500 font-semibold text-[13px]">
+<span class="material-symbols-outlined text-[16px] mr-0.5" style="font-variation-settings: 'FILL' 1;">star</span>
+                  4.9
+                </span>
+<span>•</span>
+<span>18 chuyến tổ chức thành công</span>
+</div>
+</div>
+</div>
+<a class="self-start sm:self-center inline-flex items-center gap-1 font-label-md text-label-md text-primary hover:underline font-semibold" href="#">
+            Xem hồ sơ cá nhân
+            <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</a>
+</div>
+</header>
+<!-- 2. Hero Cover Photo & Key Trip Meta -->
+<section class="px-space-lg sm:px-space-xl py-space-sm flex flex-col gap-space-md">
+<!-- Cover Photo Banner -->
+<div class="relative w-full aspect-[21/9] sm:h-72 rounded-xl overflow-hidden shadow-sm group">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Stunning aerial view of the Golden Bridge in Ba Na Hills Da Nang Vietnam, supported by giant stone hands emerging from lush green mist-shrouded mountain forest under dramatic cloudy morning sky with modern tourists walking, shot in vibrant travel photography style with blue and golden accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByjrdjM3ycMbNv6l873E7h2y6BV7ZcRIwAn7RK_tTqquNglO53iM7qFveknLAAac07krTQCMxElTiJgdjxMpiEmVrWoO1erJuul7z7S7QHxZVtMKI7SLLrDCMbBJqELCmlyhtQ8OurvMOm5UBI-M77zqG1clt7pcxcQwdxTjUGwZxPQxDCGvev2ewOAtxxFi8SMq-9TNVlk03jTQ9dJhhdm38XPxKx5vNuLm_t1jv1q7bhNj3PLnT8PQ">
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/80 via-on-background/30 to-transparent"></div>
+<!-- Floating Badges -->
+<div class="absolute top-space-md left-space-md flex flex-wrap gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-emerald-700 font-semibold shadow-xs">
+<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Đang mở nhận thành viên
+            </span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md font-label-sm text-label-sm text-on-surface font-semibold shadow-xs">
+<span class="material-symbols-outlined text-primary text-[15px]">location_on</span>
+              Đà Nẵng &amp; Hội An, Việt Nam
+            </span>
+</div>
+<!-- Title inside hero -->
+<div class="absolute bottom-space-md left-space-md right-space-md text-on-primary">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary-fixed font-bold">Chuyến đi gợi ý dành cho bạn</span>
+<h2 class="font-headline-sm sm:font-headline-md text-headline-sm sm:text-headline-md font-bold text-white drop-shadow-sm mt-0.5">
+              Khám phá Đà Nẵng - Hội An cùng hội bạn thân 4N3Đ
+            </h2>
+</div>
+</div>
+<!-- Trip Highlights Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm pt-space-xs">
+<!-- Time -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-primary text-[18px]">calendar_month</span>
+<span>Thời gian</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface font-semibold">15/12 - 19/12/2024</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 ngày 3 đêm</span>
+</div>
+<!-- Destination -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-primary text-[18px]">near_me</span>
+<span>Điểm đến</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface font-semibold">Đà Nẵng - Hội An</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Sơn Trà • Cầu Vàng • Phố Cổ</span>
+</div>
+<!-- Members Stack -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-primary text-[18px]">group</span>
+<span>Thành viên</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface font-semibold">5 / 8 người</span>
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest" title="Minh Long">L</div>
+<div class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest" title="Mai Linh">M</div>
+<div class="w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest" title="Minh Hoàng">H</div>
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm flex items-center justify-center ring-2 ring-surface-container-lowest" title="+2">+2</div>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-emerald-700 font-medium">Còn 3 chỗ trống</span>
+</div>
+<!-- Budget -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center gap-1.5 font-label-sm text-label-sm text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-primary text-[18px]">payments</span>
+<span>Dự kiến ngân sách</span>
+</div>
+<p class="font-title-md text-title-md text-primary font-bold">~3.500.000 ₫</p>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ người (Quỹ chung)</span>
+</div>
+</div>
+</section>
+<!-- 3. Short Itinerary Summary (Timeline View) -->
+<section class="px-space-lg sm:px-space-xl py-space-md flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">route</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Tóm tắt lịch trình dự kiến (4 ngày)</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Lịch trình đã được nhóm hoàn thiện <strong class="text-on-surface">85%</strong> và sẵn sàng đón ý kiến đóng góp từ bạn.
+            </p>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-primary bg-primary-fixed/40 px-3 py-1 rounded-full font-semibold">
+<span class="material-symbols-outlined text-[14px]">tune</span>
+            Linh hoạt điều chỉnh
+          </span>
+</div>
+<!-- Visual Itinerary Days List -->
+<div class="space-y-space-sm">
+<!-- Day 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="flex items-center sm:flex-col items-start gap-2 sm:gap-1 min-w-[120px]">
+<span class="px-2.5 py-1 rounded-lg bg-primary text-on-primary font-label-md text-label-md font-bold">Ngày 1</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">15/12/2024</span>
+</div>
+<div class="flex-1 space-y-1">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Check-in Đà Nẵng &amp; Phố biển Mỹ Khê</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Đón tại Sân bay Quốc tế Đà Nẵng <span class="text-primary font-bold">➔</span> Thưởng thức đặc sản Bánh tráng cuốn thịt heo Đại Lộc <span class="text-primary font-bold">➔</span> Thư giãn biển Mỹ Khê ngắm hoàng hôn <span class="text-primary font-bold">➔</span> Dạo chơi chợ đêm Helio &amp; ẩm thực đường phố.
+              </p>
+</div>
+</div>
+<!-- Day 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="flex items-center sm:flex-col items-start gap-2 sm:gap-1 min-w-[120px]">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-on-surface font-label-md text-label-md font-bold">Ngày 2</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">16/12/2024</span>
+</div>
+<div class="flex-1 space-y-1">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Chinh phục Bà Nà Hills &amp; Bán đảo Sơn Trà</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Trải nghiệm cáp treo kỷ lục &amp; check-in Cầu Vàng sương sớm <span class="text-primary font-bold">➔</span> Thăm Chùa Linh Ứng - Bán đảo Sơn Trà <span class="text-primary font-bold">➔</span> Đỉnh Bàn Cờ hùng vĩ <span class="text-primary font-bold">➔</span> Thưởng thức tiệc hải sản tươi sống Năm Đảnh.
+              </p>
+</div>
+</div>
+<!-- Day 3 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="flex items-center sm:flex-col items-start gap-2 sm:gap-1 min-w-[120px]">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-on-surface font-label-md text-label-md font-bold">Ngày 3</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">17/12/2024</span>
+</div>
+<div class="flex-1 space-y-1">
+<div class="flex items-center gap-2">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Phố cổ Hội An &amp; Thả đèn hoa đăng sông Hoài</h4>
+<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-label-sm text-label-sm font-semibold">Điểm nhấn</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Khám phá Rừng dừa Bảy Mẫu bằng thuyền thúng <span class="text-primary font-bold">➔</span> Tản bộ Phố cổ Hội An &amp; thưởng thức Bánh mì Phượng, trà Mót <span class="text-primary font-bold">➔</span> Du thuyền sông Hoài thả đèn hoa đăng lung linh về đêm.
+              </p>
+</div>
+</div>
+<!-- Day 4 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col sm:flex-row sm:items-start gap-space-md">
+<div class="flex items-center sm:flex-col items-start gap-2 sm:gap-1 min-w-[120px]">
+<span class="px-2.5 py-1 rounded-lg bg-surface-container-highest text-on-surface font-label-md text-label-md font-bold">Ngày 4</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">18-19/12/2024</span>
+</div>
+<div class="flex-1 space-y-1">
+<h4 class="font-title-md text-title-md text-on-surface font-semibold">Đặc sản Chợ Cồn &amp; Tạm biệt Đà Nẵng</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+                Cà phê sáng ngắm Cầu Rồng và sông Hàn thơ mộng <span class="text-primary font-bold">➔</span> Mua sắm chả bò, mực rim me tại Chợ Cồn <span class="text-primary font-bold">➔</span> Check-out và di chuyển ra sân bay về lại TP.HCM / Hà Nội.
+              </p>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Roles & Privileges Callout -->
+<section class="px-space-lg sm:px-space-xl py-space-xs">
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-start gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">shield_person</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Vai trò đề xuất của bạn:</span>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">Thành viên (Member)</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Bạn sẽ có toàn quyền xem chi tiết lộ trình, tham gia bình chọn địa điểm &amp; bữa ăn, cùng lưu giữ kho ảnh chung, và tự động phân chia chi phí minh bạch qua ví nhóm VietMate.
+            </p>
+</div>
+</div>
+</section>
+<!-- 5. Action Buttons & Expiration Footer -->
+<footer class="p-space-lg sm:p-space-xl mt-space-sm bg-surface-container-lowest flex flex-col gap-space-md shadow-inner">
+<!-- Interactive Confirmation Alert Placeholder -->
+<div class="hidden p-space-md rounded-xl text-center font-label-lg text-label-lg transition-all" id="invite-feedback-message"></div>
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<!-- Primary & Secondary CTA Buttons -->
+<div class="flex flex-col sm:flex-row items-center gap-space-sm w-full sm:w-auto">
+<button class="w-full sm:w-auto px-space-xl py-3 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-semibold transition-all duration-200 shadow-md hover:shadow-lg flex items-center justify-center gap-2 focus:ring-4 focus:ring-primary/20" id="btn-accept" onclick="handleAcceptInvite()" type="button">
+<span class="material-symbols-outlined text-[20px]">how_to_reg</span>
+<span>Chấp nhận lời mời</span>
+</button>
+<button class="w-full sm:w-auto px-space-lg py-3 rounded-xl bg-surface-container-low hover:bg-surface-container-high text-on-surface font-title-md text-title-md font-medium transition-all duration-200 flex items-center justify-center gap-2" id="btn-decline" onclick="handleDeclineInvite()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+<span>Từ chối</span>
+</button>
+</div>
+<!-- Auxiliary Link -->
+<div class="flex items-center gap-space-md">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[16px]">bookmark_border</span>
+<span>Lưu xem lại sau</span>
+</button>
+</div>
+</div>
+<!-- Expiry Indicator -->
+<div class="flex items-center justify-between pt-space-xs font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[18px]">timer</span>
+<span>Lời mời này sẽ tự động hết hạn sau <strong>5 ngày</strong> (23:59 ngày 21/12/2024).</span>
+</div>
+<span class="hidden md:inline font-label-sm text-label-sm text-outline">Mã thư mời: #VM-DN2024-8842</span>
+</div>
+</footer>
+</article>
+<!-- ========================================================================= -->
+<!-- STATE 2: LỜI MỜI HẾT HIỆU LỰC / THU HỒI (EXPIRED CARD - ~620px MAX WIDTH) -->
+<!-- ========================================================================= -->
+<article class="hidden w-full max-w-[620px] bg-surface-container-lowest rounded-xl shadow-lg transition-all duration-300 overflow-hidden flex flex-col p-space-xl" id="view-expired-invite">
+<!-- Warning / Expired Icon Hero -->
+<div class="flex flex-col items-center text-center space-y-space-md">
+<div class="w-16 h-16 rounded-2xl bg-tertiary-fixed flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-tertiary text-[36px]" style="font-variation-settings: 'FILL' 1;">history_toggle_off</span>
+</div>
+<div class="space-y-space-xs">
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold uppercase tracking-wider">
+            Không còn khả dụng
+          </span>
+<h2 class="font-headline-md text-headline-md text-on-surface font-bold">
+            Lời mời đã hết hiệu lực hoặc đã bị thu hồi
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed max-w-lg mx-auto">
+            Rất tiếc! Liên kết mời tham gia chuyến đi <strong class="text-on-surface">“Khám phá Đà Nẵng - Hội An cùng hội bạn thân 4N3Đ”</strong> đã vượt quá thời hạn cho phép hoặc người tạo chuyến (Trip Owner) đã thu hồi lời mời này.
+          </p>
+</div>
+</div>
+<!-- Detail Explanations -->
+<div class="my-space-lg p-space-md rounded-xl bg-surface-container-low space-y-space-sm">
+<div class="flex items-center gap-2 font-title-md text-title-md text-on-surface font-semibold">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">help_outline</span>
+<span>Lý do có thể:</span>
+</div>
+<ul class="space-y-2 font-body-sm text-body-sm text-on-surface-variant pl-6 list-disc">
+<li>Liên kết mời tự động vô hiệu hóa sau thời hạn 7 ngày ban hành.</li>
+<li>Chuyến đi này hiện đã đủ số lượng tối đa <strong>(8/8 thành viên)</strong> tham gia.</li>
+<li>Trưởng nhóm (Minh Long) đã tạo liên kết bảo mật mới hoặc đã hủy kế hoạch chuyến đi.</li>
+</ul>
+</div>
+<!-- Instructions & Support -->
+<div class="p-space-md rounded-xl bg-secondary-container/40 flex items-start gap-space-sm mb-space-lg">
+<span class="material-symbols-outlined text-primary text-[22px] shrink-0">contact_support</span>
+<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+<strong>Bạn vẫn muốn tham gia?</strong> Vui lòng nhắn tin trực tiếp cho <strong>Minh Long</strong> để đề xuất cấp thêm chỗ trống hoặc gửi lại thư mời mới nhất.
+        </p>
+</div>
+<!-- Action Navigations -->
+<div class="flex flex-col sm:flex-row items-center gap-space-sm">
+<a class="w-full sm:flex-1 py-3 px-space-lg rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-md text-title-md font-semibold text-center transition-all shadow-sm flex items-center justify-center gap-2" data-path="bang-dieu-khien" href="#">
+<span class="material-symbols-outlined text-[20px]">home</span>
+<span>Về bảng điều khiển</span>
+</a>
+<a class="w-full sm:flex-1 py-3 px-space-lg rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-title-md font-medium text-center transition-all flex items-center justify-center gap-2" data-path="kham-pha-chuyen-di" href="#">
+<span class="material-symbols-outlined text-[20px]">travel_explore</span>
+<span>Khám phá chuyến đi khác</span>
+</a>
+</div>
+</article>
+</div>
+</div>
+<script>
+  function switchInviteState(state) {
+    const validView = document.getElementById('view-valid-invite');
+    const expiredView = document.getElementById('view-expired-invite');
+    const btnValid = document.getElementById('btn-state-valid');
+    const btnExpired = document.getElementById('btn-state-expired');
+
+    if (state === 'valid') {
+      validView.classList.remove('hidden');
+      expiredView.classList.add('hidden');
+      
+      btnValid.className = "flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 bg-surface-container-lowest text-primary shadow-sm font-semibold";
+      btnExpired.className = "flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium";
+    } else {
+      validView.classList.add('hidden');
+      expiredView.classList.remove('hidden');
+
+      btnExpired.className = "flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 bg-surface-container-lowest text-tertiary shadow-sm font-semibold";
+      btnValid.className = "flex items-center gap-1.5 px-space-md py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-medium";
+    }
+  }
+
+  function handleAcceptInvite() {
+    const box = document.getElementById('invite-feedback-message');
+    const btnAccept = document.getElementById('btn-accept');
+    const btnDecline = document.getElementById('btn-decline');
+
+    box.className = "p-space-md rounded-xl text-center font-label-lg text-label-lg transition-all bg-emerald-100 text-emerald-800 flex items-center justify-center gap-2";
+    box.innerHTML = "<span class='material-symbols-outlined text-[20px]'>check_circle</span> Tuyệt vời! Bạn đã tham gia thành công. Đang chuyển hướng vào chuyến đi...";
+    box.classList.remove('hidden');
+
+    btnAccept.disabled = true;
+    btnDecline.disabled = true;
+    btnAccept.classList.add('opacity-50', 'pointer-events-none');
+    btnDecline.classList.add('opacity-50', 'pointer-events-none');
+  }
+
+  function handleDeclineInvite() {
+    if (confirm('Bạn có chắc chắn muốn từ chối lời mời này không? Minh Long sẽ nhận được thông báo.')) {
+      const box = document.getElementById('invite-feedback-message');
+      const btnAccept = document.getElementById('btn-accept');
+      const btnDecline = document.getElementById('btn-decline');
+
+      box.className = "p-space-md rounded-xl text-center font-label-lg text-label-lg transition-all bg-surface-container-high text-on-surface-variant flex items-center justify-center gap-2";
+      box.innerHTML = "<span class='material-symbols-outlined text-[20px]'>info</span> Bạn đã từ chối lời mời tham gia chuyến đi này.";
+      box.classList.remove('hidden');
+
+      btnAccept.disabled = true;
+      btnDecline.disabled = true;
+      btnAccept.classList.add('opacity-50', 'pointer-events-none');
+      btnDecline.classList.add('opacity-50', 'pointer-events-none');
+    }
+  }
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="max-w-[1440px] mx-auto px-margin py-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter"><div class="space-y-space-sm"><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-xl bg-primary-container text-on-primary flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">explore</span></div><span class="font-headline-sm text-headline-sm text-primary tracking-tight">VietMate</span></div><p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">Nền tảng đồng hành lập kế hoạch du lịch nhóm thông minh khắp Việt Nam. Kết nối bạn bè, tối ưu lộ trình và quản trị ngân sách dễ dàng.</p></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Về VietMate</h4><ul class="space-y-space-sm"><li class="font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Giới thiệu nền tảng</a></li><li class="font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Cẩm nang du lịch Việt</a></li><li class="font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Tuyển dụng</a></li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Hỗ trợ &amp; Pháp lý</h4><ul class="space-y-space-sm"><li class="font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Trung tâm trợ giúp</a></li><li class="font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Điều khoản dịch vụ</a></li><li class="font-body-sm text-body-sm"><a class="text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Chính sách bảo mật</a></li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Ngôn ngữ &amp; Khu vực</h4><div class="flex items-center gap-space-sm p-space-sm bg-surface-container-low rounded-xl"><span class="material-symbols-outlined text-on-surface-variant text-[20px]">language</span><span class="font-label-lg text-label-lg text-on-surface">Tiếng Việt (VN)</span></div><p class="font-label-sm text-label-sm text-on-surface-variant mt-space-sm">Đơn vị tiền tệ: VNĐ (₫)</p></div></div><div class="h-px bg-surface-container-high my-space-lg"></div><div class="flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-md text-label-md text-on-surface-variant"><p>© 2025 VietMate. Đồng hành khám phá Việt Nam. Bản quyền được bảo lưu.</p><div class="flex items-center gap-space-md"><span class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[16px]">verified</span> An toàn &amp; Bảo mật</span></div></div></div></footer></body></html>
