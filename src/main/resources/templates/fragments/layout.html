@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- T13 - Fragment dùng chung (head, header, footer) chuẩn hóa theo Figma VietMate_UI -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' - VietMate'">VietMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&subset=vietnamese&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="vm-header" th:fragment="header(active)">
+  <div class="vm-container vm-header__inner">
+    <div class="vm-header__left">
+      <a class="vm-brand" th:href="@{/}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <span class="vm-brand__text">VietMate</span>
+      </a>
+      <nav class="vm-nav">
+        <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+        <a th:href="@{/trips/recommended}" th:classappend="${active}=='recommended' ? 'active'">Chuyến đi đề xuất</a>
+        <a th:href="@{/guide}" th:classappend="${active}=='guide' ? 'active'">Cẩm nang du lịch</a>
+      </nav>
+    </div>
+    <div class="vm-header__right">
+      <!-- Guest State (Figma SCR-01 / SCR-04) -->
+      <th:block sec:authorize="!isAuthenticated()">
+        <a class="vm-btn vm-btn--ghost" th:href="@{/login}">Đăng nhập</a>
+        <a class="vm-btn vm-btn--primary" th:href="@{/register}">Đăng ký</a>
+      </th:block>
+      <!-- Authenticated State (Figma SCR-10 / 23:3335) -->
+      <th:block sec:authorize="isAuthenticated()">
+        <a class="vm-btn vm-btn--ghost" th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
+        <div class="vm-header__actions">
+          <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
+            <img th:src="@{/images/bell.svg}" alt="Thông báo">
+            <span class="vm-badge">3</span>
+          </a>
+          <a class="vm-user-menu" th:href="@{/profile}" title="Hồ sơ của tôi">
+            <span class="vm-avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
+            <span class="vm-user-menu__name" sec:authentication="name">Traveler</span>
+            <img th:src="@{/images/chevron-down.svg}" alt="" class="vm-user-menu__chevron">
+          </a>
+          <form th:action="@{/logout}" method="post" style="margin:0;display:inline">
+            <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit" title="Đăng xuất">Đăng xuất</button>
+          </form>
+        </div>
+      </th:block>
+    </div>
+  </div>
+</header>
+
+<footer class="vm-footer" th:fragment="footer">
+  <div class="vm-container">
+    <div class="vm-footer__cols">
+      <div>
+        <a class="vm-brand" th:href="@{/}">
+          <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+          <span class="vm-brand__text">VietMate</span>
+        </a>
+        <p class="vm-footer__about">Nền tảng lập kế hoạch du lịch nhóm thông minh, kết nối bạn bè và khám phá vẻ đẹp Việt Nam cùng nhau.</p>
+      </div>
+      <div>
+        <h4>Về VietMate</h4>
+        <ul>
+          <li><a th:href="@{/about}">Giới thiệu</a></li>
+          <li><a th:href="@{/team}">Đội ngũ</a></li>
+          <li><a th:href="@{/careers}">Cơ hội nghề nghiệp</a></li>
+          <li><a th:href="@{/news}">Báo chí &amp; Tin tức</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Khám phá &amp; Kế hoạch</h4>
+        <ul>
+          <li><a th:href="@{/trips/community}">Chuyến đi cộng đồng</a></li>
+          <li><a th:href="@{/trips/smart-planner}">Lên lịch trình thông minh</a></li>
+          <li><a th:href="@{/trips/split-expenses}">Chia sẻ chi phí nhóm</a></li>
+          <li><a th:href="@{/guide}">Cẩm nang du lịch</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hỗ trợ &amp; Điều khoản</h4>
+        <ul>
+          <li><a th:href="@{/help}">Trung tâm trợ giúp</a></li>
+          <li><a th:href="@{/community-rules}">Quy tắc cộng đồng</a></li>
+          <li><a th:href="@{/terms}">Điều khoản dịch vụ</a></li>
+          <li><a th:href="@{/privacy}">Chính sách bảo mật</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="vm-footer__bar">
+      <span>© 2025 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</span>
+      <nav>
+        <a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

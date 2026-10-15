@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- SCR-15: Admin Dashboard Placeholder (Figma Node 23:18619) -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Bảng điều khiển quản trị - VietMate')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header('admin')}"></div>
+
+<main class="vm-main" style="padding: 40px 0; background-color: var(--vm-bg);">
+  <div class="vm-container">
+    <!-- Header Admin Card -->
+    <div class="vm-card" style="max-width: 100%; margin-bottom: 24px; padding: 32px; border-left: 4px solid #7c3aed;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+          <span class="vm-pill" style="margin-bottom: 8px; background: #f3e8ff; color: #7c3aed;">
+            <img th:src="@{/images/icon-shield-badge.svg}" alt="" style="width:14px;height:14px">
+            <span>BẢNG ĐIỀU KHIỂN HỆ THỐNG</span>
+          </span>
+          <h1 style="font-size: 28px; margin: 8px 0 4px; color: var(--vm-text);">
+            Quản trị viên: <span sec:authentication="name" style="color:#7c3aed">Admin</span> 🛡️
+          </h1>
+          <p style="color: var(--vm-text-muted); margin:0;">
+            Quản lý thành viên, kiểm duyệt nội dung và theo dõi hoạt động nền tảng VietMate.
+          </p>
+        </div>
+        <div>
+          <span style="display:inline-block; padding: 6px 14px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-weight: 600; font-size: 13px;">
+            ROLE_ADMIN
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Admin Stats -->
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
+      <div class="vm-card" style="max-width: 100%; padding: 24px;">
+        <span style="font-size: 13px; color: var(--vm-text-muted); font-weight: 500;">TRẠNG THÁI HỆ THỐNG</span>
+        <div style="font-size: 24px; font-weight: 700; color: #10b981; margin: 8px 0;">Đang hoạt động</div>
+        <span style="font-size: 13px; color: var(--vm-text-muted);">MySQL 8.0 &amp; Spring Boot</span>
+      </div>
+
+      <div class="vm-card" style="max-width: 100%; padding: 24px;">
+        <span style="font-size: 13px; color: var(--vm-text-muted); font-weight: 500;">QUẢN LÝ NGƯỜI DÙNG</span>
+        <div style="font-size: 24px; font-weight: 700; color: #7c3aed; margin: 8px 0;">Phân quyền &amp; Khóa</div>
+        <span style="font-size: 13px; color: var(--vm-text-muted);">Chặn các tài khoản vi phạm (BANNED)</span>
+      </div>
+    </div>
+
+    <!-- Info banner for Admin -->
+    <div class="vm-alert vm-alert--success" style="max-width: 100%;">
+      <div class="vm-alert__body">
+        <strong>Phân quyền quản trị viên thành công!</strong>
+        <span>
+          Người dùng có vai trò ADMIN được tự động chuyển hướng về /admin/dashboard theo đúng yêu cầu BR-06.
+        </span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

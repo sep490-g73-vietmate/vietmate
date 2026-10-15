@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Hồ sơ của tôi')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('profile')}"></header>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+
+    <!-- Breadcrumb -->
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/}">Trang chủ</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/dashboard}">Bảng điều khiển</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Hồ sơ của tôi</span>
+    </nav>
+
+    <!-- Header & Headline -->
+    <div class="vm-profile-head">
+      <div class="vm-profile-title-wrap">
+        <h1>
+          Hồ sơ của tôi
+          <span class="vm-badge-verified" th:if="${user != null and (user.isVerified or user.emailVerified)}">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+            </svg>
+            Đã xác thực danh tính
+          </span>
+        </h1>
+        <p class="vm-profile-desc">Quản lý thông tin du lịch cá nhân, gu du lịch và tùy chỉnh hồ sơ bạn đồng hành.</p>
+      </div>
+      <div>
+        <a th:if="${user != null}" th:href="@{'/users/' + ${user.id}}" class="vm-btn vm-btn--ghost" target="_blank" title="Xem hồ sơ công khai">
+          Xem hồ sơ công khai ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Alert Messages -->
+    <div class="vm-alert vm-alert--success" th:if="${param.saved != null or successMessage != null}" style="margin-bottom: 20px;">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+      </svg>
+      <span th:text="${successMessage != null ? successMessage : 'Cập nhật hồ sơ du lịch thành công!'}">Cập nhật hồ sơ thành công!</span>
+    </div>
+
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 20px;">
+      <span th:text="${errorMessage}">Đã xảy ra lỗi</span>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="vm-profile-tabs">
+      <button type="button" class="vm-profile-tab active">Hồ sơ du lịch</button>
+      <button type="button" class="vm-profile-tab disabled" title="UC09 - Cài đặt quyền riêng tư">Quyền riêng tư</button>
+      <button type="button" class="vm-profile-tab disabled" title="Cài đặt thông báo">Thông báo</button>
+    </div>
+
+    <!-- MAIN FORM -->
+    <form th:action="@{/profile}" th:object="${form}" method="post" enctype="multipart/form-data" id="profileForm">
+
+      <!-- Bento Overview Card with Avatar -->
+      <div class="vm-bento-overview">
+        <div class="vm-cover-banner">
+          <div class="vm-cover-tag">🗺️ Bản đồ hành trình Việt Nam</div>
+        </div>
+
+        <div class="vm-overview-row">
+          <div class="vm-avatar-meta">
+            <div class="vm-avatar-wrapper">
+              <img id="avatarPreview"
+                   th:src="${form.currentAvatarUrl != null ? form.currentAvatarUrl : '/images/default-avatar.svg'}"
+                   alt="Avatar" class="vm-avatar-img"
+                   onerror="this.src='https://ui-avatars.com/api/?name=VietMate&background=2563eb&color=fff'">
+              <label for="avatarFileInput" class="vm-avatar-upload-btn" title="Thay đổi ảnh đại diện">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" />
+                </svg>
+              </label>
+              <input type="file" id="avatarFileInput" th:field="*{avatarFile}" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewAvatar(this)">
+            </div>
+
+            <div class="vm-meta-names">
+              <h2 th:text="${form.fullName != null ? form.fullName : (user != null ? user.fullName : 'Traveler')}">Nguyễn Văn A</h2>
+              <p th:if="${user != null}" th:text="'@' + ${user.username} + ' • Thành viên VietMate'">@username • Thành viên</p>
+            </div>
+          </div>
+
+          <div class="vm-stats-badges">
+            <div class="vm-stat-item">
+              <strong>100%</strong>
+              <span>Độ hoàn thiện</span>
+            </div>
+            <div class="vm-stat-item">
+              <strong>Traveler</strong>
+              <span>Vai trò</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error if avatar upload invalid -->
+      <div class="vm-field__error" th:if="${#fields.hasErrors('avatarFile')}" th:errors="*{avatarFile}" style="margin: -12px 0 16px 8px;">
+        Lỗi ảnh đại diện
+      </div>
+
+      <!-- 8/4 Grid Layout -->
+      <div class="vm-profile-grid">
+
+        <!-- LEFT COLUMN: Forms (8 Cols) -->
+        <div class="vm-profile-left">
+
+          <!-- 1. Thông tin cá nhân Card -->
+          <div class="vm-profile-card">
+            <div class="vm-profile-card__head">
+              <h3>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="color:var(--vm-primary);">
+                  <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                </svg>
+                Thông tin cá nhân
+              </h3>
+              <span class="vm-profile-card__hint">Ảnh đại diện JPG/PNG/WEBP tối đa 2MB</span>
+            </div>
+
+            <!-- Full Name -->
+            <div class="vm-field" style="margin-bottom: 16px;">
+              <label class="vm-field__label" for="fullName">Họ và tên *</label>
+              <input type="text" id="fullName" class="vm-input" th:field="*{fullName}" placeholder="Nhập họ và tên của bạn" required maxlength="100">
+              <div class="vm-field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Họ và tên không hợp lệ</div>
+            </div>
+
+            <!-- Age & Gender (Row) -->
+            <div class="vm-form-row" style="margin-bottom: 16px;">
+              <div class="vm-field">
+                <label class="vm-field__label" for="age">Độ tuổi</label>
+                <input type="number" id="age" class="vm-input" th:field="*{age}" placeholder="Ví dụ: 25" min="1" max="120">
+                <div class="vm-field__error" th:if="${#fields.hasErrors('age')}" th:errors="*{age}">Độ tuổi không hợp lệ</div>
+              </div>
+
+              <div class="vm-field">
+                <label class="vm-field__label" for="gender">Giới tính</label>
+                <select id="gender" class="vm-input" th:field="*{gender}">
+                  <option value="">-- Chọn giới tính --</option>
+                  <option th:each="g : ${genders}" th:value="${g}" th:text="${g.name() == 'MALE' ? 'Nam' : (g.name() == 'FEMALE' ? 'Nữ' : 'Khác')}">Nam</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Bio -->
+            <div class="vm-field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
+                <label class="vm-field__label" for="bio" style="margin:0;">Giới thiệu ngắn về bản thân</label>
+                <span class="vm-char-count" id="bioCounter">0/500 ký tự</span>
+              </div>
+              <div class="vm-textarea-wrap">
+                <textarea id="bio" class="vm-input" th:field="*{bio}" rows="4" maxlength="500"
+                          placeholder="Chia sẻ đôi nét về bạn, sở thích du lịch, những điểm đến mơ ước..."
+                          oninput="updateBioCounter(this)"></textarea>
+              </div>
+              <div class="vm-field__error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}">Giới thiệu quá dài</div>
+            </div>
+          </div>
+
+          <!-- 2. Sở thích & Gu du lịch Card -->
+          <div class="vm-profile-card">
+            <div class="vm-profile-card__head">
+              <h3>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="color:var(--vm-primary);">
+                  <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd" />
+                </svg>
+                Sở thích &amp; Gu du lịch
+              </h3>
+              <span class="vm-profile-card__hint">Dùng cho thuật toán ghép cặp bạn đồng hành</span>
+            </div>
+
+            <!-- Multi-select Interest Chips -->
+            <div class="vm-field" style="margin-bottom: 24px;">
+              <label class="vm-field__label">Sở thích trải nghiệm (chọn nhiều)</label>
+              <div class="vm-chip-group">
+                <th:block th:each="opt : ${allInterests}">
+                  <input type="checkbox" th:id="'interest_' + ${opt.code}" th:value="${opt.code}"
+                         th:field="*{interests}" class="vm-chip-checkbox">
+                  <label th:for="'interest_' + ${opt.code}" class="vm-chip-label">
+                    <span th:text="${opt.icon}">🏖️</span>
+                    <span th:text="${opt.name}">Biển</span>
+                  </label>
+                </th:block>
+              </div>
+            </div>
+
+            <!-- Travel Style Selection (3 Cards) -->
+            <div class="vm-field" style="margin-bottom: 24px;">
+              <label class="vm-field__label">Phong cách chuyến đi ưa thích</label>
+              <div class="vm-style-grid">
+
+                <!-- RELAXED -->
+                <input type="radio" id="style_relaxed" th:field="*{travelStyle}" value="RELAXED" class="vm-style-radio">
+                <label for="style_relaxed" class="vm-style-card">
+                  <div>
+                    <div class="vm-style-card__icon">🌴</div>
+                    <div class="vm-style-card__title">Nghỉ dưỡng</div>
+                  </div>
+                  <div class="vm-style-card__desc">Thư giãn, resort, tận hưởng nhịp sống chậm</div>
+                </label>
+
+                <!-- BALANCED -->
+                <input type="radio" id="style_balanced" th:field="*{travelStyle}" value="BALANCED" class="vm-style-radio">
+                <label for="style_balanced" class="vm-style-card">
+                  <div>
+                    <div class="vm-style-card__icon">🧭</div>
+                    <div class="vm-style-card__title">Cân bằng</div>
+                  </div>
+                  <div class="vm-style-card__desc">Hài hòa giữa khám phá danh lam và nghỉ ngơi</div>
+                </label>
+
+                <!-- ADVENTUROUS -->
+                <input type="radio" id="style_adventurous" th:field="*{travelStyle}" value="ADVENTUROUS" class="vm-style-radio">
+                <label for="style_adventurous" class="vm-style-card">
+                  <div>
+                    <div class="vm-style-card__icon">🧗‍♂️</div>
+                    <div class="vm-style-card__title">Khám phá / Phượt</div>
+                  </div>
+                  <div class="vm-style-card__desc">Đi nhiều điểm, trekking, trải nghiệm văn hóa sâu sắc</div>
+                </label>
+
+              </div>
+            </div>
+
+            <!-- Budget Level Selection (3-Segments) -->
+            <div class="vm-field">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label class="vm-field__label" style="margin:0;">Mức ngân sách tiêu chuẩn</label>
+                <span style="font-size:12px; color:var(--vm-primary); font-weight:600;">~500k - 2tr+ VNĐ/ngày</span>
+              </div>
+              <div class="vm-segmented">
+                <input type="radio" id="budget_low" th:field="*{budgetLevel}" value="LOW" class="vm-segmented-radio">
+                <label for="budget_low" class="vm-segmented-label">💵 Tiết kiệm (Budget)</label>
+
+                <input type="radio" id="budget_medium" th:field="*{budgetLevel}" value="MEDIUM" class="vm-segmented-radio">
+                <label for="budget_medium" class="vm-segmented-label">💳 Trung bình (Mid-range)</label>
+
+                <input type="radio" id="budget_high" th:field="*{budgetLevel}" value="HIGH" class="vm-segmented-radio">
+                <label for="budget_high" class="vm-segmented-label">💎 Cao cấp (Luxury)</label>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Actions -->
+          <div class="vm-actions-bar">
+            <a th:href="@{/dashboard}" class="vm-btn vm-btn--ghost">Hủy</a>
+            <button type="submit" class="vm-btn vm-btn--primary">Lưu thay đổi</button>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: AI Match & Community Rules (4 Cols) -->
+        <div class="vm-profile-right">
+
+          <!-- AI Matching Preview Widget -->
+          <div class="vm-sidebar-widget">
+            <div class="vm-widget-title">
+              <h4>Độ tương thích nhóm</h4>
+              <span class="vm-badge-ai">VietMate AI</span>
+            </div>
+            <div style="display:flex; align-items:center; gap: 16px; margin: 12px 0;">
+              <div style="width: 56px; height: 56px; border-radius: 50%; background: #e0e7ff; display:flex; align-items:center; justify-content:center; color:#2563eb; font-weight:800; font-size:18px;">
+                95%
+              </div>
+              <div style="font-size: 13px; color: var(--vm-text-2); line-height: 18px;">
+                Hồ sơ chi tiết giúp thuật toán so khớp bạn đồng hành có cùng gu du lịch và mức chi tiêu phù hợp nhất.
+              </div>
+            </div>
+            <div style="border-top: 1px solid var(--vm-border); padding-top: 12px; font-size: 13px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom: 6px;">
+                <span>Sở thích du lịch</span>
+                <span style="color:#059669; font-weight:600;">✓ Sẵn sàng</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom: 6px;">
+                <span>Phong cách &amp; Ngân sách</span>
+                <span style="color:#059669; font-weight:600;">✓ Đã thiết lập</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Community Guidelines Widget -->
+          <div class="vm-sidebar-widget" style="background:#eff6ff; border-color:#bfdbfe;">
+            <div style="display:flex; gap: 10px; align-items:flex-start;">
+              <span style="font-size: 20px;">🛡️</span>
+              <div>
+                <h4 style="margin: 0 0 4px; font-size: 14px; color: #1e40af;">Cộng đồng văn minh &amp; an toàn</h4>
+                <p style="margin: 0; font-size: 12px; color: #3b82f6; line-height: 18px;">
+                  Mọi hành vi ghép nhóm đều tuân thủ Bộ quy tắc ứng xử VietMate: minh bạch chi phí, tôn trọng và bảo vệ thông tin riêng tư.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </form>
+
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+function previewAvatar(input) {
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Kích thước tệp vượt quá 2MB. Vui lòng chọn ảnh nhỏ hơn.');
+      input.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('avatarPreview').src = e.target.result;
+    }
+    reader.readAsDataURL(file);
+  }
+}
+
+function updateBioCounter(textarea) {
+  const counter = document.getElementById('bioCounter');
+  if (counter) {
+    counter.textContent = textarea.value.length + '/500 ký tự';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const bioInput = document.getElementById('bio');
+  if (bioInput) {
+    updateBioCounter(bioInput);
+  }
+});
+</script>
+</body>
+</html>
