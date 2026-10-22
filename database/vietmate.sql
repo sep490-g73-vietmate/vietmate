@@ -20,7 +20,7 @@ USE vietmate;
 
 -- ---------------------------------------------------------------------
 -- Drop old tables (any order: foreign key checks are off). Add new tables here too.
--- friendships, booking_files, invite_suggestions, budget_items, reminders and
+-- friendships, booking_files, invite_suggestions, reminders and
 -- recommended_feedbacks are no longer created; they stay in this list only so that
 -- databases built from older versions of the script are cleaned.
 -- ---------------------------------------------------------------------
@@ -260,6 +260,20 @@ CREATE TABLE activities (
   CONSTRAINT chk_activities_time  CHECK (start_time IS NULL OR end_time IS NULL OR end_time >= start_time),
   CONSTRAINT chk_activities_lat   CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
   CONSTRAINT chk_activities_lng   CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE budget_items (
+  id             BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id        BIGINT        NOT NULL,
+  category       VARCHAR(20)   NOT NULL COMMENT 'Planned budget per category (UC41); compared with expenses of the same category (UC39)',
+  planned_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
+  created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_budget_items_trip_category (trip_id, category),
+  CONSTRAINT fk_budget_items_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT chk_budget_items_category CHECK (category IN ('FOOD', 'TRANSPORT', 'ACCOMMODATION', 'TICKET', 'OTHER')),
+  CONSTRAINT chk_budget_items_amount   CHECK (planned_amount >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE transports (
@@ -667,6 +681,7 @@ CREATE TABLE expenses (
   payer_id     BIGINT        NOT NULL,
   description  VARCHAR(255)  NOT NULL,
   amount       DECIMAL(12,0) NOT NULL,
+  category     VARCHAR(20)   NOT NULL DEFAULT 'OTHER' COMMENT 'Same categories as budget_items, for planned vs actual (UC39)',
   split_type   VARCHAR(20)   NOT NULL DEFAULT 'EQUAL',
   expense_date DATE          NOT NULL,
   created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -676,7 +691,8 @@ CREATE TABLE expenses (
   CONSTRAINT fk_expenses_trips FOREIGN KEY (trip_id)  REFERENCES trips (id) ON DELETE CASCADE,
   CONSTRAINT fk_expenses_users FOREIGN KEY (payer_id) REFERENCES users (id),
   CONSTRAINT chk_expenses_amount CHECK (amount > 0),
-  CONSTRAINT chk_expenses_split  CHECK (split_type IN ('EQUAL', 'CUSTOM'))
+  CONSTRAINT chk_expenses_split  CHECK (split_type IN ('EQUAL', 'CUSTOM')),
+  CONSTRAINT chk_expenses_category CHECK (category IN ('FOOD', 'TRANSPORT', 'ACCOMMODATION', 'TICKET', 'OTHER'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE expense_shares (
@@ -855,6 +871,8 @@ CREATE TABLE violation_reports (
 --     invited or found, and signing in again offers to reactivate (status back to ACTIVE).
 --     The owner of a trip that is not COMPLETED must hand it over first (GBR-11). A LOCKED
 --     account can only be unlocked by the Admin (GBR-06).
+-- 17. When a trip has budget_items, trips.budget is their total; the expense page shows planned
+--     vs actual per category (sum of expenses.amount with the same category).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
