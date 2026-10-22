@@ -86,7 +86,8 @@ CREATE TABLE users (
   password_hash      VARCHAR(60)  NOT NULL COMMENT 'BCrypt hash',
   avatar_url         VARCHAR(255) NULL,
   role               VARCHAR(20)  NOT NULL DEFAULT 'TRAVELER',
-  status             VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'LOCKED by the Admin (UC50, GBR-06)',
+  status             VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'DEACTIVATED by the user (UC05); LOCKED by the Admin (UC50, GBR-06)',
+  deactivated_at     DATETIME     NULL COMMENT 'When the user deactivated the account; NULL again after reactivation',
   email_verified     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'TRUE after the email code is entered (UC01)',
   is_verified        BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'Account verified by the Admin (UC51); needed to publish a trip (GBR-17)',
   failed_login_count INT          NOT NULL DEFAULT 0,
@@ -98,7 +99,7 @@ CREATE TABLE users (
   UNIQUE KEY uk_users_email (email),
   UNIQUE KEY uk_users_username (username),
   CONSTRAINT chk_users_role   CHECK (role IN ('TRAVELER', 'ADMIN')),
-  CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'LOCKED'))
+  CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'DEACTIVATED', 'LOCKED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE travel_profiles (
@@ -850,6 +851,10 @@ CREATE TABLE violation_reports (
 --     viewed; join_requests.match_score keeps the value at the moment the request was sent.
 -- 15. The phone number and date of birth are shown on a profile only as allowed by
 --     user_settings.profile_visibility (UC08); date_of_birth must not be in the future.
+-- 16. Accounts are never deleted (UC05). DEACTIVATED: the profile is hidden, the user cannot be
+--     invited or found, and signing in again offers to reactivate (status back to ACTIVE).
+--     The owner of a trip that is not COMPLETED must hand it over first (GBR-11). A LOCKED
+--     account can only be unlocked by the Admin (GBR-06).
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
