@@ -57,6 +57,7 @@ class ItineraryPersistenceIT {
         Long owner = newUser();
         ItineraryForm form = new ItineraryForm();
         form.setTitle("Đà Lạt cuối tuần");
+        form.setDescription("Cuối tuần cùng gia đình");
         form.setDestination("Đà Lạt");
         form.setStartDate(LocalDate.of(2026, 11, 6));
         form.setEndDate(LocalDate.of(2026, 11, 7));
@@ -68,6 +69,7 @@ class ItineraryPersistenceIT {
 
         ItineraryView v = itineraryService.view(tripId, owner);
         assertThat(v.days()).hasSize(2);
+        assertThat(v.description()).isEqualTo("Cuối tuần cùng gia đình");
         Long day1 = v.days().get(0).id();
 
         Long a = itineraryService.addActivity(tripId, day1, owner, stop("Hồ Xuân Hương", "08:00", "09:00"));

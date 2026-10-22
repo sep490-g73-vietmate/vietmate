@@ -24,6 +24,11 @@
         <input id="title" th:field="*{title}" maxlength="150">
         <div class="it-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
       </div>
+      <div class="it-wide">
+        <label for="description">Mô tả</label>
+        <textarea id="description" th:field="*{description}" maxlength="1000"></textarea>
+        <div class="it-err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+      </div>
       <div>
         <label for="destination">Điểm đến *</label>
         <input id="destination" th:field="*{destination}" maxlength="150">

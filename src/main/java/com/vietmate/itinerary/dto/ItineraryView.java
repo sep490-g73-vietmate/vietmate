@@ -11,7 +11,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 /** Everything the itinerary page shows (UC12, UC13); built inside the transaction because open-in-view is off. */
-public record ItineraryView(Long id, String title, String destination, LocalDate startDate, LocalDate endDate,
+public record ItineraryView(Long id, String title, String description, String destination, LocalDate startDate, LocalDate endDate,
                             BigDecimal budget, int partySize, TripTravelStyle travelStyle, String interests,
                             TripStatus status, boolean published, boolean canEdit, BigDecimal totalCost,
                             List<Day> days) {

@@ -19,6 +19,7 @@
         <span class="it-tag" th:text="#{${'itinerary.status.' + it.status}}">Nháp</span>
         <span class="it-tag" th:if="${it.published}">Công khai</span>
         <h1 th:text="${it.title}">Đà Lạt cuối tuần</h1>
+        <p class="it-sub" th:if="${it.description != null}" th:text="${it.description}">Mô tả</p>
         <div class="it-meta" style="margin-top: 6px;">
           <span th:text="${it.destination}">Đà Lạt</span>
           <span th:text="${#temporals.format(it.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</span>

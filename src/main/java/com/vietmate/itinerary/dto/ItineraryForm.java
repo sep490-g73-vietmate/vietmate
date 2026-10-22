@@ -14,6 +14,9 @@ public class ItineraryForm {
     @Size(max = 150, message = "Tên lịch trình tối đa 150 ký tự.")
     private String title;
 
+    @Size(max = 1000, message = "Mô tả tối đa 1000 ký tự.")
+    private String description;
+
     @NotBlank(message = "Vui lòng nhập điểm đến.")
     @Size(max = 150, message = "Điểm đến tối đa 150 ký tự.")
     private String destination;
@@ -42,6 +45,8 @@ public class ItineraryForm {
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
     public String getDestination() { return destination; }
     public void setDestination(String destination) { this.destination = destination; }
     public LocalDate getStartDate() { return startDate; }

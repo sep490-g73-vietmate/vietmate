@@ -92,7 +92,7 @@ public class ItineraryServiceImpl implements ItineraryService {
             }
             days.add(new ItineraryView.Day(d.getId(), d.getDayNumber(), d.getDate(), d.getNote(), items));
         }
-        return new ItineraryView(t.getId(), t.getTitle(), t.getDestination(), t.getStartDate(), t.getEndDate(),
+        return new ItineraryView(t.getId(), t.getTitle(), t.getDescription(), t.getDestination(), t.getStartDate(), t.getEndDate(),
                 t.getBudget(), t.getPartySize(), t.getTravelStyle(), t.getInterests(), t.getStatus(), t.isPublished(),
                 canEdit, total, days);
     }
@@ -103,6 +103,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         Trip t = editable(tripId, userId);
         ItineraryForm f = new ItineraryForm();
         f.setTitle(t.getTitle());
+        f.setDescription(t.getDescription());
         f.setDestination(t.getDestination());
         f.setStartDate(t.getStartDate());
         f.setEndDate(t.getEndDate());
@@ -293,6 +294,7 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     private static void apply(Trip trip, ItineraryForm f) {
         trip.setTitle(f.getTitle().trim());
+        trip.setDescription(blankToNull(f.getDescription()));
         trip.setDestination(f.getDestination().trim());
         trip.setStartDate(f.getStartDate());
         trip.setEndDate(f.getEndDate());

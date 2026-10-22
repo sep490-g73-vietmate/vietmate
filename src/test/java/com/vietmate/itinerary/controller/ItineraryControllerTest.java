@@ -57,7 +57,7 @@ class ItineraryControllerTest {
                 new BigDecimal("50000"), null, "Gần khách sạn", true, false, transport);
         var day1 = new ItineraryView.Day(100L, 1, LocalDate.of(2026, 11, 1), null, List.of(stop));
         var day2 = new ItineraryView.Day(101L, 2, LocalDate.of(2026, 11, 2), null, List.of());
-        return new ItineraryView(10L, "Đà Lạt cuối tuần", "Đà Lạt", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2),
+        return new ItineraryView(10L, "Đà Lạt cuối tuần", "Cuối tuần cùng gia đình", "Đà Lạt", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2),
                 new BigDecimal("6000000"), 4, TripTravelStyle.BALANCED, null, TripStatus.DRAFT, false, canEdit,
                 new BigDecimal("50000"), List.of(day1, day2));
     }
