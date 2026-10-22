@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- UC12 Manage My Itineraries (day-by-day activities) and UC13 Manage Transport Details. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head(${it.title})}"></head>
+<body>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr" th:text="${it.title}">Đà Lạt</span>
+    </nav>
+
+    <div class="it-head">
+      <div>
+        <span class="it-tag" th:text="#{${'itinerary.status.' + it.status}}">Nháp</span>
+        <span class="it-tag" th:if="${it.published}">Công khai</span>
+        <h1 th:text="${it.title}">Đà Lạt cuối tuần</h1>
+        <div class="it-meta" style="margin-top: 6px;">
+          <span th:text="${it.destination}">Đà Lạt</span>
+          <span th:text="${#temporals.format(it.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</span>
+          <span th:text="${it.partySize} + ' người'">4 người</span>
+          <span th:if="${it.travelStyle != null}" th:text="#{${'itinerary.style.' + it.travelStyle}}">Cân bằng</span>
+          <span th:if="${it.budget != null}" th:text="'Ngân sách ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ'">Ngân sách</span>
+          <span th:text="'Dự kiến ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Dự kiến</span>
+        </div>
+      </div>
+      <div class="it-tools" th:if="${it.canEdit}">
+        <a class="vm-btn vm-btn--ghost vm-btn--sm" th:href="@{/itineraries/{id}/edit(id=${it.id})}">Sửa thông tin</a>
+        <form th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
+          <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit" style="color: var(--vm-error);">Xóa</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+    <p class="it-sub" th:unless="${it.canEdit}" style="margin-bottom: 16px;">Chỉ chủ chuyến được sửa lịch trình. Bạn có thể xem và đề xuất hoạt động trong nhóm.</p>
+
+    <section class="it-box it-day" th:each="d : ${it.days}" th:id="'day-' + ${d.id}">
+      <h2 th:text="'Ngày ' + ${d.dayNumber} + ' · ' + ${#temporals.format(d.date, 'dd/MM/yyyy')}">Ngày 1</h2>
+      <p class="it-empty" th:if="${#lists.isEmpty(d.activities)}">Chưa có hoạt động.</p>
+
+      <div class="it-act" th:each="a, st : ${d.activities}">
+        <div class="it-time">
+          <span th:if="${a.startTime != null}" th:text="${#temporals.format(a.startTime, 'HH:mm')} + (${a.endTime != null} ? ' – ' + ${#temporals.format(a.endTime, 'HH:mm')} : '')">08:00 – 09:00</span>
+          <span th:if="${a.startTime == null}" style="color: #9aa0a6;">Chưa có giờ</span>
+        </div>
+        <div class="it-act__body">
+          <strong th:text="${a.placeName}">Hồ Xuân Hương</strong>
+          <span class="it-tag it-tag--lock" th:if="${a.locked}">Đã khóa</span>
+          <span class="it-tag it-tag--muted" th:if="${a.custom}">Tự thêm</span>
+          <p th:if="${a.address != null}" th:text="${a.address}">Địa chỉ</p>
+          <p th:if="${a.estimatedCost != null and a.estimatedCost.signum() > 0}" th:text="'Chi phí dự kiến ' + ${#numbers.formatInteger(a.estimatedCost, 1, 'POINT')} + ' đ'">Chi phí</p>
+          <p th:if="${a.details != null}" th:text="${a.details}">Ghi chú</p>
+          <p th:if="${a.reason != null}" th:text="'Lý do AI chọn: ' + ${a.reason}">Lý do</p>
+          <p th:if="${a.transport != null}">
+            <span th:text="'Phương tiện: ' + #{${'itinerary.vehicle.' + a.transport.vehicleType}}">Xe khách</span>
+            <span th:if="${a.transport.departureTime != null}" th:text="' · đi ' + ${#temporals.format(a.transport.departureTime, 'dd/MM HH:mm')}"></span>
+            <span th:if="${a.transport.arrivalTime != null}" th:text="' · đến ' + ${#temporals.format(a.transport.arrivalTime, 'dd/MM HH:mm')}"></span>
+            <span th:if="${a.transport.note != null}" th:text="' · ' + ${a.transport.note}"></span>
+          </p>
+
+          <div class="it-tools" th:if="${it.canEdit}" style="margin-top: 6px;">
+            <form th:unless="${st.first}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
+              <input type="hidden" name="direction" value="UP"><button class="it-link" type="submit">Lên</button>
+            </form>
+            <form th:unless="${st.last}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
+              <input type="hidden" name="direction" value="DOWN"><button class="it-link" type="submit">Xuống</button>
+            </form>
+            <form th:action="@{/itineraries/{id}/activities/{aid}/lock(id=${it.id},aid=${a.id})}" method="post">
+              <button class="it-link" type="submit" th:text="${a.locked} ? 'Mở khóa' : 'Khóa'">Khóa</button>
+            </form>
+            <a class="it-link" th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">Sửa</a>
+            <form th:action="@{/itineraries/{id}/activities/{aid}/delete(id=${it.id},aid=${a.id})}" method="post" onsubmit="return confirm('Xóa hoạt động này?');">
+              <button class="it-link it-link--danger" type="submit">Xóa</button>
+            </form>
+          </div>
+
+          <details class="it-more" th:if="${it.canEdit}">
+            <summary th:text="${a.transport == null} ? 'Thêm phương tiện' : 'Sửa phương tiện'">Thêm phương tiện</summary>
+            <form class="it-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post">
+              <div>
+                <label>Phương tiện *</label>
+                <select name="vehicleType" required>
+                  <option th:each="v : ${vehicles}" th:value="${v}" th:text="#{${'itinerary.vehicle.' + v}}"
+                          th:selected="${a.transport != null and a.transport.vehicleType == v}">Xe khách</option>
+                </select>
+              </div>
+              <div>
+                <label>Khởi hành</label>
+                <input type="datetime-local" name="departureTime" th:value="${a.transport != null and a.transport.departureTime != null} ? ${a.transport.departureTime.toString().substring(0, 16)} : ''">
+              </div>
+              <div>
+                <label>Đến nơi</label>
+                <input type="datetime-local" name="arrivalTime" th:value="${a.transport != null and a.transport.arrivalTime != null} ? ${a.transport.arrivalTime.toString().substring(0, 16)} : ''">
+              </div>
+              <div class="it-wide">
+                <label>Ghi chú (số hiệu chuyến, ghế…)</label>
+                <input name="note" maxlength="500" th:value="${a.transport != null} ? ${a.transport.note} : ''">
+              </div>
+              <div class="it-wide it-tools">
+                <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu phương tiện</button>
+              </div>
+            </form>
+            <form th:if="${a.transport != null}" th:action="@{/itineraries/{id}/activities/{aid}/transport/delete(id=${it.id},aid=${a.id})}" method="post" style="margin-top: 6px;">
+              <button class="it-link it-link--danger" type="submit">Xóa phương tiện</button>
+            </form>
+          </details>
+        </div>
+      </div>
+
+      <details class="it-more" th:if="${it.canEdit}">
+        <summary>+ Thêm hoạt động</summary>
+        <form class="it-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/days/{dayId}/activities(id=${it.id},dayId=${d.id})}" method="post">
+          <div class="it-wide">
+            <label>Tên địa điểm *</label>
+            <input name="placeName" maxlength="200" required placeholder="Ví dụ: Chợ Đà Lạt">
+          </div>
+          <div class="it-wide">
+            <label>Địa chỉ</label>
+            <input name="address" maxlength="300">
+          </div>
+          <div><label>Bắt đầu</label><input type="time" name="startTime"></div>
+          <div><label>Kết thúc</label><input type="time" name="endTime"></div>
+          <div><label>Chi phí dự kiến (đồng)</label><input type="number" name="estimatedCost" min="0" step="1000"></div>
+          <div class="it-wide"><label>Ghi chú</label><input name="details" maxlength="500"></div>
+          <div class="it-wide"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Thêm</button></div>
+        </form>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

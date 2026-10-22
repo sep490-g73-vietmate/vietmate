@@ -1,0 +1,207 @@
+package com.vietmate.itinerary.controller;
+
+import com.vietmate.itinerary.dto.ActivityForm;
+import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.entity.TripTravelStyle;
+import com.vietmate.itinerary.entity.VehicleType;
+import com.vietmate.itinerary.service.ItineraryRuleException;
+import com.vietmate.itinerary.service.ItineraryService;
+import com.vietmate.member.service.CurrentUserService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.NoSuchElementException;
+
+/**
+ * UC12 Manage My Itineraries and UC13 Manage Transport Details (SCR-10 list, SCR-12 itinerary page). Owner: Bắc.
+ * Only the Trip Owner changes an itinerary; members only view it (GBR-02).
+ */
+@Controller
+@RequestMapping("/itineraries")
+public class ItineraryController {
+
+    private final ItineraryService itineraryService;
+    private final CurrentUserService currentUserService;
+
+    public ItineraryController(ItineraryService itineraryService, CurrentUserService currentUserService) {
+        this.itineraryService = itineraryService;
+        this.currentUserService = currentUserService;
+    }
+
+    @GetMapping
+    public String list(Authentication auth, Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        model.addAttribute("itineraries", itineraryService.listMine(userId));
+        if (!model.containsAttribute("form")) {
+            model.addAttribute("form", new ItineraryForm());
+        }
+        model.addAttribute("styles", TripTravelStyle.values());
+        return "itinerary/my-itineraries";
+    }
+
+    @PostMapping
+    public String create(@Valid @ModelAttribute("form") ItineraryForm form, BindingResult result,
+                         Authentication auth, Model model, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        if (!result.hasErrors()) {
+            try {
+                Long id = itineraryService.create(userId, form);
+                ra.addFlashAttribute("successMessage", "Đã tạo lịch trình. Hãy thêm hoạt động cho từng ngày.");
+                return "redirect:/itineraries/" + id;
+            } catch (ItineraryRuleException e) {
+                model.addAttribute("errorMessage", e.getMessage());
+            }
+        }
+        model.addAttribute("itineraries", itineraryService.listMine(userId));
+        model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("openCreate", true);
+        return "itinerary/my-itineraries";
+    }
+
+    @GetMapping("/{id}")
+    public String view(@PathVariable Long id, Authentication auth, Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        model.addAttribute("it", itineraryService.view(id, userId));
+        model.addAttribute("activityForm", new ActivityForm());
+        model.addAttribute("transportForm", new TransportForm());
+        model.addAttribute("vehicles", VehicleType.values());
+        return "itinerary/itinerary-edit";
+    }
+
+    @GetMapping("/{id}/edit")
+    public String editInfo(@PathVariable Long id, Authentication auth, Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        model.addAttribute("form", itineraryService.editForm(id, userId));
+        model.addAttribute("tripId", id);
+        model.addAttribute("styles", TripTravelStyle.values());
+        return "itinerary/itinerary-info";
+    }
+
+    @PostMapping("/{id}/edit")
+    public String updateInfo(@PathVariable Long id, @Valid @ModelAttribute("form") ItineraryForm form, BindingResult result,
+                             Authentication auth, Model model, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        if (!result.hasErrors()) {
+            try {
+                itineraryService.update(id, userId, form);
+                ra.addFlashAttribute("successMessage", "Đã lưu thông tin lịch trình.");
+                return "redirect:/itineraries/" + id;
+            } catch (ItineraryRuleException e) {
+                model.addAttribute("errorMessage", e.getMessage());
+            }
+        }
+        model.addAttribute("tripId", id);
+        model.addAttribute("styles", TripTravelStyle.values());
+        return "itinerary/itinerary-info";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries", "Đã xóa lịch trình.", () -> itineraryService.delete(id, userId), "/itineraries/" + id);
+    }
+
+    @PostMapping("/{id}/days/{dayId}/activities")
+    public String addActivity(@PathVariable Long id, @PathVariable Long dayId,
+                              @Valid @ModelAttribute("activityForm") ActivityForm form, BindingResult result,
+                              Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        if (result.hasErrors()) {
+            ra.addFlashAttribute("errorMessage", result.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/itineraries/" + id + "#day-" + dayId;
+        }
+        return run(ra, "/itineraries/" + id + "#day-" + dayId, "Đã thêm hoạt động.",
+                () -> itineraryService.addActivity(id, dayId, userId, form), null);
+    }
+
+    @GetMapping("/{id}/activities/{activityId}/edit")
+    public String editActivity(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+        model.addAttribute("tripId", id);
+        model.addAttribute("activityId", activityId);
+        return "itinerary/activity-edit";
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/edit")
+    public String updateActivity(@PathVariable Long id, @PathVariable Long activityId,
+                                 @Valid @ModelAttribute("activityForm") ActivityForm form, BindingResult result,
+                                 Authentication auth, Model model, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        if (!result.hasErrors()) {
+            try {
+                itineraryService.updateActivity(id, activityId, userId, form);
+                ra.addFlashAttribute("successMessage", "Đã lưu hoạt động.");
+                return "redirect:/itineraries/" + id;
+            } catch (ItineraryRuleException e) {
+                model.addAttribute("errorMessage", e.getMessage());
+            }
+        }
+        model.addAttribute("tripId", id);
+        model.addAttribute("activityId", activityId);
+        return "itinerary/activity-edit";
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/delete")
+    public String deleteActivity(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries/" + id, "Đã xóa hoạt động.", () -> itineraryService.deleteActivity(id, activityId, userId), null);
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/move")
+    public String moveActivity(@PathVariable Long id, @PathVariable Long activityId,
+                               @RequestParam ItineraryService.Direction direction, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries/" + id, null, () -> itineraryService.moveActivity(id, activityId, userId, direction), null);
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/lock")
+    public String toggleLock(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries/" + id, null, () -> itineraryService.toggleLock(id, activityId, userId), null);
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/transport")
+    public String saveTransport(@PathVariable Long id, @PathVariable Long activityId,
+                                @Valid @ModelAttribute("transportForm") TransportForm form, BindingResult result,
+                                Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        if (result.hasErrors()) {
+            ra.addFlashAttribute("errorMessage", result.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/itineraries/" + id;
+        }
+        return run(ra, "/itineraries/" + id, "Đã lưu phương tiện.", () -> itineraryService.saveTransport(id, activityId, userId, form), null);
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/transport/delete")
+    public String deleteTransport(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries/" + id, "Đã xóa phương tiện.", () -> itineraryService.deleteTransport(id, activityId, userId), null);
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public String notFound(RedirectAttributes ra) {
+        ra.addFlashAttribute("errorMessage", "Không tìm thấy lịch trình hoặc hoạt động.");
+        return "redirect:/itineraries";
+    }
+
+    /** Runs a change; a broken business rule comes back to the page as an error message. */
+    private String run(RedirectAttributes ra, String target, String success, Runnable action, String targetOnError) {
+        try {
+            action.run();
+            if (success != null) {
+                ra.addFlashAttribute("successMessage", success);
+            }
+            return "redirect:" + target;
+        } catch (ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:" + (targetOnError != null ? targetOnError : target);
+        }
+    }
+}

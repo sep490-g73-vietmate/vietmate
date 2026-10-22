@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- UC12 Manage My Itineraries – edit one activity. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Sửa hoạt động')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 820px;">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/itineraries/{id}(id=${tripId})}">Lịch trình</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Sửa hoạt động</span>
+    </nav>
+    <h1>Sửa hoạt động</h1>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <form class="it-form it-box" th:action="@{/itineraries/{id}/activities/{aid}/edit(id=${tripId},aid=${activityId})}" th:object="${activityForm}" method="post">
+      <input type="hidden" th:field="*{placeId}">
+      <div class="it-wide">
+        <label for="placeName">Tên địa điểm *</label>
+        <input id="placeName" th:field="*{placeName}" maxlength="200">
+        <div class="it-err" th:if="${#fields.hasErrors('placeName')}" th:errors="*{placeName}"></div>
+      </div>
+      <div class="it-wide">
+        <label for="address">Địa chỉ</label>
+        <input id="address" th:field="*{address}" maxlength="300">
+      </div>
+      <div><label for="startTime">Bắt đầu</label><input id="startTime" type="time" th:field="*{startTime}"></div>
+      <div><label for="endTime">Kết thúc</label><input id="endTime" type="time" th:field="*{endTime}"></div>
+      <div>
+        <label for="estimatedCost">Chi phí dự kiến (đồng)</label>
+        <input id="estimatedCost" type="number" min="0" step="1000" th:field="*{estimatedCost}">
+        <div class="it-err" th:if="${#fields.hasErrors('estimatedCost')}" th:errors="*{estimatedCost}"></div>
+      </div>
+      <div class="it-wide"><label for="details">Ghi chú</label><input id="details" th:field="*{details}" maxlength="500"></div>
+      <div class="it-wide it-tools">
+        <button class="vm-btn vm-btn--primary" type="submit">Lưu</button>
+        <a class="vm-btn vm-btn--ghost" th:href="@{/itineraries/{id}(id=${tripId})}">Hủy</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
