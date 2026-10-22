@@ -82,6 +82,7 @@ CREATE TABLE users (
   email              VARCHAR(100) NOT NULL,
   username           VARCHAR(50)  NOT NULL,
   full_name          VARCHAR(100) NOT NULL,
+  phone_number       VARCHAR(20)  NULL COMMENT 'Shown on the profile (UC08) as allowed by user_settings.profile_visibility; not verified',
   password_hash      VARCHAR(60)  NOT NULL COMMENT 'BCrypt hash',
   avatar_url         VARCHAR(255) NULL,
   role               VARCHAR(20)  NOT NULL DEFAULT 'TRAVELER',
@@ -103,8 +104,10 @@ CREATE TABLE users (
 CREATE TABLE travel_profiles (
   id           BIGINT       NOT NULL AUTO_INCREMENT,
   user_id      BIGINT       NOT NULL,
-  age          TINYINT      NULL,
+  date_of_birth DATE        NULL COMMENT 'The age is computed from it, so it never needs updating',
+  age          TINYINT      NULL COMMENT 'Deprecated: kept until the profile pages use date_of_birth, then dropped',
   gender       VARCHAR(20)  NULL,
+  special_needs VARCHAR(300) NULL COMMENT 'e.g. travels with small children or elderly people; given to the AI (UC14)',
   interests    VARCHAR(500) NULL COMMENT 'Comma-separated interest codes',
   budget_level VARCHAR(20)  NULL COMMENT 'Shown on the profile (UC05, UC08)',
   budget       DECIMAL(12,0) NULL COMMENT 'Usual budget per person per trip, VND; used by the match score (GBR-21)',
@@ -308,6 +311,7 @@ CREATE TABLE invitations (
   type          VARCHAR(20)  NOT NULL COMMENT 'USER (by username), EMAIL or LINK (UC43)',
   invitee_id    BIGINT       NULL COMMENT 'NULL for join links and not-yet-registered emails',
   invitee_email VARCHAR(100) NULL,
+  message       VARCHAR(500) NULL COMMENT 'Optional note from the inviter (UC43)',
   token_hash    CHAR(64)     NULL COMMENT 'SHA-256 of the email / link token',
   status        VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
   expires_at    DATETIME     NOT NULL COMMENT 'Created + 7 days (GBR-13)',
@@ -335,6 +339,7 @@ CREATE TABLE owner_transfers (
   old_owner_id    BIGINT      NOT NULL,
   new_owner_id    BIGINT      NULL,
   status          VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+  method          VARCHAR(20) NULL COMMENT 'How the new owner was chosen (GBR-11); set when COMPLETED',
   started_at      DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   deadline_at     DATETIME    NOT NULL COMMENT 'started_at + 48 hours (GBR-11)',
   tie_deadline_at DATETIME    NULL COMMENT 'On a tie the former owner picks within 24 hours (GBR-11)',
@@ -347,7 +352,8 @@ CREATE TABLE owner_transfers (
   CONSTRAINT fk_owner_transfers_trips     FOREIGN KEY (trip_id)      REFERENCES trips (id) ON DELETE CASCADE,
   CONSTRAINT fk_owner_transfers_old_owner FOREIGN KEY (old_owner_id) REFERENCES users (id),
   CONSTRAINT fk_owner_transfers_new_owner FOREIGN KEY (new_owner_id) REFERENCES users (id),
-  CONSTRAINT chk_owner_transfers_status CHECK (status IN ('PENDING', 'COMPLETED', 'CANCELLED'))
+  CONSTRAINT chk_owner_transfers_status CHECK (status IN ('PENDING', 'COMPLETED', 'CANCELLED')),
+  CONSTRAINT chk_owner_transfers_method CHECK (method IS NULL OR method IN ('VOTE', 'TIE_PICK', 'EARLIEST_MEMBER'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE owner_transfer_votes (
@@ -758,6 +764,7 @@ CREATE TABLE notifications (
   id         BIGINT       NOT NULL AUTO_INCREMENT,
   user_id    BIGINT       NOT NULL,
   type       VARCHAR(30)  NOT NULL COMMENT 'e.g. TRIP, INVITATION, MESSAGE, EXPENSE, SYSTEM',
+  title      VARCHAR(150) NULL,
   content    VARCHAR(500) NOT NULL,
   link       VARCHAR(255) NULL,
   is_read    BOOLEAN      NOT NULL DEFAULT FALSE,
@@ -841,6 +848,8 @@ CREATE TABLE violation_reports (
 --     or deleted.
 -- 14. Match score (GBR-21) is computed from travel_profiles and trip_criteria when a trip is
 --     viewed; join_requests.match_score keeps the value at the moment the request was sent.
+-- 15. The phone number and date of birth are shown on a profile only as allowed by
+--     user_settings.profile_visibility (UC08); date_of_birth must not be in the future.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
