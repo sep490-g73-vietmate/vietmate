@@ -20,8 +20,9 @@ USE vietmate;
 
 -- ---------------------------------------------------------------------
 -- Drop old tables (any order: foreign key checks are off). Add new tables here too.
--- friendships, booking_files and invite_suggestions are no longer created; they stay in
--- this list only so that databases built from older versions of the script are cleaned.
+-- friendships, booking_files, invite_suggestions, budget_items, reminders and
+-- recommended_feedbacks are no longer created; they stay in this list only so that
+-- databases built from older versions of the script are cleaned.
 -- ---------------------------------------------------------------------
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS users;
@@ -43,6 +44,8 @@ DROP TABLE IF EXISTS invite_suggestions;
 DROP TABLE IF EXISTS owner_transfers;
 DROP TABLE IF EXISTS owner_transfer_votes;
 DROP TABLE IF EXISTS trip_criteria;
+DROP TABLE IF EXISTS itinerary_reviews;
+DROP TABLE IF EXISTS review_votes;
 DROP TABLE IF EXISTS join_requests;
 DROP TABLE IF EXISTS favorite_trips;
 DROP TABLE IF EXISTS posts;
@@ -58,6 +61,7 @@ DROP TABLE IF EXISTS checklist_items;
 DROP TABLE IF EXISTS group_notes;
 DROP TABLE IF EXISTS expenses;
 DROP TABLE IF EXISTS expense_shares;
+DROP TABLE IF EXISTS settlement_payments;
 DROP TABLE IF EXISTS companion_reviews;
 DROP TABLE IF EXISTS recommended_trips;
 DROP TABLE IF EXISTS recommended_feedbacks;
@@ -81,9 +85,9 @@ CREATE TABLE users (
   password_hash      VARCHAR(60)  NOT NULL COMMENT 'BCrypt hash',
   avatar_url         VARCHAR(255) NULL,
   role               VARCHAR(20)  NOT NULL DEFAULT 'TRAVELER',
-  status             VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'LOCKED by the Admin (UC78, GBR-06)',
-  email_verified     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'TRUE after UC02',
-  is_verified        BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'Account verified by the Admin (UC84); needed to publish a trip (GBR-17)',
+  status             VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'LOCKED by the Admin (UC50, GBR-06)',
+  email_verified     BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'TRUE after the email code is entered (UC01)',
+  is_verified        BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'Account verified by the Admin (UC51); needed to publish a trip (GBR-17)',
   failed_login_count INT          NOT NULL DEFAULT 0,
   lock_until         DATETIME     NULL COMMENT 'Sign-in blocked until this time after 5 failed attempts',
   last_login_at      DATETIME     NULL,
@@ -102,7 +106,8 @@ CREATE TABLE travel_profiles (
   age          TINYINT      NULL,
   gender       VARCHAR(20)  NULL,
   interests    VARCHAR(500) NULL COMMENT 'Comma-separated interest codes',
-  budget_level VARCHAR(20)  NULL,
+  budget_level VARCHAR(20)  NULL COMMENT 'Shown on the profile (UC05, UC08)',
+  budget       DECIMAL(12,0) NULL COMMENT 'Usual budget per person per trip, VND; used by the match score (GBR-21)',
   travel_style VARCHAR(20)  NULL,
   bio          VARCHAR(500) NULL,
   created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -113,6 +118,7 @@ CREATE TABLE travel_profiles (
   CONSTRAINT chk_travel_profiles_age    CHECK (age IS NULL OR age BETWEEN 1 AND 120),
   CONSTRAINT chk_travel_profiles_gender CHECK (gender IS NULL OR gender IN ('MALE', 'FEMALE', 'OTHER')),
   CONSTRAINT chk_travel_profiles_budget CHECK (budget_level IS NULL OR budget_level IN ('LOW', 'MEDIUM', 'HIGH')),
+  CONSTRAINT chk_travel_profiles_amount CHECK (budget IS NULL OR budget >= 0),
   CONSTRAINT chk_travel_profiles_style  CHECK (travel_style IS NULL OR travel_style IN ('RELAXED', 'BALANCED', 'ADVENTUROUS'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -138,7 +144,7 @@ CREATE TABLE user_settings (
   id                 BIGINT      NOT NULL AUTO_INCREMENT,
   user_id            BIGINT      NOT NULL,
   profile_visibility VARCHAR(20) NOT NULL DEFAULT 'PUBLIC',
-  invite_permission  VARCHAR(20) NOT NULL DEFAULT 'EVERYONE' COMMENT 'Who may send trip invitations (UC10)',
+  invite_permission  VARCHAR(20) NOT NULL DEFAULT 'EVERYONE' COMMENT 'Who may invite the user to a trip (UC05)',
   notify_in_app      BOOLEAN     NOT NULL DEFAULT TRUE,
   notify_email       BOOLEAN     NOT NULL DEFAULT TRUE,
   notify_trip        BOOLEAN     NOT NULL DEFAULT TRUE,
@@ -160,7 +166,7 @@ CREATE TABLE account_verifications (
   id_card_image_path  VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
   portrait_image_path VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
   status              VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
-  reviewed_by         BIGINT       NULL COMMENT 'Admin who decided (UC84)',
+  reviewed_by         BIGINT       NULL COMMENT 'Admin who decided (UC51)',
   reject_reason       VARCHAR(500) NULL,
   reviewed_at         DATETIME     NULL,
   created_at          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -181,6 +187,7 @@ CREATE TABLE trips (
   id                     BIGINT       NOT NULL AUTO_INCREMENT,
   owner_id               BIGINT       NOT NULL COMMENT 'Current Trip Owner; kept equal to the OWNER row in trip_members',
   title                  VARCHAR(150) NOT NULL,
+  description            VARCHAR(1000) NULL COMMENT 'Trip information edited by the Trip Owner (UC41)',
   destination            VARCHAR(150) NOT NULL,
   start_date             DATE         NOT NULL,
   end_date               DATE         NOT NULL,
@@ -189,10 +196,10 @@ CREATE TABLE trips (
   interests              VARCHAR(500) NULL,
   travel_style           VARCHAR(20)  NULL,
   status                 VARCHAR(20)  NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT = itinerary (private plan of its owner); it becomes a trip (UPCOMING) when published or when another member joins; UPCOMING -> ONGOING -> COMPLETED (JOB-01)',
-  is_published           BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'UC29 / UC113; switched off by JOB-04',
+  is_published           BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'Publish / unpublish (UC18); switched off by JOB-04',
   published_at           DATETIME     NULL,
-  share_token_hash       CHAR(64)     NULL COMMENT 'View-only link (UC39), SHA-256',
-  feasibility_checked_at DATETIME     NULL COMMENT 'Last AI feasibility check (UC44)',
+  share_token_hash       CHAR(64)     NULL COMMENT 'View-only link (UC19), SHA-256',
+  feasibility_checked_at DATETIME     NULL COMMENT 'Last feasibility check by the system (UC16, GBR-01)',
   feasibility_warnings   TEXT         NULL COMMENT 'JSON array of the warnings of the last check',
   created_at             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -225,8 +232,8 @@ CREATE TABLE itinerary_days (
 CREATE TABLE activities (
   id             BIGINT        NOT NULL AUTO_INCREMENT,
   day_id         BIGINT        NOT NULL,
-  sequence       SMALLINT      NOT NULL COMMENT 'Order in the day; not unique so that reordering (UC23) can swap rows',
-  activity_type  VARCHAR(20)   NOT NULL DEFAULT 'PLACE' COMMENT 'PLACE (Google) or CUSTOM (UC46); how to get there is in transports',
+  sequence       SMALLINT      NOT NULL COMMENT 'Order in the day; not unique so that reordering (UC12) can swap rows',
+  activity_type  VARCHAR(20)   NOT NULL DEFAULT 'PLACE' COMMENT 'PLACE (Google) or CUSTOM (UC12); how to get there is in transports',
   place_id       VARCHAR(255)  NULL COMMENT 'Google Places ID; NULL for custom places',
   place_name     VARCHAR(200)  NOT NULL,
   address        VARCHAR(300)  NULL,
@@ -236,8 +243,8 @@ CREATE TABLE activities (
   end_time       TIME          NULL,
   estimated_cost DECIMAL(12,0) NOT NULL DEFAULT 0,
   details        VARCHAR(500)  NULL COMMENT 'Note or custom address',
-  reason         VARCHAR(500)  NULL COMMENT 'Why the AI chose this place (UC22)',
-  locked         BOOLEAN       NOT NULL DEFAULT FALSE COMMENT 'Kept when the AI remakes its part (UC24, UC25)',
+  reason         VARCHAR(500)  NULL COMMENT 'Why the AI chose this place (UC14)',
+  locked         BOOLEAN       NOT NULL DEFAULT FALSE COMMENT 'Kept when the AI remakes its part (UC15, DR-10)',
   created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -251,23 +258,9 @@ CREATE TABLE activities (
   CONSTRAINT chk_activities_lng   CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE budget_items (
-  id             BIGINT        NOT NULL AUTO_INCREMENT,
-  trip_id        BIGINT        NOT NULL,
-  category       VARCHAR(20)   NOT NULL,
-  planned_amount DECIMAL(12,0) NOT NULL DEFAULT 0,
-  created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_budget_items_trip_category (trip_id, category),
-  CONSTRAINT fk_budget_items_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
-  CONSTRAINT chk_budget_items_category CHECK (category IN ('FOOD', 'TRANSPORT', 'ACCOMMODATION', 'TICKET')),
-  CONSTRAINT chk_budget_items_amount   CHECK (planned_amount >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE transports (
   id                 BIGINT       NOT NULL AUTO_INCREMENT,
-  activity_id        BIGINT       NOT NULL COMMENT 'How the group gets to this activity (UC48 – UC51)',
+  activity_id        BIGINT       NOT NULL COMMENT 'How the group gets to this activity (UC13)',
   vehicle_type       VARCHAR(20)  NOT NULL,
   departure_time     DATETIME     NULL,
   arrival_time       DATETIME     NULL,
@@ -283,24 +276,6 @@ CREATE TABLE transports (
   CONSTRAINT fk_transports_users      FOREIGN KEY (created_by)  REFERENCES users (id),
   CONSTRAINT chk_transports_vehicle CHECK (vehicle_type IN ('PLANE', 'TRAIN', 'COACH', 'CAR', 'MOTORBIKE', 'BOAT', 'OTHER')),
   CONSTRAINT chk_transports_time    CHECK (departure_time IS NULL OR arrival_time IS NULL OR arrival_time >= departure_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE reminders (
-  id         BIGINT       NOT NULL AUTO_INCREMENT,
-  trip_id    BIGINT       NOT NULL,
-  user_id    BIGINT       NOT NULL,
-  content    VARCHAR(500) NOT NULL,
-  remind_at  DATETIME     NOT NULL,
-  channel    VARCHAR(20)  NOT NULL DEFAULT 'IN_APP',
-  sent_at    DATETIME     NULL COMMENT 'Set by JOB-06',
-  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_reminders_due (sent_at, remind_at),
-  KEY idx_reminders_trip_user (trip_id, user_id),
-  CONSTRAINT fk_reminders_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
-  CONSTRAINT fk_reminders_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
-  CONSTRAINT chk_reminders_channel CHECK (channel IN ('IN_APP', 'EMAIL'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -330,7 +305,7 @@ CREATE TABLE invitations (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
   trip_id       BIGINT       NOT NULL,
   inviter_id    BIGINT       NOT NULL,
-  type          VARCHAR(20)  NOT NULL COMMENT 'USER (by username), EMAIL or LINK (UC30, UC103)',
+  type          VARCHAR(20)  NOT NULL COMMENT 'USER (by username), EMAIL or LINK (UC43)',
   invitee_id    BIGINT       NULL COMMENT 'NULL for join links and not-yet-registered emails',
   invitee_email VARCHAR(100) NULL,
   token_hash    CHAR(64)     NULL COMMENT 'SHA-256 of the email / link token',
@@ -396,7 +371,8 @@ CREATE TABLE trip_criteria (
   min_age      TINYINT      NULL,
   max_age      TINYINT      NULL,
   gender       VARCHAR(20)  NOT NULL DEFAULT 'ANY',
-  budget_level VARCHAR(20)  NULL,
+  min_budget   DECIMAL(12,0) NULL COMMENT 'Budget range per person, VND (GBR-21)',
+  max_budget   DECIMAL(12,0) NULL,
   interests    VARCHAR(500) NULL,
   travel_style VARCHAR(20)  NULL,
   open_slots   TINYINT      NOT NULL DEFAULT 1 COMMENT 'Decreases when a join request is accepted',
@@ -407,23 +383,59 @@ CREATE TABLE trip_criteria (
   CONSTRAINT fk_trip_criteria_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
   CONSTRAINT chk_trip_criteria_age    CHECK (min_age IS NULL OR max_age IS NULL OR max_age >= min_age),
   CONSTRAINT chk_trip_criteria_gender CHECK (gender IN ('ANY', 'MALE', 'FEMALE')),
-  CONSTRAINT chk_trip_criteria_budget CHECK (budget_level IS NULL OR budget_level IN ('LOW', 'MEDIUM', 'HIGH')),
+  CONSTRAINT chk_trip_criteria_budget CHECK ((min_budget IS NULL OR min_budget >= 0) AND (max_budget IS NULL OR max_budget >= 0)
+                                             AND (min_budget IS NULL OR max_budget IS NULL OR max_budget >= min_budget)),
   CONSTRAINT chk_trip_criteria_style  CHECK (travel_style IS NULL OR travel_style IN ('RELAXED', 'BALANCED', 'ADVENTUROUS')),
   CONSTRAINT chk_trip_criteria_slots  CHECK (open_slots >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE itinerary_reviews (
+  id           BIGINT      NOT NULL AUTO_INCREMENT,
+  trip_id      BIGINT      NOT NULL,
+  version      INT         NOT NULL COMMENT '1, 2, 3 … each time the Trip Owner submits the itinerary (UC42)',
+  submitted_by BIGINT      NOT NULL,
+  status       VARCHAR(20) NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN -> CONFIRMED or CHANGES_REQUESTED; SUPERSEDED when the owner edits during the review (GBR-22)',
+  deadline_at  DATETIME    NOT NULL COMMENT 'Submitted + 48 hours (GBR-22)',
+  closed_at    DATETIME    NULL,
+  created_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_itinerary_reviews_trip_version (trip_id, version),
+  KEY idx_itinerary_reviews_due (status, deadline_at),
+  CONSTRAINT fk_itinerary_reviews_trips FOREIGN KEY (trip_id)      REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_itinerary_reviews_users FOREIGN KEY (submitted_by) REFERENCES users (id),
+  CONSTRAINT chk_itinerary_reviews_status  CHECK (status IN ('OPEN', 'CONFIRMED', 'CHANGES_REQUESTED', 'SUPERSEDED')),
+  CONSTRAINT chk_itinerary_reviews_version CHECK (version >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE review_votes (
+  id         BIGINT       NOT NULL AUTO_INCREMENT,
+  review_id  BIGINT       NOT NULL,
+  voter_id   BIGINT       NOT NULL COMMENT 'ACTIVE member of the trip, not the Trip Owner (UC25)',
+  decision   VARCHAR(20)  NOT NULL,
+  reason     VARCHAR(500) NULL COMMENT 'Required when changes are requested',
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_review_votes_review_voter (review_id, voter_id),
+  CONSTRAINT fk_review_votes_itinerary_reviews FOREIGN KEY (review_id) REFERENCES itinerary_reviews (id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_votes_users             FOREIGN KEY (voter_id)  REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_review_votes_decision CHECK (decision IN ('APPROVE', 'REQUEST_CHANGES')),
+  CONSTRAINT chk_review_votes_reason   CHECK (decision = 'APPROVE' OR reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------
--- MODULE discovery – owner: Tùng
+-- MODULE discovery – owner: Tỉnh
 -- ---------------------------------------------------------------------
 
 CREATE TABLE join_requests (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
   trip_id       BIGINT       NOT NULL,
   user_id       BIGINT       NOT NULL COMMENT 'The person who would join',
-  type          VARCHAR(20)  NOT NULL DEFAULT 'REQUEST' COMMENT 'REQUEST = sent by the user (UC36); SUGGESTION = suggested by a member (UC63); both decided in UC100',
+  type          VARCHAR(20)  NOT NULL DEFAULT 'REQUEST' COMMENT 'REQUEST = sent by the user (UC21); SUGGESTION = suggested by a member (UC28); both decided in UC44',
   suggested_by  BIGINT       NULL COMMENT 'Trip Member who made the suggestion',
   message       VARCHAR(500) NULL,
-  match_score   DECIMAL(5,2) NULL COMMENT 'Match % when the request was sent (UC32)',
+  match_score   DECIMAL(5,2) NULL COMMENT 'Match % when the request was sent (GBR-21)',
   status        VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
   invitation_id BIGINT       NULL COMMENT 'Invitation sent when a suggestion is approved (GBR-18)',
   responded_at  DATETIME     NULL,
@@ -463,7 +475,7 @@ CREATE TABLE posts (
   trip_id    BIGINT      NOT NULL,
   author_id  BIGINT      NOT NULL,
   content    TEXT        NOT NULL,
-  status     VARCHAR(20) NOT NULL DEFAULT 'VISIBLE' COMMENT 'HIDDEN by the Admin (UC80)',
+  status     VARCHAR(20) NOT NULL DEFAULT 'VISIBLE' COMMENT 'HIDDEN by the Admin (UC52)',
   created_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -475,7 +487,7 @@ CREATE TABLE posts (
 
 CREATE TABLE photos (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
-  trip_id     BIGINT       NOT NULL COMMENT 'Every photo belongs to the group album of its trip (UC67 – UC69)',
+  trip_id     BIGINT       NOT NULL COMMENT 'Every photo belongs to the group album of its trip (UC37)',
   uploaded_by BIGINT       NOT NULL,
   post_id     BIGINT       NULL COMMENT 'Set when the photo was attached to a post',
   file_path   VARCHAR(255) NOT NULL,
@@ -523,7 +535,7 @@ CREATE TABLE messages (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- MODULE groupplan – owner: Tùng
+-- MODULE groupplan – owner: Long
 -- ---------------------------------------------------------------------
 
 CREATE TABLE activity_suggestions (
@@ -665,21 +677,39 @@ CREATE TABLE expense_shares (
   expense_id        BIGINT        NOT NULL,
   user_id           BIGINT        NOT NULL,
   share_amount      DECIMAL(12,0) NOT NULL,
-  settlement_status VARCHAR(20)   NOT NULL DEFAULT 'UNPAID',
-  settled_at        DATETIME      NULL,
   created_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at        DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_expense_shares_expense_user (expense_id, user_id),
-  KEY idx_expense_shares_user (user_id, settlement_status),
+  KEY idx_expense_shares_user (user_id),
   CONSTRAINT fk_expense_shares_expenses FOREIGN KEY (expense_id) REFERENCES expenses (id) ON DELETE CASCADE,
   CONSTRAINT fk_expense_shares_users    FOREIGN KEY (user_id)    REFERENCES users (id),
-  CONSTRAINT chk_expense_shares_amount CHECK (share_amount >= 0),
-  CONSTRAINT chk_expense_shares_status CHECK (settlement_status IN ('UNPAID', 'PAID'))
+  CONSTRAINT chk_expense_shares_amount CHECK (share_amount >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE settlement_payments (
+  id           BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id      BIGINT        NOT NULL,
+  payer_id     BIGINT        NOT NULL COMMENT 'Member who owes money (negative balance)',
+  payee_id     BIGINT        NOT NULL COMMENT 'Member who receives it and confirms (UC40)',
+  amount       DECIMAL(12,0) NOT NULL,
+  status       VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING = payer says it is paid; CONFIRMED by the payee (GBR-23)',
+  confirmed_at DATETIME      NULL,
+  created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_settlement_payments_trip_status (trip_id, status),
+  KEY idx_settlement_payments_payee (payee_id, status),
+  CONSTRAINT fk_settlement_payments_trips FOREIGN KEY (trip_id)  REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_settlement_payments_payer FOREIGN KEY (payer_id) REFERENCES users (id),
+  CONSTRAINT fk_settlement_payments_payee FOREIGN KEY (payee_id) REFERENCES users (id),
+  CONSTRAINT chk_settlement_payments_amount CHECK (amount > 0),
+  CONSTRAINT chk_settlement_payments_people CHECK (payer_id <> payee_id),
+  CONSTRAINT chk_settlement_payments_status CHECK (status IN ('PENDING', 'CONFIRMED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- MODULE history – owner: Ánh
+-- MODULE history – owner: Bắc
 -- ---------------------------------------------------------------------
 
 CREATE TABLE companion_reviews (
@@ -709,7 +739,7 @@ CREATE TABLE recommended_trips (
   shared_by   BIGINT       NOT NULL,
   title       VARCHAR(150) NOT NULL,
   summary     TEXT         NULL,
-  status      VARCHAR(20)  NOT NULL DEFAULT 'VISIBLE' COMMENT 'HIDDEN by the Admin when a report is handled (UC121)',
+  status      VARCHAR(20)  NOT NULL DEFAULT 'VISIBLE' COMMENT 'HIDDEN by the Admin when a report is handled (UC52)',
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -720,22 +750,8 @@ CREATE TABLE recommended_trips (
   CONSTRAINT chk_recommended_trips_status CHECK (status IN ('VISIBLE', 'HIDDEN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE recommended_feedbacks (
-  id                  BIGINT        NOT NULL AUTO_INCREMENT,
-  recommended_trip_id BIGINT        NOT NULL,
-  user_id             BIGINT        NOT NULL,
-  is_liked            BOOLEAN       NOT NULL DEFAULT FALSE,
-  comment             VARCHAR(1000) NULL,
-  created_at          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_recommended_feedbacks_trip_user (recommended_trip_id, user_id),
-  CONSTRAINT fk_recommended_feedbacks_recommended_trips FOREIGN KEY (recommended_trip_id) REFERENCES recommended_trips (id) ON DELETE CASCADE,
-  CONSTRAINT fk_recommended_feedbacks_users             FOREIGN KEY (user_id)             REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 -- ---------------------------------------------------------------------
--- MODULE notification – owner: Ánh
+-- MODULE notification – owner: Long
 -- ---------------------------------------------------------------------
 
 CREATE TABLE notifications (
@@ -760,7 +776,7 @@ CREATE TABLE report_categories (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   name        VARCHAR(100) NOT NULL,
   description VARCHAR(300) NULL,
-  status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'A used category is set INACTIVE, never deleted (UC81)',
+  status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'A used category is set INACTIVE, never deleted (UC53)',
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -787,7 +803,7 @@ CREATE TABLE violation_reports (
   CONSTRAINT fk_violation_reports_reporter          FOREIGN KEY (reporter_id)        REFERENCES users (id),
   CONSTRAINT fk_violation_reports_report_categories FOREIGN KEY (report_category_id) REFERENCES report_categories (id),
   CONSTRAINT fk_violation_reports_handler           FOREIGN KEY (handled_by)         REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT chk_violation_reports_target CHECK (target_type IN ('TRIP', 'PROFILE', 'POST', 'COMMENT', 'MESSAGE', 'RECOMMENDED_TRIP', 'FEEDBACK')),
+  CONSTRAINT chk_violation_reports_target CHECK (target_type IN ('TRIP', 'PROFILE', 'POST', 'COMMENT', 'MESSAGE', 'RECOMMENDED_TRIP')),
   CONSTRAINT chk_violation_reports_status CHECK (status IN ('PENDING', 'RESOLVED', 'DISMISSED')),
   CONSTRAINT chk_violation_reports_action CHECK (action IS NULL OR action IN ('HIDE_CONTENT', 'UNPUBLISH_TRIP', 'LOCK_ACCOUNT', 'NONE'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -811,15 +827,27 @@ CREATE TABLE violation_reports (
 --    recommended trips (GBR-15).
 -- 9. Live location is kept only while the trip is ONGOING and sharing is on (GBR-12).
 -- 10. ID card and portrait photos are deleted after the Admin decision; set both paths to NULL.
--- 11. Poll voters, expense payers / shares, suggestion authors and vote candidates must belong
---     to the same trip – foreign keys alone cannot check this.
+-- 11. Poll voters, expense payers / shares, suggestion authors, review voters, settlement
+--     payers / payees and vote candidates must belong to the same trip – foreign keys alone
+--     cannot check this.
+-- 12. Group review (GBR-22): at most one OPEN itinerary_reviews row per trip; only an itinerary
+--     without Error-level issues can be submitted. CONFIRMED when more than half of the ACTIVE
+--     members other than the owner approve, or when deadline_at passes without a change request;
+--     CHANGES_REQUESTED when the deadline passes with a change request. Any edit by the owner
+--     while OPEN sets the row to SUPERSEDED; editing a CONFIRMED itinerary needs a new review.
+-- 13. Settlement (GBR-23): balance = paid expenses - shares - confirmed payments sent
+--     + confirmed payments received; the suggested transfers are computed, not stored. Only the
+--     payee confirms a payment. Expenses recorded before a CONFIRMED payment cannot be edited
+--     or deleted.
+-- 14. Match score (GBR-21) is computed from travel_profiles and trip_criteria when a trip is
+--     viewed; join_requests.match_score keeps the value at the moment the request was sent.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
 -- Reference data
 -- ---------------------------------------------------------------------
 
--- Violation categories shown in the report form (UC126, UC122)
+-- Violation categories shown in the report form (UC11, UC53)
 INSERT INTO report_categories (name, description) VALUES
   ('Spam',                  'Repeated or unwanted advertising content'),
   ('Scam',                  'Attempts to cheat other users out of money or personal data'),
