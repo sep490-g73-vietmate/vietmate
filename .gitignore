@@ -117,7 +117,3 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 *.lnk
-
-### AI evaluation runs and training data (local only) ###
-ai-eval/
-ai-train/
