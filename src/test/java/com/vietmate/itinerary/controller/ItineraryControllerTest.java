@@ -1,0 +1,189 @@
+package com.vietmate.itinerary.controller;
+
+import com.vietmate.itinerary.dto.ActivityForm;
+import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.dto.ItinerarySummary;
+import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.entity.TripStatus;
+import com.vietmate.itinerary.entity.TripTravelStyle;
+import com.vietmate.itinerary.entity.VehicleType;
+import com.vietmate.itinerary.service.ItineraryRuleException;
+import com.vietmate.itinerary.service.ItineraryService;
+import com.vietmate.member.service.CurrentUserService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ItineraryControllerTest {
+
+    private static final String EMAIL = "owner@vietmate.vn";
+
+    @Autowired MockMvc mockMvc;
+    @MockitoBean ItineraryService itineraryService;
+    @MockitoBean CurrentUserService currentUserService;
+
+    @BeforeEach
+    void setUp() {
+        when(currentUserService.requireUserId(EMAIL)).thenReturn(1L);
+    }
+
+    private static ItineraryView sampleView(boolean canEdit) {
+        var transport = new ItineraryView.TransportInfo(VehicleType.COACH, LocalDateTime.of(2026, 11, 1, 6, 0),
+                LocalDateTime.of(2026, 11, 1, 12, 0), "Ghế 12", false, false);
+        var stop = new ItineraryView.Item(5L, 1, "Hồ Xuân Hương", "Đà Lạt", LocalTime.of(14, 0), LocalTime.of(15, 0),
+                new BigDecimal("50000"), null, "Gần khách sạn", true, false, transport);
+        var day1 = new ItineraryView.Day(100L, 1, LocalDate.of(2026, 11, 1), null, List.of(stop));
+        var day2 = new ItineraryView.Day(101L, 2, LocalDate.of(2026, 11, 2), null, List.of());
+        return new ItineraryView(10L, "Đà Lạt cuối tuần", "Cuối tuần cùng gia đình", "Đà Lạt", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2),
+                new BigDecimal("6000000"), 4, TripTravelStyle.BALANCED, null, TripStatus.DRAFT, false, canEdit,
+                new BigDecimal("50000"), List.of(day1, day2));
+    }
+
+    @Test
+    void guestIsSentToSignIn() throws Exception {
+        mockMvc.perform(get("/itineraries")).andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void listShowsTheItineraries() throws Exception {
+        when(itineraryService.listMine(1L)).thenReturn(List.of(new ItinerarySummary(10L, "Đà Lạt cuối tuần", "Đà Lạt",
+                LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 3), null, TripStatus.DRAFT, false, true)));
+
+        mockMvc.perform(get("/itineraries").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("itinerary/my-itineraries"))
+                .andExpect(content().string(containsString("Đà Lạt cuối tuần")))
+                .andExpect(content().string(containsString("3 ngày")));
+    }
+
+    @Test
+    void createRedirectsToTheNewItinerary() throws Exception {
+        when(itineraryService.create(eq(1L), any(ItineraryForm.class))).thenReturn(10L);
+
+        mockMvc.perform(post("/itineraries").with(user(EMAIL)).with(csrf())
+                        .param("title", "Đà Lạt").param("destination", "Đà Lạt")
+                        .param("startDate", "2026-11-01").param("endDate", "2026-11-03").param("partySize", "4"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/itineraries/10"));
+    }
+
+    @Test
+    void createWithMissingFieldsShowsTheForm() throws Exception {
+        mockMvc.perform(post("/itineraries").with(user(EMAIL)).with(csrf()).param("title", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("itinerary/my-itineraries"))
+                .andExpect(model().attributeHasFieldErrors("form", "title", "destination", "startDate", "endDate"));
+        verify(itineraryService, never()).create(any(), any());
+    }
+
+    @Test
+    void ownerSeesTheEditTools() throws Exception {
+        when(itineraryService.view(10L, 1L)).thenReturn(sampleView(true));
+
+        mockMvc.perform(get("/itineraries/10").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Hồ Xuân Hương")))
+                .andExpect(content().string(containsString("Xe khách")))
+                .andExpect(content().string(containsString("+ Thêm hoạt động")))
+                .andExpect(content().string(containsString("Mở khóa")));
+    }
+
+    @Test
+    void memberSeesNoEditTools() throws Exception {
+        when(itineraryService.view(10L, 1L)).thenReturn(sampleView(false));
+
+        mockMvc.perform(get("/itineraries/10").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Chỉ chủ chuyến được sửa lịch trình")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("+ Thêm hoạt động"))));
+    }
+
+    @Test
+    void strangerIsForbidden() throws Exception {
+        when(itineraryService.view(10L, 1L)).thenThrow(new AccessDeniedException("no"));
+
+        mockMvc.perform(get("/itineraries/10").with(user(EMAIL))).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void brokenRuleComesBackAsAMessage() throws Exception {
+        doThrow(new ItineraryRuleException("Hoạt động đã khóa không đổi thứ tự được. Hãy mở khóa trước."))
+                .when(itineraryService).moveActivity(10L, 5L, 1L, ItineraryService.Direction.UP);
+
+        mockMvc.perform(post("/itineraries/10/activities/5/move").param("direction", "UP").with(user(EMAIL)).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/itineraries/10"))
+                .andExpect(flash().attribute("errorMessage", containsString("đã khóa")));
+    }
+
+    @Test
+    void addActivityCallsTheService() throws Exception {
+        mockMvc.perform(post("/itineraries/10/days/100/activities").with(user(EMAIL)).with(csrf())
+                        .param("placeName", "Chợ Đà Lạt").param("startTime", "19:00").param("endTime", "21:00"))
+                .andExpect(status().is3xxRedirection());
+        verify(itineraryService).addActivity(eq(10L), eq(100L), eq(1L), any(ActivityForm.class));
+    }
+
+    @Test
+    void editInfoPageRenders() throws Exception {
+        ItineraryForm f = new ItineraryForm();
+        f.setTitle("Đà Lạt");
+        f.setDestination("Đà Lạt");
+        f.setStartDate(LocalDate.of(2026, 11, 1));
+        f.setEndDate(LocalDate.of(2026, 11, 2));
+        when(itineraryService.editForm(10L, 1L)).thenReturn(f);
+
+        mockMvc.perform(get("/itineraries/10/edit").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("itinerary/itinerary-info"));
+    }
+
+    @Test
+    void editActivityPageRenders() throws Exception {
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("Hồ Xuân Hương");
+        when(itineraryService.activityForm(10L, 5L, 1L)).thenReturn(f);
+
+        mockMvc.perform(get("/itineraries/10/activities/5/edit").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("itinerary/activity-edit"))
+                .andExpect(model().attribute("activityForm", f));
+    }
+
+    @Test
+    void editPagesOfACompletedTripGoBackWithAMessage() throws Exception {
+        ItineraryRuleException done = new ItineraryRuleException("Chuyến đi đã kết thúc, không thể thay đổi lịch trình.");
+        when(itineraryService.editForm(10L, 1L)).thenThrow(done);
+        when(itineraryService.activityForm(10L, 5L, 1L)).thenThrow(done);
+
+        for (String url : List.of("/itineraries/10/edit", "/itineraries/10/activities/5/edit")) {
+            mockMvc.perform(get(url).with(user(EMAIL)))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/itineraries/10"))
+                    .andExpect(flash().attribute("errorMessage", containsString("đã kết thúc")));
+        }
+    }
+}

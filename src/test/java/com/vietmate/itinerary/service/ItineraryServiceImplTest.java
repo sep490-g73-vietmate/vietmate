@@ -1,0 +1,374 @@
+package com.vietmate.itinerary.service;
+
+import com.vietmate.itinerary.dto.ActivityForm;
+import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.entity.*;
+import com.vietmate.itinerary.repository.ActivityRepository;
+import com.vietmate.itinerary.repository.TripRepository;
+import com.vietmate.itinerary.service.impl.ItineraryServiceImpl;
+import com.vietmate.member.service.TripPermissionService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class ItineraryServiceImplTest {
+
+    private static final Long OWNER = 1L;
+    private static final Long MEMBER = 2L;
+    private static final Long TRIP = 10L;
+
+    @Mock TripRepository tripRepository;
+    @Mock ActivityRepository activityRepository;
+    @Mock TripPermissionService permissionService;
+
+    private ItineraryServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        service = new ItineraryServiceImpl(tripRepository, activityRepository, permissionService);
+    }
+
+    private static ItineraryForm form(LocalDate start, LocalDate end) {
+        ItineraryForm f = new ItineraryForm();
+        f.setTitle(" Đà Lạt cuối tuần ");
+        f.setDestination("Đà Lạt");
+        f.setStartDate(start);
+        f.setEndDate(end);
+        f.setPartySize(4);
+        f.setBudget(new BigDecimal("6000000"));
+        return f;
+    }
+
+    /** A DRAFT trip with the given number of days, owned by OWNER. */
+    private static Trip trip(int days) {
+        Trip t = new Trip();
+        t.setId(TRIP);
+        t.setOwnerId(OWNER);
+        t.setTitle("Đà Lạt");
+        t.setDestination("Đà Lạt");
+        LocalDate start = LocalDate.of(2026, 11, 1);
+        t.setStartDate(start);
+        t.setEndDate(start.plusDays(days - 1));
+        for (int i = 0; i < days; i++) {
+            ItineraryDay d = new ItineraryDay(i + 1, start.plusDays(i));
+            d.setId(100L + i);
+            t.addDay(d);
+        }
+        return t;
+    }
+
+    private static Activity activity(ItineraryDay day, long id, int seq, String start, String end) {
+        Activity a = new Activity();
+        a.setId(id);
+        a.setSequence((short) seq);
+        a.setPlaceName("Stop " + id);
+        a.setStartTime(start == null ? null : LocalTime.parse(start));
+        a.setEndTime(end == null ? null : LocalTime.parse(end));
+        day.addActivity(a);
+        return a;
+    }
+
+    private void ownerOf(Trip t) {
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
+    }
+
+    @Test
+    void createMakesOneDayPerDateAndRegistersTheOwner() {
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP);
+            return t;
+        });
+
+        Long id = service.create(OWNER, form(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 3)));
+
+        ArgumentCaptor<Trip> saved = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(saved.capture());
+        Trip t = saved.getValue();
+        assertThat(id).isEqualTo(TRIP);
+        assertThat(t.getStatus()).isEqualTo(TripStatus.DRAFT);
+        assertThat(t.getTitle()).isEqualTo("Đà Lạt cuối tuần");
+        assertThat(t.getDays()).extracting(ItineraryDay::getDate)
+                .containsExactly(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2), LocalDate.of(2026, 11, 3));
+        assertThat(t.getPartySize()).isEqualTo((byte) 4);
+        verify(permissionService).addOwner(TRIP, OWNER);
+    }
+
+    @Test
+    void createRejectsEndBeforeStart() {
+        assertThatThrownBy(() -> service.create(OWNER, form(LocalDate.of(2026, 11, 3), LocalDate.of(2026, 11, 1))))
+                .isInstanceOf(ItineraryRuleException.class);
+        verifyNoInteractions(tripRepository);
+    }
+
+    @Test
+    void createRejectsTooManyDays() {
+        LocalDate start = LocalDate.of(2026, 11, 1);
+        assertThatThrownBy(() -> service.create(OWNER, form(start, start.plusDays(ItineraryServiceImplTest.maxDays()))))
+                .isInstanceOf(ItineraryRuleException.class);
+    }
+
+    private static int maxDays() {
+        return 30;
+    }
+
+    @Test
+    void memberCanViewButNotEdit() {
+        Trip t = trip(2);
+        activity(t.getDays().get(0), 1, 1, "08:00", "09:00").setEstimatedCost(new BigDecimal("50000"));
+        ownerOf(t);
+        when(permissionService.isOwner(TRIP, MEMBER)).thenReturn(false);
+
+        ItineraryView v = service.view(TRIP, MEMBER);
+
+        verify(permissionService).requireMember(TRIP, MEMBER);
+        assertThat(v.canEdit()).isFalse();
+        assertThat(v.days()).hasSize(2);
+        assertThat(v.totalCost()).isEqualByComparingTo("50000");
+    }
+
+    @Test
+    void nonOwnerCannotChangeTheItinerary() {
+        doThrow(new AccessDeniedException("no")).when(permissionService).requireOwner(TRIP, MEMBER);
+
+        assertThatThrownBy(() -> service.update(TRIP, MEMBER, form(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2))))
+                .isInstanceOf(AccessDeniedException.class);
+        verify(tripRepository, never()).findById(any());
+    }
+
+    @Test
+    void completedTripCannotBeChanged() {
+        Trip t = trip(1);
+        t.setStatus(TripStatus.COMPLETED);
+        ownerOf(t);
+
+        assertThatThrownBy(() -> service.addActivity(TRIP, 100L, OWNER, new ActivityForm()))
+                .isInstanceOf(ItineraryRuleException.class);
+    }
+
+    @Test
+    void updateAddsDaysWhenTheTripGetsLonger() {
+        Trip t = trip(2);
+        ownerOf(t);
+
+        service.update(TRIP, OWNER, form(LocalDate.of(2026, 11, 5), LocalDate.of(2026, 11, 8)));
+
+        assertThat(t.getDays()).hasSize(4);
+        assertThat(t.getDays().get(0).getDate()).isEqualTo(LocalDate.of(2026, 11, 5));
+        assertThat(t.getDays().get(3).getDayNumber()).isEqualTo((short) 4);
+        assertThat(t.getEndDate()).isEqualTo(LocalDate.of(2026, 11, 8));
+    }
+
+    @Test
+    void updateRefusesToDropADayThatHasActivities() {
+        Trip t = trip(3);
+        activity(t.getDays().get(2), 1, 1, "08:00", "09:00");
+        ownerOf(t);
+
+        assertThatThrownBy(() -> service.update(TRIP, OWNER, form(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2))))
+                .isInstanceOf(ItineraryRuleException.class);
+        assertThat(t.getDays()).hasSize(3);
+    }
+
+    @Test
+    void deleteIsRefusedWhileOtherMembersRemain() {
+        ownerOf(trip(1));
+        when(permissionService.activeMemberCount(TRIP)).thenReturn(3L);
+
+        assertThatThrownBy(() -> service.delete(TRIP, OWNER)).isInstanceOf(ItineraryRuleException.class);
+        verify(tripRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteRemovesAnItineraryWithOnlyItsOwner() {
+        Trip t = trip(1);
+        ownerOf(t);
+        when(permissionService.activeMemberCount(TRIP)).thenReturn(1L);
+
+        service.delete(TRIP, OWNER);
+
+        verify(tripRepository).delete(t);
+    }
+
+    @Test
+    void addActivityAppendsACustomPlaceAtTheEndOfTheDay() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        activity(day, 1, 1, "08:00", "09:00");
+        ownerOf(t);
+        when(activityRepository.save(any(Activity.class))).thenAnswer(inv -> inv.getArgument(0));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("Chợ Đà Lạt");
+        f.setStartTime(LocalTime.of(19, 0));
+        f.setEndTime(LocalTime.of(21, 0));
+
+        service.addActivity(TRIP, day.getId(), OWNER, f);
+
+        Activity added = day.getActivities().get(1);
+        assertThat(added.getSequence()).isEqualTo((short) 2);
+        assertThat(added.getActivityType()).isEqualTo(ActivityType.CUSTOM);
+        assertThat(added.getEstimatedCost()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void addActivityRejectsEndBeforeStart() {
+        ownerOf(trip(1));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("X");
+        f.setStartTime(LocalTime.of(10, 0));
+        f.setEndTime(LocalTime.of(9, 0));
+
+        assertThatThrownBy(() -> service.addActivity(TRIP, 100L, OWNER, f)).isInstanceOf(ItineraryRuleException.class);
+    }
+
+    @Test
+    void moveUpSwapsTheOrderAndReflowsTheTimes() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "08:00", "09:00");
+        Activity b = activity(day, 2, 2, "09:30", "11:30");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(b));
+
+        service.moveActivity(TRIP, 2L, OWNER, ItineraryService.Direction.UP);
+
+        assertThat(b.getSequence()).isEqualTo((short) 1);
+        assertThat(a.getSequence()).isEqualTo((short) 2);
+        assertThat(b.getStartTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(10, 0));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 0));
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 0));
+    }
+
+    @Test
+    void lockedActivityCannotBeMoved() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        activity(day, 1, 1, "08:00", "09:00").setLocked(true);
+        Activity b = activity(day, 2, 2, "09:30", "11:30");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(b));
+
+        assertThatThrownBy(() -> service.moveActivity(TRIP, 2L, OWNER, ItineraryService.Direction.UP))
+                .isInstanceOf(ItineraryRuleException.class);
+        assertThat(b.getSequence()).isEqualTo((short) 2);
+    }
+
+    @Test
+    void deleteActivityRenumbersTheRest() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, null, null);
+        activity(day, 2, 2, null, null);
+        Activity c = activity(day, 3, 3, null, null);
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(day.getActivities().get(1)));
+
+        service.deleteActivity(TRIP, 2L, OWNER);
+
+        assertThat(day.getActivities()).containsExactly(a, c);
+        assertThat(c.getSequence()).isEqualTo((short) 2);
+    }
+
+    @Test
+    void activityOfAnotherTripIsRejected() {
+        ownerOf(trip(1));
+        Trip other = trip(1);
+        other.setId(99L);
+        Activity foreign = activity(other.getDays().get(0), 7, 1, null, null);
+        when(activityRepository.findById(7L)).thenReturn(Optional.of(foreign));
+
+        assertThatThrownBy(() -> service.toggleLock(TRIP, 7L, OWNER)).isInstanceOf(AccessDeniedException.class);
+        assertThat(foreign.isLocked()).isFalse();
+    }
+
+    @Test
+    void toggleLockFlipsTheFlag() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+
+        service.toggleLock(TRIP, 1L, OWNER);
+        assertThat(a.isLocked()).isTrue();
+        service.toggleLock(TRIP, 1L, OWNER);
+        assertThat(a.isLocked()).isFalse();
+    }
+
+    @Test
+    void saveTransportCreatesThenUpdatesTheSameRecord() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        TransportForm f = new TransportForm();
+        f.setVehicleType(VehicleType.COACH);
+        f.setNote(" Phương Trang, ghế 12 ");
+
+        service.saveTransport(TRIP, 1L, OWNER, f);
+        Transport first = a.getTransport();
+        f.setVehicleType(VehicleType.CAR);
+        service.saveTransport(TRIP, 1L, OWNER, f);
+
+        assertThat(a.getTransport()).isSameAs(first);
+        assertThat(first.getVehicleType()).isEqualTo(VehicleType.CAR);
+        assertThat(first.getNote()).isEqualTo("Phương Trang, ghế 12");
+        assertThat(first.getCreatedBy()).isEqualTo(OWNER);
+    }
+
+    @Test
+    void saveTransportRejectsArrivalBeforeDeparture() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        TransportForm f = new TransportForm();
+        f.setVehicleType(VehicleType.PLANE);
+        f.setDepartureTime(LocalDate.of(2026, 11, 1).atTime(10, 0));
+        f.setArrivalTime(LocalDate.of(2026, 11, 1).atTime(8, 0));
+
+        assertThatThrownBy(() -> service.saveTransport(TRIP, 1L, OWNER, f)).isInstanceOf(ItineraryRuleException.class);
+        assertThat(a.getTransport()).isNull();
+    }
+
+    @Test
+    void deleteTransportClearsIt() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        Transport tr = new Transport();
+        tr.setActivity(a);
+        a.setTransport(tr);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+
+        service.deleteTransport(TRIP, 1L, OWNER);
+
+        assertThat(a.getTransport()).isNull();
+    }
+
+    @Test
+    void listMineIsEmptyWithoutTrips() {
+        when(permissionService.activeTripIds(OWNER)).thenReturn(List.of());
+
+        assertThat(service.listMine(OWNER)).isEmpty();
+        verifyNoInteractions(tripRepository);
+    }
+}
