@@ -75,9 +75,14 @@ public class ItineraryController {
     }
 
     @GetMapping("/{id}/edit")
-    public String editInfo(@PathVariable Long id, Authentication auth, Model model) {
+    public String editInfo(@PathVariable Long id, Authentication auth, Model model, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        model.addAttribute("form", itineraryService.editForm(id, userId));
+        try {
+            model.addAttribute("form", itineraryService.editForm(id, userId));
+        } catch (ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/itineraries/" + id;
+        }
         model.addAttribute("tripId", id);
         model.addAttribute("styles", TripTravelStyle.values());
         return "itinerary/itinerary-info";
@@ -121,9 +126,15 @@ public class ItineraryController {
     }
 
     @GetMapping("/{id}/activities/{activityId}/edit")
-    public String editActivity(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, Model model) {
+    public String editActivity(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, Model model,
+                               RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+        try {
+            model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+        } catch (ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/itineraries/" + id;
+        }
         model.addAttribute("tripId", id);
         model.addAttribute("activityId", activityId);
         return "itinerary/activity-edit";

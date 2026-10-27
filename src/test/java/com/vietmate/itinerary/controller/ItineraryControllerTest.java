@@ -172,4 +172,18 @@ class ItineraryControllerTest {
                 .andExpect(view().name("itinerary/activity-edit"))
                 .andExpect(model().attribute("activityForm", f));
     }
+
+    @Test
+    void editPagesOfACompletedTripGoBackWithAMessage() throws Exception {
+        ItineraryRuleException done = new ItineraryRuleException("Chuyến đi đã kết thúc, không thể thay đổi lịch trình.");
+        when(itineraryService.editForm(10L, 1L)).thenThrow(done);
+        when(itineraryService.activityForm(10L, 5L, 1L)).thenThrow(done);
+
+        for (String url : List.of("/itineraries/10/edit", "/itineraries/10/activities/5/edit")) {
+            mockMvc.perform(get(url).with(user(EMAIL)))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/itineraries/10"))
+                    .andExpect(flash().attribute("errorMessage", containsString("đã kết thúc")));
+        }
+    }
 }
