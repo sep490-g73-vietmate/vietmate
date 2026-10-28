@@ -155,8 +155,19 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Transactional
     public void delete(Long tripId, Long userId) {
         Trip trip = editable(tripId, userId);
+        if (trip.isPublished()) {
+            throw new ItineraryRuleException("Chuyến đi đang công khai. Hãy gỡ công khai trước khi xóa.");
+        }
         if (permissionService.activeMemberCount(tripId) > 1) {
             throw new ItineraryRuleException("Chuyến đi còn thành viên khác. Chủ chuyến cần rời chuyến qua bình chọn chủ chuyến mới thay vì xóa.");
+        }
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                if (a.getTransport() != null) {
+                    fileStore.delete(a.getTransport().getVehiclePhotoPath());
+                    fileStore.delete(a.getTransport().getReceiptPath());
+                }
+            }
         }
         tripRepository.delete(trip);
     }

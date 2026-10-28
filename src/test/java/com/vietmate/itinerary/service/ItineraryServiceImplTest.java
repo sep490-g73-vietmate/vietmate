@@ -215,6 +215,35 @@ class ItineraryServiceImplTest {
     }
 
     @Test
+    void deleteIsRefusedWhileTheTripIsPublished() {
+        Trip t = trip(1);
+        t.setPublished(true);
+        ownerOf(t);
+
+        assertThatThrownBy(() -> service.delete(TRIP, OWNER)).isInstanceOf(ItineraryRuleException.class);
+        verify(tripRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteAlsoDeletesTheTransportFiles() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        Transport tr = new Transport();
+        tr.setActivity(a);
+        tr.setVehiclePhotoPath("bus.jpg");
+        tr.setReceiptPath("ticket.pdf");
+        a.setTransport(tr);
+        ownerOf(t);
+        when(permissionService.activeMemberCount(TRIP)).thenReturn(1L);
+
+        service.delete(TRIP, OWNER);
+
+        verify(fileStore).delete("bus.jpg");
+        verify(fileStore).delete("ticket.pdf");
+        verify(tripRepository).delete(t);
+    }
+
+    @Test
     void addActivityAppendsACustomPlaceAtTheEndOfTheDay() {
         Trip t = trip(1);
         ItineraryDay day = t.getDays().get(0);

@@ -31,7 +31,7 @@ public interface ItineraryService {
     /** Changes the basic information; days are added or removed with the dates, a removed day must be empty. */
     void update(Long tripId, Long userId, ItineraryForm form);
 
-    /** Deletes an itinerary or trip that has no other ACTIVE member (DR-20). */
+    /** Deletes an itinerary or trip that is not published and has no other ACTIVE member (UC030, DR-20), with its transport files. */
     void delete(Long tripId, Long userId);
 
     Long addActivity(Long tripId, Long dayId, Long userId, ActivityForm form);
