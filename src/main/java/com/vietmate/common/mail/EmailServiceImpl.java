@@ -47,4 +47,22 @@ public class EmailServiceImpl implements EmailService {
             }
         }
     }
+
+    @Override
+    public void sendSimpleEmail(String toEmail, String subject, String body) {
+        log.info("[VIETMATE EMAIL SERVICE] Gửi tới {}: {}", toEmail, subject);
+        if (mailSender == null || mailFrom == null || mailFrom.isBlank()) {
+            return;
+        }
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(mailFrom);
+            message.setTo(toEmail);
+            message.setSubject(subject);
+            message.setText(body);
+            mailSender.send(message);
+        } catch (Exception e) {
+            log.warn("Không thể gửi email qua SMTP tới {}: {}", toEmail, e.getMessage());
+        }
+    }
 }
