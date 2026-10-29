@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!-- Styles shared by the pages of the itinerary module (UC12, UC13). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<style th:fragment="style">
+  .it-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 20px; }
+  .it-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .it-sub { color: #5f6368; margin: 4px 0 0; }
+  .it-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .it-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .it-card { display: block; color: inherit; text-decoration: none; background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 18px; }
+  .it-card:hover { border-color: var(--vm-primary); }
+  .it-card h3 { margin: 6px 0 4px; font-size: 17px; }
+  .it-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
+  .it-tag--muted { background: #eceff1; color: #455a64; }
+  .it-tag--lock { background: #fff3cd; color: #7a5b00; }
+  .it-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; }
+  .it-form .it-wide { grid-column: 1 / -1; }
+  .it-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .it-form input, .it-form select, .it-form textarea { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; }
+  .it-form textarea { height: 70px; padding: 8px 10px; }
+  .it-err { color: var(--vm-error); font-size: 12px; margin-top: 2px; }
+  .it-day { scroll-margin-top: 90px; }
+  .it-day h2 { font-size: 18px; margin: 0 0 12px; }
+  .it-act { display: flex; gap: 12px; align-items: flex-start; border-top: 1px solid var(--vm-border); padding: 12px 0; }
+  .it-act:first-of-type { border-top: 0; }
+  .it-time { min-width: 104px; font-weight: 600; color: var(--vm-primary-dark); }
+  .it-act__body { flex: 1; min-width: 0; }
+  .it-act__body p { margin: 2px 0; color: #5f6368; font-size: 14px; }
+  .it-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .it-tools form { margin: 0; }
+  .it-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .it-link--danger { color: var(--vm-error); }
+  details.it-more > summary { cursor: pointer; color: var(--vm-primary); font-size: 14px; margin-top: 8px; }
+  .it-meta { display: flex; gap: 18px; flex-wrap: wrap; color: #3c4043; font-size: 14px; }
+  .it-empty { color: #5f6368; font-style: normal; padding: 8px 0; }
+</style>
+</body>
+</html>
