@@ -54,7 +54,9 @@ class IdVerificationControllerTest {
         mockMvc.perform(get("/id-verifications").with(user(TRAVELER)))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/id-verification"))
-                .andExpect(content().string(containsString("Gửi yêu cầu xác minh")));
+                .andExpect(content().string(containsString("Gửi xác minh")))
+                .andExpect(content().string(containsString("Trạng thái: Chưa gửi")))
+                .andExpect(content().string(containsString("vm-account-nav")));   // account side menu (mockup)
     }
 
     @Test

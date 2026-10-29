@@ -52,7 +52,7 @@
   <!-- 2. TRAVELER HEADER (Figma Iter1) -->
   <div class="vm-container vm-header__inner" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <div class="vm-header__left">
-      <a class="vm-brand" th:href="@{/}">
+      <a class="vm-brand" th:href="@{/dashboard}">
         <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
         <span class="vm-brand__text">VietMate</span>
       </a>
@@ -65,7 +65,7 @@
     <div class="vm-header__right">
       <div class="vm-header__actions">
         <!-- Bell icon -->
-        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
+        <a class="vm-icon-btn" th:href="@{/dashboard#thong-bao}" title="Thông báo"><!-- the notification page UC018 (Week08 2.6) is not built yet -->
           <img th:src="@{/images/bell.svg}" alt="Thông báo">
           <span class="vm-badge" th:if="${unreadNotifications != null and unreadNotifications > 0}"
                 th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
@@ -73,13 +73,13 @@
         <!-- User Avatar Dropdown -->
         <div class="vm-dropdown">
           <button class="vm-user-menu vm-dropdown__trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Menu tài khoản" onclick="toggleUserDropdown(event)">
-            <span class="vm-avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
-            <span class="vm-user-menu__name" sec:authentication="name">Traveler</span>
+            <span class="vm-avatar" th:with="n=${currentUserName != null ? currentUserName : #authentication.name}" th:text="${#strings.toUpperCase(#strings.substring(n,0,1))}">U</span>
+            <span class="vm-user-menu__name" th:text="${currentUserName != null ? currentUserName : #authentication.name}">Traveler</span>
             <img th:src="@{/images/chevron-down.svg}" alt="" class="vm-user-menu__chevron">
           </button>
           <div class="vm-dropdown__menu" id="vmUserDropdown">
             <div class="vm-dropdown__user-info">
-              <p class="vm-dropdown__user-name" sec:authentication="name">Traveler</p>
+              <p class="vm-dropdown__user-name" th:text="${currentUserName != null ? currentUserName : #authentication.name}">Traveler</p>
               <p class="vm-dropdown__user-email" th:text="${#authentication.name}">user@vietmate.vn</p>
             </div>
             <div class="vm-dropdown__divider"></div>
@@ -150,6 +150,37 @@
       </div>
     </div>
   </div>
+  <script>
+  function toggleUserDropdown(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('vmUserDropdown');
+    if (dropdown) {
+      dropdown.classList.toggle('show');
+    }
+  }
+
+  function toggleMobileMenu() {
+    const guestMenu = document.getElementById('vmMobileMenuGuest');
+    if (guestMenu) guestMenu.classList.toggle('is-open');
+    const authMenu = document.getElementById('vmMobileMenuAuth');
+    if (authMenu) authMenu.classList.toggle('is-open');
+  }
+
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('vmUserDropdown');
+    if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.vm-dropdown__trigger')) {
+      dropdown.classList.remove('show');
+    }
+    const guestMenu = document.getElementById('vmMobileMenuGuest');
+    if (guestMenu && !guestMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
+      guestMenu.classList.remove('is-open');
+    }
+    const authMenu = document.getElementById('vmMobileMenuAuth');
+    if (authMenu && !authMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
+      authMenu.classList.remove('is-open');
+    }
+  });
+</script>
 </header>
 
 <!-- Fragment: Admin Aside Navigation (6 items) -->
@@ -206,10 +237,10 @@
   <!-- Mini User Card in Sidebar (Iter1) -->
   <div class="vm-account-nav__user" sec:authorize="isAuthenticated()">
     <div class="vm-account-nav__avatar">
-      <span th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
+      <span th:with="n=${currentUserName != null ? currentUserName : #authentication.name}" th:text="${#strings.toUpperCase(#strings.substring(n,0,1))}">U</span>
     </div>
     <div class="vm-account-nav__meta">
-      <div class="vm-account-nav__name" sec:authentication="name">Traveler</div>
+      <div class="vm-account-nav__name" th:text="${currentUserName != null ? currentUserName : #authentication.name}">Traveler</div>
       <div class="vm-account-nav__email" th:text="${#authentication.name}">user@vietmate.vn</div>
       <span class="vm-account-nav__badge">Thành viên du lịch</span>
     </div>
@@ -252,47 +283,10 @@
       <span>© 2026 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</span>
     </div>
     <nav class="vm-footer__links">
-      <a th:href="@{/terms}">Điều khoản dịch vụ</a>
-      <span class="vm-footer__dot" aria-hidden="true">•</span>
-      <a th:href="@{/privacy}">Chính sách bảo mật</a>
-      <span class="vm-footer__dot" aria-hidden="true">•</span>
-      <a th:href="@{/help}">Hỗ trợ</a>
-      <span class="vm-footer__dot" aria-hidden="true">•</span>
       <span style="color:var(--vm-text-3)">Tiếng Việt (VN)</span>
     </nav>
   </div>
 </footer>
 
-<script>
-  function toggleUserDropdown(event) {
-    if (event) event.stopPropagation();
-    const dropdown = document.getElementById('vmUserDropdown');
-    if (dropdown) {
-      dropdown.classList.toggle('show');
-    }
-  }
-
-  function toggleMobileMenu() {
-    const guestMenu = document.getElementById('vmMobileMenuGuest');
-    if (guestMenu) guestMenu.classList.toggle('is-open');
-    const authMenu = document.getElementById('vmMobileMenuAuth');
-    if (authMenu) authMenu.classList.toggle('is-open');
-  }
-
-  document.addEventListener('click', function(e) {
-    const dropdown = document.getElementById('vmUserDropdown');
-    if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.vm-dropdown__trigger')) {
-      dropdown.classList.remove('show');
-    }
-    const guestMenu = document.getElementById('vmMobileMenuGuest');
-    if (guestMenu && !guestMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
-      guestMenu.classList.remove('is-open');
-    }
-    const authMenu = document.getElementById('vmMobileMenuAuth');
-    if (authMenu && !authMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
-      authMenu.classList.remove('is-open');
-    }
-  });
-</script>
 </body>
 </html>

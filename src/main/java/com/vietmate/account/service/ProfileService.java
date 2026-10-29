@@ -72,7 +72,7 @@ public class ProfileService {
         dto.setPhoneNumber(user.getPhoneNumber());
         dto.setAvatarUrl(user.getAvatarUrl());
 
-        // Huy hiệu KYC: từ users.is_verified và id_verifications mới nhất
+        // Huy hiệu xác minh danh tính: từ users.is_verified và id_verifications mới nhất
         Optional<IdVerification> latestVerification = idVerificationRepository.findFirstByUserIdOrderByCreatedAtDesc(user.getId());
         if (latestVerification.isPresent()) {
             dto.setIdVerificationStatus(latestVerification.get().getStatus());

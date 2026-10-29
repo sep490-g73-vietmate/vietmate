@@ -61,8 +61,7 @@ public class SecurityConfig {
                     "/resend-verification",
                     "/forgot-password",
                     "/reset-password",
-                    "/reset-password/**",
-                    "/dev/**"
+                    "/reset-password/**"
                 ).permitAll()
                 // Guests browse public trips and recommended trips (UC006 – UC009); joining, favourites,
                 // comparison and reports still need an account.
@@ -77,6 +76,8 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
+                // Developer pages (screen index, AI place-search tests) are not for guests or travellers
+                .requestMatchers("/dev/**").hasRole("ADMIN")
                 .requestMatchers("/profile", "/profile/**", "/dashboard", "/dashboard/**").authenticated()
                 .anyRequest().authenticated()
             )

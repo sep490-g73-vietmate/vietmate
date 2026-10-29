@@ -4,9 +4,10 @@
 <head th:replace="~{layout/main :: head('Duyệt xác minh tài khoản')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
-  <div class="vm-container" style="max-width: 1000px;">
+  <div class="vm-container">
     <nav class="vm-breadcrumb">
       <a th:href="@{/admin}">Quản trị</a>
       <span class="vm-breadcrumb__sep">/</span>
@@ -15,11 +16,12 @@
       <span class="vm-breadcrumb__curr" th:text="${request.fullName}">Nguyễn An</span>
     </nav>
     <h1 th:text="'Xác minh: ' + ${request.fullName}">Xác minh</h1>
+    <nav th:replace="~{admin/fragments/admin :: tabs('verifications')}"></nav>
     <p style="color: #5f6368;" th:text="${request.email} + ' · gửi lúc ' + ${#temporals.format(request.submittedAt, 'HH:mm dd/MM/yyyy')}">email</p>
 
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-    <div class="vm-card" style="padding: 20px; margin-bottom: 16px;" th:if="${request.status.name() != 'PENDING'}">
+    <div class="vm-card" style="max-width: none; padding: 20px; margin-bottom: 16px;" th:if="${request.status.name() != 'PENDING'}">
       <p th:text="'Yêu cầu đã được xử lý: ' + ${request.status.name() == 'APPROVED' ? 'đã duyệt' : 'đã từ chối'} + '.'">Đã xử lý.</p>
       <p th:if="${request.rejectReason != null}" th:text="'Lý do: ' + ${request.rejectReason}">Lý do</p>
     </div>
@@ -36,7 +38,7 @@
       </div>
     </div>
 
-    <div class="vm-card" style="padding: 20px; display: grid; gap: 16px;" th:if="${request.status.name() == 'PENDING'}">
+    <div class="vm-card" style="max-width: none; padding: 20px; display: grid; gap: 16px;" th:if="${request.status.name() == 'PENDING'}">
       <form th:action="@{/admin/id-verifications/{id}/approve(id=${request.id})}" method="post"
             onsubmit="return confirm('Duyệt yêu cầu này? Ảnh sẽ bị xóa sau khi duyệt.');">
         <button class="vm-btn vm-btn--primary" type="submit">Duyệt – thông tin khớp</button>

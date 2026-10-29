@@ -1,7 +1,9 @@
 package com.vietmate.common.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import com.vietmate.common.web.SignedInRedirectInterceptor;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -13,6 +15,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Value("${vietmate.upload.avatar-dir:uploads/avatars}")
     private String avatarUploadDir;
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new SignedInRedirectInterceptor())
+                .addPathPatterns("/", "/sign-in", "/register", "/forgot-password");
+    }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
