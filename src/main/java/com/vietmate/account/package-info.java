@@ -1,9 +1,9 @@
 /**
- * Module <b>account</b> – owner: Long.
- * <p>Registration, email verification, sign-in, passwords, travel profile, privacy and notification settings, public profile, friends, account verification request.</p>
+ * Module <b>account</b> – keeper: Long (Long, Tỉnh and Bắc code parts of it – see docs/MODULES.md).
+ * <p>Registration, email verification, sign-in, passwords, travel profile, deactivation (Long); privacy and notification settings, profile by privacy (Tỉnh); ID verification request (Bắc).</p>
  * <ul>
- *   <li>Features / use cases: FE-01; UC01 – UC13, UC83</li>
- *   <li>Tables (database/vietmate.sql, section "account"): users, travel_profiles, auth_tokens, user_settings, friendships, account_verifications</li>
+ *   <li>Use cases: FE-01; UC001 – UC005, UC010 – UC016 (Long, Tỉnh), UC017 (Bắc), UC019 (Tỉnh)</li>
+ *   <li>Tables (database/vietmate.sql, section "account"): users, travel_profiles, auth_tokens, user_settings, id_verifications</li>
  *   <li>Templates: templates/account/ – messages: messages/account.properties</li>
  * </ul>
  * Layout:

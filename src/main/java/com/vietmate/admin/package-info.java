@@ -1,8 +1,8 @@
 /**
- * Module <b>admin</b> – owner: Tỉnh.
- * <p>Violation reports (user form and Admin handling), report categories, Admin dashboard, user accounts (lock / unlock, account verification review), recommended trip moderation.</p>
+ * Module <b>admin</b> – keeper: Tỉnh.
+ * <p>Violation reports and categories, Admin dashboard, user accounts lock / unlock (Tỉnh); ID verification review (Bắc).</p>
  * <ul>
- *   <li>Features / use cases: FE-08; UC75, UC77 – UC81, UC84</li>
+ *   <li>Use cases: FE-08; UC025, UC119 – UC122, UC126 – UC132 (Tỉnh), UC123 – UC125 (Bắc)</li>
  *   <li>Tables (database/vietmate.sql, section "admin"): report_categories, violation_reports</li>
  *   <li>Templates: templates/admin/ – messages: messages/admin.properties</li>
  * </ul>

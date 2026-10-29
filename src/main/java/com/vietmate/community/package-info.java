@@ -1,8 +1,8 @@
 /**
- * Module <b>community</b> – owner: Long.
- * <p>Travel group feed: posts with photos, comments, group chat (WebSocket, GBR-07 – GBR-09).</p>
+ * Module <b>community</b> – keeper: Long.
+ * <p>Travel group: chat, posts with photos, comments, album.</p>
  * <ul>
- *   <li>Features / use cases: FE-06; UC51 – UC53</li>
+ *   <li>Use cases: FE-06; UC068 – UC070, UC112, UC113 (iteration 2), UC071 – UC096 (iteration 3)</li>
  *   <li>Tables (database/vietmate.sql, section "community"): posts, photos, comments, messages</li>
  *   <li>Templates: templates/community/ – messages: messages/community.properties</li>
  * </ul>

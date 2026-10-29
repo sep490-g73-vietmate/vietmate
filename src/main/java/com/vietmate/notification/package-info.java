@@ -1,8 +1,8 @@
 /**
- * Module <b>notification</b> – owner: Ánh.
+ * Module <b>notification</b> – keeper: Long (Tỉnh codes NotificationService, Ánh the notification page).
  * <p>In-app notification center; NotificationService is called by other modules to create notifications.</p>
  * <ul>
- *   <li>Features / use cases: FE-08; UC76</li>
+ *   <li>Use cases: FE-01; UC018</li>
  *   <li>Tables (database/vietmate.sql, section "notification"): notifications</li>
  *   <li>Templates: templates/notification/ – messages: messages/notification.properties</li>
  * </ul>
