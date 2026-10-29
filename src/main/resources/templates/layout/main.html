@@ -36,7 +36,8 @@
         <div class="vm-header__actions">
           <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
             <img th:src="@{/images/bell.svg}" alt="Thông báo">
-            <span class="vm-badge">3</span>
+            <span class="vm-badge" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                  th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
           </a>
           <a class="vm-user-menu" th:href="@{/profile}" title="Hồ sơ của tôi">
             <span class="vm-avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>

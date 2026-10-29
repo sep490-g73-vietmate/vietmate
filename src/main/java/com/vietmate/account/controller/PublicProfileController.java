@@ -1,7 +1,9 @@
 package com.vietmate.account.controller;
 
 import com.vietmate.account.dto.PublicProfileDto;
+import com.vietmate.account.service.ProfilePrivacyService;
 import com.vietmate.account.service.ProfileService;
+import com.vietmate.member.service.CurrentUserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -16,9 +18,14 @@ import java.util.NoSuchElementException;
 public class PublicProfileController {
 
     private final ProfileService profileService;
+    private final ProfilePrivacyService privacyService;
+    private final CurrentUserService currentUserService;
 
-    public PublicProfileController(ProfileService profileService) {
+    public PublicProfileController(ProfileService profileService, ProfilePrivacyService privacyService,
+                                   CurrentUserService currentUserService) {
         this.profileService = profileService;
+        this.privacyService = privacyService;
+        this.currentUserService = currentUserService;
     }
 
     @GetMapping("/users/{id}")
@@ -26,6 +33,11 @@ public class PublicProfileController {
                                     Authentication authentication,
                                     Model model) {
         String currentAuthEmail = authentication != null ? authentication.getName() : null;
+        // UC019 (task 2.5): privacy settings decide what the viewer sees; a deactivated account answers 404.
+        Long viewerId = currentAuthEmail == null ? null : currentUserService.requireUserId(currentAuthEmail);
+        boolean admin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        model.addAttribute("privacy", privacyService.view(id, viewerId, admin));
         try {
             PublicProfileDto profile = profileService.getPublicProfile(id, currentAuthEmail);
             model.addAttribute("profile", profile);

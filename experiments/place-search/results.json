@@ -1,0 +1,498 @@
+{
+  "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+    "named": {
+      "n": 24,
+      "hit@1": 0.08333333333333333,
+      "hit@5": 0.08333333333333333,
+      "hit@10": 0.25,
+      "mrr@10": 0.10739087301587301,
+      "misses": [
+        {
+          "q": "phố cổ có đèn lồng, nhà cổ và hội quán người Hoa bên sông Hoài",
+          "expect": "phố cổ Hội An",
+          "rank": null,
+          "top3": [
+            "Nhà cổ Phùng Hưng",
+            "Quán Hoa",
+            "Chùa Ông Bắc"
+          ]
+        },
+        {
+          "q": "hang động có sông ngầm, di sản thiên nhiên thế giới ở Quảng Bình",
+          "expect": "Phong Nha",
+          "rank": 7,
+          "top3": [
+            "Vườn quốc gia Bến En",
+            "Khu du lịch cấp tỉnh Động Từ Thức xã Nga Thiện, huyện Nga Sơn, tỉnh Thanh Hóa",
+            "Thác Khuổi Nhi – điểm du lịch hấp dẫn"
+          ]
+        },
+        {
+          "q": "đi thuyền qua các hang động và núi đá vôi ở Ninh Bình",
+          "expect": "Tràng An|Tam Cốc",
+          "rank": null,
+          "top3": [
+            "Động Nàng Tiên",
+            "Khu du lịch Thác Bảo Đại",
+            "Thác Mưa"
+          ]
+        },
+        {
+          "q": "khu đền tháp Chăm Pa cổ trong thung lũng",
+          "expect": "Mỹ Sơn",
+          "rank": null,
+          "top3": [
+            "Khu di tích lịch sử - Văn hóa Đền Cửa Ông",
+            "DI TÍCH LỊCH SỬ NÚI VÀ ĐỀN ĐỒNG CỔ",
+            "Đền Nguyệt Hồ"
+          ]
+        },
+        {
+          "q": "trường đại học đầu tiên của Việt Nam, thờ Khổng Tử ở Hà Nội",
+          "expect": "Văn Miếu - Quốc Tử Giám",
+          "rank": null,
+          "top3": [
+            "Chùa Vĩnh Nghiêm",
+            "Chùa Sùng Phúc",
+            "Đình Lạc Giao"
+          ]
+        },
+        {
+          "q": "quần đảo ngoài khơi Hội An để lặn ngắm san hô",
+          "expect": "Cù lao Chàm",
+          "rank": null,
+          "top3": [
+            "Vịnh Lan Hạ",
+            "Hòn Nưa",
+            "Biển Hải Tiến"
+          ]
+        },
+        {
+          "q": "năm ngọn núi đá vôi và cẩm thạch ở Đà Nẵng có chùa và hang động",
+          "expect": "Ngũ Hành Sơn",
+          "rank": null,
+          "top3": [
+            "DI TÍCH LỊCH SỬ NÚI VÀ ĐỀN ĐỒNG CỔ",
+            "Mũi Đá Vách",
+            "Chùa núi Châu Thới"
+          ]
+        },
+        {
+          "q": "hồ nước giữa trung tâm Hà Nội có tháp Rùa",
+          "expect": "Hồ Hoàn Kiếm",
+          "rank": null,
+          "top3": [
+            "Hồ Đại Lải",
+            "Hồ Trúc Bạch",
+            "Hồ Thác Bà"
+          ]
+        },
+        {
+          "q": "đồi cát đỏ ở Phan Thiết để trượt cát và ngắm bình minh",
+          "expect": "Đồi cát bay",
+          "rank": 7,
+          "top3": [
+            "Đồi cát Nam Cương",
+            "Bãi biển Hoành Sơn",
+            "Biển Quy Nhơn"
+          ]
+        },
+        {
+          "q": "nhà tù nổi tiếng thời Pháp trên đảo ở Bà Rịa - Vũng Tàu",
+          "expect": "Côn Đảo",
+          "rank": null,
+          "top3": [
+            "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+            "Ngục Kon Tum",
+            "Bến nghiêng - Bến tàu không số"
+          ]
+        },
+        {
+          "q": "con đèo hiểm trở nhìn xuống sông Nho Quế ở Hà Giang",
+          "expect": "Mã Pì Lèng",
+          "rank": null,
+          "top3": [
+            "Làng nghề Thổ Hà",
+            "Thác Mưa",
+            "Hồ Trúc Bạch"
+          ]
+        },
+        {
+          "q": "cao nguyên đá được UNESCO công nhận là công viên địa chất toàn cầu",
+          "expect": "Cao nguyên đá Đồng Văn",
+          "rank": null,
+          "top3": [
+            "Thác đá Granite",
+            "Khu du lịch Hồ Mây",
+            "Vườn Quốc gia Phja Oắc - Phja Đén"
+          ]
+        },
+        {
+          "q": "tháp Chăm thờ nữ thần Thiên Y A Na ở Nha Trang",
+          "expect": "Tháp Bà Ponagar",
+          "rank": null,
+          "top3": [
+            "DI TÍCH LỊCH SỬ ĐIỆN THỪA HOA VÀ TỪ ĐƯỜNG PHÚC QUANG",
+            "Đền thờ Vua Lê Thái Tổ",
+            "Đền thờ Tiến sỹ Vũ Phi Hổ"
+          ]
+        },
+        {
+          "q": "hệ thống đường hầm dưới đất thời chống Mỹ ở Sài Gòn",
+          "expect": "Củ Chi",
+          "rank": null,
+          "top3": [
+            "Di tích Đèo Giàng",
+            "Khu di tích Đồng Khởi",
+            "Phố đi bộ Nguyễn Huệ"
+          ]
+        },
+        {
+          "q": "chợ họp trên sông ở Cần Thơ vào buổi sáng sớm",
+          "expect": "Chợ nổi Cái Răng",
+          "rank": null,
+          "top3": [
+            "Chợ nổi Phụng Hiệp",
+            "Chợ nổi Cái Bè",
+            "Cảng cá - Chợ cá Thuận Phước"
+          ]
+        },
+        {
+          "q": "thành quách và cung điện của triều Nguyễn",
+          "expect": "Kinh thành Huế",
+          "rank": null,
+          "top3": [
+            "Đền Kỳ Sầm",
+            "Thành cổ Hoàng Đế",
+            "Dinh Độc Lập"
+          ]
+        },
+        {
+          "q": "ruộng bậc thang và nhà sàn người Thái, trekking ở Thanh Hóa",
+          "expect": "Pù Luông",
+          "rank": null,
+          "top3": [
+            "Ruộng bậc thang Hồng Thái",
+            "Bản Văn Mai Châu",
+            "Chùa Linh Sơn"
+          ]
+        },
+        {
+          "q": "đồi chè xanh và mùa hoa mận ở Sơn La",
+          "expect": "Mộc Châu",
+          "rank": 8,
+          "top3": [
+            "Cánh đồng hoa hướng dương",
+            "Vườn hoa cẩm tú",
+            "Hòn Rơm"
+          ]
+        },
+        {
+          "q": "bản làng người H'Mông dưới chân núi ở Lào Cai",
+          "expect": "Cát Cát",
+          "rank": null,
+          "top3": [
+            "Động Hàm Rồng",
+            "Đèo Mã Pì Lèng",
+            "Thác Pú Nhu"
+          ]
+        },
+        {
+          "q": "địa đạo của người dân Vĩnh Linh thời chiến tranh",
+          "expect": "Vịnh Mốc",
+          "rank": null,
+          "top3": [
+            "Làng Bích Họa Cảnh Dương",
+            "Chùa Đỏ (Linh Độ Tự)",
+            "Trung tâm chiến khu Đông Triều - chùa Bắc Mã"
+          ]
+        },
+        {
+          "q": "khu du lịch trên núi có cầu Vàng và làng Pháp ở Đà Nẵng",
+          "expect": "Bà Nà",
+          "rank": null,
+          "top3": [
+            "Du lịch cộng đồng Bản Mển",
+            "Động Đá Bạc",
+            "Đèo Mã Phục"
+          ]
+        },
+        {
+          "q": "suối nước có cát đỏ và nhũ đá ở Mũi Né",
+          "expect": "Suối Tiên Mũi Né",
+          "rank": 6,
+          "top3": [
+            "Hồ Tà Đùng",
+            "Bãi biển Hoành Sơn",
+            "Bãi biển Thiên Cầm"
+          ]
+        }
+      ]
+    },
+    "category": {
+      "n": 102,
+      "recall@10_province_in_text": 0.1060146280734516,
+      "recall@10_province_filter": 0.7377412075941487,
+      "recall@10_random_in_province": 0.38321308169158813
+    },
+    "query_ms": 15.264958143234253,
+    "dim": 384,
+    "places": 1090,
+    "load_s": 28.146225929260254,
+    "encode_all_s": 6.166429758071899
+  },
+  "intfloat/multilingual-e5-base": {
+    "named": {
+      "n": 24,
+      "hit@1": 0.3333333333333333,
+      "hit@5": 0.625,
+      "hit@10": 0.625,
+      "mrr@10": 0.4284722222222223,
+      "misses": [
+        {
+          "q": "phố cổ có đèn lồng, nhà cổ và hội quán người Hoa bên sông Hoài",
+          "expect": "phố cổ Hội An",
+          "rank": null,
+          "top3": [
+            "Thành cổ Luy Lâu",
+            "Phố Hiến",
+            "Quán Hoa"
+          ]
+        },
+        {
+          "q": "khu đền tháp Chăm Pa cổ trong thung lũng",
+          "expect": "Mỹ Sơn",
+          "rank": null,
+          "top3": [
+            "Tháp Yang Prong",
+            "Tháp Nhạn",
+            "Tháp Pô Klông Garai"
+          ]
+        },
+        {
+          "q": "quần đảo ngoài khơi Hội An để lặn ngắm san hô",
+          "expect": "Cù lao Chàm",
+          "rank": null,
+          "top3": [
+            "Hòn Gầm Ghì",
+            "Quần đảo Nam Du",
+            "Thành phố Hội An"
+          ]
+        },
+        {
+          "q": "năm ngọn núi đá vôi và cẩm thạch ở Đà Nẵng có chùa và hang động",
+          "expect": "Ngũ Hành Sơn",
+          "rank": null,
+          "top3": [
+            "Tháp Chiên Đàn",
+            "Chùa Tam Thai",
+            "Bà Nà - Núi Chúa"
+          ]
+        },
+        {
+          "q": "nhà tù nổi tiếng thời Pháp trên đảo ở Bà Rịa - Vũng Tàu",
+          "expect": "Côn Đảo",
+          "rank": 5,
+          "top3": [
+            "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+            "Ngục Kon Tum",
+            "Bãi biển Hồ Cốc"
+          ]
+        },
+        {
+          "q": "con đèo hiểm trở nhìn xuống sông Nho Quế ở Hà Giang",
+          "expect": "Mã Pì Lèng",
+          "rank": null,
+          "top3": [
+            "Hồ Khe Chão",
+            "Đèo Mã Phục",
+            "Đèo Hải Vân"
+          ]
+        },
+        {
+          "q": "hệ thống đường hầm dưới đất thời chống Mỹ ở Sài Gòn",
+          "expect": "Củ Chi",
+          "rank": null,
+          "top3": [
+            "Bến nghiêng - Bến tàu không số",
+            "Đường hầm điêu khắc",
+            "Thảo Cầm Viên"
+          ]
+        },
+        {
+          "q": "thành quách và cung điện của triều Nguyễn",
+          "expect": "Kinh thành Huế",
+          "rank": null,
+          "top3": [
+            "Thế Miếu",
+            "Cung Quy hoạch và Hội chợ triển lãm tỉnh Quảng Ninh",
+            "Chùa Yên Giang"
+          ]
+        },
+        {
+          "q": "núi thiêng nơi vua Trần Nhân Tông tu hành, khởi nguồn thiền phái Trúc Lâm",
+          "expect": "Yên Tử",
+          "rank": null,
+          "top3": [
+            "Chùa Ngọa Vân",
+            "Thiền viện Trúc Lâm Hậu Giang",
+            "Khu di tích rừng Trần Hưng Đạo"
+          ]
+        },
+        {
+          "q": "ruộng bậc thang và nhà sàn người Thái, trekking ở Thanh Hóa",
+          "expect": "Pù Luông",
+          "rank": null,
+          "top3": [
+            "Ruộng bậc thang Hồng Thái",
+            "ĐIỂM DU LỊCH CỘNG ĐỒNG BẢN BÁNG",
+            "DANH THẮNG NÚI KIM SƠN"
+          ]
+        },
+        {
+          "q": "địa đạo của người dân Vĩnh Linh thời chiến tranh",
+          "expect": "Vịnh Mốc",
+          "rank": 4,
+          "top3": [
+            "Chùa Tuyên Linh",
+            "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
+            "Ðịa đạo Củ Chi"
+          ]
+        }
+      ]
+    },
+    "category": {
+      "n": 102,
+      "recall@10_province_in_text": 0.6746732026143791,
+      "recall@10_province_filter": 0.8218215063803299,
+      "recall@10_random_in_province": 0.38321308169158813
+    },
+    "query_ms": 19.99974250793457,
+    "dim": 768,
+    "places": 1090,
+    "load_s": 60.891335248947144,
+    "encode_all_s": 19.95909094810486
+  },
+  "BAAI/bge-m3": {
+    "named": {
+      "n": 24,
+      "hit@1": 0.3333333333333333,
+      "hit@5": 0.6666666666666666,
+      "hit@10": 0.75,
+      "mrr@10": 0.4930555555555555,
+      "misses": [
+        {
+          "q": "phố cổ có đèn lồng, nhà cổ và hội quán người Hoa bên sông Hoài",
+          "expect": "phố cổ Hội An",
+          "rank": null,
+          "top3": [
+            "Khu phố cổ Hà Nội",
+            "Quán Hoa",
+            "Nhà cổ Phùng Hưng"
+          ]
+        },
+        {
+          "q": "đi thuyền qua các hang động và núi đá vôi ở Ninh Bình",
+          "expect": "Tràng An|Tam Cốc",
+          "rank": null,
+          "top3": [
+            "Hang Tối",
+            "Động Thiên Đường",
+            "Khu bảo tồn thiên nhiên đất ngập nước Vân Long"
+          ]
+        },
+        {
+          "q": "khu đền tháp Chăm Pa cổ trong thung lũng",
+          "expect": "Mỹ Sơn",
+          "rank": null,
+          "top3": [
+            "Tháp Nhạn",
+            "Chùa Trầm",
+            "Chùa Hang"
+          ]
+        },
+        {
+          "q": "năm ngọn núi đá vôi và cẩm thạch ở Đà Nẵng có chùa và hang động",
+          "expect": "Ngũ Hành Sơn",
+          "rank": 6,
+          "top3": [
+            "Hòn Kẽm Đá Dừng",
+            "Làng đá mỹ nghệ Non Nước",
+            "Chùa Tam Thai"
+          ]
+        },
+        {
+          "q": "nhà tù nổi tiếng thời Pháp trên đảo ở Bà Rịa - Vũng Tàu",
+          "expect": "Côn Đảo",
+          "rank": 4,
+          "top3": [
+            "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+            "Nhà tù Phú Quốc",
+            "Ngục Kon Tum"
+          ]
+        },
+        {
+          "q": "con đèo hiểm trở nhìn xuống sông Nho Quế ở Hà Giang",
+          "expect": "Mã Pì Lèng",
+          "rank": 6,
+          "top3": [
+            "Đèo Ngang",
+            "Đèo Gió",
+            "Đồi Vọng Cảnh"
+          ]
+        },
+        {
+          "q": "hệ thống đường hầm dưới đất thời chống Mỹ ở Sài Gòn",
+          "expect": "Củ Chi",
+          "rank": null,
+          "top3": [
+            "Địa đạo Vịnh Mốc",
+            "Khu di tích hầm Đờ Cát",
+            "Dinh Độc Lập"
+          ]
+        },
+        {
+          "q": "thành quách và cung điện của triều Nguyễn",
+          "expect": "Kinh thành Huế",
+          "rank": 4,
+          "top3": [
+            "Thế Miếu",
+            "Hiển Lâm Các",
+            "Lăng Tự Ðức (Khiêm Lăng)"
+          ]
+        },
+        {
+          "q": "núi thiêng nơi vua Trần Nhân Tông tu hành, khởi nguồn thiền phái Trúc Lâm",
+          "expect": "Yên Tử",
+          "rank": null,
+          "top3": [
+            "Chùa Ngọa Vân",
+            "DI TÍCH LỊCH SỬ CHÙA TƯỜNG VÂN (CHÙA GIÁNG)",
+            "Thiền viện Trúc Lâm Tây Thiên"
+          ]
+        },
+        {
+          "q": "ruộng bậc thang và nhà sàn người Thái, trekking ở Thanh Hóa",
+          "expect": "Pù Luông",
+          "rank": null,
+          "top3": [
+            "Ruộng bậc thang Hồng Thái",
+            "Ruộng bậc thang Mù Cang Chải",
+            "Làng nhà sàn Thái Hải"
+          ]
+        }
+      ]
+    },
+    "category": {
+      "n": 102,
+      "recall@10_province_in_text": 0.6321272953625895,
+      "recall@10_province_filter": 0.6671451914098973,
+      "recall@10_random_in_province": 0.38321308169158813
+    },
+    "query_ms": 24.563878774642944,
+    "dim": 1024,
+    "places": 1090,
+    "load_s": 196.8683362007141,
+    "encode_all_s": 57.35643696784973
+  }
+}

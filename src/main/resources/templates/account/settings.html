@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- UC014 Privacy settings, UC015 Notification settings (task 2.12). Owner of this page: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Cài đặt')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style>
+  .st-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--vm-border); margin: 16px 0 20px; }
+  .st-tabs a { padding: 10px 14px; color: var(--vm-text-2); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; }
+  .st-tabs a.active { color: var(--vm-primary); border-bottom-color: var(--vm-primary); }
+  .st-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .st-box h2 { font-size: 17px; margin: 0 0 4px; }
+  .st-sub { color: var(--vm-text-3); margin: 0 0 14px; font-size: 14px; }
+  .st-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--vm-border); cursor: pointer; }
+  .st-option:first-of-type { border-top: 0; }
+  .st-option input { margin-top: 3px; }
+  .st-option b { display: block; font-weight: 600; }
+  .st-option span { color: var(--vm-text-3); font-size: 13px; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 760px;">
+    <h1 style="margin: 8px 0 0; font-size: 28px;">Cài đặt</h1>
+    <nav class="st-tabs">
+      <a th:href="@{/settings(tab='privacy')}" th:classappend="${tab == 'privacy'} ? 'active'">Quyền riêng tư</a>
+      <a th:href="@{/settings(tab='notifications')}" th:classappend="${tab == 'notifications'} ? 'active'">Thông báo</a>
+    </nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+
+    <form th:if="${tab == 'privacy'}" th:action="@{/settings/privacy}" th:object="${privacy}" method="post">
+      <div class="st-box">
+        <h2>Ai được xem hồ sơ của bạn</h2>
+        <p class="st-sub">Tên và ảnh đại diện luôn hiển thị để người khác nhận ra bạn trong chuyến đi.</p>
+        <label class="st-option" th:each="v : ${visibilities}">
+          <input type="radio" th:field="*{profileVisibility}" th:value="${v}">
+          <div><b th:text="#{${'account.visibility.' + v}}">Công khai</b><span th:text="#{${'account.visibility.' + v + '.hint'}}">Ai cũng xem được</span></div>
+        </label>
+      </div>
+      <div class="st-box">
+        <h2>Thông tin hiển thị trên hồ sơ</h2>
+        <p class="st-sub">Chỉ áp dụng cho những người được phép xem hồ sơ của bạn.</p>
+        <label class="st-option"><input type="checkbox" th:field="*{showPhoneNumber}"><div><b>Số điện thoại</b></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{showDateOfBirth}"><div><b>Ngày sinh</b><span>Khi tắt, chỉ hiện độ tuổi.</span></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{showPastTrips}"><div><b>Các chuyến đã đi</b></div></label>
+      </div>
+      <div class="st-box">
+        <h2>Ai được mời bạn vào chuyến đi</h2>
+        <label class="st-option" th:each="p : ${invitePermissions}">
+          <input type="radio" th:field="*{invitePermission}" th:value="${p}">
+          <div><b th:text="#{${'account.invite.' + p}}">Mọi người</b></div>
+        </label>
+      </div>
+      <button class="vm-btn vm-btn--primary" type="submit">Lưu cài đặt quyền riêng tư</button>
+    </form>
+
+    <form th:if="${tab == 'notifications'}" th:action="@{/settings/notifications}" th:object="${notifications}" method="post">
+      <div class="st-box">
+        <h2>Kênh nhận thông báo</h2>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyInApp}"><div><b>Trong ứng dụng</b><span>Thông báo về tài khoản và xác minh vẫn luôn hiển thị.</span></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyEmail}"><div><b>Email</b><span>Không gửi email cho tin nhắn nhóm.</span></div></label>
+      </div>
+      <div class="st-box">
+        <h2>Loại thông báo</h2>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyTrip}"><div><b>Chuyến đi</b><span>Thay đổi chuyến đi, bầu trưởng nhóm mới.</span></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyInvitation}"><div><b>Lời mời</b></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyJoinRequest}"><div><b>Yêu cầu tham gia</b><span>Yêu cầu mới, được chấp nhận hoặc từ chối.</span></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyReview}"><div><b>Duyệt lịch trình nhóm</b></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyMessage}"><div><b>Tin nhắn</b></div></label>
+        <label class="st-option"><input type="checkbox" th:field="*{notifyExpense}"><div><b>Chi tiêu và thanh toán</b></div></label>
+      </div>
+      <button class="vm-btn vm-btn--primary" type="submit">Lưu cài đặt thông báo</button>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

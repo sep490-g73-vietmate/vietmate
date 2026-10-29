@@ -3,28 +3,41 @@ package com.vietmate.common.config;
 import com.vietmate.common.security.CustomAuthenticationFailureHandler;
 import com.vietmate.common.security.CustomAuthenticationSuccessHandler;
 import com.vietmate.common.security.CustomUserDetailsService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Sign-in, sign-out and URL permissions (FE-01, SDD III.1). Admin pages need ROLE_ADMIN here and the admin
+ * services check the role again with @PreAuthorize, so hiding a button is never the only protection.
+ * Sessions end after 30 minutes without activity (server.servlet.session.timeout); the remember-me cookie is
+ * signed with REMEMBER_ME_KEY from .env.
+ */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
     private final CustomAuthenticationSuccessHandler successHandler;
     private final CustomAuthenticationFailureHandler failureHandler;
+    private final String rememberMeKey;
 
     public SecurityConfig(CustomUserDetailsService userDetailsService,
                           CustomAuthenticationSuccessHandler successHandler,
-                          CustomAuthenticationFailureHandler failureHandler) {
+                          CustomAuthenticationFailureHandler failureHandler,
+                          @Value("${vietmate.security.remember-me-key}") String rememberMeKey) {
         this.userDetailsService = userDetailsService;
         this.successHandler = successHandler;
         this.failureHandler = failureHandler;
+        this.rememberMeKey = rememberMeKey;
     }
 
     @Bean
@@ -52,6 +65,18 @@ public class SecurityConfig {
                     "/dev/**",
                     "/users/**"
                 ).permitAll()
+                // Guests browse public trips and recommended trips (UC006 – UC009); joining, favourites,
+                // comparison and reports still need an account.
+                .requestMatchers(HttpMethod.GET,
+                    "/discover",
+                    "/discover/{tripId:\\d+}",
+                    "/trips/explore",
+                    "/recommended-trips",
+                    "/recommended-trips/**"
+                ).permitAll()
+                // Health check for monitoring / deployment (status only, no details)
+                .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/profile", "/profile/**", "/dashboard", "/dashboard/**").authenticated()
                 .anyRequest().authenticated()
@@ -66,7 +91,7 @@ public class SecurityConfig {
                 .permitAll()
             )
             .rememberMe(remember -> remember
-                .key("vietmate-remember-me-secret-2025")
+                .key(rememberMeKey)
                 .tokenValiditySeconds(86400 * 14) // 14 ngày
                 .rememberMeParameter("remember-me")
                 .userDetailsService(userDetailsService)

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<!-- SCR-30 Route Map & Live Location (FE-06, GBR-12). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Bản đồ chuyến đi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
+<style th:replace="~{place/fragments/style :: style}"></style>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries/{id}(id=${map.tripId})}" th:text="${map.title}">Chuyến đi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Bản đồ</span>
+    </nav>
+
+    <div class="pl-head">
+      <div>
+        <h1>Bản đồ chuyến đi</h1>
+        <p class="pl-sub"><span th:text="${map.title}">Đà Lạt</span> · <span th:text="${map.destination}">Đà Lạt</span></p>
+      </div>
+      <a class="vm-btn vm-btn--ghost" th:href="@{/places}">Tìm địa điểm</a>
+    </div>
+
+    <div class="pl-notice" th:if="${map.missingPoints > 0}"
+         th:text="${map.missingPoints} + ' hoạt động chưa có tọa độ nên không hiển thị trên bản đồ.'">2 hoạt động chưa có tọa độ.</div>
+
+    <div class="pl-layout">
+      <div>
+        <div class="pl-box">
+          <strong>Vị trí trực tiếp</strong>
+          <th:block th:if="${map.liveAllowed}">
+            <p class="pl-sub">Chỉ thành viên trong chuyến đi thấy vị trí của bạn. Vị trí không cập nhật quá
+              <span th:text="${staleMinutes}">5</span> phút sẽ được đánh dấu là cũ.</p>
+            <div class="pl-tools">
+              <button type="button" class="vm-btn vm-btn--primary vm-btn--sm" id="share-on" th:hidden="${map.sharing}">Bật chia sẻ vị trí</button>
+              <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" id="share-off" th:hidden="${!map.sharing}">Tắt chia sẻ vị trí</button>
+            </div>
+            <p class="pl-sub" id="share-status" aria-live="polite"></p>
+            <div class="pl-people" id="people" style="margin-top: 12px;"></div>
+          </th:block>
+          <p class="pl-sub" th:unless="${map.liveAllowed}">Chia sẻ vị trí chỉ mở khi chuyến đi đang diễn ra.</p>
+        </div>
+
+        <div class="pl-box">
+          <strong>Lộ trình</strong>
+          <p class="pl-empty" th:if="${#lists.isEmpty(map.stops)}">Lịch trình chưa có địa điểm nào có tọa độ.</p>
+          <div class="pl-people" style="margin-top: 8px;">
+            <div class="pl-person" th:each="s, st : ${map.stops}">
+              <span><b th:text="${st.count} + '.'">1.</b> <span th:text="${s.name}">Hồ Xuân Hương</span></span>
+              <span class="pl-sub" style="margin: 0;"
+                    th:text="'Ngày ' + ${s.dayNumber} + (${s.startTime != null} ? ' · ' + ${#temporals.format(s.startTime, 'HH:mm')} : '')">Ngày 1 · 08:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div id="map" class="pl-map" th:if="${!#strings.isEmpty(browserKey)}"></div>
+        <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<script th:inline="javascript">
+  const stops = /*[[${map.stops}]]*/ [];
+  const liveAllowed = /*[[${map.liveAllowed}]]*/ false;
+  const base = /*[[@{/trips/{id}/group/map(id=${map.tripId})}]]*/ '';
+  const csrfHeader = document.querySelector('meta[name=_csrf_header]').content;
+  const csrfToken = document.querySelector('meta[name=_csrf]').content;
+  let gmap = null, people = {}, watchId = null, lastSent = 0;
+
+  window.initMap = function () {
+    const el = document.getElementById('map');
+    if (!el) return;
+    gmap = new google.maps.Map(el, { center: { lat: 16.05, lng: 108.2 }, zoom: 5, mapTypeControl: false });
+    const bounds = new google.maps.LatLngBounds();
+    const path = [];
+    stops.forEach((s, i) => {
+      const pos = { lat: s.latitude, lng: s.longitude };
+      new google.maps.Marker({ map: gmap, position: pos, label: String(i + 1), title: 'Ngày ' + s.dayNumber + ': ' + s.name });
+      bounds.extend(pos);
+      path.push(pos);
+    });
+    if (path.length > 1) {
+      new google.maps.Polyline({ map: gmap, path, strokeColor: '#2563eb', strokeOpacity: 0.6, strokeWeight: 4 });
+      gmap.fitBounds(bounds);
+    } else if (path.length === 1) {
+      gmap.setCenter(path[0]); gmap.setZoom(15);
+    }
+    if (liveAllowed) refresh();
+  };
+
+  async function post(url, body) {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', [csrfHeader]: csrfToken },
+      body: body ? JSON.stringify(body) : null
+    });
+    return res.json();
+  }
+
+  function status(text) { const el = document.getElementById('share-status'); if (el) el.textContent = text; }
+
+  function startSharing() {
+    if (!navigator.geolocation) { status('Trình duyệt không hỗ trợ định vị.'); return; }
+    status('Đang lấy vị trí…');
+    watchId = navigator.geolocation.watchPosition(async pos => {
+      if (Date.now() - lastSent < 15000) return;   // at most one update every 15 seconds
+      lastSent = Date.now();
+      const data = await post(base + '/location', { latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+      if (!data.ok) { status(data.message); stopWatch(); return; }
+      status('Đang chia sẻ vị trí.');
+      document.getElementById('share-on').hidden = true;
+      document.getElementById('share-off').hidden = false;
+      refresh();
+    }, () => status('Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí.'),
+       { enableHighAccuracy: true, maximumAge: 10000 });
+  }
+
+  function stopWatch() { if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }
+
+  document.getElementById('share-on')?.addEventListener('click', startSharing);
+  document.getElementById('share-off')?.addEventListener('click', async () => {
+    stopWatch();
+    await post(base + '/location/stop');
+    status('Đã tắt chia sẻ vị trí.');
+    document.getElementById('share-on').hidden = false;
+    document.getElementById('share-off').hidden = true;
+    refresh();
+  });
+
+  async function refresh() {
+    let list;
+    try {
+      const res = await fetch(base + '/locations', { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) return;
+      list = await res.json();
+    } catch (e) { status('Mất kết nối, đang thử lại…'); return; }
+    const box = document.getElementById('people');
+    if (box) {
+      box.innerHTML = '';
+      if (list.length === 0) box.textContent = 'Chưa có ai chia sẻ vị trí.';
+      list.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'pl-person' + (p.stale ? ' is-stale' : '');
+        const name = document.createElement('span');
+        name.textContent = p.name + (p.me ? ' (bạn)' : '');
+        const when = document.createElement('span');
+        const t = new Date(p.updatedAt);
+        when.textContent = (p.stale ? 'Vị trí cũ · ' : '') + t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        row.append(name, when);
+        box.append(row);
+      });
+    }
+    if (!gmap) return;
+    const seen = new Set();
+    list.forEach(p => {
+      seen.add(p.userId);
+      const pos = { lat: p.latitude, lng: p.longitude };
+      const icon = { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: p.stale ? '#9aa0a6' : (p.me ? '#15803d' : '#ea580c'),
+                     fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 };
+      if (people[p.userId]) { people[p.userId].setPosition(pos); people[p.userId].setIcon(icon); }
+      else people[p.userId] = new google.maps.Marker({ map: gmap, position: pos, icon, title: p.name });
+    });
+    Object.keys(people).forEach(id => { if (!seen.has(+id)) { people[id].setMap(null); delete people[id]; } });
+  }
+
+  if (liveAllowed) {
+    setInterval(refresh, 15000);
+    if (!document.getElementById('map')) refresh();
+  }
+</script>
+<th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block>
+</body>
+</html>
