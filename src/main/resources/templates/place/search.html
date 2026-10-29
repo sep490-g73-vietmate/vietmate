@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!-- SCR-14 Search Places and Route (FE-03). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Tìm địa điểm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{place/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="pl-head">
+      <div>
+        <h1>Tìm địa điểm</h1>
+        <p class="pl-sub">Tìm điểm tham quan, quán ăn, khách sạn và xem đường đi giữa hai địa điểm.</p>
+      </div>
+    </div>
+
+    <div class="pl-notice" th:unless="${available}">
+      Chức năng bản đồ chưa được cấu hình (thiếu GOOGLE_MAPS_API_KEY trong .env), nên chưa tìm kiếm được.
+    </div>
+
+    <form class="pl-box pl-form" th:action="@{/places}" method="get" id="search-form">
+      <div>
+        <label for="q">Từ khóa *</label>
+        <input id="q" name="q" th:value="${form.q}" maxlength="100" required placeholder="Ví dụ: quán cà phê Đà Lạt">
+      </div>
+      <div>
+        <label for="type">Loại địa điểm</label>
+        <select id="type" name="type">
+          <option value="">Tất cả</option>
+          <option th:each="t : ${types}" th:value="${t}" th:selected="${t == form.type}"
+                  th:text="#{${'place.type.' + t}}">Nhà hàng</option>
+        </select>
+      </div>
+      <div>
+        <label for="minRating">Đánh giá từ</label>
+        <select id="minRating" name="minRating">
+          <option value="">Bất kỳ</option>
+          <option th:each="r : ${ {3.0, 3.5, 4.0, 4.5} }" th:value="${r}" th:selected="${form.minRating == r}"
+                  th:text="${r} + ' sao'">4 sao</option>
+        </select>
+      </div>
+      <div>
+        <label class="pl-check"><input type="checkbox" name="openNow" value="true" th:checked="${form.onlyOpen()}"> Đang mở cửa</label>
+        <input type="hidden" name="lat" id="lat" th:value="${form.lat}">
+        <input type="hidden" name="lng" id="lng" th:value="${form.lng}">
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="vm-btn vm-btn--ghost" type="button" id="near-me" title="Ưu tiên kết quả gần vị trí của bạn">Gần tôi</button>
+        <button class="vm-btn vm-btn--primary" type="submit">Tìm</button>
+      </div>
+    </form>
+
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="pl-layout" th:if="${results != null}">
+      <div>
+        <div class="pl-box pl-route" id="route-box">
+          <strong>Đường đi</strong>
+          <div class="pl-route__row" style="margin-top: 8px;">
+            <span>Từ <b id="route-from">–</b> đến <b id="route-to">–</b></span>
+            <select id="route-mode" class="vm-input" style="height: 36px; width: auto;">
+              <option value="DRIVE">Ô tô</option>
+              <option value="TWO_WHEELER">Xe máy</option>
+              <option value="WALK">Đi bộ</option>
+              <option value="TRANSIT">Phương tiện công cộng</option>
+            </select>
+            <button type="button" class="vm-btn vm-btn--primary vm-btn--sm" id="route-go">Xem đường đi</button>
+            <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" id="route-clear">Bỏ chọn</button>
+          </div>
+          <div class="pl-route__result" id="route-result" aria-live="polite"></div>
+        </div>
+
+        <p class="pl-empty" th:if="${#lists.isEmpty(results)}">Không tìm thấy địa điểm phù hợp. Hãy thử từ khóa khác hoặc bỏ bớt bộ lọc.</p>
+        <div class="pl-list">
+          <div class="pl-item" th:each="p, st : ${results}" th:id="'place-' + ${st.index}">
+            <h3><a th:href="@{/places/{id}(id=${p.placeId})}" th:text="${p.name}">Hồ Xuân Hương</a></h3>
+            <p th:text="${p.address}">Đà Lạt</p>
+            <div class="pl-meta">
+              <span class="pl-tag" th:if="${p.type != null}" th:text="${p.type}">Hồ</span>
+              <span th:if="${p.rating != null}" th:text="'★ ' + ${p.rating} + (${p.ratingCount != null} ? ' (' + ${p.ratingCount} + ')' : '')">★ 4.6</span>
+              <span class="pl-tag pl-tag--ok" th:if="${p.openNow == true}">Đang mở cửa</span>
+              <span class="pl-tag pl-tag--off" th:if="${p.openNow == false}">Đang đóng cửa</span>
+              <span class="pl-tag pl-tag--off" th:if="${p.closedPermanently()}">Đã đóng cửa vĩnh viễn</span>
+            </div>
+            <div class="pl-tools" th:if="${p.location != null}">
+              <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="from">Chọn làm điểm đi</button>
+              <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="to">Chọn làm điểm đến</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div id="map" class="pl-map" th:if="${!#strings.isEmpty(browserKey)}"></div>
+        <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<script th:inline="javascript">
+  const places = /*[[${results != null ? results : {}}]]*/ [];
+  const routeUrl = /*[[@{/places/route}]]*/ '/places/route';
+  let map, markers = [], line = null, from = null, to = null;
+
+  document.getElementById('near-me').addEventListener('click', () => {
+    if (!navigator.geolocation) { alert('Trình duyệt không hỗ trợ định vị.'); return; }
+    navigator.geolocation.getCurrentPosition(pos => {
+      document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
+      document.getElementById('search-form').requestSubmit();
+    }, () => alert('Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí.'));
+  });
+
+  function initMap() {
+    const el = document.getElementById('map');
+    if (!el) return;
+    const withPoint = places.filter(p => p.location);
+    map = new google.maps.Map(el, { center: { lat: 16.05, lng: 108.2 }, zoom: 5, mapTypeControl: false });
+    const bounds = new google.maps.LatLngBounds();
+    places.forEach((p, i) => {
+      if (!p.location) return;
+      const pos = { lat: p.location.latitude, lng: p.location.longitude };
+      const m = new google.maps.Marker({ map, position: pos, title: p.name, label: String(i + 1) });
+      m.addListener('click', () => highlight(i));
+      markers[i] = m;
+      bounds.extend(pos);
+    });
+    if (withPoint.length === 1) { map.setCenter(bounds.getCenter()); map.setZoom(15); }
+    else if (withPoint.length > 1) { map.fitBounds(bounds); }
+  }
+  window.initMap = initMap;
+
+  function highlight(i) {
+    document.querySelectorAll('.pl-item').forEach(x => x.classList.remove('is-active'));
+    const item = document.getElementById('place-' + i);
+    if (item) { item.classList.add('is-active'); item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  }
+
+  document.querySelectorAll('[data-role]').forEach(btn => btn.addEventListener('click', () => {
+    const p = places[+btn.dataset.index];
+    if (btn.dataset.role === 'from') from = p; else to = p;
+    document.getElementById('route-from').textContent = from ? from.name : '–';
+    document.getElementById('route-to').textContent = to ? to.name : '–';
+    document.getElementById('route-box').classList.add('is-open');
+    highlight(+btn.dataset.index);
+  }));
+
+  document.getElementById('route-clear')?.addEventListener('click', () => {
+    from = to = null;
+    document.getElementById('route-from').textContent = '–';
+    document.getElementById('route-to').textContent = '–';
+    document.getElementById('route-result').textContent = '';
+    if (line) { line.setMap(null); line = null; }
+  });
+
+  document.getElementById('route-go')?.addEventListener('click', async () => {
+    const out = document.getElementById('route-result');
+    if (!from || !to) { out.textContent = 'Hãy chọn điểm đi và điểm đến.'; return; }
+    out.textContent = 'Đang tính đường đi…';
+    const q = new URLSearchParams({
+      fromLat: from.location.latitude, fromLng: from.location.longitude,
+      toLat: to.location.latitude, toLng: to.location.longitude,
+      mode: document.getElementById('route-mode').value });
+    try {
+      const res = await fetch(routeUrl + '?' + q, { headers: { 'Accept': 'application/json' } });
+      const data = await res.json();
+      if (!data.ok) { out.textContent = data.message; return; }
+      out.innerHTML = '';
+      const b = document.createElement('b');
+      b.textContent = data.distanceText + ' · ' + data.durationText;
+      out.append('Quãng đường: ', b);
+      if (line) line.setMap(null);
+      if (map && data.polyline && google.maps.geometry) {
+        const path = google.maps.geometry.encoding.decodePath(data.polyline);
+        line = new google.maps.Polyline({ map, path, strokeColor: '#2563eb', strokeWeight: 5 });
+        const bounds = new google.maps.LatLngBounds();
+        path.forEach(pt => bounds.extend(pt));
+        map.fitBounds(bounds);
+      }
+    } catch (e) {
+      out.textContent = 'Không kết nối được máy chủ. Vui lòng thử lại.';
+    }
+  });
+</script>
+<th:block th:if="${results != null}"><th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block></th:block>
+</body>
+</html>
