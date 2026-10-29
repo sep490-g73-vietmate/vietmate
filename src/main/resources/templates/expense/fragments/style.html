@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- Styles and the expense form shared by the expense pages (SCR-31). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<style th:fragment="style">
+  .ex-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 20px; }
+  .ex-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .ex-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .ex-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .ex-box h2 { font-size: 18px; margin: 0 0 12px; }
+  .ex-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .ex-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ex-stat { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 14px 16px; }
+  .ex-stat span { display: block; font-size: 13px; color: var(--vm-text-3); }
+  .ex-stat b { font-size: 20px; }
+  .ex-pos { color: var(--vm-success); }
+  .ex-neg { color: var(--vm-error); }
+  .ex-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ex-table th, .ex-table td { text-align: left; padding: 8px 6px; border-top: 1px solid var(--vm-border); vertical-align: top; }
+  .ex-table th { border-top: 0; color: var(--vm-text-3); font-weight: 600; font-size: 13px; }
+  .ex-table td.num, .ex-table th.num { text-align: right; white-space: nowrap; }
+  .ex-parts { color: var(--vm-text-3); font-size: 13px; }
+  .ex-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
+  .ex-tag--muted { background: #eceff1; color: #455a64; }
+  .ex-tag--ok { background: var(--vm-success-bg); color: var(--vm-success); }
+  .ex-tag--wait { background: #fff3cd; color: #7a5b00; }
+  .ex-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 16px; }
+  .ex-form .ex-wide { grid-column: 1 / -1; }
+  .ex-form label, .ex-inline label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .ex-form input, .ex-form select, .ex-inline input, .ex-inline select { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; }
+  .ex-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .ex-person { display: flex; align-items: center; gap: 8px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 6px 10px; }
+  .ex-person input[type=checkbox] { width: auto; height: auto; }
+  .ex-person input[type=number] { height: 32px; width: 120px; margin-left: auto; }
+  .ex-inline { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
+  .ex-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ex-tools form { margin: 0; }
+  .ex-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .ex-link--danger { color: var(--vm-error); }
+  .ex-err { color: var(--vm-error); font-size: 12px; margin-top: 2px; }
+  .ex-empty { color: var(--vm-text-3); padding: 8px 0; }
+  @media (max-width: 900px) { .ex-grid { grid-template-columns: 1fr; } .ex-inline { grid-template-columns: 1fr; } .ex-table { font-size: 13px; } }
+</style>
+
+<!--/* Expense form, used to add (action = list page) and to edit. Needs ${form}, ${book}, ${categories}. */-->
+<th:block th:fragment="form(action, submitText)">
+  <form class="ex-form" th:action="${action}" th:object="${form}" method="post">
+    <div class="ex-wide">
+      <label for="description">Nội dung *</label>
+      <input id="description" th:field="*{description}" maxlength="255" placeholder="Ví dụ: Ăn tối lẩu gà lá é">
+      <div class="ex-err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+    </div>
+    <div>
+      <label for="amount">Số tiền (đồng) *</label>
+      <input id="amount" type="number" min="1" step="1" th:field="*{amount}">
+      <div class="ex-err" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+    </div>
+    <div>
+      <label for="category">Hạng mục *</label>
+      <select id="category" th:field="*{category}">
+        <option th:each="c : ${categories}" th:value="${c}" th:text="#{${'expense.category.' + c}}">Ăn uống</option>
+      </select>
+    </div>
+    <div>
+      <label for="expenseDate">Ngày chi *</label>
+      <input id="expenseDate" type="date" th:field="*{expenseDate}">
+      <div class="ex-err" th:if="${#fields.hasErrors('expenseDate')}" th:errors="*{expenseDate}"></div>
+    </div>
+    <div>
+      <label for="payerId">Người trả *</label>
+      <select id="payerId" th:field="*{payerId}">
+        <option th:each="m : ${book.members}" th:value="${m.userId}" th:text="${m.name}">An</option>
+      </select>
+    </div>
+    <div class="ex-wide">
+      <label>Cách chia</label>
+      <label style="display: inline-flex; gap: 6px; font-weight: 400; margin-right: 16px;">
+        <input type="radio" th:field="*{splitType}" value="EQUAL" style="width: auto; height: auto;"> Chia đều</label>
+      <label style="display: inline-flex; gap: 6px; font-weight: 400;">
+        <input type="radio" th:field="*{splitType}" value="CUSTOM" style="width: auto; height: auto;"> Nhập số tiền từng người</label>
+    </div>
+    <div class="ex-wide">
+      <label>Người cùng chịu *</label>
+      <div class="ex-people">
+        <div class="ex-person" th:each="m : ${book.members}">
+          <input type="checkbox" name="participantIds" th:value="${m.userId}" th:id="'p-' + ${m.userId}"
+                 th:checked="${#lists.isEmpty(form.participantIds) or #lists.contains(form.participantIds, m.userId)}">
+          <label th:for="'p-' + ${m.userId}" th:text="${m.name}" style="margin: 0; font-weight: 400;">An</label>
+          <input type="number" min="0" step="1" class="ex-custom" placeholder="đ"
+                 th:name="'customAmounts[' + ${m.userId} + ']'"
+                 th:value="${form.customAmounts != null ? form.customAmounts.get(m.userId) : null}">
+        </div>
+      </div>
+      <div class="ex-err" th:if="${#fields.hasErrors('participantIds')}" th:errors="*{participantIds}"></div>
+    </div>
+    <div class="ex-wide"><button class="vm-btn vm-btn--primary" type="submit" th:text="${submitText}">Lưu</button></div>
+  </form>
+  <script>
+    (function () {
+      const radios = document.querySelectorAll('input[name=splitType]');
+      const toggle = () => {
+        const custom = document.querySelector('input[name=splitType]:checked')?.value === 'CUSTOM';
+        document.querySelectorAll('.ex-custom').forEach(i => { i.style.display = custom ? '' : 'none'; i.disabled = !custom; });
+      };
+      radios.forEach(r => r.addEventListener('change', toggle));
+      toggle();
+    })();
+  </script>
+</th:block>
+</body>
+</html>
