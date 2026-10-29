@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Styles, tabs and pager shared by the admin pages (SCR-38 – SCR-42). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<style th:fragment="style">
+  .ad-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .ad-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .ad-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .ad-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--vm-border); margin-bottom: 20px; }
+  .ad-tabs a { padding: 10px 14px; color: var(--vm-text-2); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; }
+  .ad-tabs a.active { color: var(--vm-primary); border-bottom-color: var(--vm-primary); }
+  .ad-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .ad-box h2 { font-size: 18px; margin: 0 0 12px; }
+  .ad-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ad-stat { display: block; color: inherit; text-decoration: none; background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 16px; }
+  a.ad-stat:hover { border-color: var(--vm-primary); }
+  .ad-stat span { display: block; font-size: 13px; color: var(--vm-text-3); }
+  .ad-stat b { font-size: 26px; }
+  .ad-stat--alert b { color: var(--vm-error); }
+  .ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ad-table th, .ad-table td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--vm-border); vertical-align: top; }
+  .ad-table th { border-top: 0; color: var(--vm-text-3); font-weight: 600; font-size: 13px; }
+  .ad-table td.num { text-align: right; }
+  .ad-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+  .ad-filter label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .ad-filter input, .ad-filter select, .ad-form input, .ad-form textarea, .ad-form select { box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; }
+  .ad-form { display: grid; gap: 12px; }
+  .ad-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .ad-form input, .ad-form select { width: 100%; }
+  .ad-form textarea { width: 100%; height: 96px; padding: 8px 10px; }
+  .ad-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); white-space: nowrap; }
+  .ad-tag--muted { background: #eceff1; color: #455a64; }
+  .ad-tag--ok { background: var(--vm-success-bg); color: var(--vm-success); }
+  .ad-tag--warn { background: #fff3cd; color: #7a5b00; }
+  .ad-tag--bad { background: var(--vm-error-bg); color: var(--vm-error-text); }
+  .ad-dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; margin: 0; }
+  .ad-dl dt { font-weight: 600; color: var(--vm-text-2); }
+  .ad-dl dd { margin: 0; word-break: break-word; }
+  .ad-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ad-tools form { margin: 0; }
+  .ad-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .ad-link--danger { color: var(--vm-error); }
+  .ad-btn--danger { background: var(--vm-error); color: #fff; border-color: var(--vm-error); }
+  .ad-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .ad-photos figure { margin: 0; }
+  .ad-photos img { width: 100%; max-height: 360px; object-fit: contain; background: #111; border-radius: var(--vm-radius-sm); }
+  .ad-photos figcaption { font-size: 13px; color: var(--vm-text-3); margin-top: 4px; }
+  .ad-pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; font-size: 14px; }
+  .ad-empty { color: var(--vm-text-3); padding: 8px 0; }
+  .ad-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .ad-grid { grid-template-columns: 1fr; } .ad-dl { grid-template-columns: 1fr; } .ad-table { font-size: 13px; } }
+</style>
+
+<nav class="ad-tabs" th:fragment="tabs(active)">
+  <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Tổng quan</a>
+  <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Người dùng</a>
+  <a th:href="@{/admin/id-verifications}" th:classappend="${active == 'verifications'} ? 'active'">Xác minh danh tính</a>
+  <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">Báo cáo vi phạm</a>
+  <a th:href="@{/admin/report-categories}" th:classappend="${active == 'categories'} ? 'active'">Danh mục vi phạm</a>
+</nav>
+
+<!--/* Flash messages of every admin page. */-->
+<th:block th:fragment="alerts">
+  <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+  <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+</th:block>
+
+<!--/* Previous / next links for a Spring Data page; params = the query string of the current filters. */-->
+<div class="ad-pager" th:fragment="pager(page, base)" th:if="${page.totalPages > 1}">
+  <a th:if="${page.hasPrevious()}" th:href="${base + (base.contains('?') ? '&' : '?') + 'page=' + (page.number - 1)}">← Trước</a>
+  <span th:text="'Trang ' + ${page.number + 1} + ' / ' + ${page.totalPages}">Trang 1 / 3</span>
+  <a th:if="${page.hasNext()}" th:href="${base + (base.contains('?') ? '&' : '?') + 'page=' + (page.number + 1)}">Sau →</a>
+</div>
+</body>
+</html>
