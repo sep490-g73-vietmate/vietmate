@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- SCR-24 Review Join Requests, for the Trip Owner (FE-05, GBR-03). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Yêu cầu tham gia')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
+<style th:replace="~{discovery/fragments/discovery :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries/{id}(id=${r.tripId})}" th:text="${r.tripTitle}">Chuyến đi</a><span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Yêu cầu tham gia</span>
+    </nav>
+    <div class="dc-head">
+      <div>
+        <h1>Yêu cầu tham gia</h1>
+        <p class="dc-sub" th:text="${r.openSlots > 0} ? 'Còn ' + ${r.openSlots} + ' chỗ trống.' : 'Chuyến đi đã đủ người.'">Còn 3 chỗ.</p>
+      </div>
+    </div>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="dc-box">
+      <h2 th:text="'Đang chờ (' + ${#lists.size(r.pending)} + ')'">Đang chờ</h2>
+      <p class="dc-empty" th:if="${#lists.isEmpty(r.pending)}">Không có yêu cầu nào đang chờ.</p>
+      <table class="dc-table" th:unless="${#lists.isEmpty(r.pending)}">
+        <thead><tr><th>Người gửi</th><th>Lời nhắn</th><th>Phù hợp</th><th>Hết hạn</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="q : ${r.pending}">
+          <td><a th:href="@{/users/{id}(id=${q.userId})}" th:text="${q.userName}">Bình</a></td>
+          <td th:text="${q.message != null ? q.message : '–'}">Xin chào</td>
+          <td th:text="${q.matchScore != null} ? ${q.matchScore} + '%' : '–'">80%</td>
+          <td th:text="${#temporals.format(q.expiresAt, 'HH:mm dd/MM')}">10:00 03/10</td>
+          <td>
+            <div class="dc-tools">
+              <form th:action="@{/trips/{t}/join-requests/{id}/accept(t=${r.tripId},id=${q.id})}" method="post">
+                <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit" th:disabled="${r.openSlots <= 0}">Chấp nhận</button>
+              </form>
+              <form th:action="@{/trips/{t}/join-requests/{id}/reject(t=${r.tripId},id=${q.id})}" method="post">
+                <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit">Từ chối</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="dc-box" th:unless="${#lists.isEmpty(r.history)}">
+      <h2>Đã xử lý</h2>
+      <table class="dc-table">
+        <tbody>
+        <tr th:each="q : ${r.history}">
+          <td th:text="${q.userName}">Bình</td>
+          <td th:text="${#temporals.format(q.createdAt, 'dd/MM HH:mm')}">01/10</td>
+          <td><span th:replace="~{discovery/fragments/discovery :: request-status(${q})}"></span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
