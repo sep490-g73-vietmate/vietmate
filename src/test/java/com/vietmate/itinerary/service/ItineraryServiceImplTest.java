@@ -3,6 +3,7 @@ package com.vietmate.itinerary.service;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
 import com.vietmate.itinerary.entity.*;
 import com.vietmate.itinerary.repository.ActivityRepository;
@@ -15,12 +16,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.Resource;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,12 +43,13 @@ class ItineraryServiceImplTest {
     @Mock TripRepository tripRepository;
     @Mock ActivityRepository activityRepository;
     @Mock TripPermissionService permissionService;
+    @Mock TransportFileStore fileStore;
 
     private ItineraryServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new ItineraryServiceImpl(tripRepository, activityRepository, permissionService);
+        service = new ItineraryServiceImpl(tripRepository, activityRepository, permissionService, fileStore);
     }
 
     private static ItineraryForm form(LocalDate start, LocalDate end) {
@@ -209,6 +215,35 @@ class ItineraryServiceImplTest {
     }
 
     @Test
+    void deleteIsRefusedWhileTheTripIsPublished() {
+        Trip t = trip(1);
+        t.setPublished(true);
+        ownerOf(t);
+
+        assertThatThrownBy(() -> service.delete(TRIP, OWNER)).isInstanceOf(ItineraryRuleException.class);
+        verify(tripRepository, never()).delete(any());
+    }
+
+    @Test
+    void deleteAlsoDeletesTheTransportFiles() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        Transport tr = new Transport();
+        tr.setActivity(a);
+        tr.setVehiclePhotoPath("bus.jpg");
+        tr.setReceiptPath("ticket.pdf");
+        a.setTransport(tr);
+        ownerOf(t);
+        when(permissionService.activeMemberCount(TRIP)).thenReturn(1L);
+
+        service.delete(TRIP, OWNER);
+
+        verify(fileStore).delete("bus.jpg");
+        verify(fileStore).delete("ticket.pdf");
+        verify(tripRepository).delete(t);
+    }
+
+    @Test
     void addActivityAppendsACustomPlaceAtTheEndOfTheDay() {
         Trip t = trip(1);
         ItineraryDay day = t.getDays().get(0);
@@ -362,6 +397,147 @@ class ItineraryServiceImplTest {
         service.deleteTransport(TRIP, 1L, OWNER);
 
         assertThat(a.getTransport()).isNull();
+    }
+
+    /** An activity with transport details, loaded as the owner would load it. */
+    private Transport transportOfOwnedActivity() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        Transport tr = new Transport();
+        tr.setActivity(a);
+        tr.setVehicleType(VehicleType.COACH);
+        a.setTransport(tr);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        return tr;
+    }
+
+    @Test
+    void deleteTransportAlsoDeletesItsFiles() {
+        Transport tr = transportOfOwnedActivity();
+        tr.setVehiclePhotoPath("bus.jpg");
+        tr.setReceiptPath("ticket.pdf");
+
+        service.deleteTransport(TRIP, 1L, OWNER);
+
+        verify(fileStore).delete("bus.jpg");
+        verify(fileStore).delete("ticket.pdf");
+    }
+
+    @Test
+    void attachTransportFileStoresThePhotoAndReplacesTheOldOne() {
+        Transport tr = transportOfOwnedActivity();
+        tr.setVehiclePhotoPath("old.jpg");
+        MockMultipartFile photo = new MockMultipartFile("vehiclePhoto", "xe.JPG", "image/jpeg", new byte[]{1, 2, 3});
+        when(fileStore.save(photo)).thenReturn("new.jpg");
+
+        service.attachTransportFile(TRIP, 1L, OWNER, TransportFileKind.VEHICLE_PHOTO, photo);
+
+        assertThat(tr.getVehiclePhotoPath()).isEqualTo("new.jpg");
+        verify(fileStore).delete("old.jpg");
+    }
+
+    @Test
+    void attachTransportFileAcceptsAPdfReceipt() {
+        Transport tr = transportOfOwnedActivity();
+        MockMultipartFile pdf = new MockMultipartFile("receipt", "ve-tau.pdf", "application/pdf", new byte[]{1});
+        when(fileStore.save(pdf)).thenReturn("r.pdf");
+
+        service.attachTransportFile(TRIP, 1L, OWNER, TransportFileKind.RECEIPT, pdf);
+
+        assertThat(tr.getReceiptPath()).isEqualTo("r.pdf");
+        assertThat(tr.getVehiclePhotoPath()).isNull();
+    }
+
+    @Test
+    void attachTransportFileRejectsOtherTypesAndLargeFiles() {
+        transportOfOwnedActivity();
+        MockMultipartFile exe = new MockMultipartFile("receipt", "virus.exe", "application/octet-stream", new byte[]{1});
+        MockMultipartFile fakeJpg = new MockMultipartFile("receipt", "anh.jpg", "text/html", new byte[]{1});
+        MockMultipartFile big = new MockMultipartFile("receipt", "big.png", "image/png",
+                new byte[(int) ItineraryServiceImpl.MAX_TRANSPORT_FILE_BYTES + 1]);
+
+        for (MockMultipartFile f : List.of(exe, fakeJpg, big)) {
+            assertThatThrownBy(() -> service.attachTransportFile(TRIP, 1L, OWNER, TransportFileKind.RECEIPT, f))
+                    .isInstanceOf(ItineraryRuleException.class);
+        }
+        verify(fileStore, never()).save(any());
+    }
+
+    @Test
+    void attachTransportFileNeedsTransportDetailsFirst() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        MockMultipartFile photo = new MockMultipartFile("vehiclePhoto", "xe.png", "image/png", new byte[]{1});
+
+        assertThatThrownBy(() -> service.attachTransportFile(TRIP, 1L, OWNER, TransportFileKind.VEHICLE_PHOTO, photo))
+                .isInstanceOf(ItineraryRuleException.class);
+        verify(fileStore, never()).save(any());
+    }
+
+    @Test
+    void memberCannotAttachFiles() {
+        doThrow(new AccessDeniedException("not owner")).when(permissionService).requireOwner(TRIP, MEMBER);
+        MockMultipartFile photo = new MockMultipartFile("vehiclePhoto", "xe.png", "image/png", new byte[]{1});
+
+        assertThatThrownBy(() -> service.attachTransportFile(TRIP, 1L, MEMBER, TransportFileKind.VEHICLE_PHOTO, photo))
+                .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(fileStore);
+    }
+
+    @Test
+    void removeTransportFileDeletesOnlyThatFile() {
+        Transport tr = transportOfOwnedActivity();
+        tr.setVehiclePhotoPath("bus.jpg");
+        tr.setReceiptPath("ticket.pdf");
+
+        service.removeTransportFile(TRIP, 1L, OWNER, TransportFileKind.RECEIPT);
+
+        assertThat(tr.getReceiptPath()).isNull();
+        assertThat(tr.getVehiclePhotoPath()).isEqualTo("bus.jpg");
+        verify(fileStore).delete("ticket.pdf");
+        verify(fileStore, never()).delete("bus.jpg");
+    }
+
+    @Test
+    void memberCanOpenTheReceipt() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        Transport tr = new Transport();
+        tr.setReceiptPath("ticket.pdf");
+        a.setTransport(tr);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        Resource body = new ByteArrayResource(new byte[]{1});
+        when(fileStore.load("ticket.pdf")).thenReturn(body);
+
+        TransportFile f = service.transportFile(TRIP, 1L, MEMBER, TransportFileKind.RECEIPT);
+
+        verify(permissionService).requireMember(TRIP, MEMBER);
+        assertThat(f.resource()).isSameAs(body);
+        assertThat(f.contentType()).isEqualTo("application/pdf");
+        assertThat(f.fileName()).isEqualTo("receipt.pdf");
+    }
+
+    @Test
+    void strangerCannotOpenTransportFiles() {
+        doThrow(new AccessDeniedException("not a member")).when(permissionService).requireMember(TRIP, 99L);
+
+        assertThatThrownBy(() -> service.transportFile(TRIP, 1L, 99L, TransportFileKind.VEHICLE_PHOTO))
+                .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(fileStore);
+    }
+
+    @Test
+    void missingTransportFileIsNotFound() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        a.setTransport(new Transport());
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+
+        assertThatThrownBy(() -> service.transportFile(TRIP, 1L, MEMBER, TransportFileKind.VEHICLE_PHOTO))
+                .isInstanceOf(NoSuchElementException.class);
     }
 
     @Test

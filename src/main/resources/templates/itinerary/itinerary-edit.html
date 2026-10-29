@@ -63,6 +63,10 @@
             <span th:if="${a.transport.departureTime != null}" th:text="' · đi ' + ${#temporals.format(a.transport.departureTime, 'dd/MM HH:mm')}"></span>
             <span th:if="${a.transport.arrivalTime != null}" th:text="' · đến ' + ${#temporals.format(a.transport.arrivalTime, 'dd/MM HH:mm')}"></span>
             <span th:if="${a.transport.note != null}" th:text="' · ' + ${a.transport.note}"></span>
+            <a class="it-link" th:if="${a.transport.hasPhoto}" target="_blank" rel="noopener"
+               th:href="@{/itineraries/{id}/activities/{aid}/transport/files/vehicle-photo(id=${it.id},aid=${a.id})}"> · Ảnh xe</a>
+            <a class="it-link" th:if="${a.transport.hasReceipt}" target="_blank" rel="noopener"
+               th:href="@{/itineraries/{id}/activities/{aid}/transport/files/receipt(id=${it.id},aid=${a.id})}"> · Hóa đơn</a>
           </p>
 
           <div class="it-tools" th:if="${it.canEdit}" style="margin-top: 6px;">
@@ -83,7 +87,7 @@
 
           <details class="it-more" th:if="${it.canEdit}">
             <summary th:text="${a.transport == null} ? 'Thêm phương tiện' : 'Sửa phương tiện'">Thêm phương tiện</summary>
-            <form class="it-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post">
+            <form class="it-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post" enctype="multipart/form-data">
               <div>
                 <label>Phương tiện *</label>
                 <select name="vehicleType" required>
@@ -103,10 +107,26 @@
                 <label>Ghi chú (số hiệu chuyến, ghế…)</label>
                 <input name="note" maxlength="500" th:value="${a.transport != null} ? ${a.transport.note} : ''">
               </div>
+              <div>
+                <label th:text="${a.transport != null and a.transport.hasPhoto} ? 'Thay ảnh xe (JPG, PNG, PDF ≤ 5 MB)' : 'Ảnh xe (JPG, PNG, PDF ≤ 5 MB)'">Ảnh xe</label>
+                <input type="file" name="vehiclePhoto" accept=".jpg,.jpeg,.png,.pdf">
+              </div>
+              <div>
+                <label th:text="${a.transport != null and a.transport.hasReceipt} ? 'Thay hóa đơn (JPG, PNG, PDF ≤ 5 MB)' : 'Hóa đơn đặt chỗ (JPG, PNG, PDF ≤ 5 MB)'">Hóa đơn</label>
+                <input type="file" name="receipt" accept=".jpg,.jpeg,.png,.pdf">
+              </div>
               <div class="it-wide it-tools">
                 <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu phương tiện</button>
               </div>
             </form>
+            <div class="it-tools" th:if="${a.transport != null and (a.transport.hasPhoto or a.transport.hasReceipt)}" style="margin-top: 6px;">
+              <form th:if="${a.transport.hasPhoto}" th:action="@{/itineraries/{id}/activities/{aid}/transport/files/vehicle-photo/delete(id=${it.id},aid=${a.id})}" method="post">
+                <button class="it-link it-link--danger" type="submit">Xóa ảnh xe</button>
+              </form>
+              <form th:if="${a.transport.hasReceipt}" th:action="@{/itineraries/{id}/activities/{aid}/transport/files/receipt/delete(id=${it.id},aid=${a.id})}" method="post">
+                <button class="it-link it-link--danger" type="submit">Xóa hóa đơn</button>
+              </form>
+            </div>
             <form th:if="${a.transport != null}" th:action="@{/itineraries/{id}/activities/{aid}/transport/delete(id=${it.id},aid=${a.id})}" method="post" style="margin-top: 6px;">
               <button class="it-link it-link--danger" type="submit">Xóa phương tiện</button>
             </form>

@@ -4,6 +4,7 @@ import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
 import com.vietmate.itinerary.entity.*;
 import com.vietmate.itinerary.repository.ActivityRepository;
@@ -11,10 +12,12 @@ import com.vietmate.itinerary.repository.TripRepository;
 import com.vietmate.itinerary.service.ActivityTimes;
 import com.vietmate.itinerary.service.ItineraryRuleException;
 import com.vietmate.itinerary.service.ItineraryService;
+import com.vietmate.itinerary.service.TransportFileStore;
 import com.vietmate.member.service.TripPermissionService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,6 +25,8 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 @Service
@@ -30,15 +35,23 @@ public class ItineraryServiceImpl implements ItineraryService {
     /** Guard against mistyped dates; not a business rule. */
     static final int MAX_DAYS = 30;
 
+    /** Vehicle photo and booking receipt limit (DR-50). */
+    public static final long MAX_TRANSPORT_FILE_BYTES = 5L * 1024 * 1024;
+
+    private static final Map<String, String> TRANSPORT_FILE_TYPES = Map.of(
+            ".jpg", "image/jpeg", ".jpeg", "image/jpeg", ".png", "image/png", ".pdf", "application/pdf");
+
     private final TripRepository tripRepository;
     private final ActivityRepository activityRepository;
     private final TripPermissionService permissionService;
+    private final TransportFileStore fileStore;
 
     public ItineraryServiceImpl(TripRepository tripRepository, ActivityRepository activityRepository,
-                                TripPermissionService permissionService) {
+                                TripPermissionService permissionService, TransportFileStore fileStore) {
         this.tripRepository = tripRepository;
         this.activityRepository = activityRepository;
         this.permissionService = permissionService;
+        this.fileStore = fileStore;
     }
 
     @Override
@@ -142,8 +155,19 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Transactional
     public void delete(Long tripId, Long userId) {
         Trip trip = editable(tripId, userId);
+        if (trip.isPublished()) {
+            throw new ItineraryRuleException("Chuyến đi đang công khai. Hãy gỡ công khai trước khi xóa.");
+        }
         if (permissionService.activeMemberCount(tripId) > 1) {
             throw new ItineraryRuleException("Chuyến đi còn thành viên khác. Chủ chuyến cần rời chuyến qua bình chọn chủ chuyến mới thay vì xóa.");
+        }
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                if (a.getTransport() != null) {
+                    fileStore.delete(a.getTransport().getVehiclePhotoPath());
+                    fileStore.delete(a.getTransport().getReceiptPath());
+                }
+            }
         }
         tripRepository.delete(trip);
     }
@@ -248,7 +272,55 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Transactional
     public void deleteTransport(Long tripId, Long activityId, Long userId) {
         Activity a = editableActivity(tripId, activityId, userId);
+        Transport t = a.getTransport();
+        if (t != null) {
+            fileStore.delete(t.getVehiclePhotoPath());
+            fileStore.delete(t.getReceiptPath());
+        }
         a.setTransport(null);
+    }
+
+    @Override
+    @Transactional
+    public void attachTransportFile(Long tripId, Long activityId, Long userId, TransportFileKind kind, MultipartFile file) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        Transport t = a.getTransport();
+        if (t == null) {
+            throw new ItineraryRuleException("Hãy lưu phương tiện trước khi tải ảnh xe hoặc hóa đơn.");
+        }
+        checkTransportFile(file);
+        String old = path(t, kind);
+        setPath(t, kind, fileStore.save(file));
+        fileStore.delete(old);
+    }
+
+    @Override
+    @Transactional
+    public void removeTransportFile(Long tripId, Long activityId, Long userId, TransportFileKind kind) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        Transport t = a.getTransport();
+        if (t == null || path(t, kind) == null) {
+            return;
+        }
+        fileStore.delete(path(t, kind));
+        setPath(t, kind, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TransportFile transportFile(Long tripId, Long activityId, Long userId, TransportFileKind kind) {
+        permissionService.requireMember(tripId, userId);
+        Activity a = activityRepository.findById(activityId)
+                .orElseThrow(() -> new NoSuchElementException("Activity " + activityId + " not found"));
+        if (!a.getDay().getTrip().getId().equals(tripId)) {
+            throw new AccessDeniedException("Activity " + activityId + " is not in trip " + tripId);
+        }
+        Transport t = a.getTransport();
+        String p = t == null ? null : path(t, kind);
+        if (p == null) {
+            throw new NoSuchElementException("No " + kind + " for activity " + activityId);
+        }
+        return new TransportFile(fileStore.load(p), contentType(p), kind.slug() + extensionOf(p));
     }
 
     // ---- helpers ----
@@ -326,5 +398,43 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     private static String blankToNull(String s) {
         return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    /** JPG, PNG or PDF of up to 5 MB (DR-50); the extension and the declared type must both match. */
+    private static void checkTransportFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new ItineraryRuleException("Hãy chọn một tệp ảnh hoặc PDF.");
+        }
+        if (file.getSize() > MAX_TRANSPORT_FILE_BYTES) {
+            throw new ItineraryRuleException("Tệp tối đa 5 MB.");
+        }
+        String ext = extensionOf(file.getOriginalFilename());
+        String type = file.getContentType() == null ? "" : file.getContentType().toLowerCase(Locale.ROOT);
+        if (!TRANSPORT_FILE_TYPES.containsKey(ext) || !TRANSPORT_FILE_TYPES.get(ext).equals(type)) {
+            throw new ItineraryRuleException("Chỉ nhận tệp JPG, PNG hoặc PDF.");
+        }
+    }
+
+    private static String path(Transport t, TransportFileKind kind) {
+        return kind == TransportFileKind.VEHICLE_PHOTO ? t.getVehiclePhotoPath() : t.getReceiptPath();
+    }
+
+    private static void setPath(Transport t, TransportFileKind kind, String path) {
+        if (kind == TransportFileKind.VEHICLE_PHOTO) {
+            t.setVehiclePhotoPath(path);
+        } else {
+            t.setReceiptPath(path);
+        }
+    }
+
+    private static String contentType(String path) {
+        return TRANSPORT_FILE_TYPES.getOrDefault(extensionOf(path), "application/octet-stream");
+    }
+
+    private static String extensionOf(String name) {
+        if (name == null || name.lastIndexOf('.') < 0) {
+            return "";
+        }
+        return name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT);
     }
 }

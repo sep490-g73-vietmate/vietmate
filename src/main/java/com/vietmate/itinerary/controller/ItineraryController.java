@@ -2,18 +2,26 @@ package com.vietmate.itinerary.controller;
 
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.entity.TransportFileKind;
 import com.vietmate.itinerary.entity.TripTravelStyle;
 import com.vietmate.itinerary.entity.VehicleType;
 import com.vietmate.itinerary.service.ItineraryRuleException;
 import com.vietmate.itinerary.service.ItineraryService;
 import com.vietmate.member.service.CurrentUserService;
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.NoSuchElementException;
@@ -178,22 +186,54 @@ public class ItineraryController {
         return run(ra, "/itineraries/" + id, null, () -> itineraryService.toggleLock(id, activityId, userId), null);
     }
 
+    /** UC038 / UC039: the details, plus an optional vehicle photo and booking receipt (DR-50). */
     @PostMapping("/{id}/activities/{activityId}/transport")
     public String saveTransport(@PathVariable Long id, @PathVariable Long activityId,
                                 @Valid @ModelAttribute("transportForm") TransportForm form, BindingResult result,
+                                @RequestParam(value = "vehiclePhoto", required = false) MultipartFile vehiclePhoto,
+                                @RequestParam(value = "receipt", required = false) MultipartFile receipt,
                                 Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         if (result.hasErrors()) {
             ra.addFlashAttribute("errorMessage", result.getAllErrors().get(0).getDefaultMessage());
             return "redirect:/itineraries/" + id;
         }
-        return run(ra, "/itineraries/" + id, "Đã lưu phương tiện.", () -> itineraryService.saveTransport(id, activityId, userId, form), null);
+        return run(ra, "/itineraries/" + id, "Đã lưu phương tiện.", () -> {
+            itineraryService.saveTransport(id, activityId, userId, form);
+            if (vehiclePhoto != null && !vehiclePhoto.isEmpty()) {
+                itineraryService.attachTransportFile(id, activityId, userId, TransportFileKind.VEHICLE_PHOTO, vehiclePhoto);
+            }
+            if (receipt != null && !receipt.isEmpty()) {
+                itineraryService.attachTransportFile(id, activityId, userId, TransportFileKind.RECEIPT, receipt);
+            }
+        }, null);
     }
 
     @PostMapping("/{id}/activities/{activityId}/transport/delete")
     public String deleteTransport(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         return run(ra, "/itineraries/" + id, "Đã xóa phương tiện.", () -> itineraryService.deleteTransport(id, activityId, userId), null);
+    }
+
+    /** UC037: members open the vehicle photo or the receipt; the files are never served as static content (DR-50). */
+    @GetMapping("/{id}/activities/{activityId}/transport/files/{kind}")
+    public ResponseEntity<Resource> transportFile(@PathVariable Long id, @PathVariable Long activityId, @PathVariable String kind,
+                                                  Authentication auth) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        TransportFile f = itineraryService.transportFile(id, activityId, userId, TransportFileKind.fromSlug(kind));
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(f.contentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(f.fileName()).build().toString())
+                .body(f.resource());
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/transport/files/{kind}/delete")
+    public String removeTransportFile(@PathVariable Long id, @PathVariable Long activityId, @PathVariable String kind,
+                                      Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        TransportFileKind k = TransportFileKind.fromSlug(kind);
+        String done = k == TransportFileKind.VEHICLE_PHOTO ? "Đã xóa ảnh xe." : "Đã xóa hóa đơn.";
+        return run(ra, "/itineraries/" + id, done, () -> itineraryService.removeTransportFile(id, activityId, userId, k), null);
     }
 
     @ExceptionHandler(NoSuchElementException.class)
