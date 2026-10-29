@@ -1,226 +1,124 @@
 <!DOCTYPE html>
+<!-- UC019 View a member's profile (Tỉnh). Layout follows the iteration 1 mockups "Hồ Sơ Thành Viên" (full, private,
+     limited). Friend requests and direct messages in the mockup are out of scope, so only "Báo cáo" (UC025) is shown. -->
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/main :: head(${profile.fullName} + ' - Hồ sơ thành viên')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('')}"></header>
+<style>
+  .pp-card { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 24px; }
+  .pp-head { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .pp-avatar { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--vm-bg); flex: 0 0 96px; }
+  .pp-main { flex: 1; min-width: 240px; }
+  .pp-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; font-size: 26px; }
+  .pp-user { font-size: 14px; font-weight: 500; color: var(--vm-text-3); }
+  .pp-tag { font-size: 12px; font-weight: 600; letter-spacing: normal; line-height: 20px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .pp-tag--ok { background: #e0e7ff; color: #3730a3; }
+  .pp-tag--star { background: #fef3c7; color: #92400e; }
+  .pp-meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--vm-text-2); font-size: 14px; margin-top: 8px; }
+  .pp-actions { display: flex; gap: 10px; align-items: flex-start; }
+  .pp-sep { border-top: 1px solid var(--vm-border); margin: 20px 0 16px; }
+  .pp-sec { font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+  .pp-bio { font-size: 15px; line-height: 24px; margin: 0; white-space: pre-line; }
+  .pp-prefs { margin-top: 16px; background: var(--vm-bg); border-radius: 12px; padding: 14px 16px; }
+  .pp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pp-chip { background: #fff; border: 1px solid var(--vm-border); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .pp-chip b { color: var(--vm-primary-dark); font-weight: 600; }
+  .pp-lock { text-align: center; padding: 36px 20px; background: var(--vm-bg); border-radius: 12px; margin-top: 20px; }
+  .pp-lock .ic { font-size: 28px; }
+  .pp-lock p { color: var(--vm-text-2); margin: 8px 0 0; }
+  .pp-trips-head { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; }
+  .pp-trips-head h2 { margin: 0; font-size: 22px; }
+  .pp-count { font-size: 12px; font-weight: 600; background: #e0e7ff; color: #3730a3; border-radius: 999px; padding: 2px 10px; }
+  .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .pp-trip { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 12px; overflow: hidden; }
+  .pp-trip__img { height: 96px; background: linear-gradient(135deg, #1d4ed8, #0ea5e9); color: #fff; display: flex; align-items: flex-end; padding: 10px 14px; font-weight: 600; }
+  .pp-trip:nth-child(3n+2) .pp-trip__img { background: linear-gradient(135deg, #b45309, #f59e0b); }
+  .pp-trip:nth-child(3n) .pp-trip__img { background: linear-gradient(135deg, #047857, #10b981); }
+  .pp-trip__body { padding: 12px 14px; }
+  .pp-trip__body h3 { margin: 0 0 4px; font-size: 16px; }
+  .pp-trip__body small { color: var(--vm-text-3); }
+</style>
 
-<main class="vm-main" style="padding: 24px 0 48px;">
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
   <div class="vm-container">
-
-    <!-- Breadcrumb -->
     <nav class="vm-breadcrumb">
-      <a th:href="@{/}">Trang chủ</a>
+      <a th:href="@{/discover}">Khám phá chuyến đi</a>
       <span class="vm-breadcrumb__sep">/</span>
       <span class="vm-breadcrumb__curr" th:text="${profile.fullName}">Nguyễn Văn A</span>
     </nav>
 
-    <!-- Public Hero Banner Card -->
-    <div class="vm-bento-overview" style="margin-bottom: 24px;">
-      <div class="vm-cover-banner">
-        <div class="vm-cover-tag">🏔️ Hồ sơ thành viên VietMate</div>
-      </div>
-
-      <div class="vm-overview-row">
-        <div class="vm-avatar-meta">
-          <div class="vm-avatar-wrapper">
-            <img th:src="${profile.avatarUrl != null ? profile.avatarUrl : '/images/default-avatar.svg'}"
-                 alt="Avatar" class="vm-avatar-img"
-                 onerror="this.src='https://ui-avatars.com/api/?name=VietMate&background=2563eb&color=fff'">
-          </div>
-
-          <div class="vm-meta-names">
-            <h2 style="display:flex; align-items:center; gap:8px;">
-              <span th:text="${profile.fullName}">Nguyễn Anh Tuấn</span>
-              <span class="vm-badge-verified" th:if="${profile.verified or profile.emailVerified}" style="font-size:11px; padding:2px 8px;">
-                ✓ Đã xác thực
-              </span>
-            </h2>
-            <p>
-              <span th:text="'@' + ${profile.username}">@anhtuan</span>
-              <span> • </span>
-              <span th:text="'Tham gia từ ' + ${profile.memberSinceFormatted}">Tháng 3, 2023</span>
-            </p>
+    <section class="pp-card">
+      <div class="pp-head">
+        <img class="pp-avatar" th:src="${profile.avatarUrl != null ? profile.avatarUrl : '/images/default-avatar.svg'}" alt="">
+        <div class="pp-main">
+          <h1 class="pp-name">
+            <span th:text="${profile.fullName}">Hoàng Mai Linh</span>
+            <span class="pp-user" th:text="'@' + ${profile.username}">@mailinh</span>
+            <span class="pp-tag pp-tag--ok" th:if="${profile.verified}">✓ Đã xác minh</span>
+            <span class="pp-tag pp-tag--star" th:if="${profile.averageRating != null}"
+                  th:text="'★ ' + ${profile.ratingFormatted} + ' từ ' + ${profile.reviewCount} + ' đánh giá'">★ 4.8 từ 12 đánh giá</span>
+            <span class="pp-tag" style="background: var(--vm-surface-alt);" th:if="${profile.averageRating == null}">Chưa có đánh giá</span>
+          </h1>
+          <div class="pp-meta">
+            <span th:if="${privacy.full() and privacy.phone != null}" th:text="'📞 ' + ${privacy.phone}">📞 0988 123 456</span>
+            <span th:if="${privacy.full() and privacy.dateOfBirth != null}" th:text="'🎂 ' + ${#temporals.format(privacy.dateOfBirth, 'dd/MM/yyyy')}">🎂 15/08/1998</span>
+            <span th:if="${privacy.full() and privacy.dateOfBirth == null and privacy.age != null}" th:text="${privacy.age} + ' tuổi'">27 tuổi</span>
+            <span th:if="${privacy.full()}" th:text="${profile.genderFormatted}">Nữ</span>
+            <span th:text="'Tham gia từ ' + ${profile.memberSinceFormatted}">Tham gia từ Tháng 3, 2023</span>
           </div>
         </div>
-
-        <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-          <!-- Button Sửa hồ sơ nếu là chính mình -->
-          <th:block th:if="${profile.ownProfile}">
-            <a th:href="@{/profile}" class="vm-btn vm-btn--primary">
-              ✏️ Chỉnh sửa hồ sơ
-            </a>
-          </th:block>
-
-          <!-- Button Tương tác nếu là người khác -->
-          <th:block th:unless="${profile.ownProfile}">
-            <button type="button" class="vm-btn vm-btn--primary" onclick="alert('Tính năng mời vào chuyến đi sẽ sẵn sàng ở giai đoạn tiếp theo!')">
-              ✈️ Mời vào chuyến đi
-            </button>
-            <button type="button" class="vm-btn vm-btn--ghost" onclick="alert('Tính năng nhắn tin sẽ sẵn sàng ở giai đoạn tiếp theo!')">
-              💬 Nhắn tin
-            </button>
-            <a class="vm-btn vm-btn--ghost" th:href="@{/reports/new(type='PROFILE',id=${profile.id})}">Báo cáo</a>
-          </th:block>
+        <div class="pp-actions">
+          <a th:if="${profile.ownProfile}" class="vm-btn vm-btn--primary" th:href="@{/account/profile/edit}">Chỉnh sửa hồ sơ</a>
+          <a th:unless="${profile.ownProfile}" class="vm-btn vm-btn--secondary it-danger" style="color: var(--vm-error);"
+             th:href="@{/reports/new(type='PROFILE',id=${profile.id})}">⚑ Báo cáo</a>
         </div>
       </div>
-    </div>
 
-    <!-- UC019: details hidden by the privacy settings or because the account is locked -->
-    <div class="vm-profile-card" th:unless="${privacy.full()}" style="text-align:center; padding:32px 20px;">
-      <div style="font-size:30px;" th:text="${privacy.access.name() == 'LOCKED'} ? '🔒' : '🙈'">🔒</div>
-      <p style="margin:8px 0 0; color:var(--vm-text-2);" th:text="${privacy.message}">Hồ sơ riêng tư</p>
-    </div>
-
-    <!-- 2-Column Public Profile Details Grid -->
-    <div class="vm-profile-grid" th:if="${privacy.full()}">
-
-      <!-- LEFT: Bio, Preferences, Interests -->
-      <div class="vm-profile-left">
-
-        <!-- Giới thiệu bản thân Card -->
-        <div class="vm-profile-card">
-          <div class="vm-profile-card__head">
-            <h3>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="color:var(--vm-primary);">
-                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
-              </svg>
-              Giới thiệu bản thân
-            </h3>
-          </div>
-
-          <p style="font-size: 15px; line-height: 24px; color: var(--vm-text); margin: 0 0 16px; white-space: pre-line;"
-             th:text="${profile.bio != null and !#strings.isEmpty(profile.bio) ? profile.bio : 'Chưa có thông tin giới thiệu bản thân.'}">
-            Đam mê trekking, chụp ảnh phong cảnh và thưởng thức ẩm thực bản địa cùng những người bạn mới đồng điệu.
-          </p>
-
-          <div style="display:flex; gap:24px; border-top:1px solid var(--vm-border); padding-top:16px;">
-            <div>
-              <span style="font-size:12px; color:var(--vm-text-3); display:block;">Độ tuổi</span>
-              <strong style="font-size:14px; color:var(--vm-text);"
-                      th:text="${privacy.age != null ? privacy.age + ' tuổi' : (profile.age != null ? profile.age + ' tuổi' : 'Chưa thiết lập')}">26 tuổi</strong>
-            </div>
-            <div>
-              <span style="font-size:12px; color:var(--vm-text-3); display:block;">Giới tính</span>
-              <strong style="font-size:14px; color:var(--vm-text);"
-                      th:text="${profile.genderFormatted}">Nam</strong>
-            </div>
-          </div>
-        </div>
-
-        <!-- Phong cách & Gu du lịch Card -->
-        <div class="vm-profile-card">
-          <div class="vm-profile-card__head">
-            <h3>
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" style="color:var(--vm-primary);">
-                <path fill-rule="evenodd" d="M12 1.586l-4 4v12.828l4-4V1.586zM3.707 3.293A1 1 0 002 4v10a1 1 0 00.293.707L6 18.414V5.586L3.707 3.293zM17.707 5.293L14 1.586v12.828l3.707 3.707A1 1 0 0019 17.414V7a1 1 0 00-.293-.707z" clip-rule="evenodd" />
-              </svg>
-              Gu du lịch &amp; Sở thích
-            </h3>
-          </div>
-
-          <div style="margin-bottom: 20px;">
-            <label class="vm-field__label" style="margin-bottom:6px;">Phong cách chuyến đi</label>
-            <div style="background:#f2f4f6; padding:12px 16px; border-radius:var(--vm-radius); font-weight:600; color:var(--vm-primary-dark); font-size:15px;"
-                 th:text="${profile.travelStyleFormatted}">
-              Cân bằng 🧭
-            </div>
-          </div>
-
-          <div style="margin-bottom: 20px;">
-            <label class="vm-field__label" style="margin-bottom:6px;">Mức ngân sách tiêu chuẩn</label>
-            <div style="background:#f2f4f6; padding:12px 16px; border-radius:var(--vm-radius); font-weight:600; color:var(--vm-text); font-size:15px;"
-                 th:text="${profile.budgetLevelFormatted}">
-              Trung bình (Mid-range)
-            </div>
-          </div>
-
-          <div>
-            <label class="vm-field__label" style="margin-bottom:8px;">Sở thích trải nghiệm</label>
-            <div class="vm-chip-group" th:if="${profile.interests != null and !profile.interests.isEmpty()}">
-              <span class="vm-chip-label" style="cursor:default; background:#dbe1ff; color:#00174b; font-weight:600;"
-                    th:each="interest : ${profile.interests}" th:text="${interest}">
-                Biển 🏖️
-              </span>
-            </div>
-            <p th:if="${profile.interests == null or profile.interests.isEmpty()}" style="font-size:13px; color:var(--vm-text-3); margin:0;">
-              Chưa thiết lập sở thích trải nghiệm.
-            </p>
-          </div>
-
-        </div>
-
-      <!-- UC019: phone, date of birth and past trips, each shown only when the user allows it (UC014) -->
-        <div class="vm-profile-card" th:if="${privacy.phone != null or privacy.dateOfBirth != null or privacy.pastTrips != null}">
-          <div class="vm-profile-card__head"><h3>Thông tin thêm</h3></div>
-          <p th:if="${privacy.phone != null}" style="margin:0 0 8px;">📞 <span th:text="${privacy.phone}">0901234567</span></p>
-          <p th:if="${privacy.dateOfBirth != null}" style="margin:0 0 8px;">🎂 <span th:text="${#temporals.format(privacy.dateOfBirth, 'dd/MM/yyyy')}">01/01/1999</span></p>
-          <th:block th:if="${privacy.pastTrips != null}">
-            <h4 style="margin:12px 0 6px; font-size:14px;">Các chuyến đã đi</h4>
-            <p th:if="${#lists.isEmpty(privacy.pastTrips)}" style="margin:0; font-size:13px; color:var(--vm-text-3);">Chưa có chuyến đi nào hoàn thành.</p>
-            <ul style="margin:0; padding-left:18px; font-size:14px; line-height:22px;">
-              <li th:each="t : ${privacy.pastTrips}">
-                <b th:text="${t.title}">Đà Nẵng</b> · <span th:text="${t.destination}">Đà Nẵng</span>
-                <span style="color:var(--vm-text-3);" th:text="'(' + ${#temporals.format(t.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')} + ')'">(01/10 – 04/10)</span>
-              </li>
-            </ul>
-          </th:block>
-        </div>
-
+      <!-- UC019: details hidden by the privacy settings (UC014) or because the account is locked -->
+      <div class="pp-lock" th:unless="${privacy.full()}">
+        <div class="ic" th:text="${privacy.access.name() == 'LOCKED'} ? '🔒' : '🙈'">🔒</div>
+        <b th:text="${privacy.access.name() == 'LOCKED'} ? 'Tài khoản đang bị khóa' : 'Hồ sơ này ở chế độ riêng tư'">Hồ sơ này ở chế độ riêng tư</b>
+        <p th:text="${privacy.message}">Người dùng đã thiết lập giới hạn hiển thị thông tin.</p>
       </div>
 
-      <!-- RIGHT: Điểm uy tín & Đánh giá bạn đồng hành (UC08 / BR-13) -->
-      <div class="vm-profile-right">
-
-        <!-- Điểm uy tín Card -->
-        <div class="vm-sidebar-widget">
-          <div class="vm-widget-title">
-            <h4>Điểm uy tín bạn đồng hành</h4>
-            <span style="font-size:16px;">⭐</span>
-          </div>
-
-          <!-- Có đánh giá -->
-          <div th:if="${profile.averageRating != null}" style="text-align:center; padding:16px 0;">
-            <div style="font-size: 38px; font-weight: 800; color: #b45309; line-height: 1;">
-              <span th:text="${profile.ratingFormatted}">4.8</span>
-              <span style="font-size: 20px; font-weight: 500; color: var(--vm-text-3);">/ 5.0</span>
-            </div>
-            <div style="color: #f59e0b; font-size: 20px; margin: 8px 0;">
-              ★★★★★
-            </div>
-            <div style="font-size: 13px; color: var(--vm-text-2);">
-              Dựa trên <strong th:text="${profile.reviewCount}">12</strong> lượt đánh giá bạn đồng hành
-            </div>
-          </div>
-
-          <!-- BR-13: Chưa có dữ liệu thì hiện "Chưa có đánh giá" -->
-          <div th:if="${profile.averageRating == null}" style="text-align:center; padding: 20px 8px;">
-            <div style="width:48px; height:48px; border-radius:50%; background:#f2f4f6; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:22px;">
-              💬
-            </div>
-            <div style="font-size: 16px; font-weight: 600; color: var(--vm-text); margin-bottom: 4px;"
-                 th:text="${profile.ratingFormatted}">
-              Chưa có đánh giá
-            </div>
-            <p style="font-size: 12px; color: var(--vm-text-3); margin: 0; line-height: 16px;">
-              Thành viên này chưa có chuyến đi nào được bạn đồng hành để lại nhận xét.
-            </p>
+      <th:block th:if="${privacy.full()}">
+        <div class="pp-sep"></div>
+        <p class="pp-sec">Giới thiệu bản thân</p>
+        <p class="pp-bio" th:text="${profile.bio != null and !#strings.isEmpty(profile.bio) ? '“' + profile.bio + '”' : 'Chưa có thông tin giới thiệu bản thân.'}">“Xin chào!”</p>
+        <div class="pp-prefs">
+          <p class="pp-sec" style="margin: 0;">Phong cách, ngân sách &amp; sở thích</p>
+          <div class="pp-chips">
+            <span class="pp-chip">Phong cách: <b th:text="${profile.travelStyleFormatted}">Khám phá</b></span>
+            <span class="pp-chip">Ngân sách: <b th:text="${profile.budgetLevelFormatted}">Tiết kiệm</b></span>
+            <span class="pp-chip" th:each="interest : ${profile.interests}" th:text="${interest}">Trekking</span>
+            <span class="pp-chip" th:if="${profile.interests == null or profile.interests.isEmpty()}">Chưa thiết lập sở thích</span>
           </div>
         </div>
+      </th:block>
+    </section>
 
-        <!-- Chứng nhận & An toàn Widget -->
-        <div class="vm-sidebar-widget" style="background:#f8fafc;">
-          <h4 style="margin: 0 0 10px; font-size: 14px; color: var(--vm-text);">Hồ sơ xác thực VietMate</h4>
-          <ul style="margin: 0; padding-left: 18px; font-size: 13px; color: var(--vm-text-2); line-height: 20px;">
-            <li>Email đã xác thực an toàn</li>
-            <li>Tuân thủ Quy tắc ứng xử cộng đồng</li>
-            <li>Minh bạch thông tin chia sẻ chi phí</li>
-          </ul>
-        </div>
-
+    <th:block th:if="${privacy.full()}">
+      <div class="pp-trips-head">
+        <h2>Chuyến đã đi</h2>
+        <span class="pp-count" th:if="${privacy.pastTrips != null}" th:text="${#lists.size(privacy.pastTrips)} + ' chuyến'">3 chuyến</span>
       </div>
-
-    </div>
-
+      <div class="pp-lock" th:if="${privacy.pastTrips == null}" style="margin-top: 0;">
+        <div class="ic">🔒</div>
+        <b>Người dùng đã ẩn danh sách chuyến đi</b>
+        <p>Chỉ người được phép mới xem được các chuyến đi đã hoàn thành.</p>
+      </div>
+      <p th:if="${privacy.pastTrips != null and #lists.isEmpty(privacy.pastTrips)}" style="color: var(--vm-text-3);">Chưa có chuyến đi nào hoàn thành.</p>
+      <div class="pp-grid" th:if="${privacy.pastTrips != null and !#lists.isEmpty(privacy.pastTrips)}">
+        <div class="pp-trip" th:each="t : ${privacy.pastTrips}">
+          <div class="pp-trip__img" th:text="'📍 ' + ${t.destination}">📍 Hội An</div>
+          <div class="pp-trip__body">
+            <h3 th:text="${t.title}">Hội An &amp; Cù Lao Chàm</h3>
+            <small th:text="${#temporals.format(t.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')}">01/10 – 04/10/2026</small>
+          </div>
+        </div>
+      </div>
+    </th:block>
   </div>
 </main>
 

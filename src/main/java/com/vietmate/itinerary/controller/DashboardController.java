@@ -19,15 +19,15 @@ import java.util.function.Supplier;
 
 /**
  * SCR-10 Traveler Dashboard. Owner: Bắc.
- * The page keeps the mockup layout: blocks whose functions exist are filled with real data
- * (upcoming trips and draft itineraries UC012, notifications UC018, favourites UC051),
- * the other blocks (rank, weather, companions, expense wallet) are still static sample data.
+ * Layout of the iteration 1 Figma mockup; every block shows real data
+ * (upcoming trips and draft itineraries UC012, notifications UC018, favourites UC051).
+ * Preparation progress and companions of the mockup are not in the SRS and are left out.
  */
 @Controller
 public class DashboardController {
 
-    private static final int UPCOMING_LIMIT = 2;
-    private static final int DRAFT_LIMIT = 3;
+    private static final int UPCOMING_LIMIT = 3;
+    private static final int DRAFT_LIMIT = 6;
     private static final int NOTIFICATION_LIMIT = 5;
 
     private final ItineraryService itineraryService;
@@ -63,6 +63,7 @@ public class DashboardController {
 
         model.addAttribute("fullName", orNull(() -> profileService.getProfileView(auth.getName()).getFullName()));
         model.addAttribute("hasItineraries", !mine.isEmpty());
+        model.addAttribute("itineraryCount", mine.size());
         model.addAttribute("upcomingCount", upcoming.size());
         model.addAttribute("upcoming", upcoming.stream().limit(UPCOMING_LIMIT).toList());
         model.addAttribute("draftCount", drafts.size());
