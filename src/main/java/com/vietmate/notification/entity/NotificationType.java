@@ -1,0 +1,10 @@
+package com.vietmate.notification.entity;
+
+/**
+ * notifications.type. Each type belongs to one switch of the notification settings (UC015);
+ * account and system notices (VERIFICATION, REPORT, advertising, SYSTEM) are always delivered in the app.
+ */
+public enum NotificationType {
+    INVITATION, JOIN_REQUEST, REVIEW, OWNER_ELECTION, MESSAGE, EXPENSE, SETTLEMENT,
+    VERIFICATION, REPORT, BANNER, AD_STATEMENT, AD_PAYMENT, SYSTEM
+}
