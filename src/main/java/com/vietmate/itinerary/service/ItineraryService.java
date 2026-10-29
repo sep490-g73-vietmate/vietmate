@@ -4,7 +4,10 @@ import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.entity.TransportFileKind;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -28,7 +31,7 @@ public interface ItineraryService {
     /** Changes the basic information; days are added or removed with the dates, a removed day must be empty. */
     void update(Long tripId, Long userId, ItineraryForm form);
 
-    /** Deletes an itinerary or trip that has no other ACTIVE member (DR-20). */
+    /** Deletes an itinerary or trip that is not published and has no other ACTIVE member (UC030, DR-20), with its transport files. */
     void delete(Long tripId, Long userId);
 
     Long addActivity(Long tripId, Long dayId, Long userId, ActivityForm form);
@@ -47,5 +50,14 @@ public interface ItineraryService {
 
     void saveTransport(Long tripId, Long activityId, Long userId, TransportForm form);
 
+    /** Deletes the transport details together with their files. */
     void deleteTransport(Long tripId, Long activityId, Long userId);
+
+    /** Adds or replaces the vehicle photo or the booking receipt: JPG, PNG or PDF of up to 5 MB (UC038, UC039, DR-50). */
+    void attachTransportFile(Long tripId, Long activityId, Long userId, TransportFileKind kind, MultipartFile file);
+
+    void removeTransportFile(Long tripId, Long activityId, Long userId, TransportFileKind kind);
+
+    /** The owner and ACTIVE members of the trip may open the files (UC037, DR-50). */
+    TransportFile transportFile(Long tripId, Long activityId, Long userId, TransportFileKind kind);
 }

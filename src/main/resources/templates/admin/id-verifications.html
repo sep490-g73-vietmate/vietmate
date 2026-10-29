@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- SCR-43 ID Verification Requests – UC123 (GBR-17). Coded by Bắc (Week08 task 2.10); restyle with the iteration 1 mockup. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Yêu cầu xác minh tài khoản')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 1000px;">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/admin}">Quản trị</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Yêu cầu xác minh</span>
+    </nav>
+    <h1>Yêu cầu xác minh tài khoản</h1>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="vm-card" style="padding: 20px;">
+      <p th:if="${#lists.isEmpty(requests)}">Không có yêu cầu nào đang chờ duyệt.</p>
+      <table th:unless="${#lists.isEmpty(requests)}" style="width: 100%; border-collapse: collapse;">
+        <thead>
+        <tr style="text-align: left; border-bottom: 1px solid #e0e0e0;">
+          <th style="padding: 8px;">Người gửi</th>
+          <th style="padding: 8px;">Email</th>
+          <th style="padding: 8px;">Gửi lúc</th>
+          <th style="padding: 8px;"></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${requests}" style="border-bottom: 1px solid #f0f0f0;">
+          <td style="padding: 8px;"><strong th:text="${r.fullName}">Nguyễn An</strong><br><span style="color: #5f6368;" th:text="'@' + ${r.username}">@an</span></td>
+          <td style="padding: 8px;" th:text="${r.email}">an@gmail.com</td>
+          <td style="padding: 8px;" th:text="${#temporals.format(r.submittedAt, 'HH:mm dd/MM/yyyy')}">10:00 28/10/2026</td>
+          <td style="padding: 8px; text-align: right;"><a class="vm-btn vm-btn--soft vm-btn--sm" th:href="@{/admin/id-verifications/{id}(id=${r.id})}">Xem và duyệt</a></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

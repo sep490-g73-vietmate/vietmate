@@ -4,6 +4,9 @@ import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.dto.TransportFile;
+import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.entity.TransportFileKind;
 import com.vietmate.itinerary.entity.TripStatus;
 import com.vietmate.itinerary.entity.TripTravelStyle;
 import com.vietmate.itinerary.entity.VehicleType;
@@ -15,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,6 +37,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -171,6 +177,53 @@ class ItineraryControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("itinerary/activity-edit"))
                 .andExpect(model().attribute("activityForm", f));
+    }
+
+    @Test
+    void savingTransportUploadsTheChosenFiles() throws Exception {
+        MockMultipartFile photo = new MockMultipartFile("vehiclePhoto", "xe.jpg", "image/jpeg", new byte[]{1});
+        MockMultipartFile empty = new MockMultipartFile("receipt", "", "application/octet-stream", new byte[0]);
+
+        mockMvc.perform(multipart("/itineraries/10/activities/5/transport").file(photo).file(empty)
+                        .param("vehicleType", "COACH").with(user(EMAIL)).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/itineraries/10"));
+
+        verify(itineraryService).saveTransport(eq(10L), eq(5L), eq(1L), any(TransportForm.class));
+        verify(itineraryService).attachTransportFile(eq(10L), eq(5L), eq(1L), eq(TransportFileKind.VEHICLE_PHOTO), any());
+        verify(itineraryService, never()).attachTransportFile(eq(10L), eq(5L), eq(1L), eq(TransportFileKind.RECEIPT), any());
+    }
+
+    @Test
+    void badTransportFileComesBackAsAMessage() throws Exception {
+        MockMultipartFile exe = new MockMultipartFile("receipt", "x.exe", "application/octet-stream", new byte[]{1});
+        doThrow(new ItineraryRuleException("Chỉ nhận tệp JPG, PNG hoặc PDF."))
+                .when(itineraryService).attachTransportFile(eq(10L), eq(5L), eq(1L), eq(TransportFileKind.RECEIPT), any());
+
+        mockMvc.perform(multipart("/itineraries/10/activities/5/transport").file(exe)
+                        .param("vehicleType", "TRAIN").with(user(EMAIL)).with(csrf()))
+                .andExpect(redirectedUrl("/itineraries/10"))
+                .andExpect(flash().attribute("errorMessage", containsString("JPG, PNG hoặc PDF")));
+    }
+
+    @Test
+    void memberOpensTheReceiptInline() throws Exception {
+        when(itineraryService.transportFile(10L, 5L, 1L, TransportFileKind.RECEIPT))
+                .thenReturn(new TransportFile(new ByteArrayResource("pdf".getBytes()), "application/pdf", "receipt.pdf"));
+
+        mockMvc.perform(get("/itineraries/10/activities/5/transport/files/receipt").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(header().string("Content-Disposition", containsString("inline")))
+                .andExpect(content().bytes("pdf".getBytes()));
+    }
+
+    @Test
+    void removingAPhotoCallsTheService() throws Exception {
+        mockMvc.perform(post("/itineraries/10/activities/5/transport/files/vehicle-photo/delete").with(user(EMAIL)).with(csrf()))
+                .andExpect(redirectedUrl("/itineraries/10"))
+                .andExpect(flash().attribute("successMessage", "Đã xóa ảnh xe."));
+        verify(itineraryService).removeTransportFile(10L, 5L, 1L, TransportFileKind.VEHICLE_PHOTO);
     }
 
     @Test

@@ -29,6 +29,8 @@
           </span>
         </h1>
         <p class="vm-profile-desc">Quản lý thông tin du lịch cá nhân, gu du lịch và tùy chỉnh hồ sơ bạn đồng hành.</p>
+        <!-- UC017 entry point (Week08 task 2.4) -->
+        <p th:if="${user != null and !user.verified}"><a th:href="@{/id-verifications}">Xác minh tài khoản bằng CCCD để công khai chuyến đi →</a></p>
       </div>
       <div>
         <a th:if="${user != null}" th:href="@{'/users/' + ${user.id}}" class="vm-btn vm-btn--ghost" target="_blank" title="Xem hồ sơ công khai">
