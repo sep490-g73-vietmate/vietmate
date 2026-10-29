@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- SCR-44 Submit ID Verification – UC017 (GBR-17). Coded by Bắc (Week08 task 2.4); restyle with the iteration 1 mockup. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Xác minh tài khoản')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 760px;">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/profile}">Hồ sơ của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Xác minh tài khoản</span>
+    </nav>
+    <h1>Xác minh tài khoản</h1>
+    <p style="color: #5f6368;">Tài khoản đã xác minh mới được công khai chuyến đi để tìm bạn đồng hành. Admin so sánh ảnh CCCD với ảnh chân dung,
+      ảnh chỉ Admin xem được và được xóa ngay sau khi duyệt.</p>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="vm-card" style="padding: 20px; margin-bottom: 16px;">
+      <p th:if="${status.verified}"><span class="vm-badge-verified">Đã xác minh</span> Tài khoản của bạn đã được xác minh.</p>
+      <p th:if="${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'PENDING'}"
+         th:text="'Yêu cầu gửi lúc ' + ${#temporals.format(status.submittedAt, 'HH:mm dd/MM/yyyy')} + ' đang chờ Admin xem xét.'">Đang chờ duyệt.</p>
+      <div th:if="${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'REJECTED'}">
+        <p><strong>Yêu cầu trước chưa được duyệt.</strong></p>
+        <p th:text="'Lý do: ' + ${status.rejectReason}">Lý do</p>
+        <p>Bạn có thể gửi lại ảnh mới bên dưới.</p>
+      </div>
+      <p th:if="${!status.verified and status.latestStatus == null}">Bạn chưa gửi yêu cầu xác minh.</p>
+    </div>
+
+    <form class="vm-card" style="padding: 20px; display: grid; gap: 16px;" th:if="${status.canSubmit()}"
+          th:action="@{/id-verifications}" method="post" enctype="multipart/form-data">
+      <div>
+        <label class="vm-label" for="idCard">Ảnh mặt trước CCCD * (JPG hoặc PNG, tối đa 5 MB)</label>
+        <input id="idCard" type="file" name="idCard" accept=".jpg,.jpeg,.png" required>
+      </div>
+      <div>
+        <label class="vm-label" for="portrait">Ảnh chân dung của bạn * (JPG hoặc PNG, tối đa 5 MB)</label>
+        <input id="portrait" type="file" name="portrait" accept=".jpg,.jpeg,.png" required>
+      </div>
+      <div>
+        <button class="vm-btn vm-btn--primary" type="submit">Gửi yêu cầu xác minh</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

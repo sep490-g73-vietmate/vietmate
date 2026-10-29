@@ -2,7 +2,7 @@ package com.vietmate.account.dto;
 
 import com.vietmate.account.entity.BudgetLevel;
 import com.vietmate.account.entity.Gender;
-import com.vietmate.account.entity.IdVerificationStatus;
+import com.vietmate.account.entity.VerificationStatus;
 import com.vietmate.account.entity.TravelStyle;
 
 import java.math.BigDecimal;
@@ -18,7 +18,7 @@ public class ProfileViewDto {
     private String email;
     private boolean emailVerified;
     private boolean verified;
-    private IdVerificationStatus idVerificationStatus;
+    private VerificationStatus idVerificationStatus;
     private String phoneNumber;
     private LocalDate dateOfBirth;
     private Byte age;
@@ -84,11 +84,11 @@ public class ProfileViewDto {
         this.verified = verified;
     }
 
-    public IdVerificationStatus getIdVerificationStatus() {
+    public VerificationStatus getIdVerificationStatus() {
         return idVerificationStatus;
     }
 
-    public void setIdVerificationStatus(IdVerificationStatus idVerificationStatus) {
+    public void setIdVerificationStatus(VerificationStatus idVerificationStatus) {
         this.idVerificationStatus = idVerificationStatus;
     }
 

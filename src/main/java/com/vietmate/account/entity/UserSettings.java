@@ -3,6 +3,7 @@ package com.vietmate.account.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+/** Privacy (UC014) and notification (UC015) settings of one user (table user_settings, DR-51). Defaults = schema defaults. */
 @Entity
 @Table(name = "user_settings")
 public class UserSettings {
@@ -11,9 +12,8 @@ public class UserSettings {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
-    private User user;
+    @Column(name = "user_id", nullable = false, unique = true)
+    private Long userId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "profile_visibility", nullable = false, length = 20)
@@ -65,18 +65,17 @@ public class UserSettings {
     public UserSettings() {
     }
 
-    public UserSettings(User user) {
-        this.user = user;
+    public UserSettings(Long userId) {
+        this.userId = userId;
     }
 
     @PrePersist
     protected void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = now;
         }
-        if (updatedAt == null) {
-            updatedAt = LocalDateTime.now();
-        }
+        updatedAt = now;
     }
 
     @PreUpdate
@@ -84,142 +83,32 @@ public class UserSettings {
         updatedAt = LocalDateTime.now();
     }
 
-    // Getters and Setters
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public ProfileVisibility getProfileVisibility() {
-        return profileVisibility;
-    }
-
-    public void setProfileVisibility(ProfileVisibility profileVisibility) {
-        this.profileVisibility = profileVisibility;
-    }
-
-    public boolean isShowPhoneNumber() {
-        return showPhoneNumber;
-    }
-
-    public void setShowPhoneNumber(boolean showPhoneNumber) {
-        this.showPhoneNumber = showPhoneNumber;
-    }
-
-    public boolean isShowDateOfBirth() {
-        return showDateOfBirth;
-    }
-
-    public void setShowDateOfBirth(boolean showDateOfBirth) {
-        this.showDateOfBirth = showDateOfBirth;
-    }
-
-    public boolean isShowPastTrips() {
-        return showPastTrips;
-    }
-
-    public void setShowPastTrips(boolean showPastTrips) {
-        this.showPastTrips = showPastTrips;
-    }
-
-    public InvitePermission getInvitePermission() {
-        return invitePermission;
-    }
-
-    public void setInvitePermission(InvitePermission invitePermission) {
-        this.invitePermission = invitePermission;
-    }
-
-    public boolean isNotifyInApp() {
-        return notifyInApp;
-    }
-
-    public void setNotifyInApp(boolean notifyInApp) {
-        this.notifyInApp = notifyInApp;
-    }
-
-    public boolean isNotifyEmail() {
-        return notifyEmail;
-    }
-
-    public void setNotifyEmail(boolean notifyEmail) {
-        this.notifyEmail = notifyEmail;
-    }
-
-    public boolean isNotifyTrip() {
-        return notifyTrip;
-    }
-
-    public void setNotifyTrip(boolean notifyTrip) {
-        this.notifyTrip = notifyTrip;
-    }
-
-    public boolean isNotifyInvitation() {
-        return notifyInvitation;
-    }
-
-    public void setNotifyInvitation(boolean notifyInvitation) {
-        this.notifyInvitation = notifyInvitation;
-    }
-
-    public boolean isNotifyJoinRequest() {
-        return notifyJoinRequest;
-    }
-
-    public void setNotifyJoinRequest(boolean notifyJoinRequest) {
-        this.notifyJoinRequest = notifyJoinRequest;
-    }
-
-    public boolean isNotifyReview() {
-        return notifyReview;
-    }
-
-    public void setNotifyReview(boolean notifyReview) {
-        this.notifyReview = notifyReview;
-    }
-
-    public boolean isNotifyMessage() {
-        return notifyMessage;
-    }
-
-    public void setNotifyMessage(boolean notifyMessage) {
-        this.notifyMessage = notifyMessage;
-    }
-
-    public boolean isNotifyExpense() {
-        return notifyExpense;
-    }
-
-    public void setNotifyExpense(boolean notifyExpense) {
-        this.notifyExpense = notifyExpense;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    public Long getId() { return id; }
+    public Long getUserId() { return userId; }
+    public ProfileVisibility getProfileVisibility() { return profileVisibility; }
+    public void setProfileVisibility(ProfileVisibility profileVisibility) { this.profileVisibility = profileVisibility; }
+    public boolean isShowPhoneNumber() { return showPhoneNumber; }
+    public void setShowPhoneNumber(boolean showPhoneNumber) { this.showPhoneNumber = showPhoneNumber; }
+    public boolean isShowDateOfBirth() { return showDateOfBirth; }
+    public void setShowDateOfBirth(boolean showDateOfBirth) { this.showDateOfBirth = showDateOfBirth; }
+    public boolean isShowPastTrips() { return showPastTrips; }
+    public void setShowPastTrips(boolean showPastTrips) { this.showPastTrips = showPastTrips; }
+    public InvitePermission getInvitePermission() { return invitePermission; }
+    public void setInvitePermission(InvitePermission invitePermission) { this.invitePermission = invitePermission; }
+    public boolean isNotifyInApp() { return notifyInApp; }
+    public void setNotifyInApp(boolean notifyInApp) { this.notifyInApp = notifyInApp; }
+    public boolean isNotifyEmail() { return notifyEmail; }
+    public void setNotifyEmail(boolean notifyEmail) { this.notifyEmail = notifyEmail; }
+    public boolean isNotifyTrip() { return notifyTrip; }
+    public void setNotifyTrip(boolean notifyTrip) { this.notifyTrip = notifyTrip; }
+    public boolean isNotifyInvitation() { return notifyInvitation; }
+    public void setNotifyInvitation(boolean notifyInvitation) { this.notifyInvitation = notifyInvitation; }
+    public boolean isNotifyJoinRequest() { return notifyJoinRequest; }
+    public void setNotifyJoinRequest(boolean notifyJoinRequest) { this.notifyJoinRequest = notifyJoinRequest; }
+    public boolean isNotifyReview() { return notifyReview; }
+    public void setNotifyReview(boolean notifyReview) { this.notifyReview = notifyReview; }
+    public boolean isNotifyMessage() { return notifyMessage; }
+    public void setNotifyMessage(boolean notifyMessage) { this.notifyMessage = notifyMessage; }
+    public boolean isNotifyExpense() { return notifyExpense; }
+    public void setNotifyExpense(boolean notifyExpense) { this.notifyExpense = notifyExpense; }
 }
-

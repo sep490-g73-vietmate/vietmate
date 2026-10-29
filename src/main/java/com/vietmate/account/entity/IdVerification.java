@@ -1,8 +1,10 @@
 package com.vietmate.account.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
+/** A Traveler's request to verify the identity (table id_verifications, UC017, UC123 – UC125, GBR-17). */
 @Entity
 @Table(name = "id_verifications")
 public class IdVerification {
@@ -11,10 +13,10 @@ public class IdVerification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
+    /** Private folder; set to NULL once the photo is deleted after the decision (GBR-17). */
     @Column(name = "id_card_image_path", length = 255)
     private String idCardImagePath;
 
@@ -23,11 +25,10 @@ public class IdVerification {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private IdVerificationStatus status = IdVerificationStatus.PENDING;
+    private VerificationStatus status = VerificationStatus.PENDING;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reviewed_by")
-    private User reviewedBy;
+    @Column(name = "reviewed_by")
+    private Long reviewedBy;
 
     @Column(name = "reject_reason", length = 500)
     private String rejectReason;
@@ -43,12 +44,8 @@ public class IdVerification {
 
     @PrePersist
     protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
-        if (updatedAt == null) {
-            updatedAt = LocalDateTime.now();
-        }
+        createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
     }
 
     @PreUpdate
@@ -56,87 +53,23 @@ public class IdVerification {
         updatedAt = LocalDateTime.now();
     }
 
-    public IdVerification() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public String getIdCardImagePath() {
-        return idCardImagePath;
-    }
-
-    public void setIdCardImagePath(String idCardImagePath) {
-        this.idCardImagePath = idCardImagePath;
-    }
-
-    public String getPortraitImagePath() {
-        return portraitImagePath;
-    }
-
-    public void setPortraitImagePath(String portraitImagePath) {
-        this.portraitImagePath = portraitImagePath;
-    }
-
-    public IdVerificationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(IdVerificationStatus status) {
-        this.status = status;
-    }
-
-    public User getReviewedBy() {
-        return reviewedBy;
-    }
-
-    public void setReviewedBy(User reviewedBy) {
-        this.reviewedBy = reviewedBy;
-    }
-
-    public String getRejectReason() {
-        return rejectReason;
-    }
-
-    public void setRejectReason(String rejectReason) {
-        this.rejectReason = rejectReason;
-    }
-
-    public LocalDateTime getReviewedAt() {
-        return reviewedAt;
-    }
-
-    public void setReviewedAt(LocalDateTime reviewedAt) {
-        this.reviewedAt = reviewedAt;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public String getIdCardImagePath() { return idCardImagePath; }
+    public void setIdCardImagePath(String idCardImagePath) { this.idCardImagePath = idCardImagePath; }
+    public String getPortraitImagePath() { return portraitImagePath; }
+    public void setPortraitImagePath(String portraitImagePath) { this.portraitImagePath = portraitImagePath; }
+    public VerificationStatus getStatus() { return status; }
+    public void setStatus(VerificationStatus status) { this.status = status; }
+    public Long getReviewedBy() { return reviewedBy; }
+    public void setReviewedBy(Long reviewedBy) { this.reviewedBy = reviewedBy; }
+    public String getRejectReason() { return rejectReason; }
+    public void setRejectReason(String rejectReason) { this.rejectReason = rejectReason; }
+    public LocalDateTime getReviewedAt() { return reviewedAt; }
+    public void setReviewedAt(LocalDateTime reviewedAt) { this.reviewedAt = reviewedAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 }
-

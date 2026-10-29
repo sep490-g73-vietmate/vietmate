@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- Join requests the user sent (FE-05). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Yêu cầu tham gia của tôi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('explore')}"></header>
+<style th:replace="~{discovery/fragments/discovery :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="dc-head">
+      <div><h1>Yêu cầu tham gia của tôi</h1><p class="dc-sub">Yêu cầu tự hết hạn nếu trưởng nhóm không phản hồi trong 72 giờ.</p></div>
+      <a class="vm-btn vm-btn--ghost" th:href="@{/discover}">Khám phá chuyến đi</a>
+    </div>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="dc-box">
+      <p class="dc-empty" th:if="${#lists.isEmpty(requests)}">Bạn chưa gửi yêu cầu tham gia nào.</p>
+      <table class="dc-table" th:unless="${#lists.isEmpty(requests)}">
+        <thead><tr><th>Chuyến đi</th><th>Gửi lúc</th><th>Phù hợp</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${requests}">
+          <td>
+            <a th:href="@{/discover/{id}(id=${r.tripId})}" th:text="${r.tripTitle != null ? r.tripTitle : 'Chuyến đi #' + r.tripId}">Hà Giang</a>
+            <div class="dc-sub" style="margin: 0;" th:if="${r.tripStart != null}" th:text="'Khởi hành ' + ${#temporals.format(r.tripStart, 'dd/MM/yyyy')}">01/11</div>
+          </td>
+          <td th:text="${#temporals.format(r.createdAt, 'dd/MM HH:mm')}">01/10</td>
+          <td th:text="${r.matchScore != null} ? ${r.matchScore} + '%' : '–'">80%</td>
+          <td>
+            <span th:replace="~{discovery/fragments/discovery :: request-status(${r})}"></span>
+            <div class="dc-sub" style="margin: 0;" th:if="${r.status.name() == 'PENDING' and !r.overdue}"
+                 th:text="'Hết hạn ' + ${#temporals.format(r.expiresAt, 'HH:mm dd/MM')}">Hết hạn</div>
+          </td>
+          <td>
+            <form th:if="${r.status.name() == 'PENDING' and !r.overdue}" th:action="@{/join-requests/{id}/cancel(id=${r.id})}" method="post">
+              <button class="dc-link" type="submit" style="color: var(--vm-error);">Hủy yêu cầu</button>
+            </form>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

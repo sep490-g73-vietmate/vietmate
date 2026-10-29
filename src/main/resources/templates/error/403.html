@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!-- 403 page (FE-01). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Không có quyền truy cập')}"></head>
+<body>
+<th:block th:replace="~{error/fragments :: page('403', 'Bạn không có quyền truy cập', 'Tài khoản của bạn không được phép xem hoặc thực hiện thao tác này.')}"></th:block>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Body shared by the error pages (FE-01). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="page(code, title, text)">
+  <header th:replace="~{layout/main :: header('')}"></header>
+  <main class="vm-main" style="padding: 64px 0 80px;">
+    <div class="vm-container" style="max-width: 640px; text-align: center;">
+      <p style="font-size: 64px; font-weight: 700; color: var(--vm-primary); margin: 0;" th:text="${code}">404</p>
+      <h1 style="margin: 8px 0 12px; font-size: 26px;" th:text="${title}">Không tìm thấy trang</h1>
+      <p style="color: var(--vm-text-2); margin: 0 0 28px;" th:text="${text}">Trang bạn tìm không tồn tại.</p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a class="vm-btn vm-btn--ghost" href="javascript:history.back()">Quay lại</a>
+        <a class="vm-btn vm-btn--primary" th:href="@{/}">Về trang chủ</a>
+      </div>
+    </div>
+  </main>
+  <footer th:replace="~{layout/main :: footer}"></footer>
+</th:block>
+</body>
+</html>

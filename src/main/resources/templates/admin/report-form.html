@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- SCR-37 Report Violation (FE-08). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Báo cáo vi phạm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 640px;">
+    <div class="ad-head"><div><h1>Báo cáo vi phạm</h1><p class="ad-sub">Quản trị viên sẽ xem xét báo cáo của bạn. Danh tính của bạn không được tiết lộ cho người bị báo cáo.</p></div></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="ad-box">
+      <dl class="ad-dl" style="margin-bottom: 16px;">
+        <dt>Đối tượng</dt><dd th:text="#{${'admin.report.target.' + target.type}}">Chuyến đi</dd>
+        <dt>Nội dung</dt><dd th:text="${target.label}">Đà Lạt</dd>
+      </dl>
+      <form class="ad-form" th:action="@{/reports}" th:object="${form}" method="post">
+        <input type="hidden" th:field="*{targetType}">
+        <input type="hidden" th:field="*{targetId}">
+        <div>
+          <label for="categoryId">Loại vi phạm *</label>
+          <select id="categoryId" th:field="*{categoryId}" required>
+            <option value="">Chọn loại vi phạm</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:title="${c.description}">Spam</option>
+          </select>
+          <div style="color: var(--vm-error); font-size: 12px;" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+        </div>
+        <div>
+          <label for="description">Mô tả thêm</label>
+          <textarea id="description" th:field="*{description}" maxlength="1000" placeholder="Điều gì đã xảy ra?"></textarea>
+          <div style="color: var(--vm-error); font-size: 12px;" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+        </div>
+        <div class="ad-tools">
+          <button class="vm-btn vm-btn--primary" type="submit">Gửi báo cáo</button>
+          <a class="vm-btn vm-btn--ghost" href="javascript:history.back()">Hủy</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

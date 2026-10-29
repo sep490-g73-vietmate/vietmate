@@ -68,7 +68,7 @@
                     ⏳ Đang chờ duyệt
                   </span>
                   <a th:if="${!profile.verified and (profile.idVerificationStatus == null or profile.idVerificationStatus.name() != 'PENDING')}"
-                     th:href="@{/account/verification}"
+                     th:href="@{/id-verifications}"
                      style="background:#f1f5f9; color:#475569; padding:3px 10px; border-radius:9999px; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; text-decoration:none;">
                     Chưa xác minh · Nhấn để xác thực
                   </a>
@@ -272,7 +272,7 @@
               </p>
             </div>
             <div>
-              <a th:href="@{/account/verification}" class="vm-btn vm-btn--secondary" style="font-size:13px; padding:8px 16px;">
+              <a th:href="@{/id-verifications}" class="vm-btn vm-btn--secondary" style="font-size:13px; padding:8px 16px;">
                 Chi tiết xác minh
               </a>
             </div>

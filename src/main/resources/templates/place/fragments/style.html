@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- Styles and the Google Maps loader shared by the place pages (SCR-14, SCR-30). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<style th:fragment="style">
+  .pl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 20px; }
+  .pl-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .pl-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .pl-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .pl-form { display: grid; grid-template-columns: 2fr repeat(3, 1fr) auto; gap: 12px; align-items: end; }
+  .pl-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .pl-form input, .pl-form select { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; }
+  .pl-check { display: flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; }
+  .pl-check input { width: auto; height: auto; }
+  .pl-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+  .pl-map { width: 100%; height: 560px; border-radius: var(--vm-radius); border: 1px solid var(--vm-border); background: #eef1f4; position: sticky; top: 90px; }
+  .pl-map--short { height: 360px; position: static; }
+  .pl-list { display: flex; flex-direction: column; gap: 10px; }
+  .pl-item { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 14px 16px; }
+  .pl-item.is-active { border-color: var(--vm-primary); box-shadow: 0 0 0 2px var(--vm-primary-tint); }
+  .pl-item h3 { margin: 0 0 4px; font-size: 16px; }
+  .pl-item p { margin: 2px 0; color: var(--vm-text-3); font-size: 14px; }
+  .pl-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--vm-text-2); margin-top: 6px; }
+  .pl-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
+  .pl-tag--ok { background: var(--vm-success-bg); color: var(--vm-success); }
+  .pl-tag--off { background: #eceff1; color: #455a64; }
+  .pl-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pl-route { display: none; margin-bottom: 12px; }
+  .pl-route.is-open { display: block; }
+  .pl-route__row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .pl-route__result { margin-top: 10px; font-size: 15px; }
+  .pl-empty { color: var(--vm-text-3); padding: 8px 0; }
+  .pl-notice { background: #fff8e1; border: 1px solid #ffe08a; color: #6b4e00; border-radius: var(--vm-radius-sm); padding: 10px 14px; font-size: 14px; margin-bottom: 16px; }
+  .pl-dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; margin: 0; }
+  .pl-dl dt { font-weight: 600; color: var(--vm-text-2); }
+  .pl-dl dd { margin: 0; }
+  .pl-people { display: flex; flex-direction: column; gap: 8px; }
+  .pl-person { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; border-top: 1px solid var(--vm-border); padding-top: 8px; }
+  .pl-person:first-child { border-top: 0; padding-top: 0; }
+  .pl-person.is-stale { color: var(--vm-text-3); }
+  @media (max-width: 900px) {
+    .pl-form { grid-template-columns: 1fr 1fr; }
+    .pl-layout { grid-template-columns: 1fr; }
+    .pl-map { height: 360px; position: static; }
+  }
+</style>
+
+<!--/* Loads Maps JavaScript API (API-05) with the browser key and calls window.initMap when ready. */-->
+<th:block th:fragment="maps-script(key)">
+  <script th:if="${!#strings.isEmpty(key)}"
+          th:src="|https://maps.googleapis.com/maps/api/js?key=${key}&libraries=geometry&language=vi&region=VN&loading=async&callback=initMap|"
+          async defer></script>
+</th:block>
+</body>
+</html>

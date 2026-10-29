@@ -17,4 +17,7 @@ public interface AuthTokenRepository extends JpaRepository<AuthToken, Long> {
     List<AuthToken> findByUserAndType(User user, TokenType type);
     List<AuthToken> findByUserAndTypeAndUsedAtIsNull(User user, TokenType type);
     long countByUserAndTypeAndCreatedAtAfter(User user, TokenType type, LocalDateTime after);
+
+    /** JOB-05: removes verification codes and reset links that expired before the given time. */
+    long deleteByExpiresAtBefore(LocalDateTime time);
 }

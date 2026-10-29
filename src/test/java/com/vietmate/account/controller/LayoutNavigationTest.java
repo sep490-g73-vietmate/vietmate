@@ -107,10 +107,10 @@ class LayoutNavigationTest {
                 .andExpect(content().string(containsString("Khám phá chuyến đi")))
                 .andExpect(content().string(containsString("Cài đặt")))
                 .andExpect(content().string(containsString("/account/profile")))
-                .andExpect(content().string(containsString("/account/settings/privacy")))
-                .andExpect(content().string(containsString("/account/settings/notifications")))
+                .andExpect(content().string(containsString("/settings?tab=privacy")))
+                .andExpect(content().string(containsString("/settings?tab=notifications")))
                 .andExpect(content().string(containsString("/account/password")))
-                .andExpect(content().string(containsString("/account/verification")))
+                .andExpect(content().string(containsString("/id-verifications")))
                 .andExpect(content().string(containsString("/account/deactivate")))
                 .andExpect(content().string(containsString("Vô hiệu hóa tài khoản")))
                 .andExpect(content().string(containsString("© 2026 VietMate")));

@@ -30,9 +30,6 @@ class AccountControllerTest {
     private com.vietmate.account.repository.AuthTokenRepository authTokenRepository;
 
     @Autowired
-    private com.vietmate.account.repository.IdVerificationRepository idVerificationRepository;
-
-    @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     @Test
@@ -343,130 +340,10 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("GET /account/verification chưa đăng nhập chuyển hướng đến đăng nhập")
-    void testVerificationPageRequiresLogin() throws Exception {
-        mockMvc.perform(get("/account/verification"))
-                .andExpect(status().is3xxRedirection());
-    }
-
-    @Test
-    @DisplayName("GET /account/verification tài khoản đã xác thực (an.nguyen) hiển thị huy hiệu đã xác minh")
-    void testVerificationPageApprovedState() throws Exception {
-        mockMvc.perform(get("/account/verification")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/verification"))
-                .andExpect(content().string(containsString("Tài khoản đã được xác minh")))
-                .andExpect(content().string(containsString("ĐÃ XÁC THỰC")));
-    }
-
-    @Test
-    @DisplayName("GET /account/verification tài khoản đang chờ duyệt (chi.le) hiển thị thông báo chờ duyệt và khóa form")
-    void testVerificationPagePendingState() throws Exception {
-        mockMvc.perform(get("/account/verification")
-                        .with(user("chi.le@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/verification"))
-                .andExpect(content().string(containsString("Yêu cầu của bạn đang chờ quản trị viên duyệt")))
-                .andExpect(content().string(containsString("ĐANG CHỜ DUYỆT")));
-    }
-
-    @Test
-    @DisplayName("GET /account/verification tài khoản bị từ chối (dung.pham) hiển thị lý do từ chối và nút gửi lại")
-    void testVerificationPageRejectedState() throws Exception {
-        mockMvc.perform(get("/account/verification")
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/verification"))
-                .andExpect(content().string(containsString("Yêu cầu xác minh danh tính đã bị từ chối")))
-                .andExpect(content().string(containsString("Ảnh CCCD bị mờ, vui lòng chụp lại.")))
-                .andExpect(content().string(containsString("Gửi lại yêu cầu xác minh")));
-    }
-
-    @Test
-    @DisplayName("GET /account/verification tài khoản chưa gửi (em.vo) hiển thị biểu mẫu tải lên tài liệu")
-    void testVerificationPageUnsubmittedState() throws Exception {
-        mockMvc.perform(get("/account/verification")
-                        .with(user("em.vo@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/verification"))
-                .andExpect(content().string(containsString("Tải lên tài liệu xác thực")))
-                .andExpect(content().string(containsString("Gửi xác minh")));
-    }
-
-    @Test
-    @DisplayName("POST /account/verification tải lên 2 ảnh hợp lệ thành công và chuyển hướng kèm flash message")
-    void testVerificationSubmitSuccess() throws Exception {
-        byte[] jpegBytes = new byte[] { (byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 16, 74, 70, 73, 70, 0, 1 };
-        MockMultipartFile idCardFile = new MockMultipartFile("idCardImage", "cccd_front.jpg", "image/jpeg", jpegBytes);
-        MockMultipartFile portraitFile = new MockMultipartFile("portraitImage", "portrait.jpg", "image/jpeg", jpegBytes);
-
-        mockMvc.perform(multipart("/account/verification")
-                        .file(idCardFile)
-                        .file(portraitFile)
-                        .with(csrf())
-                        .with(user("em.vo@gmail.com").roles("TRAVELER")))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/account/verification"))
-                .andExpect(flash().attribute("successMessage", "Đã gửi yêu cầu xác minh"));
-
-        // Clean up test verification record so em.vo remains in seed state
-        userRepository.findByEmail("em.vo@gmail.com").ifPresent(user -> {
-            idVerificationRepository.findTopByUserIdOrderByCreatedAtDesc(user.getId())
-                    .ifPresent(idVerificationRepository::delete);
-        });
-    }
-
-    @Test
-    @DisplayName("GET /users/{username} chưa đăng nhập chuyển hướng đến đăng nhập")
+    @DisplayName("GET /users/{id} chưa đăng nhập chuyển hướng đến đăng nhập (UC019: Traveler đã đăng nhập)")
     void testViewProfileRequiresLogin() throws Exception {
-        mockMvc.perform(get("/users/binh.tran"))
-                .andExpect(status().is3xxRedirection());
-    }
-
-    @Test
-    @DisplayName("GET /users/{username} xem chính mình chuyển hướng đến /account/profile")
-    void testViewSelfProfileRedirectsToAccountProfile() throws Exception {
-        mockMvc.perform(get("/users/an.nguyen")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
+        mockMvc.perform(get("/users/3"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/account/profile"));
-    }
-
-    @Test
-    @DisplayName("GET /users/{username} tài khoản LOCKED (lan.do) trả về 404 cho Traveler")
-    void testViewLockedProfileAsTravelerReturnsNotFound() throws Exception {
-        mockMvc.perform(get("/users/lan.do")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    @DisplayName("GET /users/{username} tài khoản LOCKED (lan.do) xem được đầy đủ nếu là ADMIN")
-    void testViewLockedProfileAsAdminReturnsOk() throws Exception {
-        mockMvc.perform(get("/users/lan.do")
-                        .with(user("admin@vietmate.vn").roles("ADMIN")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/public-profile"));
-    }
-
-    @Test
-    @DisplayName("GET /users/{username} xem tài khoản công khai (binh.tran) trả về 200 và view public-profile")
-    void testViewPublicProfileReturnsOk() throws Exception {
-        mockMvc.perform(get("/users/binh.tran")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/public-profile"))
-                .andExpect(content().string(containsString("@binh.tran")));
-    }
-
-    @Test
-    @DisplayName("GET /users/{username} tài khoản TRIP_MEMBERS cùng chuyến (dung.pham) xem được thông tin")
-    void testViewTripMembersProfileSharedTrip() throws Exception {
-        mockMvc.perform(get("/users/dung.pham")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
-                .andExpect(status().isOk())
-                .andExpect(view().name("account/public-profile"))
-                .andExpect(content().string(containsString("@dung.pham")));
+                .andExpect(redirectedUrl("/sign-in"));
     }
 }

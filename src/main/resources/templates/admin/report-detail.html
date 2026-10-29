@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- SCR-41 Violation Report – handle (FE-08). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Báo cáo vi phạm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/admin/reports}">Báo cáo vi phạm</a><span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr" th:text="'#' + ${r.id}">#1</span>
+    </nav>
+    <div class="ad-head">
+      <div>
+        <h1 th:text="${r.categoryName}">Spam</h1>
+        <p class="ad-sub" th:text="'Gửi bởi ' + ${r.reporterName} + ' lúc ' + ${#temporals.format(r.createdAt, 'dd/MM/yyyy HH:mm')}">Gửi bởi An</p>
+      </div>
+      <span class="ad-tag" th:classappend="${r.status.name() == 'PENDING'} ? 'ad-tag--warn' : (${r.status.name() == 'RESOLVED'} ? 'ad-tag--ok' : 'ad-tag--muted')"
+            th:text="#{${'admin.report.status.' + r.status}}">Chờ xử lý</span>
+    </div>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <div class="ad-grid">
+      <div class="ad-box">
+        <h2>Nội dung bị báo cáo</h2>
+        <dl class="ad-dl">
+          <dt>Đối tượng</dt><dd th:text="#{${'admin.report.target.' + r.targetType}} + ' #' + ${r.targetId}">Chuyến đi #3</dd>
+          <dt>Nội dung</dt>
+          <dd>
+            <span th:if="${r.targetLabel != null}" th:text="${r.targetLabel}">Đà Lạt</span>
+            <em th:if="${r.targetLabel == null}">Không còn tồn tại</em>
+          </dd>
+          <dt th:if="${r.targetState != null}">Trạng thái hiện tại</dt>
+          <dd th:if="${r.targetState != null}" th:text="#{${'admin.target.state.' + r.targetState}}">Công khai</dd>
+          <dt th:if="${r.responsibleUserId != null}">Người chịu trách nhiệm</dt>
+          <dd th:if="${r.responsibleUserId != null}">
+            <a th:href="@{/admin/users/{id}(id=${r.responsibleUserId})}" th:text="${r.responsibleName}">Bình</a>
+          </dd>
+          <dt>Mô tả của người báo cáo</dt><dd th:text="${r.description != null ? r.description : 'Không có mô tả'}">Mô tả</dd>
+          <dt th:if="${r.otherPending > 0}">Báo cáo khác cùng nội dung</dt>
+          <dd th:if="${r.otherPending > 0}" th:text="${r.otherPending} + ' báo cáo đang chờ (sẽ được xử lý cùng lúc)'">2</dd>
+        </dl>
+      </div>
+
+      <div class="ad-box" th:if="${r.status.name() == 'PENDING'}">
+        <h2>Xử lý</h2>
+        <form class="ad-form" th:action="@{/admin/reports/{id}/handle(id=${r.id})}" method="post">
+          <div>
+            <label for="note">Ghi chú xử lý</label>
+            <textarea id="note" name="note" maxlength="500" placeholder="Không bắt buộc. Lưu cùng báo cáo; khi khóa tài khoản sẽ được ghi vào lý do khóa."></textarea>
+          </div>
+          <button th:each="a : ${r.allowedActions}" name="action" th:value="${a}" type="submit" class="vm-btn" style="width: 100%;"
+                  th:classappend="${a.name() == 'NONE'} ? 'vm-btn--ghost' : (${a.name() == 'LOCK_ACCOUNT'} ? 'ad-btn--danger' : 'vm-btn--primary')"
+                  th:data-confirm="#{${'admin.report.confirm.' + a}}"
+                  th:text="${r.targetType.name() == 'TRIP' and a.name() == 'HIDE_CONTENT'} ? #{admin.report.action.HIDE_RECOMMENDED} : #{${'admin.report.action.' + a}}">Ẩn nội dung</button>
+        </form>
+      </div>
+
+      <div class="ad-box" th:unless="${r.status.name() == 'PENDING'}">
+        <h2>Kết quả</h2>
+        <dl class="ad-dl">
+          <dt>Hành động</dt><dd th:text="${r.action != null} ? #{${'admin.report.action.' + r.action}} : '–'">Ẩn nội dung</dd>
+          <dt th:if="${r.handlingNote != null}">Ghi chú</dt><dd th:if="${r.handlingNote != null}" th:text="${r.handlingNote}">Ghi chú</dd>
+          <dt>Người xử lý</dt><dd th:text="${r.handlerName != null ? r.handlerName : '–'}">Admin</dd>
+          <dt>Thời gian</dt><dd th:text="${r.handledAt != null} ? ${#temporals.format(r.handledAt, 'dd/MM/yyyy HH:mm')} : '–'">–</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+  document.querySelectorAll('button[data-confirm]').forEach(b =>
+    b.addEventListener('click', e => { if (!confirm(b.dataset.confirm)) e.preventDefault(); }));
+</script>
+</body>
+</html>

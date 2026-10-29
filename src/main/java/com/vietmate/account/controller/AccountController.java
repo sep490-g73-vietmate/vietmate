@@ -1,17 +1,11 @@
 package com.vietmate.account.controller;
 
-import com.vietmate.account.dto.IdVerificationRequest;
-import com.vietmate.account.dto.IdVerificationViewDto;
-import com.vietmate.account.service.VerificationService;
 import com.vietmate.account.dto.ChangePasswordForm;
-import com.vietmate.account.dto.NotificationSettingsForm;
-import com.vietmate.account.dto.PrivacySettingsForm;
 import com.vietmate.account.dto.ForgotPasswordRequest;
 import com.vietmate.account.dto.RegisterRequest;
 import com.vietmate.account.dto.ResetPasswordRequest;
 import com.vietmate.account.dto.VerifyEmailRequest;
 import com.vietmate.account.service.AuthService;
-import com.vietmate.account.service.UserSettingsService;
 import com.vietmate.account.dto.DeactivateAccountForm;
 import com.vietmate.account.dto.OwnedTripDto;
 import com.vietmate.account.entity.User;
@@ -45,17 +39,11 @@ public class AccountController {
 
     private final AuthService authService;
     private final AccountLifecycleService accountLifecycleService;
-    private final UserSettingsService userSettingsService;
-    private final VerificationService verificationService;
 
     public AccountController(AuthService authService,
-            AccountLifecycleService accountLifecycleService,
-            UserSettingsService userSettingsService,
-            VerificationService verificationService) {
+            AccountLifecycleService accountLifecycleService) {
         this.authService = authService;
         this.accountLifecycleService = accountLifecycleService;
-        this.userSettingsService = userSettingsService;
-        this.verificationService = verificationService;
     }
 
     @GetMapping("/sign-in")
@@ -367,86 +355,22 @@ public class AccountController {
     }
 
     /**
-     * Cài đặt quyền riêng tư – UC014 (Frame 62:1978)
+     * Old addresses of the settings and ID verification pages. UC014 / UC015 are on /settings (task 2.12)
+     * and UC017 on /id-verifications (task 2.4); these keep old links and bookmarks working.
      */
     @GetMapping("/account/settings/privacy")
-    public String showPrivacySettings(Model model, Authentication authentication) {
-        String email = authentication.getName();
-        if (!model.containsAttribute("form")) {
-            PrivacySettingsForm form = userSettingsService.getPrivacySettings(email);
-            model.addAttribute("form", form);
-        }
-        return "account/privacy-settings";
+    public String oldPrivacySettings() {
+        return "redirect:/settings?tab=privacy";
     }
 
-    @PostMapping("/account/settings/privacy")
-    public String updatePrivacySettings(@Valid @ModelAttribute("form") PrivacySettingsForm form,
-            BindingResult bindingResult,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
-        if (bindingResult.hasErrors()) {
-            return "account/privacy-settings";
-        }
-        String email = authentication.getName();
-        userSettingsService.updatePrivacySettings(email, form);
-        redirectAttributes.addFlashAttribute("successMessage", "Đã lưu cài đặt riêng tư");
-        return "redirect:/account/settings/privacy";
-    }
-
-    /**
-     * Cài đặt thông báo – UC015 (Frame 62:3201)
-     */
     @GetMapping("/account/settings/notifications")
-    public String showNotificationSettings(Model model, Authentication authentication) {
-        String email = authentication.getName();
-        if (!model.containsAttribute("form")) {
-            NotificationSettingsForm form = userSettingsService.getNotificationSettings(email);
-            model.addAttribute("form", form);
-        }
-        return "account/notification-settings";
+    public String oldNotificationSettings() {
+        return "redirect:/settings?tab=notifications";
     }
 
-    @PostMapping("/account/settings/notifications")
-    public String updateNotificationSettings(@ModelAttribute("form") NotificationSettingsForm form,
-            BindingResult bindingResult,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
-        String email = authentication.getName();
-        userSettingsService.updateNotificationSettings(email, form);
-        redirectAttributes.addFlashAttribute("successMessage", "Đã lưu cài đặt thông báo");
-        return "redirect:/account/settings/notifications";
-    }
-
-    /**
-     * Xác minh danh tính CCCD – UC017 (Frame 62:4350, 62:4825, 62:5380, 62:5870)
-     */
     @GetMapping("/account/verification")
-    public String showVerificationPage(Model model, Authentication authentication) {
-        String email = authentication.getName();
-        IdVerificationViewDto status = verificationService.getVerificationStatus(email);
-        model.addAttribute("verification", status);
-        if (!model.containsAttribute("form")) {
-            model.addAttribute("form", new IdVerificationRequest());
-        }
-        return "account/verification";
-    }
-
-    @PostMapping("/account/verification")
-    public String processVerification(@ModelAttribute("form") IdVerificationRequest form,
-            BindingResult bindingResult,
-            Authentication authentication,
-            Model model,
-            RedirectAttributes redirectAttributes) {
-        String email = authentication.getName();
-        try {
-            verificationService.submitVerification(email, form);
-            redirectAttributes.addFlashAttribute("successMessage", "Đã gửi yêu cầu xác minh");
-            return "redirect:/account/verification";
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            model.addAttribute("errorMessage", e.getMessage());
-            model.addAttribute("verification", verificationService.getVerificationStatus(email));
-            return "account/verification";
-        }
+    public String oldVerificationPage() {
+        return "redirect:/id-verifications";
     }
 
 }

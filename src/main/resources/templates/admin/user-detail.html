@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- SCR-39 User Details, lock / unlock (FE-08, GBR-06). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head(${detail.user.fullName})}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" th:with="u=${detail.user}">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/admin/users}">Người dùng</a><span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr" th:text="${u.fullName}">An</span>
+    </nav>
+    <div class="ad-head">
+      <div>
+        <h1 th:text="${u.fullName}">Nguyễn An</h1>
+        <p class="ad-sub" th:text="'@' + ${u.username} + ' · ' + ${u.email}">@an · an@gmail.com</p>
+      </div>
+      <div class="ad-tools" th:if="${u.role != 'ADMIN'}">
+        <details th:if="${u.status != 'LOCKED'}">
+          <summary class="vm-btn ad-btn--danger" style="list-style: none; cursor: pointer;">Khóa tài khoản</summary>
+          <form class="ad-form" style="margin-top: 8px; min-width: 300px;" th:action="@{/admin/users/{id}/lock(id=${u.id})}" method="post"
+                onsubmit="return confirm('Khóa tài khoản này? Người dùng sẽ không đăng nhập được.');">
+            <label for="reason">Lý do khóa (người dùng sẽ thấy) *</label>
+            <textarea id="reason" name="reason" minlength="5" maxlength="500" required></textarea>
+            <button class="vm-btn ad-btn--danger" type="submit">Xác nhận khóa</button>
+          </form>
+        </details>
+        <form th:if="${u.status == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post">
+          <button class="vm-btn vm-btn--primary" type="submit">Mở khóa tài khoản</button>
+        </form>
+      </div>
+    </div>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <div class="ad-grid">
+      <div class="ad-box">
+        <h2>Thông tin tài khoản</h2>
+        <dl class="ad-dl">
+          <dt>Vai trò</dt><dd th:text="#{${'admin.user.role.' + u.role}}">Du khách</dd>
+          <dt>Trạng thái</dt><dd th:text="#{${'admin.user.status.' + u.status}}">Hoạt động</dd>
+          <dt th:if="${u.lockReason != null}">Lý do khóa</dt>
+          <dd th:if="${u.lockReason != null}" th:text="${u.lockReason} + (${u.lockedAt != null} ? ' (' + ${#temporals.format(u.lockedAt, 'dd/MM/yyyy HH:mm')} + ')' : '')">Spam</dd>
+          <dt>Email đã xác thực</dt><dd th:text="${u.emailVerified} ? 'Có' : 'Chưa'">Có</dd>
+          <dt>Danh tính đã xác minh</dt><dd th:text="${u.verified} ? 'Có' : 'Chưa'">Chưa</dd>
+          <dt>Ngày tạo</dt><dd th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm')}">01/10/2026</dd>
+          <dt>Đăng nhập gần nhất</dt><dd th:text="${u.lastLoginAt != null} ? ${#temporals.format(u.lastLoginAt, 'dd/MM/yyyy HH:mm')} : 'Chưa đăng nhập'">–</dd>
+          <dt>Chuyến đi đã tạo</dt><dd th:text="${detail.ownedTrips}">0</dd>
+          <dt>Đang tham gia</dt><dd th:text="${detail.activeTrips}">0</dd>
+          <dt>Báo cáo chờ xử lý</dt>
+          <dd><a th:href="@{/admin/reports(type='PROFILE')}" th:text="${detail.reportsAgainst}">0</a></dd>
+        </dl>
+      </div>
+      <div class="ad-box">
+        <h2>Hồ sơ xác minh</h2>
+        <p class="ad-empty" th:if="${#lists.isEmpty(detail.verifications)}">Chưa gửi hồ sơ xác minh.</p>
+        <table class="ad-table" th:unless="${#lists.isEmpty(detail.verifications)}">
+          <tr th:each="v : ${detail.verifications}">
+            <td><a th:href="@{/admin/id-verifications/{id}(id=${v.id})}" th:text="${#temporals.format(v.createdAt, 'dd/MM/yyyy')}">01/10</a></td>
+            <td><span class="ad-tag" th:text="#{${'admin.verification.status.' + v.status}}">Chờ duyệt</span></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

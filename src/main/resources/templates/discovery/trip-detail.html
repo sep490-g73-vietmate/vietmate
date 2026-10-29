@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- SCR-23 Public Trip Details, match score and join request (FE-05, GBR-21). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/main :: head(${t.card.title})}"></head>
+<body>
+<header th:replace="~{layout/main :: header('explore')}"></header>
+<style th:replace="~{discovery/fragments/discovery :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;" th:with="c=${t.card}">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/discover}">Khám phá chuyến đi</a><span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr" th:text="${c.title}">Hà Giang</span>
+    </nav>
+
+    <div class="dc-head">
+      <div>
+        <h1 th:text="${c.title}">Hà Giang mùa hoa</h1>
+        <p class="dc-sub">
+          <span th:text="${c.destination}">Hà Giang</span> ·
+          <span th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')}">01/11 – 04/11</span>
+          · <span th:text="${c.days} + ' ngày'">4 ngày</span>
+        </p>
+      </div>
+      <div class="dc-tools" sec:authorize="isAuthenticated()">
+        <form th:action="@{/discover/{id}/favorite(id=${c.id})}" method="post">
+          <input type="hidden" name="back" th:value="'/discover/' + ${c.id}">
+          <button class="vm-btn vm-btn--ghost" type="submit" th:text="${c.favorite} ? '♥ Bỏ yêu thích' : '♡ Yêu thích'">♡ Yêu thích</button>
+        </form>
+        <a class="vm-btn vm-btn--ghost" th:href="@{/reports/new(type='TRIP',id=${c.id})}">Báo cáo</a>
+      </div>
+    </div>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="dc-layout">
+      <div>
+        <div class="dc-box">
+          <h2>Thông tin chuyến đi</h2>
+          <p th:if="${t.description != null}" th:text="${t.description}" style="margin-top: 0;">Mô tả</p>
+          <dl class="dc-dl">
+            <dt>Ngân sách</dt><dd th:text="${c.budget != null} ? ${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ' : 'Chưa đặt'">6.000.000 đ</dd>
+            <dt>Phong cách</dt><dd th:text="${c.travelStyle != null} ? #{${'discovery.style.' + c.travelStyle}} : 'Không yêu cầu'">Cân bằng</dd>
+            <dt>Sở thích</dt><dd th:text="${t.interests != null ? t.interests : 'Không ghi'}">Thiên nhiên</dd>
+            <dt>Thành viên</dt><dd th:text="${c.members} + ' / ' + ${c.partySize} + ' người · ' + (${c.openSlots > 0} ? 'còn ' + ${c.openSlots} + ' chỗ' : 'đã đủ người')">2/5</dd>
+          </dl>
+        </div>
+
+        <div class="dc-box">
+          <h2>Lịch trình</h2>
+          <p class="dc-empty" th:if="${#lists.isEmpty(t.days)}">Trưởng nhóm chưa thêm lịch trình.</p>
+          <div class="dc-day" th:each="d : ${t.days}">
+            <h3 th:text="'Ngày ' + ${d.dayNumber} + ' · ' + ${#temporals.format(d.date, 'dd/MM')}">Ngày 1</h3>
+            <p class="dc-empty" th:if="${#lists.isEmpty(d.stops)}" style="padding: 0;">Chưa có hoạt động.</p>
+            <div class="dc-stop" th:each="s : ${d.stops}">
+              <time th:text="${s.startTime != null} ? ${#temporals.format(s.startTime, 'HH:mm')} + (${s.endTime != null} ? ' – ' + ${#temporals.format(s.endTime, 'HH:mm')} : '') : '–'">08:00 – 10:00</time>
+              <span><b th:text="${s.placeName}">Dốc Thẩm Mã</b><span th:if="${s.address != null}" class="dc-sub" style="display: block; margin: 0;" th:text="${s.address}">Hà Giang</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="dc-box">
+          <h2>Trưởng nhóm</h2>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <img th:src="${t.ownerAvatar != null} ? ${t.ownerAvatar} : @{/images/default-avatar.svg}" alt="" width="48" height="48" style="border-radius: 50%; object-fit: cover;">
+            <div>
+              <a th:href="@{/users/{id}(id=${c.ownerId})}" th:text="${c.ownerName}">An</a>
+              <span class="dc-tag dc-tag--ok" th:if="${c.ownerVerified}">Đã xác minh</span>
+              <div class="dc-sub" style="margin: 0;" th:text="${t.ownerReviews > 0} ? '★ ' + ${#numbers.formatDecimal(t.ownerRating, 1, 1)} + ' (' + ${t.ownerReviews} + ' đánh giá)' : 'Chưa có đánh giá'">★ 4.8</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dc-box" th:if="${c.match != null}">
+          <h2>Mức độ phù hợp: <span th:replace="~{discovery/fragments/discovery :: match(${c.match})}"></span></h2>
+          <div class="dc-crit" th:each="k : ${c.match.criteria}">
+            <span><b th:text="#{${'discovery.criterion.' + k.key}}">Ngân sách</b> <span class="dc-sub" th:text="'(' + ${k.weight} + '%)'">(30%)</span>
+              <span class="dc-sub" style="display: block; margin: 0;" th:text="${k.detail}">Nằm trong khoảng</span></span>
+            <span class="dc-tag" th:classappend="${k.outcome.name() == 'MATCH'} ? 'dc-tag--ok' : (${k.outcome.name() == 'PARTIAL'} ? 'dc-tag--warn' : (${k.outcome.name() == 'MISS'} ? 'dc-tag--bad' : 'dc-tag--muted'))"
+                  th:text="#{${'discovery.outcome.' + k.outcome}}">Khớp</span>
+          </div>
+        </div>
+        <div class="dc-box" sec:authorize="isAuthenticated()" th:if="${c.match == null and !t.member and c.ownerId != null}">
+          <h2>Mức độ phù hợp</h2>
+          <p class="dc-sub" style="margin: 0;">Chưa tính được. Hãy bổ sung <a th:href="@{/profile}">hồ sơ du lịch</a> (ngày sinh, ngân sách, sở thích) để xem mức độ phù hợp.</p>
+        </div>
+
+        <div class="dc-box">
+          <h2>Tham gia chuyến đi</h2>
+          <div th:if="${t.myRequest != null}" style="margin-bottom: 12px;">
+            Yêu cầu gần nhất của bạn: <span th:replace="~{discovery/fragments/discovery :: request-status(${t.myRequest})}"></span>
+            <div class="dc-sub" th:if="${t.myRequest.status.name() == 'PENDING' and !t.myRequest.overdue}"
+                 th:text="'Hết hạn lúc ' + ${#temporals.format(t.myRequest.expiresAt, 'HH:mm dd/MM/yyyy')}">Hết hạn</div>
+          </div>
+          <form class="dc-form" th:if="${t.canRequest}" th:action="@{/discover/{id}/join(id=${c.id})}" method="post">
+            <label for="message">Lời nhắn cho trưởng nhóm</label>
+            <textarea id="message" name="message" maxlength="500" placeholder="Giới thiệu ngắn về bạn"></textarea>
+            <button class="vm-btn vm-btn--primary vm-btn--block" type="submit" style="margin-top: 10px;">Gửi yêu cầu tham gia</button>
+          </form>
+          <p class="dc-sub" th:unless="${t.canRequest}" style="margin: 0;" th:text="${t.cannotReason}">Đã đủ người.</p>
+          <a sec:authorize="!isAuthenticated()" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/sign-in}">Đăng nhập để tham gia</a>
+          <a th:if="${t.member}" class="vm-btn vm-btn--ghost vm-btn--block" style="margin-top: 10px;" th:href="@{/itineraries/{id}(id=${c.id})}">Mở chuyến đi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- SCR-21 Favorite Trips and choosing trips to compare (FE-05). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Chuyến đi yêu thích')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('explore')}"></header>
+<style th:replace="~{discovery/fragments/discovery :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="dc-head">
+      <div>
+        <h1>Chuyến đi yêu thích</h1>
+        <p class="dc-sub" th:text="'Chọn 2 – ' + ${maxCompare} + ' chuyến đi để so sánh.'">Chọn 2 – 3 chuyến đi để so sánh.</p>
+      </div>
+      <a class="vm-btn vm-btn--ghost" th:href="@{/discover}">Khám phá thêm</a>
+    </div>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <p class="dc-empty" th:if="${#lists.isEmpty(trips)}">Bạn chưa lưu chuyến đi nào.</p>
+    <form th:unless="${#lists.isEmpty(trips)}" th:action="@{/discover/compare}" method="get" id="compare-form">
+      <div class="dc-box" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span id="picked">Chưa chọn chuyến đi nào</span>
+        <button class="vm-btn vm-btn--primary" type="submit" id="compare-btn" disabled>So sánh</button>
+      </div>
+    </form>
+    <div class="dc-grid">
+      <div th:each="c : ${trips}">
+        <label class="dc-sub" style="display: flex; gap: 6px; margin: 0 0 6px;" th:if="${c.stillPublic}">
+          <input type="checkbox" name="ids" form="compare-form" th:value="${c.id}" class="pick"> Chọn để so sánh
+        </label>
+        <div th:replace="~{discovery/fragments/discovery :: card(${c}, ${'/favorites'})}"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+<script th:inline="javascript">
+  const max = /*[[${maxCompare}]]*/ 3;
+  const boxes = document.querySelectorAll('.pick');
+  const update = () => {
+    const n = [...boxes].filter(b => b.checked).length;
+    boxes.forEach(b => { b.disabled = !b.checked && n >= max; });
+    const label = document.getElementById('picked');
+    if (label) label.textContent = n === 0 ? 'Chưa chọn chuyến đi nào' : 'Đã chọn ' + n + ' chuyến đi';
+    const btn = document.getElementById('compare-btn');
+    if (btn) btn.disabled = n < 2;
+  };
+  boxes.forEach(b => b.addEventListener('change', update));
+</script>
+</body>
+</html>

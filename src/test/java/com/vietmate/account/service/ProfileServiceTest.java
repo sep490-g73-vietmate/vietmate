@@ -94,8 +94,8 @@ class ProfileServiceTest {
         when(companionReviewRepository.countReviewsForUser(1L)).thenReturn(10L);
 
         IdVerification kyc = new IdVerification();
-        kyc.setStatus(IdVerificationStatus.APPROVED);
-        when(idVerificationRepository.findTopByUserIdOrderByCreatedAtDesc(1L)).thenReturn(Optional.of(kyc));
+        kyc.setStatus(VerificationStatus.APPROVED);
+        when(idVerificationRepository.findFirstByUserIdOrderByCreatedAtDesc(1L)).thenReturn(Optional.of(kyc));
 
         ProfileViewDto view = profileService.getProfileView("traveler@vietmate.vn");
 
@@ -103,7 +103,7 @@ class ProfileServiceTest {
         assertThat(view.getFullName()).isEqualTo("Nguyen Van A");
         assertThat(view.getPhoneNumber()).isEqualTo("0912345678");
         assertThat(view.isVerified()).isTrue();
-        assertThat(view.getIdVerificationStatus()).isEqualTo(IdVerificationStatus.APPROVED);
+        assertThat(view.getIdVerificationStatus()).isEqualTo(VerificationStatus.APPROVED);
         assertThat(view.getAverageRating()).isEqualTo(4.8);
         assertThat(view.getReviewCount()).isEqualTo(10L);
         assertThat(view.getInterests()).containsExactly("Biển", "Ẩm thực");
@@ -117,7 +117,7 @@ class ProfileServiceTest {
         when(travelProfileRepository.findByUser(testUser)).thenReturn(Optional.of(testProfile));
         when(companionReviewRepository.getAverageRatingForUser(1L)).thenReturn(null);
         when(companionReviewRepository.countReviewsForUser(1L)).thenReturn(0L);
-        when(idVerificationRepository.findTopByUserIdOrderByCreatedAtDesc(1L)).thenReturn(Optional.empty());
+        when(idVerificationRepository.findFirstByUserIdOrderByCreatedAtDesc(1L)).thenReturn(Optional.empty());
 
         ProfileViewDto view = profileService.getProfileView("traveler@vietmate.vn");
 

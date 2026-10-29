@@ -1,49 +1,54 @@
 package com.vietmate.account.controller;
 
-import com.vietmate.account.dto.PublicUserProfileDto;
-import com.vietmate.account.entity.User;
-import com.vietmate.account.repository.UserRepository;
-import com.vietmate.account.service.UserProfileService;
+import com.vietmate.account.dto.PublicProfileDto;
+import com.vietmate.account.service.ProfilePrivacyService;
+import com.vietmate.account.service.ProfileService;
+import com.vietmate.member.service.CurrentUserService;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.NoSuchElementException;
 
 @Controller
 public class PublicProfileController {
 
-    private final UserRepository userRepository;
-    private final UserProfileService userProfileService;
+    private final ProfileService profileService;
+    private final ProfilePrivacyService privacyService;
+    private final CurrentUserService currentUserService;
 
-    public PublicProfileController(UserRepository userRepository,
-                                   UserProfileService userProfileService) {
-        this.userRepository = userRepository;
-        this.userProfileService = userProfileService;
+    public PublicProfileController(ProfileService profileService, ProfilePrivacyService privacyService,
+                                   CurrentUserService currentUserService) {
+        this.profileService = profileService;
+        this.privacyService = privacyService;
+        this.currentUserService = currentUserService;
     }
 
-    /**
-     * Xem hồ sơ người dùng khác – UC019 (Frame 62:2277, 62:2509, 62:2608)
-     */
-    @GetMapping("/users/{username}")
-    public String showPublicProfile(@PathVariable("username") String username,
+    @GetMapping("/users/{id}")
+    public String showPublicProfile(@PathVariable("id") Long id,
                                     Authentication authentication,
                                     Model model) {
-        if (authentication == null || !authentication.isAuthenticated() || "anonymousUser".equals(authentication.getPrincipal())) {
-            return "redirect:/sign-in";
+        String currentAuthEmail = authentication != null ? authentication.getName() : null;
+        // UC019 (task 2.5): privacy settings decide what the viewer sees; a deactivated account answers 404.
+        Long viewerId = currentAuthEmail == null ? null : currentUserService.requireUserId(currentAuthEmail);
+        boolean admin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        model.addAttribute("privacy", privacyService.view(id, viewerId, admin));
+        try {
+            PublicProfileDto profile = profileService.getPublicProfile(id, currentAuthEmail);
+            model.addAttribute("profile", profile);
+            return "account/public-profile";
+        } catch (NoSuchElementException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người dùng");
         }
+    }
 
-        String email = authentication.getName();
-        User viewer = userRepository.findByEmail(email).orElse(null);
-        if (viewer != null && viewer.getUsername() != null && viewer.getUsername().equalsIgnoreCase(username)) {
-            return "redirect:/account/profile";
-        }
-
-        boolean isViewerAdmin = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        PublicUserProfileDto profile = userProfileService.getPublicProfile(username, email, isViewerAdmin);
-        model.addAttribute("profile", profile);
-        return "account/public-profile";
+    @GetMapping("/profile/{id}")
+    public String redirectProfileAlias(@PathVariable("id") Long id) {
+        return "redirect:/users/" + id;
     }
 }
