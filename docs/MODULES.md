@@ -1,29 +1,36 @@
 # VietMate – modules and owners
 
-The code is split into **modules**, one folder per module. Each module has **one owner** who
-writes everything in it: controllers, services, repositories, entities, DTOs, templates,
-messages and its section of the database script. Two people therefore rarely edit the same file.
+The code is split into **modules**, one folder per module. Each module has **one keeper**: the person
+who knows the module best and reviews every Pull Request that touches it. **Who codes what in a given
+week is decided by the weekly report** (sheet `WeekNN`), not by this table: a module can be coded by
+several people (column "Coded by").
+
+Use case numbers are the 150 single use cases UC001 – UC150 of the SRS (UC List, 25/10/2026).
+Last updated: 29/10/2026 (Week08). Update this file in the same Pull Request as any change of
+module, keeper or tables.
 
 ## Who owns what
 
-| Module | Owner | Use cases | Tables (`database/vietmate.sql`) | Screens |
-|---|---|---|---|---|
-| `account` | Long | UC01 – UC13, UC83 | users, travel_profiles, auth_tokens, user_settings, friendships, account_verifications | SCR-02 – SCR-09 |
-| `community` | Long | UC51 – UC53 | posts, photos, comments, messages | SCR-25, SCR-26 |
-| `itinerary` | Bắc | UC14, UC18 – UC23, UC25, UC26, UC30 – UC32 | trips, itinerary_days, activities, budget_items, booking_files, reminders | SCR-10 – SCR-13, SCR-16 |
-| `member` | Bắc | UC33 – UC41, UC82 | trip_members, invitations, invite_suggestions, owner_transfers, owner_transfer_votes, trip_criteria | SCR-17 – SCR-19 |
-| `ai` | Tùng | UC15, UC24, UC27, UC29, meal suggestions | – (saves through the itinerary services) | SCR-15 |
-| `discovery` | Tùng | UC42 – UC50 | join_requests, favorite_trips | SCR-20 – SCR-24 |
-| `groupplan` | Tùng | UC54 – UC57 | activity_suggestions, polls, poll_options, poll_votes, checklist_items, group_notes | SCR-27 – SCR-29 |
-| `place` | Tỉnh | UC16, UC17, UC28, UC58 – UC60 | location_shares | SCR-14, SCR-30 |
-| `expense` | Tỉnh | UC61 – UC64 | expenses, expense_shares | SCR-31 |
-| `admin` | Tỉnh | UC75, UC77 – UC81, UC84 | report_categories, violation_reports | SCR-37 – SCR-42 |
-| `history` | Ánh | UC65 – UC74 | companion_reviews, recommended_trips, recommended_feedbacks | SCR-32 – SCR-35 |
-| `notification` | Ánh | UC76 | notifications | SCR-36 |
-| `common` | Tỉnh: `config`, `security`, `exception`, `mail`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | – | – | SCR-01 |
+| Module | Keeper | Coded by (use cases, iteration) | Tables (`database/vietmate.sql`) |
+|---|---|---|---|
+| `account` | Long | Long: UC001 – UC005, UC010 – UC013, UC016 (iter 1) · Tỉnh: UC014, UC015 privacy / notification settings, UC019 profile by privacy (iter 1) · Bắc: UC017 submit ID verification (iter 1) | users, travel_profiles, auth_tokens, user_settings, id_verifications |
+| `itinerary` | Bắc | Bắc: UC026 – UC040 my itineraries, activities, transport (iter 1); UC046 – UC050 publish, share, copy (iter 2) · AI parts UC041 – UC045 through the `ai` module (Tùng, iter 2) | trips, itinerary_days, activities, budget_items, transports, feasibility_checks |
+| `member` | Bắc | Bắc: UC020 – UC022, UC057, UC059, UC060, UC063 – UC066, UC101 – UC107, UC111 (iter 2); TripPermissionService for every trip module | trip_members, invitations, owner_elections, owner_election_votes, trip_criteria, itinerary_reviews, review_votes |
+| `ai` | Tùng | Tùng: UC041, UC042, UC044, UC045, API-01, AI training (iter 2) · UC043 feasibility check with Tỉnh (iter 2) | – (saves through the itinerary services) |
+| `place` | Tỉnh | Tỉnh: UC031 place search, UC058 trip route (iter 1, coded 29/10 – Tùng reviews), UC061, UC062 live location (iter 3); Google Maps clients API-02 – API-05 | places, location_shares |
+| `discovery` | Tỉnh | Tỉnh: UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 public trips, match score, favourites, join requests (iter 2) | join_requests, favorite_trips |
+| `community` | Long | Long: UC068 – UC070, UC112, UC113 chat and activity suggestions (iter 2); UC071 – UC096 group content (iter 3) | posts, photos, comments, messages |
+| `groupplan` | Long | Long: polls, notes, checklist, activity suggestions (part of UC068 – UC096, iter 2 – 3) | activity_suggestions, polls, poll_options, poll_votes, checklist_items, group_notes |
+| `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 3) | expenses, expense_shares, settlements |
+| `history` | Bắc | Bắc: UC055, UC056, UC067, UC117, UC118 trip history, ratings, recommended trips (iter 3) | companion_reviews, recommended_trips |
+| `notification` | Long | Tỉnh: NotificationService used by every module (iter 1) · Ánh: notification page UC018 (iter 1) | notifications |
+| `admin` | Tỉnh | Tỉnh: UC025, UC119 – UC122, UC126 – UC132 reports, users, dashboard (iter 3) · Bắc: UC123 – UC125 ID verification review, JOB-05 (iter 1) | report_categories, violation_reports |
+| `advertising` (planned) | Bắc | Bắc: UC133 – UC140 partner side (iter 2), UC141 – UC150 billing and Admin (iter 3) | partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats |
+| `common` | Tỉnh: `config`, `security`, `exception`, `mail` (API-06), `storage`, `job`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | Tỉnh: security, file storage, error pages (iter 1) | – |
 
-Ánh also leads testing (Test Plan, unit / integration / system test reports) for every module.
-The full list of screens with their URL, module and owner is at **http://localhost:8080/dev/screens**.
+Ánh owns no module: Ánh writes the system test cases, runs the system / integration / regression
+tests and codes the notification page. Everybody writes the unit tests of the code they write.
+The screens (SCR-xx) of each use case are in SRS section I.5.2 (Screen List).
 
 ## Where the files of a module go
 
@@ -34,7 +41,8 @@ src/main/java/com/vietmate/<module>/
     repository/   <Entity>Repository    – Spring Data JPA
     entity/       <Entity>              – mapped to the module's tables (database first)
     dto/          <Action><Entity>Request, <Entity>View
-    client/       external API clients (ai: GeminiClient, place: PlacesClient, RoutesClient)
+    client/       external API clients (place: PlacesClient, RoutesClient)
+    job/          scheduled jobs of the module (JOB-xx)
     websocket/    STOMP handlers (community: chat, place: live location)
 src/main/resources/templates/<module>/<page>.html
 src/main/resources/messages/<module>.properties
@@ -43,20 +51,24 @@ src/test/java/com/vietmate/<module>/...  – unit tests of the module
 
 ## Rules
 
-1. **Only the owner edits a module.** Need something from another module? Call its **service**
-   (never its repository) and ask the owner to add the method you need.
-2. **Shared entities:** `User` belongs to `account`, `Trip` to `itinerary`, `TripMember` to `member`.
+1. **Code only what the weekly report gives you.** Before starting a function, pull `develop` and check
+   that nobody has done it yet; if the task is not in this week's sheet, ask Bắc first.
+2. **Several people in one module:** the keeper reviews the Pull Request. Need something from another
+   module? Call its **service** (never its repository) and ask the keeper to add the method you need.
+3. **Shared entities:** `User` belongs to `account`, `Trip` to `itinerary`, `TripMember` to `member`.
    Other modules may reference them in their entities but do not change them.
-3. **Pages used by several modules** (e.g. Itinerary Details SCR-12 shows the AI feasibility panel,
-   the route map and the activities): the page owner keeps the page; the other owners put their part
+4. **Pages used by several modules** (e.g. Itinerary Details SCR-12 shows the feasibility panel,
+   the route map and the activities): the page owner keeps the page; the other people put their part
    in `templates/<their module>/fragments/*.html` and the page includes it with `th:replace`.
-4. **Database:** `database/vietmate.sql` has one section per module (`-- MODULE <name> – owner: X`).
-   Edit only your section; a new table also needs a `DROP TABLE IF EXISTS` line at the top.
-   After any change, tell the team to re-run the script in MySQL Workbench.
-5. **Shared files have one keeper:** `pom.xml`, `application.properties`, `common/config`,
+5. **Database:** `database/vietmate.sql` has one section per module (`-- MODULE <name> – owner: X`).
+   Tỉnh keeps the script; send changes to Tỉnh. After any change, tell the team to re-run
+   `vietmate.sql` and `seed.sql` in MySQL Workbench.
+6. **Shared files have one keeper:** `pom.xml`, `application.properties`, `common/config`,
    `common/security` → Tỉnh; `templates/layout`, `static/css`, `static/js/tailwind-config.js` → Long.
    Ask the keeper instead of editing them yourself.
-6. **Messages:** user-facing text goes into `messages/<module>.properties` with the SRS message codes
+7. **Messages:** user-facing text goes into `messages/<module>.properties` with the SRS message codes
    (MSG01 – MSG09 common; FE-01 MSG10 – 39, FE-02 MSG40 – 69, FE-03 MSG70 – 99).
-7. **Git:** work on your `member/<name>` branch, `git pull origin develop` every day, open small Pull
-   Requests into `develop`. Commit messages start with the task ID, e.g. `T14: add UC01 Register Account`.
+8. **Git:** work on your `member/<name>` branch, `git pull origin develop` every day, open small Pull
+   Requests into `develop`, run `.\mvnw.cmd test` before pushing (tests that call real services are
+   named `*IT` and do not run by default). Commit messages start with the weekly task ID,
+   e.g. `W08-2.9: vehicle photo and booking receipt (UC037 - UC039)`.

@@ -2,7 +2,7 @@
  * Module <b>discovery</b> – owner: Tỉnh (moved from Tùng with the 53 use case list).
  * <p>Public trip search and filters, public trip details, match score, comparison, favourites, join requests and their review.</p>
  * <ul>
- *   <li>Features / use cases: FE-05; UC42 – UC50</li>
+ *   <li>Use cases: FE-05; UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 (iteration 2)</li>
  *   <li>Tables (database/vietmate.sql, section "discovery"): join_requests, favorite_trips</li>
  *   <li>Templates: templates/discovery/ – messages: messages/discovery.properties</li>
  * </ul>
