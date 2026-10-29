@@ -1,6 +1,7 @@
 package com.vietmate.account.controller;
 
 import com.vietmate.account.dto.ProfileUpdateForm;
+import com.vietmate.account.dto.ProfileViewDto;
 import com.vietmate.account.entity.BudgetLevel;
 import com.vietmate.account.entity.Gender;
 import com.vietmate.account.entity.TravelStyle;
@@ -12,17 +13,15 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Period;
 import java.util.List;
 
 @Controller
-@RequestMapping("/profile")
 public class ProfileController {
 
     private final ProfileService profileService;
@@ -33,8 +32,31 @@ public class ProfileController {
         this.userRepository = userRepository;
     }
 
-    @GetMapping
-    public String showProfileForm(Authentication authentication, Model model) {
+    @GetMapping("/profile")
+    public String redirectProfile() {
+        return "redirect:/account/profile";
+    }
+
+    /**
+     * Màn xem hồ sơ của tôi (chỉ đọc) – UC010 (Figma Frame 67:6072)
+     */
+    @GetMapping("/account/profile")
+    public String viewProfile(Authentication authentication, Model model) {
+        String email = authentication.getName();
+        ProfileViewDto profile = profileService.getProfileView(email);
+        User user = userRepository.findByEmail(email).orElse(null);
+
+        model.addAttribute("profile", profile);
+        model.addAttribute("user", user);
+
+        return "account/my-profile";
+    }
+
+    /**
+     * Màn chỉnh sửa hồ sơ – UC011, UC012 (Figma Frame 62:1596)
+     */
+    @GetMapping("/account/profile/edit")
+    public String editProfileForm(Authentication authentication, Model model) {
         String email = authentication.getName();
         ProfileUpdateForm form = profileService.getProfileFormByEmail(email);
         User user = userRepository.findByEmail(email).orElse(null);
@@ -43,10 +65,13 @@ public class ProfileController {
         model.addAttribute("user", user);
         addReferenceAttributes(model);
 
-        return "account/my-profile";
+        return "account/profile-edit";
     }
 
-    @PostMapping
+    /**
+     * Xử lý lưu hồ sơ chỉnh sửa
+     */
+    @PostMapping("/account/profile/edit")
     public String updateProfile(@Valid @ModelAttribute("form") ProfileUpdateForm form,
                                 BindingResult bindingResult,
                                 Authentication authentication,
@@ -55,29 +80,61 @@ public class ProfileController {
         String email = authentication.getName();
         User user = userRepository.findByEmail(email).orElse(null);
 
+        // Validate ngày sinh phía controller (nếu có nhập)
+        if (form.getDateOfBirth() != null) {
+            LocalDate dob = form.getDateOfBirth();
+            LocalDate today = LocalDate.now();
+            if (dob.isAfter(today)) {
+                bindingResult.rejectValue("dateOfBirth", "error.dateOfBirth", "Ngày sinh không được ở tương lai.");
+            } else {
+                int age = Period.between(dob, today).getYears();
+                if (age > 120) {
+                    bindingResult.rejectValue("dateOfBirth", "error.dateOfBirth", "Độ tuổi tính từ ngày sinh không được vượt quá 120.");
+                }
+            }
+        }
+
         if (bindingResult.hasErrors()) {
             form.setCurrentAvatarUrl(user != null ? user.getAvatarUrl() : null);
+            if (user != null) {
+                form.setUsername(user.getUsername());
+                form.setEmail(user.getEmail());
+                form.setEmailVerified(user.isEmailVerified());
+                form.setVerified(user.isVerified());
+            }
             model.addAttribute("user", user);
             addReferenceAttributes(model);
-            return "account/my-profile";
+            return "account/profile-edit";
         }
 
         try {
             profileService.updateProfile(email, form);
-            redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ du lịch thành công!");
-            return "redirect:/profile?saved=true";
+            redirectAttributes.addFlashAttribute("successMessage", "Đã lưu hồ sơ");
+            return "redirect:/account/profile";
         } catch (IllegalArgumentException e) {
-            bindingResult.rejectValue("avatarFile", "error.avatar", e.getMessage());
+            model.addAttribute("errorMessage", e.getMessage());
             form.setCurrentAvatarUrl(user != null ? user.getAvatarUrl() : null);
+            if (user != null) {
+                form.setUsername(user.getUsername());
+                form.setEmail(user.getEmail());
+                form.setEmailVerified(user.isEmailVerified());
+                form.setVerified(user.isVerified());
+            }
             model.addAttribute("user", user);
             addReferenceAttributes(model);
-            return "account/my-profile";
+            return "account/profile-edit";
         } catch (IOException e) {
             model.addAttribute("errorMessage", "Không thể lưu tệp ảnh tải lên: " + e.getMessage());
             form.setCurrentAvatarUrl(user != null ? user.getAvatarUrl() : null);
+            if (user != null) {
+                form.setUsername(user.getUsername());
+                form.setEmail(user.getEmail());
+                form.setEmailVerified(user.isEmailVerified());
+                form.setVerified(user.isVerified());
+            }
             model.addAttribute("user", user);
             addReferenceAttributes(model);
-            return "account/my-profile";
+            return "account/profile-edit";
         }
     }
 
@@ -86,14 +143,16 @@ public class ProfileController {
         model.addAttribute("travelStyles", TravelStyle.values());
         model.addAttribute("budgetLevels", BudgetLevel.values());
         model.addAttribute("allInterests", List.of(
-                new InterestOption("BEACH", "Biển", "🏖️"),
-                new InterestOption("MOUNTAIN", "Núi", "⛰️"),
-                new InterestOption("FOOD", "Ẩm thực", "🍜"),
-                new InterestOption("CULTURE", "Văn hóa", "🏛️"),
-                new InterestOption("ADVENTURE", "Phiêu lưu", "🧗‍♂️"),
-                new InterestOption("PHOTOGRAPHY", "Nhiếp ảnh", "📸"),
-                new InterestOption("CAMPING", "Cắm trại", "⛺"),
-                new InterestOption("RESORT", "Nghỉ dưỡng", "🍹")
+                new InterestOption("Biển", "Biển đảo", "🏖️"),
+                new InterestOption("Núi", "Leo núi", "⛰️"),
+                new InterestOption("Ẩm thực", "Ẩm thực", "🍜"),
+                new InterestOption("Văn hóa", "Văn hóa & Lịch sử", "🏛️"),
+                new InterestOption("Phiêu lưu", "Khám phá & Phiêu lưu", "🧗‍♂️"),
+                new InterestOption("Chụp ảnh", "Nhiếp ảnh & Check-in", "📸"),
+                new InterestOption("Cắm trại", "Cắm trại", "⛺"),
+                new InterestOption("Cà phê", "Cà phê & Thư giãn", "☕"),
+                new InterestOption("Mua sắm", "Mua sắm & Chợ đêm", "🛍️"),
+                new InterestOption("Nghỉ dưỡng", "Nghỉ dưỡng cao cấp", "🍹")
         ));
     }
 

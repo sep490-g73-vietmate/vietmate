@@ -1,6 +1,9 @@
 package com.vietmate.common.security;
 
+import com.vietmate.account.entity.UserStatus;
 import com.vietmate.account.repository.UserRepository;
+import java.util.Optional;
+import com.vietmate.account.entity.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

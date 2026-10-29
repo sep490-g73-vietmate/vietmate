@@ -1,6 +1,5 @@
 package com.vietmate.common.mail;
 
-import com.vietmate.common.mail.EmailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +43,35 @@ public class EmailServiceImpl implements EmailService {
                 log.info("Đã gửi email xác thực thành công qua SMTP tới {}", toEmail);
             } catch (Exception e) {
                 log.warn("Không thể gửi email qua SMTP: {}. Mã xác thực đã được in tại console.", e.getMessage());
+            }
+        }
+    }
+
+    @Override
+    public void sendPasswordResetEmail(String toEmail, String resetLink) {
+        // Luôn in liên kết ra console ở môi trường dev để dễ dàng kiểm thử
+        System.out.println("=============================================================");
+        System.out.println("[VIETMATE EMAIL SERVICE - ĐẶT LẠI MẬT KHẨU]");
+        System.out.println("Gửi tới: " + toEmail);
+        System.out.println("Liên kết đặt lại mật khẩu: " + resetLink);
+        System.out.println("Hiệu lực: 30 phút");
+        System.out.println("=============================================================");
+
+        if (mailSender != null && mailFrom != null && !mailFrom.isBlank()) {
+            try {
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom(mailFrom);
+                message.setTo(toEmail);
+                message.setSubject("VietMate - Yêu cầu đặt lại mật khẩu");
+                message.setText("Xin chào,\n\nChúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản VietMate của bạn.\n" +
+                        "Vui lòng nhấp vào liên kết dưới đây để tạo mật khẩu mới:\n" +
+                        resetLink + "\n\n" +
+                        "Liên kết này có hiệu lực trong vòng 30 phút. Nếu bạn không gửi yêu cầu này, vui lòng bỏ qua email.\n\n" +
+                        "Trân trọng,\nĐội ngũ VietMate");
+                mailSender.send(message);
+                log.info("Đã gửi email đặt lại mật khẩu qua SMTP tới {}", toEmail);
+            } catch (Exception e) {
+                log.warn("Không thể gửi email qua SMTP: {}. Liên kết đã được in tại console.", e.getMessage());
             }
         }
     }

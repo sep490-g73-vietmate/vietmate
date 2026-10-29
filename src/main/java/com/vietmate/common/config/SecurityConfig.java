@@ -49,8 +49,7 @@ public class SecurityConfig {
                     "/forgot-password",
                     "/reset-password",
                     "/reset-password/**",
-                    "/dev/**",
-                    "/users/**"
+                    "/dev/**"
                 ).permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/profile", "/profile/**", "/dashboard", "/dashboard/**").authenticated()

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- SCR-10: Kích hoạt lại tài khoản – UC003 (Frame 62:4039, 62:4093) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Kích hoạt lại tài khoản')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+
+<main class="vm-main" style="flex:1; display:flex; align-items:center; justify-content:center; padding:48px 24px; background:var(--vm-bg);">
+  <div class="vm-card" style="width:100%; max-width:500px; padding:44px 36px; border-radius:16px; box-shadow:var(--vm-shadow-card); background:#fff; text-align:center;">
+
+    <!-- Icon chào mừng -->
+    <div style="width:68px; height:68px; border-radius:9999px; background:var(--vm-primary-soft); color:var(--vm-primary); display:inline-flex; align-items:center; justify-content:center; font-size:32px; margin-bottom:16px;">
+      👋
+    </div>
+
+    <!-- Tiêu đề & Lời chào -->
+    <div style="margin-bottom:24px;">
+      <span class="vm-pill" style="margin-bottom:8px; display:inline-block;">
+        TÀI KHOẢN ĐANG TẠM ẨN
+      </span>
+      <h1 style="font-size:26px; font-weight:700; color:var(--vm-text); margin:0 0 10px;">
+        Chào mừng bạn trở lại!
+      </h1>
+      <p style="font-size:14px; color:var(--vm-text-3); line-height:22px; margin:0;">
+        Tài khoản của bạn hiện đang ở trạng thái <strong style="color:var(--vm-error);">Vô hiệu hóa</strong>. Bạn có muốn kích hoạt lại tài khoản để tiếp tục những hành trình tuyệt vời cùng VietMate không?
+      </p>
+    </div>
+
+    <!-- Lợi ích khi kích hoạt lại -->
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:18px 20px; margin-bottom:28px; text-align:left;">
+      <div style="font-size:13px; font-weight:600; color:var(--vm-text); margin-bottom:8px;">
+        Sau khi kích hoạt lại tài khoản:
+      </div>
+      <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; font-size:13px; color:var(--vm-text-2);">
+        <li style="display:flex; align-items:center; gap:8px;">
+          <span style="color:#16a34a; font-weight:bold;">✓</span>
+          <span>Hồ sơ du lịch của bạn sẽ hiển thị công khai trở lại.</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:8px;">
+          <span style="color:#16a34a; font-weight:bold;">✓</span>
+          <span>Bạn có thể tạo chuyến đi mới và tham gia cùng bạn bè.</span>
+        </li>
+        <li style="display:flex; align-items:center; gap:8px;">
+          <span style="color:#16a34a; font-weight:bold;">✓</span>
+          <span>Mọi dữ liệu lịch trình, chi phí cũ được giữ nguyên 100%.</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Nút hành động -->
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <!-- Form kích hoạt lại tài khoản -->
+      <form th:action="@{/reactivate}" method="post" style="margin:0;">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" id="btnReactivateConfirm" class="vm-btn vm-btn--primary vm-btn--block"
+                style="height:48px; font-size:15px; font-weight:600; border-radius:10px;">
+          Kích hoạt lại tài khoản →
+        </button>
+      </form>
+
+      <!-- Form đăng xuất nếu chưa muốn kích hoạt lại -->
+      <form th:action="@{/logout}" method="post" style="margin:0;">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+        <button type="submit" id="btnLogoutLater" class="vm-btn vm-btn--ghost vm-btn--block"
+                style="height:42px; font-size:14px; color:var(--vm-text-3);">
+          Để sau (Đăng xuất)
+        </button>
+      </form>
+    </div>
+
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
+

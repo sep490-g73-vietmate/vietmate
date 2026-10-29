@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/main :: head('Không tìm thấy - VietMate')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('explore')}"></header>
+
+<main class="vm-main" style="padding: 60px 0 80px; background:var(--vm-bg); min-height: calc(100vh - 180px); display:flex; align-items:center;">
+  <div class="vm-container" style="max-width: 640px; margin: 0 auto; text-align: center;">
+    <div style="background: #ffffff; border: 1px solid var(--vm-border); border-radius: 16px; padding: 48px 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+      <div style="width: 80px; height: 80px; border-radius: 50%; background: #eff6ff; color: var(--vm-primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+
+      <div style="font-size: 14px; font-weight: 700; color: var(--vm-primary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+        LỖI 404 - KHÔNG TÌM THẤY
+      </div>
+      <h1 style="font-size: 26px; font-weight: 700; color: var(--vm-text); margin: 0 0 12px 0;">
+        Người dùng hoặc trang không tồn tại
+      </h1>
+      <p style="font-size: 15px; color: var(--vm-text-2); line-height: 1.6; margin: 0 0 28px 0;">
+        Người dùng bạn đang tìm kiếm không tồn tại, đã bị vô hiệu hóa hoặc tài khoản đang tạm khóa bởi quản trị viên.
+      </p>
+
+      <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;">
+        <a th:href="@{/}" class="vm-btn vm-btn--secondary" style="padding: 10px 22px;">
+          Trang chủ
+        </a>
+        <a th:href="@{/dashboard}" class="vm-btn vm-btn--primary" style="padding: 10px 22px;">
+          Bảng điều khiển
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
+
