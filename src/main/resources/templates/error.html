@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<!-- Any other error (400, 405, 413 ...): the GlobalExceptionHandler or Spring Boot's error controller renders it (FE-01). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Có lỗi xảy ra')}"></head>
+<body>
+<th:block th:replace="~{error/fragments :: page(${status != null ? status : 'Lỗi'}, 'Không thể thực hiện yêu cầu',
+    ${message != null and message != 'No message available' ? message : 'Yêu cầu không hợp lệ. Vui lòng kiểm tra lại dữ liệu.'})}"></th:block>
+</body>
+</html>

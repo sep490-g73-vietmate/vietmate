@@ -9,9 +9,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.mock.web.MockMultipartFile;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -22,6 +25,9 @@ class AccountControllerTest {
 
     @Autowired
     private com.vietmate.account.repository.UserRepository userRepository;
+
+    @Autowired
+    private com.vietmate.account.repository.AuthTokenRepository authTokenRepository;
 
     @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
@@ -39,8 +45,9 @@ class AccountControllerTest {
                 // Kiểm tra header fragment (guest mode)
                 .andExpect(content().string(containsString("VietMate")))
                 .andExpect(content().string(containsString("Khám phá chuyến đi")))
-                .andExpect(content().string(containsString("Chuyến đi đề xuất")))
-                .andExpect(content().string(containsString("Cẩm nang du lịch")))
+                .andExpect(content().string(containsString("Trang chủ")))
+                .andExpect(content().string(containsString("Đăng nhập")))
+                .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("/register")))
                 // Kiểm tra card đăng nhập theo Figma SCR-04
                 .andExpect(content().string(containsString("Chào mừng trở lại")))
@@ -50,11 +57,11 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("Tiếp tục với Google")))
                 .andExpect(content().string(containsString("Bảo mật SSL 256-bit")))
                 // Kiểm tra footer fragment
-                .andExpect(content().string(containsString("Về VietMate")))
-                .andExpect(content().string(containsString("Khám phá &amp; Kế hoạch")))
-                .andExpect(content().string(containsString("Hỗ trợ &amp; Điều khoản")))
-                .andExpect(content().string(containsString("Facebook")))
-                .andExpect(content().string(containsString("© 2025 VietMate")));
+                .andExpect(content().string(containsString("© 2026 VietMate")))
+                .andExpect(content().string(containsString("Điều khoản dịch vụ")))
+                .andExpect(content().string(containsString("Chính sách bảo mật")))
+                .andExpect(content().string(containsString("Hỗ trợ")));
+
     }
 
     @Test
@@ -250,5 +257,93 @@ class AccountControllerTest {
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/sign-in?logout"));
+    }
+
+    @Test
+    @DisplayName("GET /forgot-password trả về view account/forgot-password (Frame 62:269)")
+    void testForgotPasswordPageRenders() throws Exception {
+        mockMvc.perform(get("/forgot-password"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/forgot-password"))
+                .andExpect(content().string(containsString("Quên mật khẩu?")))
+                .andExpect(content().string(containsString("EMAIL TÀI KHOẢN")))
+                .andExpect(content().string(containsString("Gửi liên kết xác thực")));
+    }
+
+    @Test
+    @DisplayName("POST /forgot-password trả về thông báo trung tính (Frame 62:400)")
+    void testHandleForgotPasswordSuccess() throws Exception {
+        mockMvc.perform(post("/forgot-password")
+                        .with(csrf())
+                        .param("email", "an.nguyen@gmail.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/forgot-password"))
+                .andExpect(content().string(containsString("Đã gửi liên kết khôi phục")))
+                .andExpect(content().string(containsString("Nếu email này có trong hệ thống, chúng tôi đã gửi liên kết đặt lại mật khẩu")));
+    }
+
+    @Test
+    @DisplayName("GET /reset-password không có token hoặc token sai trả về màn Liên kết không còn hiệu lực (Frame 62:604)")
+    void testResetPasswordPageWithInvalidTokenShowsExpired() throws Exception {
+        mockMvc.perform(get("/reset-password").param("token", "invalid_random_token_123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/reset-password"))
+                .andExpect(content().string(containsString("Liên kết không còn hiệu lực")))
+                .andExpect(content().string(containsString("Gửi lại liên kết")));
+    }
+
+    @Test
+    @DisplayName("GET /reset-password với token hợp lệ trả về form Đặt lại mật khẩu (Frame 62:486)")
+    void testResetPasswordPageWithValidTokenShowsForm() throws Exception {
+        com.vietmate.account.entity.User user = userRepository.findByEmail("an.nguyen@gmail.com").orElseThrow();
+        String rawToken = "valid_token_" + java.util.UUID.randomUUID();
+        String tokenHash = com.vietmate.common.util.TokenUtil.sha256Hex(rawToken);
+
+        com.vietmate.account.entity.AuthToken token = new com.vietmate.account.entity.AuthToken(
+                user,
+                com.vietmate.account.entity.TokenType.PASSWORD_RESET,
+                tokenHash,
+                java.time.LocalDateTime.now().plusMinutes(30)
+        );
+        authTokenRepository.save(token);
+
+        mockMvc.perform(get("/reset-password").param("token", rawToken))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/reset-password"))
+                .andExpect(content().string(containsString("Đặt lại mật khẩu")))
+                .andExpect(content().string(containsString("MẬT KHẨU MỚI")))
+                .andExpect(content().string(containsString("XÁC NHẬN MẬT KHẨU MỚI")));
+    }
+
+    @Test
+    @DisplayName("POST /reset-password thành công cập nhật mật khẩu và chuyển hướng /sign-in?reset_success=true")
+    void testResetPasswordSubmitSuccess() throws Exception {
+        com.vietmate.account.entity.User user = userRepository.findByEmail("an.nguyen@gmail.com").orElseThrow();
+        String rawToken = "submit_token_" + java.util.UUID.randomUUID();
+        String tokenHash = com.vietmate.common.util.TokenUtil.sha256Hex(rawToken);
+
+        com.vietmate.account.entity.AuthToken token = new com.vietmate.account.entity.AuthToken(
+                user,
+                com.vietmate.account.entity.TokenType.PASSWORD_RESET,
+                tokenHash,
+                java.time.LocalDateTime.now().plusMinutes(30)
+        );
+        authTokenRepository.save(token);
+
+        mockMvc.perform(post("/reset-password")
+                        .with(csrf())
+                        .param("token", rawToken)
+                        .param("password", "BrandNewPass@123")
+                        .param("confirmPassword", "BrandNewPass@123"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/sign-in?reset_success=true"));
+    }
+
+    @Test
+    @DisplayName("GET /users/{id} chưa đăng nhập chuyển hướng đến đăng nhập (UC019: Traveler đã đăng nhập)")
+    void testViewProfileRequiresLogin() throws Exception {
+        mockMvc.perform(get("/users/3"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/sign-in"));
     }
 }

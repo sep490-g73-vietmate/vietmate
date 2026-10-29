@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- T13 - Fragment dùng chung (head, header, footer) chuẩn hóa theo Figma VietMate_UI -->
+<!-- VietMate Common Layout Fragments (head, header, footer, accountNav, adminAside) - Figma Iter1 -->
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(title)">
   <meta charset="UTF-8">
@@ -11,95 +11,288 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+
+<!-- Header (3 role variants via sec:authorize - Figma Iter1) -->
 <header class="vm-header" th:fragment="header(active)">
-  <div class="vm-container vm-header__inner">
+  <!-- 1. GUEST HEADER -->
+  <div class="vm-container vm-header__inner" sec:authorize="!isAuthenticated()">
     <div class="vm-header__left">
       <a class="vm-brand" th:href="@{/}">
         <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
         <span class="vm-brand__text">VietMate</span>
       </a>
       <nav class="vm-nav">
+        <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
-        <a th:href="@{/trips/recommended}" th:classappend="${active}=='recommended' ? 'active'">Chuyến đi đề xuất</a>
-        <a th:href="@{/guide}" th:classappend="${active}=='guide' ? 'active'">Cẩm nang du lịch</a>
       </nav>
     </div>
     <div class="vm-header__right">
-      <!-- Guest State (Figma SCR-01 / SCR-04) -->
-      <th:block sec:authorize="!isAuthenticated()">
-        <a class="vm-btn vm-btn--ghost" th:href="@{/sign-in}">Đăng nhập</a>
-        <a class="vm-btn vm-btn--primary" th:href="@{/register}">Đăng ký</a>
-      </th:block>
-      <!-- Authenticated State (Figma SCR-10 / 23:3335) -->
-      <th:block sec:authorize="isAuthenticated()">
-        <a class="vm-btn vm-btn--ghost" th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
-        <div class="vm-header__actions">
-          <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
-            <img th:src="@{/images/bell.svg}" alt="Thông báo">
-            <span class="vm-badge">3</span>
-          </a>
-          <a class="vm-user-menu" th:href="@{/profile}" title="Hồ sơ của tôi">
+      <a class="vm-btn vm-btn--ghost" th:href="@{/sign-in}">Đăng nhập</a>
+      <a class="vm-btn vm-btn--primary" th:href="@{/register}">Đăng ký</a>
+      <button class="vm-hamburger" type="button" aria-label="Menu" onclick="toggleMobileMenu()">
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer for Guest -->
+  <div class="vm-mobile-menu" id="vmMobileMenuGuest" sec:authorize="!isAuthenticated()">
+    <nav class="vm-mobile-nav">
+      <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
+      <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+    </nav>
+    <div class="vm-mobile-menu__actions">
+      <a class="vm-btn vm-btn--ghost" th:href="@{/sign-in}">Đăng nhập</a>
+      <a class="vm-btn vm-btn--primary" th:href="@{/register}">Đăng ký</a>
+    </div>
+  </div>
+
+  <!-- 2. TRAVELER HEADER (Figma Iter1) -->
+  <div class="vm-container vm-header__inner" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+    <div class="vm-header__left">
+      <a class="vm-brand" th:href="@{/}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <span class="vm-brand__text">VietMate</span>
+      </a>
+      <nav class="vm-nav">
+        <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
+        <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
+        <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      </nav>
+    </div>
+    <div class="vm-header__right">
+      <div class="vm-header__actions">
+        <!-- Bell icon -->
+        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
+          <img th:src="@{/images/bell.svg}" alt="Thông báo">
+          <span class="vm-badge" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
+        </a>
+        <!-- User Avatar Dropdown -->
+        <div class="vm-dropdown">
+          <button class="vm-user-menu vm-dropdown__trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Menu tài khoản" onclick="toggleUserDropdown(event)">
             <span class="vm-avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
             <span class="vm-user-menu__name" sec:authentication="name">Traveler</span>
             <img th:src="@{/images/chevron-down.svg}" alt="" class="vm-user-menu__chevron">
-          </a>
-          <form th:action="@{/logout}" method="post" style="margin:0;display:inline">
-            <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit" title="Đăng xuất">Đăng xuất</button>
-          </form>
+          </button>
+          <div class="vm-dropdown__menu" id="vmUserDropdown">
+            <div class="vm-dropdown__user-info">
+              <p class="vm-dropdown__user-name" sec:authentication="name">Traveler</p>
+              <p class="vm-dropdown__user-email" th:text="${#authentication.name}">user@vietmate.vn</p>
+            </div>
+            <div class="vm-dropdown__divider"></div>
+            <a class="vm-dropdown__item" th:href="@{/account/profile}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Hồ sơ</span>
+            </a>
+            <a class="vm-dropdown__item" th:href="@{/settings(tab='privacy')}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Cài đặt</span>
+            </a>
+            <div class="vm-dropdown__divider"></div>
+            <form th:action="@{/logout}" method="post" class="vm-dropdown__logout-form">
+              <button type="submit" class="vm-dropdown__item vm-dropdown__item--danger">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Đăng xuất</span>
+              </button>
+            </form>
+          </div>
         </div>
-      </th:block>
+      </div>
+      <button class="vm-hamburger" type="button" aria-label="Menu" onclick="toggleMobileMenu()">
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer for Traveler -->
+  <div class="vm-mobile-menu" id="vmMobileMenuAuth" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+    <nav class="vm-mobile-nav">
+      <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
+      <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
+      <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      <div class="vm-dropdown__divider"></div>
+      <a th:href="@{/account/profile}">Hồ sơ</a>
+      <a th:href="@{/settings(tab='privacy')}">Cài đặt</a>
+    </nav>
+    <div class="vm-mobile-menu__actions">
+      <form th:action="@{/logout}" method="post" style="margin:0;">
+        <button class="vm-btn vm-btn--ghost" type="submit" style="width:100%;color:var(--vm-error)">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. ADMIN HEADER -->
+  <div class="vm-container vm-header__inner" sec:authorize="hasRole('ADMIN')">
+    <div class="vm-header__left">
+      <a class="vm-brand" th:href="@{/admin}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <span class="vm-brand__text">VietMate</span>
+      </a>
+      <span class="vm-badge-role">Quản trị viên</span>
+      <nav class="vm-nav">
+        <a th:href="@{/admin}" th:classappend="${active}=='admin-dashboard' or ${active}=='dashboard' ? 'active'">Bảng điều khiển quản trị</a>
+      </nav>
+    </div>
+    <div class="vm-header__right">
+      <div class="vm-header__actions">
+        <span class="vm-user-menu" style="cursor:default">
+          <span class="vm-avatar" style="background:#0f172a">A</span>
+          <span class="vm-user-menu__name" th:text="${#authentication.name}">admin@vietmate.vn</span>
+        </span>
+        <form th:action="@{/logout}" method="post" style="margin:0;display:inline">
+          <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit" title="Đăng xuất">Đăng xuất</button>
+        </form>
+      </div>
     </div>
   </div>
 </header>
 
-<footer class="vm-footer" th:fragment="footer">
-  <div class="vm-container">
-    <div class="vm-footer__cols">
-      <div>
-        <a class="vm-brand" th:href="@{/}">
-          <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+<!-- Fragment: Admin Aside Navigation (6 items) -->
+<aside class="vm-admin-aside" th:fragment="adminAside(active)">
+  <div class="vm-admin-aside__top">
+    <div class="vm-admin-aside__brand">
+      <a class="vm-brand" th:href="@{/admin}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <div>
           <span class="vm-brand__text">VietMate</span>
-        </a>
-        <p class="vm-footer__about">Nền tảng lập kế hoạch du lịch nhóm thông minh, kết nối bạn bè và khám phá vẻ đẹp Việt Nam cùng nhau.</p>
-      </div>
-      <div>
-        <h4>Về VietMate</h4>
-        <ul>
-          <li><a th:href="@{/about}">Giới thiệu</a></li>
-          <li><a th:href="@{/team}">Đội ngũ</a></li>
-          <li><a th:href="@{/careers}">Cơ hội nghề nghiệp</a></li>
-          <li><a th:href="@{/news}">Báo chí &amp; Tin tức</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Khám phá &amp; Kế hoạch</h4>
-        <ul>
-          <li><a th:href="@{/trips/community}">Chuyến đi cộng đồng</a></li>
-          <li><a th:href="@{/trips/smart-planner}">Lên lịch trình thông minh</a></li>
-          <li><a th:href="@{/trips/split-expenses}">Chia sẻ chi phí nhóm</a></li>
-          <li><a th:href="@{/guide}">Cẩm nang du lịch</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Hỗ trợ &amp; Điều khoản</h4>
-        <ul>
-          <li><a th:href="@{/help}">Trung tâm trợ giúp</a></li>
-          <li><a th:href="@{/community-rules}">Quy tắc cộng đồng</a></li>
-          <li><a th:href="@{/terms}">Điều khoản dịch vụ</a></li>
-          <li><a th:href="@{/privacy}">Chính sách bảo mật</a></li>
-        </ul>
-      </div>
+          <div><span class="vm-admin-aside__badge">Admin Portal</span></div>
+        </div>
+      </a>
     </div>
-    <div class="vm-footer__bar">
-      <span>© 2025 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</span>
-      <nav>
-        <a href="https://facebook.com" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://tiktok.com" target="_blank" rel="noopener">TikTok</a>
-        <a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a>
-      </nav>
+    <nav class="vm-admin-nav">
+      <a th:href="@{/admin}" class="vm-admin-nav__item" th:classappend="${active == 'dashboard' or active == 'admin-dashboard'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Bảng điều khiển quản trị</span>
+      </a>
+      <a th:href="@{/admin/users}" class="vm-admin-nav__item" th:classappend="${active == 'users' or active == 'admin-users'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Quản lý người dùng</span>
+      </a>
+      <a th:href="@{/admin/verifications}" class="vm-admin-nav__item" th:classappend="${active == 'verifications' or active == 'admin-verifications'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Xác minh danh tính</span>
+      </a>
+      <a th:href="@{/admin/reports}" class="vm-admin-nav__item" th:classappend="${active == 'reports' or active == 'admin-reports'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <span>Xử lý báo cáo vi phạm</span>
+      </a>
+      <a th:href="@{/admin/recommended-trips}" class="vm-admin-nav__item" th:classappend="${active == 'recommended-trips' or active == 'admin-recommended'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Kiểm duyệt chuyến đi đề xuất</span>
+      </a>
+      <a th:href="@{/admin/report-categories}" class="vm-admin-nav__item" th:classappend="${active == 'report-categories' or active == 'admin-categories'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Quản lý loại vi phạm</span>
+      </a>
+    </nav>
+  </div>
+  <div class="vm-admin-aside__footer">
+    <form th:action="@{/logout}" method="post" style="margin:0;">
+      <button class="vm-admin-nav__item vm-admin-nav__item--logout" type="submit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Đăng xuất</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Fragment: Account Navigation Sidebar (Figma Iter1) -->
+<aside class="vm-account-nav" th:fragment="accountNav(active)">
+  <!-- Mini User Card in Sidebar (Iter1) -->
+  <div class="vm-account-nav__user" sec:authorize="isAuthenticated()">
+    <div class="vm-account-nav__avatar">
+      <span th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
+    </div>
+    <div class="vm-account-nav__meta">
+      <div class="vm-account-nav__name" sec:authentication="name">Traveler</div>
+      <div class="vm-account-nav__email" th:text="${#authentication.name}">user@vietmate.vn</div>
+      <span class="vm-account-nav__badge">Thành viên du lịch</span>
     </div>
   </div>
+
+  <div class="vm-account-nav__divider"></div>
+
+  <nav class="vm-account-nav__list">
+    <a th:href="@{/account/profile}" class="vm-account-nav__item" th:classappend="${active == 'profile'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Hồ sơ</span>
+    </a>
+    <a th:href="@{/settings(tab='privacy')}" class="vm-account-nav__item" th:classappend="${active == 'privacy'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Quyền riêng tư</span>
+    </a>
+    <a th:href="@{/settings(tab='notifications')}" class="vm-account-nav__item" th:classappend="${active == 'notifications'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Thông báo</span>
+    </a>
+    <a th:href="@{/account/password}" class="vm-account-nav__item" th:classappend="${active == 'password'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/><path d="m16 11 2 2 4-4"/></svg>
+      <span>Đổi mật khẩu</span>
+    </a>
+    <a th:href="@{/id-verifications}" class="vm-account-nav__item" th:classappend="${active == 'verification'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Xác minh danh tính</span>
+    </a>
+    <a th:href="@{/account/deactivate}" class="vm-account-nav__item vm-account-nav__item--danger" th:classappend="${active == 'deactivate'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+      <span>Vô hiệu hóa tài khoản</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Fragment: Footer (Single compact row, hidden for ADMIN - Figma Iter1) -->
+<footer class="vm-footer" th:fragment="footer" sec:authorize="!hasRole('ADMIN')">
+  <div class="vm-container vm-footer__inner">
+    <div class="vm-footer__copyright">
+      <span>© 2026 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</span>
+    </div>
+    <nav class="vm-footer__links">
+      <a th:href="@{/terms}">Điều khoản dịch vụ</a>
+      <span class="vm-footer__dot" aria-hidden="true">•</span>
+      <a th:href="@{/privacy}">Chính sách bảo mật</a>
+      <span class="vm-footer__dot" aria-hidden="true">•</span>
+      <a th:href="@{/help}">Hỗ trợ</a>
+      <span class="vm-footer__dot" aria-hidden="true">•</span>
+      <span style="color:var(--vm-text-3)">Tiếng Việt (VN)</span>
+    </nav>
+  </div>
 </footer>
+
+<script>
+  function toggleUserDropdown(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('vmUserDropdown');
+    if (dropdown) {
+      dropdown.classList.toggle('show');
+    }
+  }
+
+  function toggleMobileMenu() {
+    const guestMenu = document.getElementById('vmMobileMenuGuest');
+    if (guestMenu) guestMenu.classList.toggle('is-open');
+    const authMenu = document.getElementById('vmMobileMenuAuth');
+    if (authMenu) authMenu.classList.toggle('is-open');
+  }
+
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('vmUserDropdown');
+    if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.vm-dropdown__trigger')) {
+      dropdown.classList.remove('show');
+    }
+    const guestMenu = document.getElementById('vmMobileMenuGuest');
+    if (guestMenu && !guestMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
+      guestMenu.classList.remove('is-open');
+    }
+    const authMenu = document.getElementById('vmMobileMenuAuth');
+    if (authMenu && !authMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
+      authMenu.classList.remove('is-open');
+    }
+  });
+</script>
 </body>
 </html>

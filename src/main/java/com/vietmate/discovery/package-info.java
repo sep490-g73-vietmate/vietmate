@@ -1,5 +1,5 @@
 /**
- * Module <b>discovery</b> – owner: Tùng.
+ * Module <b>discovery</b> – owner: Tỉnh (moved from Tùng with the 53 use case list).
  * <p>Public trip search and filters, public trip details, match score, comparison, favourites, join requests and their review.</p>
  * <ul>
  *   <li>Use cases: FE-05; UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 (iteration 2)</li>

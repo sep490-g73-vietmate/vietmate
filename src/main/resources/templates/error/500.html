@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!-- 500 page (FE-01). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lỗi hệ thống')}"></head>
+<body>
+<th:block th:replace="~{error/fragments :: page('500', 'Đã có lỗi xảy ra', 'Hệ thống gặp sự cố khi xử lý yêu cầu. Vui lòng thử lại sau ít phút.')}"></th:block>
+</body>
+</html>

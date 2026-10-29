@@ -1,11 +1,13 @@
 package com.vietmate.account.service;
 
 import com.vietmate.account.dto.ProfileUpdateForm;
+import com.vietmate.account.dto.ProfileViewDto;
 import com.vietmate.account.dto.PublicProfileDto;
 import com.vietmate.account.entity.*;
-import com.vietmate.history.repository.CompanionReviewRepository;
+import com.vietmate.account.repository.IdVerificationRepository;
 import com.vietmate.account.repository.TravelProfileRepository;
 import com.vietmate.account.repository.UserRepository;
+import com.vietmate.history.repository.CompanionReviewRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,12 +15,16 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.regex.Pattern;
 
 @Service
 public class ProfileService {
@@ -26,6 +32,7 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final TravelProfileRepository travelProfileRepository;
     private final CompanionReviewRepository companionReviewRepository;
+    private final IdVerificationRepository idVerificationRepository;
 
     @Value("${vietmate.upload.avatar-dir:uploads/avatars}")
     private String avatarUploadDir;
@@ -35,13 +42,66 @@ public class ProfileService {
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
             "image/jpeg", "image/png", "image/webp", "image/pjpeg"
     );
+    private static final Pattern PHONE_PATTERN = Pattern.compile("^(0|\\+84)[0-9]{9}$");
 
     public ProfileService(UserRepository userRepository,
                           TravelProfileRepository travelProfileRepository,
-                          CompanionReviewRepository companionReviewRepository) {
+                          CompanionReviewRepository companionReviewRepository,
+                          IdVerificationRepository idVerificationRepository) {
         this.userRepository = userRepository;
         this.travelProfileRepository = travelProfileRepository;
         this.companionReviewRepository = companionReviewRepository;
+        this.idVerificationRepository = idVerificationRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public ProfileViewDto getProfileView(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng với email: " + email));
+
+        TravelProfile profile = travelProfileRepository.findByUser(user)
+                .orElse(null);
+
+        ProfileViewDto dto = new ProfileViewDto();
+        dto.setId(user.getId());
+        dto.setFullName(user.getFullName());
+        dto.setUsername(user.getUsername());
+        dto.setEmail(user.getEmail());
+        dto.setEmailVerified(user.isEmailVerified());
+        dto.setVerified(user.isVerified());
+        dto.setPhoneNumber(user.getPhoneNumber());
+        dto.setAvatarUrl(user.getAvatarUrl());
+
+        // Huy hiệu KYC: từ users.is_verified và id_verifications mới nhất
+        Optional<IdVerification> latestVerification = idVerificationRepository.findFirstByUserIdOrderByCreatedAtDesc(user.getId());
+        if (latestVerification.isPresent()) {
+            dto.setIdVerificationStatus(latestVerification.get().getStatus());
+        }
+
+        if (profile != null) {
+            dto.setDateOfBirth(profile.getDateOfBirth());
+            dto.setAge(profile.getAge());
+            dto.setGender(profile.getGender());
+            dto.setBio(profile.getBio());
+            dto.setSpecialNeeds(profile.getSpecialNeeds());
+            dto.setBudgetLevel(profile.getBudgetLevel());
+            dto.setBudget(profile.getBudget());
+            dto.setTravelStyle(profile.getTravelStyle());
+            dto.setInterests(parseInterestsJson(profile.getInterests()));
+        }
+
+        // Đánh giá đồng hành từ companion_reviews
+        Double avgRating = companionReviewRepository.getAverageRatingForUser(user.getId());
+        Long reviewCount = companionReviewRepository.countReviewsForUser(user.getId());
+        dto.setReviewCount(reviewCount != null ? reviewCount : 0L);
+        if (avgRating != null && reviewCount != null && reviewCount > 0) {
+            double rounded = Math.round(avgRating * 10.0) / 10.0;
+            dto.setAverageRating(rounded);
+        } else {
+            dto.setAverageRating(null);
+        }
+
+        return dto;
     }
 
     @Transactional(readOnly = true)
@@ -54,11 +114,20 @@ public class ProfileService {
 
         ProfileUpdateForm form = new ProfileUpdateForm();
         form.setFullName(user.getFullName());
+        form.setPhoneNumber(user.getPhoneNumber());
         form.setCurrentAvatarUrl(user.getAvatarUrl());
+        form.setUsername(user.getUsername());
+        form.setEmail(user.getEmail());
+        form.setEmailVerified(user.isEmailVerified());
+        form.setVerified(user.isVerified());
+
+        form.setDateOfBirth(profile.getDateOfBirth());
         form.setAge(profile.getAge());
         form.setGender(profile.getGender());
         form.setBio(profile.getBio());
+        form.setSpecialNeeds(profile.getSpecialNeeds());
         form.setBudgetLevel(profile.getBudgetLevel());
+        form.setBudget(profile.getBudget());
         form.setTravelStyle(profile.getTravelStyle());
         form.setInterests(parseInterestsJson(profile.getInterests()));
 
@@ -70,12 +139,28 @@ public class ProfileService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng với email: " + email));
 
-        // 1. Cập nhật họ tên
-        if (StringUtils.hasText(form.getFullName())) {
-            user.setFullName(form.getFullName().trim());
+        // 1. Cập nhật họ tên (bắt buộc, tối đa 100)
+        if (!StringUtils.hasText(form.getFullName())) {
+            throw new IllegalArgumentException("Họ và tên không được để trống.");
+        }
+        if (form.getFullName().trim().length() > 100) {
+            throw new IllegalArgumentException("Họ và tên không được vượt quá 100 ký tự.");
+        }
+        user.setFullName(form.getFullName().trim());
+
+        // 2. Chuẩn hóa & cập nhật số điện thoại (bắt đầu bằng 0 hoặc +84, tổng 10 số, không kiểm tra unique)
+        if (StringUtils.hasText(form.getPhoneNumber())) {
+            String rawPhone = form.getPhoneNumber().trim();
+            if (!PHONE_PATTERN.matcher(rawPhone).matches()) {
+                throw new IllegalArgumentException("Số điện thoại không hợp lệ (gồm 10 số, bắt đầu bằng 0 hoặc +84).");
+            }
+            String normalizedPhone = normalizePhoneNumber(rawPhone);
+            user.setPhoneNumber(normalizedPhone);
+        } else {
+            user.setPhoneNumber(null);
         }
 
-        // 2. Xử lý upload avatar (nếu có)
+        // 3. Xử lý upload avatar (nếu có)
         MultipartFile avatarFile = form.getAvatarFile();
         if (avatarFile != null && !avatarFile.isEmpty()) {
             validateAvatarFile(avatarFile);
@@ -83,25 +168,85 @@ public class ProfileService {
             user.setAvatarUrl("/uploads/avatars/" + savedFilename);
         }
 
-        // 3. Cập nhật travel_profile
+        // 4. Cập nhật travel_profile
         TravelProfile profile = travelProfileRepository.findByUser(user)
                 .orElseGet(() -> {
                     TravelProfile newProfile = new TravelProfile(user);
                     return travelProfileRepository.save(newProfile);
                 });
 
-        profile.setAge(form.getAge());
+        // Ngày sinh & tuổi: không được ở tương lai, tuổi tính ra tối đa 120
+        if (form.getDateOfBirth() != null) {
+            LocalDate dob = form.getDateOfBirth();
+            LocalDate today = LocalDate.now();
+            if (dob.isAfter(today)) {
+                throw new IllegalArgumentException("Ngày sinh không được ở tương lai.");
+            }
+            int calculatedAge = Period.between(dob, today).getYears();
+            if (calculatedAge > 120) {
+                throw new IllegalArgumentException("Độ tuổi tính từ ngày sinh không được vượt quá 120.");
+            }
+            profile.setDateOfBirth(dob);
+            profile.setAge((byte) calculatedAge);
+        } else {
+            profile.setDateOfBirth(null);
+            profile.setAge(null);
+        }
+
+        // Giới tính
         profile.setGender(form.getGender());
-        profile.setBio(form.getBio() != null ? form.getBio().trim() : null);
+
+        // Bio (tối đa 500 ký tự)
+        if (StringUtils.hasText(form.getBio())) {
+            if (form.getBio().trim().length() > 500) {
+                throw new IllegalArgumentException("Giới thiệu bản thân không được vượt quá 500 ký tự.");
+            }
+            profile.setBio(form.getBio().trim());
+        } else {
+            profile.setBio(null);
+        }
+
+        // Special needs (tối đa 300 ký tự)
+        if (StringUtils.hasText(form.getSpecialNeeds())) {
+            if (form.getSpecialNeeds().trim().length() > 300) {
+                throw new IllegalArgumentException("Nhu cầu đặc biệt không được vượt quá 300 ký tự.");
+            }
+            profile.setSpecialNeeds(form.getSpecialNeeds().trim());
+        } else {
+            profile.setSpecialNeeds(null);
+        }
+
+        // Ngân sách & mức ngân sách
+        if (form.getBudget() != null) {
+            if (form.getBudget().compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException("Ngân sách dự kiến không được là số âm.");
+            }
+            profile.setBudget(form.getBudget());
+        } else {
+            profile.setBudget(null);
+        }
         profile.setBudgetLevel(form.getBudgetLevel());
+
+        // Phong cách du lịch
         profile.setTravelStyle(form.getTravelStyle());
 
-        // interests lưu JSON array
+        // Sở thích: lưu JSON array
         String interestsJson = serializeInterestsJson(form.getInterests());
         profile.setInterests(interestsJson);
 
         userRepository.save(user);
         travelProfileRepository.save(profile);
+    }
+
+    public String normalizePhoneNumber(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("+84")) {
+            return "0" + trimmed.substring(3);
+        }
+        return trimmed;
     }
 
     @Transactional(readOnly = true)
@@ -144,7 +289,6 @@ public class ProfileService {
             dto.setTravelStyleFormatted("Chưa thiết lập");
         }
 
-        // BR-13: Điểm = trung bình companion_review.rating, chưa có dữ liệu thì hiện "Chưa có đánh giá"
         Double avgRating = companionReviewRepository.getAverageRatingForUser(userId);
         Long reviewCount = companionReviewRepository.countReviewsForUser(userId);
         dto.setReviewCount(reviewCount != null ? reviewCount : 0L);

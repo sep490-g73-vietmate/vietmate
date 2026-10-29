@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- SCR-38 Admin Dashboard (FE-08): figures read from the database. Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Quản trị')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="ad-head"><div><h1>Quản trị hệ thống</h1><p class="ad-sub">Số liệu cập nhật theo thời gian thực từ cơ sở dữ liệu.</p></div></div>
+    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+
+    <div class="ad-stats">
+      <a class="ad-stat" th:classappend="${stats.pendingVerifications > 0} ? 'ad-stat--alert'" th:href="@{/admin/id-verifications}">
+        <span>Hồ sơ xác minh chờ duyệt</span><b th:text="${stats.pendingVerifications}">0</b></a>
+      <a class="ad-stat" th:classappend="${stats.pendingReports > 0} ? 'ad-stat--alert'" th:href="@{/admin/reports}">
+        <span>Báo cáo vi phạm chờ xử lý</span><b th:text="${stats.pendingReports}">0</b></a>
+      <a class="ad-stat" th:href="@{/admin/users}"><span>Tổng người dùng</span><b th:text="${stats.totalUsers}">0</b></a>
+      <div class="ad-stat"><span>Người dùng mới (7 ngày)</span><b th:text="${stats.newUsersLast7Days}">0</b></div>
+      <div class="ad-stat"><span>Tài khoản đã xác minh</span><b th:text="${stats.verifiedUsers}">0</b></div>
+      <div class="ad-stat"><span>Tổng chuyến đi / lịch trình</span><b th:text="${stats.totalTrips}">0</b></div>
+      <div class="ad-stat"><span>Chuyến đi công khai</span><b th:text="${stats.publishedTrips}">0</b></div>
+      <div class="ad-stat"><span>Yêu cầu tham gia đang chờ</span><b th:text="${stats.pendingJoinRequests}">0</b></div>
+      <div class="ad-stat"><span>Tổng chi tiêu đã ghi nhận</span><b style="font-size: 20px;" th:text="${#numbers.formatInteger(stats.totalExpenses, 1, 'POINT')} + ' đ'">0 đ</b></div>
+    </div>
+
+    <div class="ad-grid">
+      <div class="ad-box">
+        <h2>Người dùng theo trạng thái</h2>
+        <table class="ad-table">
+          <tr th:each="e : ${stats.usersByStatus}">
+            <td><a th:href="@{/admin/users(status=${e.key})}" th:text="#{${'admin.user.status.' + e.key}}">Đang hoạt động</a></td>
+            <td class="num" th:text="${e.value}">0</td>
+          </tr>
+        </table>
+      </div>
+      <div class="ad-box">
+        <h2>Chuyến đi theo trạng thái</h2>
+        <table class="ad-table">
+          <tr th:each="e : ${stats.tripsByStatus}">
+            <td th:text="#{${'admin.trip.status.' + e.key}}">Sắp diễn ra</td>
+            <td class="num" th:text="${e.value}">0</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

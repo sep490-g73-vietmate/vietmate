@@ -59,13 +59,20 @@
             <button type="button" class="vm-btn vm-btn--ghost" onclick="alert('Tính năng nhắn tin sẽ sẵn sàng ở giai đoạn tiếp theo!')">
               💬 Nhắn tin
             </button>
+            <a class="vm-btn vm-btn--ghost" th:href="@{/reports/new(type='PROFILE',id=${profile.id})}">Báo cáo</a>
           </th:block>
         </div>
       </div>
     </div>
 
+    <!-- UC019: details hidden by the privacy settings or because the account is locked -->
+    <div class="vm-profile-card" th:unless="${privacy.full()}" style="text-align:center; padding:32px 20px;">
+      <div style="font-size:30px;" th:text="${privacy.access.name() == 'LOCKED'} ? '🔒' : '🙈'">🔒</div>
+      <p style="margin:8px 0 0; color:var(--vm-text-2);" th:text="${privacy.message}">Hồ sơ riêng tư</p>
+    </div>
+
     <!-- 2-Column Public Profile Details Grid -->
-    <div class="vm-profile-grid">
+    <div class="vm-profile-grid" th:if="${privacy.full()}">
 
       <!-- LEFT: Bio, Preferences, Interests -->
       <div class="vm-profile-left">
@@ -90,7 +97,7 @@
             <div>
               <span style="font-size:12px; color:var(--vm-text-3); display:block;">Độ tuổi</span>
               <strong style="font-size:14px; color:var(--vm-text);"
-                      th:text="${profile.age != null ? profile.age + ' tuổi' : 'Chưa thiết lập'}">26 tuổi</strong>
+                      th:text="${privacy.age != null ? privacy.age + ' tuổi' : (profile.age != null ? profile.age + ' tuổi' : 'Chưa thiết lập')}">26 tuổi</strong>
             </div>
             <div>
               <span style="font-size:12px; color:var(--vm-text-3); display:block;">Giới tính</span>
@@ -140,6 +147,23 @@
             </p>
           </div>
 
+        </div>
+
+      <!-- UC019: phone, date of birth and past trips, each shown only when the user allows it (UC014) -->
+        <div class="vm-profile-card" th:if="${privacy.phone != null or privacy.dateOfBirth != null or privacy.pastTrips != null}">
+          <div class="vm-profile-card__head"><h3>Thông tin thêm</h3></div>
+          <p th:if="${privacy.phone != null}" style="margin:0 0 8px;">📞 <span th:text="${privacy.phone}">0901234567</span></p>
+          <p th:if="${privacy.dateOfBirth != null}" style="margin:0 0 8px;">🎂 <span th:text="${#temporals.format(privacy.dateOfBirth, 'dd/MM/yyyy')}">01/01/1999</span></p>
+          <th:block th:if="${privacy.pastTrips != null}">
+            <h4 style="margin:12px 0 6px; font-size:14px;">Các chuyến đã đi</h4>
+            <p th:if="${#lists.isEmpty(privacy.pastTrips)}" style="margin:0; font-size:13px; color:var(--vm-text-3);">Chưa có chuyến đi nào hoàn thành.</p>
+            <ul style="margin:0; padding-left:18px; font-size:14px; line-height:22px;">
+              <li th:each="t : ${privacy.pastTrips}">
+                <b th:text="${t.title}">Đà Nẵng</b> · <span th:text="${t.destination}">Đà Nẵng</span>
+                <span style="color:var(--vm-text-3);" th:text="'(' + ${#temporals.format(t.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')} + ')'">(01/10 – 04/10)</span>
+              </li>
+            </ul>
+          </th:block>
         </div>
 
       </div>

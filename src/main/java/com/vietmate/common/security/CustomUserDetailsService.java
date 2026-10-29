@@ -55,7 +55,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new DisabledException("UNVERIFIED:" + user.getEmail());
         }
 
-        String role = "ROLE_" + user.getRole().name();
+        String role = user.getStatus() == UserStatus.DEACTIVATED ? "ROLE_DEACTIVATED" : ("ROLE_" + user.getRole().name());
 
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
