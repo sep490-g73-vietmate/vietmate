@@ -46,6 +46,21 @@ public class QdrantClient {
         return rest.delete().uri("/collections/{name}", name).retrieve().body(JSON);
     }
 
+    /** GET /collections/{name}/exists */
+    @SuppressWarnings("unchecked")
+    public boolean collectionExists(String name) {
+        Map<String, Object> res = rest.get().uri("/collections/{name}/exists", name).retrieve().body(JSON);
+        return Boolean.TRUE.equals(((Map<String, Object>) res.get("result")).get("exists"));
+    }
+
+    /** Keyword index on a payload field, so filters on it stay fast. */
+    public Map<String, Object> createKeywordIndex(String collection, String field) {
+        return rest.put().uri("/collections/{name}/index?wait=true", collection)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("field_name", field, "field_schema", "keyword"))
+                .retrieve().body(JSON);
+    }
+
     /** Points: each map has "id", "vector" and optional "payload". */
     public Map<String, Object> upsert(String collection, List<Map<String, Object>> points) {
         return rest.put().uri("/collections/{name}/points?wait=true", collection)
@@ -55,11 +70,29 @@ public class QdrantClient {
     }
 
     /** Nearest-neighbour search; returns the "result" list (id, score, payload). */
-    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> search(String collection, List<Float> vector, int limit) {
+        return search(collection, vector, limit, null);
+    }
+
+    /**
+     * Search with an optional exact-match filter, e.g. {@code Map.of("province", "Đà Nẵng")}.
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> search(String collection, List<Float> vector, int limit,
+                                            Map<String, String> mustMatch) {
+        Map<String, Object> body = new java.util.HashMap<>();
+        body.put("query", vector);
+        body.put("limit", limit);
+        body.put("with_payload", true);
+        if (mustMatch != null && !mustMatch.isEmpty()) {
+            List<Map<String, Object>> must = mustMatch.entrySet().stream()
+                    .map(e -> Map.<String, Object>of("key", e.getKey(), "match", Map.of("value", e.getValue())))
+                    .toList();
+            body.put("filter", Map.of("must", must));
+        }
         Map<String, Object> res = rest.post().uri("/collections/{name}/points/query", collection)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("query", vector, "limit", limit, "with_payload", true))
+                .body(body)
                 .retrieve().body(JSON);
         Map<String, Object> result = (Map<String, Object>) res.get("result");
         return (List<Map<String, Object>>) result.get("points");
