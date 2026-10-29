@@ -8,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -54,13 +55,11 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("traveler@vietmate.vn")))
                 .andExpect(content().string(containsString("Quên mật khẩu?")))
                 .andExpect(content().string(containsString("Ghi nhớ đăng nhập trên thiết bị này")))
-                .andExpect(content().string(containsString("Tiếp tục với Google")))
+                .andExpect(content().string(not(containsString("Tiếp tục với Google"))))   // no Google sign-in in the SRS
                 .andExpect(content().string(containsString("Bảo mật SSL 256-bit")))
                 // Kiểm tra footer fragment
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                .andExpect(content().string(containsString("Điều khoản dịch vụ")))
-                .andExpect(content().string(containsString("Chính sách bảo mật")))
-                .andExpect(content().string(containsString("Hỗ trợ")));
+                .andExpect(content().string(not(containsString("/terms"))));   // no terms / privacy / help pages in the SRS
 
     }
 

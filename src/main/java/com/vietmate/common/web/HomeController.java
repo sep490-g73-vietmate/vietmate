@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomeController {
 
-    /** SCR-01 Landing Page – –. TODO: load the view data and add the POST handlers. */
+    /** SCR-01 Landing Page (coded by Bắc). Static page; its links lead to sign-in, register and the public trip pages. */
     @GetMapping("/")
     public String landing() {
         return "common/landing";

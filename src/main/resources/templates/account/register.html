@@ -92,7 +92,7 @@
         <div class="vm-field">
           <label class="vm-check">
             <input type="checkbox" th:field="*{agreeTerms}" id="agreeTerms" required>
-            <span>Tôi đồng ý với <a th:href="@{/terms}" style="color:var(--vm-primary);font-weight:500">Điều khoản dịch vụ</a> và <a th:href="@{/privacy}" style="color:var(--vm-primary);font-weight:500">Chính sách quyền riêng tư</a> của VietMate</span>
+            <span>Tôi đồng ý với <strong style="font-weight:500">Điều khoản dịch vụ</strong> và <strong style="font-weight:500">Chính sách quyền riêng tư</strong> của VietMate</span>
           </label>
           <span class="vm-field__error" th:if="${#fields.hasErrors('agreeTerms')}" th:errors="*{agreeTerms}"></span>
         </div>
@@ -100,15 +100,6 @@
         <!-- Submit Button -->
         <button class="vm-btn vm-btn--primary vm-btn--block" type="submit">Đăng ký →</button>
       </form>
-
-      <!-- Social Registration Divider -->
-      <div class="vm-divider">Hoặc đăng ký bằng</div>
-
-      <!-- Google Quick Registration -->
-      <a class="vm-btn vm-btn--soft vm-btn--block" th:href="@{/oauth2/authorization/google}">
-        <img th:src="@{/images/google.svg}" alt="Google" style="width:18px;height:18px">
-        <span>Tiếp tục với Google</span>
-      </a>
 
       <!-- Bottom Link -->
       <p class="vm-switch">Đã có tài khoản? <a th:href="@{/sign-in}">Đăng nhập</a></p>

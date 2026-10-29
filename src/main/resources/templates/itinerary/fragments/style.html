@@ -34,6 +34,37 @@
   details.it-more > summary { cursor: pointer; color: var(--vm-primary); font-size: 14px; margin-top: 8px; }
   .it-meta { display: flex; gap: 18px; flex-wrap: wrap; color: #3c4043; font-size: 14px; }
   .it-empty { color: #5f6368; font-style: normal; padding: 8px 0; }
+  /* Itinerary detail, laid out after the iteration 1 mockup "Chi tiết & Chỉnh sửa Lịch trình" */
+  .it-sum { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px 24px; margin: 8px 0 20px; }
+  .it-sum__top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .it-sum h1 { margin: 8px 0 0; font-size: 26px; line-height: 34px; }
+  .it-sum__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; }
+  .it-sum__actions form { margin: 0; }
+  .it-danger { color: var(--vm-error) !important; }
+  .it-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+  .it-stat { background: var(--vm-bg); border-radius: 10px; padding: 10px 14px; }
+  .it-stat small { display: block; color: var(--vm-text-3); font-size: 12px; }
+  .it-stat b { display: block; font-size: 15px; margin-top: 2px; }
+  .it-stat span { color: var(--vm-text-3); font-size: 12px; }
+  .it-day h2 { display: flex; align-items: center; gap: 10px; }
+  .it-day h2 small { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--vm-text-3); }
+  .it-daynum { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; background: var(--vm-primary); color: #fff; font-size: 14px; }
+  .it-act { position: relative; border: 1px solid var(--vm-border); border-radius: 10px; padding: 12px 14px 12px 52px; margin-bottom: 10px; background: #fff; }
+  .it-act:first-of-type { border-top: 1px solid var(--vm-border); }
+  .it-step { position: absolute; left: 14px; top: 12px; width: 26px; height: 26px; border-radius: 50%; background: var(--vm-primary-tint); color: var(--vm-primary-dark); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .it-time { min-width: 0; display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--vm-primary-tint); margin-bottom: 4px; }
+  .it-act { display: block; }
+  .it-act__title { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .it-act__title strong { font-size: 16px; }
+  .it-cost { font-weight: 700; color: var(--vm-text); white-space: nowrap; }
+  .it-transport { display: inline-block; background: var(--vm-bg); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
+  .it-tools--act { margin-top: 8px; }
+  .it-tools--act .it-link { text-decoration: none; border: 1px solid var(--vm-border); border-radius: 6px; padding: 3px 10px; font-size: 12px; color: var(--vm-text-2); background: #fff; }
+  .it-tools--act .it-link:hover { border-color: var(--vm-primary); color: var(--vm-primary); }
+  .it-tools--act .it-link--danger { color: var(--vm-error); }
+  details.it-more > summary { list-style: none; display: inline-block; border: 1px dashed var(--vm-border); border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+  details.it-more > summary::-webkit-details-marker { display: none; }
+  details.it-more[open] > summary { border-style: solid; }
 </style>
 </body>
 </html>

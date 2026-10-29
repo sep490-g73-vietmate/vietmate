@@ -3,7 +3,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Cài đặt')}"></head>
 <body>
-<header th:replace="~{layout/main :: header('')}"></header>
+<header th:replace="~{layout/main :: header('account')}"></header>
 <style>
   .st-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--vm-border); margin: 16px 0 20px; }
   .st-tabs a { padding: 10px 14px; color: var(--vm-text-2); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; }
@@ -18,13 +18,12 @@
   .st-option span { color: var(--vm-text-3); font-size: 13px; }
 </style>
 
-<main class="vm-main" style="padding: 24px 0 48px;">
-  <div class="vm-container" style="max-width: 760px;">
-    <h1 style="margin: 8px 0 0; font-size: 28px;">Cài đặt</h1>
-    <nav class="st-tabs">
-      <a th:href="@{/settings(tab='privacy')}" th:classappend="${tab == 'privacy'} ? 'active'">Quyền riêng tư</a>
-      <a th:href="@{/settings(tab='notifications')}" th:classappend="${tab == 'notifications'} ? 'active'">Thông báo</a>
-    </nav>
+<main class="vm-main" style="padding: 24px 0 48px; background:var(--vm-bg);">
+  <div class="vm-container">
+    <div class="vm-account-layout">
+      <div th:replace="~{layout/main :: accountNav(${tab})}"></div>
+      <div class="vm-account-content">
+    <h1 style="margin: 0 0 16px; font-size: 24px;" th:text="${tab == 'notifications'} ? 'Cài đặt thông báo' : 'Quyền riêng tư'">Quyền riêng tư</h1>
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
 
     <form th:if="${tab == 'privacy'}" th:action="@{/settings/privacy}" th:object="${privacy}" method="post">
@@ -70,6 +69,8 @@
       </div>
       <button class="vm-btn vm-btn--primary" type="submit">Lưu cài đặt thông báo</button>
     </form>
+      </div>
+    </div>
   </div>
 </main>
 

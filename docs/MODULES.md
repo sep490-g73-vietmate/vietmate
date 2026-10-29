@@ -26,7 +26,7 @@ module, keeper or tables.
 | `notification` | Long | Tỉnh: NotificationService used by every module (iter 1) · Ánh: notification page UC018 (iter 1) | notifications |
 | `admin` | Tỉnh | Tỉnh: UC025, UC119 – UC122, UC126 – UC132 reports, users, dashboard (iter 3) · Bắc: UC123 – UC125 ID verification review, JOB-05 (iter 1) | report_categories, violation_reports |
 | `advertising` (planned) | Bắc | Bắc: UC133 – UC140 partner side (iter 2), UC141 – UC150 billing and Admin (iter 3) | partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats |
-| `common` | Tỉnh: `config`, `security`, `exception`, `mail` (API-06), `storage`, `job`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | Tỉnh: security, file storage, error pages (iter 1) | – |
+| `common` | Tỉnh: `config`, `security`, `exception`, `mail` (API-06), `storage`, `job`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | Tỉnh: security, file storage, error pages (iter 1) · Bắc: SCR-01 landing page links and search box (iter 1, 29/10) | – |
 
 Ánh owns no module: Ánh writes the system test cases, runs the system / integration / regression
 tests and codes the notification page. Everybody writes the unit tests of the code they write.

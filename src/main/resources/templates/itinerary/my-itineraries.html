@@ -3,7 +3,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Lịch trình của tôi')}"></head>
 <body>
-<header th:replace="~{layout/main :: header('dashboard')}"></header>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
 <style th:replace="~{itinerary/fragments/style :: style}"></style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
@@ -19,7 +19,6 @@
         <h1>Lịch trình của tôi</h1>
         <p class="it-sub">Lịch trình bạn tạo và các chuyến đi bạn đang tham gia.</p>
       </div>
-      <a class="vm-btn vm-btn--ghost" th:href="@{/trips/new}">Tạo bằng AI</a>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>

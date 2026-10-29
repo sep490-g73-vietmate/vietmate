@@ -17,10 +17,13 @@ public class HistoryController {
         return "history/trip-history";
     }
 
-    /** SCR-33 Recommended Trips – UC68, UC69, UC70, UC71. TODO: load the view data and add the POST handlers. */
+    /**
+     * SCR-33 Recommended Trips – UC68, UC69, UC70, UC71 (iteration 3).
+     * Until the page is built, links to it lead to the public trips instead of the static mockup.
+     */
     @GetMapping("/recommended-trips")
     public String recommendedTrips() {
-        return "history/recommended-trips";
+        return "redirect:/discover";
     }
 
     /** SCR-34 Export & Share – UC73, UC74. TODO: load the view data and add the POST handlers. */

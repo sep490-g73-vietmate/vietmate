@@ -43,9 +43,12 @@ public class ItineraryController {
     }
 
     @GetMapping
-    public String list(Authentication auth, Model model) {
+    public String list(@RequestParam(defaultValue = "false") boolean create, Authentication auth, Model model) {
         Long userId = currentUserService.requireUserId(auth.getName());
         model.addAttribute("itineraries", itineraryService.listMine(userId));
+        if (create) {
+            model.addAttribute("openCreate", true);   // "+ Tạo lịch trình" on the dashboard opens the form
+        }
         if (!model.containsAttribute("form")) {
             model.addAttribute("form", new ItineraryForm());
         }
