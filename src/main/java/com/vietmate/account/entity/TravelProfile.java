@@ -1,6 +1,8 @@
 package com.vietmate.account.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -15,6 +17,9 @@ public class TravelProfile {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
     @Column(name = "age")
     private Byte age;
 
@@ -22,12 +27,18 @@ public class TravelProfile {
     @Column(name = "gender", length = 20)
     private Gender gender;
 
+    @Column(name = "special_needs", length = 300)
+    private String specialNeeds;
+
     @Column(name = "interests", length = 500)
     private String interests;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "budget_level", length = 20)
     private BudgetLevel budgetLevel;
+
+    @Column(name = "budget", precision = 12, scale = 0)
+    private BigDecimal budget;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "travel_style", length = 20)
@@ -80,6 +91,14 @@ public class TravelProfile {
         this.user = user;
     }
 
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
     public Byte getAge() {
         return age;
     }
@@ -96,6 +115,14 @@ public class TravelProfile {
         this.gender = gender;
     }
 
+    public String getSpecialNeeds() {
+        return specialNeeds;
+    }
+
+    public void setSpecialNeeds(String specialNeeds) {
+        this.specialNeeds = specialNeeds;
+    }
+
     public String getInterests() {
         return interests;
     }
@@ -110,6 +137,14 @@ public class TravelProfile {
 
     public void setBudgetLevel(BudgetLevel budgetLevel) {
         this.budgetLevel = budgetLevel;
+    }
+
+    public BigDecimal getBudget() {
+        return budget;
+    }
+
+    public void setBudget(BigDecimal budget) {
+        this.budget = budget;
     }
 
     public TravelStyle getTravelStyle() {

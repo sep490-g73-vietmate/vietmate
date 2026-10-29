@@ -1,5 +1,6 @@
 package com.vietmate.account.service.impl;
 
+import com.vietmate.account.dto.ChangePasswordForm;
 import com.vietmate.account.dto.RegisterRequest;
 import com.vietmate.account.entity.*;
 import com.vietmate.account.repository.AuthTokenRepository;
@@ -16,6 +17,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 @Service
@@ -217,4 +219,157 @@ public class AuthServiceImpl implements AuthService {
         }
         return candidate;
     }
+
+    @Override
+    @Transactional
+    public void processForgotPassword(String email, String baseUrl) {
+        if (email == null || email.trim().isEmpty()) {
+            return;
+        }
+
+        String normalizedEmail = email.trim().toLowerCase();
+        Optional<User> userOpt = userRepository.findByEmail(normalizedEmail);
+        if (userOpt.isEmpty()) {
+            return;
+        }
+
+        User user = userOpt.get();
+        // Không gửi mail nếu tài khoản bị Admin khóa (LOCKED)
+        if (user.getStatus() == UserStatus.LOCKED) {
+            return;
+        }
+
+        // Giới hạn tần suất: tối đa 3 yêu cầu trong 1 giờ
+        long recentCount = authTokenRepository.countByUserAndTypeAndCreatedAtAfter(
+                user, TokenType.PASSWORD_RESET, LocalDateTime.now().minusHours(1));
+        if (recentCount >= 3) {
+            return;
+        }
+
+        // Vô hiệu hóa các token PASSWORD_RESET cũ chưa dùng
+        List<AuthToken> oldTokens = authTokenRepository.findByUserAndTypeAndUsedAtIsNull(user, TokenType.PASSWORD_RESET);
+        for (AuthToken t : oldTokens) {
+            t.setUsedAt(LocalDateTime.now());
+        }
+        if (!oldTokens.isEmpty()) {
+            authTokenRepository.saveAll(oldTokens);
+        }
+
+        // Sinh token ngẫu nhiên bằng SecureRandom
+        String rawToken = TokenUtil.generateRandomToken();
+        String tokenHash = TokenUtil.sha256Hex(rawToken);
+
+        AuthToken resetToken = new AuthToken();
+        resetToken.setUser(user);
+        resetToken.setType(TokenType.PASSWORD_RESET);
+        resetToken.setTokenHash(tokenHash);
+        resetToken.setExpiresAt(LocalDateTime.now().plusMinutes(30)); // Hạn 30 phút
+        resetToken.setFailedAttempts(0);
+        resetToken.setCreatedAt(LocalDateTime.now());
+        resetToken.setUpdatedAt(LocalDateTime.now());
+
+        authTokenRepository.save(resetToken);
+
+        String cleanBaseUrl = baseUrl != null && baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
+        String resetLink = (cleanBaseUrl != null ? cleanBaseUrl : "") + "/reset-password?token=" + rawToken;
+        emailService.sendPasswordResetEmail(user.getEmail(), resetLink);
+    }
+
+    @Override
+    public boolean isPasswordResetTokenValid(String rawToken) {
+        if (rawToken == null || rawToken.trim().isEmpty()) {
+            return false;
+        }
+
+        String tokenHash = TokenUtil.sha256Hex(rawToken.trim());
+        Optional<AuthToken> tokenOpt = authTokenRepository.findByTokenHash(tokenHash);
+        if (tokenOpt.isEmpty()) {
+            return false;
+        }
+
+        AuthToken token = tokenOpt.get();
+        if (token.getType() != TokenType.PASSWORD_RESET) {
+            return false;
+        }
+        if (token.getUsedAt() != null) {
+            return false;
+        }
+        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
+            return false;
+        }
+
+        return true;
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(String rawToken, String newPassword, String confirmPassword) {
+        if (newPassword == null || newPassword.length() < 8) {
+            throw new IllegalArgumentException("Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số.");
+        }
+
+        if (!PASSWORD_PATTERN.matcher(newPassword).matches()) {
+            throw new IllegalArgumentException("Mật khẩu phải chứa ít nhất một chữ hoa, một chữ thường và một chữ số.");
+        }
+
+        if (confirmPassword == null || !confirmPassword.equals(newPassword)) {
+            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
+        }
+
+        if (!isPasswordResetTokenValid(rawToken)) {
+            throw new IllegalArgumentException("Liên kết không còn hiệu lực hoặc đã hết hạn.");
+        }
+
+        String tokenHash = TokenUtil.sha256Hex(rawToken.trim());
+        AuthToken token = authTokenRepository.findByTokenHash(tokenHash)
+                .orElseThrow(() -> new IllegalArgumentException("Liên kết không còn hiệu lực hoặc đã hết hạn."));
+
+        User user = token.getUser();
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setFailedLoginCount(0);
+        user.setLockUntil(null);
+
+        token.setUsedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+        authTokenRepository.save(token);
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(String email, ChangePasswordForm form) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Email không hợp lệ.");
+        }
+
+        User user = userRepository.findByEmail(email.trim().toLowerCase())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng."));
+
+        // Kiểm tra mật khẩu hiện tại
+        if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu hiện tại không đúng.");
+        }
+
+        // Mật khẩu mới phải khác mật khẩu hiện tại
+        if (form.getNewPassword().equals(form.getCurrentPassword()) ||
+                passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
+            throw new IllegalArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
+        }
+
+        // Kiểm tra độ mạnh mật khẩu mới
+        if (form.getNewPassword() == null || form.getNewPassword().length() < 8 ||
+                !PASSWORD_PATTERN.matcher(form.getNewPassword()).matches()) {
+            throw new IllegalArgumentException("Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số.");
+        }
+
+        // Kiểm tra mật khẩu nhập lại
+        if (!form.getNewPassword().equals(form.getConfirmPassword())) {
+            throw new IllegalArgumentException("Mật khẩu nhập lại không khớp.");
+        }
+
+        // Lưu mật khẩu mới BCrypt (giữ nguyên failedLoginCount, không đăng xuất thiết bị khác)
+        user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
+        userRepository.save(user);
+    }
+
 }

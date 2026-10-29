@@ -74,4 +74,17 @@ public class EmailServiceImpl implements EmailService {
             return false;
         }
     }
+
+    @Override
+    public void sendPasswordResetEmail(String toEmail, String resetLink) {
+        String body = "Xin chào,\n\nChúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản VietMate của bạn.\n"
+                + "Vui lòng nhấp vào liên kết dưới đây để tạo mật khẩu mới:\n" + resetLink + "\n\n"
+                + "Liên kết này có hiệu lực trong vòng 30 phút. Nếu bạn không gửi yêu cầu này, vui lòng bỏ qua email.\n\n"
+                + "Trân trọng,\nĐội ngũ VietMate";
+        boolean sent = send(toEmail, "VietMate - Yêu cầu đặt lại mật khẩu", body);
+        if (!sent) {
+            // Development without SMTP: the link is only printed here so that UC005 can still be tested.
+            log.warn("[DEV] Password reset link for {}: {} (valid 30 minutes)", toEmail, resetLink);
+        }
+    }
 }

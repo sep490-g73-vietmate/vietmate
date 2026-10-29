@@ -4,6 +4,7 @@ package com.vietmate.common.mail;
 public interface EmailService {
 
     void sendVerificationEmail(String toEmail, String code);
+    void sendPasswordResetEmail(String toEmail, String resetLink);
 
     /**
      * Sends a plain-text email. Never throws: a failure is logged and reported by the return value,

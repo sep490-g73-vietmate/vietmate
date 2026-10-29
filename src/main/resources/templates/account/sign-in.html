@@ -53,11 +53,27 @@
         </div>
       </div>
 
+      <!-- Deactivated Alert State (UC016) -->
+      <div class="vm-alert vm-alert--success" th:if="${param.deactivated}">
+        <div class="vm-alert__body">
+          <strong>Tài khoản đã được vô hiệu hóa</strong>
+          <span>Tài khoản đã được vô hiệu hóa thành công. Đăng nhập lại để kích hoạt.</span>
+        </div>
+      </div>
+
       <!-- Verified Alert State -->
       <div class="vm-alert vm-alert--success" th:if="${param.verified}">
         <div class="vm-alert__body">
           <strong>Xác thực email thành công!</strong>
           <span>Tài khoản của bạn đã được kích hoạt. Hãy đăng nhập để bắt đầu hành trình.</span>
+        </div>
+      </div>
+
+      <!-- Reset Password Success Alert State -->
+      <div class="vm-alert vm-alert--success" th:if="${param.reset_success}">
+        <div class="vm-alert__body">
+          <strong>Đặt lại mật khẩu thành công!</strong>
+          <span>Vui lòng đăng nhập bằng mật khẩu mới của bạn.</span>
         </div>
       </div>
 

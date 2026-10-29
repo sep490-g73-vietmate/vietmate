@@ -62,8 +62,7 @@ public class SecurityConfig {
                     "/forgot-password",
                     "/reset-password",
                     "/reset-password/**",
-                    "/dev/**",
-                    "/users/**"
+                    "/dev/**"
                 ).permitAll()
                 // Guests browse public trips and recommended trips (UC006 – UC009); joining, favourites,
                 // comparison and reports still need an account.
