@@ -20,11 +20,11 @@ import com.vietmate.ai.service.PlaceEmbeddingService;
 /**
  * Evaluates Gemini embeddings + Qdrant on the real place database.
  * Needs MySQL, GEMINI_API_KEY and QDRANT_* in .env.
- * Run: ./mvnw test -Dtest=PlaceSemanticSearchEvaluationTest
+ * Run: ./mvnw test -Dtest=PlaceSemanticSearchEvaluationIT
  */
 @SpringBootTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class PlaceSemanticSearchEvaluationTest {
+class PlaceSemanticSearchEvaluationIT {
 
     @Autowired
     private EmbeddingService embeddingService;

@@ -2167,3 +2167,37 @@ h1 {
 
 
 
+
+/* Classes used by the account pages but missing until 30/10 (review of the merged pages) */
+.vm-btn--secondary {
+  background: var(--vm-surface);
+  color: var(--vm-text);
+  border: 1px solid var(--vm-border);
+}
+
+.vm-btn--secondary:hover {
+  border-color: var(--vm-primary);
+  color: var(--vm-primary);
+}
+
+.vm-btn--danger {
+  background: var(--vm-error);
+  color: #fff;
+}
+
+.vm-btn--danger:hover {
+  filter: brightness(0.92);
+}
+
+.vm-field__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vm-text-2);
+}
+
+/* .vm-card is 460 px wide for the sign-in / register box; inside the account pages and the
+   other full pages a card takes the width of its column (account mockups, Figma Iter1). */
+.vm-account-content .vm-card,
+.vm-admin-main .vm-card {
+  max-width: none;
+}

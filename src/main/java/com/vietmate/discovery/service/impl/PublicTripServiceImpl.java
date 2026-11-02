@@ -118,9 +118,9 @@ public class PublicTripServiceImpl implements PublicTripService {
         Double rating = reviewRepository.getAverageRatingForUser(trip.getOwnerId());
         Long reviews = reviewRepository.countReviewsForUser(trip.getOwnerId());
         DiscoveryViews.Criteria c = criteria == null ? null : new DiscoveryViews.Criteria(criteria.getMinAge(), criteria.getMaxAge(),
-                criteria.getGender(), criteria.getMinBudget(), criteria.getMaxBudget(), criteria.getInterests(),
+                criteria.getGender(), criteria.getMinBudget(), criteria.getMaxBudget(), displayList(criteria.getInterests()),
                 criteria.getTravelStyle(), criteria.getOpenSlots());
-        return new DiscoveryViews.TripDetail(card, trip.getDescription(), trip.getInterests(), c, days,
+        return new DiscoveryViews.TripDetail(card, trip.getDescription(), displayList(trip.getInterests()), c, days,
                 rating, reviews == null ? 0 : reviews, owner == null ? null : owner.getAvatarUrl(),
                 mine, refusal == null, refusal, viewerId != null && permissionService.isActiveMember(tripId, viewerId));
     }
@@ -200,5 +200,21 @@ public class PublicTripServiceImpl implements PublicTripService {
                     favorites.contains(t.getId()), stillPublic));
         }
         return cards;
+    }
+
+    /** Interests are stored as a JSON array (["Leo núi","Chụp ảnh"]); pages show them as "Leo núi, Chụp ảnh". */
+    static String displayList(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String body = raw.trim();
+        if (body.startsWith("[") && body.endsWith("]")) {
+            body = body.substring(1, body.length() - 1);
+        }
+        String list = Arrays.stream(body.split("[,;]"))
+                .map(s -> s.replace("\"", "").trim())
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.joining(", "));
+        return list.isEmpty() ? null : list;
     }
 }

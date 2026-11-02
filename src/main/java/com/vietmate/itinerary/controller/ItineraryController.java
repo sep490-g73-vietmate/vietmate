@@ -43,14 +43,23 @@ public class ItineraryController {
     }
 
     @GetMapping
-    public String list(Authentication auth, Model model) {
+    public String list(@RequestParam(defaultValue = "false") boolean create, Authentication auth, Model model) {
+        if (create) {
+            return "redirect:/itineraries/new";   // old links of the dashboard
+        }
         Long userId = currentUserService.requireUserId(auth.getName());
         model.addAttribute("itineraries", itineraryService.listMine(userId));
+        return "itinerary/my-itineraries";
+    }
+
+    /** UC027 create page (mockup "Tạo lịch trình mới"); the AI choice stays locked until UC042 is built. */
+    @GetMapping("/new")
+    public String newItinerary(Model model) {
         if (!model.containsAttribute("form")) {
             model.addAttribute("form", new ItineraryForm());
         }
         model.addAttribute("styles", TripTravelStyle.values());
-        return "itinerary/my-itineraries";
+        return "itinerary/new-itinerary";
     }
 
     @PostMapping
@@ -66,10 +75,8 @@ public class ItineraryController {
                 model.addAttribute("errorMessage", e.getMessage());
             }
         }
-        model.addAttribute("itineraries", itineraryService.listMine(userId));
         model.addAttribute("styles", TripTravelStyle.values());
-        model.addAttribute("openCreate", true);
-        return "itinerary/my-itineraries";
+        return "itinerary/new-itinerary";
     }
 
     @GetMapping("/{id}")

@@ -3,7 +3,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Lịch trình của tôi')}"></head>
 <body>
-<header th:replace="~{layout/main :: header('dashboard')}"></header>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
 <style th:replace="~{itinerary/fragments/style :: style}"></style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
@@ -19,59 +19,12 @@
         <h1>Lịch trình của tôi</h1>
         <p class="it-sub">Lịch trình bạn tạo và các chuyến đi bạn đang tham gia.</p>
       </div>
-      <a class="vm-btn vm-btn--ghost" th:href="@{/trips/new}">Tạo bằng AI</a>
+      <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-    <details class="it-box" th:open="${openCreate != null}">
-      <summary style="cursor: pointer; font-weight: 600;">+ Tạo lịch trình thủ công</summary>
-      <form class="it-form" style="margin-top: 16px;" th:action="@{/itineraries}" th:object="${form}" method="post">
-        <div class="it-wide">
-          <label for="title">Tên lịch trình *</label>
-          <input id="title" th:field="*{title}" maxlength="150" placeholder="Ví dụ: Đà Lạt cuối tuần">
-          <div class="it-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
-        </div>
-        <div>
-          <label for="destination">Điểm đến *</label>
-          <input id="destination" th:field="*{destination}" maxlength="150" placeholder="Đà Lạt">
-          <div class="it-err" th:if="${#fields.hasErrors('destination')}" th:errors="*{destination}"></div>
-        </div>
-        <div>
-          <label for="startDate">Ngày bắt đầu *</label>
-          <input id="startDate" type="date" th:field="*{startDate}">
-          <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
-        </div>
-        <div>
-          <label for="endDate">Ngày kết thúc *</label>
-          <input id="endDate" type="date" th:field="*{endDate}">
-          <div class="it-err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
-        </div>
-        <div>
-          <label for="partySize">Số người *</label>
-          <input id="partySize" type="number" min="1" max="50" th:field="*{partySize}">
-          <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
-        </div>
-        <div>
-          <label for="budget">Ngân sách (đồng)</label>
-          <input id="budget" type="number" min="0" step="1000" th:field="*{budget}">
-          <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
-        </div>
-        <div>
-          <label for="travelStyle">Phong cách</label>
-          <select id="travelStyle" th:field="*{travelStyle}">
-            <option value="">Không chọn</option>
-            <option th:each="s : ${styles}" th:value="${s}" th:text="#{${'itinerary.style.' + s}}">BALANCED</option>
-          </select>
-        </div>
-        <div class="it-wide">
-          <label for="interests">Sở thích</label>
-          <input id="interests" th:field="*{interests}" maxlength="500" placeholder="Thiên nhiên, ẩm thực, cà phê">
-        </div>
-        <div class="it-wide"><button class="vm-btn vm-btn--primary" type="submit">Tạo lịch trình</button></div>
-      </form>
-    </details>
 
     <p class="it-empty" th:if="${#lists.isEmpty(itineraries)}">Bạn chưa có lịch trình nào. Hãy tạo lịch trình đầu tiên.</p>
     <div class="it-grid">

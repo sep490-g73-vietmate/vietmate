@@ -86,6 +86,15 @@ class ItineraryControllerTest {
     }
 
     @Test
+    void createPageLocksTheAiChoice() throws Exception {
+        mockMvc.perform(get("/itineraries/new").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(view().name("itinerary/new-itinerary"))
+                .andExpect(content().string(containsString("Sắp ra mắt")))
+                .andExpect(content().string(containsString("Tạo lịch trình")));
+    }
+
+    @Test
     void createRedirectsToTheNewItinerary() throws Exception {
         when(itineraryService.create(eq(1L), any(ItineraryForm.class))).thenReturn(10L);
 
@@ -100,7 +109,7 @@ class ItineraryControllerTest {
     void createWithMissingFieldsShowsTheForm() throws Exception {
         mockMvc.perform(post("/itineraries").with(user(EMAIL)).with(csrf()).param("title", ""))
                 .andExpect(status().isOk())
-                .andExpect(view().name("itinerary/my-itineraries"))
+                .andExpect(view().name("itinerary/new-itinerary"))
                 .andExpect(model().attributeHasFieldErrors("form", "title", "destination", "startDate", "endDate"));
         verify(itineraryService, never()).create(any(), any());
     }

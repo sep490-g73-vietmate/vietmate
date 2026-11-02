@@ -90,9 +90,10 @@ class LayoutNavigationTest {
                 .andExpect(content().string(containsString("Đăng nhập")))
                 .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                .andExpect(content().string(containsString("Điều khoản dịch vụ")))
-                .andExpect(content().string(containsString("Chính sách bảo mật")))
-                .andExpect(content().string(containsString("Hỗ trợ")));
+                // no terms / privacy / help pages in the SRS, and no Google sign-in
+                .andExpect(content().string(not(containsString("/terms"))))
+                .andExpect(content().string(not(containsString("/help"))))
+                .andExpect(content().string(not(containsString("oauth2/authorization/google"))));
     }
 
     @Test
@@ -113,6 +114,9 @@ class LayoutNavigationTest {
                 .andExpect(content().string(containsString("/id-verifications")))
                 .andExpect(content().string(containsString("/account/deactivate")))
                 .andExpect(content().string(containsString("Vô hiệu hóa tài khoản")))
+                .andExpect(content().string(containsString("An Nguyen")))
+                .andExpect(content().string(containsString("function toggleUserDropdown")))
+                .andExpect(content().string(containsString("class=\"vm-brand\" href=\"/dashboard\"")))
                 .andExpect(content().string(containsString("© 2026 VietMate")));
     }
 

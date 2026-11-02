@@ -1,5 +1,5 @@
 /**
- * Module <b>common</b> – keeper: Tỉnh (config, security, exception, mail, storage, job, util) + Long (web: layout, landing page, CSS).
+ * Module <b>common</b> – keeper: Tỉnh (config, security, exception, mail, storage, job, util) + Long (web: layout, CSS). SCR-01 landing page coded by Bắc (29/10).
  * <p>Shared infrastructure used by every module. Sub-packages: config, security, exception, mail (Gmail SMTP sender, API-06), util, web (landing page, dev index).</p>
  * <ul>
  *   <li>Features / use cases: Shared; –</li>
