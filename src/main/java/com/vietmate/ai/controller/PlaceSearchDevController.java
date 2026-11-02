@@ -25,18 +25,48 @@ public class PlaceSearchDevController {
         this.placeService = placeService;
     }
 
-    /** Re-read PLACE_DB places from MySQL and upsert them into Qdrant. */
+    /**
+     * Start syncing PLACE_DB places from MySQL to Qdrant in the background.
+     * Returns immediately so the browser never times out and retries a second thread.
+     */
     @GetMapping("/reindex")
     public Map<String, Object> reindex(@RequestParam(defaultValue = "false") boolean recreate) {
-        int count = placeService.indexAllPlaces(recreate);
-        return Map.of("collection", placeService.collection(), "indexed", count, "recreated", recreate);
+        boolean started = placeService.startAsyncIndex(recreate);
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("collection", placeService.collection());
+        body.put("startedNewRun", started);
+        body.put("running", placeService.isRunning());
+        body.put("progress", placeService.progressMessage());
+        return body;
     }
 
-    /** Semantic search, e.g. /dev/ai/places/search?q=biển đẹp&province=Đà Nẵng&limit=5 */
+    /** Semantic search, e.g. /dev/ai/places/search?q=bãi biển miền nam&limit=5&minScore=0.25&explain=true */
     @GetMapping("/search")
     public List<PlaceSearchResult> search(@RequestParam String q,
                                           @RequestParam(required = false) String province,
-                                          @RequestParam(defaultValue = "5") int limit) {
-        return placeService.search(q, province, Math.min(Math.max(limit, 1), 50));
+                                          @RequestParam(defaultValue = "5") int limit,
+                                          @RequestParam(defaultValue = "0.25") double minScore,
+                                          @RequestParam(defaultValue = "false") boolean explain) {
+        return placeService.search(q, province, Math.min(Math.max(limit, 1), 50), minScore, explain);
+    }
+
+    /** Show the real cause (incl. the Gemini / Qdrant error body) instead of a bare 500 page. */
+    @org.springframework.web.bind.annotation.ExceptionHandler(Exception.class)
+    public org.springframework.http.ResponseEntity<Map<String, Object>> onError(Exception ex) {
+        Map<String, Object> body = new java.util.LinkedHashMap<>();
+        body.put("error", ex.getClass().getSimpleName());
+        body.put("message", String.valueOf(ex.getMessage()));
+        if (ex instanceof org.springframework.web.client.RestClientResponseException r) {
+            body.put("remoteStatus", r.getStatusCode().value());
+            body.put("remoteBody", r.getResponseBodyAsString());
+        }
+        Throwable root = ex;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        if (root != ex) {
+            body.put("rootCause", root.getClass().getSimpleName() + ": " + root.getMessage());
+        }
+        return org.springframework.http.ResponseEntity.internalServerError().body(body);
     }
 }

@@ -34,7 +34,7 @@ class PlaceSemanticSearchEvaluationTest {
 
     @BeforeAll
     void indexPlaces() {
-        int count = placeService.indexAllPlaces(true);
+        int count = placeService.indexAllPlaces(false).totalPlaces();
         System.out.println("Indexed places: " + count);
         assertTrue(count > 0, "places table has no PLACE_DB rows");
     }
