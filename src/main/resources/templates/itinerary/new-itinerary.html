@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!-- UC027 Create an itinerary manually. Owner: Bắc. Layout follows the iteration 1 mockup "Tạo lịch trình mới";
+     the "Tạo bằng AI" choice (UC042, iteration 2) is shown but locked until the AI flow is built. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Tạo lịch trình mới')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style>
+  .nw-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .nw-top h1 { margin: 0; font-size: 30px; }
+  .nw-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  @media (max-width: 720px) { .nw-modes { grid-template-columns: 1fr; } }
+  .nw-mode { position: relative; border: 1px solid var(--vm-border); border-radius: 14px; background: var(--vm-surface); padding: 18px 20px; }
+  .nw-mode h3 { margin: 10px 0 6px; font-size: 18px; }
+  .nw-mode p { margin: 0; color: var(--vm-text-3); font-size: 14px; }
+  .nw-mode--on { border: 2px solid var(--vm-primary); background: #f5f8ff; }
+  .nw-mode--off { opacity: .6; cursor: not-allowed; }
+  .nw-pill { position: absolute; top: 16px; right: 16px; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--vm-surface-alt); color: var(--vm-text-2); }
+  .nw-pill--on { background: var(--vm-primary); color: #fff; }
+  .nw-ico { width: 40px; height: 40px; border-radius: 10px; background: var(--vm-bg); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .nw-card { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 24px; }
+  .nw-card h2 { margin: 0; font-size: 20px; }
+  .nw-sub { color: var(--vm-text-3); font-size: 13px; margin: 2px 0 18px; }
+  .nw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .nw-row { grid-template-columns: 1fr; } }
+  .nw-card label.l { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  .nw-card input[type=text], .nw-card input[type=date], .nw-card input[type=number], .nw-card textarea { width: 100%; box-sizing: border-box; height: 44px; border: 1px solid var(--vm-border); border-radius: 10px; padding: 0 12px; font: inherit; background: #fff; }
+  .nw-card textarea { height: 72px; padding: 10px 12px; }
+  .nw-chip-tag { font-size: 12px; font-weight: 600; color: #15803d; background: #dcfce7; border-radius: 999px; padding: 1px 8px; }
+  .nw-prefs { margin-top: 20px; border: 1px solid var(--vm-border); border-radius: 12px; padding: 18px; background: var(--vm-bg); }
+  .nw-prefs h3 { margin: 0; font-size: 16px; }
+  .nw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .nw-chips label { cursor: pointer; }
+  .nw-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .nw-chips span { display: inline-block; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--vm-border); background: #fff; font-size: 13px; }
+  .nw-chips input:checked + span { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; }
+  .nw-pace { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+  @media (max-width: 720px) { .nw-pace { grid-template-columns: 1fr; } }
+  .nw-pace label { cursor: pointer; }
+  .nw-pace input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .nw-pace div { border: 1px solid var(--vm-border); border-radius: 10px; background: #fff; padding: 12px 14px; height: 100%; box-sizing: border-box; }
+  .nw-pace b { display: block; font-size: 14px; }
+  .nw-pace small { color: var(--vm-text-3); font-size: 12px; }
+  .nw-pace input:checked + div { border: 2px solid var(--vm-primary); background: #f5f8ff; }
+  .nw-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--vm-border); }
+  .nw-foot small { color: var(--vm-text-3); }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container" style="max-width: 900px;">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/dashboard}">Bảng điều khiển</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Tạo lịch trình mới</span>
+    </nav>
+    <div class="nw-top">
+      <div>
+        <h1>Tạo lịch trình mới</h1>
+        <p class="it-sub">Bắt đầu lên kế hoạch cho chuyến đi tiếp theo. Bạn là chủ chuyến và có thể mời thành viên sau khi tạo.</p>
+      </div>
+      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/itineraries}">← Quay lại</a>
+    </div>
+
+    <div class="nw-modes">
+      <div class="nw-mode nw-mode--on">
+        <span class="nw-pill nw-pill--on">Đang chọn</span>
+        <div class="nw-ico">📝</div>
+        <h3>Lịch trình trống</h3>
+        <p>Tự thiết kế từng điểm dừng, giờ đi và chi phí cho từng ngày.</p>
+      </div>
+      <div class="nw-mode nw-mode--off" aria-disabled="true" title="Chức năng tạo lịch trình bằng AI đang được phát triển">
+        <span class="nw-pill">Sắp ra mắt</span>
+        <div class="nw-ico">🤖</div>
+        <h3>Tạo bằng AI</h3>
+        <p>VietMate AI gợi ý lịch trình theo điểm đến, ngày đi và ngân sách, rồi kiểm tra tính khả thi.</p>
+      </div>
+    </div>
+
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <form class="nw-card" th:action="@{/itineraries}" th:object="${form}" method="post" id="nwForm">
+      <h2>Thông tin cơ bản chuyến đi</h2>
+      <p class="nw-sub">Hệ thống tạo sẵn từng ngày từ ngày đi đến ngày về.</p>
+
+      <label class="l" for="title">Tên chuyến *</label>
+      <input type="text" id="title" th:field="*{title}" maxlength="150" placeholder="Ví dụ: Khám phá Đà Lạt cùng hội bạn">
+      <div class="it-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+
+      <label class="l" for="destination">Điểm đến *</label>
+      <input type="text" id="destination" th:field="*{destination}" maxlength="150" placeholder="Ví dụ: Đà Lạt, Lâm Đồng">
+      <div class="it-err" th:if="${#fields.hasErrors('destination')}" th:errors="*{destination}"></div>
+
+      <div class="nw-row">
+        <div>
+          <label class="l" for="startDate">Ngày đi *</label>
+          <input type="date" id="startDate" th:field="*{startDate}">
+          <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
+        </div>
+        <div>
+          <label class="l" for="endDate"><span>Ngày về *</span><span class="nw-chip-tag" id="nwNights" hidden></span></label>
+          <input type="date" id="endDate" th:field="*{endDate}">
+          <div class="it-err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
+        </div>
+      </div>
+
+      <div class="nw-row">
+        <div>
+          <label class="l" for="budget">Ngân sách dự kiến cả nhóm (đồng)</label>
+          <input type="number" id="budget" th:field="*{budget}" min="0" step="1000" placeholder="Ví dụ: 9000000">
+          <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
+          <small class="nw-sub" id="nwPerPerson" style="display:block;margin:4px 0 0;"></small>
+        </div>
+        <div>
+          <label class="l" for="partySize">Số người đi *</label>
+          <input type="number" id="partySize" th:field="*{partySize}" min="1" max="50">
+          <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
+        </div>
+      </div>
+
+      <label class="l" for="description">Mô tả</label>
+      <textarea id="description" th:field="*{description}" maxlength="1000" placeholder="Mục tiêu chuyến đi, ghi chú cho cả nhóm"></textarea>
+
+      <div class="nw-prefs">
+        <h3>Sở thích &amp; phong cách chuyến đi</h3>
+        <p class="nw-sub" style="margin-bottom: 0;">Dùng để gợi ý chuyến phù hợp và cho AI ở các bước sau.</p>
+        <div class="nw-chips">
+          <label th:each="i : ${ {'Thiên nhiên', 'Ẩm thực', 'Cà phê', 'Văn hóa & Lịch sử', 'Biển', 'Leo núi', 'Chụp ảnh', 'Nghỉ dưỡng'} }">
+            <input type="checkbox" class="nw-int" th:value="${i}"
+                   th:checked="${form.interests != null and #strings.contains(form.interests, i)}"><span th:text="${i}">Ẩm thực</span>
+          </label>
+        </div>
+        <input type="text" id="nwOther" maxlength="200" placeholder="Sở thích khác, cách nhau bằng dấu phẩy" style="height: 38px;">
+        <input type="hidden" th:field="*{interests}" id="nwInterests">
+
+        <p style="margin: 16px 0 0; font-size: 13px; font-weight: 600;">Nhịp độ di chuyển mong muốn</p>
+        <div class="nw-pace">
+          <label th:each="s : ${styles}">
+            <input type="radio" th:field="*{travelStyle}" th:value="${s}">
+            <div>
+              <b th:text="#{${'itinerary.style.' + s}}">Cân bằng</b>
+              <small th:text="${s.name() == 'RELAXED'} ? '1 – 2 điểm/ngày, nhiều thời gian nghỉ.'
+                     : (${s.name() == 'BALANCED'} ? '3 – 4 điểm/ngày, cân đối tham quan và ăn uống.' : '5+ điểm/ngày, đi nhiều nơi nhất có thể.')">3 – 4 điểm/ngày</small>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="nw-foot">
+        <small>🔒 Chỉ chủ chuyến sửa lịch trình; thành viên xem và góp ý.</small>
+        <button class="vm-btn vm-btn--primary" type="submit">Tạo lịch trình</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const form = document.getElementById('nwForm');
+    const hidden = document.getElementById('nwInterests');
+    const other = document.getElementById('nwOther');
+    const chips = Array.from(document.querySelectorAll('.nw-int'));
+    // keep the free-text part of a previously entered value
+    const chosen = new Set(chips.filter(c => c.checked).map(c => c.value));
+    if (hidden.value) {
+      other.value = hidden.value.split(',').map(s => s.trim()).filter(s => s && !chosen.has(s)).join(', ');
+    }
+    form.addEventListener('submit', function () {
+      const list = chips.filter(c => c.checked).map(c => c.value)
+        .concat(other.value.split(',').map(s => s.trim()).filter(Boolean));
+      hidden.value = list.join(', ');
+    });
+
+    const start = document.getElementById('startDate'), end = document.getElementById('endDate');
+    const nights = document.getElementById('nwNights');
+    const budget = document.getElementById('budget'), size = document.getElementById('partySize');
+    const perPerson = document.getElementById('nwPerPerson');
+    function refresh() {
+      if (start.value && end.value && end.value >= start.value) {
+        const d = Math.round((new Date(end.value) - new Date(start.value)) / 86400000) + 1;
+        nights.textContent = d + ' ngày ' + (d - 1) + ' đêm';
+        nights.hidden = false;
+      } else {
+        nights.hidden = true;
+      }
+      const b = Number(budget.value), n = Number(size.value);
+      perPerson.textContent = b > 0 && n > 0 ? '~' + Math.round(b / n).toLocaleString('vi-VN') + ' đ/người' : '';
+    }
+    [start, end, budget, size].forEach(e => e.addEventListener('input', refresh));
+    refresh();
+  })();
+</script>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

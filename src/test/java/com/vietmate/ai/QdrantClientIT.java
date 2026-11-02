@@ -14,10 +14,10 @@ import com.vietmate.ai.service.QdrantClient;
 /**
  * Talks to the real Qdrant Cloud cluster from .env (QDRANT_URL, QDRANT_API_KEY).
  * Uses fake 4-dimensional vectors, so no embedding model is needed.
- * Run: ./mvnw test -Dtest=QdrantClientIntegrationTest
+ * Run: ./mvnw test -Dtest=QdrantClientIT
  */
 @SpringBootTest(classes = QdrantClient.class)
-class QdrantClientIntegrationTest {
+class QdrantClientIT {
 
     private static final String COLLECTION = "vietmate_test_" + System.currentTimeMillis();
 

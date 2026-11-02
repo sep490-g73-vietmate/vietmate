@@ -79,11 +79,8 @@ class DashboardControllerTest {
     }
 
     @Test
-    void createLinkOpensTheCreateForm() throws Exception {
-        when(itineraryService.listMine(1L)).thenReturn(List.of());
-
+    void oldCreateLinkGoesToTheCreatePage() throws Exception {
         mockMvc.perform(get("/itineraries").param("create", "true").with(user(EMAIL)))
-                .andExpect(status().isOk())
-                .andExpect(model().attribute("openCreate", true));
+                .andExpect(redirectedUrl("/itineraries/new"));
     }
 }
