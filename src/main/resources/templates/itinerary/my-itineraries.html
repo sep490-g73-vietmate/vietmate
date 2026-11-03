@@ -19,7 +19,10 @@
         <h1>Lịch trình của tôi</h1>
         <p class="it-sub">Lịch trình bạn tạo và các chuyến đi bạn đang tham gia.</p>
       </div>
-      <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
+      <div class="it-tools">
+        <a class="vm-btn vm-btn--secondary" th:href="@{/invitations}">Lời mời của tôi</a>
+        <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
+      </div>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>

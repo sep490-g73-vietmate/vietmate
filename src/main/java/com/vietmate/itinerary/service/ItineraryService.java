@@ -6,6 +6,7 @@ import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
 import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.dto.TripBrief;
 import com.vietmate.itinerary.entity.TransportFileKind;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -44,6 +45,18 @@ public interface ItineraryService {
 
     /** Moves an activity one place up or down in its day; the times then follow the new order (GBR-20). */
     void moveActivity(Long tripId, Long activityId, Long userId, Direction direction);
+
+    /** Drag and drop on the day page (UC035): the given order becomes the order of the day, the times follow (GBR-20); a locked activity keeps its place. */
+    void reorderActivities(Long tripId, Long dayId, Long userId, List<Long> activityIds);
+
+    /** Basic facts of a trip for other modules; no permission check. */
+    TripBrief brief(Long tripId);
+
+    /** A second ACTIVE member makes the itinerary a trip: DRAFT becomes UPCOMING and never returns (DR-52). */
+    void promoteToTrip(Long tripId);
+
+    /** The last place was taken: the trip leaves the public list (DR-12). */
+    void takeOffPublicList(Long tripId);
 
     /** Locks or unlocks an activity (DR-10). */
     void toggleLock(Long tripId, Long activityId, Long userId);

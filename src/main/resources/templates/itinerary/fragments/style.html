@@ -65,6 +65,47 @@
   details.it-more > summary { list-style: none; display: inline-block; border: 1px dashed var(--vm-border); border-radius: 8px; padding: 6px 12px; font-size: 13px; }
   details.it-more > summary::-webkit-details-marker { display: none; }
   details.it-more[open] > summary { border-style: solid; }
+  /* Day tabs, timeline with arrows and drag and drop (UC035) */
+  .it-tabs { display: flex; gap: 8px; overflow-x: auto; background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 8px; margin-bottom: 12px; }
+  .it-tab { flex: 0 0 auto; display: block; padding: 8px 16px; border-radius: 10px; color: var(--vm-text-2); text-decoration: none; }
+  .it-tab b { display: block; font-size: 14px; }
+  .it-tab small { font-size: 12px; }
+  .it-tab:hover { background: var(--vm-bg); }
+  .it-tab--on, .it-tab--on:hover { background: var(--vm-primary); color: #fff; }
+  .it-daybar { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; background: var(--vm-primary-tint); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; font-size: 14px; }
+  .it-daybar small { margin-left: auto; color: var(--vm-text-3); }
+  .it-daygrid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .it-daygrid { grid-template-columns: minmax(0, 1fr); } }
+  .it-timeline .it-act { margin-bottom: 0; }
+  .it-timeline--edit .it-act[draggable="true"] { cursor: grab; }
+  .it-act--drag { opacity: .45; }
+  .it-act--over { border-color: var(--vm-primary); box-shadow: 0 0 0 2px var(--vm-primary-tint); }
+  .it-grip { position: absolute; left: 20px; top: 42px; color: var(--vm-text-3); font-size: 16px; line-height: 1; }
+  .it-leg { display: flex; align-items: center; gap: 8px; margin-left: 20px; padding: 8px 0 8px 18px; border-left: 2px dashed var(--vm-primary); font-size: 13px; color: var(--vm-text-2); }
+  .it-leg__arrow { color: var(--vm-primary); font-weight: 700; margin-left: -27px; background: var(--vm-bg); padding: 0 2px; }
+  .it-leg__link { margin-left: auto; font-size: 12px; }
+  .it-emptyday { text-align: center; border: 1px dashed var(--vm-border); border-radius: 10px; padding: 28px 16px; margin-bottom: 12px; background: var(--vm-surface); }
+  .it-emptyday p { margin: 4px 0 0; color: var(--vm-text-3); font-size: 14px; }
+  .it-addbox { margin-top: 14px; }
+  .it-dayside { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 84px; }
+  @media (max-width: 900px) { .it-dayside { position: static; } }
+  .it-mapbox, .it-stops { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 14px; }
+  .it-mapbox h3, .it-stops h3 { margin: 0 0 10px; font-size: 15px; }
+  .it-map { display: block; width: 100%; height: 260px; border: 0; border-radius: 8px; background: var(--vm-bg); }
+  .it-maplink { display: inline-block; margin-top: 8px; font-size: 13px; }
+  .it-stops ol { margin: 0; padding-left: 20px; font-size: 14px; }
+  .it-stops li { padding: 3px 0; }
+  .it-stops small { color: var(--vm-text-3); margin-left: 6px; }
+  /* Publish, members and invitation pages */
+  .it-two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .it-two { grid-template-columns: minmax(0, 1fr); } }
+  .it-box h2 { margin: 0 0 12px; font-size: 18px; }
+  .it-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--vm-border); }
+  .it-row:first-of-type { border-top: 0; }
+  .it-row__main { flex: 1; min-width: 0; }
+  .it-row__main small { display: block; color: var(--vm-text-3); }
+  .it-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--vm-primary-tint); color: var(--vm-primary-dark); display: flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto; object-fit: cover; }
+  .it-note { color: var(--vm-text-3); font-size: 13px; margin: 6px 0 0; }
 </style>
 </body>
 </html>

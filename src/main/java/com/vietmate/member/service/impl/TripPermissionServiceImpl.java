@@ -76,4 +76,14 @@ public class TripPermissionServiceImpl implements TripPermissionService {
         }
         memberRepository.save(new TripMember(tripId, userId, TripRole.OWNER));
     }
+
+    @Override
+    @Transactional
+    public void addMember(Long tripId, Long userId) {
+        TripMember member = memberRepository.findByTripIdAndUserId(tripId, userId)
+                .orElseGet(() -> new TripMember(tripId, userId, TripRole.MEMBER));
+        member.setStatus(MemberStatus.ACTIVE);
+        member.setLeftAt(null);
+        memberRepository.save(member);
+    }
 }

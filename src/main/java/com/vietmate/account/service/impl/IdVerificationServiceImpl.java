@@ -10,6 +10,7 @@ import com.vietmate.account.entity.VerificationStatus;
 import com.vietmate.account.repository.IdVerificationRepository;
 import com.vietmate.account.repository.UserRepository;
 import com.vietmate.account.service.IdPhotoStore;
+import com.vietmate.common.storage.FileStorageException;
 import com.vietmate.account.service.IdVerificationNotifier;
 import com.vietmate.account.service.IdVerificationService;
 import com.vietmate.account.service.VerificationRuleException;
@@ -153,7 +154,7 @@ public class IdVerificationServiceImpl implements IdVerificationService {
             v.setIdCardImagePath(null);
             photoStore.delete(v.getPortraitImagePath());
             v.setPortraitImagePath(null);
-        } catch (UncheckedIOException e) {
+        } catch (UncheckedIOException | FileStorageException e) {
             log.warn("Could not delete the photos of ID verification {}: {}", v.getId(), e.getMessage());
         }
     }

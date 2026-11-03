@@ -63,6 +63,10 @@ public class Trip {
     @Column(name = "share_token_hash", length = 64, unique = true)
     private String shareTokenHash;
 
+    /** Source of a copied itinerary (UC050). */
+    @Column(name = "copied_from_trip_id")
+    private Long copiedFromTripId;
+
     @Column(name = "feasibility_checked_at")
     private LocalDateTime feasibilityCheckedAt;
 
@@ -128,6 +132,8 @@ public class Trip {
     public void setPublishedAt(LocalDateTime publishedAt) { this.publishedAt = publishedAt; }
     public String getShareTokenHash() { return shareTokenHash; }
     public void setShareTokenHash(String shareTokenHash) { this.shareTokenHash = shareTokenHash; }
+    public Long getCopiedFromTripId() { return copiedFromTripId; }
+    public void setCopiedFromTripId(Long copiedFromTripId) { this.copiedFromTripId = copiedFromTripId; }
     public LocalDateTime getFeasibilityCheckedAt() { return feasibilityCheckedAt; }
     public void setFeasibilityCheckedAt(LocalDateTime feasibilityCheckedAt) { this.feasibilityCheckedAt = feasibilityCheckedAt; }
     public String getFeasibilityWarnings() { return feasibilityWarnings; }
