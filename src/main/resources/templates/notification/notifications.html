@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Notification Center – VietMate</title>
+  <style>
+@layer base {
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  main > :first-child { margin-top: 0 !important; }
+  main > :last-child { margin-bottom: 0 !important; }
+}
+::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<!-- SCR-36 Notification Center | module: notification | owner: Ánh | UC018. Notification data is loaded through NotificationService. -->
+<body class="bg-background font-body-md text-on-surface antialiased">
+<header class="fixed top-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="h-[72px] max-w-[1440px] mx-auto px-margin flex items-center justify-between">
+<div class="flex items-center gap-space-xl">
+<a class="flex items-center gap-space-sm group" data-path="bang-dieu-khien" href="#">
+<div class="w-10 h-10 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[24px]">near_me</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-primary-container tracking-tight">VietMate</span>
+<span class="material-symbols-outlined text-primary-container text-[16px]">explore</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-normal tracking-wide">Du lịch gắn kết</span>
+</div>
+</a>
+<nav class="hidden md:flex items-center gap-space-lg" data-active-classes="text-primary-container font-semibold">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="bang-dieu-khien" href="#">Bảng điều khiển</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="cam-nang-du-lich" href="#">Cẩm nang du lịch</a>
+</nav>
+</div>
+<div class="flex items-center gap-space-md">
+<button aria-label="Mở thông báo" class="relative w-10 h-10 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-all focus:outline-none" id="notification-bell-btn" onclick="document.getElementById('notification-drawer').classList.remove('translate-x-full'); document.getElementById('notification-backdrop').classList.remove('hidden');">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span th:if="${unreadCount > 0}" th:text="${unreadCount > 99 ? '99+' : unreadCount}" class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 bg-tertiary text-on-tertiary text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-surface-container-lowest leading-none">3</span>
+</button>
+<div class="relative group">
+<button class="flex items-center gap-space-sm pl-space-xs pr-space-sm py-1 rounded-xl hover:bg-surface-container-low transition-all focus:outline-none">
+<img alt="Minh Long" class="w-9 h-9 rounded-full object-cover ring-2 ring-primary-container/20" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3E7ldUMIkaQZZXywTCZgrEz_nIY9wxxgSGhdS2w1ah8IBsSQrU3optklnhSurCAf4Eh_rWQcgpEzrM_dhoAAOc5_0lqPWD9F0ERqdkCY1I9nwp9NEiUL7AYwESwPcjcrPwLB4XEtUTcbmPtj2EYPiTuAGk_HZG9ZDfvVO5p370MsvcGrA3ne5UzhEMnXIOOxpzv3IqdEHP-gwUfr30uFdmGZmNLN_Mr1ATvePSNXLwoBzJ43mXT7tXg"/>
+<div class="hidden sm:flex flex-col text-left">
+<span class="font-title-md text-body-md font-semibold text-on-surface leading-tight">Minh Long</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant leading-tight">Trưởng nhóm</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] transition-transform group-hover:rotate-180">expand_more</span>
+</button>
+<div class="absolute right-0 top-full pt-2 w-56 hidden group-hover:block z-50">
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_20px_25px_-5px_rgba(15,23,42,0.1),0_8px_10px_-6px_rgba(15,23,42,0.04)] border border-outline-variant/30 py-space-xs overflow-hidden">
+<div class="px-space-md py-space-sm border-b border-surface-container">
+<p class="font-title-md text-label-lg font-semibold text-on-surface">Minh Long</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">minhlong.travel@vietmate.vn</p>
+</div>
+<nav class="flex flex-col py-space-xs" data-active-classes="text-primary-container font-semibold bg-surface-container-low">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-space-sm transition-colors" data-path="ho-so" href="#">Hồ sơ cá nhân</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-space-sm transition-colors" data-path="ban-be" href="#">Bạn bè</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low px-space-md py-space-sm transition-colors" data-path="lich-su-chuyen-di" href="#">Lịch sử chuyến đi</a>
+</nav>
+<div class="border-t border-surface-container pt-space-xs">
+<a class="font-body-md text-body-md text-error hover:bg-error-container/30 px-space-md py-space-sm transition-colors flex items-center gap-space-xs" data-path="dang-xuat" href="#">Đăng xuất</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Notification Center Drawer Overlay -->
+<div class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 hidden transition-opacity" id="notification-backdrop" onclick="document.getElementById('notification-drawer').classList.add('translate-x-full'); this.classList.add('hidden');"></div>
+<aside aria-label="Trung tâm thông báo" class="fixed top-0 right-0 h-full w-full max-w-md bg-surface-container-lowest z-50 shadow-[0_20px_25px_-5px_rgba(15,23,42,0.15)] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col" id="notification-drawer">
+<div class="h-[72px] px-space-lg flex items-center justify-between border-b border-surface-container">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[20px]">notifications_active</span>
+</div>
+<div>
+<h2 class="font-title-md text-title-md text-on-surface">Trung tâm thông báo</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant" th:text="${unreadCount + ' thông báo mới chưa đọc'}">3 thông báo mới chưa đọc</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs">
+<form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post">
+<input type="hidden" name="page" th:value="${notificationPage.number}">
+<button aria-label="Đánh dấu đã đọc" type="submit" class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary-container hover:bg-surface-container transition-colors" title="Đánh dấu đã đọc tất cả">
+<span class="material-symbols-outlined text-[20px]">done_all</span>
+</button>
+</form>
+<button aria-label="Đóng" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="document.getElementById('notification-drawer').classList.add('translate-x-full'); document.getElementById('notification-backdrop').classList.add('hidden');">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-space-md flex flex-col gap-space-sm">
+<div th:each="notification, stat : ${notificationPage.content}" th:if="${stat.index < 3}" class="p-space-md rounded-xl bg-surface-container-low border border-primary-container/20 flex gap-space-md hover:bg-surface-container transition-colors">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]" th:switch="${notification.type.name()}">
+<span th:case="'INVITATION'">confirmation_number</span>
+<span th:case="'JOIN_REQUEST'">group_add</span>
+<span th:case="'REVIEW'">rate_review</span>
+<span th:case="'OWNER_ELECTION'">how_to_vote</span>
+<span th:case="'MESSAGE'">chat_bubble</span>
+<span th:case="'EXPENSE'">account_balance_wallet</span>
+<span th:case="'SETTLEMENT'">payments</span>
+<span th:case="'VERIFICATION'">verified_user</span>
+<span th:case="'REPORT'">report</span>
+<span th:case="'BANNER'">campaign</span>
+<span th:case="'AD_STATEMENT'">receipt_long</span>
+<span th:case="'AD_PAYMENT'">payments</span>
+<span th:case="*">notifications</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-space-xs mb-1">
+<h3 class="font-title-md text-body-md font-semibold text-on-surface truncate" th:text="${notification.title != null ? notification.title : 'Thông báo VietMate'}">Yêu cầu đánh giá chuyến đi</h3>
+<span th:if="${!notification.read}" class="w-2 h-2 rounded-full bg-tertiary shrink-0"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-2" th:text="${notification.content}">Nội dung thông báo</p>
+<span class="font-label-sm text-label-sm text-primary-container font-medium" th:text="${#temporals.format(notification.createdAt, 'dd/MM/yyyy HH:mm')}">10 phút trước</span>
+</div>
+</div>
+<div th:if="${notificationPage.empty}" class="p-space-md rounded-xl bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm">Bạn chưa có thông báo nào.</div>
+</div>
+<div class="p-space-md border-t border-surface-container bg-surface-container-lowest">
+<a th:href="@{/notifications}" class="block w-full py-2.5 px-space-md bg-surface-container-low hover:bg-surface-container text-on-surface text-label-lg font-label-lg rounded-xl transition-colors text-center">
+Xem tất cả thông báo
+</a>
+</div>
+</aside>
+<main class="w-full pt-[72px] min-h-[calc(100vh-280px)] bg-background"><div class="flex flex-col w-full relative">
+<!-- DASHBOARD BACKGROUND (Partially visible behind overlay) -->
+<div class="w-full max-w-[1440px] mx-auto px-margin py-space-lg select-none pointer-events-none opacity-40 filter blur-[1px]">
+<!-- Top Welcome & Summary -->
+<div class="flex items-center justify-between mb-space-lg">
+<div>
+<p class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Không gian du lịch nhóm</p>
+<h1 class="font-headline-lg text-headline-lg text-on-surface font-semibold tracking-tight">Chào mừng trở lại, Minh Long!</h1>
+</div>
+<div class="flex items-center gap-space-md">
+<div class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary-container text-[20px]">calendar_today</span>
+<span class="font-label-lg text-label-lg text-on-surface font-medium">18 Tháng 10, 2025</span>
+</div>
+</div>
+</div>
+<!-- Quick Stats Grid -->
+<div class="grid grid-cols-4 gap-gutter mb-space-xl">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Chuyến sắp tới</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">flight_takeoff</span>
+</div>
+<p class="font-headline-md text-headline-md font-semibold text-on-surface">1 Chuyến</p>
+<span class="font-label-sm text-label-sm text-secondary">Đà Nẵng • 4N3Đ</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Thành viên kết nối</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">group</span>
+</div>
+<p class="font-headline-md text-headline-md font-semibold text-on-surface">24 Bạn</p>
+<span class="font-label-sm text-label-sm text-secondary">Trong 4 đoàn du lịch</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Quỹ chi tiêu đoàn</span>
+<span class="material-symbols-outlined text-primary-container text-[20px]">account_balance_wallet</span>
+</div>
+<p class="font-headline-md text-headline-md font-semibold text-on-surface">12.450.000 đ</p>
+<span class="font-label-sm text-label-sm text-secondary">Đã quyết toán 78%</span>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">Điểm tích luỹ Mate</span>
+<span class="material-symbols-outlined text-tertiary-container text-[20px]">military_tech</span>
+</div>
+<p class="font-headline-md text-headline-md font-semibold text-on-surface">1.820 pts</p>
+<span class="font-label-sm text-label-sm text-secondary">Hạng Explorer Vàng</span>
+</div>
+</div>
+<!-- Active Upcoming Trip Card & Activities Bento -->
+<div class="grid grid-cols-12 gap-gutter">
+<div class="col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="px-3 py-1 rounded-full bg-primary-fixed text-primary text-label-sm font-semibold tracking-wide uppercase">Khởi hành sau 48h</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Mã đoàn: #VM-8821</span>
+</div>
+<span class="font-label-lg text-label-lg text-primary-container font-semibold">Chi tiết hành trình →</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Khám phá Đà Nẵng - Phố cổ Hội An (4N3Đ)</h2>
+<div class="h-48 rounded-xl bg-surface-container-high overflow-hidden relative">
+<img class="w-full h-full object-cover" data-alt="Panoramic breathtaking view of Golden Bridge in Ba Na Hills Danang Vietnam during gentle sunset with travelers and mountain greenery softly illuminated in serene blue tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0_JkNzXctO1YOuHSwZ3LqHRTZshiPO5mUDCvCP5TjYKX2miSI6prYzjx-SURsK26lZX5D6CEPuJw5NRT3TonU38ukeAYbIL1XJwD0LKxf_ZQ2oRCPXXGEqm1c7V9InASRvG4u5Ox_UmhSyxmmDGZtBiFWMr1eZsOmh-o1wTTU7obcFPMgIIHw7SD1N-fWoCNERBFlLDGB67ji2dpJs5BicgBaV8uOzGHBbGUahYyXMRQ5gRuHm6GmAA"/>
+</div>
+</div>
+<div class="col-span-4 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="font-title-md text-title-md text-on-surface mb-space-sm">Kênh thảo luận đoàn</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">5 thành viên đang trực tuyến trong nhóm Đà Nẵng.</p>
+<div class="flex -space-x-2 overflow-hidden mb-space-lg">
+<div class="inline-block h-9 w-9 rounded-full ring-2 ring-surface-container-lowest bg-surface-container-high"></div>
+<div class="inline-block h-9 w-9 rounded-full ring-2 ring-surface-container-lowest bg-primary-fixed"></div>
+<div class="inline-block h-9 w-9 rounded-full ring-2 ring-surface-container-lowest bg-secondary-fixed"></div>
+<div class="inline-block h-9 w-9 rounded-full ring-2 ring-surface-container-lowest bg-surface-variant flex items-center justify-center font-label-sm text-on-surface-variant font-semibold">+3</div>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low text-on-surface-variant font-body-sm text-body-sm">
+          Tiến độ chuẩn bị: 9/12 mục đã hoàn tất.
+        </div>
+</div>
+</div>
+</div>
+<!-- BACKDROP SCRIM OVERLAY -->
+<div class="fixed inset-0 top-[72px] bg-inverse-surface/40 backdrop-blur-sm z-40 transition-opacity duration-300" id="drawer-scrim"></div>
+<!-- NOTIFICATION CENTER RIGHT-SIDE DRAWER (Fixed, w-[420px], max-w-full) -->
+<aside aria-label="Trung tâm thông báo cá nhân VietMate" class="fixed top-[72px] right-0 bottom-0 w-full sm:w-[420px] bg-surface-container-lowest shadow-2xl z-50 flex flex-col transition-transform duration-300 ease-out overflow-hidden" id="notification-center-drawer">
+<!-- DRAWER HEADER -->
+<div class="px-space-lg py-space-md bg-surface-container-lowest flex items-center justify-between shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="flex items-center gap-space-sm">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold tracking-tight">Thông báo</h2>
+<span th:if="${unreadCount > 0}" th:text="${unreadCount + ' mới'}" class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold tracking-wide" id="unread-count-badge">
+          5 mới
+        </span>
+<span th:unless="${unreadCount > 0}" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold tracking-wide" id="unread-count-badge">0 mới</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post">
+<input type="hidden" name="page" th:value="${notificationPage.number}">
+<button class="font-label-sm text-label-sm text-primary-container hover:text-primary font-medium cursor-pointer flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-surface-container-low" id="btn-mark-all-read" title="Đánh dấu tất cả thông báo đã đọc" type="submit">
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+<span>Đã đọc tất cả</span>
+</button>
+</form>
+<button aria-label="Đóng bảng thông báo" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" id="btn-close-drawer" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</div>
+<!-- NAVIGATION / FILTER TABS -->
+<div class="px-space-lg pt-space-xs pb-space-sm bg-surface-container-lowest shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+<div class="flex items-center justify-between">
+<!-- Tabs -->
+<div class="flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
+<button class="tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all bg-surface-container-lowest text-primary-container shadow-sm" id="tab-all" onclick="switchTab('all')" type="button">
+            Tất cả <span class="font-normal text-on-surface-variant ml-0.5" th:text="${'(' + notificationPage.totalElements + ')'}">(12)</span>
+</button>
+<button class="tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:text-on-surface" id="tab-unread" onclick="switchTab('unread')" type="button">
+            Chưa đọc <span class="font-normal text-primary-container ml-0.5" id="tab-unread-count" th:text="${'(' + unreadCount + ')'}">(5)</span>
+</button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant" th:if="${notificationPage.totalPages > 1}"
+      th:text="${'Trang ' + (notificationPage.number + 1) + ' / ' + notificationPage.totalPages}">Trang 1 / 2</span>
+</div>
+</div>
+<!-- SCROLLABLE NOTIFICATION LIST BODY -->
+<div class="flex-1 overflow-y-auto px-space-md py-space-sm flex flex-col gap-space-md divide-y-0" id="notifications-scroll-area"
+     th:classappend="${notificationPage.empty} ? ' hidden'">
+<div th:if="${successMessage != null}" role="status"
+     class="p-space-sm rounded-xl bg-primary-fixed/40 text-primary-container font-body-sm text-body-sm"
+     th:text="${successMessage}">Đã cập nhật thông báo.</div>
+<section class="flex flex-col gap-space-xs" id="group-today">
+<div class="px-space-sm py-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Mới nhất</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant"
+      th:text="${notificationPage.numberOfElements + ' thông báo trên trang'}">5 thông báo trên trang</span>
+</div>
+<article th:each="notification : ${notificationPage.content}"
+         class="notification-item relative p-space-md rounded-xl hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] group flex gap-space-md"
+         th:classappend="${notification.read} ? ' read bg-surface-container-lowest' : ' unread bg-primary-fixed/20'">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary-container shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" th:switch="${notification.type.name()}">
+<span th:case="'INVITATION'">confirmation_number</span>
+<span th:case="'JOIN_REQUEST'">group_add</span>
+<span th:case="'REVIEW'">rate_review</span>
+<span th:case="'OWNER_ELECTION'">how_to_vote</span>
+<span th:case="'MESSAGE'">chat_bubble</span>
+<span th:case="'EXPENSE'">account_balance_wallet</span>
+<span th:case="'SETTLEMENT'">payments</span>
+<span th:case="'VERIFICATION'">verified_user</span>
+<span th:case="'REPORT'">report</span>
+<span th:case="'BANNER'">campaign</span>
+<span th:case="'AD_STATEMENT'">receipt_long</span>
+<span th:case="'AD_PAYMENT'">payments</span>
+<span th:case="*">notifications</span>
+</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug"
+    th:text="${notification.title != null ? notification.title : 'Thông báo VietMate'}">Thông báo VietMate</h3>
+<span th:if="${!notification.read}" class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed" th:text="${notification.content}">Nội dung thông báo</p>
+<div class="flex items-center justify-between gap-space-sm mt-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+<span th:text="${#temporals.format(notification.createdAt, 'dd/MM/yyyy HH:mm')}">04/11/2026 09:00</span>
+</span>
+<div class="flex items-center gap-space-sm">
+<a th:if="${notification.link != null and notification.link.startsWith('/') and !notification.link.startsWith('//') and !notification.link.contains('\\')}"
+   th:href="${notification.link}"
+   class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline flex items-center gap-0.5">
+Xem chi tiết <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+<form th:if="${!notification.read}" th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post">
+<input type="hidden" name="page" th:value="${notificationPage.number}">
+<button class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline whitespace-nowrap" type="submit">Đánh dấu đã đọc</button>
+</form>
+<span th:if="${notification.read}" class="font-label-sm text-label-sm text-on-surface-variant">Đã đọc</span>
+</div>
+</div>
+</div>
+</article>
+<div id="unread-empty-state" class="hidden p-space-xl text-center font-body-sm text-body-sm text-on-surface-variant">
+Không có thông báo chưa đọc trên trang này.
+</div>
+</section>
+<div th:if="${notificationPage.totalPages > 1}" class="px-space-sm py-space-sm flex items-center justify-between">
+<a th:if="${notificationPage.hasPrevious()}" th:href="@{/notifications(page=${notificationPage.number - 1})}"
+   class="font-label-sm text-label-sm text-primary-container hover:underline">← Trước</a>
+<span class="font-label-sm text-label-sm text-on-surface-variant"
+      th:text="${'Trang ' + (notificationPage.number + 1) + ' / ' + notificationPage.totalPages}">Trang 1 / 2</span>
+<a th:if="${notificationPage.hasNext()}" th:href="@{/notifications(page=${notificationPage.number + 1})}"
+   class="font-label-sm text-label-sm text-primary-container hover:underline">Sau →</a>
+</div>
+<section th:remove="all" class="flex flex-col gap-space-xs" id="mock-group-today">
+<!-- GROUP 1: HÔM NAY (TODAY) -->
+<section class="flex flex-col gap-space-xs" id="group-today">
+<div class="px-space-sm py-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Hôm nay</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">5 thông báo mới</span>
+</div>
+<!-- Item 1: Lời mời tham gia chuyến (Unread with Quick Actions) -->
+<article class="notification-item unread relative p-space-md rounded-xl bg-primary-fixed/20 hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary-container shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">confirmation_number</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Lời mời tham gia chuyến đi
+              </h3>
+<div class="flex items-center gap-1.5 shrink-0 pt-1">
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0"></span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="font-semibold text-on-surface">Hoàng Nam</strong> đã mời bạn tham gia chuyến 
+              <strong class="font-semibold text-primary">"Săn mây Tà Xùa - Y Tý (3N2Đ)"</strong>.
+            </p>
+<div class="flex items-center gap-space-sm mt-1.5">
+<button class="px-3 py-1.5 rounded-xl bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors shadow-sm flex items-center gap-1" onclick="event.stopPropagation(); acceptInvite(this);" type="button">
+<span class="material-symbols-outlined text-[14px]">check</span>
+                Chấp nhận
+              </button>
+<button class="px-3 py-1.5 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium hover:bg-surface-variant transition-colors" onclick="event.stopPropagation(); declineInvite(this);" type="button">
+                Từ chối
+              </button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 15 phút trước
+            </span>
+</div>
+</article>
+<!-- Item 2: Kết quả yêu cầu tham gia (Unread) -->
+<article class="notification-item unread relative p-space-md rounded-xl bg-primary-fixed/20 hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary-container shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Yêu cầu đã được phê duyệt
+              </h3>
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Yêu cầu tham gia chuyến <strong class="font-semibold text-on-surface">"Khám phá Côn Đảo"</strong> của bạn đã được duyệt bởi Trip Owner <strong class="font-semibold text-on-surface">Lê Thảo</strong>.
+            </p>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 1 giờ trước
+              </span>
+<span class="font-label-sm text-label-sm text-primary-container font-semibold group-hover:underline flex items-center gap-0.5">
+                Xem nhóm <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</span>
+</div>
+</div>
+</article>
+<!-- Item 3: Khoản chi mới (Unread with Check Link) -->
+<article class="notification-item unread relative p-space-md rounded-xl bg-primary-fixed/20 hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed text-on-secondary-fixed shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Khoản chi tiêu mới
+              </h3>
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="font-semibold text-on-surface">Thảo My</strong> vừa thêm khoản chi <span class="font-medium text-on-surface">"Vé cáp treo Bà Nà"</span> (<strong class="font-semibold text-on-surface">3.400.000 đ</strong>) vào quỹ đoàn Đà Nẵng.
+            </p>
+<div class="p-2 rounded-lg bg-surface-container-lowest/80 flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Phần của bạn:</span>
+<span class="font-title-md text-label-lg text-tertiary font-semibold">680.000 đ</span>
+</div>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 2 giờ trước
+              </span>
+<button class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline" type="button">
+                Kiểm tra →
+              </button>
+</div>
+</div>
+</article>
+<!-- Item 4: Tin nhắn mới (Unread) -->
+<article class="notification-item unread relative p-space-md rounded-xl bg-primary-fixed/20 hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-secondary-container text-on-secondary-container shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Tin nhắn nhóm mới
+              </h3>
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="font-semibold text-on-surface">Hải Anh</strong> đã gửi 3 ảnh mới trong kênh chat nhóm <strong class="font-semibold text-on-surface">"Hà Giang Mùa Hoa"</strong>.
+            </p>
+<div class="flex items-center gap-space-sm mt-1">
+<div class="w-10 h-10 rounded-lg overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Close up photograph of buckwheat flowers bloom in Ha Giang rocky plateau northern Vietnam in morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE1y2MrKkxK25lbtXsOCxccQiLU0_-FLMczS4-TdjVL3uQyaiu-2_YoKXVnsV6_H5uKm_xFnhkp7QYBDG6g5mplJMHvZ-EN6k5Z7vv3NqzBJuNrXuUeOknq0fjo_N8JgJ7TNqiJg9MuB7YLRCZ5L5c5GC_uIRUxMpqldSOy3wqz4g-6dJejFUarsOo_LTF9iMGNnkTE2wYG3-TBaxR56wzdUKugYHlgZ3s5PERUJ7EfmJBN3Y9YcrAwQ"/>
+</div>
+<div class="w-10 h-10 rounded-lg overflow-hidden bg-surface-container-high">
+<img class="w-full h-full object-cover" data-alt="Majestic winding Ma Pi Leng pass mountain road in Ha Giang Vietnam with emerald Nho Que river beneath" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCaQl1b6bdja2KN7ia612S3qEO8mWWiUCbRwOWTo0SpLxXBGswEcJDAIqtgbNsBQ1WFLbrWMilfKuszH5ebduATYat_FhFJsJBgbi54hfYgplz59A0hfk6pFAttoyaa5UwkJCzZtl5vu4PvYCMBWPm-HXzDYEd11NjsuueDHPw55tL-DVWn_mOXk1T7N3uMCbyFBJxt6gT82EewScHZ2xygWlAMbK1jGNR2rJ_hQMAZF_puvUZdWsSnmg"/>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center font-label-sm text-on-surface-variant font-semibold">
+                +1
+              </div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 3 giờ trước
+            </span>
+</div>
+</article>
+<!-- Item 5: Nhắc nhở (Unread) -->
+<article class="notification-item unread relative p-space-md rounded-xl bg-primary-fixed/20 hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-tertiary-fixed text-tertiary shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">alarm</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-tertiary leading-snug flex items-center gap-1">
+<span>Nhắc nhở hành trình</span>
+</h3>
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Chuyến đi <strong class="font-semibold text-on-surface">Đà Nẵng</strong> khởi hành sau <strong class="font-semibold text-on-surface">48 giờ nữa</strong>. Hãy kiểm tra lại danh sách hành lý và vé máy bay cá nhân!
+            </p>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 5 giờ trước
+              </span>
+<span class="font-label-sm text-label-sm text-primary-container font-semibold group-hover:underline">
+                Xem Checklist →
+              </span>
+</div>
+</div>
+</article>
+</section>
+<!-- GROUP 2: TRƯỚC ĐÓ (EARLIER) -->
+<section th:remove="all" class="flex flex-col gap-space-xs pt-space-xs" id="group-earlier">
+<div class="px-space-sm py-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Trước đó</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Đã đọc</span>
+</div>
+<!-- Item 6: Thay đổi lịch trình (Read) -->
+<article class="notification-item read relative p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low text-secondary shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">edit_calendar</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Thay đổi lịch trình
+              </h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+<strong class="font-semibold text-on-surface">Minh Long</strong> đã dời điểm ăn trưa Ngày 2 sang <strong class="font-semibold text-on-surface">"Nhà hàng Bếp Xưa"</strong> lúc 12:30.
+            </p>
+<div class="flex items-center justify-between mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> Hôm qua
+              </span>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container font-medium" type="button">
+                Xem timeline
+              </button>
+</div>
+</div>
+</article>
+<!-- Item 7: Bình chọn Owner mới (Read with Action Button) -->
+<article class="notification-item read relative p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low text-primary shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">how_to_vote</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Bình chọn Trip Owner mới
+              </h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Chuyến đi <strong class="font-semibold text-on-surface">"Phú Quốc 4N3Đ"</strong> đang tổ chức biểu quyết chọn Trưởng nhóm mới thay thế <strong class="font-semibold text-on-surface">Đức Tuấn</strong>.
+            </p>
+<div class="flex items-center gap-space-sm mt-1.5">
+<button class="px-3 py-1.5 rounded-xl bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold hover:bg-primary transition-colors shadow-sm flex items-center gap-1" type="button">
+<span class="material-symbols-outlined text-[14px]">how_to_vote</span>
+                Bình chọn ngay
+              </button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 2 ngày trước
+            </span>
+</div>
+</article>
+<!-- Item 8: Kết quả báo cáo (Read) -->
+<article class="notification-item read relative p-space-md rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] cursor-pointer group flex gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-low text-on-surface-variant shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">verified_user</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug">
+                Kết quả xử lý phản hồi
+              </h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Báo cáo của bạn về tài khoản spam đã được Ban quản trị VietMate xử lý và xác minh an toàn cho cộng đồng.
+            </p>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span> 3 ngày trước
+            </span>
+</div>
+</article>
+</section>
+</section>
+</div>
+<!-- EMPTY STATE VIEW (Hidden by default, toggled via button or when 0 notifications) -->
+<div class="hidden flex-1 p-space-xl flex-col items-center justify-center text-center" id="empty-state-container"
+     th:class="${notificationPage.empty} ? 'flex flex-1 p-space-xl flex-col items-center justify-center text-center' : 'hidden flex-1 p-space-xl flex-col items-center justify-center text-center'">
+<div class="w-20 h-20 rounded-full bg-primary-fixed/40 flex items-center justify-center text-primary-container mb-space-md relative">
+<span class="material-symbols-outlined text-[40px]">notifications_none</span>
+<div class="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] text-primary">auto_awesome</span>
+</div>
+</div>
+<h3 class="font-title-md text-headline-sm text-on-surface font-semibold mb-space-xs">
+        Bạn chưa có thông báo nào
+      </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs mb-space-lg leading-relaxed">
+        Khi có lời mời tham gia chuyến, cập nhật lịch trình hoặc tin nhắn nhóm mới, các thông báo hữu ích sẽ hiển thị tại đây.
+      </p>
+<a th:href="@{/trips/explore}" class="px-space-lg py-2.5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold hover:bg-primary transition-all shadow-md flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">explore</span>
+<span>Khám phá chuyến đi mới</span>
+</a>
+</div>
+<!-- DRAWER FOOTER ACTIONS -->
+<div class="p-space-md bg-surface-container-lowest shrink-0 shadow-[0_-1px_4px_rgba(0,0,0,0.03)] flex items-center justify-between">
+<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container transition-colors flex items-center gap-1" th:href="@{/settings(tab='notifications')}">
+<span class="material-symbols-outlined text-[16px]">tune</span> Cài đặt thông báo
+      </a>
+<span class="font-label-sm text-label-sm text-secondary">VietMate Notification v2.4</span>
+</div>
+</aside>
+<!-- INLINE INTERACTION SCRIPT -->
+<script>
+    function switchTab(tab) {
+      const tabAllBtn = document.getElementById('tab-all');
+      const tabUnreadBtn = document.getElementById('tab-unread');
+      const unreadItems = document.querySelectorAll('.notification-item.unread');
+      const readItems = document.querySelectorAll('.notification-item.read');
+
+      if (tab === 'all') {
+        tabAllBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all bg-surface-container-lowest text-primary-container shadow-sm";
+        tabUnreadBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:text-on-surface";
+        
+        unreadItems.forEach(el => el.classList.remove('hidden'));
+        readItems.forEach(el => el.classList.remove('hidden'));
+      } else {
+        tabUnreadBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all bg-surface-container-lowest text-primary-container shadow-sm";
+        tabAllBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:text-on-surface";
+        
+        unreadItems.forEach(el => el.classList.remove('hidden'));
+        readItems.forEach(el => el.classList.add('hidden'));
+      }
+      const unreadEmptyState = document.getElementById('unread-empty-state');
+      if (unreadEmptyState) unreadEmptyState.classList.toggle('hidden', tab !== 'unread' || unreadItems.length > 0);
+    }
+
+    // Close Drawer Demo
+    function closeDrawer() {
+      const drawer = document.getElementById('notification-center-drawer');
+      const scrim = document.getElementById('drawer-scrim');
+      drawer.classList.add('translate-x-full');
+      scrim.classList.add('opacity-0', 'pointer-events-none');
+    }
+
+    document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawer-scrim').addEventListener('click', closeDrawer);
+
+  </script>
+</div></main>
+<footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.03)] pt-space-xl pb-space-lg">
+<div class="max-w-[1440px] mx-auto px-margin">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<div class="w-7 h-7 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-[18px]">near_me</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary-container font-semibold">VietMate</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs leading-relaxed">Nền tảng lập kế hoạch du lịch nhóm thông minh, kết nối bạn bè và khám phá vẻ đẹp Việt Nam cùng nhau.</p>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface mb-space-md">Về VietMate</h4>
+<ul class="flex flex-col gap-space-sm">
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Giới thiệu</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Đội ngũ</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Cơ hội nghề nghiệp</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Báo chí &amp; Tin tức</li>
+</ul>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface mb-space-md">Khám phá &amp; Kế hoạch</h4>
+<ul class="flex flex-col gap-space-sm">
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chuyến đi cộng đồng</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Lên lịch trình thông minh</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chia sẻ chi phí nhóm</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Cẩm nang du lịch</li>
+</ul>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-on-surface mb-space-md">Hỗ trợ &amp; Điều khoản</h4>
+<ul class="flex flex-col gap-space-sm">
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Trung tâm trợ giúp</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Quy tắc cộng đồng</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Điều khoản dịch vụ</li>
+<li class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Chính sách bảo mật</li>
+</ul>
+</div>
+</div>
+<div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-md bg-surface-container-low/40 rounded-xl px-space-md py-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">© 2025 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</p>
+<div class="flex items-center gap-space-md">
+<span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Facebook</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">Instagram</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">TikTok</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container cursor-pointer transition-colors">YouTube</span>
+</div>
+</div>
+</div>
+</footer>
+</body></html>
