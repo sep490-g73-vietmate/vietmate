@@ -9,6 +9,7 @@ import com.vietmate.place.dto.PlaceDetail;
 import com.vietmate.place.dto.PlaceSearchForm;
 import com.vietmate.place.dto.PlaceSummary;
 import com.vietmate.place.dto.RouteInfo;
+import com.vietmate.place.dto.RouteMatrixElement;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.service.PlaceRuleException;
 import com.vietmate.place.service.PlaceService;
@@ -87,6 +88,21 @@ public class PlaceServiceImpl implements PlaceService {
         }
         TravelMode m = mode == null ? TravelMode.DRIVE : mode;
         return call(() -> routeClient.route(from, to, m), "route " + m);
+    }
+
+    @Override
+    public List<RouteMatrixElement> routeMatrix(List<LatLng> waypoints, TravelMode mode) {
+        if (waypoints == null || waypoints.size() < 2) {
+            throw new PlaceRuleException("Cần ít nhất 2 điểm dừng để tính ma trận lộ trình.");
+        }
+        for (LatLng p : waypoints) {
+            if (p == null) {
+                throw new PlaceRuleException("Tọa độ không hợp lệ.");
+            }
+            checkPoint(p);
+        }
+        TravelMode m = mode == null ? TravelMode.DRIVE : mode;
+        return call(() -> routeClient.computeRouteMatrix(waypoints, m), "routeMatrix " + m);
     }
 
     private static void checkPoint(LatLng p) {

@@ -86,7 +86,9 @@ class PlaceSearchClientTest {
     @Test
     @DisplayName("Missing key fails before any HTTP call")
     void missingKey() {
-        PlaceSearchClient client = new PlaceSearchClient(RestClient.builder().build(), new MapsProperties("", 10));
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer.bindTo(builder).build();
+        PlaceSearchClient client = new PlaceSearchClient(builder.build(), new MapsProperties("", 10));
         assertThatThrownBy(() -> client.search(new PlaceSearchForm("Huế", null, null, null, null, null)))
                 .isInstanceOf(MapsApiException.class);
         assertThatThrownBy(() -> client.details("ChIJabcdefghij")).isInstanceOf(MapsApiException.class);

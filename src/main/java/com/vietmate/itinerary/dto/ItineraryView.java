@@ -21,7 +21,18 @@ public record ItineraryView(Long id, String title, String description, String de
 
     public record Item(Long id, int sequence, String placeName, String address, LocalTime startTime, LocalTime endTime,
                        BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
-                       TransportInfo transport) {
+                       TransportInfo transport, BigDecimal latitude, BigDecimal longitude) {
+
+        public Item(Long id, int sequence, String placeName, String address, LocalTime startTime, LocalTime endTime,
+                    BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
+                    TransportInfo transport) {
+            this(id, sequence, placeName, address, startTime, endTime, estimatedCost, details, reason, locked, custom,
+                    transport, null, null);
+        }
+
+        public boolean hasCoordinates() {
+            return latitude != null && longitude != null;
+        }
     }
 
     public record TransportInfo(VehicleType vehicleType, LocalDateTime departureTime, LocalDateTime arrivalTime,

@@ -25,10 +25,13 @@
           <p class="it-sub" th:if="${it.description != null}" th:text="${it.description}">Mô tả</p>
         </div>
         <div class="it-sum__actions">
+          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/itineraries/{id}/route(id=${it.id})}">Xem lộ trình</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
              th:href="@{/trips/{id}/group/map(id=${it.id})}">Lộ trình &amp; bản đồ</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
              th:href="@{/trips/{id}/group/expenses(id=${it.id})}">Chi tiêu nhóm</a>
+          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}"
+             th:href="@{/places(tripId=${it.id},q=${it.destination})}">Tìm địa điểm</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">Sửa thông tin</a>
           <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
             <button class="vm-btn vm-btn--secondary vm-btn--sm it-danger" type="submit">Xóa</button>
@@ -56,8 +59,15 @@
     <p class="it-sub" th:unless="${it.canEdit}" style="margin-bottom: 16px;">Chỉ chủ chuyến được sửa lịch trình. Bạn có thể xem và đề xuất hoạt động trong nhóm.</p>
 
     <section class="it-box it-day" th:each="d : ${it.days}" th:id="'day-' + ${d.id}">
-      <h2><span class="it-daynum" th:text="${d.dayNumber}">1</span> <span th:text="'Ngày ' + ${d.dayNumber} + ' · ' + ${#temporals.format(d.date, 'dd/MM/yyyy')}">Ngày 1</span>
-        <small th:text="${#lists.size(d.activities)} + ' hoạt động'">2 hoạt động</small></h2>
+      <h2>
+        <span class="it-daynum" th:text="${d.dayNumber}">1</span>
+        <span th:text="'Ngày ' + ${d.dayNumber} + ' · ' + ${#temporals.format(d.date, 'dd/MM/yyyy')}">Ngày 1</span>
+        <small style="display: inline-flex; align-items: center; gap: 12px;">
+          <span th:text="${#lists.size(d.activities)} + ' hoạt động'">2 hoạt động</span>
+          <a class="it-link" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">Xem lộ trình ngày <span th:text="${d.dayNumber}">1</span></a>
+          <a class="it-link" th:if="${it.canEdit}" th:href="@{/places(tripId=${it.id},dayId=${d.id},q=${it.destination})}">+ Tìm trên Google Maps</a>
+        </small>
+      </h2>
       <p class="it-empty" th:if="${#lists.isEmpty(d.activities)}">Chưa có hoạt động.</p>
 
       <div class="it-act" th:each="a, st : ${d.activities}">
@@ -160,6 +170,14 @@
           <div class="it-wide">
             <label>Địa chỉ</label>
             <input name="address" maxlength="300">
+          </div>
+          <div>
+            <label>Vĩ độ (Latitude)</label>
+            <input type="number" name="latitude" step="0.0000001" min="-90" max="90" placeholder="Ví dụ: 11.9416">
+          </div>
+          <div>
+            <label>Kinh độ (Longitude)</label>
+            <input type="number" name="longitude" step="0.0000001" min="-180" max="180" placeholder="Ví dụ: 108.4383">
           </div>
           <div><label>Bắt đầu</label><input type="time" name="startTime"></div>
           <div><label>Kết thúc</label><input type="time" name="endTime"></div>

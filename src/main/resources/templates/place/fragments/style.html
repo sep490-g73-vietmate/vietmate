@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Styles and the Google Maps loader shared by the place pages (SCR-14, SCR-30). Owner: Tỉnh. -->
+<!-- Styles and the Google Maps loader shared by the place pages (SCR-14, SCR-16, SCR-30). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <style th:fragment="style">
@@ -24,7 +24,8 @@
   .pl-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
   .pl-tag--ok { background: var(--vm-success-bg); color: var(--vm-success); }
   .pl-tag--off { background: #eceff1; color: #455a64; }
-  .pl-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pl-tag--warn { background: #fff8e1; color: #8a5a00; }
+  .pl-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
   .pl-route { display: none; margin-bottom: 12px; }
   .pl-route.is-open { display: block; }
   .pl-route__row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -38,6 +39,33 @@
   .pl-person { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; border-top: 1px solid var(--vm-border); padding-top: 8px; }
   .pl-person:first-child { border-top: 0; padding-top: 0; }
   .pl-person.is-stale { color: var(--vm-text-3); }
+
+  /* Add to itinerary drawer (UC031, UC032) */
+  details.pl-add { margin-top: 10px; border-top: 1px dashed var(--vm-border); padding-top: 10px; }
+  details.pl-add > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--vm-primary); list-style: none; display: inline-flex; align-items: center; gap: 4px; }
+  .pl-add__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+  .pl-add__wide { grid-column: 1 / -1; }
+  .pl-add__grid label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--vm-text-2); }
+  .pl-add__grid input, .pl-add__grid select { width: 100%; box-sizing: border-box; height: 36px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 8px; font: inherit; font-size: 13px; background: #fff; }
+
+  /* Trip Route (SCR-16, UC058) */
+  .pl-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pl-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pl-tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--vm-radius-sm); border: 1px solid var(--vm-border); background: var(--vm-surface); color: var(--vm-text-1); text-decoration: none; font-size: 14px; font-weight: 600; }
+  .pl-tab:hover { border-color: var(--vm-primary); }
+  .pl-tab.is-active { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; }
+  .pl-modes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pl-mode { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--vm-border); background: var(--vm-surface); color: var(--vm-text-2); text-decoration: none; font-size: 13px; font-weight: 600; }
+  .pl-mode.is-active { background: var(--vm-primary-tint); border-color: var(--vm-primary); color: var(--vm-primary-dark); }
+  .pl-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .pl-stat { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 14px 16px; }
+  .pl-stat__label { font-size: 12px; color: var(--vm-text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+  .pl-stat__val { font-size: 20px; font-weight: 700; margin-top: 4px; color: var(--vm-text-1); }
+  .pl-stop-row { display: flex; gap: 12px; align-items: flex-start; }
+  .pl-stop-badge { width: 28px; height: 28px; border-radius: 999px; background: var(--vm-primary); color: #fff; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .pl-leg { margin: 4px 0 4px 13px; padding: 10px 14px; border-left: 3px solid var(--vm-primary); background: #f8fafc; border-radius: 0 var(--vm-radius-sm) var(--vm-radius-sm) 0; font-size: 13px; color: var(--vm-text-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pl-leg--straight { border-left-style: dashed; border-left-color: #d97706; background: #fffbeb; color: #92400e; }
+
   @media (max-width: 900px) {
     .pl-form { grid-template-columns: 1fr 1fr; }
     .pl-layout { grid-template-columns: 1fr; }

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.vietmate.place.config.MapsProperties;
 import com.vietmate.place.dto.LatLng;
 import com.vietmate.place.dto.RouteInfo;
+import com.vietmate.place.dto.RouteMatrixElement;
 import com.vietmate.place.dto.TravelMode;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -16,7 +17,8 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Routes API computeRoutes with distance and the line to draw (API-03), for the route map (SCR-14, SCR-30).
+ * Routes API computeRoutes and computeRouteMatrix with distance and the line to draw (API-04),
+ * for the route map and trip route pages (SCR-14, SCR-16, SCR-30, UC058).
  * {@link RoutesClient} keeps the minutes-only call used by the feasibility check.
  */
 @Component
@@ -26,10 +28,12 @@ public class RouteDetailsClient {
 
     private final RestClient restClient;
     private final MapsProperties properties;
+    private final RoutesClient routesClient;
 
     public RouteDetailsClient(@Qualifier("mapsRestClient") RestClient restClient, MapsProperties properties) {
         this.restClient = restClient;
         this.properties = properties;
+        this.routesClient = new RoutesClient(restClient, properties);
     }
 
     /**
@@ -64,6 +68,20 @@ public class RouteDetailsClient {
         String line = r.polyline() == null ? null : r.polyline().encodedPolyline();
         return Optional.of(new RouteInfo(r.distanceMeters() == null ? 0 : r.distanceMeters(),
                 RoutesClient.parseMinutes(r.duration()), line, mode));
+    }
+
+    /**
+     * Computes a distance and travel-time matrix for a list of waypoints (API-04 computeRouteMatrix).
+     */
+    public List<RouteMatrixElement> computeRouteMatrix(List<LatLng> waypoints, TravelMode mode) {
+        return routesClient.computeRouteMatrix(waypoints, mode);
+    }
+
+    /**
+     * Computes a distance and travel-time matrix between origins and destinations (API-04 computeRouteMatrix).
+     */
+    public List<RouteMatrixElement> computeRouteMatrix(List<LatLng> origins, List<LatLng> destinations, TravelMode mode) {
+        return routesClient.computeRouteMatrix(origins, destinations, mode);
     }
 
     private static Map<String, Object> waypoint(LatLng p) {
