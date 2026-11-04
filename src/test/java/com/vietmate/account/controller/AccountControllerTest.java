@@ -1,24 +1,33 @@
 package com.vietmate.account.controller;
 
+import com.vietmate.account.entity.BudgetLevel;
+import com.vietmate.account.entity.Gender;
+import com.vietmate.account.entity.TravelProfile;
+import com.vietmate.account.entity.TravelStyle;
+import com.vietmate.account.service.impl.AuthServiceImpl;
+import com.vietmate.common.mail.EmailService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import org.springframework.mock.web.MockMultipartFile;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 class AccountControllerTest {
 
     @Autowired
@@ -28,10 +37,16 @@ class AccountControllerTest {
     private com.vietmate.account.repository.UserRepository userRepository;
 
     @Autowired
+    private com.vietmate.account.repository.TravelProfileRepository travelProfileRepository;
+
+    @Autowired
     private com.vietmate.account.repository.AuthTokenRepository authTokenRepository;
 
     @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    @MockitoBean
+    private EmailService emailService;
 
     @Test
     @DisplayName("GET /sign-in trả về view account/sign-in với đầy đủ base layout và design tokens")
@@ -39,28 +54,24 @@ class AccountControllerTest {
         mockMvc.perform(get("/sign-in"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/sign-in"))
-                // Kiểm tra head fragment
                 .andExpect(content().string(containsString("<title>Đăng nhập - VietMate</title>")))
                 .andExpect(content().string(containsString("/css/style.css")))
                 .andExpect(content().string(containsString("Be+Vietnam+Pro")))
-                // Kiểm tra header fragment (guest mode)
                 .andExpect(content().string(containsString("VietMate")))
                 .andExpect(content().string(containsString("Khám phá chuyến đi")))
                 .andExpect(content().string(containsString("Trang chủ")))
                 .andExpect(content().string(containsString("Đăng nhập")))
                 .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("/register")))
-                // Kiểm tra card đăng nhập theo Figma SCR-04
                 .andExpect(content().string(containsString("Chào mừng trở lại")))
                 .andExpect(content().string(containsString("traveler@vietmate.vn")))
                 .andExpect(content().string(containsString("Quên mật khẩu?")))
                 .andExpect(content().string(containsString("Ghi nhớ đăng nhập trên thiết bị này")))
-                .andExpect(content().string(not(containsString("Tiếp tục với Google"))))   // no Google sign-in in the SRS
-                .andExpect(content().string(containsString("Bảo mật SSL 256-bit")))
-                // Kiểm tra footer fragment
+                .andExpect(content().string(not(containsString("Tiếp tục với Google"))))
+                .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
+                .andExpect(content().string(not(containsString("Hỗ trợ 24/7"))))
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                .andExpect(content().string(not(containsString("/terms"))));   // no terms / privacy / help pages in the SRS
-
+                .andExpect(content().string(not(containsString("/terms"))));
     }
 
     @Test
@@ -80,7 +91,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("GET /register trả về view account/register khớp Figma Node 23:457")
+    @DisplayName("GET /register trả về view account/register có đầy đủ thông tin tài khoản và hồ sơ du lịch bắt buộc")
     void testRegisterPageRenders() throws Exception {
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
@@ -88,12 +99,22 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("Tạo tài khoản VietMate")))
                 .andExpect(content().string(containsString("KHÁM PHÁ VIỆT NAM")))
                 .andExpect(content().string(containsString("HỌ VÀ TÊN")))
+                .andExpect(content().string(containsString("TÊN ĐĂNG NHẬP")))
                 .andExpect(content().string(containsString("EMAIL")))
                 .andExpect(content().string(containsString("MẬT KHẨU")))
+                .andExpect(content().string(containsString("Ít nhất 8 ký tự, bao gồm chữ cái và chữ số")))
                 .andExpect(content().string(containsString("XÁC NHẬN MẬT KHẨU")))
+                .andExpect(content().string(containsString("Hồ sơ du lịch của bạn")))
+                .andExpect(content().string(containsString("NGÀY SINH")))
+                .andExpect(content().string(containsString("GIỚI TÍNH")))
+                .andExpect(content().string(containsString("PHONG CÁCH DU LỊCH")))
+                .andExpect(content().string(containsString("MỨC NGÂN SÁCH")))
+                .andExpect(content().string(containsString("NGÂN SÁCH DỰ KIẾN")))
+                .andExpect(content().string(containsString("SỞ THÍCH DU LỊCH")))
                 .andExpect(content().string(containsString("Điều khoản dịch vụ")))
                 .andExpect(content().string(containsString("Chính sách quyền riêng tư")))
-                .andExpect(content().string(containsString("Lập nhóm không giới hạn")))
+                .andExpect(content().string(not(containsString("Lập nhóm không giới hạn"))))
+                .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
                 .andExpect(content().string(containsString("Đăng ký →")));
     }
 
@@ -109,7 +130,9 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("Mã có hiệu lực trong:")))
                 .andExpect(content().string(containsString("Chưa nhận được mã?")))
                 .andExpect(content().string(containsString("Gửi lại mã")))
-                .andExpect(content().string(containsString("Quay lại đăng ký")));
+                .andExpect(content().string(containsString("Quay lại đăng ký")))
+                .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
+                .andExpect(content().string(not(containsString("Hỗ trợ 24/7"))));
     }
 
     @Test
@@ -117,6 +140,7 @@ class AccountControllerTest {
     void testRegisterPostWithoutCsrfBlocked() throws Exception {
         mockMvc.perform(post("/register")
                         .param("fullName", "Test User")
+                        .param("username", "test.user")
                         .param("email", "test@vietmate.vn")
                         .param("password", "Pass1234")
                         .param("confirmPassword", "Pass1234")
@@ -125,11 +149,12 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("POST /register với dữ liệu không hợp lệ hiển thị lỗi validate dưới từng ô")
+    @DisplayName("POST /register bỏ trống tài khoản và hồ sơ du lịch hiển thị lỗi validate dưới từng ô")
     void testRegisterValidationErrors() throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())
                         .param("fullName", "")
+                        .param("username", "")
                         .param("email", "invalid-email")
                         .param("password", "weak")
                         .param("confirmPassword", "other")
@@ -138,10 +163,120 @@ class AccountControllerTest {
                 .andExpect(view().name("account/register"))
                 .andExpect(model().hasErrors())
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "fullName"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "username"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "email"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "password"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "confirmPassword"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "dateOfBirth"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "gender"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "interests"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "travelStyle"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "budgetLevel"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "budget"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "agreeTerms"));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: POST /register với ngày sinh ở tương lai báo lỗi dưới ô dateOfBirth")
+    void shouldRejectRegisterPostWhenDateOfBirthInFuture() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fullName", "Nguyễn Văn Tương Lai")
+                        .param("username", "nguyentuonglai")
+                        .param("email", "future.dob@vietmate.vn")
+                        .param("password", "vietmate123")
+                        .param("confirmPassword", "vietmate123")
+                        .param("dateOfBirth", LocalDate.now().plusDays(5).toString())
+                        .param("gender", "MALE")
+                        .param("interests", "Biển", "Ẩm thực")
+                        .param("travelStyle", "BALANCED")
+                        .param("budgetLevel", "MEDIUM")
+                        .param("budget", "4000000")
+                        .param("agreeTerms", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/register"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "dateOfBirth"))
+                .andExpect(content().string(containsString("Ngày sinh không được ở tương lai.")));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: POST /register đầy đủ hồ sơ du lịch lưu thành công vào travel_profiles và chuyển hướng /verify-email")
+    void shouldRegisterWithMandatoryTravelProfileAndPersistAllFields() throws Exception {
+        String email = "w932.profile@vietmate.vn";
+        LocalDate dob = LocalDate.now().minusYears(24);
+
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fullName", "Lê Minh Châu")
+                        .param("username", "le.minh.chau")
+                        .param("email", email)
+                        .param("password", "Vietmate123")
+                        .param("confirmPassword", "Vietmate123")
+                        .param("dateOfBirth", dob.toString())
+                        .param("gender", "FEMALE")
+                        .param("interests", "Biển", "Cà phê")
+                        .param("travelStyle", "RELAXED")
+                        .param("budgetLevel", "HIGH")
+                        .param("budget", "8500000")
+                        .param("agreeTerms", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/verify-email?email=*"));
+
+        com.vietmate.account.entity.User savedUser = userRepository.findByEmail(email).orElseThrow();
+        TravelProfile savedProfile = travelProfileRepository.findByUserId(savedUser.getId()).orElseThrow();
+        assertThat(savedProfile.getDateOfBirth()).isEqualTo(dob);
+        assertThat(savedProfile.getAge()).isEqualTo((byte) 24);
+        assertThat(savedProfile.getGender()).isEqualTo(Gender.FEMALE);
+        assertThat(savedProfile.getInterests()).isEqualTo("[\"Biển\",\"Cà phê\"]");
+        assertThat(savedProfile.getTravelStyle()).isEqualTo(TravelStyle.RELAXED);
+        assertThat(savedProfile.getBudgetLevel()).isEqualTo(BudgetLevel.HIGH);
+        assertThat(savedProfile.getBudget()).isEqualByComparingTo("8500000");
+    }
+
+    @Test
+    @DisplayName("POST /register với tên đăng nhập đã tồn tại hiển thị MSG11 dưới ô username (UC001)")
+    void testRegisterDuplicateUsernameShowsMsg11() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fullName", "Nguyễn Văn Trùng")
+                        .param("username", "an.nguyen")
+                        .param("email", "brandnew.unique@vietmate.vn")
+                        .param("password", "vietmate123")
+                        .param("confirmPassword", "vietmate123")
+                        .param("dateOfBirth", "2002-05-15")
+                        .param("gender", "MALE")
+                        .param("interests", "Biển")
+                        .param("travelStyle", "BALANCED")
+                        .param("budgetLevel", "MEDIUM")
+                        .param("budget", "5000000")
+                        .param("agreeTerms", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/register"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "username"))
+                .andExpect(content().string(containsString(AuthServiceImpl.MSG11)));
+    }
+
+    @Test
+    @DisplayName("POST /register với mật khẩu thiếu chữ số hiển thị MSG12 dưới ô password (UC001)")
+    void testRegisterWeakPasswordShowsMsg12() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fullName", "Nguyễn Văn Yếu")
+                        .param("username", "nguyenvanyeu")
+                        .param("email", "weakpw.unique@vietmate.vn")
+                        .param("password", "onlyletters")
+                        .param("confirmPassword", "onlyletters")
+                        .param("dateOfBirth", "2002-05-15")
+                        .param("gender", "MALE")
+                        .param("interests", "Biển")
+                        .param("travelStyle", "BALANCED")
+                        .param("budgetLevel", "MEDIUM")
+                        .param("budget", "5000000")
+                        .param("agreeTerms", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/register"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "password"))
+                .andExpect(content().string(containsString(AuthServiceImpl.MSG12)));
     }
 
     @Test
@@ -154,6 +289,37 @@ class AccountControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/verify-email"))
                 .andExpect(model().attribute("errorMessage", containsString("6 chữ số")));
+    }
+
+    @Test
+    @DisplayName("POST /verify-email với mã OTP sai hiển thị MSG15 kèm số lần thử còn lại (UC002)")
+    void testVerifyEmailWrongOtpShowsMsg15() throws Exception {
+        com.vietmate.account.entity.User u = new com.vietmate.account.entity.User();
+        u.setEmail("otp_msg15@vietmate.vn");
+        u.setUsername("otp_msg15");
+        u.setFullName("OTP Msg15 User");
+        u.setPasswordHash(passwordEncoder.encode("vietmate123"));
+        u.setRole(com.vietmate.account.entity.UserRole.TRAVELER);
+        u.setStatus(com.vietmate.account.entity.UserStatus.ACTIVE);
+        u.setEmailVerified(false);
+        u = userRepository.save(u);
+
+        com.vietmate.account.entity.AuthToken token = new com.vietmate.account.entity.AuthToken(
+                u,
+                com.vietmate.account.entity.TokenType.EMAIL_VERIFY,
+                com.vietmate.common.util.TokenUtil.sha256Hex("654321"),
+                java.time.LocalDateTime.now().plusMinutes(15)
+        );
+        authTokenRepository.save(token);
+
+        mockMvc.perform(post("/verify-email")
+                        .with(csrf())
+                        .param("email", "otp_msg15@vietmate.vn")
+                        .param("code", "111111"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/verify-email"))
+                .andExpect(model().attribute("errorMessage", "Mã xác thực không đúng. Bạn còn 4 lần thử."))
+                .andExpect(content().string(containsString("Mã xác thực không đúng. Bạn còn 4 lần thử.")));
     }
 
     @Test
@@ -266,7 +432,10 @@ class AccountControllerTest {
                 .andExpect(view().name("account/forgot-password"))
                 .andExpect(content().string(containsString("Quên mật khẩu?")))
                 .andExpect(content().string(containsString("EMAIL TÀI KHOẢN")))
-                .andExpect(content().string(containsString("Gửi liên kết xác thực")));
+                .andExpect(content().string(containsString("Gửi liên kết xác thực")))
+                .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
+                .andExpect(content().string(not(containsString("Liên kết mã hóa an toàn"))))
+                .andExpect(content().string(not(containsString("Hỗ trợ 24/7"))));
     }
 
     @Test
@@ -288,7 +457,10 @@ class AccountControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/reset-password"))
                 .andExpect(content().string(containsString("Liên kết không còn hiệu lực")))
-                .andExpect(content().string(containsString("Gửi lại liên kết")));
+                .andExpect(content().string(containsString("Gửi lại liên kết")))
+                .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
+                .andExpect(content().string(not(containsString("Liên kết mã hóa an toàn"))))
+                .andExpect(content().string(not(containsString("Hỗ trợ 24/7"))));
     }
 
     @Test

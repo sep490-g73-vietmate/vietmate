@@ -6,15 +6,22 @@ import com.vietmate.account.entity.*;
 import com.vietmate.account.repository.AuthTokenRepository;
 import com.vietmate.account.repository.TravelProfileRepository;
 import com.vietmate.account.repository.UserRepository;
+import com.vietmate.account.repository.UserSettingsRepository;
 import com.vietmate.account.service.AuthService;
 import com.vietmate.common.mail.EmailService;
 import com.vietmate.common.util.TokenUtil;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -23,10 +30,20 @@ import java.util.regex.Pattern;
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$");
+    public static final String MSG10 = "Email này đã được đăng ký.";
+    public static final String MSG11 = "Tên đăng nhập này đã được sử dụng.";
+    public static final String MSG12 = "Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ cái và chữ số.";
+    public static final String MSG13 = "Mật khẩu xác nhận không khớp.";
+    public static final String MSG15_FORMAT = "Mã xác thực không đúng. Bạn còn %d lần thử.";
+    public static final String MSG16 = "Mã xác thực này không còn hiệu lực. Vui lòng yêu cầu gửi mã mới.";
+
+    private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,}$");
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9._]{3,50}$");
+    private static final BigDecimal MAX_BUDGET = new BigDecimal("999999999999");
 
     private final UserRepository userRepository;
     private final TravelProfileRepository travelProfileRepository;
+    private final UserSettingsRepository userSettingsRepository;
     private final AuthTokenRepository authTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
@@ -36,8 +53,19 @@ public class AuthServiceImpl implements AuthService {
                            AuthTokenRepository authTokenRepository,
                            PasswordEncoder passwordEncoder,
                            EmailService emailService) {
+        this(userRepository, travelProfileRepository, null, authTokenRepository, passwordEncoder, emailService);
+    }
+
+    @Autowired
+    public AuthServiceImpl(UserRepository userRepository,
+                           TravelProfileRepository travelProfileRepository,
+                           UserSettingsRepository userSettingsRepository,
+                           AuthTokenRepository authTokenRepository,
+                           PasswordEncoder passwordEncoder,
+                           EmailService emailService) {
         this.userRepository = userRepository;
         this.travelProfileRepository = travelProfileRepository;
+        this.userSettingsRepository = userSettingsRepository;
         this.authTokenRepository = authTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
@@ -47,37 +75,89 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public User register(RegisterRequest request) {
         if (request == null) {
-            throw new IllegalArgumentException("Thông tin đăng ký không hợp lệ");
+            throw new IllegalArgumentException("Thông tin đăng ký không hợp lệ.");
         }
 
         String email = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
         if (email.isEmpty()) {
-            throw new IllegalArgumentException("Email không được để trống");
+            throw new IllegalArgumentException("Email không được để trống.");
         }
 
-        // BR-01: Kiểm tra email trùng
+        String username = request.getUsername() != null ? request.getUsername().trim().toLowerCase() : "";
+        if (username.isEmpty()) {
+            throw new IllegalArgumentException("Tên đăng nhập không được để trống.");
+        }
+        if (!USERNAME_PATTERN.matcher(username).matches()) {
+            throw new IllegalArgumentException("Tên đăng nhập không hợp lệ (chỉ gồm chữ cái, chữ số, dấu chấm hoặc gạch dưới).");
+        }
+
+        // DR-01 / UC001 Step 5: Kiểm tra email và username trùng (MSG10, MSG11)
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email đã được sử dụng");
+            throw new IllegalArgumentException(MSG10);
+        }
+        if (userRepository.existsByUsername(username)) {
+            throw new IllegalArgumentException(MSG11);
         }
 
-        // Kiểm tra xác nhận mật khẩu
-        if (request.getPassword() == null || !request.getPassword().equals(request.getConfirmPassword())) {
-            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp");
+        // UC001 Step 4: Kiểm tra độ mạnh mật khẩu (MSG12) và xác nhận mật khẩu (MSG13)
+        if (request.getPassword() == null || !PASSWORD_PATTERN.matcher(request.getPassword()).matches()) {
+            throw new IllegalArgumentException(MSG12);
+        }
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new IllegalArgumentException(MSG13);
         }
 
-        // BR-02: Kiểm tra độ mạnh mật khẩu (tối thiểu 8 ký tự, có chữ hoa, chữ thường, số)
-        if (!PASSWORD_PATTERN.matcher(request.getPassword()).matches()) {
-            throw new IllegalArgumentException("Mật khẩu phải có tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và số");
+        // W9 – 3.2: Bắt buộc nhập hồ sơ du lịch (ngày sinh, giới tính, sở thích, phong cách, ngân sách)
+        LocalDate dob = request.getDateOfBirth();
+        if (dob == null) {
+            throw new IllegalArgumentException("Vui lòng nhập ngày sinh.");
+        }
+        LocalDate today = LocalDate.now();
+        if (dob.isAfter(today)) {
+            throw new IllegalArgumentException("Ngày sinh không được ở tương lai.");
+        }
+        int calculatedAge = Period.between(dob, today).getYears();
+        if (calculatedAge > 120) {
+            throw new IllegalArgumentException("Độ tuổi tính từ ngày sinh không được vượt quá 120.");
         }
 
-        // Tạo username duy nhất từ email
-        String username = generateUniqueUsername(email);
+        if (request.getGender() == null) {
+            throw new IllegalArgumentException("Vui lòng chọn giới tính.");
+        }
 
-        // Tạo user (status = ACTIVE, email_verified = false theo quy chuẩn DB)
+        List<String> cleanedInterests = normalizeInterests(request.getInterests());
+        if (cleanedInterests.isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng chọn ít nhất một sở thích du lịch.");
+        }
+        String interestsJson = serializeInterestsJson(cleanedInterests);
+        if (interestsJson.length() > 500) {
+            throw new IllegalArgumentException("Danh sách sở thích vượt quá độ dài cho phép (500 ký tự).");
+        }
+
+        if (request.getTravelStyle() == null) {
+            throw new IllegalArgumentException("Vui lòng chọn phong cách du lịch.");
+        }
+
+        if (request.getBudgetLevel() == null) {
+            throw new IllegalArgumentException("Vui lòng chọn mức ngân sách.");
+        }
+
+        if (request.getBudget() == null) {
+            throw new IllegalArgumentException("Vui lòng nhập ngân sách dự kiến.");
+        }
+        if (request.getBudget().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Ngân sách dự kiến không được là số âm.");
+        }
+        if (request.getBudget().compareTo(MAX_BUDGET) > 0) {
+            throw new IllegalArgumentException("Ngân sách dự kiến tối đa 12 chữ số nguyên (VND).");
+        }
+
+        // UC001 Step 6: Tạo user (TRAVELER, ACTIVE, email_verified = false) kèm TRAVEL_PROFILE và USER_SETTING
         User user = new User();
         user.setEmail(email);
         user.setUsername(username);
-        user.setFullName(request.getFullName() != null ? request.getFullName().trim() : username);
+        user.setFullName(request.getFullName() != null && !request.getFullName().trim().isEmpty()
+                ? request.getFullName().trim() : username);
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         user.setRole(UserRole.TRAVELER);
         user.setStatus(UserStatus.ACTIVE);
@@ -87,54 +167,99 @@ public class AuthServiceImpl implements AuthService {
 
         User savedUser = userRepository.save(user);
 
-        // Tạo bản ghi travel_profile rỗng trong cùng transaction
         TravelProfile profile = new TravelProfile(savedUser);
+        profile.setDateOfBirth(dob);
+        profile.setAge((byte) calculatedAge);
+        profile.setGender(request.getGender());
+        profile.setInterests(interestsJson);
+        profile.setTravelStyle(request.getTravelStyle());
+        profile.setBudgetLevel(request.getBudgetLevel());
+        profile.setBudget(request.getBudget());
         travelProfileRepository.save(profile);
 
-        // Sinh mã xác thực 6 chữ số qua SecureRandom và lưu hash trong auth_tokens
+        if (userSettingsRepository != null && savedUser.getId() != null) {
+            userSettingsRepository.save(new UserSettings(savedUser.getId()));
+        }
+
+        // UC001 Step 7: Sinh mã xác thực 6 chữ số qua SecureRandom (15 phút) và lưu hash SHA-256
         createAndSendVerificationToken(savedUser);
 
         return savedUser;
     }
 
+    private List<String> normalizeInterests(List<String> rawInterests) {
+        List<String> cleaned = new ArrayList<>();
+        if (rawInterests == null) {
+            return cleaned;
+        }
+        for (String item : rawInterests) {
+            if (StringUtils.hasText(item)) {
+                cleaned.add(item.trim());
+            }
+        }
+        return cleaned;
+    }
+
+    private String serializeInterestsJson(List<String> interests) {
+        if (interests == null || interests.isEmpty()) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (String item : interests) {
+            if (!StringUtils.hasText(item)) {
+                continue;
+            }
+            if (!first) {
+                sb.append(",");
+            }
+            String escaped = item.trim().replace("\\", "\\\\").replace("\"", "\\\"");
+            sb.append("\"").append(escaped).append("\"");
+            first = false;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = IllegalArgumentException.class)
     public boolean verifyEmail(String email, String rawCode) {
         if (email == null || email.trim().isEmpty() || rawCode == null || rawCode.trim().isEmpty()) {
-            throw new IllegalArgumentException("Mã không đúng hoặc đã hết hạn");
+            throw new IllegalArgumentException(MSG16);
         }
 
         String normalizedEmail = email.trim().toLowerCase();
         User user = userRepository.findByEmail(normalizedEmail)
-                .orElseThrow(() -> new IllegalArgumentException("Mã không đúng hoặc đã hết hạn"));
+                .orElseThrow(() -> new IllegalArgumentException(MSG16));
 
         if (user.isEmailVerified()) {
             return true;
         }
 
-        // Tìm token EMAIL_VERIFY mới nhất của người dùng
+        // Tìm token EMAIL_VERIFY mới nhất chưa sử dụng của người dùng
         List<AuthToken> tokens = authTokenRepository.findByUserAndType(user, TokenType.EMAIL_VERIFY);
         AuthToken token = tokens.stream()
                 .filter(t -> t.getUsedAt() == null)
                 .max(Comparator.comparing(AuthToken::getCreatedAt))
-                .orElseThrow(() -> new IllegalArgumentException("Mã không đúng hoặc đã hết hạn"));
+                .orElseThrow(() -> new IllegalArgumentException(MSG16));
 
-        // BR-04: Kiểm tra hạn 15 phút
-        if (token.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Mã không đúng hoặc đã hết hạn");
-        }
-
-        // Kiểm tra số lần nhập sai (tối đa 5 lần)
-        if (token.getFailedAttempts() >= 5) {
-            throw new IllegalArgumentException("Mã đã bị khóa do nhập sai quá 5 lần. Vui lòng gửi lại mã mới.");
+        // UC002 Step 3: Kiểm tra hạn 15 phút hoặc đã thử >= 5 lần -> MSG16
+        if (token.getExpiresAt().isBefore(LocalDateTime.now()) || token.getFailedAttempts() >= 5) {
+            throw new IllegalArgumentException(MSG16);
         }
 
         // So khớp hash SHA-256
         String inputHash = TokenUtil.sha256Hex(rawCode.trim());
         if (!inputHash.equalsIgnoreCase(token.getTokenHash())) {
-            token.setFailedAttempts(token.getFailedAttempts() + 1);
+            int failed = token.getFailedAttempts() + 1;
+            token.setFailedAttempts(failed);
             authTokenRepository.save(token);
-            throw new IllegalArgumentException("Mã không đúng hoặc đã hết hạn");
+
+            int triesLeft = 5 - failed;
+            if (triesLeft <= 0) {
+                throw new IllegalArgumentException(MSG16);
+            }
+            throw new IllegalArgumentException(String.format(MSG15_FORMAT, triesLeft));
         }
 
         // Xác thực thành công: đánh dấu used_at và kích hoạt tài khoản
@@ -174,7 +299,7 @@ public class AuthServiceImpl implements AuthService {
                     }
                 });
 
-        // BR-05: Làm mã cũ mất hiệu lực
+        // UC002 Step 2.1: Làm mã cũ mất hiệu lực
         for (AuthToken t : existingTokens) {
             if (t.getUsedAt() == null) {
                 t.setUsedAt(LocalDateTime.now());
@@ -194,7 +319,7 @@ public class AuthServiceImpl implements AuthService {
         authToken.setUser(user);
         authToken.setType(TokenType.EMAIL_VERIFY);
         authToken.setTokenHash(tokenHash);
-        authToken.setExpiresAt(LocalDateTime.now().plusMinutes(15)); // Hạn 15 phút theo BR-04
+        authToken.setExpiresAt(LocalDateTime.now().plusMinutes(15));
         authToken.setFailedAttempts(0);
         authToken.setCreatedAt(LocalDateTime.now());
         authToken.setUpdatedAt(LocalDateTime.now());
@@ -202,22 +327,6 @@ public class AuthServiceImpl implements AuthService {
         authTokenRepository.save(authToken);
 
         emailService.sendVerificationEmail(user.getEmail(), otpCode);
-    }
-
-    private String generateUniqueUsername(String email) {
-        String base = email.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "").toLowerCase();
-        if (base.length() < 3) {
-            base = "traveler" + base;
-        }
-        if (base.length() > 35) {
-            base = base.substring(0, 35);
-        }
-        String candidate = base;
-        int count = 1;
-        while (userRepository.existsByUsername(candidate)) {
-            candidate = base + count++;
-        }
-        return candidate;
     }
 
     @Override
@@ -263,7 +372,7 @@ public class AuthServiceImpl implements AuthService {
         resetToken.setUser(user);
         resetToken.setType(TokenType.PASSWORD_RESET);
         resetToken.setTokenHash(tokenHash);
-        resetToken.setExpiresAt(LocalDateTime.now().plusMinutes(30)); // Hạn 30 phút
+        resetToken.setExpiresAt(LocalDateTime.now().plusMinutes(30));
         resetToken.setFailedAttempts(0);
         resetToken.setCreatedAt(LocalDateTime.now());
         resetToken.setUpdatedAt(LocalDateTime.now());
@@ -304,16 +413,12 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void resetPassword(String rawToken, String newPassword, String confirmPassword) {
-        if (newPassword == null || newPassword.length() < 8) {
-            throw new IllegalArgumentException("Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số.");
-        }
-
-        if (!PASSWORD_PATTERN.matcher(newPassword).matches()) {
-            throw new IllegalArgumentException("Mật khẩu phải chứa ít nhất một chữ hoa, một chữ thường và một chữ số.");
+        if (newPassword == null || !PASSWORD_PATTERN.matcher(newPassword).matches()) {
+            throw new IllegalArgumentException(MSG12);
         }
 
         if (confirmPassword == null || !confirmPassword.equals(newPassword)) {
-            throw new IllegalArgumentException("Mật khẩu xác nhận không khớp.");
+            throw new IllegalArgumentException(MSG13);
         }
 
         if (!isPasswordResetTokenValid(rawToken)) {
@@ -345,31 +450,28 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email.trim().toLowerCase())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người dùng."));
 
-        // Kiểm tra mật khẩu hiện tại
+        // Kiểm tra mật khẩu hiện tại (MSG25)
         if (!passwordEncoder.matches(form.getCurrentPassword(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Mật khẩu hiện tại không đúng.");
         }
 
         // Mật khẩu mới phải khác mật khẩu hiện tại
-        if (form.getNewPassword().equals(form.getCurrentPassword()) ||
-                passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash())) {
+        if (form.getNewPassword() != null && (form.getNewPassword().equals(form.getCurrentPassword()) ||
+                passwordEncoder.matches(form.getNewPassword(), user.getPasswordHash()))) {
             throw new IllegalArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
         }
 
-        // Kiểm tra độ mạnh mật khẩu mới
-        if (form.getNewPassword() == null || form.getNewPassword().length() < 8 ||
-                !PASSWORD_PATTERN.matcher(form.getNewPassword()).matches()) {
-            throw new IllegalArgumentException("Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số.");
+        // Kiểm tra độ mạnh mật khẩu mới (MSG12)
+        if (form.getNewPassword() == null || !PASSWORD_PATTERN.matcher(form.getNewPassword()).matches()) {
+            throw new IllegalArgumentException(MSG12);
         }
 
-        // Kiểm tra mật khẩu nhập lại
+        // Kiểm tra mật khẩu nhập lại (MSG13)
         if (!form.getNewPassword().equals(form.getConfirmPassword())) {
             throw new IllegalArgumentException("Mật khẩu nhập lại không khớp.");
         }
 
-        // Lưu mật khẩu mới BCrypt (giữ nguyên failedLoginCount, không đăng xuất thiết bị khác)
         user.setPasswordHash(passwordEncoder.encode(form.getNewPassword()));
         userRepository.save(user);
     }
-
 }

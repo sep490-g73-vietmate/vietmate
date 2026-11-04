@@ -11,15 +11,18 @@ import org.springframework.web.bind.annotation.PathVariable;
 @Controller
 public class CommunityController {
 
-    /** SCR-25 Travel Group Space – UC51, UC52. TODO: load the view data and add the POST handlers. */
+    /**
+     * SCR-25 Travel Group Space – UC51, UC52. TODO: load the view data and add the
+     * POST handlers.
+     */
     @GetMapping("/trips/{tripId}/group")
     public String feed(@PathVariable Long tripId) {
         return "community/feed";
     }
 
-    /** SCR-26 Group Chat – UC53. TODO: load the view data and add the POST handlers. */
+    /** SCR-26 Group Chat – UC53 / UC068. Redirects to main chat controller. */
     @GetMapping("/trips/{tripId}/group/chat")
     public String chat(@PathVariable Long tripId) {
-        return "community/chat";
+        return "redirect:/trips/" + tripId + "/chat";
     }
 }

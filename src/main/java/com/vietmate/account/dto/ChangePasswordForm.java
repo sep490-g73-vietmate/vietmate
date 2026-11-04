@@ -10,8 +10,8 @@ public class ChangePasswordForm {
 
     @NotBlank(message = "Vui lòng nhập mật khẩu mới.")
     @Pattern(
-        regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
-        message = "Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số."
+        regexp = "^(?=.*[A-Za-z])(?=.*\\d).{8,}$",
+        message = "{MSG12}"
     )
     private String newPassword;
 
