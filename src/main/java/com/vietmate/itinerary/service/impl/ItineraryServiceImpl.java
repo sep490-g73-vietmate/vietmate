@@ -6,6 +6,7 @@ import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
 import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.dto.TripBrief;
 import com.vietmate.itinerary.entity.*;
 import com.vietmate.itinerary.repository.ActivityRepository;
 import com.vietmate.itinerary.repository.TripRepository;
@@ -24,10 +25,12 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 @Service
 public class ItineraryServiceImpl implements ItineraryService {
@@ -89,25 +92,30 @@ public class ItineraryServiceImpl implements ItineraryService {
         permissionService.requireMember(tripId, userId);
         Trip t = load(tripId);
         boolean canEdit = permissionService.isOwner(tripId, userId) && t.getStatus() != TripStatus.COMPLETED;
-        BigDecimal total = BigDecimal.ZERO;
-        List<ItineraryView.Day> days = new ArrayList<>();
-        for (ItineraryDay d : t.getDays()) {
-            List<ItineraryView.Item> items = new ArrayList<>();
-            for (Activity a : d.getActivities()) {
-                total = total.add(a.getEstimatedCost());
-                Transport tr = a.getTransport();
-                ItineraryView.TransportInfo info = tr == null ? null : new ItineraryView.TransportInfo(tr.getVehicleType(),
-                        tr.getDepartureTime(), tr.getArrivalTime(), tr.getNote(),
-                        tr.getVehiclePhotoPath() != null, tr.getReceiptPath() != null);
-                items.add(new ItineraryView.Item(a.getId(), a.getSequence(), a.getPlaceName(), a.getAddress(),
-                        a.getStartTime(), a.getEndTime(), a.getEstimatedCost(), a.getDetails(), a.getReason(),
-                        a.isLocked(), a.getActivityType() == ActivityType.CUSTOM, info));
-            }
-            days.add(new ItineraryView.Day(d.getId(), d.getDayNumber(), d.getDate(), d.getNote(), items));
+        return ItineraryViews.of(t, canEdit);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TripBrief brief(Long tripId) {
+        Trip t = load(tripId);
+        return new TripBrief(t.getId(), t.getOwnerId(), t.getTitle(), t.getDestination(), t.getStartDate(), t.getEndDate(),
+                t.getStatus(), t.isPublished(), t.getPartySize() == null ? 1 : t.getPartySize());
+    }
+
+    @Override
+    @Transactional
+    public void promoteToTrip(Long tripId) {
+        Trip t = load(tripId);
+        if (t.getStatus() == TripStatus.DRAFT) {
+            t.setStatus(TripStatus.UPCOMING);
         }
-        return new ItineraryView(t.getId(), t.getTitle(), t.getDescription(), t.getDestination(), t.getStartDate(), t.getEndDate(),
-                t.getBudget(), t.getPartySize(), t.getTravelStyle(), t.getInterests(), t.getStatus(), t.isPublished(),
-                canEdit, total, days);
+    }
+
+    @Override
+    @Transactional
+    public void takeOffPublicList(Long tripId) {
+        load(tripId).setPublished(false);
     }
 
     @Override
@@ -238,6 +246,32 @@ public class ItineraryServiceImpl implements ItineraryService {
         list.set(j, a);
         renumber(list);
         ActivityTimes.reflow(list, dayStart);
+    }
+
+    @Override
+    @Transactional
+    public void reorderActivities(Long tripId, Long dayId, Long userId, List<Long> activityIds) {
+        Trip trip = editable(tripId, userId);
+        ItineraryDay day = trip.getDays().stream().filter(d -> d.getId().equals(dayId)).findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Day " + dayId + " is not in trip " + tripId));
+        List<Activity> current = new ArrayList<>(day.getActivities());
+        current.sort(Comparator.comparing(Activity::getSequence));
+        if (activityIds == null || activityIds.size() != current.size()
+                || !new HashSet<>(activityIds).equals(current.stream().map(Activity::getId).collect(Collectors.toSet()))) {
+            throw new ItineraryRuleException("Danh sách hoạt động đã thay đổi. Hãy tải lại trang và thử lại.");
+        }
+        List<Activity> ordered = new ArrayList<>();
+        for (int i = 0; i < activityIds.size(); i++) {
+            Long id = activityIds.get(i);
+            Activity a = current.stream().filter(x -> x.getId().equals(id)).findFirst().orElseThrow();
+            if (a.isLocked() && current.indexOf(a) != i) {
+                throw new ItineraryRuleException("Hoạt động đã khóa không đổi thứ tự được. Hãy mở khóa trước.");
+            }
+            ordered.add(a);
+        }
+        LocalTime dayStart = ActivityTimes.earliestStart(ordered);
+        renumber(ordered);
+        ActivityTimes.reflow(ordered, dayStart);
     }
 
     @Override

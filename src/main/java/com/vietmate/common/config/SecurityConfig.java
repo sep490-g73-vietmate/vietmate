@@ -70,7 +70,8 @@ public class SecurityConfig {
                     "/discover/{tripId:\\d+}",
                     "/trips/explore",
                     "/recommended-trips",
-                    "/recommended-trips/**"
+                    "/recommended-trips/**",
+                    "/shared-itineraries/*"
                 ).permitAll()
                 // Health check for monitoring / deployment (status only, no details)
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()

@@ -6,8 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 /**
  * Keeps the vehicle photos and booking receipts of transports (UC038, DR-50) in a folder outside the web root,
  * so they are only served through the itinerary pages after the permission check.
- * The local implementation is temporary: once the shared file upload service of the common module
- * (Week08 task 2.2) is merged, the implementation delegates to it and this interface stays.
+ * The implementation delegates to the shared file upload service of the common module.
  */
 public interface TransportFileStore {
 

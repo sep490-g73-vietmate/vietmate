@@ -16,12 +16,18 @@ public record ItineraryView(Long id, String title, String description, String de
                             TripStatus status, boolean published, boolean canEdit, BigDecimal totalCost,
                             List<Day> days) {
 
-    public record Day(Long id, int dayNumber, LocalDate date, String note, List<Item> activities) {
+    public record Day(Long id, int dayNumber, LocalDate date, String note, BigDecimal totalCost, List<Item> activities) {
     }
 
-    public record Item(Long id, int sequence, String placeName, String address, LocalTime startTime, LocalTime endTime,
+    public record Item(Long id, int sequence, String placeName, String address, BigDecimal latitude, BigDecimal longitude,
+                       LocalTime startTime, LocalTime endTime,
                        BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
                        TransportInfo transport) {
+
+        /** Text for a Google Maps link: the address tells places with the same name apart. */
+        public String mapQuery() {
+            return address == null ? placeName : placeName + ", " + address;
+        }
     }
 
     public record TransportInfo(VehicleType vehicleType, LocalDateTime departureTime, LocalDateTime arrivalTime,
