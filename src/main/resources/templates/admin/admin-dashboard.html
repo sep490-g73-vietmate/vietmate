@@ -33,6 +33,15 @@
   .ov-labels { display: flex; gap: 18px; padding: 6px 8px 0; }
   .ov-labels a, .ov-labels span { flex: 1; text-align: center; font-size: 12px; color: var(--vm-text-2); text-decoration: none; }
   .ov-reports { margin-top: 16px; }
+  .ov-growth { margin-top: 16px; }
+  .ov-prev { color: var(--vm-text-3); margin-left: 6px; }
+  .ov-trend { display: flex; align-items: flex-end; gap: 1px; height: 100px; margin-top: 10px; border-bottom: 1px solid var(--vm-border); }
+  .ov-trend i { flex: 1; min-height: 1px; background: var(--vm-primary); border-radius: 2px 2px 0 0; }
+  .ov-todo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .ov-todo { grid-template-columns: 1fr; } }
+  .ov-todo a { padding: 12px 14px; border: 1px solid var(--vm-border); border-radius: 10px; color: var(--vm-text-2); text-decoration: none; font-size: 14px; }
+  .ov-todo a b { font-size: 20px; color: var(--vm-text-1, inherit); margin-right: 4px; }
+  .ov-todo a.warn { border-top: 3px solid #f59e0b; color: #b45309; font-weight: 600; }
   .ov-reports-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
   .ov-count { font-size: 12px; font-weight: 600; background: #fef3c7; color: #92400e; border-radius: 999px; padding: 2px 10px; margin-left: 8px; }
   .ov-table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -98,6 +107,44 @@
         </div>
       </div>
     </div>
+
+    <section class="ov-box ov-growth">
+      <div class="ov-reports-head">
+        <h2>Tăng trưởng</h2>
+        <div th:replace="~{admin/fragments/admin :: period('/admin', ${growth.days})}"></div>
+      </div>
+      <p class="sub" th:text="${growth.activeUsers} + ' người dùng đăng nhập trong ' + ${growth.days} + ' ngày qua'">3 người dùng đăng nhập</p>
+      <div class="ov-charts">
+        <div>
+          <b th:text="'Người dùng mới: ' + ${growth.newUsers}">Người dùng mới: 5</b>
+          <small class="ov-prev" th:text="'kỳ trước ' + ${growth.newUsersPrevious}">kỳ trước 3</small>
+          <div class="ov-trend" role="img" th:aria-label="'Người dùng mới theo ngày, tổng ' + ${growth.newUsers}">
+            <i th:each="d : ${growth.users}" th:title="${#temporals.format(d.date, 'dd/MM')} + ': ' + ${d.count}"
+               th:style="'height:' + ${usersPeak > 0 ? d.count * 100 / usersPeak : 0} + '%'"></i>
+          </div>
+        </div>
+        <div>
+          <b th:text="'Chuyến đi mới: ' + ${growth.newTrips}">Chuyến đi mới: 4</b>
+          <small class="ov-prev" th:text="'kỳ trước ' + ${growth.newTripsPrevious}">kỳ trước 2</small>
+          <div class="ov-trend" role="img" th:aria-label="'Chuyến đi mới theo ngày, tổng ' + ${growth.newTrips}">
+            <i th:each="d : ${growth.trips}" th:title="${#temporals.format(d.date, 'dd/MM')} + ': ' + ${d.count}"
+               th:style="'height:' + ${tripsPeak > 0 ? d.count * 100 / tripsPeak : 0} + '%'"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ov-box ov-growth">
+      <div class="ov-reports-head">
+        <h2>Quảng cáo cần xử lý</h2>
+        <a th:href="@{/admin/revenue}">Xem doanh thu →</a>
+      </div>
+      <div class="ov-todo">
+        <a th:href="@{/admin/advertising/banners}" th:classappend="${adTodo.bannersToReview > 0} ? 'warn'"><b th:text="${adTodo.bannersToReview}">1</b> banner chờ duyệt</a>
+        <a th:href="@{/admin/advertising/payments}" th:classappend="${adTodo.paymentsToReview > 0} ? 'warn'"><b th:text="${adTodo.paymentsToReview}">0</b> thanh toán chờ duyệt</a>
+        <a th:href="@{/admin/revenue}" th:classappend="${adTodo.overdueStatements > 0} ? 'warn'"><b th:text="${adTodo.overdueStatements}">0</b> bảng kê quá hạn</a>
+      </div>
+    </section>
 
     <section class="ov-box ov-reports">
       <div class="ov-reports-head">

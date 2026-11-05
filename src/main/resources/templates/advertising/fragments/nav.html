@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- Sub-menu and shared parts of the Admin advertising pages (SCR-51 – SCR-54). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="ads-nav" th:fragment="nav(section)">
+  <a th:href="@{/admin/advertising/banners}" th:classappend="${section == 'banners'} ? 'on'">Duyệt banner</a>
+  <a th:href="@{/admin/advertising/payments}" th:classappend="${section == 'payments'} ? 'on'">Duyệt thanh toán</a>
+  <a th:href="@{/admin/advertising/running}" th:classappend="${section == 'running'} ? 'on'">Banner đang chạy</a>
+  <a th:href="@{/admin/advertising/prices}" th:classappend="${section == 'prices'} ? 'on'">Bảng giá</a>
+</nav>
+
+<style th:fragment="style">
+  .ads-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .ads-nav a { padding: 6px 14px; border: 1px solid var(--vm-border); border-radius: 999px; color: var(--vm-text-2); text-decoration: none; font-size: 14px; background: var(--vm-surface); }
+  .ads-nav a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; }
+  .ads-reject { display: flex; gap: 8px; margin-top: 8px; }
+  .ads-reject input { flex: 1; min-width: 180px; height: 36px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; }
+  .ads-money { white-space: nowrap; }
+  .ads-note { color: var(--vm-text-3); font-size: 13px; margin: 0 0 12px; }
+  .ads-thumb { display: block; max-width: 200px; max-height: 110px; border-radius: 6px; background: #eceff1; margin-top: 6px; }
+</style>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!-- Admin analytics: funnel, popular destinations, activity and report handling time. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Phân tích')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style>
+  .an-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .an-row { display: grid; grid-template-columns: 200px 1fr 90px; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; }
+  .an-track { background: var(--vm-bg); border-radius: 6px; height: 16px; overflow: hidden; }
+  .an-track i { display: block; height: 100%; background: var(--vm-primary); }
+  .an-row span:last-child { text-align: right; white-space: nowrap; }
+  .an-note { color: var(--vm-text-3); font-size: 13px; margin: 0 0 12px; }
+  @media (max-width: 700px) { .an-row { grid-template-columns: 1fr 70px; } .an-track { display: none; } }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+
+    <div class="an-head">
+      <h1 style="margin: 0; font-size: 24px;">Phân tích</h1>
+      <div th:replace="~{admin/fragments/admin :: period('/admin/analytics', ${report.days})}"></div>
+    </div>
+
+    <section class="ad-box">
+      <h2>Phễu người dùng mới</h2>
+      <p class="an-note" th:text="'Những Traveler đăng ký trong ' + ${report.days} + ' ngày qua đã đi được đến đâu. Mỗi dòng tính trên số người đăng ký.'">Phễu</p>
+      <p class="ad-empty" th:if="${report.funnel[0].count == 0}">Không có người đăng ký mới trong khoảng thời gian này.</p>
+      <th:block th:unless="${report.funnel[0].count == 0}">
+        <div class="an-row" th:each="s : ${report.funnel}">
+          <span th:text="${s.label}">Đăng ký</span>
+          <div class="an-track"><i th:style="'width:' + ${s.percent} + '%'"></i></div>
+          <span th:text="${s.count} + ' · ' + ${s.percent} + '%'">5 · 100%</span>
+        </div>
+      </th:block>
+    </section>
+
+    <div class="ad-grid">
+      <section class="ad-box">
+        <h2>Điểm đến được chọn nhiều nhất</h2>
+        <p class="ad-empty" th:if="${#lists.isEmpty(report.destinations)}">Chưa có chuyến đi mới trong khoảng thời gian này.</p>
+        <table class="ad-table" th:unless="${#lists.isEmpty(report.destinations)}">
+          <tr><th>Điểm đến</th><th>Số chuyến</th></tr>
+          <tr th:each="d : ${report.destinations}"><td th:text="${d.name}">Đà Lạt</td><td th:text="${d.trips}">3</td></tr>
+        </table>
+      </section>
+      <section class="ad-box">
+        <h2>Mức độ sử dụng</h2>
+        <dl class="ad-dl">
+          <dt>Yêu cầu tham gia</dt><dd th:text="${report.joinRequests}">4</dd>
+          <dt>Tỉ lệ được duyệt</dt><dd th:text="${report.approvalRate != null} ? ${report.approvalRate} + '% (' + ${report.approved} + ' duyệt, ' + ${report.rejected} + ' từ chối)' : 'Chưa có yêu cầu nào được xử lý'">50%</dd>
+          <dt>Tin nhắn nhóm</dt><dd th:text="${report.messages}">10</dd>
+          <dt>Khoản chi được ghi</dt><dd th:text="${report.expenses}">2</dd>
+        </dl>
+      </section>
+    </div>
+
+    <section class="ad-box">
+      <h2>Xử lý báo cáo vi phạm</h2>
+      <dl class="ad-dl">
+        <dt>Đã xử lý trong kỳ</dt><dd th:text="${report.reportsHandled}">3</dd>
+        <dt>Thời gian xử lý trung bình</dt><dd th:text="${report.averageHandlingHours != null} ? ${report.averageHandlingHours} + ' giờ' : 'Chưa có số liệu'">5 giờ</dd>
+        <dt>Báo cáo chờ lâu nhất</dt><dd th:text="${report.oldestPendingHours != null} ? ${report.oldestPendingHours} + ' giờ' : 'Không có báo cáo chờ'">12 giờ</dd>
+      </dl>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

@@ -6,6 +6,7 @@ import com.vietmate.admin.entity.ReportTargetType;
 import com.vietmate.admin.repository.AdminUserQuery.UserRow;
 import com.vietmate.admin.repository.AdminUserQuery.VerificationRow;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,26 @@ public final class AdminViews {
     }
 
     /** SCR-39 user details. */
+    public record DayCount(LocalDate date, long count) {
+    }
+
+    /** New users and trips of a period, day by day, with the same-length period before it. */
+    public record Growth(int days, long newUsers, long newUsersPrevious, List<DayCount> users,
+                         long newTrips, long newTripsPrevious, List<DayCount> trips, long activeUsers) {
+    }
+
+    public record FunnelStep(String label, long count, long percent) {
+    }
+
+    public record Destination(String name, long trips) {
+    }
+
+    public record Analytics(int days, List<FunnelStep> funnel, List<Destination> destinations,
+                            long joinRequests, long approved, long rejected, Long approvalRate,
+                            long messages, long expenses,
+                            long reportsHandled, Double averageHandlingHours, Long oldestPendingHours) {
+    }
+
     public record UserDetail(UserRow user, long ownedTrips, long activeTrips, long reportsAgainst,
                              List<VerificationRow> verifications) {
     }

@@ -9,6 +9,12 @@ public interface AdminUserService {
 
     AdminViews.DashboardStats dashboard();
 
+    /** New users and trips of the last 7, 30 or 90 days, against the period before. */
+    AdminViews.Growth growth(int days);
+
+    /** Funnel, popular destinations, activity and report handling time of the last 7, 30 or 90 days. */
+    AdminViews.Analytics analytics(int days);
+
     /** @param keyword part of the email, username or full name; role / status as stored (TRAVELER, LOCKED …) */
     Page<UserRow> search(String keyword, String role, String status, int page);
 
