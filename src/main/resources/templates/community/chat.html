@@ -30,9 +30,9 @@
 
     <nav class="hidden md:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
       <a class="px-space-md py-space-xs transition-colors bg-secondary-container text-on-secondary-fixed font-semibold rounded-xl"
-         th:href="@{/trips}">Chuyến đi của tôi</a>
+         th:href="@{/itineraries}">Chuyến đi của tôi</a>
       <a class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
-         th:href="@{/explore}">Khám phá chuyến đi</a>
+         th:href="@{/trips/explore}">Khám phá chuyến đi</a>
       <a class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
          th:href="@{/account/profile}">Hồ sơ cá nhân</a>
     </nav>
@@ -175,11 +175,10 @@
         <!-- TRIP TAB NAVIGATION BAR -->
         <div class="w-full bg-surface-container-lowest px-3 sm:px-space-md py-2 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2 overflow-x-auto border-t border-surface-container-high">
           <nav class="flex items-center gap-1 min-w-max">
-            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
-               th:href="@{/trips/{id}/group(id=${tripId})}">
+            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
               <span class="material-symbols-outlined text-[18px]">feed</span>
               Bảng tin
-            </a>
+            </span>
             <a aria-current="page"
                class="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors flex items-center gap-1.5 shadow-sm font-semibold"
                th:href="@{/trips/{id}/chat(id=${tripId})}">
@@ -194,18 +193,16 @@
               <span class="material-symbols-outlined text-[18px]">lightbulb</span>
               Đề xuất hoạt động
             </a>
-            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
-               th:href="@{/trips/{id}/polls(id=${tripId})}">
+            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
               <span class="material-symbols-outlined text-[18px]">how_to_vote</span>
               Bình chọn
-            </a>
-            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
-               th:href="@{/trips/{id}/checklist(id=${tripId})}">
+            </span>
+            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
               <span class="material-symbols-outlined text-[18px]">checklist</span>
               Checklist
-            </a>
+            </span>
             <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
-               th:href="@{/trips/{id}/expenses(id=${tripId})}">
+               th:href="@{/trips/{id}/group/expenses(id=${tripId})}">
               <span class="material-symbols-outlined text-[18px]">payments</span>
               Chi tiêu
             </a>
@@ -500,7 +497,7 @@
 
             <div class="flex flex-col space-y-2" th:if="${chatRoom != null and !#lists.isEmpty(chatRoom.members)}">
               <a th:each="member : ${chatRoom.members}"
-                 th:href="${member.username != null and !#strings.isEmpty(member.username)} ? @{/users/{u}(u=${member.username})} : '#'"
+                 th:href="${member.username != null and !#strings.isEmpty(member.username)} ? @{/users/{u}(u=${member.userId})} : '#'"
                  class="flex items-center justify-between p-2 rounded-xl hover:bg-surface-container-low transition-colors">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <div class="relative shrink-0">
@@ -554,7 +551,7 @@
               <span class="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
               <span class="font-label-md text-label-md font-medium">Gợi ý hoạt động mới</span>
             </a>
-            <a th:href="@{/trips/{id}/expenses(id=${tripId})}"
+            <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}"
                class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
               <span class="material-symbols-outlined text-emerald-600 text-[20px]">payments</span>
               <span class="font-label-md text-label-md font-medium">Quản lý chi tiêu nhóm</span>

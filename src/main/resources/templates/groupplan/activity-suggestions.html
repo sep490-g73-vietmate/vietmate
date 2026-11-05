@@ -27,7 +27,7 @@
 
     <nav class="hidden md:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
       <a class="px-space-md py-space-xs transition-colors bg-secondary-container text-on-secondary-fixed font-semibold rounded-xl"
-         th:href="@{/trips}">Chuyến đi của tôi</a>
+         th:href="@{/itineraries}">Chuyến đi của tôi</a>
       <a class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
          th:href="@{/trips/explore}">Khám phá chuyến đi</a>
       <a class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
@@ -185,16 +185,14 @@
               <span class="ml-1 px-1.5 py-0.2 rounded-full bg-on-primary text-primary font-label-sm text-[11px] font-bold"
                     th:text="${page?.totalCount ?: 0}">0</span>
             </a>
-            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
-               th:href="@{/trips/{id}/group/polls(id=${tripId})}">
+            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
               <span class="material-symbols-outlined text-[18px]">how_to_vote</span>
               Bình chọn
-            </a>
-            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
-               th:href="@{/trips/{id}/group/checklist(id=${tripId})}">
+            </span>
+            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
               <span class="material-symbols-outlined text-[18px]">checklist</span>
               Checklist &amp; Ghi chú
-            </a>
+            </span>
             <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
                th:href="@{/trips/{id}/group/expenses(id=${tripId})}">
               <span class="material-symbols-outlined text-[18px]">payments</span>

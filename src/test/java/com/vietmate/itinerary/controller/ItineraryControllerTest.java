@@ -71,6 +71,13 @@ class ItineraryControllerTest {
     }
 
     @Test
+    void oldTripAddressOpensTheItineraryPage() throws Exception {
+        mockMvc.perform(get("/trips/10").with(user(EMAIL)))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/itineraries/10"));
+    }
+
+    @Test
     void guestIsSentToSignIn() throws Exception {
         mockMvc.perform(get("/itineraries")).andExpect(status().is3xxRedirection());
     }

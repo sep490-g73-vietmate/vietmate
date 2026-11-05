@@ -17,10 +17,10 @@ public class TripController {
         return "itinerary/create-itinerary";
     }
 
-    /** SCR-12 Itinerary Details – UC19, UC25, UC26, UC30, UC31, UC32 (UC24, UC29 by the ai module). TODO: load the view data and add the POST handlers. */
+    /** The real SCR-12 page is served by ItineraryController; older links (chat, suggestions) still use this address. */
     @GetMapping("/trips/{tripId}")
     public String itineraryDetail(@PathVariable Long tripId) {
-        return "itinerary/itinerary-detail";
+        return "redirect:/itineraries/" + tripId;
     }
 
     /** SCR-13 Budget & Booking Files – UC20, UC21. TODO: load the view data and add the POST handlers. */
