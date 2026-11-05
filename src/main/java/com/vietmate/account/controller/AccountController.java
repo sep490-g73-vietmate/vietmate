@@ -1,25 +1,26 @@
 package com.vietmate.account.controller;
 
 import com.vietmate.account.dto.ChangePasswordForm;
+import com.vietmate.account.dto.DeactivateAccountForm;
 import com.vietmate.account.dto.ForgotPasswordRequest;
+import com.vietmate.account.dto.OwnedTripDto;
 import com.vietmate.account.dto.RegisterRequest;
 import com.vietmate.account.dto.ResetPasswordRequest;
 import com.vietmate.account.dto.VerifyEmailRequest;
-import com.vietmate.account.service.AuthService;
-import com.vietmate.account.dto.DeactivateAccountForm;
-import com.vietmate.account.dto.OwnedTripDto;
+import com.vietmate.account.entity.BudgetLevel;
+import com.vietmate.account.entity.Gender;
+import com.vietmate.account.entity.TravelStyle;
 import com.vietmate.account.entity.User;
 import com.vietmate.account.service.AccountLifecycleService;
+import com.vietmate.account.service.AuthService;
+import com.vietmate.account.service.impl.AuthServiceImpl;
 import jakarta.servlet.ServletException;
-import java.util.Collections;
-import java.util.List;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,6 +29,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Account pages and form handlers: SCR-02 – SCR-06 (UC01 – UC06). Owner: Long.
@@ -56,6 +62,7 @@ public class AccountController {
         if (!model.containsAttribute("registerRequest")) {
             model.addAttribute("registerRequest", new RegisterRequest());
         }
+        addRegisterReferenceAttributes(model);
         return "account/register";
     }
 
@@ -64,34 +71,85 @@ public class AccountController {
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
-        // Validate password confirmation match
+        // Validate password confirmation match (MSG13)
         if (request.getPassword() != null && !request.getPassword().isEmpty()
                 && request.getConfirmPassword() != null
                 && !request.getPassword().equals(request.getConfirmPassword())) {
-            bindingResult.rejectValue("confirmPassword", "error.confirmPassword", "Mật khẩu xác nhận không khớp");
+            bindingResult.rejectValue("confirmPassword", "MSG13", AuthServiceImpl.MSG13);
+        }
+
+        // Validate ngày sinh (không ở tương lai, tuổi <= 120 - quy tắc 15 / W9-3.2)
+        if (request.getDateOfBirth() != null) {
+            LocalDate dob = request.getDateOfBirth();
+            LocalDate today = LocalDate.now();
+            if (dob.isAfter(today)) {
+                bindingResult.rejectValue("dateOfBirth", "error.dob.future", "Ngày sinh không được ở tương lai.");
+            } else {
+                int age = Period.between(dob, today).getYears();
+                if (age > 120) {
+                    bindingResult.rejectValue("dateOfBirth", "error.dob.too_old", "Độ tuổi tính từ ngày sinh không được vượt quá 120.");
+                }
+            }
         }
 
         if (bindingResult.hasErrors()) {
+            addRegisterReferenceAttributes(model);
             return "account/register";
         }
 
         try {
+            String normalizedEmail = request.getEmail().trim().toLowerCase();
             authService.register(request);
-            redirectAttributes.addAttribute("email", request.getEmail());
+            redirectAttributes.addAttribute("email", normalizedEmail);
+            redirectAttributes.addFlashAttribute("infoMessage",
+                    "Mã xác thực đã được gửi tới " + normalizedEmail + ".");
             return "redirect:/verify-email";
         } catch (IllegalArgumentException ex) {
             String msg = ex.getMessage();
             if (msg != null && msg.contains("Email")) {
-                bindingResult.rejectValue("email", "error.email", msg);
+                bindingResult.rejectValue("email", "MSG10", msg);
+            } else if (msg != null && msg.contains("Tên đăng nhập")) {
+                bindingResult.rejectValue("username", "MSG11", msg);
             } else if (msg != null && msg.contains("Mật khẩu xác nhận")) {
-                bindingResult.rejectValue("confirmPassword", "error.confirmPassword", msg);
+                bindingResult.rejectValue("confirmPassword", "MSG13", msg);
             } else if (msg != null && msg.contains("Mật khẩu")) {
-                bindingResult.rejectValue("password", "error.password", msg);
+                bindingResult.rejectValue("password", "MSG12", msg);
+            } else if (msg != null && (msg.contains("Ngày sinh") || msg.contains("Độ tuổi"))) {
+                bindingResult.rejectValue("dateOfBirth", "error.dateOfBirth", msg);
+            } else if (msg != null && msg.contains("giới tính")) {
+                bindingResult.rejectValue("gender", "error.gender", msg);
+            } else if (msg != null && msg.contains("sở thích")) {
+                bindingResult.rejectValue("interests", "error.interests", msg);
+            } else if (msg != null && msg.contains("phong cách")) {
+                bindingResult.rejectValue("travelStyle", "error.travelStyle", msg);
+            } else if (msg != null && msg.contains("mức ngân sách")) {
+                bindingResult.rejectValue("budgetLevel", "error.budgetLevel", msg);
+            } else if (msg != null && (msg.contains("Ngân sách") || msg.contains("ngân sách"))) {
+                bindingResult.rejectValue("budget", "error.budget", msg);
             } else {
                 model.addAttribute("errorMessage", msg);
             }
+            addRegisterReferenceAttributes(model);
             return "account/register";
         }
+    }
+
+    private void addRegisterReferenceAttributes(Model model) {
+        model.addAttribute("genders", Gender.values());
+        model.addAttribute("travelStyles", TravelStyle.values());
+        model.addAttribute("budgetLevels", BudgetLevel.values());
+        model.addAttribute("allInterests", List.of(
+                new ProfileController.InterestOption("Biển", "Biển đảo", "🏖️"),
+                new ProfileController.InterestOption("Núi", "Leo núi", "⛰️"),
+                new ProfileController.InterestOption("Ẩm thực", "Ẩm thực", "🍜"),
+                new ProfileController.InterestOption("Văn hóa", "Văn hóa & Lịch sử", "🏛️"),
+                new ProfileController.InterestOption("Phiêu lưu", "Khám phá & Phiêu lưu", "🧗‍♂️"),
+                new ProfileController.InterestOption("Chụp ảnh", "Nhiếp ảnh & Check-in", "📸"),
+                new ProfileController.InterestOption("Cắm trại", "Cắm trại", "⛺"),
+                new ProfileController.InterestOption("Cà phê", "Cà phê & Thư giãn", "☕"),
+                new ProfileController.InterestOption("Mua sắm", "Mua sắm & Chợ đêm", "🛍️"),
+                new ProfileController.InterestOption("Nghỉ dưỡng", "Nghỉ dưỡng cao cấp", "🍹")
+        ));
     }
 
     @GetMapping("/verify-email")
@@ -135,6 +193,8 @@ public class AccountController {
         try {
             authService.resendVerificationCode(cleanEmail);
             redirectAttributes.addAttribute("resent", "true");
+            redirectAttributes.addFlashAttribute("infoMessage",
+                    "Mã xác thực đã được gửi tới " + cleanEmail + ".");
         } catch (IllegalArgumentException | IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -204,15 +264,14 @@ public class AccountController {
             BindingResult bindingResult,
             Model model,
             RedirectAttributes redirectAttributes) {
-        // Kiểm tra khớp mật khẩu xác nhận
+        // Kiểm tra khớp mật khẩu xác nhận (MSG13)
         if (request.getPassword() != null && !request.getPassword().isEmpty()
                 && request.getConfirmPassword() != null
                 && !request.getPassword().equals(request.getConfirmPassword())) {
-            bindingResult.rejectValue("confirmPassword", "error.confirmPassword", "Mật khẩu xác nhận không khớp");
+            bindingResult.rejectValue("confirmPassword", "MSG13", AuthServiceImpl.MSG13);
         }
 
         if (bindingResult.hasErrors()) {
-            // Kiểm tra lại tính hợp lệ của token
             if (!authService.isPasswordResetTokenValid(request.getToken())) {
                 model.addAttribute("expired", true);
             } else {
@@ -265,11 +324,11 @@ public class AccountController {
         } catch (IllegalArgumentException e) {
             String msg = e.getMessage();
             if (msg.contains("Mật khẩu hiện tại không đúng")) {
-                bindingResult.rejectValue("currentPassword", "error.currentPassword", msg);
-            } else if (msg.contains("Mật khẩu mới phải khác")) {
-                bindingResult.rejectValue("newPassword", "error.newPassword", msg);
-            } else if (msg.contains("Mật khẩu nhập lại không khớp")) {
-                bindingResult.rejectValue("confirmPassword", "error.confirmPassword", msg);
+                bindingResult.rejectValue("currentPassword", "MSG25", msg);
+            } else if (msg.contains("Mật khẩu mới phải khác") || msg.contains("ít nhất 8 ký tự")) {
+                bindingResult.rejectValue("newPassword", "MSG12", msg);
+            } else if (msg.contains("không khớp")) {
+                bindingResult.rejectValue("confirmPassword", "MSG13", msg);
             } else {
                 model.addAttribute("errorMessage", msg);
             }

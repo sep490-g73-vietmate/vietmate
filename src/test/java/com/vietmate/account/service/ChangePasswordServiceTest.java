@@ -126,17 +126,17 @@ class ChangePasswordServiceTest {
     }
 
     @Test
-    @DisplayName("Đổi mật khẩu thất bại khi mật khẩu mới yếu (thiếu chữ hoa, số hoặc < 8 ký tự)")
+    @DisplayName("Đổi mật khẩu thất bại khi mật khẩu mới yếu theo SRS MSG12 (< 8 ký tự hoặc thiếu chữ/số)")
     void changePassword_WeakNewPassword_ThrowsException() {
         when(userRepository.findByEmail("an.nguyen@gmail.com")).thenReturn(Optional.of(sampleUser));
         when(passwordEncoder.matches("Vietmate@123", "$2a$10$oldHashedPasswordExample")).thenReturn(true);
 
-        // Mật khẩu yếu: chỉ có chữ thường
+        // Mật khẩu yếu: chỉ có chữ cái, không có chữ số
         ChangePasswordForm form = new ChangePasswordForm("Vietmate@123", "weakpass", "weakpass");
 
         assertThatThrownBy(() -> authService.changePassword("an.nguyen@gmail.com", form))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Mật khẩu tối thiểu 8 ký tự, gồm ít nhất một chữ hoa, một chữ thường và một chữ số");
+                .hasMessage(AuthServiceImpl.MSG12);
 
         verify(userRepository, never()).save(any());
     }
