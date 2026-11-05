@@ -342,7 +342,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("POST /sign-in thành công với USER chuyển hướng tới /dashboard (BR-06) và có remember-me")
+    @DisplayName("POST /sign-in thành công với USER chuyển hướng tới Khám phá chuyến đi (W09-3.1) và có remember-me")
     void testLoginSuccessUser() throws Exception {
         String email = "active_traveler@vietmate.vn";
         if (userRepository.findByEmail(email).isEmpty()) {
@@ -363,7 +363,7 @@ class AccountControllerTest {
                         .param("password", "Secret123!")
                         .param("remember-me", "on"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dashboard"))
+                .andExpect(redirectedUrl("/discover"))
                 .andExpect(cookie().exists("remember-me"));
     }
 

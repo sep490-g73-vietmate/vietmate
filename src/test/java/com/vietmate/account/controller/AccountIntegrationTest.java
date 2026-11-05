@@ -371,19 +371,19 @@ class AccountIntegrationTest {
         assertThat(deactivated.getStatus()).isEqualTo(UserStatus.DEACTIVATED);
         assertThat(deactivated.getDeactivatedAt()).isNotNull();
 
-        // 3. Signing in while DEACTIVATED grants ROLE_DEACTIVATED, and DeactivatedAccountFilter redirects /dashboard -> /reactivate
+        // 3. Signing in while DEACTIVATED grants ROLE_DEACTIVATED, and DeactivatedAccountFilter redirects /discover -> /reactivate
         MvcResult loginRes = mockMvc.perform(post("/sign-in")
                         .with(csrf())
                         .param("username", email)
                         .param("password", "Vietmate@123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dashboard"))
+                .andExpect(redirectedUrl("/discover"))
                 .andReturn();
 
         MockHttpSession deactivatedSession = (MockHttpSession) loginRes.getRequest().getSession(false);
         assertThat(deactivatedSession).isNotNull();
 
-        mockMvc.perform(get("/dashboard").session(deactivatedSession))
+        mockMvc.perform(get("/discover").session(deactivatedSession))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/reactivate"));
 
@@ -392,7 +392,7 @@ class AccountIntegrationTest {
                         .session(deactivatedSession)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/dashboard"));
+                .andExpect(redirectedUrl("/discover"));
 
         User reactivated = userRepository.findByEmail(email).orElseThrow();
         assertThat(reactivated.getStatus()).isEqualTo(UserStatus.ACTIVE);
