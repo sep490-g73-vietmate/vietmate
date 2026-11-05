@@ -29,8 +29,8 @@ public class TripController {
         return "itinerary/budget-files";
     }
 
-    /** SCR-16 Route, Calendar & Reminders – UC22, UC23 (UC28 by the place module). TODO: load the view data and add the POST handlers. */
-    @GetMapping("/trips/{tripId}/route")
+    /** SCR-16 Calendar & Reminders mockup – UC059 (UC058 route view is served by TripRouteController). */
+    @GetMapping("/trips/{tripId}/reminders")
     public String routeReminders(@PathVariable Long tripId) {
         return "itinerary/route-reminders";
     }

@@ -12,6 +12,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record MapsProperties(String apiKey, Integer timeoutSeconds) {
 
     public MapsProperties {
+        if (apiKey != null) {
+            apiKey = apiKey.trim();
+        }
         if (timeoutSeconds == null || timeoutSeconds <= 0) {
             timeoutSeconds = 10;
         }

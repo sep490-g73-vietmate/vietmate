@@ -24,6 +24,17 @@ public record ItineraryView(Long id, String title, String description, String de
                        BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
                        TransportInfo transport) {
 
+        public Item(Long id, int sequence, String placeName, String address, LocalTime startTime, LocalTime endTime,
+                    BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
+                    TransportInfo transport) {
+            this(id, sequence, placeName, address, null, null, startTime, endTime, estimatedCost, details, reason,
+                    locked, custom, transport);
+        }
+
+        public boolean hasCoordinates() {
+            return latitude != null && longitude != null;
+        }
+
         /** Text for a Google Maps link: the address tells places with the same name apart. */
         public String mapQuery() {
             return address == null ? placeName : placeName + ", " + address;

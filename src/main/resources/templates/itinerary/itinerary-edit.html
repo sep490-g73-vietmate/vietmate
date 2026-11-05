@@ -32,6 +32,7 @@
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/trips/{id}/members(id=${it.id})}">Thành viên</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
              th:href="@{/trips/{id}/group/chat(id=${it.id})}">Nhắn tin nhóm</a>
+          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/itineraries/{id}/route(id=${it.id})}">Xem lộ trình</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
              th:href="@{/trips/{id}/group/map(id=${it.id})}">Lộ trình &amp; bản đồ</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
@@ -40,6 +41,8 @@
           <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
             <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tạo link chia sẻ</button>
           </form>
+          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}"
+             th:href="@{/places(tripId=${it.id},q=${it.destination})}">Tìm địa điểm</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">Sửa thông tin</a>
           <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
             <button class="vm-btn vm-btn--secondary vm-btn--sm it-danger" type="submit">Xóa</button>
@@ -82,6 +85,8 @@
         <span><b th:text="${#lists.size(d.activities)}">2</b> địa điểm</span>
         <span>Dự trù <b th:text="${#numbers.formatInteger(d.totalCost, 1, 'POINT')} + ' đ'">150.000 đ</b></span>
         <span th:if="${it.partySize > 0}">~ <b th:text="${#numbers.formatInteger(d.totalCost / it.partySize, 1, 'POINT')} + ' đ'">50.000 đ</b>/người</span>
+        <a class="it-link" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">Xem lộ trình ngày <span th:text="${d.dayNumber}">1</span></a>
+        <a class="it-link" th:if="${it.canEdit}" th:href="@{/places(tripId=${it.id},dayId=${d.id},q=${it.destination})}">+ Tìm trên Google Maps</a>
         <small th:if="${it.canEdit and #lists.size(d.activities) > 1}">Kéo biểu tượng ⠿ để đổi thứ tự, giờ sẽ tự tính lại</small>
       </div>
 
@@ -212,6 +217,8 @@
                 <label>Địa chỉ</label>
                 <input name="address" maxlength="300">
               </div>
+              <div><label>Vĩ độ (Latitude)</label><input type="number" name="latitude" step="0.0000001" min="-90" max="90" placeholder="Ví dụ: 11.9416"></div>
+              <div><label>Kinh độ (Longitude)</label><input type="number" name="longitude" step="0.0000001" min="-180" max="180" placeholder="Ví dụ: 108.4383"></div>
               <div><label>Bắt đầu</label><input type="time" name="startTime"></div>
               <div><label>Kết thúc</label><input type="time" name="endTime"></div>
               <div><label>Chi phí dự kiến (đồng)</label><input type="number" name="estimatedCost" min="0" step="1000"></div>

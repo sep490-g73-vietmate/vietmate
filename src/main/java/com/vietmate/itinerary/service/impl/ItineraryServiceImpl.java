@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -187,6 +188,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         ItineraryDay day = trip.getDays().stream().filter(d -> d.getId().equals(dayId)).findFirst()
                 .orElseThrow(() -> new NoSuchElementException("Day " + dayId + " is not in trip " + tripId));
         checkTimes(form.getStartTime(), form.getEndTime());
+        checkCoordinates(form.getLatitude(), form.getLongitude());
         Activity a = new Activity();
         int next = day.getActivities().stream().mapToInt(Activity::getSequence).max().orElse(0) + 1;
         a.setSequence((short) next);
@@ -202,6 +204,8 @@ public class ItineraryServiceImpl implements ItineraryService {
         ActivityForm f = new ActivityForm();
         f.setPlaceName(a.getPlaceName());
         f.setAddress(a.getAddress());
+        f.setLatitude(a.getLatitude());
+        f.setLongitude(a.getLongitude());
         f.setStartTime(a.getStartTime());
         f.setEndTime(a.getEndTime());
         f.setEstimatedCost(a.getEstimatedCost());
@@ -215,6 +219,7 @@ public class ItineraryServiceImpl implements ItineraryService {
     public void updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form) {
         Activity a = editableActivity(tripId, activityId, userId);
         checkTimes(form.getStartTime(), form.getEndTime());
+        checkCoordinates(form.getLatitude(), form.getLongitude());
         copy(form, a);
     }
 
@@ -398,6 +403,16 @@ public class ItineraryServiceImpl implements ItineraryService {
         }
     }
 
+    private static void checkCoordinates(BigDecimal lat, BigDecimal lng) {
+        if ((lat == null) != (lng == null)) {
+            throw new ItineraryRuleException("Vui lòng nhập đầy đủ cả vĩ độ và kinh độ.");
+        }
+        if (lat != null && (lat.doubleValue() < -90 || lat.doubleValue() > 90
+                || lng.doubleValue() < -180 || lng.doubleValue() > 180)) {
+            throw new ItineraryRuleException("Tọa độ địa điểm không hợp lệ.");
+        }
+    }
+
     private static void apply(Trip trip, ItineraryForm f) {
         trip.setTitle(f.getTitle().trim());
         trip.setDescription(blankToNull(f.getDescription()));
@@ -416,6 +431,8 @@ public class ItineraryServiceImpl implements ItineraryService {
         a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
         a.setPlaceName(f.getPlaceName().trim());
         a.setAddress(blankToNull(f.getAddress()));
+        a.setLatitude(f.getLatitude() == null ? null : f.getLatitude().setScale(7, RoundingMode.HALF_UP));
+        a.setLongitude(f.getLongitude() == null ? null : f.getLongitude().setScale(7, RoundingMode.HALF_UP));
         a.setStartTime(f.getStartTime());
         a.setEndTime(f.getEndTime());
         a.setEstimatedCost(f.getEstimatedCost() == null ? BigDecimal.ZERO : f.getEstimatedCost());

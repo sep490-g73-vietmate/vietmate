@@ -6,7 +6,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 
-/** One activity added or edited by hand (UC12); a place typed in by the user is a CUSTOM activity. */
+/** One activity added or edited by hand (UC12, UC31, UC32); a place typed in by the user is a CUSTOM activity. */
 public class ActivityForm {
 
     @NotBlank(message = "Vui lòng nhập tên địa điểm.")
@@ -15,6 +15,14 @@ public class ActivityForm {
 
     @Size(max = 300, message = "Địa chỉ tối đa 300 ký tự.")
     private String address;
+
+    @DecimalMin(value = "-90.0", message = "Vĩ độ phải từ -90 đến 90.")
+    @DecimalMax(value = "90.0", message = "Vĩ độ phải từ -90 đến 90.")
+    private BigDecimal latitude;
+
+    @DecimalMin(value = "-180.0", message = "Kinh độ phải từ -180 đến 180.")
+    @DecimalMax(value = "180.0", message = "Kinh độ phải từ -180 đến 180.")
+    private BigDecimal longitude;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
     private LocalTime startTime;
@@ -36,6 +44,10 @@ public class ActivityForm {
     public void setPlaceName(String placeName) { this.placeName = placeName; }
     public String getAddress() { return address; }
     public void setAddress(String address) { this.address = address; }
+    public BigDecimal getLatitude() { return latitude; }
+    public void setLatitude(BigDecimal latitude) { this.latitude = latitude; }
+    public BigDecimal getLongitude() { return longitude; }
+    public void setLongitude(BigDecimal longitude) { this.longitude = longitude; }
     public LocalTime getStartTime() { return startTime; }
     public void setStartTime(LocalTime startTime) { this.startTime = startTime; }
     public LocalTime getEndTime() { return endTime; }
