@@ -82,8 +82,8 @@ class ActivitySuggestionServiceTest {
                 LocalTime.of(8, 0), LocalTime.of(10, 0), BigDecimal.valueOf(150000),
                 "Đi thuyền", null, false, false, null
         );
-        ItineraryView.Day day1 = new ItineraryView.Day(5L, 1, LocalDate.of(2026, 12, 1), null, List.of());
-        ItineraryView.Day day2 = new ItineraryView.Day(6L, 2, LocalDate.of(2026, 12, 2), null, List.of(existingActivity));
+        ItineraryView.Day day1 = new ItineraryView.Day(5L, 1, LocalDate.of(2026, 12, 1), null, BigDecimal.ZERO, List.of());
+        ItineraryView.Day day2 = new ItineraryView.Day(6L, 2, LocalDate.of(2026, 12, 2), null, BigDecimal.ZERO, List.of(existingActivity));
         ItineraryView itinerary = new ItineraryView(
                 tripId, "Đà Lạt mộng mơ", "Khám phá Đà Lạt", "Đà Lạt",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 3),
@@ -340,8 +340,8 @@ class ActivitySuggestionServiceTest {
     }
 
     private static ItineraryView sampleItinerary(Long tripId, TripStatus status) {
-        ItineraryView.Day d1 = new ItineraryView.Day(5L, 1, LocalDate.of(2026, 12, 1), null, List.of());
-        ItineraryView.Day d2 = new ItineraryView.Day(6L, 2, LocalDate.of(2026, 12, 2), null, List.of());
+        ItineraryView.Day d1 = new ItineraryView.Day(5L, 1, LocalDate.of(2026, 12, 1), null, BigDecimal.ZERO, List.of());
+        ItineraryView.Day d2 = new ItineraryView.Day(6L, 2, LocalDate.of(2026, 12, 2), null, BigDecimal.ZERO, List.of());
         return new ItineraryView(
                 tripId, "Đà Lạt mộng mơ", "Mô tả", "Đà Lạt",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 2),
