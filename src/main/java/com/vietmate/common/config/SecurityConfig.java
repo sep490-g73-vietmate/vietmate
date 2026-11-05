@@ -33,11 +33,13 @@ public class SecurityConfig {
     public SecurityConfig(CustomUserDetailsService userDetailsService,
                           CustomAuthenticationSuccessHandler successHandler,
                           CustomAuthenticationFailureHandler failureHandler,
-                          @Value("${vietmate.security.remember-me-key}") String rememberMeKey) {
+                          @Value("${vietmate.security.remember-me-key:dev-only-remember-me-key}") String rememberMeKey) {
         this.userDetailsService = userDetailsService;
         this.successHandler = successHandler;
         this.failureHandler = failureHandler;
-        this.rememberMeKey = rememberMeKey;
+        this.rememberMeKey = (rememberMeKey == null || rememberMeKey.isBlank())
+                ? "dev-only-remember-me-key"
+                : rememberMeKey;
     }
 
     @Bean

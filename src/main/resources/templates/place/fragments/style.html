@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Styles and the Google Maps loader shared by the place pages (SCR-14, SCR-16, SCR-30). Owner: Tỉnh. -->
+<!-- Styles and the Leaflet + Geoapify Map Tiles loader shared by the place pages (SCR-14, SCR-16, SCR-30, API-05). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <style th:fragment="style">
@@ -13,7 +13,7 @@
   .pl-check { display: flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; }
   .pl-check input { width: auto; height: auto; }
   .pl-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
-  .pl-map { width: 100%; height: 560px; border-radius: var(--vm-radius); border: 1px solid var(--vm-border); background: #eef1f4; position: sticky; top: 90px; }
+  .pl-map { width: 100%; height: 560px; border-radius: var(--vm-radius); border: 1px solid var(--vm-border); background: #eef1f4; position: sticky; top: 90px; z-index: 1; }
   .pl-map--short { height: 360px; position: static; }
   .pl-list { display: flex; flex-direction: column; gap: 10px; }
   .pl-item { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 14px 16px; }
@@ -66,6 +66,9 @@
   .pl-leg { margin: 4px 0 4px 13px; padding: 10px 14px; border-left: 3px solid var(--vm-primary); background: #f8fafc; border-radius: 0 var(--vm-radius-sm) var(--vm-radius-sm) 0; font-size: 13px; color: var(--vm-text-2); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .pl-leg--straight { border-left-style: dashed; border-left-color: #d97706; background: #fffbeb; color: #92400e; }
 
+  /* Numbered marker pin on Leaflet map */
+  .vm-map-pin { width: 28px; height: 28px; border-radius: 50%; background: #2563eb; color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.3); font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+
   @media (max-width: 900px) {
     .pl-form { grid-template-columns: 1fr 1fr; }
     .pl-layout { grid-template-columns: 1fr; }
@@ -73,11 +76,74 @@
   }
 </style>
 
-<!--/* Loads Maps JavaScript API (API-05) with the browser key and calls window.initMap when ready. */-->
+<!--/* Loads Leaflet.js + Geoapify Map Tiles (API-05) with automatic OpenStreetMap fallback and calls window.initMap. */-->
 <th:block th:fragment="maps-script(key)">
-  <script th:if="${!#strings.isEmpty(key)}"
-          th:src="|https://maps.googleapis.com/maps/api/js?key=${key}&libraries=geometry&language=vi&region=VN&loading=async&callback=initMap|"
-          async defer></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script th:inline="javascript">
+    window.VM_MAP_KEY = /*[[${key}]]*/ '';
+    window.vmCreateMap = function (el, lat, lng, zoom) {
+      const map = L.map(el).setView([lat, lng], zoom);
+      const key = (window.VM_MAP_KEY || '').trim();
+      const useGeoapify = key.length >= 20 && !key.startsWith('AIza');
+      const tileUrl = useGeoapify
+        ? 'https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=' + encodeURIComponent(key)
+        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+      const tileLayer = L.tileLayer(tileUrl, {
+        maxZoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Geoapify'
+      }).addTo(map);
+      if (useGeoapify) {
+        tileLayer.on('tileerror', function () {
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        });
+      }
+      return map;
+    };
+
+    window.vmNumberMarker = function (map, lat, lng, numberText, titleText) {
+      const icon = L.divIcon({
+        className: '',
+        html: '<div class="vm-map-pin">' + numberText + '</div>',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+      const marker = L.marker([lat, lng], { icon, title: titleText || '' }).addTo(map);
+      if (titleText) marker.bindPopup(titleText);
+      return marker;
+    };
+
+    window.vmDecodePolyline = function (encoded) {
+      if (!encoded) return [];
+      const points = [];
+      let index = 0, len = encoded.length, lat = 0, lng = 0;
+      while (index < len) {
+        let b, shift = 0, result = 0;
+        do {
+          b = encoded.charCodeAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+        const dlat = ((result & 1) ? ~(result >> 1) : (result >> 1));
+        lat += dlat;
+        shift = 0;
+        result = 0;
+        do {
+          b = encoded.charCodeAt(index++) - 63;
+          result |= (b & 0x1f) << shift;
+          shift += 5;
+        } while (b >= 0x20);
+        const dlng = ((result & 1) ? ~(result >> 1) : (result >> 1));
+        lng += dlng;
+        points.push([lat / 1e5, lng / 1e5]);
+      }
+      return points;
+    };
+
+    if (typeof window.initMap === 'function') {
+      window.initMap();
+    }
+  </script>
 </th:block>
 </body>
 </html>

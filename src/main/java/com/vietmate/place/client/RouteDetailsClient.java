@@ -7,24 +7,24 @@ import com.vietmate.place.dto.RouteInfo;
 import com.vietmate.place.dto.RouteMatrixElement;
 import com.vietmate.place.dto.TravelMode;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.http.MediaType;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
- * Routes API computeRoutes and computeRouteMatrix with distance and the line to draw (API-04),
+ * Geoapify Routing & Route Matrix client with distance, duration and encoded polyline (API-04),
  * for the route map and trip route pages (SCR-14, SCR-16, SCR-30, UC058).
- * {@link RoutesClient} keeps the minutes-only call used by the feasibility check.
  */
 @Component
 public class RouteDetailsClient {
-
-    static final String FIELD_MASK = "routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline";
 
     private final RestClient restClient;
     private final MapsProperties properties;
@@ -37,63 +37,136 @@ public class RouteDetailsClient {
     }
 
     /**
-     * @return empty when Google finds no route for this mode
-     * @throws MapsApiException when the key is missing or Google returns an error
+     * Computes route distance, travel time and road polyline via Geoapify Routing API (API-04).
+     *
+     * @return empty when Geoapify finds no route for this mode
+     * @throws MapsApiException when the key is missing or Geoapify returns an error
      */
     public Optional<RouteInfo> route(LatLng from, LatLng to, TravelMode mode) {
         if (!properties.configured()) {
-            throw new MapsApiException("GOOGLE_MAPS_API_KEY is not set");
+            throw new MapsApiException("GEOAPIFY_API_KEY is not set");
         }
-        Map<String, Object> body = Map.of(
-                "origin", waypoint(from),
-                "destination", waypoint(to),
-                "travelMode", mode.name(),
-                "languageCode", "vi");
-        RoutesResponse response;
+        TravelMode m = mode == null ? TravelMode.DRIVE : mode;
+        String waypoints = from.latitude() + "," + from.longitude() + "|" + to.latitude() + "," + to.longitude();
+        URI uri = UriComponentsBuilder.fromUriString(RoutesClient.ROUTES_URL)
+                .queryParam("waypoints", waypoints)
+                .queryParam("mode", m.geoapifyMode())
+                .queryParam("lang", "vi")
+                .queryParam("apiKey", properties.apiKey())
+                .build()
+                .encode()
+                .toUri();
+        RoutingFeatureCollection response;
         try {
-            response = restClient.post().uri(RoutesClient.ROUTES_URL)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .header("X-Goog-Api-Key", properties.apiKey())
-                    .header("X-Goog-FieldMask", FIELD_MASK)
-                    .body(body)
+            response = restClient.get().uri(uri)
                     .retrieve()
-                    .body(RoutesResponse.class);
+                    .body(RoutingFeatureCollection.class);
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode() == HttpStatus.BAD_REQUEST || e.getStatusCode() == HttpStatus.NOT_FOUND) {
+                return Optional.empty();
+            }
+            throw new MapsApiException("Geoapify Routing API call failed: " + e.getMessage(), e);
         } catch (RestClientException e) {
-            throw new MapsApiException("Routes API call failed: " + e.getMessage(), e);
+            throw new MapsApiException("Geoapify Routing API call failed: " + e.getMessage(), e);
         }
-        if (response == null || response.routes() == null || response.routes().isEmpty()) {
+        if (response == null || response.features() == null || response.features().isEmpty()) {
             return Optional.empty();
         }
-        Route r = response.routes().get(0);
-        String line = r.polyline() == null ? null : r.polyline().encodedPolyline();
-        return Optional.of(new RouteInfo(r.distanceMeters() == null ? 0 : r.distanceMeters(),
-                RoutesClient.parseMinutes(r.duration()), line, mode));
+        RouteFeature f = response.features().get(0);
+        if (f.properties() == null) {
+            return Optional.empty();
+        }
+        int distanceMeters = f.properties().distance() == null ? 0 : (int) Math.round(f.properties().distance());
+        int durationMinutes = f.properties().time() == null ? 0 : RoutesClient.secondsToMinutes(f.properties().time());
+        if (distanceMeters <= 0 && durationMinutes <= 0) {
+            return Optional.empty();
+        }
+        String encodedPolyline = f.properties().encodedPolyline() != null
+                ? f.properties().encodedPolyline()
+                : encodeGeometry(f.geometry());
+        return Optional.of(new RouteInfo(distanceMeters, Math.max(1, durationMinutes), encodedPolyline, m));
     }
 
     /**
-     * Computes a distance and travel-time matrix for a list of waypoints (API-04 computeRouteMatrix).
+     * Computes a distance and travel-time matrix for a list of waypoints (API-04 Route Matrix).
      */
     public List<RouteMatrixElement> computeRouteMatrix(List<LatLng> waypoints, TravelMode mode) {
         return routesClient.computeRouteMatrix(waypoints, mode);
     }
 
     /**
-     * Computes a distance and travel-time matrix between origins and destinations (API-04 computeRouteMatrix).
+     * Computes a distance and travel-time matrix between origins and destinations (API-04 Route Matrix).
      */
     public List<RouteMatrixElement> computeRouteMatrix(List<LatLng> origins, List<LatLng> destinations, TravelMode mode) {
         return routesClient.computeRouteMatrix(origins, destinations, mode);
     }
 
-    private static Map<String, Object> waypoint(LatLng p) {
-        return Map.of("location", Map.of("latLng", Map.of("latitude", p.latitude(), "longitude", p.longitude())));
+    /**
+     * Encodes a GeoJSON LineString or MultiLineString (`[lon, lat]` coordinates) into a compact
+     * Google-compatible encoded polyline string so the frontend map can decode and draw the road path.
+     */
+    static String encodeGeometry(RouteGeometry geometry) {
+        if (geometry == null || geometry.coordinates() == null) {
+            return null;
+        }
+        List<LatLng> points = new ArrayList<>();
+        flattenCoordinates(geometry.coordinates(), points);
+        if (points.isEmpty()) {
+            return null;
+        }
+        return encodePolyline(points);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void flattenCoordinates(Object node, List<LatLng> out) {
+        if (!(node instanceof List<?> list) || list.isEmpty()) {
+            return;
+        }
+        Object first = list.get(0);
+        if (first instanceof Number && list.size() >= 2 && list.get(1) instanceof Number) {
+            double lon = ((Number) first).doubleValue();
+            double lat = ((Number) list.get(1)).doubleValue();
+            out.add(new LatLng(lat, lon));
+        } else {
+            for (Object child : list) {
+                flattenCoordinates(child, out);
+            }
+        }
+    }
+
+    static String encodePolyline(List<LatLng> points) {
+        StringBuilder result = new StringBuilder();
+        long prevLat = 0;
+        long prevLng = 0;
+        for (LatLng pt : points) {
+            long lat = Math.round(pt.latitude() * 1e5);
+            long lng = Math.round(pt.longitude() * 1e5);
+            encodeValue(lat - prevLat, result);
+            encodeValue(lng - prevLng, result);
+            prevLat = lat;
+            prevLng = lng;
+        }
+        return result.toString();
+    }
+
+    private static void encodeValue(long v, StringBuilder result) {
+        v = v < 0 ? ~(v << 1) : (v << 1);
+        while (v >= 0x20) {
+            result.append((char) ((0x20 | (v & 0x1f)) + 63));
+            v >>= 5;
+        }
+        result.append((char) (v + 63));
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record RoutesResponse(List<Route> routes) { }
+    record RoutingFeatureCollection(List<RouteFeature> features) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Route(String duration, Integer distanceMeters, Polyline polyline) { }
+    record RouteFeature(RouteProperties properties, RouteGeometry geometry) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Polyline(String encodedPolyline) { }
+    record RouteProperties(Double distance, Double time, String encodedPolyline) { }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record RouteGeometry(String type, Object coordinates) { }
 }

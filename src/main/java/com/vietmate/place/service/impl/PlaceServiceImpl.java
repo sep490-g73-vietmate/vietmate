@@ -29,9 +29,9 @@ public class PlaceServiceImpl implements PlaceService {
 
     static final int MIN_QUERY = 2;
     static final int MAX_QUERY = 100;
-    static final String NOT_CONFIGURED = "Chức năng bản đồ chưa được cấu hình (thiếu Google Maps API key).";
-    static final String UNAVAILABLE = "Không lấy được dữ liệu từ Google Maps lúc này. Vui lòng thử lại sau.";
-    private static final Pattern PLACE_ID = Pattern.compile("[A-Za-z0-9_-]{10,300}");
+    static final String NOT_CONFIGURED = "Chức năng bản đồ chưa được cấu hình (thiếu GEOAPIFY_API_KEY trong .env).";
+    static final String UNAVAILABLE = "Không lấy được dữ liệu bản đồ lúc này (Google Maps / Geoapify). Vui lòng thử lại sau.";
+    private static final Pattern PLACE_ID = Pattern.compile("[A-Za-z0-9_.:-]{6,500}");
 
     private final PlaceSearchClient searchClient;
     private final RouteDetailsClient routeClient;
@@ -111,7 +111,7 @@ public class PlaceServiceImpl implements PlaceService {
         }
     }
 
-    /** Calls Google and turns any failure into a message for the user (the cause is logged). */
+    /** Calls the map provider and turns any failure into a message for the user (the cause is logged). */
     private <T> T call(Supplier<T> action, String what) {
         if (!properties.configured()) {
             throw new PlaceRuleException(NOT_CONFIGURED);
@@ -119,7 +119,7 @@ public class PlaceServiceImpl implements PlaceService {
         try {
             return action.get();
         } catch (MapsApiException e) {
-            log.warn("Google Maps {} failed: {}", what, e.getMessage());
+            log.warn("Maps API {} failed: {}", what, e.getMessage());
             throw new PlaceRuleException(UNAVAILABLE);
         }
     }
