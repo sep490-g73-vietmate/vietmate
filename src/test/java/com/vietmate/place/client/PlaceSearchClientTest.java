@@ -21,6 +21,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.client.ExpectedCount.once;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
@@ -146,6 +147,45 @@ class PlaceSearchClientTest {
         assertThat(r.distanceText()).isEqualTo("12,4 km");
         assertThat(r.durationText()).isEqualTo("26 phút");
         assertThat(client.route(a, b, TravelMode.WALK)).isEmpty();
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Route request has no lang parameter (Geoapify routing answers 400 to it)")
+    void routeRequestHasNoLanguage() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo(not(containsString("lang="))))
+                .andRespond(withSuccess("{\"features\":[{\"properties\":{\"distance\":2000,\"time\":180}}]}",
+                        MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(not(containsString("lang="))))
+                .andRespond(withSuccess("{\"features\":[{\"properties\":{\"distance\":2000,\"time\":180}}]}",
+                        MediaType.APPLICATION_JSON));
+        LatLng a = new LatLng(11.94, 108.44);
+        LatLng b = new LatLng(11.90, 108.40);
+
+        assertThat(new RouteDetailsClient(builder.build(), props).route(a, b, TravelMode.DRIVE)).isPresent();
+        assertThat(new RoutesClient(builder.build(), props).travelMinutes(a, b, TravelMode.DRIVE)).hasValue(3);
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Details: a place drawn as a Polygon (building, park) still gets its location")
+    void detailsOfAPolygonPlace() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.DETAILS_URL)))
+                .andRespond(withSuccess("""
+                        {"features":[{"properties":{"place_id":"poly-1","name":"Chợ Đà Lạt","formatted":"Đà Lạt"},
+                         "geometry":{"type":"Polygon","coordinates":[[[108.437,11.943],[108.438,11.944],[108.437,11.943]]]}}]}""",
+                        MediaType.APPLICATION_JSON));
+
+        PlaceDetail d = new PlaceSearchClient(builder.build(), props).details("poly-1").orElseThrow();
+
+        assertThat(d.location().latitude()).isEqualTo(11.943);
+        assertThat(d.location().longitude()).isEqualTo(108.437);
+        assertThat(PlaceSearchClient.firstPoint(List.of(108.5, 11.9))).isEqualTo(new LatLng(11.9, 108.5));
+        assertThat(PlaceSearchClient.firstPoint(null)).isNull();
         server.verify();
     }
 }

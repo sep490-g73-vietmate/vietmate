@@ -53,7 +53,6 @@ public class RoutesClient {
         URI uri = UriComponentsBuilder.fromUriString(ROUTES_URL)
                 .queryParam("waypoints", waypoints)
                 .queryParam("mode", m.geoapifyMode())
-                .queryParam("lang", "vi")
                 .queryParam("apiKey", properties.apiKey())
                 .build()
                 .encode()
