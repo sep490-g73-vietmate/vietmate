@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- UC150 View Advertising Report: monthly revenue, statements not paid, impressions and clicks per side. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Doanh thu')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+<style>
+  .rv-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .rv-table th.group { text-align: center; border-bottom: 1px solid var(--vm-border); }
+  .rv-table td, .rv-table th.r { text-align: right; white-space: nowrap; }
+  .rv-table td:first-child { text-align: left; }
+  .rv-table tfoot td { font-weight: 700; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+
+    <div class="rv-tools">
+      <div class="ads-nav" style="margin: 0;">
+        <a th:each="m : ${ {3, 6, 12} }" th:href="@{/admin/revenue(months=${m})}" th:classappend="${report.months == m} ? 'on'" th:text="${m} + ' tháng'">6 tháng</a>
+      </div>
+      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/admin/revenue/export.csv(months=${report.months})}">Xuất CSV</a>
+    </div>
+
+    <div class="ad-stats">
+      <div class="ad-stat"><span>Đã phát hành</span><b th:text="${#numbers.formatInteger(report.issuedTotal, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat"><span>Đã thu</span><b th:text="${#numbers.formatInteger(report.collectedTotal, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat"><span>Chưa đến hạn hoặc chưa trả</span><b th:text="${#numbers.formatInteger(report.unpaid, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat" th:classappend="${report.overdue.signum() > 0} ? 'ad-stat--alert'"><span>Quá hạn</span><b th:text="${#numbers.formatInteger(report.overdue, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat"><span>Kỳ đang chạy (tạm tính)</span><b th:text="${#numbers.formatInteger(report.runningEstimate, 1, 'POINT')} + ' đ'">0 đ</b></div>
+    </div>
+
+    <section class="ad-box">
+      <h2>Doanh thu theo tháng</h2>
+      <p class="ads-note">Đã phát hành: bảng kê đã đóng, tính vào tháng kết thúc kỳ. Đã thu: thanh toán Admin đã duyệt, tính vào tháng duyệt. Tiền các nhóm chia nhau trong chuyến đi không phải doanh thu.</p>
+      <table class="ad-table rv-table">
+        <tr><th rowspan="2">Tháng</th><th class="group" colspan="3">Đã phát hành</th><th class="group" colspan="3">Đã thu</th></tr>
+        <tr><th class="r">Phí cố định</th><th class="r">CPC</th><th class="r">Tổng</th><th class="r">Phí cố định</th><th class="r">CPC</th><th class="r">Tổng</th></tr>
+        <tr th:each="r : ${report.rows}">
+          <td th:text="${r.month}">2026-11</td>
+          <td th:text="${#numbers.formatInteger(r.issuedFixed, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.issuedCpc, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.issuedTotal, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.collectedFixed, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.collectedCpc, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.collectedTotal, 1, 'POINT')}">0</td>
+        </tr>
+      </table>
+    </section>
+
+    <div class="ad-grid">
+      <section class="ad-box">
+        <h2>Bảng kê chưa trả và quá hạn</h2>
+        <p class="ad-empty" th:if="${#lists.isEmpty(report.debts)}">Không có bảng kê nào chưa trả.</p>
+        <table class="ad-table" th:unless="${#lists.isEmpty(report.debts)}">
+          <tr><th>Đối tác · banner</th><th>Kỳ</th><th>Số tiền</th><th>Hạn trả</th><th>Trạng thái</th></tr>
+          <tr th:each="d : ${report.debts}">
+            <td><b th:text="${d.businessName}">Đối tác</b><br><span th:text="${d.title}">Banner</span></td>
+            <td th:text="${d.cycleNo}">1</td>
+            <td class="ads-money" th:text="${#numbers.formatInteger(d.total, 1, 'POINT')} + ' đ'">390.000 đ</td>
+            <td th:text="${d.dueAt != null} ? ${#temporals.format(d.dueAt, 'dd/MM/yyyy')} : ''">01/11/2026</td>
+            <td><span class="ad-tag" th:classappend="${d.status == 'OVERDUE'} ? 'ad-tag--bad' : 'ad-tag--warn'" th:text="#{${'advertising.statement.' + d.status}}">Chưa trả</span></td>
+          </tr>
+        </table>
+      </section>
+      <section class="ad-box">
+        <h2>Lượt hiển thị và lượt nhấp theo vị trí</h2>
+        <p class="ad-empty" th:if="${#lists.isEmpty(report.placements)}">Chưa có số liệu trong khoảng thời gian này.</p>
+        <table class="ad-table" th:unless="${#lists.isEmpty(report.placements)}">
+          <tr><th>Vị trí</th><th>Hiển thị</th><th>Nhấp</th><th>Hợp lệ</th><th>Tỉ lệ nhấp hợp lệ</th></tr>
+          <tr th:each="p : ${report.placements}">
+            <td th:text="#{${'advertising.placement.' + p.placement}}">Bên trái</td>
+            <td th:text="${p.impressions}">0</td>
+            <td th:text="${p.clicks}">0</td>
+            <td th:text="${p.validClicks}">0</td>
+            <td th:text="${p.clickRate}">0%</td>
+          </tr>
+        </table>
+      </section>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

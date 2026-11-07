@@ -1,15 +1,19 @@
 package com.vietmate.admin.controller;
 
 import com.vietmate.admin.service.AdminRuleException;
+import com.vietmate.admin.dto.AdminViews;
 import com.vietmate.admin.entity.ReportStatus;
 import com.vietmate.admin.service.AdminUserService;
 import com.vietmate.admin.service.ViolationReportService;
+import com.vietmate.advertising.service.AdvertisingAdminService;
 import com.vietmate.member.service.CurrentUserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 /**
  * SCR-38 Admin Dashboard and SCR-39 User Accounts (FE-08). Owner: Tỉnh.
@@ -25,17 +29,25 @@ public class AdminController {
     private final CurrentUserService currentUserService;
     private final ViolationReportService violationReportService;
 
+    private final AdvertisingAdminService advertisingService;
+
     public AdminController(AdminUserService adminUserService, CurrentUserService currentUserService,
-                           ViolationReportService violationReportService) {
+                           ViolationReportService violationReportService, AdvertisingAdminService advertisingService) {
         this.adminUserService = adminUserService;
         this.currentUserService = currentUserService;
         this.violationReportService = violationReportService;
+        this.advertisingService = advertisingService;
     }
 
     @GetMapping
-    public String dashboard(Model model) {
+    public String dashboard(@RequestParam(defaultValue = "30") int days, Model model) {
         var stats = adminUserService.dashboard();
         model.addAttribute("stats", stats);
+        var growth = adminUserService.growth(days);
+        model.addAttribute("growth", growth);
+        model.addAttribute("usersPeak", peak(growth.users()));
+        model.addAttribute("tripsPeak", peak(growth.trips()));
+        model.addAttribute("adTodo", advertisingService.todo());
         // tallest bar of the two status charts
         model.addAttribute("userMax", stats.usersByStatus().values().stream().mapToLong(Long::longValue).max().orElse(0));
         model.addAttribute("tripMax", stats.tripsByStatus().values().stream().mapToLong(Long::longValue).max().orElse(0));
@@ -44,6 +56,17 @@ public class AdminController {
                 .getContent().stream().limit(DASHBOARD_REPORTS).toList());
         model.addAttribute("active", "dashboard");
         return "admin/admin-dashboard";
+    }
+
+    @GetMapping("/analytics")
+    public String analytics(@RequestParam(defaultValue = "30") int days, Model model) {
+        model.addAttribute("report", adminUserService.analytics(days));
+        model.addAttribute("active", "analytics");
+        return "admin/analytics";
+    }
+
+    private static long peak(List<AdminViews.DayCount> days) {
+        return days.stream().mapToLong(AdminViews.DayCount::count).max().orElse(0);
     }
 
     @GetMapping("/users")

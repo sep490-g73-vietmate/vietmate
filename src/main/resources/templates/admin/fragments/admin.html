@@ -9,6 +9,9 @@
   .ad-tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--vm-border); margin-bottom: 20px; }
   .ad-tabs a { padding: 10px 14px; color: var(--vm-text-2); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; }
   .ad-tabs a.active { color: var(--vm-primary); border-bottom-color: var(--vm-primary); }
+  .ad-period { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ad-period a { padding: 5px 12px; border: 1px solid var(--vm-border); border-radius: 999px; color: var(--vm-text-2); text-decoration: none; font-size: 13px; background: var(--vm-surface); }
+  .ad-period a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; }
   .ad-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
   .ad-box h2 { font-size: 18px; margin: 0 0 12px; }
   .ad-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -53,11 +56,19 @@
 
 <nav class="ad-tabs" th:fragment="tabs(active)">
   <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Tổng quan</a>
+  <a th:href="@{/admin/revenue}" th:classappend="${active == 'revenue'} ? 'active'">Doanh thu</a>
+  <a th:href="@{/admin/advertising}" th:classappend="${active == 'advertising'} ? 'active'">Quảng cáo</a>
+  <a th:href="@{/admin/analytics}" th:classappend="${active == 'analytics'} ? 'active'">Phân tích</a>
   <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Người dùng</a>
   <a th:href="@{/admin/id-verifications}" th:classappend="${active == 'verifications'} ? 'active'">Xác minh danh tính</a>
   <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">Báo cáo vi phạm</a>
   <a th:href="@{/admin/report-categories}" th:classappend="${active == 'categories'} ? 'active'">Danh mục vi phạm</a>
 </nav>
+
+<!--/* Time filter of the overview and analytics pages. */-->
+<div class="ad-period" th:fragment="period(url, days)">
+  <a th:each="d : ${ {7, 30, 90} }" th:href="@{${url}(days=${d})}" th:classappend="${days == d} ? 'on'" th:text="${d} + ' ngày'">30 ngày</a>
+</div>
 
 <!--/* Flash messages of every admin page. */-->
 <th:block th:fragment="alerts">

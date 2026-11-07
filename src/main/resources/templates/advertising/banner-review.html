@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- SCR-52 Banner Review: UC145 approve, UC146 reject. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Duyệt banner')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box">
+      <h2>Banner chờ duyệt</h2>
+      <p class="ads-note">Khi duyệt banner mới, hệ thống lấy giá đang có hiệu lực của vị trí và mở kỳ 30 ngày đầu tiên. Mỗi bên trang chủ có tối đa 5 banner đang chạy.</p>
+      <p class="ad-empty" th:if="${#lists.isEmpty(banners)}">Không có banner nào đang chờ duyệt.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(banners)}">
+        <tr><th>Banner</th><th>Đối tác</th><th>Vị trí</th><th>Trần CPC mỗi kỳ</th><th>Gửi lúc</th><th>Xử lý</th></tr>
+        <tr th:each="b : ${banners}" th:with="isEdit=${b.status != 'PENDING'}">
+          <td>
+            <span class="ad-tag" th:classappend="${isEdit} ? 'ad-tag--warn'" th:text="${isEdit} ? 'Bản sửa của banner đang chạy' : 'Banner mới'">Banner mới</span><br>
+            <b th:text="${isEdit and b.pendingTitle != null} ? ${b.pendingTitle} : ${b.title}">Tiêu đề</b>
+            <th:block th:with="url=${isEdit and b.pendingTargetUrl != null} ? ${b.pendingTargetUrl} : ${b.targetUrl}">
+              <br><a th:if="${#strings.startsWith(url, 'http://') or #strings.startsWith(url, 'https://')}" th:href="${url}" th:text="${url}" target="_blank" rel="noopener noreferrer">link</a>
+              <span th:unless="${#strings.startsWith(url, 'http://') or #strings.startsWith(url, 'https://')}" th:text="${url}">link</span>
+            </th:block>
+            <img class="ads-thumb" alt="Ảnh banner" th:src="@{/admin/advertising/banners/{id}/image(id=${b.id},pending=${isEdit and b.pendingImagePath != null})}">
+          </td>
+          <td th:text="${b.businessName}">Đối tác</td>
+          <td th:text="#{${'advertising.placement.' + b.placement}}">Bên trái</td>
+          <td class="ads-money" th:text="${#numbers.formatInteger(b.cap, 1, 'POINT')} + ' đ'">200.000 đ</td>
+          <td th:text="${#temporals.format(b.createdAt, 'HH:mm dd/MM/yyyy')}">10:00 01/11/2026</td>
+          <td>
+            <form th:action="@{/admin/advertising/banners/{id}/approve(id=${b.id})}" method="post">
+              <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Duyệt</button>
+            </form>
+            <form class="ads-reject" th:action="@{/admin/advertising/banners/{id}/reject(id=${b.id})}" method="post">
+              <input name="reason" maxlength="500" required placeholder="Lý do từ chối" aria-label="Lý do từ chối">
+              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Từ chối</button>
+            </form>
+          </td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

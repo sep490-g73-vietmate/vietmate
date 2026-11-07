@@ -6,7 +6,7 @@ week is decided by the weekly report** (sheet `WeekNN`), not by this table: a mo
 several people (column "Coded by").
 
 Use case numbers are the 150 single use cases UC001 – UC150 of the SRS (UC List, 25/10/2026).
-Last updated: 02/11/2026 (Week09, after the 30/10 review: iteration 2 = everything except advertising;
+Last updated: 05/11/2026 (Week09: Admin overview and the Admin side of advertising counted for Bắc; after the 30/10 review: iteration 2 = everything except advertising;
 iteration 3 = advertising, notifications, tests). Update this file in the same Pull Request as any change of
 module, keeper or tables.
 
@@ -25,8 +25,8 @@ module, keeper or tables.
 | `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 2) | expenses, expense_shares, settlements |
 | `history` | Bắc | Bắc: UC055, UC056, UC067, UC117, UC118 trip history, ratings, recommended trips (iter 2) | companion_reviews, recommended_trips |
 | `notification` | Long | Tỉnh: NotificationService used by every module (iter 1) · Ánh: notification page UC018 (iter 1) | notifications |
-| `admin` | Tỉnh | Tỉnh: UC025, UC119 – UC122, UC126 – UC132 reports, users, dashboard (iter 2) · Bắc: UC123 – UC125 ID verification review, JOB-05 (iter 1) | report_categories, violation_reports |
-| `advertising` (planned) | Bắc | Bắc: UC133 – UC140 partner side, UC141 – UC150 billing and Admin (iter 3) | partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats |
+| `admin` | Tỉnh | Tỉnh: UC025, UC120 – UC122, UC126 – UC132 reports, users (iter 2) · Bắc: UC119 overview and analytics tab (iter 2, moved 05/11), UC123 – UC125 ID verification review, JOB-05 (iter 1) | report_categories, violation_reports |
+| `advertising` | Bắc | Bắc: UC144 – UC150 Admin side, revenue tab, cycle closing (built 05/11) · UC133 – UC143 partner side, banners on the home page (iter 3) | partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats |
 | `common` | Tỉnh: `config`, `security`, `exception`, `mail` (API-06), `storage`, `job`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | Tỉnh: security, file storage, error pages (iter 1) · Bắc: SCR-01 landing page links and search box (iter 1, 29/10) | – |
 
 Ánh owns no module: Ánh writes the system test cases, runs the system / integration / regression
