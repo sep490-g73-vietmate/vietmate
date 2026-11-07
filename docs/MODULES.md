@@ -6,8 +6,8 @@ week is decided by the weekly report** (sheet `WeekNN`), not by this table: a mo
 several people (column "Coded by").
 
 Use case numbers are the 150 single use cases UC001 – UC150 of the SRS (UC List, 25/10/2026).
-Last updated: 05/11/2026 (Week09: Admin overview and the Admin side of advertising counted for Bắc; after the 30/10 review: iteration 2 = everything except advertising;
-iteration 3 = advertising, notifications, tests). Update this file in the same Pull Request as any change of
+Last updated: 07/11/2026 (supervisor: iteration 3 = advertising, re-testing and small parts outside the main flow; iteration 2 = main flow
+and group content; moved to iteration 3: UC066 new-owner vote, history / ratings / recommended trips, JOB-03, WebSocket chat). Update this file in the same Pull Request as any change of
 module, keeper or tables.
 
 ## Who owns what
@@ -16,14 +16,14 @@ module, keeper or tables.
 |---|---|---|---|
 | `account` | Long | Long: UC001 – UC005, UC010 – UC013, UC016 (iter 1) · Tỉnh: UC014, UC015 privacy / notification settings, UC019 profile by privacy (iter 1) · Bắc: UC017 submit ID verification (iter 1) | users, travel_profiles, auth_tokens, user_settings, id_verifications |
 | `itinerary` | Bắc | Bắc: UC026 – UC040 my itineraries, activities, transport (iter 1); UC046 – UC050 publish, share, copy (iter 2) · AI parts UC041 – UC045 through the `ai` module (Tùng, iter 2) | trips, itinerary_days, activities, budget_items, transports, feasibility_checks |
-| `member` | Bắc | Bắc: UC020 – UC022, UC057, UC059, UC060, UC063 – UC066, UC101 – UC107, UC111 (iter 2); TripPermissionService for every trip module | trip_members, invitations, owner_elections, owner_election_votes, trip_criteria, itinerary_reviews, review_votes |
+| `member` | Bắc | Bắc: UC020 – UC022, UC057, UC059, UC060, UC063 – UC065, UC101 – UC107, UC111 (iter 2), UC066 (iter 3); TripPermissionService for every trip module | trip_members, invitations, owner_elections, owner_election_votes, trip_criteria, itinerary_reviews, review_votes |
 | `ai` | Tùng | Tùng: UC041, UC042, UC044, UC045, API-01, AI training (iter 2) · UC043 feasibility check with Tỉnh (iter 2) | – (saves through the itinerary services) |
 | `place` | Tỉnh | Tỉnh: UC031 place search, UC058 trip route (iter 1, coded 29/10 – Tùng reviews), UC061, UC062 live location (iter 2); Google Maps clients API-02 – API-05 | places, location_shares |
 | `discovery` | Tỉnh | Tỉnh: UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 public trips, match score, favourites, join requests (iter 2) | join_requests, favorite_trips |
 | `community` | Long | Long: UC068 – UC070, UC112, UC113 chat and activity suggestions; posts, comments, album (part of UC071 – UC096) (iter 2) | posts, photos, comments, messages |
 | `groupplan` | Long | Long: activity suggestions (iter 2) · Tỉnh: polls, notes, checklist (part of UC071 – UC096, iter 2; Long reviews) | activity_suggestions, polls, poll_options, poll_votes, checklist_items, group_notes |
 | `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 2) | expenses, expense_shares, settlements |
-| `history` | Bắc | Bắc: UC055, UC056, UC067, UC117, UC118 trip history, ratings, recommended trips (iter 2) | companion_reviews, recommended_trips |
+| `history` | Bắc | Bắc: UC055, UC056, UC067, UC117, UC118 trip history, ratings, recommended trips (iter 3) | companion_reviews, recommended_trips |
 | `notification` | Long | Tỉnh: NotificationService used by every module (iter 1) · Ánh: notification page UC018 (iter 1) | notifications |
 | `admin` | Tỉnh | Tỉnh: UC025, UC120 – UC122, UC126 – UC132 reports, users (iter 2) · Bắc: UC119 overview and analytics tab (iter 2, moved 05/11), UC123 – UC125 ID verification review, JOB-05 (iter 1) | report_categories, violation_reports |
 | `advertising` | Bắc | Bắc: UC144 – UC150 Admin side, revenue tab, cycle closing (built 05/11) · UC133 – UC143 partner side, banners on the home page (iter 3) | partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats |
