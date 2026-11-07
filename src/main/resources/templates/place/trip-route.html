@@ -27,9 +27,9 @@
       </div>
     </div>
 
-    <!-- Alternate Flow 3b (MSG08): Google Maps error -->
+    <!-- Alternate Flow 3b (MSG08): Maps API error -->
     <div class="vm-alert vm-alert--error" th:if="${routeView.mapsError != null}" style="margin-bottom: 16px;">
-      <span th:text="${routeView.mapsError}">Không lấy được dữ liệu từ Google Maps lúc này. Vui lòng thử lại sau.</span>
+      <span th:text="${routeView.mapsError}">Không lấy được dữ liệu bản đồ lúc này. Vui lòng thử lại sau.</span>
     </div>
 
     <!-- Alternate Flow 3a (MSG79): Straight line fallback warnings -->
@@ -66,7 +66,7 @@
       </div>
       <div class="pl-stat">
         <div class="pl-stat__label">Tổng quãng đường</div>
-        <div class="pl-stat__val" th:text="${routeView.totalDistanceText()}">12.4 km</div>
+        <div class="pl-stat__val" th:text="${routeView.totalDistanceText()}">12,4 km</div>
       </div>
       <div class="pl-stat">
         <div class="pl-stat__label">Tổng thời gian di chuyển</div>
@@ -112,7 +112,7 @@
                   <div th:if="${leg.warning != null}" th:text="${leg.warning}" style="margin-top: 2px;">Không tìm thấy đường bộ</div>
                 </div>
                 <div style="font-weight: 700; white-space: nowrap;">
-                  <span th:text="${leg.distanceText()}">3.4 km</span>
+                  <span th:text="${leg.distanceText()}">3,4 km</span>
                   <span> · </span>
                   <span th:text="${leg.durationText()}">10 phút</span>
                 </div>
@@ -123,8 +123,7 @@
       </div>
 
       <div>
-        <div id="map" class="pl-map" th:if="${!#strings.isEmpty(browserKey)}"></div>
-        <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+        <div id="map" class="pl-map"></div>
       </div>
     </div>
   </div>
@@ -138,71 +137,45 @@
 
   function initMap() {
     const el = document.getElementById('map');
-    if (!el) return;
-    const map = new google.maps.Map(el, { center: { lat: 16.05, lng: 108.2 }, zoom: 6, mapTypeControl: false });
-    const bounds = new google.maps.LatLngBounds();
+    if (!el || typeof L === 'undefined') return;
+    const map = window.vmCreateMap(el, 16.05, 108.2, 6);
+    const bounds = [];
 
     stops.forEach((s, i) => {
-      const pos = { lat: s.latitude, lng: s.longitude };
-      const marker = new google.maps.Marker({
-        map,
-        position: pos,
-        label: String(s.order),
-        title: s.order + '. ' + s.name
-      });
-      marker.addListener('click', () => {
+      const marker = window.vmNumberMarker(map, s.latitude, s.longitude, String(s.order), s.order + '. ' + s.name);
+      marker.on('click', () => {
         document.querySelectorAll('.pl-item').forEach(x => x.classList.remove('is-active'));
         const card = document.getElementById('stop-' + i);
         if (card) { card.classList.add('is-active'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
       });
-      bounds.extend(pos);
+      bounds.push([s.latitude, s.longitude]);
     });
 
     legs.forEach(leg => {
       if (leg.straightLine) {
         // Alternate Flow 3a: dashed straight line when no road route exists
-        new google.maps.Polyline({
-          map,
-          path: [
-            { lat: leg.from.latitude, lng: leg.from.longitude },
-            { lat: leg.to.latitude, lng: leg.to.longitude }
-          ],
-          strokeOpacity: 0,
-          icons: [{
-            icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, strokeColor: '#d97706', scale: 3 },
-            offset: '0',
-            repeat: '16px'
-          }]
-        });
-      } else if (leg.encodedPolyline && google.maps.geometry) {
-        const path = google.maps.geometry.encoding.decodePath(leg.encodedPolyline);
-        new google.maps.Polyline({
-          map,
-          path,
-          strokeColor: '#2563eb',
-          strokeOpacity: 0.9,
-          strokeWeight: 5
-        });
-        path.forEach(pt => bounds.extend(pt));
+        L.polyline([
+          [leg.from.latitude, leg.from.longitude],
+          [leg.to.latitude, leg.to.longitude]
+        ], { color: '#d97706', weight: 4, dashArray: '8, 8' }).addTo(map);
+      } else if (leg.encodedPolyline) {
+        const path = window.vmDecodePolyline(leg.encodedPolyline);
+        if (path.length > 0) {
+          L.polyline(path, { color: '#2563eb', weight: 5, opacity: 0.9 }).addTo(map);
+          path.forEach(pt => bounds.push(pt));
+        }
       } else {
-        new google.maps.Polyline({
-          map,
-          path: [
-            { lat: leg.from.latitude, lng: leg.from.longitude },
-            { lat: leg.to.latitude, lng: leg.to.longitude }
-          ],
-          strokeColor: '#2563eb',
-          strokeOpacity: 0.75,
-          strokeWeight: 4
-        });
+        L.polyline([
+          [leg.from.latitude, leg.from.longitude],
+          [leg.to.latitude, leg.to.longitude]
+        ], { color: '#2563eb', weight: 4, opacity: 0.8 }).addTo(map);
       }
     });
 
-    if (stops.length === 1) {
-      map.setCenter(bounds.getCenter());
-      map.setZoom(15);
-    } else if (stops.length > 1) {
-      map.fitBounds(bounds);
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 15);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32] });
     }
   }
   window.initMap = initMap;
@@ -210,4 +183,3 @@
 <th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block>
 </body>
 </html>
-

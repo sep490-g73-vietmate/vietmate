@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SCR-14 Place Details & Add to Itinerary (FE-03, API-03, UC031, UC032). Owner: Tỉnh. -->
+<!-- SCR-14 Place Details & Add to Itinerary (FE-03, API-03, API-05, UC031, UC032). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head(${place != null ? place.name : 'Địa điểm'})}"></head>
 <body>
@@ -32,7 +32,7 @@
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <a class="vm-btn vm-btn--ghost" th:if="${selectedTripId != null}" th:href="@{/itineraries/{id}(id=${selectedTripId})}">Quay lại lịch trình</a>
-          <a class="vm-btn vm-btn--ghost" th:if="${place.googleMapsUri != null}" th:href="${place.googleMapsUri}" target="_blank" rel="noopener">Mở trên Google Maps</a>
+          <a class="vm-btn vm-btn--ghost" th:if="${place.googleMapsUri != null}" th:href="${place.googleMapsUri}" target="_blank" rel="noopener">Mở trên bản đồ</a>
         </div>
       </div>
 
@@ -102,8 +102,7 @@
           </div>
         </div>
         <div>
-          <div id="map" class="pl-map pl-map--short" th:if="${!#strings.isEmpty(browserKey) and place.location != null}"></div>
-          <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+          <div id="map" class="pl-map pl-map--short" th:if="${place.location != null}"></div>
         </div>
       </div>
     </th:block>
@@ -128,10 +127,9 @@
     const title = /*[[${place.name}]]*/ '';
     window.initMap = function () {
       const el = document.getElementById('map');
-      if (!el) return;
-      const pos = { lat: point.latitude, lng: point.longitude };
-      const map = new google.maps.Map(el, { center: pos, zoom: 16, mapTypeControl: false });
-      new google.maps.Marker({ map, position: pos, title });
+      if (!el || typeof L === 'undefined') return;
+      const map = window.vmCreateMap(el, point.latitude, point.longitude, 16);
+      window.vmNumberMarker(map, point.latitude, point.longitude, '★', title);
     };
   </script>
   <th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block>

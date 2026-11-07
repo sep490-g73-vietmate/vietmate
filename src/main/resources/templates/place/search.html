@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SCR-14 Search Places, Route & Add to Itinerary (FE-03, UC031, UC032). Owner: Tỉnh. -->
+<!-- SCR-14 Search Places, Route & Add to Itinerary (FE-03, UC031, UC032, API-02, API-04, API-05). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Tìm địa điểm')}"></head>
 <body>
@@ -25,7 +25,7 @@
     </div>
 
     <div class="pl-notice" th:unless="${available}">
-      Chức năng bản đồ chưa được cấu hình (thiếu GOOGLE_MAPS_API_KEY trong .env), nên chưa tìm kiếm được.
+      Chức năng bản đồ chưa được cấu hình (thiếu GEOAPIFY_API_KEY trong .env), nên chưa tìm kiếm được.
     </div>
 
     <form class="pl-box pl-form" th:action="@{/places}" method="get" id="search-form">
@@ -152,8 +152,7 @@
         </div>
       </div>
       <div>
-        <div id="map" class="pl-map" th:if="${!#strings.isEmpty(browserKey)}"></div>
-        <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+        <div id="map" class="pl-map"></div>
       </div>
     </div>
   </div>
@@ -186,20 +185,21 @@
 
   function initMap() {
     const el = document.getElementById('map');
-    if (!el) return;
-    const withPoint = places.filter(p => p.location);
-    map = new google.maps.Map(el, { center: { lat: 16.05, lng: 108.2 }, zoom: 5, mapTypeControl: false });
-    const bounds = new google.maps.LatLngBounds();
+    if (!el || typeof L === 'undefined') return;
+    map = window.vmCreateMap(el, 16.05, 108.2, 5);
+    const bounds = [];
     places.forEach((p, i) => {
       if (!p.location) return;
-      const pos = { lat: p.location.latitude, lng: p.location.longitude };
-      const m = new google.maps.Marker({ map, position: pos, title: p.name, label: String(i + 1) });
-      m.addListener('click', () => highlight(i));
+      const m = window.vmNumberMarker(map, p.location.latitude, p.location.longitude, String(i + 1), p.name);
+      m.on('click', () => highlight(i));
       markers[i] = m;
-      bounds.extend(pos);
+      bounds.push([p.location.latitude, p.location.longitude]);
     });
-    if (withPoint.length === 1) { map.setCenter(bounds.getCenter()); map.setZoom(15); }
-    else if (withPoint.length > 1) { map.fitBounds(bounds); }
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 15);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32] });
+    }
   }
   window.initMap = initMap;
 
@@ -223,7 +223,7 @@
     document.getElementById('route-from').textContent = '–';
     document.getElementById('route-to').textContent = '–';
     document.getElementById('route-result').textContent = '';
-    if (line) { line.setMap(null); line = null; }
+    if (line && map) { map.removeLayer(line); line = null; }
   });
 
   document.getElementById('route-go')?.addEventListener('click', async () => {
@@ -242,13 +242,16 @@
       const b = document.createElement('b');
       b.textContent = data.distanceText + ' · ' + data.durationText;
       out.append('Quãng đường: ', b);
-      if (line) line.setMap(null);
-      if (map && data.polyline && google.maps.geometry) {
-        const path = google.maps.geometry.encoding.decodePath(data.polyline);
-        line = new google.maps.Polyline({ map, path, strokeColor: '#2563eb', strokeWeight: 5 });
-        const bounds = new google.maps.LatLngBounds();
-        path.forEach(pt => bounds.extend(pt));
-        map.fitBounds(bounds);
+      if (line && map) { map.removeLayer(line); line = null; }
+      if (map) {
+        const path = data.polyline ? window.vmDecodePolyline(data.polyline) : [
+          [from.location.latitude, from.location.longitude],
+          [to.location.latitude, to.location.longitude]
+        ];
+        if (path.length > 0) {
+          line = L.polyline(path, { color: '#2563eb', weight: 5 }).addTo(map);
+          map.fitBounds(line.getBounds(), { padding: [32, 32] });
+        }
       }
     } catch (e) {
       out.textContent = 'Không kết nối được máy chủ. Vui lòng thử lại.';
