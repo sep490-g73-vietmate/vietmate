@@ -275,6 +275,64 @@ class ItineraryServiceImplTest {
     }
 
     @Test
+    void reorderFollowsTheDraggedOrderAndReflowsTheTimes() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "08:00", "09:00");
+        Activity b = activity(day, 2, 2, "09:00", "11:00");
+        Activity c = activity(day, 3, 3, "11:00", "11:30");
+        ownerOf(t);
+
+        service.reorderActivities(TRIP, 100L, OWNER, List.of(3L, 1L, 2L));
+
+        assertThat(c.getSequence()).isEqualTo((short) 1);
+        assertThat(a.getSequence()).isEqualTo((short) 2);
+        assertThat(b.getSequence()).isEqualTo((short) 3);
+        assertThat(c.getStartTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(c.getEndTime()).isEqualTo(LocalTime.of(8, 30));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 30));
+        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+    }
+
+    @Test
+    void reorderRefusesToMoveALockedActivity() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "08:00", "09:00");
+        a.setLocked(true);
+        activity(day, 2, 2, "09:00", "10:00");
+        ownerOf(t);
+
+        assertThatThrownBy(() -> service.reorderActivities(TRIP, 100L, OWNER, List.of(2L, 1L)))
+                .isInstanceOf(ItineraryRuleException.class);
+        assertThat(a.getSequence()).isEqualTo((short) 1);
+    }
+
+    @Test
+    void reorderRefusesAListThatDoesNotMatchTheDay() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        activity(day, 1, 1, "08:00", "09:00");
+        activity(day, 2, 2, "09:00", "10:00");
+        ownerOf(t);
+
+        assertThatThrownBy(() -> service.reorderActivities(TRIP, 100L, OWNER, List.of(1L, 3L)))
+                .isInstanceOf(ItineraryRuleException.class);
+    }
+
+    @Test
+    void promoteToTripNeverGoesBackToDraft() {
+        Trip t = trip(1);
+        ownerOf(t);
+        service.promoteToTrip(TRIP);
+        assertThat(t.getStatus()).isEqualTo(TripStatus.UPCOMING);
+
+        t.setStatus(TripStatus.ONGOING);
+        service.promoteToTrip(TRIP);
+        assertThat(t.getStatus()).isEqualTo(TripStatus.ONGOING);
+    }
+
+    @Test
     void moveUpSwapsTheOrderAndReflowsTheTimes() {
         Trip t = trip(1);
         ItineraryDay day = t.getDays().get(0);

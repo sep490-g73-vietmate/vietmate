@@ -236,15 +236,19 @@ class PasswordResetServiceTest {
     }
 
     @Test
-    @DisplayName("Từ chối đặt lại mật khẩu khi mật khẩu yếu (không đủ 8 ký tự hoặc thiếu số/chữ hoa)")
+    @DisplayName("Từ chối đặt lại mật khẩu khi mật khẩu yếu theo SRS MSG12 (< 8 ký tự hoặc thiếu chữ/số)")
     void shouldRejectWeakPassword() {
-        assertThatThrownBy(() -> authService.resetPassword("token", "weak", "weak"))
+        assertThatThrownBy(() -> authService.resetPassword("token", "weak1", "weak1"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("tối thiểu 8 ký tự");
+                .hasMessage(AuthServiceImpl.MSG12);
 
-        assertThatThrownBy(() -> authService.resetPassword("token", "alllowercase1", "alllowercase1"))
+        assertThatThrownBy(() -> authService.resetPassword("token", "onlyletters", "onlyletters"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("chữ hoa");
+                .hasMessage(AuthServiceImpl.MSG12);
+
+        assertThatThrownBy(() -> authService.resetPassword("token", "123456789", "123456789"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(AuthServiceImpl.MSG12);
     }
 
     @Test

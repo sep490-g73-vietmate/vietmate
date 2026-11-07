@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 
 /**
@@ -185,6 +186,15 @@ public class ItineraryController {
                                @RequestParam ItineraryService.Direction direction, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         return run(ra, "/itineraries/" + id, null, () -> itineraryService.moveActivity(id, activityId, userId, direction), null);
+    }
+
+    /** UC035: the day page posts the new order after a drag and drop. */
+    @PostMapping("/{id}/days/{dayId}/reorder")
+    public String reorderDay(@PathVariable Long id, @PathVariable Long dayId, @RequestParam("activityIds") List<Long> activityIds,
+                             Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries/" + id + "#day-" + dayId, "Đã đổi thứ tự, giờ các hoạt động được tính lại.",
+                () -> itineraryService.reorderActivities(id, dayId, userId, activityIds), null);
     }
 
     @PostMapping("/{id}/activities/{activityId}/lock")

@@ -59,13 +59,22 @@ class ItineraryControllerTest {
     private static ItineraryView sampleView(boolean canEdit) {
         var transport = new ItineraryView.TransportInfo(VehicleType.COACH, LocalDateTime.of(2026, 11, 1, 6, 0),
                 LocalDateTime.of(2026, 11, 1, 12, 0), "Ghế 12", false, false);
-        var stop = new ItineraryView.Item(5L, 1, "Hồ Xuân Hương", "Đà Lạt", LocalTime.of(14, 0), LocalTime.of(15, 0),
+        var stop = new ItineraryView.Item(5L, 1, "Hồ Xuân Hương", "Đà Lạt", null, null, LocalTime.of(14, 0), LocalTime.of(15, 0),
                 new BigDecimal("50000"), null, "Gần khách sạn", true, false, transport);
-        var day1 = new ItineraryView.Day(100L, 1, LocalDate.of(2026, 11, 1), null, List.of(stop));
-        var day2 = new ItineraryView.Day(101L, 2, LocalDate.of(2026, 11, 2), null, List.of());
+        var next = new ItineraryView.Item(6L, 2, "Chợ Đà Lạt", null, null, null, LocalTime.of(16, 0), LocalTime.of(17, 0),
+                BigDecimal.ZERO, null, null, false, false, null);
+        var day1 = new ItineraryView.Day(100L, 1, LocalDate.of(2026, 11, 1), null, new BigDecimal("50000"), List.of(stop, next));
+        var day2 = new ItineraryView.Day(101L, 2, LocalDate.of(2026, 11, 2), null, BigDecimal.ZERO, List.of());
         return new ItineraryView(10L, "Đà Lạt cuối tuần", "Cuối tuần cùng gia đình", "Đà Lạt", LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2),
                 new BigDecimal("6000000"), 4, TripTravelStyle.BALANCED, null, TripStatus.DRAFT, false, canEdit,
                 new BigDecimal("50000"), List.of(day1, day2));
+    }
+
+    @Test
+    void oldTripAddressOpensTheItineraryPage() throws Exception {
+        mockMvc.perform(get("/trips/10").with(user(EMAIL)))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/itineraries/10"));
     }
 
     @Test
@@ -83,6 +92,27 @@ class ItineraryControllerTest {
                 .andExpect(view().name("itinerary/my-itineraries"))
                 .andExpect(content().string(containsString("Đà Lạt cuối tuần")))
                 .andExpect(content().string(containsString("3 ngày")));
+    }
+
+    @Test
+    void detailPageHasDayTabsArrowsAndDragAndDrop() throws Exception {
+        when(itineraryService.view(10L, 1L)).thenReturn(sampleView(true));
+
+        mockMvc.perform(get("/itineraries/10").with(user(EMAIL)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("it-tab")))
+                .andExpect(content().string(containsString("it-leg")))
+                .andExpect(content().string(containsString("/itineraries/10/days/100/reorder")))
+                .andExpect(content().string(containsString("google.com/maps/dir")));
+    }
+
+    @Test
+    void reorderSendsTheNewOrderToTheService() throws Exception {
+        mockMvc.perform(post("/itineraries/10/days/100/reorder").with(user(EMAIL)).with(csrf())
+                        .param("activityIds", "6", "5"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/itineraries/10#day-100"));
+        verify(itineraryService).reorderActivities(10L, 100L, 1L, List.of(6L, 5L));
     }
 
     @Test
@@ -122,7 +152,7 @@ class ItineraryControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Hồ Xuân Hương")))
                 .andExpect(content().string(containsString("Xe khách")))
-                .andExpect(content().string(containsString("+ Thêm hoạt động")))
+                .andExpect(content().string(containsString("+ Thêm địa điểm")))
                 .andExpect(content().string(containsString("Mở khóa")));
     }
 
@@ -133,7 +163,7 @@ class ItineraryControllerTest {
         mockMvc.perform(get("/itineraries/10").with(user(EMAIL)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Chỉ chủ chuyến được sửa lịch trình")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("+ Thêm hoạt động"))));
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("+ Thêm địa điểm"))));
     }
 
     @Test

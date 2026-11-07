@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Places API (New) for the place pages (API-02 Text Search, API-04 Place Details).
+ * Places API (New) for the place pages (API-02 Text Search, API-03 Place Details, UC031, SCR-14).
  * {@link PlacesClient} keeps the one-result lookup used by the feasibility check.
  */
 @Component
@@ -46,7 +46,7 @@ public class PlaceSearchClient {
     }
 
     /**
-     * Text search with the filters of the form.
+     * Text search with the filters of the form (API-02).
      *
      * @throws MapsApiException when the key is missing or Google returns an error (bad key, quota, network)
      */
@@ -92,7 +92,7 @@ public class PlaceSearchClient {
     }
 
     /**
-     * Details of one place.
+     * Details of one place (API-03).
      *
      * @return empty when Google does not know this place id
      * @throws MapsApiException when the key is missing or Google returns another error

@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<!-- SCR-14 Place Details (FE-03, API-04). Owner: Tỉnh. -->
+<!-- SCR-14 Place Details & Add to Itinerary (FE-03, API-03, UC031, UC032). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head(${place != null ? place.name : 'Địa điểm'})}"></head>
 <body>
-<header th:replace="~{layout/main :: header('')}"></header>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
 <style th:replace="~{place/fragments/style :: style}"></style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
     <nav class="vm-breadcrumb">
-      <a th:href="@{/places}">Tìm địa điểm</a>
+      <a th:href="@{/places(tripId=${selectedTripId},dayId=${selectedDayId})}">Tìm địa điểm</a>
       <span class="vm-breadcrumb__sep">/</span>
       <span class="vm-breadcrumb__curr" th:text="${place != null ? place.name : 'Địa điểm'}">Địa điểm</span>
     </nav>
@@ -30,26 +30,76 @@
             <span class="pl-tag pl-tag--off" th:if="${place.businessStatus == 'CLOSED_TEMPORARILY'}">Tạm đóng cửa</span>
           </div>
         </div>
-        <a class="vm-btn vm-btn--ghost" th:if="${place.googleMapsUri != null}" th:href="${place.googleMapsUri}" target="_blank" rel="noopener">Mở trên Google Maps</a>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <a class="vm-btn vm-btn--ghost" th:if="${selectedTripId != null}" th:href="@{/itineraries/{id}(id=${selectedTripId})}">Quay lại lịch trình</a>
+          <a class="vm-btn vm-btn--ghost" th:if="${place.googleMapsUri != null}" th:href="${place.googleMapsUri}" target="_blank" rel="noopener">Mở trên Google Maps</a>
+        </div>
       </div>
 
       <div class="pl-layout">
-        <div class="pl-box">
-          <p th:if="${place.summary != null}" th:text="${place.summary}" style="margin-top: 0;">Mô tả</p>
-          <dl class="pl-dl">
-            <dt>Điện thoại</dt><dd th:text="${place.phone != null ? place.phone : 'Chưa có thông tin'}">0263</dd>
-            <dt>Website</dt>
-            <dd>
-              <a th:if="${place.website != null}" th:href="${place.website}" th:text="${place.website}" target="_blank" rel="noopener nofollow">web</a>
-              <span th:if="${place.website == null}">Chưa có thông tin</span>
-            </dd>
-            <dt>Mức giá</dt><dd th:text="${place.priceLevel != null ? #messages.msgOrNull('place.price.' + place.priceLevel) ?: place.priceLevel : 'Chưa có thông tin'}">Vừa phải</dd>
-            <dt>Giờ mở cửa</dt>
-            <dd>
-              <span th:if="${#lists.isEmpty(place.weekdayHours)}">Chưa có thông tin</span>
-              <div th:each="h : ${place.weekdayHours}" th:text="${h}">Thứ Hai: 07:00–22:00</div>
-            </dd>
-          </dl>
+        <div>
+          <div class="pl-box">
+            <p th:if="${place.summary != null}" th:text="${place.summary}" style="margin-top: 0;">Mô tả</p>
+            <dl class="pl-dl">
+              <dt>Điện thoại</dt><dd th:text="${place.phone != null ? place.phone : 'Chưa có thông tin'}">0263</dd>
+              <dt>Website</dt>
+              <dd>
+                <a th:if="${place.website != null}" th:href="${place.website}" th:text="${place.website}" target="_blank" rel="noopener nofollow">web</a>
+                <span th:if="${place.website == null}">Chưa có thông tin</span>
+              </dd>
+              <dt>Mức giá</dt><dd th:text="${place.priceLevel != null ? #messages.msgOrNull('place.price.' + place.priceLevel) ?: place.priceLevel : 'Chưa có thông tin'}">Vừa phải</dd>
+              <dt>Giờ mở cửa</dt>
+              <dd>
+                <span th:if="${#lists.isEmpty(place.weekdayHours)}">Chưa có thông tin</span>
+                <div th:each="h : ${place.weekdayHours}" th:text="${h}">Thứ Hai: 07:00–22:00</div>
+              </dd>
+            </dl>
+          </div>
+
+          <!-- Add to itinerary box (UC031, SCR-14) -->
+          <div class="pl-box" th:if="${editableTrips != null and !#lists.isEmpty(editableTrips)}">
+            <h2 style="font-size: 18px; margin: 0 0 12px;">Thêm vào lịch trình</h2>
+            <form class="pl-add__grid" th:action="@{/places/add-to-itinerary}" method="post">
+              <input type="hidden" name="placeId" th:value="${place.placeId}">
+              <input type="hidden" name="placeName" th:value="${place.name}">
+              <input type="hidden" name="address" th:value="${place.address}">
+              <input type="hidden" name="latitude" th:if="${place.location != null}" th:value="${place.location.latitude}">
+              <input type="hidden" name="longitude" th:if="${place.location != null}" th:value="${place.location.longitude}">
+              <input type="hidden" name="tripId" id="detail-trip-id" th:value="${selectedTripId != null ? selectedTripId : editableTrips[0].tripId}">
+
+              <div class="pl-add__wide">
+                <label for="detail-day-id">Chọn chuyến đi &amp; ngày *</label>
+                <select id="detail-day-id" name="dayId" required onchange="syncDetailTripId(this)">
+                  <optgroup th:each="t : ${editableTrips}" th:label="${t.title + ' (' + t.destination + ')'}">
+                    <option th:each="d : ${t.days}"
+                            th:value="${d.dayId}"
+                            th:data-trip-id="${t.tripId}"
+                            th:selected="${selectedDayId != null ? d.dayId == selectedDayId : (selectedTripId != null and t.tripId == selectedTripId and d.dayNumber == 1)}"
+                            th:text="${'Ngày ' + d.dayNumber + ' (' + #temporals.format(d.date, 'dd/MM/yyyy') + ')'}">Ngày 1</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div>
+                <label for="detail-start">Bắt đầu</label>
+                <input id="detail-start" type="time" name="startTime">
+              </div>
+              <div>
+                <label for="detail-end">Kết thúc</label>
+                <input id="detail-end" type="time" name="endTime">
+              </div>
+              <div>
+                <label for="detail-cost">Chi phí dự kiến (đ)</label>
+                <input id="detail-cost" type="number" name="estimatedCost" min="0" step="1000" placeholder="0">
+              </div>
+              <div class="pl-add__wide">
+                <label for="detail-note">Ghi chú</label>
+                <input id="detail-note" type="text" name="details" maxlength="500" placeholder="Ghi chú hoạt động">
+              </div>
+              <div class="pl-add__wide">
+                <button class="vm-btn vm-btn--primary" type="submit">+ Thêm vào lịch trình</button>
+              </div>
+            </form>
+          </div>
         </div>
         <div>
           <div id="map" class="pl-map pl-map--short" th:if="${!#strings.isEmpty(browserKey) and place.location != null}"></div>
@@ -61,6 +111,17 @@
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+  function syncDetailTripId(selectEl) {
+    const opt = selectEl.options[selectEl.selectedIndex];
+    const tripInput = document.getElementById('detail-trip-id');
+    if (opt && tripInput && opt.dataset.tripId) {
+      tripInput.value = opt.dataset.tripId;
+    }
+  }
+  const detailSelect = document.getElementById('detail-day-id');
+  if (detailSelect) syncDetailTripId(detailSelect);
+</script>
 <th:block th:if="${place != null and place.location != null}">
   <script th:inline="javascript">
     const point = /*[[${place.location}]]*/ null;

@@ -26,4 +26,7 @@ public interface TripPermissionService {
 
     /** Registers the creator of a new itinerary as its Trip Owner. */
     void addOwner(Long tripId, Long userId);
+
+    /** Makes the user an ACTIVE member; someone who left before gets the old row back (DR-06). */
+    void addMember(Long tripId, Long userId);
 }

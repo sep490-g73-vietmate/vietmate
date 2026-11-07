@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Màn hình Xác thực email (UC02 - Figma Node 23:654) -->
+<!-- Màn hình Xác thực email (UC002 / SCR-03 - Figma Node 23:654) -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Xác thực email')}"></head>
 <body>
@@ -30,20 +30,17 @@
         </div>
       </div>
 
-      <!-- Error Banner Directly Below Header / Inputs -->
-      <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}">
-        <img class="vm-alert__icon" th:src="@{/images/alert-circle.svg}" alt="Lỗi">
+      <!-- Sent / Resent Notification (MSG14) -->
+      <div class="vm-alert vm-alert--success" th:if="${infoMessage != null}">
         <div class="vm-alert__body">
-          <strong>Xác thực thất bại</strong>
-          <span th:text="${errorMessage}">Mã không đúng hoặc đã hết hạn</span>
+          <strong>Đã gửi mã xác thực</strong>
+          <span th:text="${infoMessage}">Mã xác thực đã được gửi tới email của bạn.</span>
         </div>
       </div>
-
-      <!-- Resent Notification -->
-      <div class="vm-alert vm-alert--success" th:if="${param.resent}">
+      <div class="vm-alert vm-alert--success" th:if="${infoMessage == null and param.resent != null}">
         <div class="vm-alert__body">
           <strong>Đã gửi lại mã mới</strong>
-          <span>Vui lòng kiểm tra hộp thư email của bạn (hoặc console server ở chế độ dev).</span>
+          <span th:text="${email != null and !email.isEmpty()} ? ('Mã xác thực đã được gửi tới ' + ${email} + '.') : 'Vui lòng kiểm tra hộp thư email của bạn.'"></span>
         </div>
       </div>
 
@@ -52,14 +49,22 @@
         <input type="hidden" name="email" th:value="${email}">
         <input type="hidden" id="fullCode" name="code" th:value="${code}">
 
-        <!-- 6-digit OTP Inputs Flex Grid (Figma 23:679) -->
-        <div class="vm-otp-grid">
-          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" autofocus autocomplete="one-time-code" data-index="0">
-          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
-          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
-          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
-          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="4">
-          <input type="text" class="vm-otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="5">
+        <div class="vm-field" style="margin-bottom: 0;">
+          <!-- 6-digit OTP Inputs Flex Grid (Figma 23:679) -->
+          <div class="vm-otp-grid">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" autofocus autocomplete="one-time-code" data-index="0">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="4">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="5">
+          </div>
+
+          <!-- Inline Error Under Field (SRS MSG15 / MSG16) -->
+          <span class="vm-field__error" th:if="${errorMessage != null}" th:text="${errorMessage}"
+                style="display:block; text-align:center; margin-top:8px; font-weight:500;">
+            Mã xác thực không đúng. Bạn còn 4 lần thử.
+          </span>
         </div>
 
         <!-- Countdown Expiry Timer (Figma 23:703) -->
@@ -88,24 +93,6 @@
         <a th:href="@{/sign-in}">Tài khoản khác</a>
       </div>
     </div>
-
-    <!-- Bottom Security and Trust Badges (Figma 23:734) -->
-    <div class="vm-trust">
-      <span class="vm-trust-item">
-        <img th:src="@{/images/icon-lock-sm.svg}" alt="">
-        <span>Bảo mật SSL 256-bit</span>
-      </span>
-      <span class="vm-trust-dot" aria-hidden="true"></span>
-      <span class="vm-trust-item">
-        <img th:src="@{/images/icon-mail-fast.svg}" alt="" style="width:14px;height:14px">
-        <span>Mã tức thì qua email</span>
-      </span>
-      <span class="vm-trust-dot" aria-hidden="true"></span>
-      <span class="vm-trust-item">
-        <img th:src="@{/images/icon-support-sm.svg}" alt="">
-        <span>Hỗ trợ 24/7</span>
-      </span>
-    </div>
   </section>
 </main>
 
@@ -115,7 +102,6 @@
   // OTP input auto-advance and paste handling
   const otpInputs = document.querySelectorAll('.vm-otp-input');
   const fullCodeInput = document.getElementById('fullCode');
-  const verifyForm = document.getElementById('verifyForm');
 
   function updateFullCode() {
     let code = '';
