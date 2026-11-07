@@ -7,55 +7,10 @@ ones already there, so a run stopped by the daily free-tier quota can be resumed
 A draft that breaks a rule is sent back once with the errors (repair round). Drafts are only proposals:
 members review them (review.py) before they go into train_data.jsonl.
 """
-import argparse, json, os, re, time, urllib.error, urllib.request
+import argparse, json, os, time
 
-from common import HERE, SYSTEM_PROMPT, load_places, user_prompt, validate
-
-API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-
-def api_key():
-    if os.environ.get("GEMINI_API_KEY"):
-        return os.environ["GEMINI_API_KEY"].strip()
-    env = os.path.join(HERE, "..", "..", ".env")
-    for line in open(env, encoding="utf-8"):
-        if line.startswith("GEMINI_API_KEY="):
-            return line.split("=", 1)[1].strip()
-    raise SystemExit("GEMINI_API_KEY is not set")
-
-
-class Gemini:
-    def __init__(self, model, rpm):
-        self.url, self.key, self.gap, self.last = API.format(model=model), api_key(), 60.0 / rpm, 0.0
-
-    def chat(self, messages, temperature=0.7, tries=6):
-        body = {"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-                "contents": [{"role": r, "parts": [{"text": t}]} for r, t in messages],
-                "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
-        data = json.dumps(body).encode()
-        for attempt in range(tries):
-            time.sleep(max(0.0, self.last + self.gap - time.time()))   # stay under the requests-per-minute quota
-            self.last = time.time()
-            req = urllib.request.Request(self.url, data, {"Content-Type": "application/json", "x-goog-api-key": self.key})
-            try:
-                with urllib.request.urlopen(req, timeout=180) as r:
-                    res = json.load(r)
-                parts = res["candidates"][0]["content"]["parts"]
-                return "".join(p.get("text", "") for p in parts if not p.get("thought"))
-            except urllib.error.HTTPError as e:
-                text = e.read().decode(errors="replace")
-                if e.code == 429 and "PerDay" in text:
-                    raise SystemExit("daily quota used up, run again tomorrow (finished drafts are kept)")
-                if e.code not in (429, 500, 503, 504):
-                    raise SystemExit(f"Gemini {e.code}: {text[:300]}")
-                m = re.search(r'"retryDelay":\s*"(\d+)', text)
-                wait = int(m.group(1)) + 1 if m else 10 * 2 ** attempt
-                print(f"  Gemini {e.code}, retry in {wait}s", flush=True)
-                time.sleep(wait)
-            except (OSError, KeyError) as e:   # URLError, socket timeout, empty answer
-                print(f"  {e!r}, retry", flush=True)
-                time.sleep(10 * 2 ** attempt)
-        raise SystemExit("Gemini kept failing, try again later")
+from common import HERE, load_places, user_prompt, validate
+from gemini import Gemini, GeminiError
 
 
 def main():
@@ -70,6 +25,13 @@ def main():
     out = os.path.join(HERE, "data", "drafts", args.split)
     os.makedirs(out, exist_ok=True)
     gemini = Gemini(args.model, args.rpm)
+    try:
+        run(args, gemini, by_id, out)
+    except GeminiError as e:
+        raise SystemExit(f"{e} (finished drafts are kept, run again later)")
+
+
+def run(args, gemini, by_id, out):
     done = 0
     for line in open(os.path.join(HERE, "data", f"scenarios_{args.split}.jsonl"), encoding="utf-8"):
         sc = json.loads(line)

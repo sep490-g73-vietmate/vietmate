@@ -3,21 +3,48 @@
 Làm theo "Kế hoạch huấn luyện & tích hợp AI xây dựng lịch trình du lịch" (3 tuần). Thư mục này chứa phần
 **dữ liệu, huấn luyện và đánh giá**. Phần tích hợp vào backend (module `ai`, tuần 3) là việc của Tùng.
 
-Python 3.9+, chỉ dùng thư viện chuẩn. Phần huấn luyện chạy trên Google Colab (GPU T4).
+Python 3.9+, chỉ dùng thư viện chuẩn (cần lệnh `mysql` cho `index_places.py`). Phần huấn luyện chạy trên Google Colab (GPU T4).
 
-## Các bước
+## Các bước (theo danh sách việc đã chốt)
 
-| # | Bước (theo kế hoạch) | Lệnh | Kết quả |
+| # | Việc | Lệnh / file | Kết quả |
 |---|---|---|---|
-| 0 | Ngày 1 – 2: chốt JSON đầu ra | – | `itinerary_schema.json` |
-| 1 | Kịch bản và 20 địa điểm ứng viên | `python3 make_scenarios.py` | `data/scenarios_train.jsonl` (200), `data/scenarios_test.jsonl` (40) |
-| 2 | Ngày 8 – 10: Gemini viết lịch mẫu | `python3 generate_drafts.py --limit 20` | `data/drafts/train/<id>.json` |
-| 3 | Thành viên duyệt, sửa mẫu | `python3 review.py --reviewer Tinh --ids 1-50` | trạng thái APPROVED / REJECTED trong từng draft |
-| 4 | Xuất file huấn luyện | `python3 export_train.py` | `data/train_data.jsonl`, `data/test_data.jsonl` |
-| 5 | Ngày 11 – 12: QLoRA trên Colab | mở `finetune_qlora.ipynb` trên Colab | adapter LoRA trên Google Drive, file predictions |
-| 6 | Ngày 13 – 14: đánh giá trên kịch bản chưa train | `python3 evaluate.py data/predictions_base.jsonl data/predictions_finetuned.jsonl` | bảng điểm, `data/eval_results.json` |
+| 1 | Chốt JSON đầu ra: ngày, buổi, place_id, giờ, chi phí, lý do | `itinerary_schema.json` | Dùng làm structured output cho Gemini, `format` cho Ollama, và bộ kiểm tra |
+| 2 | Kho địa điểm: thu thập, tạo vector, nạp Qdrant | `database/places/` + `python3 index_places.py` | Collection `vietmate_places`, 768 chiều, giãn nhịp theo hạn mức miễn phí, chạy tiếp được |
+| 3 | Hàm tìm ~20 địa điểm cho một yêu cầu | `retrieval.py` (`Retriever.candidates`) | 14 điểm tham quan gần nghĩa nhất + 6 nhà hàng trong tỉnh; Qdrant lỗi thì dùng từ khóa |
+| 4 | Baseline: Gemini + prompt + JSON schema, đo kết quả | `python3 baseline_gemini.py` rồi `python3 evaluate.py data/predictions_gemini.jsonl` | Điểm theo checklist mục 4 trên 40 kịch bản test |
+| 5 | Fine-tune QLoRA trên Colab, so với baseline | `make_scenarios.py` → `generate_drafts.py` → `review.py` → `export_train.py` → `finetune_qlora.ipynb` → `evaluate.py` | Không tốt hơn baseline thì giữ Gemini |
+| 6 | Đóng gói AI thành service HTTP | `python3 service.py` | `POST /itineraries`, `POST /places/search`, `GET /health` (xem dưới) |
 
-Để Gemini viết cả bộ test làm mốc so sánh: `python3 generate_drafts.py --split test`.
+### Quy tắc chọn baseline hay fine-tune
+So trên cùng 40 kịch bản test bằng `evaluate.py`. Chỉ đổi sang mô hình fine-tune khi tỉ lệ "0 lỗi" cao hơn Gemini,
+tỉ lệ "bịa" bằng 0, và thời gian p90 vẫn trong mục tiêu. Nếu không, service giữ `--engine gemini`.
+
+## Service HTTP (`service.py`)
+
+```bash
+python3 service.py --port 8090                 # Gemini (mặc định)
+python3 service.py --port 8090 --engine ollama # mô hình fine-tune đã xuất GGUF, chạy bằng Ollama
+```
+
+| Endpoint | Body | Trả về |
+|---|---|---|
+| `GET /health` | – | `{"status": "UP", "engine", "model"}` |
+| `POST /places/search` | `{"province": "Huế", "query": "lịch sử, chùa", "limit": 20}` | `{"retrieval": "qdrant"/"keyword", "places": [...]}` |
+| `POST /itineraries` | `{"request": "Đi Huế 2 ngày, thích lịch sử", "province": "Huế", "days": 2, "budget_vnd": 3000000, "pace": "NORMAL"}` | 200: lịch đạt mọi kiểm tra · 422: lịch + `errors` còn lại · 400: yêu cầu sai · 502: mô hình không phản hồi |
+
+Kết quả `/itineraries`: `itinerary` (đúng `itinerary_schema.json`, mỗi hoạt động có thêm `address`, `place_type`),
+`errors`, `repaired` (đã qua 1 vòng tự sửa), `candidates` (20 địa điểm đã đưa cho AI), `timing`.
+Đặt `AI_SERVICE_KEY` trong `.env` thì mọi POST phải có header `X-Service-Key`.
+
+Backend (module `ai`, Tùng) chỉ cần gọi HTTP, ví dụ với `RestClient`:
+
+```java
+Map<String, Object> res = RestClient.create("http://localhost:8090").post().uri("/itineraries")
+        .header("X-Service-Key", serviceKey)
+        .body(Map.of("request", text, "province", "Huế", "days", 2, "budget_vnd", 3_000_000))
+        .retrieve().onStatus(s -> s.value() == 422, (rq, rs) -> {}).body(new ParameterizedTypeReference<>() {});
+```
 
 ## Thiết kế
 
@@ -67,12 +94,23 @@ Nếu backend dựng prompt khác đi thì kết quả sẽ kém hơn lúc đán
    - Colab không phải server. Sau khi train cần chọn cách phục vụ mô hình: xuất GGUF chạy bằng Ollama trên máy chủ (ô cuối notebook), hoặc dùng dịch vụ inference.
    - Mục tiêu 6 – 8 giây cho mỗi lịch trình cần đo trên máy thật. Mô hình 7B sinh khoảng 1.500 token cho lịch 3 ngày nên khó đạt nếu không có GPU.
 
-## Tình trạng (06/11/2026)
+## Tình trạng (07/11/2026)
 
-- Xong:
+- Xong code cả 6 việc:
   - JSON đầu ra;
-  - 240 kịch bản (200 train / 40 test);
-  - các script sinh mẫu, duyệt, xuất dữ liệu, đánh giá;
-  - notebook Colab.
-- Bộ kiểm tra và bước xuất / đánh giá đã thử bằng lịch trình giả lập: lịch đúng cho 0 lỗi; lịch sai bắt được địa điểm bịa, sai buổi, sai tổng tiền.
-- Chưa có mẫu Gemini nào. Khi chạy thử, API sinh văn bản của Gemini trả 503 (quá tải), 404 rỗng hoặc treo, trong khi embedding vẫn chạy bình thường. Cần chạy lại bước 2.
+  - nạp Qdrant;
+  - hàm tìm 20 địa điểm;
+  - baseline;
+  - pipeline fine-tune và notebook;
+  - service HTTP.
+- Đã chạy thử:
+  - 240 kịch bản (200 train / 40 test).
+  - Bộ kiểm tra: lịch đúng cho 0 lỗi, lịch sai bắt được địa điểm bịa, sai buổi, sai tổng tiền.
+  - Service: `/health`, 401 khi thiếu khóa, 400 khi dữ liệu sai, `/places/search` qua Qdrant.
+  - `/itineraries` (Huế 2 ngày) trả 200, lịch đạt mọi kiểm tra.
+- Qdrant `vietmate_places`:
+  - đã nạp 990 / 3.724 địa điểm (điểm tham quan trước), rồi dừng vì hết hạn mức embedding miễn phí trong ngày;
+  - chạy lại `python3 index_places.py` vào hôm sau để nạp tiếp;
+  - trong lúc chưa đủ, hàm tìm tự bù nhà hàng từ dữ liệu gốc.
+- Baseline Gemini chưa có số liệu: `gemini-flash-latest` đang quá tải (503, treo quá 180 giây). Chạy lại `python3 baseline_gemini.py`; script chạy tiếp từ chỗ dừng.
+- Chưa có mẫu train: cần chạy `generate_drafts.py`, rồi cả nhóm duyệt.
