@@ -260,8 +260,22 @@ public class PlaceSearchClient {
         if (p.lat() != null && p.lon() != null) {
             return new LatLng(p.lat(), p.lon());
         }
-        if (g != null && g.coordinates() != null && g.coordinates().size() >= 2) {
-            return new LatLng(g.coordinates().get(1), g.coordinates().get(0));
+        return g == null ? null : firstPoint(g.coordinates());
+    }
+
+    /**
+     * Geoapify sends a Point as [lon, lat] but a building or park as a Polygon ([[[lon, lat], …]]):
+     * the first longitude / latitude pair found is used.
+     */
+    static LatLng firstPoint(Object coordinates) {
+        if (!(coordinates instanceof List<?> list) || list.isEmpty()) {
+            return null;
+        }
+        if (list.get(0) instanceof List<?>) {
+            return firstPoint(list.get(0));
+        }
+        if (list.size() >= 2 && list.get(0) instanceof Number lon && list.get(1) instanceof Number lat) {
+            return new LatLng(lat.doubleValue(), lon.doubleValue());
         }
         return null;
     }
@@ -358,5 +372,5 @@ public class PlaceSearchClient {
     record WikiMedia(String description) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record Geometry(String type, List<Double> coordinates) { }
+    record Geometry(String type, Object coordinates) { }
 }
