@@ -214,14 +214,7 @@ public class TripRouteServiceImpl implements TripRouteService {
                 // Keep as missing point if geocoding fails
             }
         }
-        if (destCenter != null && a.getPlaceName() != null && !a.getPlaceName().isBlank()) {
-            LatLng fallback = com.vietmate.place.client.PlacesClient.fallbackCoordinateInDestination(destination, a.getPlaceName());
-            if (fallback != null) {
-                a.setLatitude(BigDecimal.valueOf(fallback.latitude()).setScale(7, RoundingMode.HALF_UP));
-                a.setLongitude(BigDecimal.valueOf(fallback.longitude()).setScale(7, RoundingMode.HALF_UP));
-                return fallback;
-            }
-        }
+        // No real location found: the stop stays without coordinates and is listed as a warning (UC058)
         return null;
     }
 

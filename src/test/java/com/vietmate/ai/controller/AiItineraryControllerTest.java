@@ -176,19 +176,31 @@ class AiItineraryControllerTest {
         assertThat(viewName).isEqualTo("itinerary/itinerary-edit");
         assertThat(model.getAttribute("feasibility")).isInstanceOf(FeasibilityReportView.class).isEqualTo(report);
 
-        var resolver = new org.thymeleaf.templateresolver.ClassLoaderTemplateResolver();
-        resolver.setPrefix("templates/");
-        resolver.setSuffix(".html");
-        resolver.setTemplateMode(org.thymeleaf.templatemode.TemplateMode.HTML);
-        resolver.setCharacterEncoding("UTF-8");
+        // Render the feasibility panel the itinerary page includes (the full page needs the
+        // Spring Security context of the running app and is covered by the page tests)
+        var files = new org.thymeleaf.templateresolver.ClassLoaderTemplateResolver();
+        files.setPrefix("templates/");
+        files.setSuffix(".html");
+        files.setTemplateMode(org.thymeleaf.templatemode.TemplateMode.HTML);
+        files.setCharacterEncoding("UTF-8");
+        files.setCheckExistence(true);
+        files.setOrder(1);
+        var inline = new org.thymeleaf.templateresolver.StringTemplateResolver();
+        inline.setOrder(2);
         var engine = new org.thymeleaf.spring6.SpringTemplateEngine();
-        engine.setTemplateResolver(resolver);
+        engine.addTemplateResolver(files);
+        engine.addTemplateResolver(inline);
 
-        var ctx = new org.thymeleaf.context.Context(java.util.Locale.forLanguageTag("vi-VN"));
+        // The panel uses context-relative links (@{/itineraries/...}), so it needs a web context
+        var servletContext = new org.springframework.mock.web.MockServletContext();
+        var exchange = org.thymeleaf.web.servlet.JakartaServletWebApplication.buildApplication(servletContext)
+                .buildExchange(new org.springframework.mock.web.MockHttpServletRequest(servletContext),
+                        new org.springframework.mock.web.MockHttpServletResponse());
+        var ctx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"));
         ctx.setVariable("it", sampleView(true));
         ctx.setVariable("feasibility", report);
-        ctx.setVariable("vehicles", com.vietmate.itinerary.entity.VehicleType.values());
-        String html = engine.process("itinerary/itinerary-edit", ctx);
-        assertThat(html).contains("Đà Lạt");
+        String html = engine.process(
+                "<div th:replace=\"~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}\"></div>", ctx);
+        assertThat(html).contains("feasibility-panel").contains("95").contains("/itineraries/10/feasibility/check");
     }
 }

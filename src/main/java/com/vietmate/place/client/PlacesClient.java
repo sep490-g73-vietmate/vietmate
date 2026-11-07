@@ -48,12 +48,6 @@ public class PlacesClient {
      */
     public Optional<PlaceInfo> searchPlace(String query, String cityHint) {
         if (!properties.configured()) {
-            LatLng center = knownDestinationCenter(cityHint);
-            if (center != null) {
-                LatLng fallback = fallbackCoordinateInDestination(cityHint, query);
-                return Optional.of(new PlaceInfo(query, query, (cityHint != null ? query + ", " + cityHint : query),
-                        fallback, "OPERATIONAL", List.of()));
-            }
             throw new MapsApiException("GEOAPIFY_API_KEY is not set");
         }
         String text = cityHint == null || cityHint.isBlank() ? query : query + ", " + cityHint;
@@ -77,17 +71,9 @@ public class PlacesClient {
                     .retrieve()
                     .body(GeocodeResponse.class);
         } catch (RestClientException e) {
-            if (center != null) {
-                LatLng fallback = fallbackCoordinateInDestination(cityHint, query);
-                return Optional.of(new PlaceInfo(query, query, text, fallback, "OPERATIONAL", List.of()));
-            }
             throw new MapsApiException("Geoapify Places API call failed: " + e.getMessage(), e);
         }
         if (response == null || response.results() == null || response.results().isEmpty()) {
-            if (center != null) {
-                LatLng fallback = fallbackCoordinateInDestination(cityHint, query);
-                return Optional.of(new PlaceInfo(query, query, text, fallback, "OPERATIONAL", List.of()));
-            }
             return Optional.empty();
         }
         PlaceInfo info = toPlaceInfo(response.results().get(0), query);
@@ -96,8 +82,8 @@ public class PlacesClient {
             if (dist > 70.0) {
                 // Reject out-of-province POI match (e.g. matched Hanoi when destination is Nha
                 // Trang)
-                LatLng fallback = fallbackCoordinateInDestination(cityHint, query);
-                return Optional.of(new PlaceInfo(info.placeId(), info.name(), text, fallback, info.businessStatus(), info.openingPeriods()));
+                // Never invent a location: a null location means "not found on the map" for the caller
+                return Optional.of(new PlaceInfo(info.placeId(), info.name(), text, null, info.businessStatus(), info.openingPeriods()));
             }
         }
         return Optional.of(info);
@@ -223,22 +209,12 @@ public class PlacesClient {
     }
 
     /**
-     * Generates a deterministic coordinate inside the destination province based on
-     * place name hash.
-     * Prevents stops from stacking on top of each other while ensuring travel times
-     * stay realistic (1-3 km).
+     * No made-up coordinates: a place without a real location stays without one, so that
+     * the route page and the feasibility check report it (UC043, UC058, MSG72) instead of
+     * drawing an invented point. Kept so the callers compile; always returns null.
      */
     public static LatLng fallbackCoordinateInDestination(String destination, String placeName) {
-        LatLng center = knownDestinationCenter(destination);
-        if (center == null) {
-            return null;
-        }
-        int hash = Math.abs(((placeName == null ? "" : placeName) + destination).hashCode());
-        double dLat = ((hash % 101) - 50) * 0.00025; // +- 1.25 km
-        double dLon = (((hash / 101) % 101) - 50) * 0.00025;
-        return new LatLng(
-                Math.round((center.latitude() + dLat) * 100000.0) / 100000.0,
-                Math.round((center.longitude() + dLon) * 100000.0) / 100000.0);
+        return null;
     }
 
     static PlaceInfo toPlaceInfo(GeocodeResult r, String fallbackName) {

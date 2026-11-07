@@ -391,9 +391,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         }
 
         if (isCustom) {
-            if (actLoc == null && destCenter != null) {
-                actLoc = PlacesClient.fallbackCoordinateInDestination(destination, act.getPlaceName());
-            }
+            // A custom place keeps only the coordinates the user pinned (GBR-01: CUSTOM_PLACE warning)
             return new ResolvedPlaceInfo(actLoc, false, List.of(), null, true);
         }
 
@@ -410,9 +408,6 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             if (live.isPresent()) {
                 PlaceInfo info = live.get();
                 LatLng loc = info.location() != null ? info.location() : actLoc;
-                if (loc == null && destCenter != null) {
-                    loc = PlacesClient.fallbackCoordinateInDestination(destination, act.getPlaceName());
-                }
                 String cachedHoursStr = cached != null ? cached.getOpeningHours() : null;
                 if (cached != null) {
                     if (loc != null && (cached.getLatitude() == null || cached.getLongitude() == null)) {
@@ -427,10 +422,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             }
         } catch (MapsApiException e) {
             log.debug("PlacesClient lookup failed for '{}': {}", act.getPlaceName(), e.getMessage());
-            // Fall back to cached DB place if available
-            if (actLoc == null && destCenter != null) {
-                actLoc = PlacesClient.fallbackCoordinateInDestination(destination, act.getPlaceName());
-            }
+            // Fall back to cached DB place if available; never invent coordinates (MSG72 instead)
             if (cached != null) {
                 boolean closed = "CLOSED_PERMANENTLY".equals(cached.getBusinessStatus())
                         || "CLOSED_TEMPORARILY".equals(cached.getBusinessStatus());
@@ -438,7 +430,8 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                         || StringUtils.hasText(cached.getBusinessStatus());
                 return new ResolvedPlaceInfo(actLoc, closed, List.of(), cached.getOpeningHours(), hasCacheData);
             }
-            return new ResolvedPlaceInfo(actLoc, false, List.of(), null, actLoc != null);
+            // Maps did not answer: keep the activity's own coordinates but report MAPS_UNAVAILABLE (MSG72)
+            return new ResolvedPlaceInfo(actLoc, false, List.of(), null, false);
         } catch (Exception e) {
             log.debug("Unexpected error looking up place '{}': {}", act.getPlaceName(), e.getMessage());
         }
