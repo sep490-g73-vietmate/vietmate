@@ -188,4 +188,39 @@ class PlaceSearchClientTest {
         assertThat(PlaceSearchClient.firstPoint(null)).isNull();
         server.verify();
     }
+
+    @Test
+    @DisplayName("Route: falls back to drive or estimated route when Geoapify returns 400 on transit or off-road mountain point")
+    void routeFallsBackOn400BadRequest() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        // Case 1: TRANSIT returns 400 -> fallback to DRIVE succeeds and adjusts duration for TRANSIT
+        server.expect(once(), requestTo(containsString("mode=transit")))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+        server.expect(once(), requestTo(containsString("mode=drive")))
+                .andRespond(withSuccess("""
+                        {"features":[{"properties":{"distance":5000,"time":480.0},
+                         "geometry":{"type":"LineString","coordinates":[[108.20,16.05],[108.22,16.07]]}}]}""",
+                        MediaType.APPLICATION_JSON));
+        // Case 2: Both DRIVE and WALK return 400 (e.g. Bà Nà mountain peak) -> returns geometric road estimate
+        server.expect(once(), requestTo(containsString("mode=drive")))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+        server.expect(once(), requestTo(containsString("mode=walk")))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+
+        RouteDetailsClient client = new RouteDetailsClient(builder.build(), props);
+        LatLng baNa = new LatLng(15.9977, 107.9881);
+        LatLng tienSon = new LatLng(16.0365, 108.2236);
+
+        RouteInfo transitRoute = client.route(baNa, tienSon, TravelMode.TRANSIT).orElseThrow();
+        assertThat(transitRoute.distanceMeters()).isEqualTo(5000);
+        assertThat(transitRoute.mode()).isEqualTo(TravelMode.TRANSIT);
+        assertThat(transitRoute.durationMinutes()).isGreaterThan(0);
+
+        RouteInfo offRoadRoute = client.route(baNa, tienSon, TravelMode.DRIVE).orElseThrow();
+        assertThat(offRoadRoute.distanceMeters()).isGreaterThan(20000);
+        assertThat(offRoadRoute.durationMinutes()).isGreaterThan(30);
+        assertThat(offRoadRoute.encodedPolyline()).isNotBlank();
+        server.verify();
+    }
 }

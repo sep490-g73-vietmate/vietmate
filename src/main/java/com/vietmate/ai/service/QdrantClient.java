@@ -1,11 +1,13 @@
 package com.vietmate.ai.service;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -23,7 +25,11 @@ public class QdrantClient {
 
     public QdrantClient(@Value("${vietmate.qdrant.url}") String url,
                         @Value("${vietmate.qdrant.api-key}") String apiKey) {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(15));
         this.rest = RestClient.builder()
+                .requestFactory(factory)
                 .baseUrl(url.trim().replaceAll("/+$", ""))
                 .defaultHeader("api-key", apiKey.trim())
                 .build();
