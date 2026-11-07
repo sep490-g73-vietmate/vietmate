@@ -1,5 +1,6 @@
 package com.vietmate.ai.service;
 
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -11,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -54,7 +56,11 @@ public class EmbeddingService {
         this.model = model;
         this.dimensions = dimensions;
         this.textsPerMinute = Math.max(1, textsPerMinute);
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(10));
         this.rest = RestClient.builder()
+                .requestFactory(factory)
                 .baseUrl("https://generativelanguage.googleapis.com/v1beta")
                 .defaultHeader("x-goog-api-key", apiKey.trim())
                 .build();
@@ -64,9 +70,12 @@ public class EmbeddingService {
         return dimensions;
     }
 
-    /** Embed one search query (Vietnamese is fine). */
+    /**
+     * Embed one interactive search query (Vietnamese is fine).
+     * Fails fast on 429/timeout instead of sleeping 65s so interactive callers can fall back immediately.
+     */
     public List<Float> embedQuery(String text) {
-        return embed(List.of(text), TaskType.RETRIEVAL_QUERY).get(0);
+        return callGemini(List.of(text), TaskType.RETRIEVAL_QUERY).get(0);
     }
 
     /**

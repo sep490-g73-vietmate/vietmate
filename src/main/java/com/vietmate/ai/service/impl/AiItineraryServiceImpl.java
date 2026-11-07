@@ -1,0 +1,1076 @@
+package com.vietmate.ai.service.impl;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vietmate.ai.client.AiModelClient;
+import com.vietmate.ai.client.AiServiceException;
+import com.vietmate.ai.dto.AiItineraryPlan;
+import com.vietmate.ai.dto.CandidatePlace;
+import com.vietmate.ai.dto.FeasibilityIssue;
+import com.vietmate.ai.dto.FeasibilityReportView;
+import com.vietmate.ai.dto.FixSuggestion;
+import com.vietmate.ai.dto.RegenerateForm;
+import com.vietmate.ai.dto.RegeneratePreview;
+import com.vietmate.ai.dto.RegenerateScope;
+import com.vietmate.ai.service.AiItineraryService;
+import com.vietmate.ai.service.AiPromptBuilder;
+import com.vietmate.ai.service.AiRuleException;
+import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.PlaceCandidateService;
+import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.entity.Activity;
+import com.vietmate.itinerary.entity.ActivityType;
+import com.vietmate.itinerary.entity.FeasibilityCheck;
+import com.vietmate.itinerary.entity.FeasibilityTriggerType;
+import com.vietmate.itinerary.entity.ItineraryDay;
+import com.vietmate.itinerary.entity.Trip;
+import com.vietmate.itinerary.entity.TripStatus;
+import com.vietmate.itinerary.repository.ActivityRepository;
+import com.vietmate.itinerary.repository.FeasibilityCheckRepository;
+import com.vietmate.itinerary.repository.TripRepository;
+import com.vietmate.member.service.TripPermissionService;
+import com.vietmate.place.dto.LatLng;
+import com.vietmate.place.entity.Place;
+import com.vietmate.place.entity.PlaceSource;
+import com.vietmate.place.repository.PlaceRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Implementation of UC041 (Generate Itinerary with AI), UC042 (Regenerate Part with AI),
+ * UC044 (Get AI Fix Suggestions, GBR-19) and UC045 (Apply AI Fix Suggestion).
+ */
+@Service
+public class AiItineraryServiceImpl implements AiItineraryService {
+
+    private static final Logger log = LoggerFactory.getLogger(AiItineraryServiceImpl.class);
+
+    public static final int MAX_AI_DAYS = 10;
+    public static final String MSG78_REGENERATE_FAILED =
+            "AI chưa thể tạo lại phần lịch trình này lúc này. Lịch trình cũ được giữ nguyên. Vui lòng thử lại sau.";
+    public static final String MSG80_NO_ALTERNATIVES =
+            "Không tìm được địa điểm thay thế phù hợp ở gần. Hãy thử tự tìm kiếm địa điểm.";
+    public static final String MSG85_ALL_LOCKED =
+            "Mọi hoạt động của phần đã chọn đều đã khóa, không có hoạt động nào để tạo lại.";
+    public static final String MSG08_SERVICE_ERROR =
+            "Không kết nối được dịch vụ AI hoặc bản đồ lúc này. Vui lòng thử lại sau.";
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private final TripRepository tripRepository;
+    private final ActivityRepository activityRepository;
+    private final FeasibilityCheckRepository checkRepository;
+    private final PlaceRepository placeRepository;
+    private final TripPermissionService permissionService;
+    private final PlaceCandidateService candidateService;
+    private final AiModelClient aiModelClient;
+    private final FeasibilityService feasibilityService;
+    private final JdbcTemplate jdbc;
+
+    public AiItineraryServiceImpl(
+            TripRepository tripRepository,
+            ActivityRepository activityRepository,
+            FeasibilityCheckRepository checkRepository,
+            PlaceRepository placeRepository,
+            TripPermissionService permissionService,
+            PlaceCandidateService candidateService,
+            AiModelClient aiModelClient,
+            FeasibilityService feasibilityService,
+            JdbcTemplate jdbc) {
+        this.tripRepository = tripRepository;
+        this.activityRepository = activityRepository;
+        this.checkRepository = checkRepository;
+        this.placeRepository = placeRepository;
+        this.permissionService = permissionService;
+        this.candidateService = candidateService;
+        this.aiModelClient = aiModelClient;
+        this.feasibilityService = feasibilityService;
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    @Transactional
+    public Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt) {
+        LocalDate start = form.getStartDate();
+        LocalDate end = form.getEndDate();
+        if (start == null || end == null || end.isBefore(start)) {
+            throw new AiRuleException("Ngày kết thúc không được trước ngày bắt đầu.");
+        }
+        int dayCount = (int) (end.toEpochDay() - start.toEpochDay()) + 1;
+        if (dayCount > MAX_AI_DAYS) {
+            throw new AiRuleException("Tạo bằng AI hỗ trợ tối đa " + MAX_AI_DAYS + " ngày mỗi chuyến.");
+        }
+
+        String destination = form.getDestination().trim();
+        String specialNeeds = loadUserSpecialNeeds(userId);
+        String requestText = buildGenerationRequestText(form, dayCount, extraPrompt, specialNeeds);
+        long budgetVnd = (form.getBudget() != null && form.getBudget().signum() > 0)
+                ? form.getBudget().longValue()
+                : dayCount * 1_500_000L * Math.max(1, form.getPartySize() == null ? 1 : form.getPartySize());
+        String pace = AiModelClient.normalizePace(
+                form.getTravelStyle() != null ? form.getTravelStyle().name() : null);
+
+        List<CandidatePlace> candidates = candidateService.retrieveCandidates(
+                destination,
+                (form.getInterests() == null ? "" : form.getInterests()) + " " + (extraPrompt == null ? "" : extraPrompt),
+                Set.of(),
+                PlaceCandidateService.DEFAULT_CANDIDATE_COUNT,
+                destination.hashCode() ^ dayCount);
+
+        if (candidates.isEmpty()) {
+            throw new AiRuleException("MSG01", "Không tìm thấy địa điểm ứng viên nào cho điểm đến \"" + destination + "\".");
+        }
+
+        AiItineraryPlan plan;
+        try {
+            plan = aiModelClient.generateItinerary(requestText, destination, dayCount, budgetVnd, pace, candidates);
+        } catch (AiServiceException e) {
+            log.warn("AI model endpoint unavailable or quota exceeded for '{}', falling back to grounded candidate planner: {}",
+                    destination, e.getMessage());
+            try {
+                plan = AiPromptBuilder.buildGroundedFallbackPlan(
+                        requestText, destination, dayCount, budgetVnd, pace, candidates);
+            } catch (Exception fallbackEx) {
+                throw new AiRuleException("MSG78",
+                        "AI không phản hồi trong 60 giây hoặc đang quá tải. Vui lòng thử lại hoặc tạo lịch trình trống.");
+            }
+        }
+
+        ensureCandidatePlacesInDb(candidates);
+        Map<String, CandidatePlace> candidateById = indexCandidates(candidates);
+
+        Trip trip = new Trip();
+        trip.setOwnerId(userId);
+        String defaultPrefix = "Khám phá " + destination;
+        boolean hasCustomTitle = StringUtils.hasText(form.getTitle())
+                && !form.getTitle().trim().equalsIgnoreCase(defaultPrefix);
+        trip.setTitle(hasCustomTitle ? form.getTitle().trim()
+                : (StringUtils.hasText(plan.title()) ? limit(plan.title().trim(), 150) : defaultPrefix));
+        String desc = StringUtils.hasText(form.getDescription()) ? form.getDescription().trim()
+                : (StringUtils.hasText(plan.summary()) ? limit(plan.summary().trim(), 1000) : null);
+        trip.setDescription(desc);
+        trip.setDestination(destination);
+        trip.setStartDate(start);
+        trip.setEndDate(end);
+        trip.setBudget(form.getBudget());
+        trip.setPartySize(form.getPartySize() == null ? (byte) 1 : form.getPartySize().byteValue());
+        trip.setTravelStyle(form.getTravelStyle());
+        trip.setInterests(StringUtils.hasText(form.getInterests()) ? form.getInterests().trim() : null);
+        trip.setStatus(TripStatus.DRAFT);
+
+        List<AiItineraryPlan.PlanDay> planDays = plan.days();
+        for (int i = 0; i < dayCount; i++) {
+            int dayNum = i + 1;
+            ItineraryDay day = new ItineraryDay(dayNum, start.plusDays(i));
+            AiItineraryPlan.PlanDay pd = i < planDays.size() ? planDays.get(i) : null;
+            if (pd != null && StringUtils.hasText(pd.theme())) {
+                day.setNote(limit(pd.theme().trim(), 500));
+            }
+            if (pd != null && pd.activities() != null) {
+                short seq = 1;
+                for (AiItineraryPlan.PlanActivity pa : pd.activities()) {
+                    Activity a = toActivityEntity(pa, seq++, candidateById);
+                    day.addActivity(a);
+                }
+            }
+            trip.addDay(day);
+        }
+
+        Trip saved = tripRepository.save(trip);
+        permissionService.addOwner(saved.getId(), userId);
+
+        // Automatically run UC043 Check Itinerary Feasibility (GBR-01)
+        feasibilityService.check(saved.getId(), userId, FeasibilityTriggerType.AI_GENERATE);
+        return saved.getId();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RegeneratePreview previewRegenerate(Long tripId, Long userId, RegenerateForm form) {
+        Trip trip = editableTrip(tripId, userId);
+        int dayNumber = form.getDayNumber();
+        RegenerateScope scope = form.scopeEnum();
+
+        ItineraryDay targetDay = trip.getDays().stream()
+                .filter(d -> d.getDayNumber() != null && d.getDayNumber().intValue() == dayNumber)
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Day " + dayNumber + " not found in trip " + tripId));
+
+        List<Activity> dayActs = new ArrayList<>(targetDay.getActivities());
+        dayActs.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+
+        List<Activity> actsInScope = dayActs.stream()
+                .filter(a -> scope.includes(a.getStartTime()))
+                .toList();
+
+        // UC042 Alt Step 4: If all activities in the selected part are locked, display MSG85 and do not call AI
+        if (!actsInScope.isEmpty() && actsInScope.stream().allMatch(Activity::isLocked)) {
+            throw new AiRuleException("MSG85", MSG85_ALL_LOCKED);
+        }
+
+        Set<String> excludePlaceIds = new HashSet<>();
+        long fixedCost = 0L;
+        List<String> lockedDescriptions = new ArrayList<>();
+
+        for (ItineraryDay d : trip.getDays()) {
+            boolean isTargetDay = d.getId().equals(targetDay.getId());
+            for (Activity a : d.getActivities()) {
+                boolean kept = !isTargetDay || !scope.includes(a.getStartTime()) || a.isLocked();
+                if (kept) {
+                    if (a.getEstimatedCost() != null) {
+                        fixedCost += a.getEstimatedCost().longValue();
+                    }
+                    if (StringUtils.hasText(a.getPlaceId())) {
+                        excludePlaceIds.add(a.getPlaceId());
+                    }
+                    if (isTargetDay && a.isLocked()) {
+                        lockedDescriptions.add(a.getPlaceName() + " (" + a.getStartTime() + "-" + a.getEndTime() + ")");
+                    }
+                }
+            }
+        }
+
+        long totalBudget = (trip.getBudget() != null && trip.getBudget().signum() > 0)
+                ? trip.getBudget().longValue()
+                : Math.max(2_000_000L, trip.getDays().size() * 1_500_000L);
+        long remainingBudget = Math.max(500_000L, totalBudget - fixedCost);
+        String pace = AiModelClient.normalizePace(
+                trip.getTravelStyle() != null ? trip.getTravelStyle().name() : null);
+
+        String query = (trip.getInterests() == null ? "" : trip.getInterests())
+                + (StringUtils.hasText(form.getNote()) ? " " + form.getNote() : "");
+        List<CandidatePlace> candidates = candidateService.retrieveCandidates(
+                trip.getDestination(),
+                query,
+                excludePlaceIds,
+                PlaceCandidateService.DEFAULT_CANDIDATE_COUNT,
+                System.nanoTime());
+
+        if (candidates.isEmpty()) {
+            throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
+        }
+
+        String regenRequest = buildRegenerateRequest(trip, dayNumber, scope, form.getNote(), lockedDescriptions);
+        AiItineraryPlan plan;
+        try {
+            plan = aiModelClient.generateItinerary(regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates);
+        } catch (AiServiceException e) {
+            log.warn("AI model regenerate unavailable or quota exceeded for trip {} day {} {}, using grounded candidate planner: {}",
+                    tripId, dayNumber, scope, e.getMessage());
+            try {
+                plan = AiPromptBuilder.buildGroundedFallbackPlan(
+                        regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates);
+            } catch (Exception fallbackEx) {
+                throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
+            }
+        }
+
+        List<AiItineraryPlan.PlanActivity> rawProposed = plan.days().isEmpty()
+                ? List.of()
+                : plan.days().get(0).activities();
+
+        // Filter to scope and avoid overlapping locked activities in the same day
+        List<Activity> lockedInDay = dayActs.stream().filter(Activity::isLocked).toList();
+        List<AiItineraryPlan.PlanActivity> filteredProposed = new ArrayList<>();
+        for (AiItineraryPlan.PlanActivity pa : rawProposed) {
+            LocalTime st = parseTimeSafe(pa.startTime());
+            LocalTime et = parseTimeSafe(pa.endTime());
+            if (scope != RegenerateScope.ALL_DAY && st != null && !scope.includes(st)) {
+                continue;
+            }
+            if (st != null && et != null && overlapsAnyLocked(st, et, lockedInDay)) {
+                continue;
+            }
+            filteredProposed.add(pa);
+        }
+        if (filteredProposed.isEmpty() && !rawProposed.isEmpty()) {
+            filteredProposed.add(rawProposed.get(0));
+        }
+
+        List<RegeneratePreview.ExistingItem> existingItems = actsInScope.stream()
+                .map(a -> new RegeneratePreview.ExistingItem(
+                        a.getId(),
+                        a.getSequence() == null ? 1 : a.getSequence().intValue(),
+                        a.getPlaceName(),
+                        a.getAddress(),
+                        a.getStartTime(),
+                        a.getEndTime(),
+                        a.getEstimatedCost(),
+                        a.isLocked()
+                ))
+                .toList();
+
+        String json;
+        try {
+            json = MAPPER.writeValueAsString(filteredProposed);
+        } catch (Exception e) {
+            json = "[]";
+        }
+        return new RegeneratePreview(tripId, dayNumber, scope, form.getNote(), existingItems, filteredProposed, json);
+    }
+
+    @Override
+    @Transactional
+    public void applyRegenerate(Long tripId, Long userId, int dayNumber, RegenerateScope scope, String proposalJson) {
+        Trip trip = editableTrip(tripId, userId);
+        ItineraryDay targetDay = trip.getDays().stream()
+                .filter(d -> d.getDayNumber() != null && d.getDayNumber().intValue() == dayNumber)
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Day " + dayNumber + " not found in trip " + tripId));
+
+        List<AiItineraryPlan.PlanActivity> proposed;
+        try {
+            proposed = MAPPER.readValue(proposalJson, new TypeReference<List<AiItineraryPlan.PlanActivity>>() { });
+        } catch (Exception e) {
+            throw new AiRuleException("Dữ liệu phương án AI không hợp lệ. Vui lòng tạo lại.");
+        }
+        if (proposed == null || proposed.isEmpty()) {
+            throw new AiRuleException("Không có hoạt động mới nào để áp dụng.");
+        }
+
+        // Remove only UNLOCKED activities inside the chosen scope; keep locked activities and out-of-scope activities
+        List<Activity> current = new ArrayList<>(targetDay.getActivities());
+        for (Activity a : current) {
+            if (!a.isLocked() && scope.includes(a.getStartTime())) {
+                targetDay.getActivities().remove(a);
+            }
+        }
+
+        for (AiItineraryPlan.PlanActivity pa : proposed) {
+            Activity a = toActivityEntity(pa, (short) 99, Map.of());
+            targetDay.addActivity(a);
+        }
+
+        // Sort chronologically by startTime and renumber 1..n
+        targetDay.getActivities().sort(Comparator
+                .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
+                .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+        short seq = 1;
+        for (Activity a : targetDay.getActivities()) {
+            a.setSequence(seq++);
+        }
+
+        tripRepository.save(trip);
+        // UC042 Postcondition: Re-run UC043 Check Itinerary Feasibility
+        feasibilityService.check(tripId, userId, FeasibilityTriggerType.AI_REGENERATE);
+    }
+
+    @Override
+    @Transactional
+    public List<FixSuggestion> generateFixSuggestions(Long tripId, Long userId, Long targetActivityId) {
+        Trip trip = editableTrip(tripId, userId);
+        FeasibilityReportView report = feasibilityService.latestOrCheck(tripId, userId)
+                .orElseGet(() -> feasibilityService.check(tripId, userId, FeasibilityTriggerType.SUGGESTION));
+
+        List<FixSuggestion> suggestions = new ArrayList<>();
+        Set<String> usedPlaceIds = collectUsedPlaceIds(trip);
+
+        if (targetActivityId != null) {
+            Activity target = findActivityInTrip(trip, targetActivityId);
+            if (target.isLocked()) {
+                throw new AiRuleException("Hoạt động \"" + target.getPlaceName()
+                        + "\" đang khóa. Hãy mở khóa trước khi yêu cầu AI gợi ý thay thế.");
+            }
+            int dayNum = target.getDay().getDayNumber() == null ? 1 : target.getDay().getDayNumber().intValue();
+            LatLng prevLoc = findPreviousStopLocation(target.getDay(), target);
+            String issueDesc = report.issuesForActivity(targetActivityId).stream()
+                    .map(FeasibilityIssue::message)
+                    .findFirst()
+                    .orElse("Gợi ý địa điểm thay thế phù hợp hơn trong cùng khu vực");
+            String issueRule = report.issuesForActivity(targetActivityId).stream()
+                    .map(FeasibilityIssue::rule)
+                    .findFirst()
+                    .orElse("ALTERNATIVE");
+
+            List<FixSuggestion> actSuggestions = buildAlternativeSuggestionsForActivity(
+                    trip, target, dayNum, prevLoc, issueRule, issueDesc, usedPlaceIds, 5);
+            if (actSuggestions.isEmpty()) {
+                throw new AiRuleException("MSG80", MSG80_NO_ALTERNATIVES);
+            }
+            suggestions.addAll(actSuggestions);
+        } else {
+            // Generate fixes across all current issues of the itinerary
+            for (FeasibilityIssue issue : report.issues()) {
+                if (issue.activityId() != null) {
+                    Activity act = trip.getDays().stream()
+                            .flatMap(d -> d.getActivities().stream())
+                            .filter(a -> issue.activityId().equals(a.getId()))
+                            .findFirst()
+                            .orElse(null);
+                    if (act == null || act.isLocked()) {
+                        continue;
+                    }
+                    int dayNum = act.getDay().getDayNumber() == null ? 1 : act.getDay().getDayNumber().intValue();
+                    if ("TIME_OVERLAP".equals(issue.rule()) || "TRAVEL_TIME".equals(issue.rule())) {
+                        FixSuggestion timeFix = buildTimeAdjustmentSuggestion(act, dayNum, issue);
+                        if (timeFix != null) {
+                            suggestions.add(timeFix);
+                        }
+                    }
+                    if ("PLACE_CLOSED".equals(issue.rule()) || "OPENING_HOURS".equals(issue.rule())
+                            || "TRAVEL_TIME".equals(issue.rule())) {
+                        LatLng prevLoc = findPreviousStopLocation(act.getDay(), act);
+                        try {
+                            List<FixSuggestion> alts = buildAlternativeSuggestionsForActivity(
+                                    trip, act, dayNum, prevLoc, issue.rule(), issue.message(), usedPlaceIds, 3);
+                            suggestions.addAll(alts);
+                        } catch (AiRuleException ignored) {
+                            // Continue generating fixes for other issues
+                        }
+                    }
+                } else if ("OVER_BUDGET".equals(issue.rule())) {
+                    FixSuggestion budgetFix = buildBudgetReductionSuggestion(trip);
+                    if (budgetFix != null) {
+                        suggestions.add(budgetFix);
+                    }
+                }
+            }
+        }
+
+        saveSuggestionsToLatestCheck(tripId, userId, suggestions);
+        return suggestions;
+    }
+
+    @Override
+    @Transactional
+    public void applyFixSuggestion(Long tripId, Long userId, String suggestionId) {
+        Trip trip = editableTrip(tripId, userId);
+        FeasibilityCheck latest = checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(tripId)
+                .orElseThrow(() -> new NoSuchElementException("No feasibility check found for trip " + tripId));
+
+        List<FixSuggestion> current = readSuggestions(latest.getFixSuggestions());
+        FixSuggestion chosen = current.stream()
+                .filter(s -> s.id() != null && s.id().equals(suggestionId))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException("Fix suggestion " + suggestionId + " not found"));
+
+        Activity act = findActivityInTrip(trip, chosen.activityId());
+        if (act.isLocked()) {
+            throw new AiRuleException("Hoạt động này đã khóa, không thể áp dụng gợi ý thay đổi.");
+        }
+
+        if (chosen.isReplacePlace()) {
+            // UC044 Step 6: Replace place on ACTIVITY, keeping start_time and end_time unchanged
+            act.setPlaceId(chosen.suggestedPlaceId());
+            act.setActivityType(StringUtils.hasText(chosen.suggestedPlaceId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
+            act.setPlaceName(chosen.suggestedPlaceName());
+            if (StringUtils.hasText(chosen.suggestedAddress())) {
+                act.setAddress(chosen.suggestedAddress());
+            }
+            LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(trip.getDestination());
+            Double lat = chosen.latitude();
+            Double lng = chosen.longitude();
+            if (lat != null && lng != null && destCenter != null && destCenter.haversineKm(new LatLng(lat, lng)) > 70.0) {
+                lat = null;
+                lng = null;
+            }
+            if (lat == null || lng == null) {
+                LatLng fallback = com.vietmate.place.client.PlacesClient.fallbackCoordinateInDestination(trip.getDestination(), act.getPlaceName());
+                if (fallback != null) {
+                    lat = fallback.latitude();
+                    lng = fallback.longitude();
+                }
+            }
+            if (lat != null && lng != null) {
+                act.setLatitude(BigDecimal.valueOf(lat).setScale(7, RoundingMode.HALF_UP));
+                act.setLongitude(BigDecimal.valueOf(lng).setScale(7, RoundingMode.HALF_UP));
+            }
+            if (chosen.suggestedCost() != null && chosen.suggestedCost().signum() >= 0) {
+                act.setEstimatedCost(chosen.suggestedCost());
+            }
+            if (StringUtils.hasText(chosen.reason())) {
+                act.setReason(limit(chosen.reason().trim(), 500));
+            }
+
+            // Ensure start time has sufficient gap from previous stop to avoid TRAVEL_TIME / OVERLAP errors
+            LatLng prevLoc = findPreviousStopLocation(act.getDay(), act);
+            List<Activity> dayActs = new ArrayList<>(act.getDay().getActivities());
+            dayActs.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+            int idx = dayActs.indexOf(act);
+            if (idx > 0 && lat != null && lng != null) {
+                Activity prevAct = dayActs.get(idx - 1);
+                if (prevAct.getEndTime() != null && act.getStartTime() != null) {
+                    double distKm = prevLoc != null ? prevLoc.haversineKm(new LatLng(lat, lng)) : 2.0;
+                    int travelMins = Math.max(5, (int) Math.ceil((distKm / 30.0) * 60.0));
+                    int minGap = travelMins + 10;
+                    if (act.getStartTime().isBefore(prevAct.getEndTime().plusMinutes(minGap))) {
+                        long duration = Math.max(30, Duration.between(act.getStartTime(), act.getEndTime()).toMinutes());
+                        LocalTime newStart = prevAct.getEndTime().plusMinutes(minGap);
+                        if (!newStart.isAfter(LocalTime.of(22, 0))) {
+                            Duration shift = Duration.between(act.getStartTime(), newStart);
+                            act.setStartTime(newStart);
+                            LocalTime newEnd = newStart.plusMinutes(duration);
+                            act.setEndTime(newEnd.isBefore(newStart) ? LocalTime.of(23, 0) : newEnd);
+                            shiftSubsequentUnlockedActivities(act.getDay(), act, shift);
+                        }
+                    }
+                }
+            }
+        } else if (chosen.isAdjustTime()) {
+            LocalTime newStart = parseTimeSafe(chosen.suggestedStartTime());
+            LocalTime newEnd = parseTimeSafe(chosen.suggestedEndTime());
+            if (newStart != null && newEnd != null && newEnd.isAfter(newStart)) {
+                Duration shift = act.getStartTime() != null
+                        ? Duration.between(act.getStartTime(), newStart)
+                        : Duration.ZERO;
+                act.setStartTime(newStart);
+                act.setEndTime(newEnd);
+                // Shift subsequent unlocked activities in the same day if they now overlap (GBR-20)
+                shiftSubsequentUnlockedActivities(act.getDay(), act, shift);
+            }
+        } else if ("ADJUST_COST".equalsIgnoreCase(chosen.actionType()) && chosen.suggestedCost() != null) {
+            act.setEstimatedCost(chosen.suggestedCost());
+        }
+
+        activityRepository.saveAll(act.getDay().getActivities());
+        activityRepository.flush();
+
+        // Remove applied suggestion AND any other suggestions for this replaced activity, then re-check
+        List<FixSuggestion> remaining = current.stream()
+                .filter(s -> !suggestionId.equals(s.id())
+                        && (chosen.activityId() == null || !chosen.activityId().equals(s.activityId())))
+                .toList();
+        FeasibilityReportView updatedReport = feasibilityService.check(tripId, userId, FeasibilityTriggerType.APPLY_FIX);
+        if (updatedReport != null) {
+            if (updatedReport.errorCount() == 0) {
+                saveSuggestionsToCheckId(updatedReport.checkId(), List.of());
+            } else {
+                saveSuggestionsToCheckId(updatedReport.checkId(), remaining);
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void dismissFixSuggestion(Long tripId, Long userId, String suggestionId) {
+        editableTrip(tripId, userId);
+        FeasibilityCheck latest = checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(tripId)
+                .orElse(null);
+        if (latest == null) {
+            return;
+        }
+        List<FixSuggestion> remaining = readSuggestions(latest.getFixSuggestions()).stream()
+                .filter(s -> !suggestionId.equals(s.id()))
+                .toList();
+        latest.setFixSuggestions(writeJson(remaining));
+        checkRepository.save(latest);
+    }
+
+    private List<FixSuggestion> buildAlternativeSuggestionsForActivity(
+            Trip trip,
+            Activity target,
+            int dayNum,
+            LatLng prevLoc,
+            String issueRule,
+            String issueDesc,
+            Set<String> usedPlaceIds,
+            int maxCount) {
+
+        Place cached = StringUtils.hasText(target.getPlaceId())
+                ? placeRepository.findByGooglePlaceId(target.getPlaceId()).orElse(null)
+                : null;
+        String placeType = cached != null && StringUtils.hasText(cached.getPlaceType())
+                ? cached.getPlaceType()
+                : (FeasibilityServiceImpl.isMealActivity(target, null) ? "RESTAURANT" : "ATTRACTION");
+
+        LatLng searchNear = prevLoc != null
+                ? prevLoc
+                : (target.getLatitude() != null && target.getLongitude() != null
+                        ? new LatLng(target.getLatitude().doubleValue(), target.getLongitude().doubleValue())
+                        : null);
+
+        LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(trip.getDestination());
+        if (searchNear != null && destCenter != null && searchNear.haversineKm(destCenter) > 70.0) {
+            searchNear = destCenter;
+        }
+
+        List<CandidatePlace> nearby = candidateService.findNearbyAlternatives(
+                trip.getDestination(),
+                target.getPlaceName(),
+                placeType,
+                searchNear,
+                usedPlaceIds,
+                8);
+
+        if (nearby.isEmpty()) {
+            return List.of();
+        }
+        ensureCandidatePlacesInDb(nearby);
+        Map<String, CandidatePlace> byId = indexCandidates(nearby);
+
+        List<AiModelClient.RankedAlternative> ranked = List.of();
+        if (aiModelClient.isConfigured()) {
+            try {
+                ranked = aiModelClient.rankAlternatives(
+                        trip.getDestination(), target.getPlaceName(), issueDesc, nearby, maxCount);
+            } catch (AiServiceException e) {
+                log.warn("AI rankAlternatives failed for '{}': {}", target.getPlaceName(), e.getMessage());
+                if (nearby.isEmpty()) {
+                    throw new AiRuleException("MSG08", MSG08_SERVICE_ERROR);
+                }
+            }
+        }
+
+        List<FixSuggestion> out = new ArrayList<>();
+        int idx = 1;
+        for (AiModelClient.RankedAlternative ra : ranked) {
+            CandidatePlace cp = byId.get(ra.placeId());
+            if (cp == null) {
+                continue;
+            }
+            out.add(toFixSuggestion(target, dayNum, issueRule, cp, prevLoc,
+                    ra.estimatedCost() != null ? BigDecimal.valueOf(ra.estimatedCost()) : target.getEstimatedCost(),
+                    ra.reason(), idx++));
+            if (out.size() >= maxCount) {
+                break;
+            }
+        }
+
+        // Supplement up to min(maxCount, nearby.size()) if AI returned fewer items
+        for (CandidatePlace cp : nearby) {
+            if (out.size() >= maxCount) {
+                break;
+            }
+            boolean already = out.stream().anyMatch(s -> cp.placeId().equals(s.suggestedPlaceId()));
+            if (!already) {
+                BigDecimal cost = cp.ticketPrice() != null && cp.ticketPrice().signum() > 0
+                        ? cp.ticketPrice().multiply(BigDecimal.valueOf(Math.max(1, trip.getPartySize() == null ? 1 : trip.getPartySize())))
+                        : target.getEstimatedCost();
+                String reason = "Cùng loại (" + cp.typeLabel() + ") tại " + trip.getDestination()
+                        + (cp.openHours() != null ? ", mở cửa " + cp.openHours() : ", thuận tiện di chuyển");
+                out.add(toFixSuggestion(target, dayNum, issueRule, cp, prevLoc, cost, reason, idx++));
+            }
+        }
+        return out;
+    }
+
+    private static FixSuggestion toFixSuggestion(
+            Activity target,
+            int dayNum,
+            String issueRule,
+            CandidatePlace cp,
+            LatLng prevLoc,
+            BigDecimal suggestedCost,
+            String reason,
+            int index) {
+
+        Double distKm = null;
+        if (prevLoc != null && cp.latitude() != null && cp.longitude() != null) {
+            double d = prevLoc.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
+            distKm = Math.round(d * 10.0) / 10.0;
+        }
+        Double rating = cp.rating() != null ? cp.rating().doubleValue() : 4.5;
+        return new FixSuggestion(
+                "fix-" + target.getId() + "-" + index,
+                target.getId(),
+                dayNum,
+                target.getPlaceName(),
+                issueRule,
+                "REPLACE_PLACE",
+                cp.placeId(),
+                cp.name(),
+                cp.address(),
+                cp.latitude(),
+                cp.longitude(),
+                rating,
+                distKm,
+                target.getStartTime() != null ? target.getStartTime().toString() : null,
+                target.getEndTime() != null ? target.getEndTime().toString() : null,
+                suggestedCost != null ? suggestedCost : BigDecimal.ZERO,
+                reason
+        );
+    }
+
+    private static FixSuggestion buildTimeAdjustmentSuggestion(Activity act, int dayNum, FeasibilityIssue issue) {
+        List<Activity> list = new ArrayList<>(act.getDay().getActivities());
+        list.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+        int idx = list.indexOf(act);
+        if (idx <= 0 || act.getStartTime() == null || act.getEndTime() == null) {
+            return null;
+        }
+        Activity prev = list.get(idx - 1);
+        if (prev.getEndTime() == null) {
+            return null;
+        }
+        long durationMins = Math.max(30, Duration.between(act.getStartTime(), act.getEndTime()).toMinutes());
+        int neededGap = 30;
+        if (issue != null && StringUtils.hasText(issue.message())) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)\\s*phút").matcher(issue.message());
+            int foundMins = 0;
+            while (m.find()) {
+                try {
+                    foundMins = Math.max(foundMins, Integer.parseInt(m.group(1)));
+                } catch (Exception ignored) {}
+            }
+            if (foundMins > 0 && foundMins < 90) {
+                neededGap = Math.min(90, foundMins + 15);
+            }
+        }
+        LocalTime newStart = prev.getEndTime().plusMinutes(neededGap);
+        if (newStart.isAfter(LocalTime.of(22, 0))) {
+            return null;
+        }
+        LocalTime newEnd = newStart.plusMinutes(durationMins);
+        if (newEnd.isBefore(newStart)) {
+            newEnd = LocalTime.of(23, 0);
+        }
+        return new FixSuggestion(
+                "fix-time-" + act.getId(),
+                act.getId(),
+                dayNum,
+                act.getPlaceName(),
+                issue.rule(),
+                "ADJUST_TIME",
+                act.getPlaceId(),
+                act.getPlaceName(),
+                act.getAddress(),
+                act.getLatitude() != null ? act.getLatitude().doubleValue() : null,
+                act.getLongitude() != null ? act.getLongitude().doubleValue() : null,
+                null,
+                null,
+                newStart.toString(),
+                newEnd.toString(),
+                act.getEstimatedCost(),
+                "Lùi giờ bắt đầu sang " + newStart + " – " + newEnd + " (dành 30 phút di chuyển sau \""
+                        + prev.getPlaceName() + "\")."
+        );
+    }
+
+    private static FixSuggestion buildBudgetReductionSuggestion(Trip trip) {
+        Activity costliest = trip.getDays().stream()
+                .flatMap(d -> d.getActivities().stream())
+                .filter(a -> !a.isLocked() && a.getEstimatedCost() != null && a.getEstimatedCost().signum() > 0)
+                .max(Comparator.comparing(Activity::getEstimatedCost))
+                .orElse(null);
+        if (costliest == null) {
+            return null;
+        }
+        BigDecimal reduced = costliest.getEstimatedCost()
+                .multiply(new BigDecimal("0.6"))
+                .setScale(-3, RoundingMode.HALF_UP);
+        int dayNum = costliest.getDay().getDayNumber() == null ? 1 : costliest.getDay().getDayNumber().intValue();
+        return new FixSuggestion(
+                "fix-budget-" + costliest.getId(),
+                costliest.getId(),
+                dayNum,
+                costliest.getPlaceName(),
+                "OVER_BUDGET",
+                "ADJUST_COST",
+                costliest.getPlaceId(),
+                costliest.getPlaceName(),
+                costliest.getAddress(),
+                costliest.getLatitude() != null ? costliest.getLatitude().doubleValue() : null,
+                costliest.getLongitude() != null ? costliest.getLongitude().doubleValue() : null,
+                null,
+                null,
+                costliest.getStartTime() != null ? costliest.getStartTime().toString() : null,
+                costliest.getEndTime() != null ? costliest.getEndTime().toString() : null,
+                reduced,
+                "Điều chỉnh mức chi tiêu dự kiến tại \"" + costliest.getPlaceName()
+                        + "\" xuống phương án tiết kiệm hơn để cân đối ngân sách."
+        );
+    }
+
+    private static void shiftSubsequentUnlockedActivities(ItineraryDay day, Activity changed, Duration shift) {
+        if (shift.isZero() || shift.isNegative()) {
+            return;
+        }
+        List<Activity> acts = new ArrayList<>(day.getActivities());
+        acts.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+        int idx = acts.indexOf(changed);
+        if (idx < 0) {
+            return;
+        }
+        LocalTime prevEnd = changed.getEndTime();
+        for (int i = idx + 1; i < acts.size(); i++) {
+            Activity next = acts.get(i);
+            if (next.isLocked() || next.getStartTime() == null || next.getEndTime() == null || prevEnd == null) {
+                break;
+            }
+            if (next.getStartTime().isBefore(prevEnd.plusMinutes(15))) {
+                long dur = Math.max(30, Duration.between(next.getStartTime(), next.getEndTime()).toMinutes());
+                LocalTime ns = prevEnd.plusMinutes(20);
+                if (!ns.isAfter(LocalTime.of(22, 0))) {
+                    next.setStartTime(ns);
+                    LocalTime ne = ns.plusMinutes(dur);
+                    next.setEndTime(ne.isBefore(ns) ? LocalTime.of(23, 0) : ne);
+                }
+            }
+            prevEnd = next.getEndTime();
+        }
+    }
+
+    private Trip editableTrip(Long tripId, Long userId) {
+        permissionService.requireOwner(tripId, userId);
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new NoSuchElementException("Trip " + tripId + " not found"));
+        if (trip.getStatus() == TripStatus.COMPLETED) {
+            throw new AiRuleException("MSG76", "Chuyến đi đã kết thúc, không thể thay đổi lịch trình.");
+        }
+        return trip;
+    }
+
+    private static Activity findActivityInTrip(Trip trip, Long activityId) {
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                if (activityId.equals(a.getId())) {
+                    return a;
+                }
+            }
+        }
+        throw new NoSuchElementException("Activity " + activityId + " not found in trip " + trip.getId());
+    }
+
+    private static LatLng findPreviousStopLocation(ItineraryDay day, Activity target) {
+        List<Activity> list = new ArrayList<>(day.getActivities());
+        list.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+        int idx = list.indexOf(target);
+        for (int i = idx - 1; i >= 0; i--) {
+            Activity prev = list.get(i);
+            if (prev.getLatitude() != null && prev.getLongitude() != null) {
+                return new LatLng(prev.getLatitude().doubleValue(), prev.getLongitude().doubleValue());
+            }
+        }
+        return null;
+    }
+
+    private static Set<String> collectUsedPlaceIds(Trip trip) {
+        Set<String> ids = new HashSet<>();
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                if (StringUtils.hasText(a.getPlaceId())) {
+                    ids.add(a.getPlaceId());
+                }
+            }
+        }
+        return ids;
+    }
+
+    private void ensureCandidatePlacesInDb(List<CandidatePlace> candidates) {
+        for (CandidatePlace cp : candidates) {
+            if (!StringUtils.hasText(cp.placeId())) {
+                continue;
+            }
+            try {
+                Optional<Place> existing = placeRepository.findByGooglePlaceId(cp.placeId());
+                if (existing.isEmpty()) {
+                    Place p = new Place(cp.placeId(), PlaceSource.GOOGLE, limit(cp.name(), 200));
+                    p.setAddress(limit(cp.address(), 300));
+                    p.setProvince(limit(cp.province(), 100));
+                    p.setPlaceType(limit(cp.placeTypeCode(), 50));
+                    p.setDescription(limit(cp.description(), 1000));
+                    if (cp.latitude() != null && cp.longitude() != null) {
+                        p.setLatitude(BigDecimal.valueOf(cp.latitude()).setScale(7, RoundingMode.HALF_UP));
+                        p.setLongitude(BigDecimal.valueOf(cp.longitude()).setScale(7, RoundingMode.HALF_UP));
+                    }
+                    if (cp.rating() != null) {
+                        p.setRating(cp.rating());
+                    }
+                    placeRepository.save(p);
+                }
+            } catch (Exception e) {
+                log.debug("Could not persist candidate place {}: {}", cp.placeId(), e.getMessage());
+            }
+        }
+    }
+
+    private static Map<String, CandidatePlace> indexCandidates(List<CandidatePlace> candidates) {
+        Map<String, CandidatePlace> map = new LinkedHashMap<>();
+        for (CandidatePlace c : candidates) {
+            if (c.placeId() != null) {
+                map.put(c.placeId(), c);
+            }
+        }
+        return map;
+    }
+
+    private static Activity toActivityEntity(
+            AiItineraryPlan.PlanActivity pa,
+            short sequence,
+            Map<String, CandidatePlace> candidateById) {
+
+        CandidatePlace cp = pa.placeId() != null ? candidateById.get(pa.placeId()) : null;
+        Activity a = new Activity();
+        a.setSequence(sequence);
+        a.setPlaceId(pa.placeId());
+        a.setActivityType(StringUtils.hasText(pa.placeId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
+        String name = cp != null ? cp.name() : (StringUtils.hasText(pa.placeName()) ? pa.placeName() : "Địa điểm");
+        a.setPlaceName(limit(name.trim(), 200));
+        String addr = StringUtils.hasText(pa.address()) ? pa.address() : (cp != null ? cp.address() : null);
+        a.setAddress(limit(addr, 300));
+
+        Double lat = pa.latitude() != null ? pa.latitude() : (cp != null ? cp.latitude() : null);
+        Double lng = pa.longitude() != null ? pa.longitude() : (cp != null ? cp.longitude() : null);
+        if (lat != null && lng != null) {
+            a.setLatitude(BigDecimal.valueOf(lat).setScale(7, RoundingMode.HALF_UP));
+            a.setLongitude(BigDecimal.valueOf(lng).setScale(7, RoundingMode.HALF_UP));
+        }
+
+        a.setStartTime(parseTimeSafe(pa.startTime()));
+        a.setEndTime(parseTimeSafe(pa.endTime()));
+        long cost = pa.estimatedCost() != null && pa.estimatedCost() >= 0 ? pa.estimatedCost() : 0L;
+        a.setEstimatedCost(BigDecimal.valueOf(cost));
+        a.setReason(limit(pa.reason(), 500));
+        a.setLocked(false);
+        return a;
+    }
+
+    private static boolean overlapsAnyLocked(LocalTime start, LocalTime end, List<Activity> locked) {
+        for (Activity l : locked) {
+            if (l.getStartTime() != null && l.getEndTime() != null) {
+                if (start.isBefore(l.getEndTime()) && end.isAfter(l.getStartTime())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private String loadUserSpecialNeeds(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        try {
+            List<String> list = jdbc.queryForList(
+                    "SELECT special_needs FROM travel_profiles WHERE user_id = ?",
+                    String.class, userId);
+            return list.isEmpty() ? null : list.get(0);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String buildGenerationRequestText(
+            ItineraryForm form,
+            int dayCount,
+            String extraPrompt,
+            String specialNeeds) {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Đi ").append(form.getDestination().trim()).append(" ").append(dayCount).append(" ngày");
+        int party = form.getPartySize() == null ? 1 : form.getPartySize();
+        sb.append(", nhóm ").append(party).append(" người");
+        if (StringUtils.hasText(form.getInterests())) {
+            sb.append(", thích ").append(form.getInterests().trim().toLowerCase(Locale.ROOT));
+        }
+        if (form.getTravelStyle() != null) {
+            String styleVi = switch (form.getTravelStyle()) {
+                case RELAXED -> "nhịp đi thong thả";
+                case BALANCED -> "nhịp đi vừa phải";
+                case ADVENTUROUS -> "nhịp đi khám phá nhiều nơi";
+            };
+            sb.append(", ").append(styleVi);
+        }
+        if (StringUtils.hasText(specialNeeds)) {
+            sb.append(", lưu ý đặc biệt: ").append(specialNeeds.trim());
+        }
+        if (StringUtils.hasText(form.getDescription())) {
+            sb.append(". ").append(form.getDescription().trim());
+        }
+        if (StringUtils.hasText(extraPrompt)) {
+            sb.append(". ").append(extraPrompt.trim());
+        }
+        return sb.toString();
+    }
+
+    private static String buildRegenerateRequest(
+            Trip trip,
+            int dayNumber,
+            RegenerateScope scope,
+            String note,
+            List<String> lockedDescriptions) {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Đi ").append(trip.getDestination()).append(" 1 ngày (Ngày ").append(dayNumber)
+                .append(", phạm vi: ").append(scope.label()).append(")");
+        if (StringUtils.hasText(trip.getInterests())) {
+            sb.append(", thích ").append(trip.getInterests().toLowerCase(Locale.ROOT));
+        }
+        if (!lockedDescriptions.isEmpty()) {
+            sb.append(". Giữ cố định không trùng giờ với: ").append(String.join(", ", lockedDescriptions));
+        }
+        if (StringUtils.hasText(note)) {
+            sb.append(". Yêu cầu thêm: ").append(note.trim());
+        }
+        return sb.toString();
+    }
+
+    private void saveSuggestionsToLatestCheck(Long tripId, Long userId, List<FixSuggestion> suggestions) {
+        FeasibilityCheck latest = checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(tripId)
+                .orElseGet(() -> {
+                    feasibilityService.check(tripId, userId, FeasibilityTriggerType.SUGGESTION);
+                    return checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(tripId).orElseThrow();
+                });
+        latest.setFixSuggestions(writeJson(suggestions));
+        checkRepository.save(latest);
+    }
+
+    private void saveSuggestionsToCheckId(Long checkId, List<FixSuggestion> suggestions) {
+        if (checkId == null) {
+            return;
+        }
+        checkRepository.findById(checkId).ifPresent(c -> {
+            c.setFixSuggestions(writeJson(suggestions));
+            checkRepository.save(c);
+        });
+    }
+
+    private static List<FixSuggestion> readSuggestions(String json) {
+        if (!StringUtils.hasText(json)) {
+            return List.of();
+        }
+        try {
+            return MAPPER.readValue(json, new TypeReference<List<FixSuggestion>>() { });
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private static String writeJson(Object obj) {
+        try {
+            return MAPPER.writeValueAsString(obj);
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    private static LocalTime parseTimeSafe(String hhmm) {
+        if (!StringUtils.hasText(hhmm)) {
+            return null;
+        }
+        try {
+            return LocalTime.parse(hhmm.trim());
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String limit(String s, int max) {
+        if (!StringUtils.hasText(s)) {
+            return null;
+        }
+        String t = s.trim();
+        return t.length() <= max ? t : t.substring(0, max);
+    }
+}

@@ -62,12 +62,46 @@ public class RouteDetailsClient {
                     .body(RoutingFeatureCollection.class);
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode() == HttpStatus.BAD_REQUEST || e.getStatusCode() == HttpStatus.NOT_FOUND) {
-                return Optional.empty();
+                return fallbackRouteOnUnroutableWaypoint(from, to, m, waypoints);
             }
             throw new MapsApiException("Geoapify Routing API call failed: " + e.getMessage(), e);
         } catch (RestClientException e) {
             throw new MapsApiException("Geoapify Routing API call failed: " + e.getMessage(), e);
         }
+        return parseRouteResponse(response, m);
+    }
+
+    /**
+     * Handles Geoapify HTTP 400/404 when a mode (e.g., {@code transit} without GTFS data in Vietnam)
+     * or an off-road/pedestrian waypoint (e.g., Bà Nà mountain peak, Hội An pedestrian street, river islet)
+     * cannot be snapped directly by Geoapify for the requested mode.
+     */
+    private Optional<RouteInfo> fallbackRouteOnUnroutableWaypoint(LatLng from, LatLng to, TravelMode targetMode, String waypoints) {
+        TravelMode altMode = targetMode == TravelMode.DRIVE ? TravelMode.WALK : TravelMode.DRIVE;
+        URI altUri = UriComponentsBuilder.fromUriString(RoutesClient.ROUTES_URL)
+                .queryParam("waypoints", waypoints)
+                .queryParam("mode", altMode.geoapifyMode())
+                .queryParam("apiKey", properties.apiKey())
+                .build()
+                .encode()
+                .toUri();
+        try {
+            RoutingFeatureCollection altResp = restClient.get().uri(altUri)
+                    .retrieve()
+                    .body(RoutingFeatureCollection.class);
+            Optional<RouteInfo> altRoute = parseRouteResponse(altResp, altMode);
+            if (altRoute.isPresent()) {
+                RouteInfo base = altRoute.get();
+                int adjustedMinutes = estimateDurationMinutes(base.distanceMeters(), targetMode);
+                return Optional.of(new RouteInfo(base.distanceMeters(), adjustedMinutes, base.encodedPolyline(), targetMode));
+            }
+        } catch (RestClientException ignored) {
+            // Fall through to geometric road-distance estimation below
+        }
+        return Optional.of(estimateRoute(from, to, targetMode));
+    }
+
+    private Optional<RouteInfo> parseRouteResponse(RoutingFeatureCollection response, TravelMode mode) {
         if (response == null || response.features() == null || response.features().isEmpty()) {
             return Optional.empty();
         }
@@ -83,7 +117,26 @@ public class RouteDetailsClient {
         String encodedPolyline = f.properties().encodedPolyline() != null
                 ? f.properties().encodedPolyline()
                 : encodeGeometry(f.geometry());
-        return Optional.of(new RouteInfo(distanceMeters, Math.max(1, durationMinutes), encodedPolyline, m));
+        return Optional.of(new RouteInfo(distanceMeters, Math.max(1, durationMinutes), encodedPolyline, mode));
+    }
+
+    static RouteInfo estimateRoute(LatLng from, LatLng to, TravelMode mode) {
+        double straightKm = from.haversineKm(to);
+        int estimatedRoadMeters = Math.max(150, (int) Math.round(straightKm * 1250.0));
+        int durationMinutes = estimateDurationMinutes(estimatedRoadMeters, mode);
+        String encodedPolyline = encodePolyline(List.of(from, to));
+        return new RouteInfo(estimatedRoadMeters, durationMinutes, encodedPolyline, mode);
+    }
+
+    private static int estimateDurationMinutes(int distanceMeters, TravelMode mode) {
+        double km = Math.max(0.1, distanceMeters / 1000.0);
+        double speedKmh = switch (mode == null ? TravelMode.DRIVE : mode) {
+            case DRIVE -> 38.0;
+            case TWO_WHEELER -> 32.0;
+            case TRANSIT -> 25.0;
+            case WALK -> 4.8;
+        };
+        return Math.max(1, (int) Math.round((km / speedKmh) * 60.0));
     }
 
     /**

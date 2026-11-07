@@ -8,6 +8,8 @@ import com.vietmate.itinerary.repository.TripRepository;
 import com.vietmate.member.service.TripPermissionService;
 import com.vietmate.place.client.MapsApiException;
 import com.vietmate.place.dto.LatLng;
+import com.vietmate.place.dto.PlaceSearchForm;
+import com.vietmate.place.dto.PlaceSummary;
 import com.vietmate.place.dto.RouteInfo;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.dto.TripRouteView;
@@ -17,6 +19,8 @@ import com.vietmate.place.service.TripRouteService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,7 +43,7 @@ public class TripRouteServiceImpl implements TripRouteService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public TripRouteView dayRoute(Long tripId, Long userId, Integer dayNumber, TravelMode mode) {
         permissionService.requireMember(tripId, userId);
         Trip trip = tripRepository.findById(tripId)
@@ -48,6 +52,35 @@ public class TripRouteServiceImpl implements TripRouteService {
         TravelMode selectedMode = mode == null ? TravelMode.DRIVE : mode;
         List<ItineraryDay> orderedDays = new ArrayList<>(trip.getDays());
         orderedDays.sort(Comparator.comparingInt(ItineraryDay::getDayNumber));
+
+        ItineraryDay chosenDay = selectDay(orderedDays, dayNumber);
+        int selectedDayNum = chosenDay == null ? 1 : chosenDay.getDayNumber();
+        LocalDate selectedDate = chosenDay == null ? trip.getStartDate() : chosenDay.getDate();
+
+        List<TripRouteView.Stop> stops = new ArrayList<>();
+        int missingPoints = 0;
+        if (chosenDay != null) {
+            List<Activity> activities = new ArrayList<>(chosenDay.getActivities());
+            activities.sort(Comparator.comparingInt(Activity::getSequence));
+            int order = 1;
+            for (Activity a : activities) {
+                LatLng resolved = resolveActivityCoords(a, trip.getDestination());
+                if (resolved != null) {
+                    stops.add(new TripRouteView.Stop(
+                            order++,
+                            a.getSequence(),
+                            a.getPlaceName(),
+                            a.getAddress(),
+                            resolved.latitude(),
+                            resolved.longitude(),
+                            a.getStartTime(),
+                            a.getEndTime()
+                    ));
+                } else {
+                    missingPoints++;
+                }
+            }
+        }
 
         List<TripRouteView.DayTab> dayTabs = new ArrayList<>();
         for (ItineraryDay d : orderedDays) {
@@ -64,34 +97,6 @@ public class TripRouteServiceImpl implements TripRouteService {
                     withCoords,
                     d.getActivities().size()
             ));
-        }
-
-        ItineraryDay chosenDay = selectDay(orderedDays, dayNumber);
-        int selectedDayNum = chosenDay == null ? 1 : chosenDay.getDayNumber();
-        LocalDate selectedDate = chosenDay == null ? trip.getStartDate() : chosenDay.getDate();
-
-        List<TripRouteView.Stop> stops = new ArrayList<>();
-        int missingPoints = 0;
-        if (chosenDay != null) {
-            List<Activity> activities = new ArrayList<>(chosenDay.getActivities());
-            activities.sort(Comparator.comparingInt(Activity::getSequence));
-            int order = 1;
-            for (Activity a : activities) {
-                if (a.getLatitude() != null && a.getLongitude() != null) {
-                    stops.add(new TripRouteView.Stop(
-                            order++,
-                            a.getSequence(),
-                            a.getPlaceName(),
-                            a.getAddress(),
-                            a.getLatitude().doubleValue(),
-                            a.getLongitude().doubleValue(),
-                            a.getStartTime(),
-                            a.getEndTime()
-                    ));
-                } else {
-                    missingPoints++;
-                }
-            }
         }
 
         List<TripRouteView.Leg> legs = new ArrayList<>();
@@ -175,6 +180,49 @@ public class TripRouteServiceImpl implements TripRouteService {
                 warnings,
                 mapsError
         );
+    }
+
+    private LatLng resolveActivityCoords(Activity a, String destination) {
+        LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
+        if (a.getLatitude() != null && a.getLongitude() != null) {
+            LatLng cur = new LatLng(a.getLatitude().doubleValue(), a.getLongitude().doubleValue());
+            if (destCenter == null || cur.haversineKm(destCenter) <= 70.0) {
+                return cur;
+            }
+            // Out-of-province coordinates (e.g. matched Hanoi when destination is Nha Trang)
+            a.setLatitude(null);
+            a.setLongitude(null);
+        }
+        // If this is an AI/catalog place (has placeId, reason, or address) that was saved before geocoding, resolve it via PlaceService
+        boolean hasPlaceContext = (a.getPlaceId() != null && !a.getPlaceId().isBlank())
+                || (a.getReason() != null && !a.getReason().isBlank())
+                || (a.getAddress() != null && !a.getAddress().isBlank());
+        if (hasPlaceContext && a.getPlaceName() != null && !a.getPlaceName().isBlank() && placeService.available()) {
+            try {
+                String query = a.getPlaceName() + (destination != null && !destination.isBlank() ? ", " + destination : "");
+                List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, null, null));
+                for (PlaceSummary m : matches) {
+                    if (m.location() != null) {
+                        if (destCenter == null || m.location().haversineKm(destCenter) <= 70.0) {
+                            a.setLatitude(BigDecimal.valueOf(m.location().latitude()).setScale(7, RoundingMode.HALF_UP));
+                            a.setLongitude(BigDecimal.valueOf(m.location().longitude()).setScale(7, RoundingMode.HALF_UP));
+                            return m.location();
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+                // Keep as missing point if geocoding fails
+            }
+        }
+        if (destCenter != null && a.getPlaceName() != null && !a.getPlaceName().isBlank()) {
+            LatLng fallback = com.vietmate.place.client.PlacesClient.fallbackCoordinateInDestination(destination, a.getPlaceName());
+            if (fallback != null) {
+                a.setLatitude(BigDecimal.valueOf(fallback.latitude()).setScale(7, RoundingMode.HALF_UP));
+                a.setLongitude(BigDecimal.valueOf(fallback.longitude()).setScale(7, RoundingMode.HALF_UP));
+                return fallback;
+            }
+        }
+        return null;
     }
 
     private static ItineraryDay selectDay(List<ItineraryDay> days, Integer dayNumber) {

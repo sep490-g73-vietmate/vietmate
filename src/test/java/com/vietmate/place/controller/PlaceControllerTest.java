@@ -146,4 +146,35 @@ class PlaceControllerTest {
         assertThat(model.getAttribute("routeView")).isSameAs(routeView);
         assertThat(model.getAttribute("browserKey")).isEqualTo("browser-key-1");
     }
+
+    @Test
+    @DisplayName("UC031 & UC058: viewRoute with inline search query populates searchResults and addToItinerary redirects back to route")
+    void viewRouteInlineSearchAndAddRedirectsBackToRoute() {
+        TripRouteController routeCtrlWithSearch = new TripRouteController(
+                tripRouteService, currentUserService, placeService, "browser-key-1");
+        when(currentUserService.requireUserId("an@vietmate.vn")).thenReturn(1L);
+        TripRouteView routeView = new TripRouteView(8L, "Khám phá Đà Nẵng", "Đà Nẵng", 2, LocalDate.of(2026, 11, 9),
+                TravelMode.DRIVE, List.of(new TripRouteView.DayTab(202L, 2, LocalDate.of(2026, 11, 9), 3, 3)),
+                List.of(), 0, List.of(), 3400, 10, List.of(), null);
+        when(tripRouteService.dayRoute(8L, 1L, 2, TravelMode.DRIVE)).thenReturn(routeView);
+        PlaceSummary found = new PlaceSummary("p-dn-1", "Cầu Rồng", "Đà Nẵng",
+                new LatLng(16.0611, 108.2275), 4.8, 1200, "Điểm tham quan", true, "OPERATIONAL");
+        when(placeService.search(any())).thenReturn(List.of(found));
+
+        Model model = new ConcurrentModel();
+        String view = routeCtrlWithSearch.viewRoute(8L, 2, TravelMode.DRIVE, "Cầu Rồng", null, null, null, auth, model);
+
+        assertThat(view).isEqualTo("place/trip-route");
+        assertThat(model.getAttribute("selectedDayId")).isEqualTo(202L);
+        assertThat(model.getAttribute("searchResults")).isEqualTo(List.of(found));
+
+        RedirectAttributesModelMap flash = new RedirectAttributesModelMap();
+        String redirect = placeController.addToItinerary(
+                8L, 202L, "p-dn-1", "Cầu Rồng", "Đà Nẵng",
+                new BigDecimal("16.0611000"), new BigDecimal("108.2275000"),
+                LocalTime.of(19, 0), LocalTime.of(20, 30), BigDecimal.ZERO, "Xem phun lửa",
+                2, "DRIVE", auth, flash);
+
+        assertThat(redirect).isEqualTo("redirect:/itineraries/8/route?day=2&mode=DRIVE");
+    }
 }

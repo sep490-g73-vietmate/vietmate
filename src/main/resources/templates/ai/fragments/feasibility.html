@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="panel(it, feasibility)" id="feasibility-panel" class="it-feas"
+         th:if="${feasibility != null}"
+         style="background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;">
+  <style>
+    .it-feas__top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .it-feas__scorebox { display: flex; align-items: center; gap: 14px; }
+    .it-feas__circle { width: 54px; height: 54px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; }
+    .it-feas__circle small { font-size: 10px; font-weight: 600; opacity: .85; margin-top: 2px; }
+    .it-feas-circle-good { background: #dcfce7; color: #15803d; border: 2px solid #86efac; }
+    .it-feas-circle-warn { background: #fef9c3; color: #a16207; border: 2px solid #fde047; }
+    .it-feas-circle-bad { background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5; }
+    .it-feas__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .it-feas__list { margin-top: 14px; display: grid; gap: 8px; }
+    .it-feas__item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+    .it-feas-item-err { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+    .it-feas-item-warn { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+    .it-feas__badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+    .it-feas-badge-err { background: #dc2626; color: #fff; }
+    .it-feas-badge-warn { background: #d97706; color: #fff; }
+    .it-feas__sugs { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--vm-border); }
+    .it-feas__suggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+    .it-feas__sug { border: 1px solid #bfdbfe; background: #f8fafc; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .it-feas__sug h4 { margin: 4px 0; font-size: 14px; color: var(--vm-text); }
+    .it-feas__sugmeta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--vm-text-2); }
+    .it-feas__sugreason { font-size: 12.5px; color: var(--vm-text-3); margin: 4px 0 0; }
+    .it-feas__sugbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  </style>
+
+  <div class="it-feas__top">
+    <div class="it-feas__scorebox">
+      <div class="it-feas__circle"
+           th:classappend="${feasibility.score >= 80 ? 'it-feas-circle-good' : (feasibility.score >= 50 ? 'it-feas-circle-warn' : 'it-feas-circle-bad')}">
+        <span th:text="${feasibility.score}">95</span>
+        <small>/100</small>
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 16px;">Kiểm tra khả thi lịch trình (GBR-01)</strong>
+          <span class="it-tag" th:text="${feasibility.statusLabel()}">Khả thi tốt</span>
+        </div>
+        <p class="it-sub" style="margin: 3px 0 0; font-size: 13px;">
+          <span th:text="${feasibility.errorCount} + ' lỗi (-15đ/lỗi) · ' + ${feasibility.warningCount} + ' cảnh báo (-5đ/cảnh báo)'">0 lỗi · 1 cảnh báo</span>
+          <span th:if="${feasibility.checkedAt != null}"
+                th:text="' · Cập nhật ' + ${#temporals.format(feasibility.checkedAt, 'dd/MM HH:mm')}"></span>
+        </p>
+      </div>
+    </div>
+
+    <div class="it-feas__actions" th:if="${it.canEdit}">
+      <form th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin:0;">
+        <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">🔍 Kiểm tra lại</button>
+      </form>
+      <form th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post" style="margin:0;">
+        <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">💡 AI gợi ý sửa &amp; điểm thay thế</button>
+      </form>
+      <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/trips/{id}/regenerate(id=${it.id})}">🤖 Tạo lại bằng AI</a>
+    </div>
+  </div>
+
+  <p th:if="${#lists.isEmpty(feasibility.issues)}" style="margin: 12px 0 0; font-size: 13px; color: #15803d;">
+    ✓ Lịch trình hợp lý: không phát hiện trùng giờ, vượt ngân sách hay thời gian di chuyển bất hợp lý.
+  </p>
+
+  <div class="it-feas__list" th:unless="${#lists.isEmpty(feasibility.issues)}">
+    <div class="it-feas__item" th:each="iss : ${feasibility.issues}"
+         th:classappend="${iss.isError()} ? 'it-feas-item-err' : 'it-feas-item-warn'">
+      <div>
+        <span class="it-feas__badge"
+              th:classappend="${iss.isError()} ? 'it-feas-badge-err' : 'it-feas-badge-warn'"
+              th:text="${iss.isError()} ? 'LỖI' : 'CẢNH BÁO'">LỖI</span>
+        <strong th:if="${iss.dayNumber != null}" th:text="'Ngày ' + ${iss.dayNumber} + ': '">Ngày 1: </strong>
+        <span th:text="${iss.message}">Nội dung cảnh báo</span>
+        <div th:if="${iss.detail != null}" style="font-size: 12px; opacity: .85; margin-top: 2px;" th:text="${iss.detail}">Chi tiết</div>
+      </div>
+      <form th:if="${it.canEdit and iss.activityId != null}"
+            th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post" style="margin:0; shrink: 0;">
+        <input type="hidden" name="activityId" th:value="${iss.activityId}">
+        <button class="it-link" type="submit" style="white-space: nowrap;">Gợi ý sửa</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- UC044 & UC045: AI Fix Suggestions and 3-5 Nearby Alternative Places (GBR-19) -->
+  <div class="it-feas__sugs" th:if="${feasibility.fixSuggestions != null and !#lists.isEmpty(feasibility.fixSuggestions)}">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <strong style="font-size: 14px;">✨ Gợi ý chỉnh sửa &amp; địa điểm thay thế từ VietMate AI (UC044 / GBR-19)</strong>
+      <small style="color: var(--vm-text-3);">Khi đổi địa điểm, khung giờ của hoạt động được giữ nguyên.</small>
+    </div>
+    <div class="it-feas__suggrid">
+      <div class="it-feas__sug" th:each="s : ${feasibility.fixSuggestions}">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+            <span class="it-tag"
+                  th:text="${s.actionType == 'REPLACE_PLACE'} ? 'Đổi địa điểm' : (${s.actionType == 'ADJUST_TIME' or s.actionType == 'SHIFT_TIME'} ? 'Chỉnh khung giờ' : 'Tối ưu chi phí')">Đổi địa điểm</span>
+            <small th:if="${s.dayNumber != null}" style="color: var(--vm-text-3);" th:text="'Ngày ' + ${s.dayNumber}">Ngày 1</small>
+          </div>
+          <h4 th:text="${s.title}">Đổi sang: Quán Cà Phê Tùng</h4>
+          <div class="it-feas__sugmeta">
+            <span th:if="${s.rating != null and s.rating > 0}" th:text="'⭐ ' + ${#numbers.formatDecimal(s.rating, 1, 1)}">⭐ 4.5</span>
+            <span th:if="${s.distanceText != null}" th:text="'📍 ' + ${s.distanceText}">📍 Cách điểm trước 1.2 km</span>
+            <span th:if="${s.newEstimatedCost != null}"
+                  th:text="'💰 ' + ${#numbers.formatInteger(s.newEstimatedCost, 1, 'POINT')} + ' đ'">💰 80.000 đ</span>
+            <span th:if="${s.newStartTime != null and s.newEndTime != null}"
+                  th:text="'🕒 ' + ${s.newStartTime} + ' – ' + ${s.newEndTime}">🕒 09:00 – 10:30</span>
+          </div>
+          <p th:if="${s.newAddress != null}" style="font-size: 12px; color: var(--vm-text-2); margin: 4px 0 0;" th:text="${s.newAddress}">Địa chỉ</p>
+          <p class="it-feas__sugreason" th:if="${s.reason != null}" th:text="${s.reason}">Lý do gợi ý</p>
+        </div>
+        <div class="it-feas__sugbtns" th:if="${it.canEdit}">
+          <form th:action="@{/itineraries/{id}/feasibility/fixes/{sid}/dismiss(id=${it.id},sid=${s.id})}" method="post" style="margin:0;">
+            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Bỏ qua</button>
+          </form>
+          <form th:action="@{/itineraries/{id}/feasibility/fixes/{sid}/apply(id=${it.id},sid=${s.id})}" method="post" style="margin:0;">
+            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">✓ Áp dụng</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
+
