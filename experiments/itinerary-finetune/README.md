@@ -31,7 +31,7 @@ python3 service.py --port 8090 --engine ollama # mô hình fine-tune đã xuất
 |---|---|---|
 | `GET /health` | – | `{"status": "UP", "engine", "model"}` |
 | `POST /places/search` | `{"province": "Huế", "query": "lịch sử, chùa", "limit": 20}` | `{"retrieval": "qdrant"/"keyword", "places": [...]}` |
-| `POST /itineraries` | `{"request": "Đi Huế 2 ngày, thích lịch sử", "province": "Huế", "days": 2, "budget_vnd": 3000000, "pace": "NORMAL"}` | 200: lịch đạt mọi kiểm tra · 422: lịch + `errors` còn lại · 400: yêu cầu sai · 502: mô hình không phản hồi |
+| `POST /itineraries` | `{"request": "Đi Huế 2 ngày, thích lịch sử", "province": "Huế", "days": 2, "budget_vnd": 3000000, "pace": "NORMAL", "adults": 2, "children": 0}` | 200: lịch đạt mọi kiểm tra · 422: lịch + `errors` còn lại · 400: yêu cầu sai · 502: mô hình không phản hồi |
 
 Kết quả `/itineraries`: `itinerary` (đúng `itinerary_schema.json`, mỗi hoạt động có thêm `address`, `place_type`),
 `errors`, `repaired` (đã qua 1 vòng tự sửa), `candidates` (20 địa điểm đã đưa cho AI), `timing`.
@@ -45,6 +45,40 @@ Map<String, Object> res = RestClient.create("http://localhost:8090").post().uri(
         .body(Map.of("request", text, "province", "Huế", "days", 2, "budget_vnd", 3_000_000))
         .retrieve().onStatus(s -> s.value() == 422, (rq, rs) -> {}).body(new ParameterizedTypeReference<>() {});
 ```
+
+## Tọa độ, giờ mở cửa, giá (Google Places + giá vé nhóm tự kiểm tra)
+
+Google Places API **không có giá vé tham quan**. API chỉ có tọa độ, giờ mở cửa, đánh giá, trạng thái hoạt động,
+và mức giá / khoảng giá (chủ yếu cho nhà hàng). AI cũng không được tự bịa giá, vì vậy:
+
+```bash
+# 1. Google Places: cần GOOGLE_MAPS_API_KEY trong .env (bật "Places API (New)" và thanh toán)
+python3 enrich_places.py --sights-only --limit 50   # chạy thử 50 điểm trước, xem data/places_enrichment.json
+python3 enrich_places.py --sights-only              # khoảng 1.100 điểm tham quan; bỏ --sights-only để lấy cả nhà hàng
+# 2. Giá vé: điền ticket_prices.csv (đã có sẵn 1.090 điểm tham quan, cột giá để trống)
+# 3. Ghép vào places_import.json và sinh SQL cập nhật bảng places
+python3 apply_place_data.py
+mysql -u root -p vietmate < data/place_updates.sql
+```
+
+- **Khớp tên**
+  - Kết quả Google chỉ được dùng khi tên khớp đủ, `score >= 0.75`.
+  - Tên khác hẳn (vd. "Đại Nội Huế" và "Hoàng thành Huế") bị bỏ qua. Xem lại các dòng có `score` thấp trong `data/places_enrichment.json`.
+- **`ticket_prices.csv`**
+  - Mỗi dòng ghi giá vé người lớn, 0 nếu miễn phí.
+  - Chỉ lấy giá từ nguồn chính thức (trang của điểm đến, sở du lịch…).
+  - Bắt buộc ghi `source_url` và `checked_on`.
+  - Giá chưa biết thì để trống.
+- **Prompt**
+  - Mỗi địa điểm ứng viên có thêm `ticket_price_vnd`, `price_range` / `price_level`, `lat` / `lng`, `rating` (nếu có).
+  - Gặp `ticket_price_vnd` thì AI phải dùng đúng giá đó nhân số người. Không có giá thì AI ghi "(ước tính)" trong `reason`.
+- **Bộ kiểm tra thêm 2 điều kiện**
+  - Chi phí không thấp hơn giá vé × số người lớn.
+  - Hai hoạt động liền nhau không cách nhau quá 25 km (đường chim bay).
+- **Chi phí API**
+  - Mỗi địa điểm tốn 1 lần Text Search, loại có trường giờ mở cửa và giá, thuộc nhóm giá cao hơn.
+  - Xem bảng giá Google Maps Platform trước khi chạy hết 3.715 điểm.
+  - Nên chạy `--sights-only` trước.
 
 ## Thiết kế
 
