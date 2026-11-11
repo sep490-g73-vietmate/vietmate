@@ -6,7 +6,7 @@ week is decided by the weekly report** (sheet `WeekNN`), not by this table: a mo
 several people (column "Coded by").
 
 Use case numbers are the 150 single use cases UC001 – UC150 of the SRS (UC List, 25/10/2026).
-Last updated: 07/11/2026 (supervisor: iteration 3 = advertising, re-testing and small parts outside the main flow; iteration 2 = main flow
+Last updated: 12/11/2026 (Bắc fixes the UI of every module for iteration 2 – Admin left menu, trip-space left menu and smooth navigation, expense page, home page – and the open AI / map items of Tùng: google-genai removal, map tiles through the server, category place search; logic and tests stay with the keepers). Before: 07/11/2026 (supervisor: iteration 3 = advertising, re-testing and small parts outside the main flow; iteration 2 = main flow
 and group content; moved to iteration 3: UC066 new-owner vote, history / ratings / recommended trips, JOB-03, WebSocket chat). Update this file in the same Pull Request as any change of
 module, keeper or tables.
 
@@ -18,16 +18,16 @@ module, keeper or tables.
 | `itinerary` | Bắc | Bắc: UC026 – UC040 my itineraries, activities, transport (iter 1); UC046 – UC050 publish, share, copy (iter 2) · AI parts UC041 – UC045 through the `ai` module (Tùng, iter 2) | trips, itinerary_days, activities, budget_items, transports, feasibility_checks |
 | `member` | Bắc | Bắc: UC020 – UC022, UC057, UC059, UC060, UC063 – UC065, UC101 – UC107, UC111 (iter 2), UC066 (iter 3); TripPermissionService for every trip module | trip_members, invitations, owner_elections, owner_election_votes, trip_criteria, itinerary_reviews, review_votes |
 | `ai` | Tùng | Tùng: UC041, UC042, UC044, UC045, API-01, AI training (iter 2) · UC043 feasibility check with Tỉnh (iter 2) | – (saves through the itinerary services) |
-| `place` | Tỉnh | Tỉnh: UC031 place search, UC058 trip route (iter 1, coded 29/10 – Tùng reviews), UC061, UC062 live location (iter 2); Google Maps clients API-02 – API-05 | places, location_shares |
+| `place` | Tỉnh | Tỉnh: UC031 place search, UC058 trip route (iter 1, coded 29/10 – Tùng reviews), UC061, UC062 live location (iter 2); Google Maps clients API-02 – API-05 · Bắc: map tiles through the server, category search (DEF-16, DEF-17, 12/11), PlaceStatsService for the home page | places, location_shares |
 | `discovery` | Tỉnh | Tỉnh: UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 public trips, match score, favourites, join requests (iter 2) | join_requests, favorite_trips |
 | `community` | Long | Long: UC068 – UC070, UC112, UC113 chat and activity suggestions; posts, comments, album (part of UC071 – UC096) (iter 2) | posts, photos, comments, messages |
 | `groupplan` | Long | Long: activity suggestions (iter 2) · Tỉnh: polls, notes, checklist (part of UC071 – UC096, iter 2; Long reviews) | activity_suggestions, polls, poll_options, poll_votes, checklist_items, group_notes |
-| `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 2) | expenses, expense_shares, settlements |
+| `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 2) · Bắc: page layout SCR-31 (W10-3.17, 12/11) | expenses, expense_shares, settlements |
 | `history` | Bắc | Long: UC055, UC056, UC067, UC117, UC118 trip history, ratings, recommended trips (iter 3; Bắc keeps the module and reviews, decided 11/11) | companion_reviews, recommended_trips |
 | `notification` | Long | Tỉnh: NotificationService used by every module (iter 1) · Ánh: notification page UC018 (iter 1) | notifications |
-| `admin` | Tỉnh | Tỉnh: UC025, UC120 – UC122, UC126 – UC132 reports, users (iter 2) · Bắc: UC119 overview and analytics tab (iter 2, moved 05/11), UC123 – UC125 ID verification review, JOB-05 (iter 1) | report_categories, violation_reports |
+| `admin` | Tỉnh | Tỉnh: UC025, UC120 – UC122, UC126 – UC132 reports, users (iter 2) · Bắc: UC119 overview and analytics tab (iter 2, moved 05/11), UC123 – UC125 ID verification review, JOB-05 (iter 1) · Bắc: Admin layout with the left menu (W10-3.18, 12/11) | report_categories, violation_reports |
 | `advertising` | Bắc | Bắc: UC144 – UC150 Admin side, revenue tab, cycle closing (built 05/11) · UC133 – UC143 partner side (iter 3) · Tùng: banner display by province / city and statistics (iter 3; Bắc keeps the module, decided 11/11) | partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats |
-| `common` | Tỉnh: `config`, `security`, `exception`, `mail` (API-06), `storage`, `job`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | Tỉnh: security, file storage, error pages (iter 1) · Bắc: SCR-01 landing page links and search box (iter 1, 29/10) | – |
+| `common` | Tỉnh: `config`, `security`, `exception`, `mail` (API-06), `storage`, `job`, `util` · Long: `web`, `templates/layout`, `static/css`, `static/img` | Tỉnh: security, file storage, error pages (iter 1) · Bắc: SCR-01 landing page links and search box (iter 1, 29/10), home page redone, smooth navigation `static/js/nav.js`, trip-space menu `itinerary/fragments/trip-nav` (W10-3.16, 3.19, 12/11) | – |
 
 Ánh owns no module: Ánh writes the system test cases, runs the system / integration / regression
 tests and codes the notification page. Everybody writes the unit tests of the code they write.
