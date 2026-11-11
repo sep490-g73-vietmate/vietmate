@@ -1,374 +1,324 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <th:block th:replace="~{layout/head :: common}"></th:block>
-  <title>VietMate – Lên lịch trình du lịch nhóm cùng AI</title>
-  <style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style>
-</head>
-<!-- SCR-01 Landing Page | module: common (keeper Tỉnh) | coded by Bắc (29/10). Links go to the real pages; trip cards are still static sample data. -->
-<body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-[72px] max-w-[1440px] mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-space-xl"><a class="flex items-center gap-space-sm" th:href="@{/}" href="/"><img alt="" class="h-8 w-auto object-contain" th:src="@{/images/logo-icon.svg}" src="/images/logo-icon.svg"><span class="font-headline-sm text-headline-sm text-primary-container tracking-tight">VietMate</span></a><nav class="hidden md:flex items-center gap-space-lg" data-active-classes="text-primary-container font-semibold"><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors" th:href="@{/discover}" href="/discover">Khám phá chuyến đi</a></nav></div><div class="flex items-center gap-space-md"><a class="px-space-md py-space-sm rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-primary-container hover:bg-surface-container transition-all" th:href="@{/sign-in}" href="/sign-in">Đăng nhập</a><a class="px-space-lg py-space-sm rounded-xl font-label-lg text-label-lg bg-primary-container text-on-primary hover:bg-primary shadow-sm transition-all flex items-center justify-center" th:href="@{/register}" href="/register">Đăng ký</a></div></div></header><main class="w-full pt-[72px] min-h-[calc(100vh-280px)] bg-background"><div class="flex flex-col w-full">
-<!-- Top Hero Visual Zone -->
-<section class="relative w-full bg-gradient-to-b from-surface-container-low/60 to-background overflow-hidden pb-12">
-<div class="max-w-[1440px] mx-auto px-margin pt-10 md:pt-14">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-<!-- Left Hero Content Column -->
-<div class="lg:col-span-6 flex flex-col items-start pr-0 lg:pr-4">
-<div class="inline-flex items-center gap-space-xs px-3.5 py-1.5 rounded-full bg-primary-fixed text-primary font-label-md text-label-md mb-6 shadow-sm">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-<span>Nền tảng du lịch AI thông minh số 1 Việt Nam</span>
-</div>
-<h1 class="font-display-lg text-display-lg text-on-background tracking-tight mb-6">
-            Lên lịch trình cùng AI, tìm bạn đồng hành phù hợp
-          </h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant mb-8 max-w-xl leading-relaxed">
-            Khám phá Việt Nam cùng những người bạn cùng gu. Tự động tối ưu chi phí, lịch trình thông minh chỉ trong vài giây.
-          </p>
-<div class="flex flex-wrap items-center gap-space-md mb-8">
-<a class="inline-flex items-center gap-2 bg-primary-container text-on-primary font-label-lg text-label-lg px-7 py-3.5 rounded-xl shadow-md hover:bg-primary transition-all" th:href="@{/register}" href="/register">
-<span>Bắt đầu miễn phí</span>
-<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
-</a>
-<a class="inline-flex items-center gap-2 bg-secondary-container/50 text-primary font-label-lg text-label-lg px-7 py-3.5 rounded-xl hover:bg-secondary-container transition-all" th:href="@{/discover}" href="/discover">
-<span class="material-symbols-outlined text-[20px]">explore</span>
-<span>Khám phá chuyến đi</span>
-</a>
-</div>
-<!-- Trust Signals & Social Proof -->
-<div class="flex items-center gap-4 pt-4 border-t border-outline-variant/30 w-full max-w-lg">
-<div class="flex -space-x-2">
-<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs font-semibold ring-2 ring-surface-container-lowest">TL</div>
-<div class="w-9 h-9 rounded-full bg-secondary text-on-primary flex items-center justify-center text-xs font-semibold ring-2 ring-surface-container-lowest">QN</div>
-<div class="w-9 h-9 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center text-xs font-semibold ring-2 ring-surface-container-lowest">HA</div>
-<div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center text-xs font-medium ring-2 ring-surface-container-lowest">+5k</div>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center text-amber-500 text-[14px]">
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="font-title-md text-title-md text-on-background ml-1.5 font-semibold">4.9/5</span>
-</div>
-<span class="font-label-md text-label-md text-on-surface-variant">Từ hơn 25.000 đánh giá cộng đồng xê dịch</span>
-</div>
-</div>
-</div>
-<!-- Right Hero Photo Feature -->
-<div class="lg:col-span-6 relative mt-6 lg:mt-0">
-<div class="relative w-full h-[460px] rounded-2xl overflow-hidden shadow-2xl bg-surface-container-high">
-<img alt="Toàn cảnh Vịnh Hạ Long trong hoàng hôn với du thuyền buồm nâu lướt trên làn nước xanh ngọc bích" class="w-full h-full object-cover transition-transform duration-700 hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQfbI1KTsY4iGiVRSBVr4pM6XRxYM-IKyHpxi9BOg8xlbYCI2o_cGJ4ePwp_DdV9rro-t8BaJF-sw7ZVIhHVQOlhCJeLiVyHPq6lktkrAKPg1Cv4u-I2Ch6S4k-HYgN9WT9MYfRkUgLAWILu0ueDePU4wxkvTvRKyZJHx1Q_Ks28zBhl8rR5spSOQr3pd8Tifo6_nF49-46DwMr0t9yTsg68HPIrJSgZz9mD_DVE5RoDiKOSJ5CHh_uQ">
-<div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none"></div>
-<!-- Location pill overlay -->
-<div class="absolute bottom-5 left-5 right-5 flex items-center justify-between text-white backdrop-blur-md bg-black/40 p-4 rounded-xl">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center">
-<span class="material-symbols-outlined text-[22px]">location_on</span>
-</div>
-<div>
-<h3 class="font-title-md text-title-md font-semibold text-white">Vịnh Hạ Long, Quảng Ninh</h3>
-<p class="font-body-sm text-body-sm text-white/80">Kỳ quan thiên nhiên thế giới • Tuyến du lịch hot nhất 2025</p>
-</div>
-</div>
-<span class="hidden sm:inline-flex px-3 py-1 bg-white/20 text-white rounded-full font-label-sm text-label-sm font-medium">Top Điểm Đến</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 2: Floating Search Bar -->
-<section class="max-w-[1440px] mx-auto px-margin w-full -mt-10 relative z-30">
-<form method="get" th:action="@{/discover}" action="/discover" class="bg-surface-container-lowest rounded-2xl shadow-xl p-4 md:p-5 flex flex-col md:flex-row items-stretch md:items-center gap-4 max-w-4xl mx-auto">
-<!-- Destination Field -->
-<div class="flex-1 flex items-center gap-3 px-4 py-3 bg-surface-container-low rounded-xl">
-<span class="material-symbols-outlined text-primary-container text-[24px]">location_on</span>
-<div class="flex flex-col flex-1 min-w-0">
-<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Điểm đến</label>
-<input class="bg-transparent border-none p-0 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none truncate" name="q" placeholder="Bạn muốn đi đâu? (Đà Nẵng, Phú Quốc, Hội An...)" type="text">
-</div>
-</div>
-<!-- Dates Field -->
-<div class="flex-1 flex items-center gap-3 px-4 py-3 bg-surface-container-low rounded-xl">
-<span class="material-symbols-outlined text-primary-container text-[24px]">calendar_month</span>
-<div class="flex flex-col flex-1 min-w-0">
-<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Thời gian</label>
-<input class="bg-transparent border-none p-0 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none truncate" name="from" title="Ngày khởi hành từ" type="date">
-</div>
-</div>
-<!-- Action Button -->
-<button type="submit" class="bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg px-8 py-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all self-stretch md:self-auto">
-<span class="material-symbols-outlined text-[20px]">search</span>
-<span>Tìm chuyến đi</span>
-</button>
-</form>
-<div class="max-w-4xl mx-auto mt-3 flex flex-wrap items-center gap-2 font-label-sm text-label-sm text-on-surface-variant">
-<span>🔥 Xu hướng:</span>
-<a class="px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm hover:text-primary" th:href="@{/discover(q='Đà Lạt')}" href="/discover">Đà Lạt</a>
-<a class="px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm hover:text-primary" th:href="@{/discover(q='Phú Quốc')}" href="/discover">Phú Quốc</a>
-<a class="px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm hover:text-primary" th:href="@{/discover(q='Hà Giang')}" href="/discover">Hà Giang</a>
-<a class="px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm hover:text-primary" th:href="@{/discover(q='Hội An')}" href="/discover">Hội An</a>
-<a class="px-3 py-1 rounded-full bg-surface-container-lowest shadow-sm hover:text-primary" th:href="@{/discover(q='Quy Nhơn')}" href="/discover">Quy Nhơn</a>
-</div>
-</section>
-<!-- Section 3: Chuyến đi đề xuất từ cộng đồng -->
-<section class="max-w-[1440px] mx-auto px-margin w-full pt-20 pb-16">
-<div class="flex items-center justify-between mb-8">
-<div>
-<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Cộng đồng du lịch</span>
-<h2 class="font-headline-lg text-headline-lg text-on-background mt-1">Chuyến đi đề xuất từ cộng đồng</h2>
-</div>
-<a class="group flex items-center gap-1.5 font-title-md text-title-md text-primary-container hover:text-primary transition-colors" th:href="@{/discover}" href="/discover">
-<span>Xem tất cả</span>
-<span class="material-symbols-outlined text-[20px] transition-transform group-hover:translate-x-1">arrow_forward</span>
-</a>
-</div>
-<!-- 3 Trip Cards Grid -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-<!-- Trip 1: Hội An - Đà Nẵng -->
-<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
-<div class="relative h-56 overflow-hidden">
-<img alt="Phố cổ Hội An rực rỡ lồng đèn dọc bờ sông Hoài huyền ảo vào ban đêm" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfTEPwqw3e7uUyMnbTuw8HDl5AwiKjJOiPJXPhcNVhRIbbpNFPaI9Ve9a4iFRmpLo6jT4y4t7sRCVR72kjQz4TRNwM3nbENzWRwycEVmtTAQ5i8Mtua0VNUdPt17J5aosquzLeZlDOKdeTRz2SqgNP652p4maI6WfgQOZd5sBTg3VQQZ_hJh4bejRy1XsMEpIeypu2IaexsGvjbLyQ5rkDnXMAdOuwdOtP_vkDclB_y6EyE2q3iW-mHA">
-<div class="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1 rounded-full font-label-md text-label-md font-semibold text-primary">
-            Hội An - Đà Nẵng
+<!-- SCR-01 Landing Page (UC006). Redone W10-3.16 (supervisor 08/11: livelier home page; Bắc 12/11: intro first,
+     then "create your own trip", then the other parts). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lập kế hoạch du lịch cùng nhóm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('home')}"></header>
+<style>
+  .ld { --ld-blue: #1d4ed8; --ld-sky: #0ea5e9; --ld-teal: #14b8a6; --ld-sun: #f59e0b; --ld-ink: #0f172a; }
+  .ld section { padding: 72px 0; }
+  .ld h2 { font-size: 32px; line-height: 40px; margin: 6px 0 10px; color: var(--ld-ink); }
+  .ld-kicker { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ld-blue); }
+  .ld-lead { color: var(--vm-text-2); font-size: 17px; line-height: 28px; max-width: 640px; margin: 0; }
+  .ld-center { text-align: center; } .ld-center .ld-lead { margin: 0 auto; }
+
+  /* 1. Intro */
+  .ld-hero { position: relative; overflow: hidden; min-height: calc(100vh - var(--vm-header-h)); display: flex; align-items: center;
+             padding: 48px 0 140px !important; color: #fff;
+             background: radial-gradient(circle at 80% 20%, rgba(255,255,255,.18), transparent 40%),
+                         linear-gradient(160deg, #1e3a8a 0%, #1d4ed8 35%, #0ea5e9 75%, #5eead4 100%); }
+  .ld-hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 48px; align-items: center; position: relative; z-index: 2; }
+  .ld-hero h1 { font-size: 52px; line-height: 60px; margin: 14px 0 18px; color: #fff; letter-spacing: -.02em; }
+  .ld-hero h1 em { font-style: normal; color: #fde68a; }
+  .ld-hero p { font-size: 18px; line-height: 30px; opacity: .92; margin: 0 0 28px; max-width: 560px; }
+  .ld-pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3);
+             padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .ld-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .ld-btn-main { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: var(--ld-blue); font-weight: 700; font-size: 18px;
+                 padding: 16px 28px; border-radius: 14px; text-decoration: none; box-shadow: 0 12px 30px rgba(15,23,42,.25); transition: transform .15s, box-shadow .15s; }
+  .ld-btn-main:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(15,23,42,.3); }
+  .ld-btn-ghost { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; padding: 15px 22px; border-radius: 14px;
+                  border: 1px solid rgba(255,255,255,.5); text-decoration: none; transition: background .15s; }
+  .ld-btn-ghost:hover { background: rgba(255,255,255,.12); }
+  .ld-hero__note { margin-top: 14px; font-size: 14px; opacity: .85; }
+  .ld-search { margin-top: 30px; display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 14px; max-width: 520px; box-shadow: 0 10px 24px rgba(15,23,42,.18); }
+  .ld-search input { flex: 1; border: 0; font: inherit; font-size: 15px; padding: 10px 12px; outline: none; color: var(--ld-ink); min-width: 0; border-radius: 10px; }
+  .ld-search button { border: 0; background: var(--ld-blue); color: #fff; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
+
+  /* demo itinerary card on the right */
+  .ld-demo { position: relative; }
+  .ld-card { background: #fff; color: var(--ld-ink); border-radius: 18px; padding: 18px 20px; box-shadow: 0 24px 50px rgba(15,23,42,.3); }
+  .ld-card__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .ld-card__top b { font-size: 16px; }
+  .ld-score { width: 52px; height: 52px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+              background: #dcfce7; color: #15803d; border: 2px solid #86efac; font-weight: 800; line-height: 1; }
+  .ld-score small { font-size: 9px; font-weight: 600; }
+  .ld-stop { display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px dashed #e2e8f0; font-size: 14px; }
+  .ld-stop span:first-child { width: 46px; color: #64748b; font-weight: 600; font-size: 13px; }
+  .ld-stop i { font-style: normal; width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eff6ff; }
+  .ld-float { position: absolute; background: #fff; color: var(--ld-ink); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 600;
+              box-shadow: 0 14px 30px rgba(15,23,42,.25); display: flex; align-items: center; gap: 8px; animation: ld-bob 4s ease-in-out infinite; }
+  .ld-float--a { top: -22px; right: -14px; }
+  .ld-float--b { bottom: -26px; left: -22px; animation-delay: 1.5s; }
+  @keyframes ld-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .ld-hills { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; line-height: 0; }
+  .ld-hills svg { width: 100%; height: 160px; display: block; }
+  .ld-scroll { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; color: var(--ld-blue); font-size: 13px; font-weight: 600;
+               text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .ld-scroll b { animation: ld-bob 2s ease-in-out infinite; font-size: 18px; }
+
+  /* 2. Numbers */
+  .ld-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -40px !important; position: relative; z-index: 3; }
+  .ld-stat { background: #fff; border: 1px solid var(--vm-border); border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
+  .ld-stat b { display: block; font-size: 30px; color: var(--ld-blue); }
+  .ld-stat span { color: var(--vm-text-3); font-size: 14px; }
+
+  /* 3. Steps */
+  .ld-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 36px; counter-reset: step; }
+  .ld-step { position: relative; background: #fff; border: 1px solid var(--vm-border); border-radius: 18px; padding: 24px 20px; transition: transform .2s, box-shadow .2s; }
+  .ld-step:hover { transform: translateY(-4px); box-shadow: 0 16px 32px rgba(15,23,42,.08); }
+  .ld-step::before { counter-increment: step; content: counter(step); position: absolute; top: 16px; right: 18px; font-size: 40px; font-weight: 800; color: #eef2ff; }
+  .ld-step__icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin-bottom: 14px; }
+  .ld-step h3 { margin: 0 0 8px; font-size: 18px; }
+  .ld-step p { margin: 0; color: var(--vm-text-2); font-size: 14px; line-height: 22px; }
+
+  /* 4. Open trips */
+  .ld-soft { background: linear-gradient(180deg, #f8fafc, #eef6ff); }
+  .ld-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .ld-link { color: var(--ld-blue); font-weight: 600; text-decoration: none; }
+  .ld-trips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .ld-trip { background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid var(--vm-border); display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+  .ld-trip:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(15,23,42,.1); }
+  .ld-trip__cover { height: 130px; position: relative; display: flex; align-items: flex-end; padding: 14px 16px; color: #fff; }
+  .ld-trip__cover b { font-size: 18px; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  .ld-trip__slots { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92); color: #b45309; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .ld-cover-0 { background: linear-gradient(135deg, #2563eb, #06b6d4); } .ld-cover-1 { background: linear-gradient(135deg, #f97316, #f43f5e); }
+  .ld-cover-2 { background: linear-gradient(135deg, #10b981, #0ea5e9); } .ld-cover-3 { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+  .ld-trip__body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .ld-trip__body h3 { margin: 0; font-size: 16px; }
+  .ld-trip__meta { color: var(--vm-text-3); font-size: 13px; }
+  .ld-trip__foot { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .ld-empty { background: #fff; border: 1px dashed var(--vm-border); border-radius: 18px; padding: 28px; text-align: center; color: var(--vm-text-2); }
+
+  /* 5. Destinations */
+  .ld-dests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+  .ld-dest { position: relative; height: 130px; border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .2s; }
+  .ld-dest:hover { transform: scale(1.03); }
+  .ld-dest b { font-size: 18px; } .ld-dest span { font-size: 13px; opacity: .9; }
+  .ld-dest::after { content: ''; position: absolute; right: -20px; top: -20px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.15); }
+  .ld-dest-0 { background: linear-gradient(135deg, #0ea5e9, #2563eb); } .ld-dest-1 { background: linear-gradient(135deg, #14b8a6, #059669); }
+  .ld-dest-2 { background: linear-gradient(135deg, #f59e0b, #ef4444); } .ld-dest-3 { background: linear-gradient(135deg, #a855f7, #6366f1); }
+  .ld-dest-4 { background: linear-gradient(135deg, #ec4899, #f97316); } .ld-dest-5 { background: linear-gradient(135deg, #22c55e, #0ea5e9); }
+  .ld-dest-6 { background: linear-gradient(135deg, #64748b, #0f172a); } .ld-dest-7 { background: linear-gradient(135deg, #06b6d4, #8b5cf6); }
+
+  /* 6. Group features */
+  .ld-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 30px; }
+  .ld-feat { display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid var(--vm-border); border-radius: 16px; padding: 18px; }
+  .ld-feat i { font-style: normal; font-size: 24px; width: 46px; height: 46px; border-radius: 12px; background: #eff6ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ld-feat h3 { margin: 0 0 4px; font-size: 16px; } .ld-feat p { margin: 0; font-size: 14px; color: var(--vm-text-2); line-height: 21px; }
+
+  /* 7. Final call */
+  .ld-final { border-radius: 24px; padding: 44px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+              background: linear-gradient(120deg, #1d4ed8, #0ea5e9 60%, #14b8a6); }
+  .ld-final h2 { color: #fff; margin: 0 0 8px; } .ld-final p { margin: 0; opacity: .92; }
+
+  /* reveal on scroll */
+  .ld-anim .ld-reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .ld-anim .ld-reveal.is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .ld-anim .ld-reveal { opacity: 1; transform: none; transition: none; } .ld-float, .ld-scroll b { animation: none; } }
+
+  @media (max-width: 960px) {
+    .ld-hero__grid { grid-template-columns: 1fr; }
+    .ld-hero h1 { font-size: 38px; line-height: 46px; }
+    .ld-demo { max-width: 440px; }
+    .ld-stats, .ld-dests { grid-template-columns: repeat(2, 1fr); }
+    .ld-steps { grid-template-columns: repeat(2, 1fr); }
+    .ld-trips, .ld-feats { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .ld section { padding: 52px 0; }
+    .ld-steps { grid-template-columns: 1fr; }
+    .ld-float--a { right: 4px; } .ld-float--b { left: 4px; }
+    .ld-final { padding: 28px; }
+  }
+</style>
+
+<main class="vm-main ld">
+  <!-- 1. Intro -->
+  <section class="ld-hero">
+    <div class="vm-container ld-hero__grid">
+      <div>
+        <span class="ld-pill">✨ Lên kế hoạch thông minh cho gia đình và bạn bè</span>
+        <h1>Chuyến đi của nhóm bạn,<br><em>lên kế hoạch trong vài phút</em></h1>
+        <p>VietMate gợi ý lịch trình bằng AI, kiểm tra giờ mở cửa, quãng đường và ngân sách, rồi để cả nhóm cùng duyệt, nhắn tin và chia chi phí ở một nơi.</p>
+        <div class="ld-cta">
+          <a class="ld-btn-main" th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng của bạn</a>
+          <a class="ld-btn-ghost" th:href="@{/discover}">Khám phá chuyến đi →</a>
+        </div>
+        <p class="ld-hero__note">Miễn phí. Chưa có tài khoản? Bạn đăng ký nhanh rồi quay lại đúng trang tạo chuyến đi.</p>
+        <form class="ld-search" th:action="@{/discover}" method="get" role="search">
+          <input name="q" placeholder="Bạn muốn đi đâu? Đà Lạt, Hội An, Hà Giang…" aria-label="Điểm đến">
+          <button type="submit">Tìm chuyến</button>
+        </form>
+      </div>
+
+      <div class="ld-demo" aria-hidden="true">
+        <div class="ld-card">
+          <div class="ld-card__top">
+            <div><small style="color:#64748b;">Ví dụ lịch trình</small><br><b>Đà Lạt 3 ngày · Ngày 1</b></div>
+            <div class="ld-score">92<small>/100</small></div>
           </div>
-<div class="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full font-label-sm text-label-sm text-white flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">schedule</span>
-<span>4 ngày 3 đêm</span>
-</div>
-</div>
-<div class="p-6 flex flex-col flex-1 justify-between">
-<div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 line-clamp-1 group-hover:text-primary-container transition-colors">
-              Hành trình hoài niệm Phố Hội &amp; Đà Thành
-            </h3>
-<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-4 leading-relaxed">
-              Khám phá phố cổ rực rỡ đèn lồng, ẩm thực miền Trung và ngắm hoàng hôn sông Hoài cùng bạn bè.
-            </p>
-</div>
-<div class="pt-4 border-t border-surface-container flex items-center justify-between">
-<span class="font-label-md text-label-md text-error flex items-center gap-1 font-medium">
-              ❤️ 342 yêu thích
-            </span>
-<a class="font-label-lg text-label-lg text-primary-container group-hover:translate-x-0.5 transition-transform font-medium flex items-center gap-1" th:href="@{/discover}" href="/discover">
-<span>Xem chi tiết</span>
-<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-<!-- Trip 2: Vịnh Hạ Long -->
-<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
-<div class="relative h-56 overflow-hidden">
-<img alt="Vịnh Hạ Long với khung cảnh núi đá vôi hùng vĩ giữa làn nước ngọc bích" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQfbI1KTsY4iGiVRSBVr4pM6XRxYM-IKyHpxi9BOg8xlbYCI2o_cGJ4ePwp_DdV9rro-t8BaJF-sw7ZVIhHVQOlhCJeLiVyHPq6lktkrAKPg1Cv4u-I2Ch6S4k-HYgN9WT9MYfRkUgLAWILu0ueDePU4wxkvTvRKyZJHx1Q_Ks28zBhl8rR5spSOQr3pd8Tifo6_nF49-46DwMr0t9yTsg68HPIrJSgZz9mD_DVE5RoDiKOSJ5CHh_uQ">
-<div class="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1 rounded-full font-label-md text-label-md font-semibold text-primary">
-            Vịnh Hạ Long
+          <div class="ld-stop"><span>08:00</span><i>☕</i><div>Cà phê sáng bên hồ Xuân Hương</div></div>
+          <div class="ld-stop"><span>09:30</span><i>🌸</i><div>Vườn hoa thành phố · 10 phút đi xe</div></div>
+          <div class="ld-stop"><span>12:00</span><i>🍜</i><div>Ăn trưa: bánh căn, lẩu gà lá é</div></div>
+          <div class="ld-stop"><span>14:30</span><i>⛰</i><div>Đồi chè Cầu Đất · 45 phút đi xe</div></div>
+          <div class="ld-stop"><span>18:30</span><i>🌙</i><div>Chợ đêm Đà Lạt</div></div>
+        </div>
+        <div class="ld-float ld-float--a">✅ 4/5 thành viên đã đồng ý</div>
+        <div class="ld-float ld-float--b">💰 Mỗi người 1.250.000 đ</div>
+      </div>
+    </div>
+    <div class="ld-hills">
+      <svg viewBox="0 0 1440 160" preserveAspectRatio="none">
+        <path d="M0 110 C 200 40, 380 140, 620 80 S 1020 20, 1240 90 S 1440 70, 1440 70 L1440 160 L0 160 Z" fill="rgba(255,255,255,.25)"/>
+        <path d="M0 130 C 240 80, 460 160, 720 110 S 1180 70, 1440 120 L1440 160 L0 160 Z" fill="#f7f9fb"/>
+      </svg>
+    </div>
+    <a class="ld-scroll" href="#how">Xem VietMate làm được gì<b>↓</b></a>
+  </section>
+
+  <!-- 2. Numbers -->
+  <div class="vm-container">
+    <div class="ld-stats ld-reveal">
+      <div class="ld-stat"><b th:text="${stats.places > 0} ? ${#numbers.formatInteger(stats.places, 1, 'POINT')} + '+' : '–'">3.700+</b><span>địa điểm được gợi ý</span></div>
+      <div class="ld-stat"><b th:text="${stats.provinces > 0} ? ${stats.provinces} : '–'">36</b><span>tỉnh, thành phố</span></div>
+      <div class="ld-stat"><b th:text="${openTripCount}">3</b><span>chuyến đang tuyển thành viên</span></div>
+      <div class="ld-stat"><b>48h</b><span>để cả nhóm duyệt lịch trình</span></div>
+    </div>
+  </div>
+
+  <!-- 3. How it works -->
+  <section id="how">
+    <div class="vm-container">
+      <div class="ld-center ld-reveal">
+        <span class="ld-kicker">Cách VietMate hoạt động</span>
+        <h2>Từ ý tưởng đến chuyến đi, chỉ 4 bước</h2>
+        <p class="ld-lead">Không còn bảng tính, tin nhắn rời rạc và những lịch trình không đi kịp.</p>
+      </div>
+      <div class="ld-steps">
+        <div class="ld-step ld-reveal">
+          <div class="ld-step__icon" style="background:#eff6ff;">🤖</div>
+          <h3>Tạo lịch trình</h3>
+          <p>Chọn điểm đến, số ngày, ngân sách và sở thích; AI gợi ý từng ngày, hoặc bạn tự sắp xếp.</p>
+        </div>
+        <div class="ld-step ld-reveal">
+          <div class="ld-step__icon" style="background:#ecfdf5;">🔍</div>
+          <h3>Kiểm tra khả thi</h3>
+          <p>Hệ thống báo trùng giờ, quãng đường quá xa, nơi đóng cửa hay vượt ngân sách trước khi bạn đi.</p>
+        </div>
+        <div class="ld-step ld-reveal">
+          <div class="ld-step__icon" style="background:#fff7ed;">👥</div>
+          <h3>Mời nhóm cùng duyệt</h3>
+          <p>Gửi lời mời hoặc liên kết; cả nhóm đồng ý hay yêu cầu sửa, quá nửa đồng ý là chốt.</p>
+        </div>
+        <div class="ld-step ld-reveal">
+          <div class="ld-step__icon" style="background:#fdf2f8;">💸</div>
+          <h3>Đi và chia chi phí</h3>
+          <p>Nhắn tin, bình chọn, checklist, chia sẻ vị trí; ghi chi tiêu và biết ngay ai cần trả ai.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Open trips -->
+  <section class="ld-soft">
+    <div class="vm-container">
+      <div class="ld-head ld-reveal">
+        <div>
+          <span class="ld-kicker">Đi cùng cộng đồng</span>
+          <h2>Chuyến đi đang tuyển thành viên</h2>
+          <p class="ld-lead">Trưởng nhóm đã xác minh danh tính mới được mở chuyến công khai.</p>
+        </div>
+        <a class="ld-link" th:href="@{/discover}">Xem tất cả chuyến đi →</a>
+      </div>
+      <div class="ld-empty ld-reveal" th:if="${#lists.isEmpty(openTrips)}">
+        Chưa có chuyến công khai nào đang tuyển thành viên. <a class="ld-link" th:href="@{/itineraries/new}">Tạo chuyến đi đầu tiên của bạn →</a>
+      </div>
+      <div class="ld-trips" th:unless="${#lists.isEmpty(openTrips)}">
+        <a class="ld-trip ld-reveal" th:each="t, st : ${openTrips}" th:href="@{/discover/{id}(id=${t.id})}" style="text-decoration:none;color:inherit;">
+          <div class="ld-trip__cover" th:classappend="'ld-cover-' + ${st.index % 4}">
+            <b th:text="${t.destination}">Đà Nẵng</b>
+            <span class="ld-trip__slots" th:if="${t.openSlots != null}" th:text="'Còn ' + ${t.openSlots} + ' chỗ'">Còn 2 chỗ</span>
           </div>
-<div class="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full font-label-sm text-label-sm text-white flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">schedule</span>
-<span>3 ngày 2 đêm</span>
-</div>
-</div>
-<div class="p-6 flex flex-col flex-1 justify-between">
-<div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 line-clamp-1 group-hover:text-primary-container transition-colors">
-              Hải trình ngắm kỳ quan &amp; tiệc BBQ hoàng hôn
-            </h3>
-<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-4 leading-relaxed">
-              Du thuyền ngắm vịnh di sản, chèo kayak hang Luồn và tiệc BBQ ngắm hoàng hôn trên boong tàu.
-            </p>
-</div>
-<div class="pt-4 border-t border-surface-container flex items-center justify-between">
-<span class="font-label-md text-label-md text-error flex items-center gap-1 font-medium">
-              ❤️ 518 yêu thích
-            </span>
-<a class="font-label-lg text-label-lg text-primary-container group-hover:translate-x-0.5 transition-transform font-medium flex items-center gap-1" th:href="@{/discover}" href="/discover">
-<span>Xem chi tiết</span>
-<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-<!-- Trip 3: Phú Quốc -->
-<article class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
-<div class="relative h-56 overflow-hidden">
-<img alt="Bãi cát trắng mịn và làn nước trong vắt ở đảo ngọc Phú Quốc" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2wl2GWtTZ5B-F1fYQR27ZdGT-Nj-CLgXfsdTnmMlTUDfrlDqPiGTWRAvvnFbN4IltQJtzC8ecPWNnE_qWWu3FxLTbmvYDWnlByaJVBW6VGHyOnE7ZOWAAb4VKgLaRTn3iFU5T9w5m9voL8g4LhL94hx6t1XIYrl9g7HlLI07LAQCy8M8wbyLAQJF7FtIvkd12FEPBhanZmMXvKnQ6fZnW_mUN9B6HHLgQSXPh0ZjfseVaMgGZKAtvqQ">
-<div class="absolute top-3 left-3 bg-surface-container-lowest/90 backdrop-blur-md px-3 py-1 rounded-full font-label-md text-label-md font-semibold text-primary">
-            Phú Quốc
+          <div class="ld-trip__body">
+            <h3 th:text="${t.title}">Đà Nẵng – Hội An 4 ngày</h3>
+            <div class="ld-trip__meta"
+                 th:text="${#temporals.format(t.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')} + ' · ' + ${t.days} + ' ngày'">20/11 – 23/11/2026 · 4 ngày</div>
+            <div class="ld-trip__meta" th:text="${t.members} + '/' + ${t.partySize} + ' thành viên · ' + (${t.budget != null} ? ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ/người' : 'chưa đặt ngân sách')">2/4 thành viên</div>
+            <div class="ld-trip__foot">
+              <span th:text="${t.ownerName} + (${t.ownerVerified} ? ' ✔' : '')">An ✔</span>
+              <span class="ld-link">Xem chuyến →</span>
+            </div>
           </div>
-<div class="absolute bottom-3 right-3 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full font-label-sm text-label-sm text-white flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">schedule</span>
-<span>4 ngày 3 đêm</span>
-</div>
-</div>
-<div class="p-6 flex flex-col flex-1 justify-between">
-<div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2 line-clamp-1 group-hover:text-primary-container transition-colors">
-              Đảo ngọc thiên đường &amp; ngắm hoàng hôn Bãi Sao
-            </h3>
-<p class="font-body-md text-body-md text-on-surface-variant line-clamp-2 mb-4 leading-relaxed">
-              Lặn ngắm san hô Hòn Mây Rút, trải nghiệm cáp treo vượt biển và tận hưởng hoàng hôn Bãi Sao.
-            </p>
-</div>
-<div class="pt-4 border-t border-surface-container flex items-center justify-between">
-<span class="font-label-md text-label-md text-error flex items-center gap-1 font-medium">
-              ❤️ 429 yêu thích
-            </span>
-<a class="font-label-lg text-label-lg text-primary-container group-hover:translate-x-0.5 transition-transform font-medium flex items-center gap-1" th:href="@{/discover}" href="/discover">
-<span>Xem chi tiết</span>
-<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</a>
-</div>
-</div>
-</article>
-</div>
-</section>
-<!-- Section 4: Chuyến đi đang tuyển thành viên -->
-<section class="w-full bg-surface-container-low/50 py-16">
-<div class="max-w-[1440px] mx-auto px-margin">
-<div class="flex flex-col mb-10">
-<div class="flex items-center gap-2 text-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-<span class="material-symbols-outlined text-[18px]">group_add</span>
-<span>Ghép nhóm dễ dàng</span>
-</div>
-<h2 class="font-headline-lg text-headline-lg text-on-background mt-1">Chuyến đi đang tuyển thành viên</h2>
-<p class="font-body-md text-body-md text-on-surface-variant mt-1">Tham gia nhóm cùng những người bạn đồng hành chung sở thích</p>
-</div>
-<!-- 3 Recruiter Cards Grid -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
-<!-- Public trips that still have open slots (UC006); empty when none is published -->
-<p class="md:col-span-2 lg:col-span-3 font-body-md text-body-md text-on-surface-variant" th:if="${#lists.isEmpty(openTrips)}">Chưa có chuyến đi công khai nào đang tuyển thành viên.</p>
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col" th:each="t, st : ${openTrips}">
-<div class="relative h-48 overflow-hidden">
-<img alt="" class="w-full h-full object-cover" th:src="${st.index % 3 == 0 ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuACJVmDc62MocDju2WZbJYhsp-677zkYEf1G1alf7pANBnFS_SCR1PpV5jizLPhIa-jqJCGVG4lyYghxruhfOxSnG_gPgdp7XGcpBDNh2Tqy9ZjmQtEPNcLSspmFTtCF3UCezrKdT0_5gUXt8n8LAnNTM7-TrFhM0fvHiE_q5iixNlo_MwtKUhSjt-qbLUklSjxlm1NqlEw_Obo8t7ooS1e4MKDmMMpu-mx-N6wv6HlFTCmRc5ktC1H_w' : (st.index % 3 == 1 ? 'https://lh3.googleusercontent.com/aida-public/AB6AXuAfTEPwqw3e7uUyMnbTuw8HDl5AwiKjJOiPJXPhcNVhRIbbpNFPaI9Ve9a4iFRmpLo6jT4y4t7sRCVR72kjQz4TRNwM3nbENzWRwycEVmtTAQ5i8Mtua0VNUdPt17J5aosquzLeZlDOKdeTRz2SqgNP652p4maI6WfgQOZd5sBTg3VQQZ_hJh4bejRy1XsMEpIeypu2IaexsGvjbLyQ5rkDnXMAdOuwdOtP_vkDclB_y6EyE2q3iW-mHA' : 'https://lh3.googleusercontent.com/aida-public/AB6AXuB2wl2GWtTZ5B-F1fYQR27ZdGT-Nj-CLgXfsdTnmMlTUDfrlDqPiGTWRAvvnFbN4IltQJtzC8ecPWNnE_qWWu3FxLTbmvYDWnlByaJVBW6VGHyOnE7ZOWAAb4VKgLaRTn3iFU5T9w5m9voL8g4LhL94hx6t1XIYrl9g7HlLI07LAQCy8M8wbyLAQJF7FtIvkd12FEPBhanZmMXvKnQ6fZnW_mUN9B6HHLgQSXPh0ZjfseVaMgGZKAtvqQ')}" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACJVmDc62MocDju2WZbJYhsp-677zkYEf1G1alf7pANBnFS_SCR1PpV5jizLPhIa-jqJCGVG4lyYghxruhfOxSnG_gPgdp7XGcpBDNh2Tqy9ZjmQtEPNcLSspmFTtCF3UCezrKdT0_5gUXt8n8LAnNTM7-TrFhM0fvHiE_q5iixNlo_MwtKUhSjt-qbLUklSjxlm1NqlEw_Obo8t7ooS1e4MKDmMMpu-mx-N6wv6HlFTCmRc5ktC1H_w">
-<div class="absolute top-3 left-3 bg-emerald-500 text-white px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-sm"
-     th:text="${t.budget != null} ? ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ' : 'Chưa đặt ngân sách'">Tiết kiệm</div>
-<div class="absolute top-3 right-3 bg-amber-500 text-white px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1" th:if="${t.openSlots != null}">
-<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
-<span th:text="'Còn ' + ${t.openSlots} + ' chỗ'">Còn 3 chỗ</span>
-</div>
-</div>
-<div class="p-6 flex flex-col flex-1 justify-between">
-<div>
-<div class="flex items-center justify-between gap-2 text-on-surface-variant font-label-md text-label-md mb-2">
-<span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
-<span th:text="${#temporals.format(t.startDate, 'dd/MM')} + ' - ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')}">15/11 - 18/11/2025</span></span>
-<span th:text="${t.days} + ' ngày'">4 ngày</span>
-</div>
-<h3 class="font-title-md text-title-md text-on-surface mb-1 font-semibold" th:text="${t.title}">Bà Nà Hills &amp; Đà Nẵng</h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mb-3" th:text="${t.destination} + ' · ' + ${t.members} + '/' + ${t.partySize} + ' thành viên'">Đà Nẵng</p>
-<div class="flex items-center gap-3 p-3 rounded-lg bg-surface-container-low mb-5">
-<div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-sm" th:text="${#strings.substring(t.ownerName, 0, 1)}">M</div>
-<div class="flex-1 min-w-0">
-<span class="font-title-md text-title-md text-on-surface font-medium truncate block" th:text="${t.ownerName}">Minh Trang</span>
-<p class="font-label-sm text-label-sm text-on-surface-variant" th:text="${t.ownerVerified} ? 'Trưởng nhóm · đã xác minh' : 'Trưởng nhóm'">Trưởng nhóm</p>
-</div>
-</div>
-</div>
-<a class="w-full py-3 bg-primary-container text-on-primary rounded-xl font-label-lg text-label-lg hover:bg-primary transition-colors flex items-center justify-center gap-2" th:href="@{/discover/{id}(id=${t.id})}" href="/discover">
-<span class="material-symbols-outlined text-[18px]">person_add</span>
-<span>Xem và tham gia</span>
-</a>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 5: Tính năng nổi bật -->
-<section class="max-w-[1440px] mx-auto px-margin w-full py-20">
-<div class="text-center max-w-2xl mx-auto mb-14">
-<span class="font-label-sm text-label-sm text-primary uppercase tracking-wider font-semibold">Công nghệ tiên phong</span>
-<h2 class="font-headline-lg text-headline-lg text-on-background mt-2">Tại sao chọn VietMate?</h2>
-<p class="font-body-md text-body-md text-on-surface-variant mt-2 leading-relaxed">
-        Công nghệ AI và công cụ kết nối nhóm hiện đại hàng đầu Việt Nam giúp mọi chuyến đi trở nên trọn vẹn và nhẹ nhàng hơn bao giờ hết.
-      </p>
-</div>
-<!-- 3 Bento Feature Cards -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-<!-- Feature 1: AI Planner -->
-<div class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-<div>
-<div class="w-14 h-14 rounded-2xl bg-primary-fixed flex items-center justify-center text-primary mb-6">
-<span class="material-symbols-outlined text-[30px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3">Lịch trình AI</h3>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-6">
-            Tự động thiết kế lịch trình tối ưu theo ngân sách và kiểm tra tính khả thi cung đường trong vài tích tắc.
-          </p>
-</div>
-<!-- Micro Visual: Interactive Algorithm Metric -->
-<div class="p-3.5 bg-surface-container-low rounded-xl flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
-<span class="font-label-sm text-label-sm text-on-surface font-medium">Tối ưu hoá chỉ trong</span>
-</div>
-<span class="font-title-md text-title-md text-primary font-bold">2.4s</span>
-</div>
-</div>
-<!-- Feature 2: Group Chat & Expense Splitting -->
-<div class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-<div>
-<div class="w-14 h-14 rounded-2xl bg-secondary-fixed flex items-center justify-center text-primary-container mb-6">
-<span class="material-symbols-outlined text-[30px]" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3">Chat và chia chi tiêu nhóm</h3>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-6">
-            Nhắn tin tương tác mượt mà, ghi nhận hóa đơn tức thì và thuật toán chia tiền sòng phẳng, rõ ràng không lo nhầm lẫn.
-          </p>
-</div>
-<!-- Micro Visual: Quick Bill Pill -->
-<div class="p-3.5 bg-surface-container-low rounded-xl flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-emerald-600 text-[20px]">check_circle</span>
-<span class="font-label-sm text-label-sm text-on-surface font-medium">Đã thanh toán cân bằng</span>
-</div>
-<span class="font-title-md text-title-md text-on-surface font-semibold">100% minh bạch</span>
-</div>
-</div>
-<!-- Feature 3: Matchmaking System -->
-<div class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
-<div>
-<div class="w-14 h-14 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-tertiary mb-6">
-<span class="material-symbols-outlined text-[30px]" style="font-variation-settings: 'FILL' 1;">diversity_1</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-3">Tìm bạn đồng hành phù hợp</h3>
-<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-6">
-            Hệ thống tính điểm tương thích Match Score (85% - 98%) dựa trên phong cách du lịch, thói quen sinh hoạt và ngân sách.
-          </p>
-</div>
-<!-- Micro Visual: Match score indicator -->
-<div class="p-3.5 bg-surface-container-low rounded-xl flex items-center justify-between">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-amber-500 text-[20px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span class="font-label-sm text-label-sm text-on-surface font-medium">Độ tương thích Gu</span>
-</div>
-<span class="font-title-md text-title-md text-primary-container font-bold">96% Hợp Gu</span>
-</div>
-</div>
-</div>
-</section>
-<!-- Section 6: Call to Action Band -->
-<section class="max-w-[1440px] mx-auto px-margin w-full pb-16">
-<div class="bg-gradient-to-r from-primary via-primary-container to-surface-tint rounded-3xl p-10 md:p-14 text-center text-on-primary shadow-xl relative overflow-hidden">
-<!-- Decorative Background Shapes -->
-<div class="absolute -top-16 -left-16 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-<div class="absolute -bottom-16 -right-16 w-64 h-64 bg-secondary-fixed/20 rounded-full blur-2xl pointer-events-none"></div>
-<div class="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
-<h2 class="font-headline-lg text-headline-lg font-bold text-white mb-4">
-          Bắt đầu chuyến đi mới ngay hôm nay
-        </h2>
-<p class="font-body-lg text-body-lg text-white/90 mb-8 max-w-xl leading-relaxed">
-          Hơn 50,000+ bạn trẻ đã tìm thấy những người bạn đồng hành tuyệt vời cùng VietMate.
-        </p>
-<div class="flex flex-wrap items-center justify-center gap-4">
-<a class="bg-white text-primary font-label-lg text-label-lg font-semibold px-8 py-3.5 rounded-xl hover:bg-surface-container transition-all shadow-md" th:href="@{/register}" href="/register">
-            Đăng ký miễn phí
-          </a>
-<a class="border border-white/40 text-white font-label-lg text-label-lg font-semibold px-8 py-3.5 rounded-xl hover:bg-white/10 transition-all" th:href="@{/discover}" href="/discover">
-            Khám phá chuyến đi
-          </a>
-</div>
-</div>
-</div>
-</section>
-</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.03)] pt-space-xl pb-space-lg"><div class="max-w-[1440px] mx-auto px-margin"><div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-space-xl"><div class="flex flex-col gap-space-sm"><div class="flex items-center gap-space-xs"><img alt="" class="h-7 w-auto object-contain" th:src="@{/images/logo-icon.svg}" src="/images/logo-icon.svg"><span class="font-headline-sm text-headline-sm text-primary-container">VietMate</span></div><p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs leading-relaxed">Nền tảng lập kế hoạch du lịch nhóm thông minh, kết nối bạn bè và khám phá vẻ đẹp Việt Nam cùng nhau.</p></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Về VietMate</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant">Giới thiệu</li><li class="font-body-sm text-body-sm text-on-surface-variant">Đội ngũ</li><li class="font-body-sm text-body-sm text-on-surface-variant">Cơ hội nghề nghiệp</li><li class="font-body-sm text-body-sm text-on-surface-variant">Báo chí &amp; Tin tức</li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Khám phá &amp; Kế hoạch</h4><ul class="flex flex-col gap-space-sm"><li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container transition-colors" th:href="@{/discover}" href="/discover">Chuyến đi cộng đồng</a></li><li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container transition-colors" th:href="@{/register}" href="/register">Lên lịch trình thông minh</a></li><li><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-primary-container transition-colors" th:href="@{/register}" href="/register">Chia sẻ chi phí nhóm</a></li></ul></div><div><h4 class="font-title-md text-title-md text-on-surface mb-space-md">Hỗ trợ &amp; Điều khoản</h4><ul class="flex flex-col gap-space-sm"><li class="font-body-sm text-body-sm text-on-surface-variant">Trung tâm trợ giúp</li><li class="font-body-sm text-body-sm text-on-surface-variant">Quy tắc cộng đồng</li><li class="font-body-sm text-body-sm text-on-surface-variant">Điều khoản dịch vụ</li><li class="font-body-sm text-body-sm text-on-surface-variant">Chính sách bảo mật</li></ul></div></div><div class="pt-space-md flex flex-col md:flex-row items-center justify-between gap-space-md bg-surface-container-low/40 rounded-xl px-space-md py-space-sm"><p class="font-body-sm text-body-sm text-on-surface-variant">© 2026 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</p><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-on-surface-variant">Facebook</span><span class="font-label-sm text-label-sm text-on-surface-variant">Instagram</span><span class="font-label-sm text-label-sm text-on-surface-variant">TikTok</span><span class="font-label-sm text-label-sm text-on-surface-variant">YouTube</span></div></div></div></footer></body></html>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Destinations -->
+  <section th:unless="${#lists.isEmpty(stats.topProvinces)}">
+    <div class="vm-container">
+      <div class="ld-center ld-reveal">
+        <span class="ld-kicker">Điểm đến</span>
+        <h2>Bạn muốn khám phá nơi nào?</h2>
+        <p class="ld-lead">Các tỉnh, thành có nhiều địa điểm nhất trong dữ liệu gợi ý của VietMate.</p>
+      </div>
+      <div class="ld-dests">
+        <a class="ld-dest ld-reveal" th:each="d, st : ${stats.topProvinces}" th:classappend="'ld-dest-' + ${st.index % 8}"
+           th:href="@{/discover(q=${d.province})}">
+          <b th:text="${d.province}">Hà Nội</b>
+          <span th:text="${#numbers.formatInteger(d.places, 1, 'POINT')} + ' địa điểm'">300 địa điểm</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Group features -->
+  <section class="ld-soft">
+    <div class="vm-container">
+      <div class="ld-center ld-reveal">
+        <span class="ld-kicker">Không gian nhóm</span>
+        <h2>Mọi thứ của chuyến đi ở cùng một chỗ</h2>
+      </div>
+      <div class="ld-feats">
+        <div class="ld-feat ld-reveal"><i>💬</i><div><h3>Nhắn tin nhóm</h3><p>Trao đổi, gửi ảnh và gợi ý hoạt động ngay trong chuyến đi.</p></div></div>
+        <div class="ld-feat ld-reveal"><i>📊</i><div><h3>Bình chọn</h3><p>Chọn quán ăn, giờ xuất phát hay điểm đến bằng một cuộc bình chọn.</p></div></div>
+        <div class="ld-feat ld-reveal"><i>☑</i><div><h3>Checklist &amp; ghi chú</h3><p>Phân công đồ mang theo, ghi lại thông tin chung của cả nhóm.</p></div></div>
+        <div class="ld-feat ld-reveal"><i>📍</i><div><h3>Chia sẻ vị trí</h3><p>Biết các thành viên đang ở đâu trên bản đồ khi đang đi.</p></div></div>
+        <div class="ld-feat ld-reveal"><i>💰</i><div><h3>Chia chi phí</h3><p>Ghi khoản chi, tự tính ai nợ ai với ít lần chuyển tiền nhất.</p></div></div>
+        <div class="ld-feat ld-reveal"><i>🛡</i><div><h3>Tin cậy</h3><p>Xác minh danh tính trưởng nhóm, đánh giá bạn đồng hành, báo cáo vi phạm.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Final call -->
+  <section>
+    <div class="vm-container">
+      <div class="ld-final ld-reveal">
+        <div>
+          <h2>Sẵn sàng cho chuyến đi tiếp theo?</h2>
+          <p>Tạo lịch trình, mời cả nhóm và để VietMate lo phần còn lại.</p>
+        </div>
+        <a class="ld-btn-main" th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng của bạn</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    // Blocks stay visible unless the observer really runs (it does not in hidden tabs or old browsers).
+    var main = document.querySelector('.ld'), items = document.querySelectorAll('.ld-reveal');
+    if (!main || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      main.classList.add('ld-anim');
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    items.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el); });
+  })();
+</script>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
