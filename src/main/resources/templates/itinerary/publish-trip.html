@@ -8,6 +8,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${trip.id}, 'publish', ${trip.status.name() == 'DRAFT'})}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/itineraries}">Lịch trình của tôi</a>
       <span class="vm-breadcrumb__sep">/</span>

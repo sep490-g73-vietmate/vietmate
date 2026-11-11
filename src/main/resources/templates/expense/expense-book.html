@@ -12,6 +12,7 @@
                toConfirm=${book.payments.?[status.name() == 'PENDING' and payeeId == __${book.viewerId}__]},
                waiting=${book.payments.?[status.name() == 'PENDING' and payerId == __${book.viewerId}__]}">
   <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${book.tripId}, 'expenses', false)}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/itineraries}">Lịch trình của tôi</a>
       <span class="vm-breadcrumb__sep">/</span>
