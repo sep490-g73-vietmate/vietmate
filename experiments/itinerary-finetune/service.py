@@ -46,7 +46,7 @@ class Engine:
             self.model = setting("OLLAMA_MODEL", "vietmate-itinerary")
             self.llm = Ollama(setting("OLLAMA_URL", "http://localhost:11434"), self.model)
         else:
-            self.model = setting("GEMINI_MODEL", "gemini-flash-latest")
+            self.model = setting("GEMINI_MODEL", "gemini-3.8-flash")
             self.llm = Gemini(self.model, rpm=60, tries=2, timeout=60)
         self.retriever = Retriever()
 

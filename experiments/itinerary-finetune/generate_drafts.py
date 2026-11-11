@@ -1,6 +1,6 @@
 """Step 2: let a Gemini model (the "teacher") write a draft itinerary for each scenario, then check it.
 
-Usage: python3 generate_drafts.py [--split train] [--limit 10] [--model gemini-flash-latest] [--rpm 8]
+Usage: python3 generate_drafts.py [--split train] [--limit 10] [--model gemini-3.8-flash] [--rpm 8]
 Needs GEMINI_API_KEY (environment or the project .env). Writes data/drafts/<split>/<id>.json and skips the
 ones already there, so a run stopped by the daily free-tier quota can be resumed the next day.
 
@@ -17,14 +17,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="train", choices=["train", "test"])
     ap.add_argument("--limit", type=int, default=0, help="stop after this many new drafts (0 = all)")
-    ap.add_argument("--model", default="gemini-flash-latest")
+    ap.add_argument("--model", default="gemini-3.8-flash")
+    ap.add_argument("--no-schema", action="store_true", help="plain JSON mode (faster, avoids schema timeout)")
     ap.add_argument("--rpm", type=float, default=8)
+    ap.add_argument("--timeout", type=int, default=60, help="timeout per request in seconds")
     args = ap.parse_args()
 
     by_id = {p["google_place_id"]: p for p in load_places()}
     out = os.path.join(HERE, "data", "drafts", args.split)
     os.makedirs(out, exist_ok=True)
-    gemini = Gemini(args.model, args.rpm)
+    gemini = Gemini(args.model, args.rpm, use_schema=not args.no_schema, timeout=args.timeout)
     try:
         run(args, gemini, by_id, out)
     except GeminiError as e:
