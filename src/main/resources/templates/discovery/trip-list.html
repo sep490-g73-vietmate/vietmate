@@ -43,8 +43,19 @@
         </select>
       </div>
       <div>
-        <label for="maxBudget">Ngân sách tối đa</label>
+        <label for="minBudget">Ngân sách từ</label>
+        <input id="minBudget" type="number" min="0" step="100000" name="minBudget" th:value="${filter.minBudget}" placeholder="đồng">
+      </div>
+      <div>
+        <label for="maxBudget">Ngân sách đến</label>
         <input id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="đồng">
+      </div>
+      <div>
+        <label for="minRating">Đánh giá trưởng nhóm từ</label>
+        <select id="minRating" name="minRating">
+          <option value="">Bất kỳ</option>
+          <option th:each="v : ${ {3.0, 3.5, 4.0, 4.5} }" th:value="${v}" th:selected="${filter.minRating == v}" th:text="${v} + ' ★'">4 ★</option>
+        </select>
       </div>
       <div>
         <label for="sort">Sắp xếp</label>
@@ -52,6 +63,7 @@
           <option value="soon" th:selected="${filter.sort == 'soon'}">Sắp khởi hành</option>
           <option value="new" th:selected="${filter.sort == 'new'}">Mới đăng</option>
           <option value="budget" th:selected="${filter.sort == 'budget'}">Ngân sách thấp</option>
+          <option value="match" th:selected="${filter.sort == 'match'}" sec:authorize="isAuthenticated()">Phù hợp nhất</option>
         </select>
       </div>
       <button class="vm-btn vm-btn--primary" type="submit">Tìm</button>
@@ -59,16 +71,16 @@
 
     <th:block th:if="${trips != null}">
       <p class="dc-sub" style="margin-bottom: 12px;" th:text="${trips.totalElements} + ' chuyến đi'">0 chuyến đi</p>
-      <p class="dc-empty" th:if="${trips.empty}">Không có chuyến đi phù hợp. Hãy thử bỏ bớt bộ lọc.</p>
+      <p class="dc-empty" th:if="${trips.empty}">Không tìm thấy kết quả phù hợp. Hãy thử bỏ bớt bộ lọc.</p>
       <div class="dc-grid">
         <th:block th:each="c : ${trips.content}"><div th:replace="~{discovery/fragments/discovery :: card(${c}, ${'/discover'})}"></div></th:block>
       </div>
       <div class="dc-pager" th:if="${trips.totalPages > 1}">
         <a th:if="${trips.hasPrevious()}"
-           th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},maxBudget=${filter.maxBudget},sort=${filter.sort},page=${trips.number - 1})}">← Trước</a>
+           th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},minRating=${filter.minRating},sort=${filter.sort},page=${trips.number - 1})}">← Trước</a>
         <span th:text="'Trang ' + ${trips.number + 1} + ' / ' + ${trips.totalPages}">Trang 1 / 2</span>
         <a th:if="${trips.hasNext()}"
-           th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},maxBudget=${filter.maxBudget},sort=${filter.sort},page=${trips.number + 1})}">Sau →</a>
+           th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},minRating=${filter.minRating},sort=${filter.sort},page=${trips.number + 1})}">Sau →</a>
       </div>
     </th:block>
   </div>

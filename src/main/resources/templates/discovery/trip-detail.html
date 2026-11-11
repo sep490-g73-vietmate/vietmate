@@ -97,6 +97,11 @@
             Yêu cầu gần nhất của bạn: <span th:replace="~{discovery/fragments/discovery :: request-status(${t.myRequest})}"></span>
             <div class="dc-sub" th:if="${t.myRequest.status.name() == 'PENDING' and !t.myRequest.overdue}"
                  th:text="'Hết hạn lúc ' + ${#temporals.format(t.myRequest.expiresAt, 'HH:mm dd/MM/yyyy')}">Hết hạn</div>
+            <!-- UC024: the request can also be withdrawn here (MSG09, then MSG89) -->
+            <form th:if="${t.myRequest.status.name() == 'PENDING' and !t.myRequest.overdue}" th:action="@{/join-requests/{id}/cancel(id=${t.myRequest.id})}"
+                  method="post" style="margin-top: 6px;" onsubmit="return confirm('Bạn có chắc chắn muốn rút yêu cầu tham gia này?');">
+              <button class="dc-link" type="submit" style="color: var(--vm-error);">Rút yêu cầu</button>
+            </form>
           </div>
           <form class="dc-form" th:if="${t.canRequest}" th:action="@{/discover/{id}/join(id=${c.id})}" method="post">
             <label for="message">Lời nhắn cho trưởng nhóm</label>

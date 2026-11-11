@@ -75,10 +75,10 @@
         </div>
       </div>
 
-      <!-- UC019: details hidden by the privacy settings (UC014) or because the account is locked -->
+      <!-- UC019: details hidden by the privacy settings (UC014); locked or deactivated accounts get profile-unavailable.html -->
       <div class="pp-lock" th:unless="${privacy.full()}">
-        <div class="ic" th:text="${privacy.access.name() == 'LOCKED'} ? '🔒' : '🙈'">🔒</div>
-        <b th:text="${privacy.access.name() == 'LOCKED'} ? 'Tài khoản đang bị khóa' : 'Hồ sơ này ở chế độ riêng tư'">Hồ sơ này ở chế độ riêng tư</b>
+        <div class="ic">🙈</div>
+        <b>Hồ sơ này ở chế độ riêng tư</b>
         <p th:text="${privacy.message}">Người dùng đã thiết lập giới hạn hiển thị thông tin.</p>
       </div>
 

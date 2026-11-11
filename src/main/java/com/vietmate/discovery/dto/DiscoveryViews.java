@@ -1,6 +1,7 @@
 package com.vietmate.discovery.dto;
 
 import com.vietmate.discovery.entity.JoinRequestStatus;
+import com.vietmate.discovery.entity.JoinRequestType;
 import com.vietmate.itinerary.entity.TripTravelStyle;
 
 import java.math.BigDecimal;
@@ -16,11 +17,17 @@ public final class DiscoveryViews {
     }
 
     /**
-     * Filters of SCR-20; all optional.
+     * Filters of SCR-20; all optional (UC006).
      *
-     * @param sort soon (start date), new (published date), budget (lowest first)
+     * @param minRating lowest average rating of the Trip Owner (GBR-14), 0 – 5
+     * @param sort      soon (start date), new (published date), budget (lowest first), match (highest % first, signed in)
      */
-    public record Filter(String q, LocalDate from, LocalDate to, TripTravelStyle style, BigDecimal maxBudget, String sort) {
+    public record Filter(String q, LocalDate from, LocalDate to, TripTravelStyle style, BigDecimal minBudget,
+                         BigDecimal maxBudget, Double minRating, String sort) {
+
+        public static Filter none() {
+            return new Filter(null, null, null, null, null, null, null, "soon");
+        }
     }
 
     /**
@@ -66,7 +73,17 @@ public final class DiscoveryViews {
      */
     public record JoinRequestView(Long id, Long tripId, String tripTitle, LocalDate tripStart, Long userId, String userName,
                                   String userAvatar, String message, Integer matchScore, JoinRequestStatus status,
-                                  boolean overdue, LocalDateTime createdAt, LocalDateTime expiresAt, LocalDateTime respondedAt) {
+                                  boolean overdue, LocalDateTime createdAt, LocalDateTime expiresAt, LocalDateTime respondedAt,
+                                  JoinRequestType type, String suggestedByName, MatchResult match) {
+
+        /** UC108: the % shown to the Trip Owner, computed again with the current criteria; else the one saved at sending. */
+        public Integer currentScore() {
+            return match != null && match.known() ? match.percent() : matchScore;
+        }
+
+        public boolean suggestion() {
+            return type == JoinRequestType.SUGGESTION;
+        }
     }
 
     /** SCR-24: requests of one trip, for its Trip Owner. */

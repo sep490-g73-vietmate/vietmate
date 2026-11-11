@@ -30,7 +30,7 @@ public class HomeController {
     public String landing(Model model) {
         List<DiscoveryViews.TripCard> openTrips;
         try {
-            openTrips = publicTripService.search(new DiscoveryViews.Filter(null, null, null, null, null, "soon"), 0, null)
+            openTrips = publicTripService.search(DiscoveryViews.Filter.none(), 0, null)
                     .getContent().stream().limit(OPEN_TRIP_LIMIT).toList();
         } catch (RuntimeException e) {
             openTrips = List.of();   // the landing page must open even when discovery fails

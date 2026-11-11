@@ -16,7 +16,7 @@
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
     <div class="dc-box">
-      <p class="dc-empty" th:if="${#lists.isEmpty(requests)}">Bạn chưa gửi yêu cầu tham gia nào.</p>
+      <p class="dc-empty" th:if="${#lists.isEmpty(requests)}">Không tìm thấy kết quả phù hợp. <a th:href="@{/discover}">Khám phá chuyến đi</a></p>
       <table class="dc-table" th:unless="${#lists.isEmpty(requests)}">
         <thead><tr><th>Chuyến đi</th><th>Gửi lúc</th><th>Phù hợp</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
@@ -33,8 +33,9 @@
                  th:text="'Hết hạn ' + ${#temporals.format(r.expiresAt, 'HH:mm dd/MM')}">Hết hạn</div>
           </td>
           <td>
-            <form th:if="${r.status.name() == 'PENDING' and !r.overdue}" th:action="@{/join-requests/{id}/cancel(id=${r.id})}" method="post">
-              <button class="dc-link" type="submit" style="color: var(--vm-error);">Hủy yêu cầu</button>
+            <form th:if="${r.status.name() == 'PENDING' and !r.overdue}" th:action="@{/join-requests/{id}/cancel(id=${r.id})}" method="post"
+                  onsubmit="return confirm('Bạn có chắc chắn muốn rút yêu cầu tham gia này?');">
+              <button class="dc-link" type="submit" style="color: var(--vm-error);">Rút yêu cầu</button>
             </form>
           </td>
         </tr>

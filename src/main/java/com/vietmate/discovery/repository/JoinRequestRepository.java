@@ -2,7 +2,9 @@ package com.vietmate.discovery.repository;
 
 import com.vietmate.discovery.entity.JoinRequest;
 import com.vietmate.discovery.entity.JoinRequestStatus;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -26,6 +28,14 @@ public interface JoinRequestRepository extends JpaRepository<JoinRequest, Long> 
     List<JoinRequest> findByUserIdAndTripIdIn(Long userId, Collection<Long> tripIds);
 
     Optional<JoinRequest> findByIdAndTripId(Long id, Long tripId);
+
+    /**
+     * The request with a write lock (SELECT ... FOR UPDATE) for approving or rejecting it (R4 II.7.3): two clicks at the
+     * same time are handled one after the other, so a request is decided once and never takes two places.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select r from JoinRequest r where r.id = :id and r.tripId = :tripId")
+    Optional<JoinRequest> findByIdForUpdate(@Param("id") Long id, @Param("tripId") Long tripId);
 
     long countByTripIdAndStatus(Long tripId, JoinRequestStatus status);
 

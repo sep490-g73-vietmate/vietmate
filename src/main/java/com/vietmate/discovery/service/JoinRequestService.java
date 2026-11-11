@@ -26,7 +26,13 @@ public interface JoinRequestService {
     /** @throws org.springframework.security.access.AccessDeniedException when the user is not the Trip Owner */
     DiscoveryViews.TripRequests forTrip(Long tripId, Long ownerId);
 
-    void accept(Long tripId, Long requestId, Long ownerId);
+    /**
+     * UC109. REQUEST: APPROVED, ACTIVE member, one open place less and DRAFT -> UPCOMING in one transaction (DR-15);
+     * SUGGESTION: APPROVED and an invitation for the suggested person (GBR-18). The request row is locked meanwhile.
+     *
+     * @return the name of the accepted person, for MSG90
+     */
+    String accept(Long tripId, Long requestId, Long ownerId);
 
     void reject(Long tripId, Long requestId, Long ownerId);
 

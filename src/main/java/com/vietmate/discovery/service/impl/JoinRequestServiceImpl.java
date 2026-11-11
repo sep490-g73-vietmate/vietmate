@@ -9,6 +9,7 @@ import com.vietmate.discovery.dto.MatchResult;
 import com.vietmate.discovery.entity.JoinRequest;
 import com.vietmate.discovery.entity.JoinRequestStatus;
 import com.vietmate.discovery.entity.JoinRequestType;
+import com.vietmate.discovery.entity.MatchProfile;
 import com.vietmate.discovery.entity.TripCriteriaView;
 import com.vietmate.discovery.repository.JoinRequestRepository;
 import com.vietmate.discovery.repository.MatchProfileRepository;
@@ -16,13 +17,11 @@ import com.vietmate.discovery.repository.PublicTripQuery;
 import com.vietmate.discovery.repository.TripCriteriaViewRepository;
 import com.vietmate.discovery.service.DiscoveryRuleException;
 import com.vietmate.discovery.service.JoinRequestService;
-import com.vietmate.discovery.service.TripMatchingService;
+import com.vietmate.discovery.service.MatchScoreService;
 import com.vietmate.itinerary.entity.Trip;
 import com.vietmate.itinerary.entity.TripStatus;
-import com.vietmate.member.entity.MemberStatus;
-import com.vietmate.member.entity.TripMember;
-import com.vietmate.member.entity.TripRole;
-import com.vietmate.member.repository.TripMemberRepository;
+import com.vietmate.member.service.InvitationService;
+import com.vietmate.member.service.MemberRuleException;
 import com.vietmate.member.service.TripPermissionService;
 import com.vietmate.notification.entity.NotificationType;
 import com.vietmate.notification.service.NotificationService;
@@ -40,8 +39,11 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static com.vietmate.discovery.service.DiscoveryMessages.*;
+
 /**
- * TODO(Bắc): a new member is added with TripMemberRepository until TripPermissionService offers addMember.
+ * Join requests (FE-05: UC023, UC024, UC051, UC108 – UC110; DR-14, DR-15, DR-16, GBR-03, GBR-18, GBR-21).
+ * Every rule is checked here on the server, even when the page already hides the button (R4 II.7.2).
  */
 @Service
 public class JoinRequestServiceImpl implements JoinRequestService {
@@ -53,57 +55,61 @@ public class JoinRequestServiceImpl implements JoinRequestService {
     private final PublicTripQuery tripQuery;
     private final TripCriteriaViewRepository criteriaRepository;
     private final MatchProfileRepository profileRepository;
-    private final TripMemberRepository memberRepository;
     private final TripPermissionService permissionService;
     private final UserRepository userRepository;
-    private final TripMatchingService matchingService;
+    private final MatchScoreService matchScoreService;
     private final JoinEligibility eligibility;
+    private final InvitationService invitationService;
     private final NotificationService notificationService;
     private final Clock clock;
 
     public JoinRequestServiceImpl(JoinRequestRepository requestRepository, PublicTripQuery tripQuery,
                                   TripCriteriaViewRepository criteriaRepository, MatchProfileRepository profileRepository,
-                                  TripMemberRepository memberRepository, TripPermissionService permissionService,
-                                  UserRepository userRepository, TripMatchingService matchingService,
-                                  JoinEligibility eligibility, NotificationService notificationService,
+                                  TripPermissionService permissionService, UserRepository userRepository,
+                                  MatchScoreService matchScoreService, JoinEligibility eligibility,
+                                  InvitationService invitationService, NotificationService notificationService,
                                   Optional<Clock> clock) {
         this.requestRepository = requestRepository;
         this.tripQuery = tripQuery;
         this.criteriaRepository = criteriaRepository;
         this.profileRepository = profileRepository;
-        this.memberRepository = memberRepository;
         this.permissionService = permissionService;
         this.userRepository = userRepository;
-        this.matchingService = matchingService;
+        this.matchScoreService = matchScoreService;
         this.eligibility = eligibility;
+        this.invitationService = invitationService;
         this.notificationService = notificationService;
         this.clock = clock.orElseGet(Clock::systemDefaultZone);
     }
 
-    // ------------------------------------------------------------------ traveler
+    // ------------------------------------------------------------------ UC051 send
 
     @Override
     @Transactional
     public Long send(Long tripId, Long userId, String message) {
-        Trip trip = tripQuery.findPublic(tripId).orElseThrow(() -> new NotFoundException("Public trip " + tripId));
-        TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
         LocalDateTime now = LocalDateTime.now(clock);
+        Trip trip = trip(tripId);
+        if (tripQuery.findPublic(tripId, now.toLocalDate()).isEmpty()) {
+            throw new DiscoveryRuleException(MSG87_NOT_ACCEPTING);   // full, started or unpublished
+        }
+        TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
         String refusal = eligibility.refusal(trip, userId, criteria, now);
         if (refusal != null) {
             throw new DiscoveryRuleException(refusal);
         }
         String text = message == null ? null : message.trim();
         if (text != null && text.length() > MAX_MESSAGE) {
-            throw new DiscoveryRuleException("Lời nhắn tối đa " + MAX_MESSAGE + " ký tự.");
+            throw new DiscoveryRuleException(MSG03_MESSAGE_TOO_LONG);
         }
-        // An old PENDING request past 72 hours is closed first, so there is never more than one PENDING row (rule 5).
+        // An old PENDING request past 72 hours is closed first, so there is never more than one PENDING row (DR-14).
         requestRepository.findFirstByTripIdAndUserIdOrderByCreatedAtDesc(tripId, userId)
-                .filter(r -> r.isOverdue(now))
+                .filter(r -> r.getStatus() == JoinRequestStatus.PENDING && r.isOverdue(now))
                 .ifPresent(r -> {
                     r.respond(JoinRequestStatus.EXPIRED, null);
                     requestRepository.save(r);
                 });
-        MatchResult match = matchingService.match(profileRepository.findByUserId(userId).orElse(null), criteria, now.toLocalDate());
+        // The % at the time of sending is kept for UC023 (R4 II.7.2)
+        MatchResult match = matchScoreService.score(profileRepository.findByUserId(userId).orElse(null), criteria, now.toLocalDate());
         BigDecimal score = match.known() ? BigDecimal.valueOf(match.percent()) : null;
         JoinRequest request = new JoinRequest(tripId, userId, text == null || text.isEmpty() ? null : text, score);
         request.setCreatedAt(now);
@@ -114,6 +120,8 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         return id;
     }
 
+    // ------------------------------------------------------------------ UC023, UC024
+
     @Override
     @Transactional
     public void cancel(Long requestId, Long userId) {
@@ -121,8 +129,8 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         if (!r.getUserId().equals(userId) || r.getType() != JoinRequestType.REQUEST) {
             throw new AccessDeniedException("Only the sender cancels a join request");
         }
-        if (r.getStatus() != JoinRequestStatus.PENDING) {
-            throw new DiscoveryRuleException("Yêu cầu này đã được xử lý, không thể hủy.");
+        if (r.getStatus() != JoinRequestStatus.PENDING || r.isOverdue(LocalDateTime.now(clock))) {
+            throw new DiscoveryRuleException(MSG92_HANDLED);   // approved, rejected or expired in the meantime
         }
         r.respond(JoinRequestStatus.CANCELLED, LocalDateTime.now(clock));
         requestRepository.save(r);
@@ -135,89 +143,124 @@ public class JoinRequestServiceImpl implements JoinRequestService {
                 .filter(r -> r.getType() == JoinRequestType.REQUEST).toList();
         Map<Long, Trip> trips = trips(requests);
         LocalDateTime now = LocalDateTime.now(clock);
-        return requests.stream().map(r -> view(r, trips.get(r.getTripId()), null, now)).toList();
+        return requests.stream().map(r -> view(r, trips.get(r.getTripId()), null, now, null, null)).toList();
     }
 
-    // ------------------------------------------------------------------ Trip Owner
+    // ------------------------------------------------------------------ UC108 Trip Owner's list
 
     @Override
     @Transactional(readOnly = true)
     public DiscoveryViews.TripRequests forTrip(Long tripId, Long ownerId) {
         permissionService.requireOwner(tripId, ownerId);
-        List<JoinRequest> requests = requestRepository.findByTripIdOrderByCreatedAtDesc(tripId).stream()
-                .filter(r -> r.getType() == JoinRequestType.REQUEST).toList();
-        Trip trip = tripQuery.findAllById(List.of(tripId)).stream().findFirst()
-                .orElseThrow(() -> new NotFoundException("Trip " + tripId));
-        Map<Long, User> users = userRepository.findAllById(requests.stream().map(JoinRequest::getUserId).distinct().toList())
-                .stream().collect(Collectors.toMap(User::getId, Function.identity()));
+        Trip trip = trip(tripId);
+        List<JoinRequest> requests = requestRepository.findByTripIdOrderByCreatedAtDesc(tripId);
+        Set<Long> people = new HashSet<>();
+        requests.forEach(r -> {
+            people.add(r.getUserId());
+            if (r.getSuggestedBy() != null) {
+                people.add(r.getSuggestedBy());
+            }
+        });
+        Map<Long, User> users = userRepository.findAllById(people).stream().collect(Collectors.toMap(User::getId, Function.identity()));
+        TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
         LocalDateTime now = LocalDateTime.now(clock);
+        Map<Long, MatchProfile> profiles = profileRepository.findByUserIdIn(
+                        requests.stream().filter(r -> r.getStatus() == JoinRequestStatus.PENDING).map(JoinRequest::getUserId).toList())
+                .stream().collect(Collectors.toMap(MatchProfile::getUserId, Function.identity(), (a, b) -> a));
+
         List<JoinRequestView> pending = new ArrayList<>();
         List<JoinRequestView> history = new ArrayList<>();
         for (JoinRequest r : requests) {
-            JoinRequestView v = view(r, trip, users.get(r.getUserId()), now);
-            if (r.getStatus() == JoinRequestStatus.PENDING && !v.overdue()) {
-                pending.add(v);
-            } else {
-                history.add(v);
-            }
+            boolean waiting = r.getStatus() == JoinRequestStatus.PENDING && !r.isOverdue(now);
+            // UC108: the % of waiting requests uses the trip's current criteria, so every row is on the same scale
+            MatchResult match = waiting ? matchScoreService.score(profiles.get(r.getUserId()), criteria, now.toLocalDate()) : null;
+            JoinRequestView v = view(r, trip, users.get(r.getUserId()), now, match, users.get(r.getSuggestedBy()));
+            (waiting ? pending : history).add(v);
         }
-        pending.sort(Comparator.comparing(JoinRequestView::createdAt));
-        TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
+        pending.sort(Comparator.comparing(JoinRequestView::currentScore, Comparator.nullsLast(Comparator.reverseOrder()))
+                .thenComparing(JoinRequestView::createdAt));
         return new DiscoveryViews.TripRequests(tripId, trip.getTitle(), eligibility.openSlots(trip, criteria), pending, history);
     }
 
+    // ------------------------------------------------------------------ UC109 approve
+
     @Override
     @Transactional
-    public void accept(Long tripId, Long requestId, Long ownerId) {
+    public String accept(Long tripId, Long requestId, Long ownerId) {
         permissionService.requireOwner(tripId, ownerId);
-        JoinRequest r = pendingRequest(tripId, requestId);
-        Trip trip = tripQuery.findAllById(List.of(tripId)).stream().findFirst()
-                .orElseThrow(() -> new NotFoundException("Trip " + tripId));
-        if (trip.getStatus() == TripStatus.COMPLETED || !trip.getStartDate().isAfter(LocalDate.now(clock))) {
-            throw new DiscoveryRuleException("Chuyến đi đã bắt đầu hoặc kết thúc, không thể nhận thêm thành viên.");
+        // Locked until the end of the transaction: two clicks are decided one after the other (R4 II.7.3)
+        JoinRequest r = lockedPending(tripId, requestId);
+        Trip trip = trip(tripId);
+        LocalDateTime now = LocalDateTime.now(clock);
+        if (trip.getStatus() == TripStatus.COMPLETED || trip.getStatus() == TripStatus.ONGOING
+                || !trip.getStartDate().isAfter(now.toLocalDate())) {
+            throw new DiscoveryRuleException(MSG87_NOT_ACCEPTING);   // the trip has started; JOB-02 expires the request
         }
-        Optional<TripMember> existing = memberRepository.findByTripIdAndUserId(tripId, r.getUserId());
-        if (existing.isPresent() && existing.get().getStatus() == MemberStatus.ACTIVE) {
-            r.respond(JoinRequestStatus.APPROVED, LocalDateTime.now(clock));
+        String name = nameOf(r.getUserId());
+
+        if (r.getType() == JoinRequestType.SUGGESTION) {
+            // GBR-18: a member's suggestion becomes an invitation; the place is taken only when it is accepted (UC020)
+            String username = userRepository.findById(r.getUserId()).map(User::getUsername)
+                    .orElseThrow(() -> new NotFoundException("User " + r.getUserId()));
+            try {
+                invitationService.invite(tripId, ownerId, username, null, null);
+            } catch (MemberRuleException e) {
+                throw new DiscoveryRuleException(e.getMessage());
+            }
+            r.respond(JoinRequestStatus.APPROVED, now);
             requestRepository.save(r);
-            return;
-        }
-        TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
-        if (criteria != null) {
-            if (criteriaRepository.takeSlot(tripId) == 0) {
-                throw new DiscoveryRuleException("Chuyến đi đã đủ người, không thể chấp nhận thêm.");
+            if (r.getSuggestedBy() != null) {
+                notificationService.notify(r.getSuggestedBy(), NotificationType.JOIN_REQUEST, "Đề xuất thành viên được chấp nhận",
+                        "Trưởng nhóm đã mời " + name + " tham gia chuyến \"" + trip.getTitle() + "\" theo đề xuất của bạn.",
+                        "/trips/" + tripId + "/members");
             }
-            if (criteria.getOpenSlots() != null && criteria.getOpenSlots() <= 1) {
-                trip.setPublished(false);   // DR-12: the last place was taken, the trip leaves the public list
+            log.info("Owner {} turned suggestion {} of user {} into an invitation for trip {}", ownerId, requestId, r.getUserId(), tripId);
+            return name;
+        }
+
+        // REQUEST: request APPROVED, member ACTIVE, one place less and DRAFT -> UPCOMING, all in this transaction (DR-15)
+        if (!permissionService.isActiveMember(tripId, r.getUserId())) {
+            TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
+            if (criteria != null) {
+                if (criteriaRepository.takeSlot(tripId) == 0) {   // one UPDATE ... WHERE open_slots > 0: never below 0
+                    throw new DiscoveryRuleException(MSG91_FULL);
+                }
+                if (criteria.getOpenSlots() != null && criteria.getOpenSlots() <= 1) {
+                    trip.setPublished(false);   // DR-12: the last place was taken, the trip leaves SCR-20
+                }
+            } else if (eligibility.openSlots(trip, null) <= 0) {
+                throw new DiscoveryRuleException(MSG91_FULL);
             }
-        } else if (eligibility.openSlots(trip, null) <= 0) {
-            throw new DiscoveryRuleException("Chuyến đi đã đủ người, không thể chấp nhận thêm.");
+            permissionService.addMember(tripId, r.getUserId());   // someone who left before gets their old row back
+            if (trip.getStatus() == TripStatus.DRAFT) {
+                trip.setStatus(TripStatus.UPCOMING);   // DR-52: the second member makes the itinerary a trip
+            }
         }
-        // uk_trip_members_trip_user: someone who left before gets their old row back.
-        TripMember member = existing.orElseGet(() -> new TripMember(tripId, r.getUserId(), TripRole.MEMBER));
-        member.setStatus(MemberStatus.ACTIVE);
-        member.setLeftAt(null);
-        memberRepository.save(member);
-        if (trip.getStatus() == TripStatus.DRAFT) {
-            trip.setStatus(TripStatus.UPCOMING);   // rule 4: the first other member makes the itinerary a trip
-        }
-        r.respond(JoinRequestStatus.APPROVED, LocalDateTime.now(clock));
+        r.respond(JoinRequestStatus.APPROVED, now);
         requestRepository.save(r);
         log.info("Owner {} accepted join request {} of user {} for trip {}", ownerId, requestId, r.getUserId(), tripId);
         notificationService.notify(r.getUserId(), NotificationType.JOIN_REQUEST, "Yêu cầu tham gia được chấp nhận",
                 "Bạn đã trở thành thành viên của chuyến \"" + trip.getTitle() + "\".", "/itineraries/" + tripId);
+        return name;
     }
+
+    // ------------------------------------------------------------------ UC110 reject
 
     @Override
     @Transactional
     public void reject(Long tripId, Long requestId, Long ownerId) {
         permissionService.requireOwner(tripId, ownerId);
-        JoinRequest r = pendingRequest(tripId, requestId);
+        JoinRequest r = lockedPending(tripId, requestId);
         r.respond(JoinRequestStatus.REJECTED, LocalDateTime.now(clock));
         requestRepository.save(r);
-        String title = tripQuery.findAllById(List.of(tripId)).stream().findFirst().map(Trip::getTitle).orElse("chuyến đi");
+        String title = trip(tripId).getTitle();
         notificationService.notify(r.getUserId(), NotificationType.JOIN_REQUEST, "Yêu cầu tham gia bị từ chối",
                 "Trưởng nhóm chuyến \"" + title + "\" đã từ chối yêu cầu của bạn.", "/discover/" + tripId);
+        if (r.getType() == JoinRequestType.SUGGESTION && r.getSuggestedBy() != null) {
+            notificationService.notify(r.getSuggestedBy(), NotificationType.JOIN_REQUEST, "Đề xuất thành viên bị từ chối",
+                    "Trưởng nhóm đã không chấp nhận đề xuất mời " + nameOf(r.getUserId()) + " vào chuyến \"" + title + "\".",
+                    "/trips/" + tripId + "/members");
+        }
     }
 
     @Override
@@ -230,22 +273,18 @@ public class JoinRequestServiceImpl implements JoinRequestService {
 
     // ------------------------------------------------------------------ helpers
 
-    /** A PENDING request of this trip that has not expired; an expired one is marked EXPIRED here. */
-    private JoinRequest pendingRequest(Long tripId, Long requestId) {
-        JoinRequest r = requestRepository.findByIdAndTripId(requestId, tripId)
+    /** The request with a write lock; MSG92 when it is no longer waiting (cancelled, decided or past 72 hours). */
+    private JoinRequest lockedPending(Long tripId, Long requestId) {
+        JoinRequest r = requestRepository.findByIdForUpdate(requestId, tripId)
                 .orElseThrow(() -> new NotFoundException("Join request " + requestId));
-        if (r.getType() != JoinRequestType.REQUEST) {
-            throw new DiscoveryRuleException("Đề xuất thành viên được xử lý ở trang thành viên của chuyến đi.");
-        }
-        if (r.getStatus() != JoinRequestStatus.PENDING) {
-            throw new DiscoveryRuleException("Yêu cầu này đã được xử lý.");
-        }
-        if (r.isOverdue(LocalDateTime.now(clock))) {
-            r.respond(JoinRequestStatus.EXPIRED, null);
-            requestRepository.save(r);
-            throw new DiscoveryRuleException("Yêu cầu đã hết hạn (quá 72 giờ) nên không thể xử lý.");
+        if (r.getStatus() != JoinRequestStatus.PENDING || r.isOverdue(LocalDateTime.now(clock))) {
+            throw new DiscoveryRuleException(MSG92_HANDLED);   // an overdue one is turned EXPIRED by JOB-02
         }
         return r;
+    }
+
+    private Trip trip(Long tripId) {
+        return tripQuery.findAllById(List.of(tripId)).stream().findFirst().orElseThrow(() -> new NotFoundException("Trip " + tripId));
     }
 
     private Map<Long, Trip> trips(List<JoinRequest> requests) {
@@ -257,11 +296,12 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         return userRepository.findById(userId).map(User::getFullName).orElse("Một người dùng");
     }
 
-    static JoinRequestView view(JoinRequest r, Trip trip, User user, LocalDateTime now) {
+    static JoinRequestView view(JoinRequest r, Trip trip, User user, LocalDateTime now, MatchResult match, User suggestedBy) {
         return new JoinRequestView(r.getId(), r.getTripId(), trip == null ? null : trip.getTitle(),
                 trip == null ? null : trip.getStartDate(), r.getUserId(), user == null ? null : user.getFullName(),
                 user == null ? null : user.getAvatarUrl(), r.getMessage(),
                 r.getMatchScore() == null ? null : r.getMatchScore().intValue(), r.getStatus(), r.isOverdue(now),
-                r.getCreatedAt(), r.expiresAt(), r.getRespondedAt());
+                r.getCreatedAt(), r.expiresAt(), r.getRespondedAt(), r.getType(),
+                suggestedBy == null ? null : suggestedBy.getFullName(), match);
     }
 }
