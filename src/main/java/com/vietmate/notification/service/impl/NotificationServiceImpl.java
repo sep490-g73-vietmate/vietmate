@@ -118,6 +118,7 @@ public class NotificationServiceImpl implements NotificationService {
             case OWNER_ELECTION, POLL -> s.isNotifyTrip();
             case MESSAGE -> s.isNotifyMessage();
             case EXPENSE, SETTLEMENT -> s.isNotifyExpense();
+            case CHECKLIST -> s.isNotifyTrip();
             case VERIFICATION, REPORT, BANNER, AD_STATEMENT, AD_PAYMENT, SYSTEM -> true;
         };
     }

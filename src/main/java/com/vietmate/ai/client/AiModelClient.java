@@ -59,7 +59,7 @@ public class AiModelClient {
     @Autowired
     public AiModelClient(
             @Value("${vietmate.gemini.api-key:}") String geminiApiKey,
-            @Value("${vietmate.ai.gemini-model:${vietmate.ai.model:gemini-2.5-flash}}") String geminiModel,
+            @Value("${vietmate.ai.gemini-model:${vietmate.ai.model:gemini-3.8-flash}}") String geminiModel,
             @Value("${vietmate.ai.service-url:}") String serviceUrl,
             @Value("${vietmate.ai.service-key:}") String serviceKey,
             @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
@@ -80,7 +80,7 @@ public class AiModelClient {
             int timeoutSeconds) {
         this.restClient = restClient;
         this.geminiApiKey = geminiApiKey == null ? "" : geminiApiKey.trim();
-        this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-2.5-flash" : geminiModel.trim();
+        this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-3.8-flash" : geminiModel.trim();
         this.serviceUrl = serviceUrl == null ? "" : serviceUrl.trim().replaceAll("/+$", "");
         this.serviceKey = serviceKey == null ? "" : serviceKey.trim();
         this.ollamaUrl = ollamaUrl == null ? "" : ollamaUrl.trim().replaceAll("/+$", "");
@@ -338,8 +338,8 @@ public class AiModelClient {
 
         List<String> modelChain = new ArrayList<>();
         modelChain.add(geminiModel);
-        if (!modelChain.contains("gemini-2.5-flash-lite")) {
-            modelChain.add("gemini-2.5-flash-lite");
+        if (!modelChain.contains("gemini-3.5-flash-lite")) {
+            modelChain.add("gemini-3.5-flash-lite");
         }
 
         AiServiceException lastErr = null;

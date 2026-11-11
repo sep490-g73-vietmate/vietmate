@@ -146,5 +146,5 @@ Nếu backend dựng prompt khác đi thì kết quả sẽ kém hơn lúc đán
   - đã nạp 990 / 3.724 địa điểm (điểm tham quan trước), rồi dừng vì hết hạn mức embedding miễn phí trong ngày;
   - chạy lại `python3 index_places.py` vào hôm sau để nạp tiếp;
   - trong lúc chưa đủ, hàm tìm tự bù nhà hàng từ dữ liệu gốc.
-- Baseline Gemini chưa có số liệu: `gemini-flash-latest` đang quá tải (503, treo quá 180 giây). Chạy lại `python3 baseline_gemini.py`; script chạy tiếp từ chỗ dừng.
+- Baseline Gemini chưa có số liệu: `gemini-3.8-flash` đang quá tải (503, treo quá 180 giây). Chạy lại `python3 baseline_gemini.py`; script chạy tiếp từ chỗ dừng.
 - Chưa có mẫu train: cần chạy `generate_drafts.py`, rồi cả nhóm duyệt.

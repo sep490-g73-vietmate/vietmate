@@ -79,7 +79,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess(serviceResponse, MediaType.APPLICATION_JSON));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "secret", "", "vietmate-itinerary", 60);
+                builder.build(), "", "gemini-3.8-flash", "http://localhost:8001", "secret", "", "vietmate-itinerary", 60);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -110,7 +110,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess("{\"message\":{\"content\":" + new ObjectMapper().valueToTree(repairedJson) + "}}", MediaType.APPLICATION_JSON));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-2.5-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 60);
+                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 60);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Prompt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -130,7 +130,7 @@ class AiModelClientTest {
                 .andRespond(withStatus(HttpStatus.GATEWAY_TIMEOUT));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "", "", "", 60);
+                builder.build(), "", "gemini-3.8-flash", "http://localhost:8001", "", "", "", 60);
 
         assertThatThrownBy(() -> client.generateItinerary("Prompt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates()))
                 .isInstanceOf(AiServiceException.class);

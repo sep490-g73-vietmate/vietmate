@@ -26,7 +26,8 @@ SYSTEM_PROMPT = (
     "Bạn là trợ lý lập lịch trình du lịch của VietMate. Chỉ dùng các địa điểm trong danh sách ứng viên, "
     "ghi đúng place_id và place_name của địa điểm đó. Chia mỗi ngày thành buổi MORNING, AFTERNOON, EVENING; "
     "mỗi ngày có bữa trưa và bữa tối ở địa điểm loại nhà hàng nếu danh sách có. Không xếp một địa điểm hai lần. "
-    "Tôn trọng giờ mở cửa nếu có, các điểm trong cùng một buổi nên gần nhau (xem lat/lng hoặc địa chỉ). "
+    "Tôn trọng giờ mở cửa nếu có. Mỗi ngày chỉ di chuyển giữa tối đa 2 khu vực (trường area), "
+    "các điểm liên tiếp nên cùng area để không mất nhiều thời gian đi lại. "
     "estimated_cost là chi phí bằng VND cho cả nhóm: địa điểm có ticket_price_vnd (giá vé một người) thì lấy đúng "
     "giá đó nhân số người; nhà hàng dựa vào price_range hoặc price_level; không có thông tin giá thì ước tính và "
     "ghi \"(ước tính)\" trong reason. Tổng không vượt ngân sách. "
@@ -35,16 +36,38 @@ SYSTEM_PROMPT = (
     "\"reason\"}]}], \"total_estimated_cost\", \"notes\"}. Không viết gì ngoài JSON."
 )
 
+AREA_PREFIX = ("thành phố ", "thị xã ", "thị trấn ", "quận ", "huyện ", "tp. ", "tp ")
+
 
 def load_places(path=PLACES_JSON):
     return [p for p in json.load(open(path, encoding="utf-8")) if p.get("province")]
+
+
+def area_of(p):
+    """District-level area of a place: the address part just before the province, e.g.
+    '149 Trần Phú, Hội An, Thành phố Đà Nẵng' -> 'Hội An'. Empty when the address has no such part.
+    The backend (CandidatePlace.areaOf) must compute the same text."""
+    parts = [s.strip() for s in (p.get("address") or "").split(",")]
+    return parts[-2] if len(parts) >= 2 else ""
+
+
+def area_key(p):
+    """area_of without 'Quận/Huyện/Thành phố...' prefix and case, so that 'Thành phố Cam Ranh' == 'Cam Ranh'."""
+    a = area_of(p).lower()
+    for pre in AREA_PREFIX:
+        if a.startswith(pre):
+            return a[len(pre):].strip()
+    return a
 
 
 def candidate_view(p):
     """What the model sees about a candidate place (keep it short: 20 of them go into one prompt)."""
     desc = re.sub(r"\s+", " ", p.get("summary") or p.get("content") or "")[:220]
     v = {"place_id": p["google_place_id"], "name": p["name"], "type": TYPE_LABEL.get(p["place_type"], ""),
-         "address": (p.get("address") or "")[:120], "description": desc}
+         "address": (p.get("address") or "")[:120]}
+    if area_of(p):
+        v["area"] = area_of(p)
+    v["description"] = desc
     if p.get("open_time") and p.get("close_time"):
         v["open_hours"] = f"{p['open_time']}-{p['close_time']}"
     # filled by apply_place_data.py (Google Places + ticket prices checked by the team); absent = unknown
@@ -72,22 +95,50 @@ def _words(text):
     return set(re.findall(r"\w+", (text or "").lower()))
 
 
-def retrieve(places, province, interests, k=20, restaurants=6, seed=0):
+def retrieve(places, province, interests, k=20, restaurants=6, seed=0, days=3):
     """Offline stand-in for the RAG step (Qdrant + embedding in the app): places of the province ranked by
-    word overlap with the interests, plus a few restaurants so that meals can be planned."""
+    word overlap with the interests, plus a few restaurants so that meals can be planned.
+
+    Candidates are clustered: sights come from the best-matching few areas (days + 1, at most 5) and the
+    restaurants from the same areas, so that a day can be planned without long drives."""
     rnd = random.Random(seed)
     query = _words(" ".join(interests))
     pool = [p for p in places if p["province"] == province]
     sights = [p for p in pool if p["place_type"] != "RESTAURANT"]
     foods = [p for p in pool if p["place_type"] == "RESTAURANT"]
 
-    def score(p):
+    scores = {}
+    for p in sights:
         text = _words(f"{p['name']} {TYPE_LABEL.get(p['place_type'], '')} {p.get('categories')} {p.get('summary')}")
-        return len(query & text) + rnd.random() * 0.5
+        scores[p["google_place_id"]] = len(query & text) + rnd.random() * 0.5
 
-    sights.sort(key=score, reverse=True)
-    rnd.shuffle(foods)
-    picked = sights[:k - min(restaurants, len(foods))] + foods[:restaurants]
+    def sc(p):
+        return scores[p["google_place_id"]]
+
+    n_foods = min(restaurants, len(foods))
+    n_sights = k - n_foods
+    by_area = {}
+    for p in sights:
+        by_area.setdefault(area_key(p), []).append(p)
+    ranked = sorted(by_area, key=lambda a: sum(sorted((sc(p) for p in by_area[a]), reverse=True)[:4]), reverse=True)
+    want_areas = max(2, min(days + 1, 5))
+    chosen, count = [], 0
+    for a in ranked:
+        chosen.append(a)
+        count += len(by_area[a])
+        if len(chosen) >= want_areas and count >= n_sights:
+            break
+    chosen_set = set(chosen)
+
+    picked_sights = sorted((p for a in chosen for p in by_area[a]), key=sc, reverse=True)[:n_sights]
+    if len(picked_sights) < n_sights:   # small province: fill up from the other areas
+        rest = sorted((p for p in sights if p not in picked_sights), key=sc, reverse=True)
+        picked_sights += rest[:n_sights - len(picked_sights)]
+    near = [p for p in foods if area_key(p) in chosen_set]
+    far = [p for p in foods if area_key(p) not in chosen_set]
+    rnd.shuffle(near)
+    rnd.shuffle(far)
+    picked = picked_sights + (near + far)[:n_foods]
     picked = picked[:k]
     rnd.shuffle(picked)   # the model must not learn "the first candidates are the best ones"
     return picked
@@ -120,8 +171,8 @@ TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
 def validate(output, scenario, candidates):
-    """Checks of section 4 of the plan that can run without a map: JSON shape, no invented place, sessions and
-    times, opening hours, budget. Returns (itinerary or None, list of error strings)."""
+    """Checks of section 4 of the plan that can run without a map: JSON shape, no invented place, right province,
+    sessions and times, opening hours, travel between areas, budget. Returns (itinerary or None, list of errors)."""
     errors = []
     try:
         it = extract_json(output) if isinstance(output, str) else output
@@ -143,6 +194,7 @@ def validate(output, scenario, candidates):
         if day.get("day") != d_i:
             errors.append(f"day {d_i}: numbered {day.get('day')}")
         meals, last_end, last_session, prev = 0, -1, -1, None
+        prev_area, area_path = None, []
         for a in acts:
             where = f"day {d_i} {a.get('place_id')}"
             p = by_id.get(a.get("place_id"))
@@ -151,7 +203,14 @@ def validate(output, scenario, candidates):
                 continue
             if a.get("place_name") != p["name"]:
                 errors.append(f"{where}: name '{a.get('place_name')}' != '{p['name']}'")
+            if scenario.get("province") and p.get("province") != scenario["province"]:
+                errors.append(f"{where}: wrong province '{p.get('province')}' != '{scenario['province']}' (HARD-01)")
             used[p["google_place_id"]] += 1
+            ak = area_key(p)
+            if ak:   # places without a known area are not checked
+                if ak != prev_area:
+                    area_path.append(area_of(p))
+                prev_area = ak
             s = a.get("session")
             if s not in SESSIONS:
                 errors.append(f"{where}: session {s}")
@@ -189,6 +248,10 @@ def validate(output, scenario, candidates):
                 need = (p.get("ticket_price") or 0) * scenario.get("adults", 1)
                 if cost < need:
                     errors.append(f"{where}: cost {cost} below the ticket price {p['ticket_price']} x {scenario.get('adults', 1)}")
+        # travel: at most one change of area per day (A -> B), never A -> B -> A or a third area
+        if len(area_path) > 2:
+            errors.append(f"day {d_i}: moves between too many areas ({' -> '.join(area_path)}), "
+                          f"use at most 2 areas and change area only once (TRAVEL_TIME)")
         has_food = any(p["place_type"] == "RESTAURANT" for p in candidates)
         if has_food and meals == 0:
             errors.append(f"day {d_i}: no meal at a restaurant")
