@@ -2,6 +2,7 @@ package com.vietmate.ai.service;
 
 import com.vietmate.ai.dto.FeasibilityIssue;
 import com.vietmate.ai.dto.FeasibilityReportView;
+import com.vietmate.ai.dto.FeasibilityResult;
 import com.vietmate.ai.service.impl.FeasibilityServiceImpl;
 import com.vietmate.itinerary.entity.*;
 import com.vietmate.itinerary.repository.FeasibilityCheckRepository;
@@ -34,6 +35,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -205,6 +207,71 @@ class FeasibilityServiceImplTest {
         assertThat(report.issues())
                 .extracting(FeasibilityIssue::code)
                 .contains("CUSTOM_PLACE", "PACE_DENSITY", "MISSING_MEALS", "MAPS_UNAVAILABLE");
-        assertThat(report.warningCount()).isGreaterThanOrEqualTo(4);
+        // MSG72 is a note on each activity the map service could not check, not a warning (no points)
+        assertThat(report.issues()).filteredOn(i -> "MAPS_UNAVAILABLE".equals(i.rule()))
+                .hasSize(5).allMatch(i -> "INFO".equals(i.level()) && i.activityId() != null);
+        assertThat(report.warningCount()).isEqualTo(3);
+        assertThat(report.score()).isEqualTo(85);
+        assertThat(report.checkedWithMaps()).isFalse();
+    }
+
+    @Test
+    void routeServiceDownSkipsTravelTimeButStillChecksOverlapAndBudget() {
+        Trip t = createBaseTrip();
+        t.setBudget(new BigDecimal("100000"));
+        ItineraryDay d1 = t.getDays().get(0);
+        addActivity(d1, 1L, 0, "Nhà hàng ăn sáng", LocalTime.of(7, 0), LocalTime.of(8, 0), 11.940, 108.436, 100000, ActivityType.PLACE, "p1");
+        addActivity(d1, 2L, 1, "Hồ Tuyền Lâm", LocalTime.of(8, 5), LocalTime.of(9, 0), 11.900, 108.420, 50000, ActivityType.PLACE, "p2");
+        addActivity(d1, 3L, 2, "Nhà hàng trưa", LocalTime.of(8, 30), LocalTime.of(10, 0), 11.941, 108.437, 50000, ActivityType.PLACE, "p3");
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(t));
+        when(placeRepository.findByGooglePlaceId(any())).thenReturn(Optional.empty());
+        when(placesClient.searchPlace(any(), any())).thenReturn(Optional.empty());
+        when(routesClient.travelMinutes(any(), any(), any())).thenThrow(new MapsApiException("Geoapify down"));
+
+        FeasibilityReportView report = service.check(TRIP_ID, USER_ID, FeasibilityTriggerType.MANUAL_EDIT);
+
+        assertThat(report.issues()).extracting(FeasibilityIssue::code)
+                .contains("TIME_OVERLAP", "OVER_BUDGET", "MAPS_UNAVAILABLE")
+                .doesNotContain("TRAVEL_TIME");
+        assertThat(report.issues()).filteredOn(i -> "MAPS_UNAVAILABLE".equals(i.rule()))
+                .extracting(FeasibilityIssue::activityId).containsExactly(2L);
+        assertThat(report.checkedWithMaps()).isFalse();
+        assertThat(report.summaryMessage()).isEqualTo(String.format(FeasibilityRules.MSG70_HAS_ISSUES, 2, 0));
+    }
+
+    @Test
+    void mapServiceFailingInTwoChecksInARowShowsMsg73() {
+        Trip t = createBaseTrip();
+        ItineraryDay d1 = t.getDays().get(0);
+        addActivity(d1, 1L, 0, "Bảo tàng Lâm Đồng", LocalTime.of(8, 0), LocalTime.of(9, 0), 11.94, 108.44, 0, ActivityType.PLACE, "p1");
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(t));
+        when(placesClient.searchPlace(any(), any())).thenThrow(new MapsApiException("Timeout"));
+        FeasibilityCheck earlierFailure = new FeasibilityCheck();
+        earlierFailure.setCheckedWithMaps(false);
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID)).thenReturn(Optional.of(earlierFailure));
+
+        assertThat(service.check(TRIP_ID, USER_ID, FeasibilityTriggerType.RECHECK).summaryMessage())
+                .isEqualTo(FeasibilityRules.MSG73_MAPS_DOWN);
+
+        FeasibilityCheck earlierOk = new FeasibilityCheck();
+        earlierOk.setCheckedWithMaps(true);
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID)).thenReturn(Optional.of(earlierOk));
+        assertThat(service.check(TRIP_ID, USER_ID, FeasibilityTriggerType.RECHECK).summaryMessage())
+                .isNotEqualTo(FeasibilityRules.MSG73_MAPS_DOWN);
+    }
+
+    @Test
+    void evaluateRunsTheRulesOnADraftWithoutSaving() {
+        Trip draft = createBaseTrip();
+        ItineraryDay d1 = draft.getDays().get(0);
+        addActivity(d1, 1L, 0, "Phở sáng", LocalTime.of(7, 0), LocalTime.of(8, 0), 11.940, 108.436, 50000, ActivityType.PLACE, "p1");
+        addActivity(d1, 2L, 1, "Cơm trưa", LocalTime.of(7, 30), LocalTime.of(9, 0), 11.941, 108.437, 50000, ActivityType.PLACE, "p2");
+
+        FeasibilityResult result = service.evaluate(draft);
+
+        assertThat(result.passes()).isFalse();
+        assertThat(result.issues()).extracting(FeasibilityIssue::code).containsExactly("TIME_OVERLAP");
+        assertThat(result.score()).isEqualTo(85);
+        verifyNoInteractions(checkRepository, tripRepository, permissionService);
     }
 }

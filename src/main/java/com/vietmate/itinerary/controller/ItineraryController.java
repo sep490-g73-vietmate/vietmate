@@ -253,13 +253,17 @@ public class ItineraryController {
             if (receipt != null && !receipt.isEmpty()) {
                 itineraryService.attachTransportFile(id, activityId, userId, TransportFileKind.RECEIPT, receipt);
             }
+            recheckAfterManualEdit(id, userId);   // the vehicle decides the travel time (GBR-01)
         }, null);
     }
 
     @PostMapping("/{id}/activities/{activityId}/transport/delete")
     public String deleteTransport(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(ra, "/itineraries/" + id, "Đã xóa phương tiện.", () -> itineraryService.deleteTransport(id, activityId, userId), null);
+        return run(ra, "/itineraries/" + id, "Đã xóa phương tiện.", () -> {
+            itineraryService.deleteTransport(id, activityId, userId);
+            recheckAfterManualEdit(id, userId);
+        }, null);
     }
 
     /** UC037: members open the vehicle photo or the receipt; the files are never served as static content (DR-50). */
