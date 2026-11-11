@@ -1,0 +1,51 @@
+package com.vietmate.ai.service;
+
+import com.vietmate.ai.dto.FixSuggestion;
+import com.vietmate.ai.dto.RegenerateForm;
+import com.vietmate.ai.dto.RegeneratePreview;
+import com.vietmate.ai.dto.RegenerateScope;
+import com.vietmate.itinerary.dto.ItineraryForm;
+
+import java.util.List;
+
+/**
+ * AI itinerary generation, partial regeneration, fix suggestions and applying suggestions
+ * (UC041, UC042, UC044, UC045, GBR-01, GBR-04, GBR-19).
+ */
+public interface AiItineraryService {
+
+    /**
+     * Generates a complete itinerary using the fine-tuned AI model and Qdrant + Places API candidates,
+     * saves it as a DRAFT trip, runs feasibility check (UC043), and returns the new trip ID (UC041).
+     */
+    Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt);
+
+    /**
+     * Generates a side-by-side preview of AI-regenerated activities for one day or session while keeping
+     * all locked activities intact (UC042 Steps 1-6).
+     */
+    RegeneratePreview previewRegenerate(Long tripId, Long userId, RegenerateForm form);
+
+    /**
+     * Applies the AI-regenerated activities to the unlocked slots of the chosen day/session and re-runs
+     * the feasibility check (UC042 Steps 7-9).
+     */
+    void applyRegenerate(Long tripId, Long userId, int dayNumber, RegenerateScope scope, String proposalJson);
+
+    /**
+     * Generates 3-5 AI fix suggestions / nearby alternative places for a specific activity or for all
+     * current feasibility issues of the trip (UC044, GBR-19).
+     */
+    List<FixSuggestion> generateFixSuggestions(Long tripId, Long userId, Long targetActivityId);
+
+    /**
+     * Applies one AI fix suggestion to the itinerary and re-runs the feasibility check (UC045, UC043).
+     */
+    void applyFixSuggestion(Long tripId, Long userId, String suggestionId);
+
+    /**
+     * Dismisses (discards) one AI fix suggestion without changing the itinerary (UC045).
+     */
+    void dismissFixSuggestion(Long tripId, Long userId, String suggestionId);
+}
+

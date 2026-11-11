@@ -1,0 +1,414 @@
+package com.vietmate.ai.client;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vietmate.ai.dto.AiItineraryPlan;
+import com.vietmate.ai.dto.CandidatePlace;
+import com.vietmate.ai.service.AiPromptBuilder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * External AI Model Client (API-01) for itinerary generation, partial regeneration and fix suggestions
+ * (UC041, UC042, UC043, UC044).
+ * <p>Supports calling the fine-tuned model via:</p>
+ * <ul>
+ *   <li>Python AI HTTP service ({@code experiments/itinerary-finetune/service.py}) when {@code vietmate.ai.service-url} is set</li>
+ *   <li>Fine-tuned QLoRA / GGUF model served by Ollama when {@code vietmate.ai.ollama-url} is set</li>
+ *   <li>Gemini Generative Language API ({@code generateContent} with JSON mode and {@code SYSTEM_PROMPT})</li>
+ * </ul>
+ * <p>Enforces a 60-second timeout per call, retries once on transient failure/timeout (SRS UC041 Step 3,
+ * UC042 Step 5, UC043 Step 4), and performs one automatic self-repair round when schema/constraint validation
+ * detects issues.</p>
+ */
+@Component
+public class AiModelClient {
+
+    private static final Logger log = LoggerFactory.getLogger(AiModelClient.class);
+
+    public static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
+    public static final int DEFAULT_TIMEOUT_SECONDS = 60;
+    public static final int MAX_ATTEMPTS = 2;
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    private final RestClient restClient;
+    private final String geminiApiKey;
+    private final String geminiModel;
+    private final String serviceUrl;
+    private final String serviceKey;
+    private final String ollamaUrl;
+    private final String ollamaModel;
+    private final int timeoutSeconds;
+
+    @Autowired
+    public AiModelClient(
+            @Value("${vietmate.gemini.api-key:}") String geminiApiKey,
+            @Value("${vietmate.ai.gemini-model:${vietmate.ai.model:gemini-2.5-flash}}") String geminiModel,
+            @Value("${vietmate.ai.service-url:}") String serviceUrl,
+            @Value("${vietmate.ai.service-key:}") String serviceKey,
+            @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
+            @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
+            @Value("${vietmate.ai.timeout-seconds:60}") int timeoutSeconds) {
+        this(buildDefaultRestClient(timeoutSeconds),
+                geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
+    }
+
+    public AiModelClient(
+            RestClient restClient,
+            String geminiApiKey,
+            String geminiModel,
+            String serviceUrl,
+            String serviceKey,
+            String ollamaUrl,
+            String ollamaModel,
+            int timeoutSeconds) {
+        this.restClient = restClient;
+        this.geminiApiKey = geminiApiKey == null ? "" : geminiApiKey.trim();
+        this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-2.5-flash" : geminiModel.trim();
+        this.serviceUrl = serviceUrl == null ? "" : serviceUrl.trim().replaceAll("/+$", "");
+        this.serviceKey = serviceKey == null ? "" : serviceKey.trim();
+        this.ollamaUrl = ollamaUrl == null ? "" : ollamaUrl.trim().replaceAll("/+$", "");
+        this.ollamaModel = (ollamaModel == null || ollamaModel.isBlank()) ? "vietmate-itinerary" : ollamaModel.trim();
+        this.timeoutSeconds = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
+    }
+
+    private static RestClient buildDefaultRestClient(int timeoutSeconds) {
+        int secs = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(Math.min(15, secs)));
+        factory.setReadTimeout(Duration.ofSeconds(secs));
+        return RestClient.builder().requestFactory(factory).build();
+    }
+
+    public boolean isConfigured() {
+        return !serviceUrl.isBlank() || !ollamaUrl.isBlank() || !geminiApiKey.isBlank();
+    }
+
+    public int timeoutSeconds() {
+        return timeoutSeconds;
+    }
+
+    /**
+     * Generates a complete or partial itinerary using the fine-tuned prompt contract, validating the output
+     * and running one automatic repair round if validation errors are found ({@code service.py::itinerary}).
+     */
+    public AiItineraryPlan generateItinerary(
+            String requestText,
+            String province,
+            int days,
+            long budgetVnd,
+            String pace,
+            List<CandidatePlace> candidates) {
+
+        if (!isConfigured()) {
+            throw new AiServiceException("AI model is not configured (missing GEMINI_API_KEY / AI_SERVICE_URL / OLLAMA_URL)");
+        }
+        if (candidates == null || candidates.isEmpty()) {
+            throw new AiServiceException("No candidate places available for province '" + province + "'");
+        }
+
+        // If external Python service.py is configured, try it first
+        if (!serviceUrl.isBlank()) {
+            return callPythonService(requestText, province, days, budgetVnd, pace, candidates);
+        }
+
+        String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, candidates);
+        String firstRaw = chatWithRetry(List.of(new ChatMessage("user", userPrompt)));
+        AiItineraryPlan firstPlan;
+        List<String> firstErrors;
+        try {
+            firstPlan = AiPromptBuilder.parsePlan(firstRaw);
+            firstErrors = AiPromptBuilder.validatePlan(firstPlan, days, budgetVnd, pace, candidates);
+        } catch (Exception e) {
+            firstPlan = null;
+            firstErrors = List.of("json: " + e.getMessage());
+        }
+
+        AiItineraryPlan bestPlan = firstPlan;
+        if (!firstErrors.isEmpty()) {
+            log.info("AI itinerary first pass had {} validation issue(s): {}; running 1 self-repair round",
+                    firstErrors.size(), firstErrors);
+            String repairPrompt = AiPromptBuilder.buildRepairPrompt(firstErrors);
+            try {
+                String secondRaw = chatWithRetry(List.of(
+                        new ChatMessage("user", userPrompt),
+                        new ChatMessage("model", firstRaw),
+                        new ChatMessage("user", repairPrompt)
+                ));
+                AiItineraryPlan secondPlan = AiPromptBuilder.parsePlan(secondRaw);
+                List<String> secondErrors = AiPromptBuilder.validatePlan(secondPlan, days, budgetVnd, pace, candidates);
+                if (secondPlan != null && (bestPlan == null || secondErrors.size() <= firstErrors.size())) {
+                    bestPlan = secondPlan;
+                }
+            } catch (Exception repairEx) {
+                log.warn("AI self-repair round failed ({}), keeping first pass if valid JSON", repairEx.getMessage());
+            }
+        }
+
+        if (bestPlan == null || bestPlan.days().isEmpty()) {
+            throw new AiServiceException("AI model did not return a valid JSON itinerary after retry");
+        }
+        return AiPromptBuilder.enrichWithCandidates(bestPlan, candidates);
+    }
+
+    /**
+     * Asks the AI model (API-01) to select 3-5 suitable replacement places from the nearby candidate list
+     * and explain why each replacement resolves the user's issue (UC044, GBR-19).
+     */
+    public List<RankedAlternative> rankAlternatives(
+            String destination,
+            String currentPlaceName,
+            String issueDescription,
+            List<CandidatePlace> nearbyCandidates,
+            int maxSuggestions) {
+
+        if (!isConfigured() || nearbyCandidates == null || nearbyCandidates.isEmpty()) {
+            throw new AiServiceException("Cannot rank alternatives: AI model not configured or empty candidate list");
+        }
+
+        List<Map<String, Object>> candidateViews = nearbyCandidates.stream()
+                .map(CandidatePlace::toPromptMap)
+                .toList();
+        String prompt;
+        try {
+            prompt = "Hoạt động hiện tại: \"" + currentPlaceName + "\" tại " + destination + ".\n"
+                    + "Vấn đề cần khắc phục: " + (issueDescription == null ? "Cần tìm địa điểm thay thế phù hợp hơn" : issueDescription) + ".\n"
+                    + "Hãy chọn từ 3 đến " + Math.max(3, Math.min(5, maxSuggestions))
+                    + " địa điểm thay thế phù hợp nhất từ danh sách ứng viên dưới đây (chỉ chọn place_id có trong danh sách).\n"
+                    + "Trả về đúng một đối tượng JSON có cấu trúc: "
+                    + "{\"suggestions\": [{\"place_id\": \"...\", \"place_name\": \"...\", \"estimated_cost\": 150000, \"reason\": \"Lý do ngắn gọn bằng tiếng Việt\"}]}.\n"
+                    + "Danh sách ứng viên:\n" + MAPPER.writeValueAsString(candidateViews);
+        } catch (Exception e) {
+            throw new AiServiceException("Failed to build alternatives prompt", e);
+        }
+
+        String raw = chatWithRetry(List.of(new ChatMessage("user", prompt)));
+        try {
+            String json = AiPromptBuilder.extractJsonObject(raw);
+            AlternativesEnvelope env = MAPPER.readValue(json, AlternativesEnvelope.class);
+            if (env == null || env.suggestions() == null) {
+                return List.of();
+            }
+            return env.suggestions();
+        } catch (Exception e) {
+            throw new AiServiceException("Invalid JSON from AI alternatives response: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Executes one chat completion against Ollama (if configured) or Gemini API, retrying once on failure
+     * (MAX_ATTEMPTS = 2, timeout = 60s per attempt).
+     */
+    public String chatWithRetry(List<ChatMessage> messages) {
+        if (ollamaUrl.isBlank()) {
+            // callGemini already attempts the primary model plus fallback model (2 attempts total)
+            return callGemini(messages);
+        }
+        AiServiceException lastException = null;
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            try {
+                return callOllama(messages);
+            } catch (Exception e) {
+                lastException = (e instanceof AiServiceException ase)
+                        ? ase
+                        : new AiServiceException("AI call attempt " + attempt + " failed: " + e.getMessage(), e);
+                log.warn("AI model call attempt {}/{} failed: {}", attempt, MAX_ATTEMPTS, e.getMessage());
+            }
+        }
+        throw lastException != null ? lastException : new AiServiceException("AI model failed after " + MAX_ATTEMPTS + " attempts");
+    }
+
+    @SuppressWarnings("unchecked")
+    private AiItineraryPlan callPythonService(
+            String requestText,
+            String province,
+            int days,
+            long budgetVnd,
+            String pace,
+            List<CandidatePlace> candidates) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("request", requestText);
+        body.put("province", province);
+        body.put("days", days);
+        body.put("budget_vnd", budgetVnd > 0 ? budgetVnd : 5_000_000L);
+        body.put("pace", normalizePace(pace));
+
+        AiServiceException lastError = null;
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            try {
+                var reqSpec = restClient.post()
+                        .uri(serviceUrl + "/itineraries")
+                        .contentType(MediaType.APPLICATION_JSON);
+                if (!serviceKey.isBlank()) {
+                    reqSpec = reqSpec.header("X-Service-Key", serviceKey);
+                }
+                Map<String, Object> response = reqSpec
+                        .body(body)
+                        .retrieve()
+                        .onStatus(s -> s.value() == 422, (rq, rs) -> { })
+                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+                if (response != null && response.get("itinerary") != null) {
+                    String itJson = MAPPER.writeValueAsString(response.get("itinerary"));
+                    AiItineraryPlan plan = MAPPER.readValue(itJson, AiItineraryPlan.class);
+                    return AiPromptBuilder.enrichWithCandidates(plan, candidates);
+                }
+                throw new AiServiceException("Empty itinerary from Python AI service");
+            } catch (Exception e) {
+                lastError = (e instanceof AiServiceException ase)
+                        ? ase
+                        : new AiServiceException("Python AI service call failed: " + e.getMessage(), e);
+                log.warn("Python AI service attempt {}/{} failed: {}", attempt, MAX_ATTEMPTS, e.getMessage());
+            }
+        }
+        throw lastError;
+    }
+
+    @SuppressWarnings("unchecked")
+    private String callOllama(List<ChatMessage> messages) {
+        List<Map<String, String>> ollamaMsgs = new ArrayList<>();
+        ollamaMsgs.add(Map.of("role", "system", "content", AiPromptBuilder.SYSTEM_PROMPT));
+        for (ChatMessage m : messages) {
+            String role = "model".equalsIgnoreCase(m.role()) ? "assistant" : m.role();
+            ollamaMsgs.add(Map.of("role", role, "content", m.text()));
+        }
+        Map<String, Object> body = Map.of(
+                "model", ollamaModel,
+                "messages", ollamaMsgs,
+                "stream", false,
+                "format", "json",
+                "options", Map.of("temperature", 0.2)
+        );
+        try {
+            Map<String, Object> res = restClient.post()
+                    .uri(ollamaUrl + "/api/chat")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+            if (res == null || !(res.get("message") instanceof Map<?, ?> msgMap)) {
+                throw new AiServiceException("Empty response from Ollama model " + ollamaModel);
+            }
+            Object content = msgMap.get("content");
+            if (content == null || content.toString().isBlank()) {
+                throw new AiServiceException("Blank content from Ollama model " + ollamaModel);
+            }
+            return content.toString();
+        } catch (RestClientException e) {
+            throw new AiServiceException("Ollama call failed: " + e.getMessage(), e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private String callGemini(List<ChatMessage> messages) {
+        if (geminiApiKey.isBlank()) {
+            throw new AiServiceException("GEMINI_API_KEY is not set");
+        }
+        List<Map<String, Object>> contents = messages.stream()
+                .map(m -> Map.<String, Object>of(
+                        "role", m.role(),
+                        "parts", List.of(Map.of("text", m.text()))
+                ))
+                .toList();
+
+        Map<String, Object> body = Map.of(
+                "systemInstruction", Map.of("parts", List.of(Map.of("text", AiPromptBuilder.SYSTEM_PROMPT))),
+                "contents", contents,
+                "generationConfig", Map.of(
+                        "temperature", 0.4,
+                        "responseMimeType", "application/json"
+                )
+        );
+
+        List<String> modelChain = new ArrayList<>();
+        modelChain.add(geminiModel);
+        if (!modelChain.contains("gemini-2.5-flash-lite")) {
+            modelChain.add("gemini-2.5-flash-lite");
+        }
+
+        AiServiceException lastErr = null;
+        for (String modelName : modelChain) {
+            String url = GEMINI_BASE_URL + "/models/" + modelName + ":generateContent";
+            try {
+                Map<String, Object> res = restClient.post()
+                        .uri(url)
+                        .header("x-goog-api-key", geminiApiKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+                if (res == null || !(res.get("candidates") instanceof List<?> cands) || cands.isEmpty()) {
+                    throw new AiServiceException("Gemini returned no candidates");
+                }
+                Object firstCand = cands.get(0);
+                if (!(firstCand instanceof Map<?, ?> candMap) || !(candMap.get("content") instanceof Map<?, ?> contentMap)) {
+                    throw new AiServiceException("Gemini candidate has no content");
+                }
+                Object partsObj = contentMap.get("parts");
+                if (!(partsObj instanceof List<?> parts) || parts.isEmpty()) {
+                    throw new AiServiceException("Gemini content has no parts");
+                }
+                StringBuilder sb = new StringBuilder();
+                for (Object part : parts) {
+                    if (part instanceof Map<?, ?> pMap && !Boolean.TRUE.equals(pMap.get("thought"))) {
+                        Object text = pMap.get("text");
+                        if (text != null) {
+                            sb.append(text);
+                        }
+                    }
+                }
+                if (sb.isEmpty()) {
+                    throw new AiServiceException("Gemini returned empty text");
+                }
+                return sb.toString();
+            } catch (Exception e) {
+                lastErr = (e instanceof AiServiceException ase)
+                        ? ase
+                        : new AiServiceException("Gemini API call (" + modelName + ") failed: " + e.getMessage(), e);
+                log.debug("Gemini model '{}' failed ({}), trying next fallback if available", modelName, e.getMessage());
+            }
+        }
+        throw lastErr != null ? lastErr : new AiServiceException("All Gemini models failed");
+    }
+
+    public static String normalizePace(String styleOrPace) {
+        if (styleOrPace == null) {
+            return "NORMAL";
+        }
+        return switch (styleOrPace.trim().toUpperCase()) {
+            case "RELAXED" -> "RELAXED";
+            case "ADVENTUROUS", "PACKED" -> "PACKED";
+            default -> "NORMAL";
+        };
+    }
+
+    public record ChatMessage(String role, String text) { }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record RankedAlternative(
+            @JsonProperty("place_id") String placeId,
+            @JsonProperty("place_name") String placeName,
+            @JsonProperty("estimated_cost") Long estimatedCost,
+            String reason
+    ) { }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record AlternativesEnvelope(List<RankedAlternative> suggestions) { }
+}
+

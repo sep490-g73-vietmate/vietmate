@@ -1,25 +1,36 @@
 <!DOCTYPE html>
-<!-- SCR-14 Search Places and Route (FE-03). Owner: Tỉnh. -->
+<!-- SCR-14 Search Places, Route & Add to Itinerary (FE-03, UC031, UC032, API-02, API-04, API-05). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Tìm địa điểm')}"></head>
 <body>
-<header th:replace="~{layout/main :: header('')}"></header>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
 <style th:replace="~{place/fragments/style :: style}"></style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
+    <nav class="vm-breadcrumb" th:if="${selectedTripId != null}">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/itineraries/{id}(id=${selectedTripId})}">Chi tiết lịch trình</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Tìm địa điểm</span>
+    </nav>
+
     <div class="pl-head">
       <div>
         <h1>Tìm địa điểm</h1>
-        <p class="pl-sub">Tìm điểm tham quan, quán ăn, khách sạn và xem đường đi giữa hai địa điểm.</p>
+        <p class="pl-sub">Tìm điểm tham quan, quán ăn, khách sạn, xem đường đi và thêm trực tiếp vào lịch trình chuyến đi.</p>
       </div>
+      <a class="vm-btn vm-btn--ghost" th:if="${selectedTripId != null}" th:href="@{/itineraries/{id}(id=${selectedTripId})}">Quay lại lịch trình</a>
     </div>
 
     <div class="pl-notice" th:unless="${available}">
-      Chức năng bản đồ chưa được cấu hình (thiếu GOOGLE_MAPS_API_KEY trong .env), nên chưa tìm kiếm được.
+      Chức năng bản đồ chưa được cấu hình (thiếu GEOAPIFY_API_KEY trong .env), nên chưa tìm kiếm được.
     </div>
 
     <form class="pl-box pl-form" th:action="@{/places}" method="get" id="search-form">
+      <input type="hidden" name="tripId" th:if="${selectedTripId != null}" th:value="${selectedTripId}">
+      <input type="hidden" name="dayId" th:if="${selectedDayId != null}" th:value="${selectedDayId}">
       <div>
         <label for="q">Từ khóa *</label>
         <input id="q" name="q" th:value="${form.q}" maxlength="100" required placeholder="Ví dụ: quán cà phê Đà Lạt">
@@ -74,7 +85,10 @@
         <p class="pl-empty" th:if="${#lists.isEmpty(results)}">Không tìm thấy địa điểm phù hợp. Hãy thử từ khóa khác hoặc bỏ bớt bộ lọc.</p>
         <div class="pl-list">
           <div class="pl-item" th:each="p, st : ${results}" th:id="'place-' + ${st.index}">
-            <h3><a th:href="@{/places/{id}(id=${p.placeId})}" th:text="${p.name}">Hồ Xuân Hương</a></h3>
+            <h3>
+              <a th:href="@{/places/{id}(id=${p.placeId},tripId=${selectedTripId},dayId=${selectedDayId})}"
+                 th:text="${p.name}">Hồ Xuân Hương</a>
+            </h3>
             <p th:text="${p.address}">Đà Lạt</p>
             <div class="pl-meta">
               <span class="pl-tag" th:if="${p.type != null}" th:text="${p.type}">Hồ</span>
@@ -86,13 +100,59 @@
             <div class="pl-tools" th:if="${p.location != null}">
               <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="from">Chọn làm điểm đi</button>
               <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="to">Chọn làm điểm đến</button>
+              <a class="vm-btn vm-btn--ghost vm-btn--sm"
+                 th:href="@{/places/{id}(id=${p.placeId},tripId=${selectedTripId},dayId=${selectedDayId})}">Xem chi tiết</a>
             </div>
+
+            <!-- Add to itinerary panel (UC031 / SCR-14) -->
+            <details class="pl-add" th:if="${editableTrips != null and !#lists.isEmpty(editableTrips)}">
+              <summary>+ Thêm vào lịch trình</summary>
+              <form class="pl-add__grid" th:action="@{/places/add-to-itinerary}" method="post">
+                <input type="hidden" name="placeId" th:value="${p.placeId}">
+                <input type="hidden" name="placeName" th:value="${p.name}">
+                <input type="hidden" name="address" th:value="${p.address}">
+                <input type="hidden" name="latitude" th:if="${p.location != null}" th:value="${p.location.latitude}">
+                <input type="hidden" name="longitude" th:if="${p.location != null}" th:value="${p.location.longitude}">
+                <input type="hidden" name="tripId" class="js-trip-id" th:value="${selectedTripId != null ? selectedTripId : editableTrips[0].tripId}">
+
+                <div class="pl-add__wide">
+                  <label>Chọn chuyến đi &amp; ngày *</label>
+                  <select name="dayId" class="js-day-select" required onchange="syncTripId(this)">
+                    <optgroup th:each="t : ${editableTrips}" th:label="${t.title + ' (' + t.destination + ')'}" th:data-trip-id="${t.tripId}">
+                      <option th:each="d : ${t.days}"
+                              th:value="${d.dayId}"
+                              th:data-trip-id="${t.tripId}"
+                              th:selected="${selectedDayId != null ? d.dayId == selectedDayId : (selectedTripId != null and t.tripId == selectedTripId and d.dayNumber == 1)}"
+                              th:text="${'Ngày ' + d.dayNumber + ' (' + #temporals.format(d.date, 'dd/MM/yyyy') + ')'}">Ngày 1</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div>
+                  <label>Bắt đầu</label>
+                  <input type="time" name="startTime">
+                </div>
+                <div>
+                  <label>Kết thúc</label>
+                  <input type="time" name="endTime">
+                </div>
+                <div>
+                  <label>Chi phí dự kiến (đ)</label>
+                  <input type="number" name="estimatedCost" min="0" step="1000" placeholder="0">
+                </div>
+                <div class="pl-add__wide">
+                  <label>Ghi chú</label>
+                  <input type="text" name="details" maxlength="500" placeholder="Ghi chú hoạt động">
+                </div>
+                <div class="pl-add__wide">
+                  <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Thêm vào lịch trình</button>
+                </div>
+              </form>
+            </details>
           </div>
         </div>
       </div>
       <div>
-        <div id="map" class="pl-map" th:if="${!#strings.isEmpty(browserKey)}"></div>
-        <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+        <div id="map" class="pl-map"></div>
       </div>
     </div>
   </div>
@@ -105,6 +165,15 @@
   const routeUrl = /*[[@{/places/route}]]*/ '/places/route';
   let map, markers = [], line = null, from = null, to = null;
 
+  function syncTripId(selectEl) {
+    const opt = selectEl.options[selectEl.selectedIndex];
+    const tripInput = selectEl.closest('form')?.querySelector('.js-trip-id');
+    if (opt && tripInput && opt.dataset.tripId) {
+      tripInput.value = opt.dataset.tripId;
+    }
+  }
+  document.querySelectorAll('.js-day-select').forEach(s => syncTripId(s));
+
   document.getElementById('near-me').addEventListener('click', () => {
     if (!navigator.geolocation) { alert('Trình duyệt không hỗ trợ định vị.'); return; }
     navigator.geolocation.getCurrentPosition(pos => {
@@ -116,20 +185,21 @@
 
   function initMap() {
     const el = document.getElementById('map');
-    if (!el) return;
-    const withPoint = places.filter(p => p.location);
-    map = new google.maps.Map(el, { center: { lat: 16.05, lng: 108.2 }, zoom: 5, mapTypeControl: false });
-    const bounds = new google.maps.LatLngBounds();
+    if (!el || typeof L === 'undefined') return;
+    map = window.vmCreateMap(el, 16.05, 108.2, 5);
+    const bounds = [];
     places.forEach((p, i) => {
       if (!p.location) return;
-      const pos = { lat: p.location.latitude, lng: p.location.longitude };
-      const m = new google.maps.Marker({ map, position: pos, title: p.name, label: String(i + 1) });
-      m.addListener('click', () => highlight(i));
+      const m = window.vmNumberMarker(map, p.location.latitude, p.location.longitude, String(i + 1), p.name);
+      m.on('click', () => highlight(i));
       markers[i] = m;
-      bounds.extend(pos);
+      bounds.push([p.location.latitude, p.location.longitude]);
     });
-    if (withPoint.length === 1) { map.setCenter(bounds.getCenter()); map.setZoom(15); }
-    else if (withPoint.length > 1) { map.fitBounds(bounds); }
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 15);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32] });
+    }
   }
   window.initMap = initMap;
 
@@ -153,7 +223,7 @@
     document.getElementById('route-from').textContent = '–';
     document.getElementById('route-to').textContent = '–';
     document.getElementById('route-result').textContent = '';
-    if (line) { line.setMap(null); line = null; }
+    if (line && map) { map.removeLayer(line); line = null; }
   });
 
   document.getElementById('route-go')?.addEventListener('click', async () => {
@@ -172,13 +242,16 @@
       const b = document.createElement('b');
       b.textContent = data.distanceText + ' · ' + data.durationText;
       out.append('Quãng đường: ', b);
-      if (line) line.setMap(null);
-      if (map && data.polyline && google.maps.geometry) {
-        const path = google.maps.geometry.encoding.decodePath(data.polyline);
-        line = new google.maps.Polyline({ map, path, strokeColor: '#2563eb', strokeWeight: 5 });
-        const bounds = new google.maps.LatLngBounds();
-        path.forEach(pt => bounds.extend(pt));
-        map.fitBounds(bounds);
+      if (line && map) { map.removeLayer(line); line = null; }
+      if (map) {
+        const path = data.polyline ? window.vmDecodePolyline(data.polyline) : [
+          [from.location.latitude, from.location.longitude],
+          [to.location.latitude, to.location.longitude]
+        ];
+        if (path.length > 0) {
+          line = L.polyline(path, { color: '#2563eb', weight: 5 }).addTo(map);
+          map.fitBounds(line.getBounds(), { padding: [32, 32] });
+        }
       }
     } catch (e) {
       out.textContent = 'Không kết nối được máy chủ. Vui lòng thử lại.';

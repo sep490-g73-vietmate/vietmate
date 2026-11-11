@@ -1,13 +1,13 @@
 package com.vietmate.account.service;
 
-import com.vietmate.common.mail.EmailService;
-
 import com.vietmate.account.dto.RegisterRequest;
 import com.vietmate.account.entity.*;
 import com.vietmate.account.repository.AuthTokenRepository;
 import com.vietmate.account.repository.TravelProfileRepository;
 import com.vietmate.account.repository.UserRepository;
+import com.vietmate.account.repository.UserSettingsRepository;
 import com.vietmate.account.service.impl.AuthServiceImpl;
+import com.vietmate.common.mail.EmailService;
 import com.vietmate.common.util.TokenUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,8 +21,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,6 +31,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -40,6 +42,9 @@ class AuthServiceTest {
 
     @Mock
     private TravelProfileRepository travelProfileRepository;
+
+    @Mock
+    private UserSettingsRepository userSettingsRepository;
 
     @Mock
     private AuthTokenRepository authTokenRepository;
@@ -68,23 +73,34 @@ class AuthServiceTest {
         sampleUser.setEmailVerified(false);
     }
 
-    // ==========================================
-    // 1. ĐĂNG KÝ (UC01)
-    // ==========================================
-
-    @Test
-    @DisplayName("Đăng ký thành công: tạo user, profile rỗng và token xác thực trong cùng flow")
-    void testRegisterSuccess() {
-        RegisterRequest request = new RegisterRequest(
+    private RegisterRequest buildValidRegisterRequest() {
+        return new RegisterRequest(
                 "Nguyen Van A",
+                "Nguyen.Van.A",
                 "traveler@vietmate.vn",
                 "Password123",
                 "Password123",
+                LocalDate.now().minusYears(22),
+                Gender.MALE,
+                List.of("Biển", "Ẩm thực"),
+                TravelStyle.BALANCED,
+                BudgetLevel.MEDIUM,
+                new BigDecimal("5000000"),
                 true
         );
+    }
+
+    // ==========================================
+    // 1. ĐĂNG KÝ KÈM HỒ SƠ BẮT BUỘC (UC001 / W9-3.2)
+    // ==========================================
+
+    @Test
+    @DisplayName("Đăng ký thành công: lưu username, đầy đủ travel_profile (ngày sinh, tuổi, giới tính, sở thích JSON, phong cách, ngân sách), user_settings và token xác thực")
+    void testRegisterSuccess() {
+        RegisterRequest request = buildValidRegisterRequest();
 
         when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
-        when(userRepository.existsByUsername(anyString())).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
         when(passwordEncoder.encode("Password123")).thenReturn("encoded_secret");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
             User u = invocation.getArgument(0);
@@ -96,10 +112,22 @@ class AuthServiceTest {
 
         assertThat(result).isNotNull();
         assertThat(result.getEmail()).isEqualTo("traveler@vietmate.vn");
+        assertThat(result.getUsername()).isEqualTo("nguyen.van.a");
         assertThat(result.isEmailVerified()).isFalse();
 
-        // Kiểm tra tạo travel profile rỗng cùng flow
-        verify(travelProfileRepository, times(1)).save(any(TravelProfile.class));
+        // Kiểm tra lưu đầy đủ travel_profile bắt buộc (W9-3.2) và user_settings
+        ArgumentCaptor<TravelProfile> profileCaptor = ArgumentCaptor.forClass(TravelProfile.class);
+        verify(travelProfileRepository, times(1)).save(profileCaptor.capture());
+        TravelProfile savedProfile = profileCaptor.getValue();
+        assertThat(savedProfile.getDateOfBirth()).isEqualTo(request.getDateOfBirth());
+        assertThat(savedProfile.getAge()).isEqualTo((byte) 22);
+        assertThat(savedProfile.getGender()).isEqualTo(Gender.MALE);
+        assertThat(savedProfile.getInterests()).isEqualTo("[\"Biển\",\"Ẩm thực\"]");
+        assertThat(savedProfile.getTravelStyle()).isEqualTo(TravelStyle.BALANCED);
+        assertThat(savedProfile.getBudgetLevel()).isEqualTo(BudgetLevel.MEDIUM);
+        assertThat(savedProfile.getBudget()).isEqualByComparingTo("5000000");
+
+        verify(userSettingsRepository, times(1)).save(any(UserSettings.class));
 
         // Kiểm tra tạo AuthToken type EMAIL_VERIFY
         ArgumentCaptor<AuthToken> tokenCaptor = ArgumentCaptor.forClass(AuthToken.class);
@@ -109,26 +137,62 @@ class AuthServiceTest {
         assertThat(savedToken.getExpiresAt()).isAfter(LocalDateTime.now());
         assertThat(savedToken.getTokenHash()).isNotEmpty();
 
-        // Kiểm tra gửi email
         verify(emailService, times(1)).sendVerificationEmail(eq("traveler@vietmate.vn"), anyString());
     }
 
     @Test
-    @DisplayName("Đăng ký thất bại khi email đã trùng (BR-01)")
+    @DisplayName("Đăng ký thành công với mật khẩu chữ thường + chữ số đúng SRS MSG12 (>= 8 ký tự gồm chữ và số)")
+    void testRegisterLowercaseAndDigitsAllowedBySrsMsg12() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setFullName("Nguyen Van B");
+        request.setUsername("nguyenvanb");
+        request.setEmail("traveler2@vietmate.vn");
+        request.setPassword("vietmate123");
+        request.setConfirmPassword("vietmate123");
+
+        when(userRepository.existsByEmail("traveler2@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyenvanb")).thenReturn(false);
+        when(passwordEncoder.encode("vietmate123")).thenReturn("encoded_pw");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User u = invocation.getArgument(0);
+            u.setId(2L);
+            return u;
+        });
+
+        User result = authService.register(request);
+        assertThat(result.getUsername()).isEqualTo("nguyenvanb");
+    }
+
+    @Test
+    @DisplayName("Đăng ký thất bại khi email đã trùng (MSG10)")
     void testRegisterDuplicateEmail() {
-        RegisterRequest request = new RegisterRequest(
-                "Nguyen Van A",
-                "traveler@vietmate.vn",
-                "Password123",
-                "Password123",
-                true
-        );
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername("nguyenvana");
 
         when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(true);
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Email đã được sử dụng");
+                .hasMessage(AuthServiceImpl.MSG10);
+
+        verify(userRepository, never()).save(any(User.class));
+        verify(travelProfileRepository, never()).save(any(TravelProfile.class));
+        verify(authTokenRepository, never()).save(any(AuthToken.class));
+    }
+
+    @Test
+    @DisplayName("Đăng ký thất bại khi tên đăng nhập đã được sử dụng (MSG11)")
+    void testRegisterDuplicateUsername() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername("an.nguyen");
+        request.setEmail("newtraveler@vietmate.vn");
+
+        when(userRepository.existsByEmail("newtraveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("an.nguyen")).thenReturn(true);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(AuthServiceImpl.MSG11);
 
         verify(userRepository, never()).save(any(User.class));
         verify(travelProfileRepository, never()).save(any(TravelProfile.class));
@@ -137,52 +201,185 @@ class AuthServiceTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
-            "short1A",          // ít hơn 8 ký tự
-            "nouppercase123",   // không có chữ hoa
-            "NOLOWERCASE123",   // không có chữ thường
-            "NoNumbersHere!"    // không có số
+            "",
+            "ab",
+            "bad space",
+            "user@name!"
     })
-    @DisplayName("Đăng ký thất bại khi mật khẩu yếu (BR-02)")
-    void testRegisterWeakPassword(String weakPassword) {
-        RegisterRequest request = new RegisterRequest(
-                "Nguyen Van A",
-                "traveler@vietmate.vn",
-                weakPassword,
-                weakPassword,
-                true
-        );
-
-        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+    @DisplayName("Đăng ký thất bại khi tên đăng nhập trống hoặc sai định dạng")
+    void testRegisterInvalidUsernameFormat(String badUsername) {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername(badUsername);
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Mật khẩu phải có tối thiểu 8 ký tự");
+                .hasMessageContaining("Tên đăng nhập");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "short1A",          // ít hơn 8 ký tự
+            "NoNumbersHere!",   // không có chữ số
+            "1234567890"        // không có chữ cái
+    })
+    @DisplayName("Đăng ký thất bại khi mật khẩu yếu theo SRS MSG12")
+    void testRegisterWeakPassword(String weakPassword) {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername("nguyenvana");
+        request.setPassword(weakPassword);
+        request.setConfirmPassword(weakPassword);
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyenvana")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(AuthServiceImpl.MSG12);
 
         verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
-    @DisplayName("Đăng ký thất bại khi mật khẩu xác nhận không khớp")
+    @DisplayName("Đăng ký thất bại khi mật khẩu xác nhận không khớp (MSG13)")
     void testRegisterPasswordMismatch() {
-        RegisterRequest request = new RegisterRequest(
-                "Nguyen Van A",
-                "traveler@vietmate.vn",
-                "Password123",
-                "DifferentPassword123",
-                true
-        );
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername("nguyenvana");
+        request.setConfirmPassword("DifferentPassword123");
 
         when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyenvana")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Mật khẩu xác nhận không khớp");
+                .hasMessage(AuthServiceImpl.MSG13);
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi thiếu ngày sinh")
+    void shouldRejectRegisterWhenDateOfBirthMissing() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setDateOfBirth(null);
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Vui lòng nhập ngày sinh.");
+
+        verify(userRepository, never()).save(any(User.class));
+        verify(travelProfileRepository, never()).save(any(TravelProfile.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi ngày sinh ở tương lai (Quy tắc 15)")
+    void shouldRejectRegisterWhenDateOfBirthInFuture() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setDateOfBirth(LocalDate.now().plusDays(1));
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Ngày sinh không được ở tương lai.");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi độ tuổi tính từ ngày sinh vượt quá 120")
+    void shouldRejectRegisterWhenCalculatedAgeExceeds120() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setDateOfBirth(LocalDate.now().minusYears(121));
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Độ tuổi tính từ ngày sinh không được vượt quá 120.");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi chưa chọn giới tính")
+    void shouldRejectRegisterWhenGenderMissing() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setGender(null);
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Vui lòng chọn giới tính.");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi chưa chọn sở thích du lịch")
+    void shouldRejectRegisterWhenInterestsEmpty() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setInterests(List.of("   "));
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Vui lòng chọn ít nhất một sở thích du lịch.");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi chưa chọn phong cách du lịch")
+    void shouldRejectRegisterWhenTravelStyleMissing() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setTravelStyle(null);
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Vui lòng chọn phong cách du lịch.");
+
+        verify(userRepository, never()).save(any(User.class));
+    }
+
+    @Test
+    @DisplayName("W9-3.2: Đăng ký thất bại khi thiếu mức ngân sách hoặc ngân sách âm")
+    void shouldRejectRegisterWhenBudgetInvalid() {
+        RegisterRequest missingLevel = buildValidRegisterRequest();
+        missingLevel.setBudgetLevel(null);
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.register(missingLevel))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Vui lòng chọn mức ngân sách.");
+
+        RegisterRequest negativeBudget = buildValidRegisterRequest();
+        negativeBudget.setBudget(new BigDecimal("-100000"));
+
+        assertThatThrownBy(() -> authService.register(negativeBudget))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Ngân sách dự kiến không được là số âm.");
 
         verify(userRepository, never()).save(any(User.class));
     }
 
     // ==========================================
-    // 2. XÁC THỰC EMAIL (UC02)
+    // 2. XÁC THỰC EMAIL (UC002)
     // ==========================================
 
     @Test
@@ -215,7 +412,7 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Xác thực email thất bại khi mã sai: tăng số lần nhập sai")
+    @DisplayName("Xác thực email thất bại khi mã sai lần 1: tăng failedAttempts=1 và hiển thị MSG15 còn 4 lần thử")
     void testVerifyEmailWrongCode() {
         String correctOtp = "123456";
         String hashedOtp = TokenUtil.sha256Hex(correctOtp);
@@ -234,7 +431,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.verifyEmail("traveler@vietmate.vn", "999999"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Mã không đúng hoặc đã hết hạn");
+                .hasMessage("Mã xác thực không đúng. Bạn còn 4 lần thử.");
 
         assertThat(token.getFailedAttempts()).isEqualTo(1);
         assertThat(token.getUsedAt()).isNull();
@@ -243,7 +440,33 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Xác thực email thất bại khi mã hết hạn (BR-04)")
+    @DisplayName("Xác thực email sai lần thứ 5: tăng failedAttempts=5 và từ chối bằng MSG16")
+    void testVerifyEmailFifthWrongAttemptShowsMsg16() {
+        String correctOtp = "123456";
+        String hashedOtp = TokenUtil.sha256Hex(correctOtp);
+
+        AuthToken token = new AuthToken();
+        token.setUser(sampleUser);
+        token.setType(TokenType.EMAIL_VERIFY);
+        token.setTokenHash(hashedOtp);
+        token.setExpiresAt(LocalDateTime.now().plusMinutes(10));
+        token.setCreatedAt(LocalDateTime.now().minusMinutes(1));
+        token.setFailedAttempts(4);
+
+        when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(sampleUser));
+        when(authTokenRepository.findByUserAndType(sampleUser, TokenType.EMAIL_VERIFY))
+                .thenReturn(List.of(token));
+
+        assertThatThrownBy(() -> authService.verifyEmail("traveler@vietmate.vn", "999999"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(AuthServiceImpl.MSG16);
+
+        assertThat(token.getFailedAttempts()).isEqualTo(5);
+        verify(authTokenRepository, times(1)).save(token);
+    }
+
+    @Test
+    @DisplayName("Xác thực email thất bại khi mã hết hạn (MSG16)")
     void testVerifyEmailExpiredCode() {
         String rawOtp = "123456";
         String hashedOtp = TokenUtil.sha256Hex(rawOtp);
@@ -252,7 +475,7 @@ class AuthServiceTest {
         token.setUser(sampleUser);
         token.setType(TokenType.EMAIL_VERIFY);
         token.setTokenHash(hashedOtp);
-        token.setExpiresAt(LocalDateTime.now().minusMinutes(1)); // Đã hết hạn
+        token.setExpiresAt(LocalDateTime.now().minusMinutes(1));
         token.setCreatedAt(LocalDateTime.now().minusMinutes(16));
         token.setFailedAttempts(0);
 
@@ -262,13 +485,13 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.verifyEmail("traveler@vietmate.vn", rawOtp))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Mã không đúng hoặc đã hết hạn");
+                .hasMessage(AuthServiceImpl.MSG16);
 
         assertThat(sampleUser.isEmailVerified()).isFalse();
     }
 
     @Test
-    @DisplayName("Xác thực email thất bại khi mã đã dùng lại (đã có used_at)")
+    @DisplayName("Xác thực email thất bại khi mã đã dùng lại (MSG16)")
     void testVerifyEmailReusedCode() {
         String rawOtp = "123456";
         String hashedOtp = TokenUtil.sha256Hex(rawOtp);
@@ -279,7 +502,7 @@ class AuthServiceTest {
         usedToken.setTokenHash(hashedOtp);
         usedToken.setExpiresAt(LocalDateTime.now().plusMinutes(10));
         usedToken.setCreatedAt(LocalDateTime.now().minusMinutes(5));
-        usedToken.setUsedAt(LocalDateTime.now().minusMinutes(2)); // Đã sử dụng trước đó
+        usedToken.setUsedAt(LocalDateTime.now().minusMinutes(2));
 
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(sampleUser));
         when(authTokenRepository.findByUserAndType(sampleUser, TokenType.EMAIL_VERIFY))
@@ -287,13 +510,13 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.verifyEmail("traveler@vietmate.vn", rawOtp))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Mã không đúng hoặc đã hết hạn");
+                .hasMessage(AuthServiceImpl.MSG16);
 
         assertThat(sampleUser.isEmailVerified()).isFalse();
     }
 
     // ==========================================
-    // 3. GỬI LẠI MÃ (BR-05)
+    // 3. GỬI LẠI MÃ (UC002 Step 2.1)
     // ==========================================
 
     @Test
@@ -303,7 +526,7 @@ class AuthServiceTest {
         oldToken.setUser(sampleUser);
         oldToken.setType(TokenType.EMAIL_VERIFY);
         oldToken.setTokenHash("old_hash");
-        oldToken.setCreatedAt(LocalDateTime.now().minusMinutes(2)); // Đã qua 2 phút (đủ cooldown 60s)
+        oldToken.setCreatedAt(LocalDateTime.now().minusMinutes(2));
         oldToken.setUsedAt(null);
 
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(sampleUser));
@@ -312,11 +535,8 @@ class AuthServiceTest {
 
         authService.resendVerificationCode("traveler@vietmate.vn");
 
-        // Mã cũ phải được đánh dấu usedAt
         assertThat(oldToken.getUsedAt()).isNotNull();
         verify(authTokenRepository, times(1)).saveAll(any());
-
-        // Sinh mã mới và gửi email
         verify(authTokenRepository, times(1)).save(any(AuthToken.class));
         verify(emailService, times(1)).sendVerificationEmail(eq("traveler@vietmate.vn"), anyString());
     }
@@ -328,7 +548,7 @@ class AuthServiceTest {
         recentToken.setUser(sampleUser);
         recentToken.setType(TokenType.EMAIL_VERIFY);
         recentToken.setTokenHash("recent_hash");
-        recentToken.setCreatedAt(LocalDateTime.now().minusSeconds(20)); // Mới tạo cách đây 20 giây
+        recentToken.setCreatedAt(LocalDateTime.now().minusSeconds(20));
 
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(sampleUser));
         when(authTokenRepository.findByUserAndType(sampleUser, TokenType.EMAIL_VERIFY))

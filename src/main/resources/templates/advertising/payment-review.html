@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!-- SCR-53 Ad Payment Review: UC147 approve, UC148 reject. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Duyệt thanh toán')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box">
+      <h2>Thanh toán chờ duyệt</h2>
+      <p class="ads-note">Đối chiếu với sao kê ngân hàng trước khi duyệt. Khoản được duyệt mới được tính vào doanh thu đã thu.</p>
+      <p class="ad-empty" th:if="${#lists.isEmpty(payments)}">Không có khoản thanh toán nào đang chờ duyệt.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(payments)}">
+        <tr><th>Đối tác · banner</th><th>Bảng kê</th><th>Số tiền báo</th><th>Mã giao dịch</th><th>Ngày chuyển</th><th>Xử lý</th></tr>
+        <tr th:each="p : ${payments}">
+          <td><b th:text="${p.businessName}">Đối tác</b><br><span th:text="${p.title}">Banner</span></td>
+          <td>
+            <span th:text="'Kỳ ' + ${p.cycleNo} + ': ' + ${#numbers.formatInteger(p.statementTotal, 1, 'POINT')} + ' đ'">Kỳ 1: 390.000 đ</span><br>
+            <span class="ad-tag" th:text="#{${'advertising.statement.' + p.statementStatus}}">Chưa trả</span>
+            <small th:if="${p.dueAt != null}" th:text="'Hạn ' + ${#temporals.format(p.dueAt, 'dd/MM/yyyy')}">Hạn 01/11/2026</small>
+          </td>
+          <td class="ads-money">
+            <b th:text="${#numbers.formatInteger(p.amount, 1, 'POINT')} + ' đ'">390.000 đ</b>
+            <br><span class="ad-tag ad-tag--bad" th:if="${p.amount.compareTo(p.statementTotal) != 0}">Không khớp bảng kê</span>
+          </td>
+          <td th:text="${p.bankReference}">VCB-001</td>
+          <td>
+            <span th:text="${#temporals.format(p.transferredAt, 'dd/MM/yyyy')}">01/11/2026</span>
+            <br><a th:if="${p.receiptImagePath != null}" th:href="@{/admin/advertising/payments/{id}/receipt(id=${p.id})}" target="_blank" rel="noopener">Xem biên lai</a>
+          </td>
+          <td>
+            <form th:action="@{/admin/advertising/payments/{id}/approve(id=${p.id})}" method="post">
+              <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Duyệt</button>
+            </form>
+            <form class="ads-reject" th:action="@{/admin/advertising/payments/{id}/reject(id=${p.id})}" method="post">
+              <input name="reason" maxlength="500" required placeholder="Lý do từ chối" aria-label="Lý do từ chối">
+              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Từ chối</button>
+            </form>
+          </td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

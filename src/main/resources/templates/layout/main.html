@@ -65,7 +65,7 @@
     <div class="vm-header__right">
       <div class="vm-header__actions">
         <!-- Bell icon -->
-        <a class="vm-icon-btn" th:href="@{/dashboard#thong-bao}" title="Thông báo"><!-- the notification page UC018 (Week08 2.6) is not built yet -->
+        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
           <img th:src="@{/images/bell.svg}" alt="Thông báo">
           <span class="vm-badge" th:if="${unreadNotifications != null and unreadNotifications > 0}"
                 th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>

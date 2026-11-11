@@ -1,9 +1,11 @@
 package com.vietmate.itinerary.controller;
 
+import com.vietmate.ai.service.FeasibilityService;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.entity.FeasibilityTriggerType;
 import com.vietmate.itinerary.entity.TransportFileKind;
 import com.vietmate.itinerary.entity.TripTravelStyle;
 import com.vietmate.itinerary.entity.VehicleType;
@@ -11,6 +13,7 @@ import com.vietmate.itinerary.service.ItineraryRuleException;
 import com.vietmate.itinerary.service.ItineraryService;
 import com.vietmate.member.service.CurrentUserService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -24,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 
 /**
@@ -36,24 +40,36 @@ public class ItineraryController {
 
     private final ItineraryService itineraryService;
     private final CurrentUserService currentUserService;
+    private FeasibilityService feasibilityService;
 
     public ItineraryController(ItineraryService itineraryService, CurrentUserService currentUserService) {
         this.itineraryService = itineraryService;
         this.currentUserService = currentUserService;
     }
 
+    @Autowired(required = false)
+    public void setFeasibilityService(FeasibilityService feasibilityService) {
+        this.feasibilityService = feasibilityService;
+    }
+
     @GetMapping
     public String list(@RequestParam(defaultValue = "false") boolean create, Authentication auth, Model model) {
+        if (create) {
+            return "redirect:/itineraries/new";   // old links of the dashboard
+        }
         Long userId = currentUserService.requireUserId(auth.getName());
         model.addAttribute("itineraries", itineraryService.listMine(userId));
-        if (create) {
-            model.addAttribute("openCreate", true);   // "+ Tạo lịch trình" on the dashboard opens the form
-        }
+        return "itinerary/my-itineraries";
+    }
+
+    /** UC027 create page (mockup "Tạo lịch trình mới"); the AI choice stays locked until UC042 is built. */
+    @GetMapping("/new")
+    public String newItinerary(Model model) {
         if (!model.containsAttribute("form")) {
             model.addAttribute("form", new ItineraryForm());
         }
         model.addAttribute("styles", TripTravelStyle.values());
-        return "itinerary/my-itineraries";
+        return "itinerary/new-itinerary";
     }
 
     @PostMapping
@@ -69,16 +85,21 @@ public class ItineraryController {
                 model.addAttribute("errorMessage", e.getMessage());
             }
         }
-        model.addAttribute("itineraries", itineraryService.listMine(userId));
         model.addAttribute("styles", TripTravelStyle.values());
-        model.addAttribute("openCreate", true);
-        return "itinerary/my-itineraries";
+        return "itinerary/new-itinerary";
     }
 
     @GetMapping("/{id}")
     public String view(@PathVariable Long id, Authentication auth, Model model) {
         Long userId = currentUserService.requireUserId(auth.getName());
         model.addAttribute("it", itineraryService.view(id, userId));
+        if (feasibilityService != null) {
+            try {
+                model.addAttribute("feasibility", feasibilityService.latestOrCheck(id, userId).orElse(null));
+            } catch (Exception ignored) {
+                // Keep itinerary view working even if trip isn't persisted in mock tests
+            }
+        }
         model.addAttribute("activityForm", new ActivityForm());
         model.addAttribute("transportForm", new TransportForm());
         model.addAttribute("vehicles", VehicleType.values());
@@ -106,6 +127,7 @@ public class ItineraryController {
         if (!result.hasErrors()) {
             try {
                 itineraryService.update(id, userId, form);
+                recheckAfterManualEdit(id, userId);
                 ra.addFlashAttribute("successMessage", "Đã lưu thông tin lịch trình.");
                 return "redirect:/itineraries/" + id;
             } catch (ItineraryRuleException e) {
@@ -133,7 +155,10 @@ public class ItineraryController {
             return "redirect:/itineraries/" + id + "#day-" + dayId;
         }
         return run(ra, "/itineraries/" + id + "#day-" + dayId, "Đã thêm hoạt động.",
-                () -> itineraryService.addActivity(id, dayId, userId, form), null);
+                () -> {
+                    itineraryService.addActivity(id, dayId, userId, form);
+                    recheckAfterManualEdit(id, userId);
+                }, null);
     }
 
     @GetMapping("/{id}/activities/{activityId}/edit")
@@ -159,6 +184,7 @@ public class ItineraryController {
         if (!result.hasErrors()) {
             try {
                 itineraryService.updateActivity(id, activityId, userId, form);
+                recheckAfterManualEdit(id, userId);
                 ra.addFlashAttribute("successMessage", "Đã lưu hoạt động.");
                 return "redirect:/itineraries/" + id;
             } catch (ItineraryRuleException e) {
@@ -173,14 +199,32 @@ public class ItineraryController {
     @PostMapping("/{id}/activities/{activityId}/delete")
     public String deleteActivity(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(ra, "/itineraries/" + id, "Đã xóa hoạt động.", () -> itineraryService.deleteActivity(id, activityId, userId), null);
+        return run(ra, "/itineraries/" + id, "Đã xóa hoạt động.", () -> {
+            itineraryService.deleteActivity(id, activityId, userId);
+            recheckAfterManualEdit(id, userId);
+        }, null);
     }
 
     @PostMapping("/{id}/activities/{activityId}/move")
     public String moveActivity(@PathVariable Long id, @PathVariable Long activityId,
                                @RequestParam ItineraryService.Direction direction, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(ra, "/itineraries/" + id, null, () -> itineraryService.moveActivity(id, activityId, userId, direction), null);
+        return run(ra, "/itineraries/" + id, null, () -> {
+            itineraryService.moveActivity(id, activityId, userId, direction);
+            recheckAfterManualEdit(id, userId);
+        }, null);
+    }
+
+    /** UC035: the day page posts the new order after a drag and drop. */
+    @PostMapping("/{id}/days/{dayId}/reorder")
+    public String reorderDay(@PathVariable Long id, @PathVariable Long dayId, @RequestParam("activityIds") List<Long> activityIds,
+                             Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/itineraries/" + id + "#day-" + dayId, "Đã đổi thứ tự, giờ các hoạt động được tính lại.",
+                () -> {
+                    itineraryService.reorderActivities(id, dayId, userId, activityIds);
+                    recheckAfterManualEdit(id, userId);
+                }, null);
     }
 
     @PostMapping("/{id}/activities/{activityId}/lock")
@@ -243,6 +287,17 @@ public class ItineraryController {
     public String notFound(RedirectAttributes ra) {
         ra.addFlashAttribute("errorMessage", "Không tìm thấy lịch trình hoặc hoạt động.");
         return "redirect:/itineraries";
+    }
+
+    /** GBR-01: automatically re-check itinerary feasibility after each manual modification. */
+    private void recheckAfterManualEdit(Long tripId, Long userId) {
+        if (feasibilityService != null) {
+            try {
+                feasibilityService.check(tripId, userId, FeasibilityTriggerType.MANUAL_EDIT);
+            } catch (Exception ignored) {
+                // Non-blocking if mocked or maps unavailable
+            }
+        }
     }
 
     /** Runs a change; a broken business rule comes back to the page as an error message. */

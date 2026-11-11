@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- SCR-30 Route Map & Live Location (FE-06, GBR-12). Owner: Tỉnh. -->
+<!-- SCR-30 Route Map & Live Location (FE-06, GBR-12, API-05). Owner: Tỉnh. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Bản đồ chuyến đi')}"></head>
 <body>
-<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
 <style th:replace="~{place/fragments/style :: style}"></style>
 <meta name="_csrf" th:content="${_csrf.token}">
 <meta name="_csrf_header" th:content="${_csrf.headerName}">
@@ -21,7 +21,10 @@
         <h1>Bản đồ chuyến đi</h1>
         <p class="pl-sub"><span th:text="${map.title}">Đà Lạt</span> · <span th:text="${map.destination}">Đà Lạt</span></p>
       </div>
-      <a class="vm-btn vm-btn--ghost" th:href="@{/places}">Tìm địa điểm</a>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="vm-btn vm-btn--outline" th:href="@{/itineraries/{id}/route(id=${map.tripId})}">Xem lộ trình &amp; thời gian di chuyển</a>
+        <a class="vm-btn vm-btn--ghost" th:href="@{/places(tripId=${map.tripId},q=${map.destination})}">Tìm địa điểm</a>
+      </div>
     </div>
 
     <div class="pl-notice" th:if="${map.missingPoints > 0}"
@@ -57,8 +60,7 @@
         </div>
       </div>
       <div>
-        <div id="map" class="pl-map" th:if="${!#strings.isEmpty(browserKey)}"></div>
-        <div class="pl-notice" th:if="${#strings.isEmpty(browserKey)}">Chưa cấu hình GOOGLE_MAPS_BROWSER_KEY nên không hiển thị được bản đồ.</div>
+        <div id="map" class="pl-map"></div>
       </div>
     </div>
   </div>
@@ -76,21 +78,18 @@
 
   window.initMap = function () {
     const el = document.getElementById('map');
-    if (!el) return;
-    gmap = new google.maps.Map(el, { center: { lat: 16.05, lng: 108.2 }, zoom: 5, mapTypeControl: false });
-    const bounds = new google.maps.LatLngBounds();
+    if (!el || typeof L === 'undefined') return;
+    gmap = window.vmCreateMap(el, 16.05, 108.2, 5);
     const path = [];
     stops.forEach((s, i) => {
-      const pos = { lat: s.latitude, lng: s.longitude };
-      new google.maps.Marker({ map: gmap, position: pos, label: String(i + 1), title: 'Ngày ' + s.dayNumber + ': ' + s.name });
-      bounds.extend(pos);
-      path.push(pos);
+      window.vmNumberMarker(gmap, s.latitude, s.longitude, String(i + 1), 'Ngày ' + s.dayNumber + ': ' + s.name);
+      path.push([s.latitude, s.longitude]);
     });
     if (path.length > 1) {
-      new google.maps.Polyline({ map: gmap, path, strokeColor: '#2563eb', strokeOpacity: 0.6, strokeWeight: 4 });
-      gmap.fitBounds(bounds);
+      L.polyline(path, { color: '#2563eb', opacity: 0.65, weight: 4 }).addTo(gmap);
+      gmap.fitBounds(path, { padding: [32, 32] });
     } else if (path.length === 1) {
-      gmap.setCenter(path[0]); gmap.setZoom(15);
+      gmap.setView(path[0], 15);
     }
     if (liveAllowed) refresh();
   };
@@ -161,13 +160,21 @@
     const seen = new Set();
     list.forEach(p => {
       seen.add(p.userId);
-      const pos = { lat: p.latitude, lng: p.longitude };
-      const icon = { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: p.stale ? '#9aa0a6' : (p.me ? '#15803d' : '#ea580c'),
-                     fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 };
-      if (people[p.userId]) { people[p.userId].setPosition(pos); people[p.userId].setIcon(icon); }
-      else people[p.userId] = new google.maps.Marker({ map: gmap, position: pos, icon, title: p.name });
+      const color = p.stale ? '#9aa0a6' : (p.me ? '#15803d' : '#ea580c');
+      if (people[p.userId]) {
+        people[p.userId].setLatLng([p.latitude, p.longitude]);
+        people[p.userId].setStyle({ fillColor: color });
+      } else {
+        people[p.userId] = L.circleMarker([p.latitude, p.longitude], {
+          radius: 8,
+          fillColor: color,
+          fillOpacity: 1,
+          color: '#fff',
+          weight: 2
+        }).addTo(gmap).bindPopup(p.name);
+      }
     });
-    Object.keys(people).forEach(id => { if (!seen.has(+id)) { people[id].setMap(null); delete people[id]; } });
+    Object.keys(people).forEach(id => { if (!seen.has(+id)) { gmap.removeLayer(people[id]); delete people[id]; } });
   }
 
   if (liveAllowed) {

@@ -8,6 +8,7 @@ import com.vietmate.place.dto.LatLng;
 import com.vietmate.place.dto.PlaceSearchForm;
 import com.vietmate.place.dto.PlaceSummary;
 import com.vietmate.place.dto.RouteInfo;
+import com.vietmate.place.dto.RouteMatrixElement;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.service.impl.PlaceServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -104,5 +105,17 @@ class PlaceServiceImplTest {
         when(routeClient.route(any(), any(), any())).thenThrow(new MapsApiException("timeout"));
 
         assertThatThrownBy(() -> service("k").route(a, b, TravelMode.DRIVE)).isInstanceOf(PlaceRuleException.class);
+    }
+
+    @Test
+    void routeMatrixValidatesAndDelegates() {
+        PlaceServiceImpl service = service("k");
+        LatLng a = new LatLng(10.77, 106.70);
+        LatLng b = new LatLng(10.80, 106.66);
+        RouteMatrixElement el = RouteMatrixElement.of(0, 1, 3400, 600);
+        when(routeClient.computeRouteMatrix(List.of(a, b), TravelMode.DRIVE)).thenReturn(List.of(el));
+
+        assertThat(service.routeMatrix(List.of(a, b), null)).containsExactly(el);
+        assertThatThrownBy(() -> service.routeMatrix(List.of(a), TravelMode.DRIVE)).isInstanceOf(PlaceRuleException.class);
     }
 }

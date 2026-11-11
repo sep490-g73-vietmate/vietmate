@@ -1,13 +1,19 @@
 package com.vietmate.admin.controller;
 
 import com.vietmate.admin.service.AdminRuleException;
+import com.vietmate.admin.dto.AdminViews;
+import com.vietmate.admin.entity.ReportStatus;
 import com.vietmate.admin.service.AdminUserService;
+import com.vietmate.admin.service.ViolationReportService;
+import com.vietmate.advertising.service.AdvertisingAdminService;
 import com.vietmate.member.service.CurrentUserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 /**
  * SCR-38 Admin Dashboard and SCR-39 User Accounts (FE-08). Owner: Tỉnh.
@@ -17,19 +23,50 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin")
 public class AdminController {
 
+    private static final int DASHBOARD_REPORTS = 5;
+
     private final AdminUserService adminUserService;
     private final CurrentUserService currentUserService;
+    private final ViolationReportService violationReportService;
 
-    public AdminController(AdminUserService adminUserService, CurrentUserService currentUserService) {
+    private final AdvertisingAdminService advertisingService;
+
+    public AdminController(AdminUserService adminUserService, CurrentUserService currentUserService,
+                           ViolationReportService violationReportService, AdvertisingAdminService advertisingService) {
         this.adminUserService = adminUserService;
         this.currentUserService = currentUserService;
+        this.violationReportService = violationReportService;
+        this.advertisingService = advertisingService;
     }
 
     @GetMapping
-    public String dashboard(Model model) {
-        model.addAttribute("stats", adminUserService.dashboard());
+    public String dashboard(@RequestParam(defaultValue = "30") int days, Model model) {
+        var stats = adminUserService.dashboard();
+        model.addAttribute("stats", stats);
+        var growth = adminUserService.growth(days);
+        model.addAttribute("growth", growth);
+        model.addAttribute("usersPeak", peak(growth.users()));
+        model.addAttribute("tripsPeak", peak(growth.trips()));
+        model.addAttribute("adTodo", advertisingService.todo());
+        // tallest bar of the two status charts
+        model.addAttribute("userMax", stats.usersByStatus().values().stream().mapToLong(Long::longValue).max().orElse(0));
+        model.addAttribute("tripMax", stats.tripsByStatus().values().stream().mapToLong(Long::longValue).max().orElse(0));
+        // waiting reports, as in the mockup "Bảng điều khiển Admin"
+        model.addAttribute("pendingReports", violationReportService.search(ReportStatus.PENDING, null, 0)
+                .getContent().stream().limit(DASHBOARD_REPORTS).toList());
         model.addAttribute("active", "dashboard");
         return "admin/admin-dashboard";
+    }
+
+    @GetMapping("/analytics")
+    public String analytics(@RequestParam(defaultValue = "30") int days, Model model) {
+        model.addAttribute("report", adminUserService.analytics(days));
+        model.addAttribute("active", "analytics");
+        return "admin/analytics";
+    }
+
+    private static long peak(List<AdminViews.DayCount> days) {
+        return days.stream().mapToLong(AdminViews.DayCount::count).max().orElse(0);
     }
 
     @GetMapping("/users")

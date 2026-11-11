@@ -1,0 +1,160 @@
+package com.vietmate.ai.client;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.vietmate.ai.dto.AiItineraryPlan;
+import com.vietmate.ai.dto.CandidatePlace;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.client.ExpectedCount.once;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+/**
+ * Unit tests for API-01 AiModelClient (JSON mode, 60s timeout, retry once, self-repair round).
+ */
+class AiModelClientTest {
+
+    private List<CandidatePlace> sampleCandidates() {
+        return List.of(
+                new CandidatePlace("dl_01", "Quảng trường Lâm Viên", "điểm tham quan", "ATTRACTION", "Lâm Đồng",
+                        "Đà Lạt", "Biểu tượng", "06:00-22:00", 11.9404, 108.4368, BigDecimal.ZERO, new BigDecimal("4.6")),
+                new CandidatePlace("dl_02", "Nhà hàng Cơm Niêu", "nhà hàng, quán ăn", "RESTAURANT", "Lâm Đồng",
+                        "Đà Lạt", "Cơm ngon", "10:00-21:00", 11.9420, 108.4400, new BigDecimal("150000"), new BigDecimal("4.5"))
+        );
+    }
+
+    @Test
+    void generateItineraryRetriesOnceOnServerErrorAndParsesJson() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String serviceResponse = """
+                {
+                  "itinerary": {
+                    "title": "Đà Lạt 1 ngày",
+                    "summary": "Lịch trình khám phá Đà Lạt",
+                    "days": [
+                      {
+                        "day": 1,
+                        "theme": "Trung tâm Đà Lạt",
+                        "activities": [
+                          {
+                            "session": "MORNING",
+                            "start_time": "08:00",
+                            "end_time": "09:30",
+                            "place_id": "dl_01",
+                            "place_name": "Quảng trường Lâm Viên",
+                            "estimated_cost": 0,
+                            "reason": "Điểm mở đầu"
+                          }
+                        ]
+                      }
+                    ],
+                    "total_estimated_cost": 0,
+                    "notes": ["Mang áo ấm"]
+                  }
+                }
+                """;
+
+        // Attempt 1 fails with 503, Attempt 2 succeeds (API-01 retry requirement)
+        server.expect(once(), requestTo("http://localhost:8001/itineraries"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        server.expect(once(), requestTo("http://localhost:8001/itineraries"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(serviceResponse, MediaType.APPLICATION_JSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "secret", "", "vietmate-itinerary", 60);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+        assertThat(plan.title()).isEqualTo("Đà Lạt 1 ngày");
+        assertThat(plan.days()).hasSize(1);
+        assertThat(plan.days().get(0).activities()).hasSize(1);
+        assertThat(plan.days().get(0).activities().get(0).placeId()).isEqualTo("dl_01");
+        server.verify();
+    }
+
+    @Test
+    void generateItineraryRunsOneSelfRepairRoundWhenValidationFails() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String brokenJson = """
+                {"title":"Đà Lạt","summary":"S","days":[{"day":1,"theme":"T","activities":[{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"wrong_id","place_name":"Sai","estimated_cost":0,"reason":"R"}]}],"total_estimated_cost":0,"notes":[]}
+                """;
+        String repairedJson = """
+                {"title":"Đà Lạt","summary":"S","days":[{"day":1,"theme":"T","activities":[{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"R"}]}],"total_estimated_cost":0,"notes":[]}
+                """;
+
+        // First call returns ungrounded place_id
+        server.expect(once(), requestTo(startsWith("http://localhost:11434/api/chat")))
+                .andRespond(withSuccess("{\"message\":{\"content\":" + new ObjectMapper().valueToTree(brokenJson) + "}}", MediaType.APPLICATION_JSON));
+        // Second call (self-repair) returns fixed plan
+        server.expect(once(), requestTo(startsWith("http://localhost:11434/api/chat")))
+                .andRespond(withSuccess("{\"message\":{\"content\":" + new ObjectMapper().valueToTree(repairedJson) + "}}", MediaType.APPLICATION_JSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-2.5-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 60);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Prompt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        assertThat(plan.days().get(0).activities().get(0).placeId()).isEqualTo("dl_01");
+        server.verify();
+    }
+
+    @Test
+    void generateItineraryThrowsAiServiceExceptionAfterTwoFailedAttempts() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        server.expect(once(), requestTo("http://localhost:8001/itineraries"))
+                .andRespond(withStatus(HttpStatus.GATEWAY_TIMEOUT));
+        server.expect(once(), requestTo("http://localhost:8001/itineraries"))
+                .andRespond(withStatus(HttpStatus.GATEWAY_TIMEOUT));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "", "", "", 60);
+
+        assertThatThrownBy(() -> client.generateItinerary("Prompt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates()))
+                .isInstanceOf(AiServiceException.class);
+        server.verify();
+    }
+
+    @Test
+    void rankAlternativesParsesSuggestionsFromModel() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String suggestionsJson = """
+                {"suggestions":[{"place_id":"dl_02","place_name":"Nhà hàng Cơm Niêu","estimated_cost":150000,"reason":"Đang mở cửa và gần điểm trước"}]}
+                """;
+        server.expect(once(), requestTo(startsWith("http://localhost:11434/api/chat")))
+                .andRespond(withSuccess("{\"message\":{\"content\":" + new ObjectMapper().valueToTree(suggestionsJson) + "}}", MediaType.APPLICATION_JSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "", "", "", "http://localhost:11434", "vietmate-itinerary", 60);
+
+        List<AiModelClient.RankedAlternative> ranked = client.rankAlternatives(
+                "Đà Lạt", "Quán Cũ", "Quán đóng cửa", sampleCandidates(), 3);
+        assertThat(ranked).hasSize(1);
+        assertThat(ranked.get(0).placeId()).isEqualTo("dl_02");
+        assertThat(ranked.get(0).reason()).contains("Đang mở cửa");
+    }
+}

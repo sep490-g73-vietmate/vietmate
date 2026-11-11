@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- SCR-19 Publish Itinerary: UC046, UC047, GBR-17, DR-12. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Công khai chuyến đi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/itineraries/{id}(id=${trip.id})}" th:text="${trip.title}">Đà Lạt</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Công khai</span>
+    </nav>
+
+    <div class="it-head">
+      <div>
+        <h1>Công khai chuyến đi</h1>
+        <p class="it-sub">Người khác sẽ thấy lịch trình và tiêu chí đồng hành; bài viết, ảnh, chi tiêu và thông tin thành viên vẫn riêng tư.</p>
+      </div>
+      <form th:if="${trip.published}" th:action="@{/trips/{id}/unpublish(id=${trip.id})}" method="post"
+            onsubmit="return confirm('Gỡ công khai chuyến đi này?');">
+        <button class="vm-btn vm-btn--secondary" type="submit">Gỡ công khai</button>
+      </form>
+    </div>
+
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+    <div class="vm-alert vm-alert--error" th:unless="${verified}" style="margin-bottom: 16px;">
+      <span>Tài khoản của bạn chưa xác minh danh tính nên chưa công khai được. </span>
+      <a th:href="@{/id-verifications}">Gửi xác minh ngay</a>
+    </div>
+
+    <div class="it-two">
+      <form class="it-box it-form" th:action="@{/trips/{id}/publish(id=${trip.id})}" th:object="${form}" method="post">
+        <div class="it-wide"><h2>Tiêu chí tuyển thành viên</h2></div>
+        <div>
+          <label for="openSlots">Số chỗ trống *</label>
+          <input id="openSlots" type="number" min="1" max="50" th:field="*{openSlots}" required>
+          <div class="it-err" th:errors="*{openSlots}"></div>
+        </div>
+        <div>
+          <label for="gender">Giới tính</label>
+          <select id="gender" th:field="*{gender}">
+            <option value="ANY">Không yêu cầu</option>
+            <option value="MALE">Nam</option>
+            <option value="FEMALE">Nữ</option>
+          </select>
+        </div>
+        <div>
+          <label for="minAge">Tuổi từ</label>
+          <input id="minAge" type="number" min="1" max="120" th:field="*{minAge}">
+          <div class="it-err" th:errors="*{minAge}"></div>
+        </div>
+        <div>
+          <label for="maxAge">Đến tuổi</label>
+          <input id="maxAge" type="number" min="1" max="120" th:field="*{maxAge}">
+          <div class="it-err" th:errors="*{maxAge}"></div>
+        </div>
+        <div>
+          <label for="minBudget">Ngân sách mỗi người từ (đồng)</label>
+          <input id="minBudget" type="number" min="0" step="10000" th:field="*{minBudget}">
+          <div class="it-err" th:errors="*{minBudget}"></div>
+        </div>
+        <div>
+          <label for="maxBudget">Đến (đồng)</label>
+          <input id="maxBudget" type="number" min="0" step="10000" th:field="*{maxBudget}">
+          <div class="it-err" th:errors="*{maxBudget}"></div>
+        </div>
+        <div>
+          <label for="travelStyle">Phong cách du lịch</label>
+          <select id="travelStyle" th:field="*{travelStyle}">
+            <option value="">Không yêu cầu</option>
+            <option th:each="s : ${styles}" th:value="${s}" th:text="#{${'itinerary.style.' + s}}">Thư thả</option>
+          </select>
+        </div>
+        <div class="it-wide">
+          <label for="interests">Sở thích mong muốn</label>
+          <input id="interests" maxlength="500" th:field="*{interests}" placeholder="Ví dụ: ẩm thực, chụp ảnh">
+          <div class="it-err" th:errors="*{interests}"></div>
+        </div>
+        <div class="it-wide it-tools">
+          <button class="vm-btn vm-btn--primary" type="submit" th:disabled="${!verified}"
+                  th:text="${trip.published} ? 'Lưu tiêu chí' : 'Công khai chuyến đi'">Công khai chuyến đi</button>
+          <a class="vm-btn vm-btn--secondary" th:href="@{/itineraries/{id}(id=${trip.id})}">Quay lại</a>
+        </div>
+      </form>
+
+      <aside class="it-box">
+        <h2 th:text="${trip.title}">Đà Lạt cuối tuần</h2>
+        <p class="it-sub" th:text="${trip.destination}">Đà Lạt</p>
+        <p class="it-sub" th:text="${#temporals.format(trip.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(trip.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</p>
+        <p class="it-sub"><span class="it-tag" th:text="${trip.published} ? 'Đang công khai' : 'Chưa công khai'">Chưa công khai</span></p>
+        <p class="it-note">Khi hết chỗ, chuyến đi tự rời khỏi danh sách công khai. Yêu cầu tham gia được chủ chuyến duyệt ở trang yêu cầu.</p>
+        <a class="it-link" th:if="${trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">Xem yêu cầu tham gia</a>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

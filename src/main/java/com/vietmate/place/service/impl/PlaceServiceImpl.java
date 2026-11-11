@@ -9,6 +9,7 @@ import com.vietmate.place.dto.PlaceDetail;
 import com.vietmate.place.dto.PlaceSearchForm;
 import com.vietmate.place.dto.PlaceSummary;
 import com.vietmate.place.dto.RouteInfo;
+import com.vietmate.place.dto.RouteMatrixElement;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.service.PlaceRuleException;
 import com.vietmate.place.service.PlaceService;
@@ -28,9 +29,9 @@ public class PlaceServiceImpl implements PlaceService {
 
     static final int MIN_QUERY = 2;
     static final int MAX_QUERY = 100;
-    static final String NOT_CONFIGURED = "Chức năng bản đồ chưa được cấu hình (thiếu Google Maps API key).";
-    static final String UNAVAILABLE = "Không lấy được dữ liệu từ Google Maps lúc này. Vui lòng thử lại sau.";
-    private static final Pattern PLACE_ID = Pattern.compile("[A-Za-z0-9_-]{10,300}");
+    static final String NOT_CONFIGURED = "Chức năng bản đồ chưa được cấu hình (thiếu GEOAPIFY_API_KEY trong .env).";
+    static final String UNAVAILABLE = "Không lấy được dữ liệu bản đồ lúc này (Google Maps / Geoapify). Vui lòng thử lại sau.";
+    private static final Pattern PLACE_ID = Pattern.compile("[A-Za-z0-9_.:-]{6,500}");
 
     private final PlaceSearchClient searchClient;
     private final RouteDetailsClient routeClient;
@@ -89,13 +90,28 @@ public class PlaceServiceImpl implements PlaceService {
         return call(() -> routeClient.route(from, to, m), "route " + m);
     }
 
+    @Override
+    public List<RouteMatrixElement> routeMatrix(List<LatLng> waypoints, TravelMode mode) {
+        if (waypoints == null || waypoints.size() < 2) {
+            throw new PlaceRuleException("Cần ít nhất 2 điểm dừng để tính ma trận lộ trình.");
+        }
+        for (LatLng p : waypoints) {
+            if (p == null) {
+                throw new PlaceRuleException("Tọa độ không hợp lệ.");
+            }
+            checkPoint(p);
+        }
+        TravelMode m = mode == null ? TravelMode.DRIVE : mode;
+        return call(() -> routeClient.computeRouteMatrix(waypoints, m), "routeMatrix " + m);
+    }
+
     private static void checkPoint(LatLng p) {
         if (p.latitude() < -90 || p.latitude() > 90 || p.longitude() < -180 || p.longitude() > 180) {
             throw new PlaceRuleException("Tọa độ không hợp lệ.");
         }
     }
 
-    /** Calls Google and turns any failure into a message for the user (the cause is logged). */
+    /** Calls the map provider and turns any failure into a message for the user (the cause is logged). */
     private <T> T call(Supplier<T> action, String what) {
         if (!properties.configured()) {
             throw new PlaceRuleException(NOT_CONFIGURED);
@@ -103,7 +119,7 @@ public class PlaceServiceImpl implements PlaceService {
         try {
             return action.get();
         } catch (MapsApiException e) {
-            log.warn("Google Maps {} failed: {}", what, e.getMessage());
+            log.warn("Maps API {} failed: {}", what, e.getMessage());
             throw new PlaceRuleException(UNAVAILABLE);
         }
     }

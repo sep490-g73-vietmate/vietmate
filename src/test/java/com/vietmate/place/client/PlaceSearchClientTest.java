@@ -20,12 +20,16 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.client.ExpectedCount.once;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/** API-02, API-03, API-04 with mocked Google responses (no network, no quota). */
+/** API-02, API-03, API-04 with mocked Geoapify responses (no network, no quota). */
 class PlaceSearchClientTest {
 
     private final MapsProperties props = new MapsProperties("key-1", 10);
@@ -35,22 +39,15 @@ class PlaceSearchClientTest {
     void search() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(once(), requestTo(PlaceSearchClient.SEARCH_URL))
-                .andExpect(method(HttpMethod.POST))
-                .andExpect(header("X-Goog-Api-Key", "key-1"))
-                .andExpect(header("X-Goog-FieldMask", PlaceSearchClient.SEARCH_FIELDS))
-                .andExpect(jsonPath("$.textQuery").value("cà phê Đà Lạt"))
-                .andExpect(jsonPath("$.includedType").value("cafe"))
-                .andExpect(jsonPath("$.minRating").value(4.0))
-                .andExpect(jsonPath("$.openNow").value(true))
-                .andExpect(jsonPath("$.locationBias.circle.center.latitude").value(11.94))
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.SEARCH_URL)))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(requestTo(containsString("bias=proximity:108.44,11.94")))
                 .andRespond(withSuccess("""
-                        {"places":[
-                          {"id":"p1","displayName":{"text":"Cà phê Tùng"},"formattedAddress":"6 Khu Hòa Bình, Đà Lạt",
-                           "location":{"latitude":11.9431,"longitude":108.4372},"rating":4.5,"userRatingCount":812,
-                           "primaryTypeDisplayName":{"text":"Quán cà phê"},"businessStatus":"OPERATIONAL",
-                           "currentOpeningHours":{"openNow":true}},
-                          {"id":"p2","displayName":{"text":"Không giờ mở cửa"}}]}""", MediaType.APPLICATION_JSON));
+                        {"results":[
+                          {"place_id":"p1","name":"Cà phê Tùng","formatted":"6 Khu Hòa Bình, Đà Lạt",
+                           "lat":11.9431,"lon":108.4372,"rating":4.5,"ratingCount":812,
+                           "category":"catering.cafe","businessStatus":"OPERATIONAL","openNow":true},
+                          {"place_id":"p2","name":"Không giờ mở cửa"}]}""", MediaType.APPLICATION_JSON));
 
         List<PlaceSummary> result = new PlaceSearchClient(builder.build(), props)
                 .search(new PlaceSearchForm("cà phê Đà Lạt", "cafe", 4.0, true, 11.94, 108.44));
@@ -73,8 +70,10 @@ class PlaceSearchClientTest {
     void searchEmptyAndError() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(once(), requestTo(PlaceSearchClient.SEARCH_URL)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
-        server.expect(once(), requestTo(PlaceSearchClient.SEARCH_URL)).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.SEARCH_URL)))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.SEARCH_URL)))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
         PlaceSearchClient client = new PlaceSearchClient(builder.build(), props);
         PlaceSearchForm form = new PlaceSearchForm("Hồ Gươm", null, null, null, null, null);
 
@@ -86,7 +85,9 @@ class PlaceSearchClientTest {
     @Test
     @DisplayName("Missing key fails before any HTTP call")
     void missingKey() {
-        PlaceSearchClient client = new PlaceSearchClient(RestClient.builder().build(), new MapsProperties("", 10));
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer.bindTo(builder).build();
+        PlaceSearchClient client = new PlaceSearchClient(builder.build(), new MapsProperties("", 10));
         assertThatThrownBy(() -> client.search(new PlaceSearchForm("Huế", null, null, null, null, null)))
                 .isInstanceOf(MapsApiException.class);
         assertThatThrownBy(() -> client.details("ChIJabcdefghij")).isInstanceOf(MapsApiException.class);
@@ -97,16 +98,18 @@ class PlaceSearchClientTest {
     void details() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(once(), requestTo("https://places.googleapis.com/v1/places/ChIJ-good-id?languageCode=vi&regionCode=VN"))
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.DETAILS_URL)))
                 .andExpect(method(HttpMethod.GET))
-                .andExpect(header("X-Goog-FieldMask", PlaceSearchClient.DETAIL_FIELDS))
+                .andExpect(requestTo(containsString("id=ChIJ-good-id")))
                 .andRespond(withSuccess("""
-                        {"id":"ChIJ-good-id","displayName":{"text":"Chợ Bến Thành"},"formattedAddress":"Quận 1, TP.HCM",
-                         "location":{"latitude":10.772,"longitude":106.698},"nationalPhoneNumber":"028 3829 9274",
-                         "websiteUri":"https://ben-thanh.vn","googleMapsUri":"https://maps.google.com/?cid=1",
-                         "priceLevel":"PRICE_LEVEL_MODERATE","editorialSummary":{"text":"Chợ lâu đời"},
-                         "regularOpeningHours":{"weekdayDescriptions":["Thứ Hai: 06:00–18:00"]}}""", MediaType.APPLICATION_JSON));
-        server.expect(once(), requestTo("https://places.googleapis.com/v1/places/ChIJ-missing?languageCode=vi&regionCode=VN"))
+                        {"features":[{"properties":{
+                          "place_id":"ChIJ-good-id","name":"Chợ Bến Thành","formatted":"Quận 1, TP.HCM",
+                          "lat":10.772,"lon":106.698,"contact":{"phone":"028 3829 9274","website":"https://ben-thanh.vn"},
+                          "wiki_and_media":{"description":"Chợ lâu đời"},
+                          "opening_hours":"Thứ Hai: 06:00–18:00"
+                        }}]}""", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.DETAILS_URL)))
+                .andExpect(requestTo(containsString("id=ChIJ-missing")))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
         PlaceSearchClient client = new PlaceSearchClient(builder.build(), props);
 
@@ -120,17 +123,19 @@ class PlaceSearchClientTest {
     }
 
     @Test
-    @DisplayName("Route: distance, rounded-up minutes and the polyline")
+    @DisplayName("Route: distance, rounded-up minutes and the encoded polyline from GeoJSON geometry")
     void route() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(once(), requestTo(RoutesClient.ROUTES_URL))
-                .andExpect(header("X-Goog-FieldMask", RouteDetailsClient.FIELD_MASK))
-                .andExpect(jsonPath("$.travelMode").value("TWO_WHEELER"))
+        server.expect(once(), requestTo(startsWith(RoutesClient.ROUTES_URL)))
+                .andExpect(method(HttpMethod.GET))
+                .andExpect(requestTo(containsString("mode=motorcycle")))
                 .andRespond(withSuccess("""
-                        {"routes":[{"distanceMeters":12400,"duration":"1501s","polyline":{"encodedPolyline":"abc~"}}]}""",
+                        {"features":[{"properties":{"distance":12400,"time":1501.0},
+                         "geometry":{"type":"MultiLineString","coordinates":[[[108.44,11.94],[108.40,11.90]]]}}]}""",
                         MediaType.APPLICATION_JSON));
-        server.expect(once(), requestTo(RoutesClient.ROUTES_URL)).andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(startsWith(RoutesClient.ROUTES_URL)))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
         RouteDetailsClient client = new RouteDetailsClient(builder.build(), props);
         LatLng a = new LatLng(11.94, 108.44);
         LatLng b = new LatLng(11.90, 108.40);
@@ -138,10 +143,84 @@ class PlaceSearchClientTest {
         RouteInfo r = client.route(a, b, TravelMode.TWO_WHEELER).orElseThrow();
         assertThat(r.distanceMeters()).isEqualTo(12400);
         assertThat(r.durationMinutes()).isEqualTo(26);
-        assertThat(r.encodedPolyline()).isEqualTo("abc~");
+        assertThat(r.encodedPolyline()).isNotBlank();
         assertThat(r.distanceText()).isEqualTo("12,4 km");
         assertThat(r.durationText()).isEqualTo("26 phút");
         assertThat(client.route(a, b, TravelMode.WALK)).isEmpty();
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Route request has no lang parameter (Geoapify routing answers 400 to it)")
+    void routeRequestHasNoLanguage() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo(not(containsString("lang="))))
+                .andRespond(withSuccess("{\"features\":[{\"properties\":{\"distance\":2000,\"time\":180}}]}",
+                        MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(not(containsString("lang="))))
+                .andRespond(withSuccess("{\"features\":[{\"properties\":{\"distance\":2000,\"time\":180}}]}",
+                        MediaType.APPLICATION_JSON));
+        LatLng a = new LatLng(11.94, 108.44);
+        LatLng b = new LatLng(11.90, 108.40);
+
+        assertThat(new RouteDetailsClient(builder.build(), props).route(a, b, TravelMode.DRIVE)).isPresent();
+        assertThat(new RoutesClient(builder.build(), props).travelMinutes(a, b, TravelMode.DRIVE)).hasValue(3);
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Details: a place drawn as a Polygon (building, park) still gets its location")
+    void detailsOfAPolygonPlace() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.DETAILS_URL)))
+                .andRespond(withSuccess("""
+                        {"features":[{"properties":{"place_id":"poly-1","name":"Chợ Đà Lạt","formatted":"Đà Lạt"},
+                         "geometry":{"type":"Polygon","coordinates":[[[108.437,11.943],[108.438,11.944],[108.437,11.943]]]}}]}""",
+                        MediaType.APPLICATION_JSON));
+
+        PlaceDetail d = new PlaceSearchClient(builder.build(), props).details("poly-1").orElseThrow();
+
+        assertThat(d.location().latitude()).isEqualTo(11.943);
+        assertThat(d.location().longitude()).isEqualTo(108.437);
+        assertThat(PlaceSearchClient.firstPoint(List.of(108.5, 11.9))).isEqualTo(new LatLng(11.9, 108.5));
+        assertThat(PlaceSearchClient.firstPoint(null)).isNull();
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("Route: falls back to drive or estimated route when Geoapify returns 400 on transit or off-road mountain point")
+    void routeFallsBackOn400BadRequest() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        // Case 1: TRANSIT returns 400 -> fallback to DRIVE succeeds and adjusts duration for TRANSIT
+        server.expect(once(), requestTo(containsString("mode=transit")))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+        server.expect(once(), requestTo(containsString("mode=drive")))
+                .andRespond(withSuccess("""
+                        {"features":[{"properties":{"distance":5000,"time":480.0},
+                         "geometry":{"type":"LineString","coordinates":[[108.20,16.05],[108.22,16.07]]}}]}""",
+                        MediaType.APPLICATION_JSON));
+        // Case 2: Both DRIVE and WALK return 400 (e.g. Bà Nà mountain peak) -> returns geometric road estimate
+        server.expect(once(), requestTo(containsString("mode=drive")))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+        server.expect(once(), requestTo(containsString("mode=walk")))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+
+        RouteDetailsClient client = new RouteDetailsClient(builder.build(), props);
+        LatLng baNa = new LatLng(15.9977, 107.9881);
+        LatLng tienSon = new LatLng(16.0365, 108.2236);
+
+        RouteInfo transitRoute = client.route(baNa, tienSon, TravelMode.TRANSIT).orElseThrow();
+        assertThat(transitRoute.distanceMeters()).isEqualTo(5000);
+        assertThat(transitRoute.mode()).isEqualTo(TravelMode.TRANSIT);
+        assertThat(transitRoute.durationMinutes()).isGreaterThan(0);
+
+        RouteInfo offRoadRoute = client.route(baNa, tienSon, TravelMode.DRIVE).orElseThrow();
+        assertThat(offRoadRoute.distanceMeters()).isGreaterThan(20000);
+        assertThat(offRoadRoute.durationMinutes()).isGreaterThan(30);
+        assertThat(offRoadRoute.encodedPolyline()).isNotBlank();
         server.verify();
     }
 }

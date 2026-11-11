@@ -1,19 +1,256 @@
 package com.vietmate.ai.controller;
 
+import com.vietmate.ai.dto.FeasibilityReportView;
+import com.vietmate.ai.dto.FixSuggestion;
+import com.vietmate.ai.dto.RegenerateForm;
+import com.vietmate.ai.dto.RegeneratePreview;
+import com.vietmate.ai.dto.RegenerateScope;
+import com.vietmate.ai.service.AiItineraryService;
+import com.vietmate.ai.service.AiRuleException;
+import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.entity.FeasibilityTriggerType;
+import com.vietmate.itinerary.entity.TripTravelStyle;
+import com.vietmate.itinerary.service.ItineraryRuleException;
+import com.vietmate.itinerary.service.ItineraryService;
+import com.vietmate.member.service.CurrentUserService;
+import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+import java.util.NoSuchElementException;
 
 /**
- * Pages of the ai module (SCR-15). Owner: Tùng.
- * Each method only returns its view built from the mockups.
+ * Controller for AI Itinerary & Feasibility Check features (SCR-11, SCR-12, SCR-15 | UC041–UC045 | GBR-01, GBR-04, GBR-19).
+ * Owner: Tùng.
  */
 @Controller
 public class AiItineraryController {
 
-    /** SCR-15 Regenerate Section – UC27. TODO: load the view data and add the POST handlers. */
-    @GetMapping("/trips/{tripId}/regenerate")
-    public String regenerateSection(@PathVariable Long tripId) {
+    private final AiItineraryService aiItineraryService;
+    private final FeasibilityService feasibilityService;
+    private final ItineraryService itineraryService;
+    private final CurrentUserService currentUserService;
+
+    public AiItineraryController(AiItineraryService aiItineraryService,
+                                 FeasibilityService feasibilityService,
+                                 ItineraryService itineraryService,
+                                 CurrentUserService currentUserService) {
+        this.aiItineraryService = aiItineraryService;
+        this.feasibilityService = feasibilityService;
+        this.itineraryService = itineraryService;
+        this.currentUserService = currentUserService;
+    }
+
+    /** UC041: Generate a complete itinerary using the fine-tuned AI model and run feasibility check (UC043). */
+    @PostMapping({"/itineraries/ai-generate", "/trips/ai-generate"})
+    public String generateWithAi(@ModelAttribute("form") ItineraryForm form,
+                                 BindingResult result,
+                                 @RequestParam(value = "aiPrompt", required = false) String aiPrompt,
+                                 Authentication auth,
+                                 Model model,
+                                 RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String validationError = validateAiForm(form);
+        if (validationError != null) {
+            model.addAttribute("errorMessage", validationError);
+        } else {
+            boolean hasNonTitleError = result.getFieldErrors().stream()
+                    .anyMatch(fe -> !"title".equals(fe.getField()));
+            if (hasNonTitleError) {
+                model.addAttribute("errorMessage", result.getFieldErrors().stream()
+                        .filter(fe -> !"title".equals(fe.getField()))
+                        .findFirst()
+                        .map(fe -> fe.getDefaultMessage())
+                        .orElse("Dữ liệu nhập chưa hợp lệ."));
+            } else {
+                try {
+                    Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt);
+                    ra.addFlashAttribute("successMessage", "Đã tạo lịch trình bằng AI và kiểm tra tính khả thi.");
+                    return "redirect:/itineraries/" + tripId;
+                } catch (AiRuleException | ItineraryRuleException e) {
+                    model.addAttribute("errorMessage", e.getMessage());
+                } catch (Exception e) {
+                    model.addAttribute("errorMessage", "Không thể tạo lịch trình bằng AI lúc này: " + e.getMessage());
+                }
+            }
+        }
+        model.addAttribute("aiMode", true);
+        model.addAttribute("aiPrompt", aiPrompt);
+        model.addAttribute("styles", TripTravelStyle.values());
+        return "itinerary/new-itinerary";
+    }
+
+    private String validateAiForm(ItineraryForm form) {
+        if (form.getDestination() == null || form.getDestination().isBlank()) {
+            return "Vui lòng nhập điểm đến.";
+        }
+        if (form.getStartDate() == null) {
+            return "Vui lòng chọn ngày đi.";
+        }
+        if (form.getEndDate() == null) {
+            return "Vui lòng chọn ngày về.";
+        }
+        if (form.getEndDate().isBefore(form.getStartDate())) {
+            return "Ngày về không được trước ngày đi.";
+        }
+        if (form.getPartySize() == null || form.getPartySize() < 1 || form.getPartySize() > 50) {
+            return "Số người đi phải từ 1 đến 50.";
+        }
+        if (form.getBudget() != null && form.getBudget().signum() < 0) {
+            return "Ngân sách không được âm.";
+        }
+        return null;
+    }
+
+    /** SCR-15 Regenerate Section – UC042: Open form to regenerate a day or session with AI. */
+    @GetMapping({"/trips/{tripId}/regenerate", "/itineraries/{tripId}/regenerate"})
+    public String regenerateSection(@PathVariable Long tripId,
+                                    @RequestParam(required = false) Integer dayNumber,
+                                    @RequestParam(required = false) RegenerateScope scope,
+                                    Authentication auth,
+                                    Model model,
+                                    RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        ItineraryView it = itineraryService.view(tripId, userId);
+        if (!it.canEdit()) {
+            ra.addFlashAttribute("errorMessage", "Chỉ chủ chuyến đi mới được tạo lại lịch trình bằng AI.");
+            return "redirect:/itineraries/" + tripId;
+        }
+        RegenerateForm form = new RegenerateForm();
+        int initialDay = dayNumber != null ? dayNumber
+                : (it.days() != null && !it.days().isEmpty() ? it.days().get(0).dayNumber() : 1);
+        form.setDayNumber(initialDay);
+        form.setScope(scope != null ? scope : RegenerateScope.ALL_DAY);
+
+        model.addAttribute("it", it);
+        model.addAttribute("tripId", tripId);
+        model.addAttribute("form", form);
+        model.addAttribute("scopes", RegenerateScope.values());
         return "ai/regenerate-section";
+    }
+
+    /** SCR-15 Regenerate Section – UC042: Call AI to generate preview for comparing old vs new activities. */
+    @PostMapping({"/trips/{tripId}/regenerate", "/itineraries/{tripId}/regenerate"})
+    public String previewRegenerate(@PathVariable Long tripId,
+                                    @Valid @ModelAttribute("form") RegenerateForm form,
+                                    BindingResult result,
+                                    Authentication auth,
+                                    Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        ItineraryView it = itineraryService.view(tripId, userId);
+        model.addAttribute("it", it);
+        model.addAttribute("tripId", tripId);
+        model.addAttribute("scopes", RegenerateScope.values());
+
+        if (result.hasErrors()) {
+            model.addAttribute("errorMessage", result.getAllErrors().get(0).getDefaultMessage());
+            return "ai/regenerate-section";
+        }
+        try {
+            RegeneratePreview preview = aiItineraryService.previewRegenerate(tripId, userId, form);
+            model.addAttribute("preview", preview);
+        } catch (AiRuleException | ItineraryRuleException e) {
+            model.addAttribute("errorMessage", e.getMessage());
+        }
+        return "ai/regenerate-section";
+    }
+
+    /** SCR-15 Regenerate Section – UC042: Apply the AI-regenerated preview and run UC043 feasibility check. */
+    @PostMapping({"/trips/{tripId}/regenerate/apply", "/itineraries/{tripId}/regenerate/apply"})
+    public String applyRegenerate(@PathVariable Long tripId,
+                                  @RequestParam("dayNumber") int dayNumber,
+                                  @RequestParam("scope") RegenerateScope scope,
+                                  @RequestParam("planJson") String planJson,
+                                  Authentication auth,
+                                  RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            aiItineraryService.applyRegenerate(tripId, userId, dayNumber, scope, planJson);
+            ra.addFlashAttribute("successMessage", "Đã lưu thay đổi.");
+            return "redirect:/itineraries/" + tripId;
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/trips/" + tripId + "/regenerate?dayNumber=" + dayNumber + "&scope=" + scope.name();
+        }
+    }
+
+    /** UC043: Manually trigger Feasibility Check on SCR-12. */
+    @PostMapping("/itineraries/{tripId}/feasibility/check")
+    public String checkFeasibility(@PathVariable Long tripId,
+                                   Authentication auth,
+                                   RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            FeasibilityReportView report = feasibilityService.check(tripId, userId, FeasibilityTriggerType.RECHECK);
+            ra.addFlashAttribute("successMessage",
+                    "Đã kiểm tra tính khả thi lịch trình (Điểm khả thi: " + report.score() + "/100).");
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/itineraries/" + tripId + "#feasibility-panel";
+    }
+
+    /** UC044: Generate AI Fix Suggestions and 3–5 nearby alternatives (GBR-19). */
+    @PostMapping("/itineraries/{tripId}/feasibility/suggest")
+    public String suggestFixes(@PathVariable Long tripId,
+                               @RequestParam(value = "activityId", required = false) Long activityId,
+                               Authentication auth,
+                               RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            List<FixSuggestion> suggestions = aiItineraryService.generateFixSuggestions(tripId, userId, activityId);
+            int count = suggestions != null ? suggestions.size() : 0;
+            ra.addFlashAttribute("successMessage",
+                    count > 0 ? "AI đã đề xuất " + count + " phương án chỉnh sửa lịch trình."
+                            : "Lịch trình đã hợp lý, không cần thêm gợi ý sửa.");
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/itineraries/" + tripId + "#feasibility-panel";
+    }
+
+    /** UC045: Apply a single AI fix suggestion and automatically re-run UC043 feasibility check. */
+    @PostMapping("/itineraries/{tripId}/feasibility/fixes/{suggestionId}/apply")
+    public String applyFixSuggestion(@PathVariable Long tripId,
+                                     @PathVariable String suggestionId,
+                                     Authentication auth,
+                                     RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            aiItineraryService.applyFixSuggestion(tripId, userId, suggestionId);
+            ra.addFlashAttribute("successMessage", "Đã lưu thay đổi.");
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/itineraries/" + tripId + "#feasibility-panel";
+    }
+
+    /** UC045: Dismiss an AI fix suggestion. */
+    @PostMapping("/itineraries/{tripId}/feasibility/fixes/{suggestionId}/dismiss")
+    public String dismissFixSuggestion(@PathVariable Long tripId,
+                                       @PathVariable String suggestionId,
+                                       Authentication auth,
+                                       RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            aiItineraryService.dismissFixSuggestion(tripId, userId, suggestionId);
+            ra.addFlashAttribute("successMessage", "Đã bỏ qua gợi ý chỉnh sửa.");
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/itineraries/" + tripId + "#feasibility-panel";
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public String notFound(RedirectAttributes ra) {
+        ra.addFlashAttribute("errorMessage", "Không tìm thấy lịch trình hoặc hoạt động.");
+        return "redirect:/itineraries";
     }
 }

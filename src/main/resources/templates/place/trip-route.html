@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<!-- SCR-16 Trip Route & Travel Time + Inline Place Search & Add (FE-03, UC031, UC032, UC058, API-04, API-05). -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lộ trình – ' + ${routeView.tripTitle})}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{place/fragments/style :: style}"></style>
+<style>
+  .rt-search-card {
+    background: var(--vm-surface);
+    border: 1px solid var(--vm-border);
+    border-radius: var(--vm-radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+  .rt-custom { margin: 0 0 14px; }
+  .rt-custom > summary { list-style: none; display: inline-flex; }
+  .rt-custom > summary::-webkit-details-marker { display: none; }
+  .rt-search-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .rt-search-top h2 {
+    margin: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rt-search-bar {
+    display: grid;
+    grid-template-columns: minmax(200px, 2.2fr) minmax(150px, 1fr) minmax(120px, 0.8fr) auto auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .rt-search-bar label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--vm-text-2);
+    margin-bottom: 4px;
+  }
+  .rt-search-bar input, .rt-search-bar select {
+    width: 100%;
+    box-sizing: border-box;
+    height: 38px;
+    border: 1px solid var(--vm-border);
+    border-radius: var(--vm-radius-sm);
+    padding: 0 10px;
+    font: inherit;
+    font-size: 13.5px;
+    background: #fff;
+  }
+  .rt-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .rt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--vm-border);
+    background: #f8fafc;
+    color: var(--vm-text-2);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .rt-chip:hover {
+    border-color: var(--vm-primary);
+    color: var(--vm-primary);
+    background: var(--vm-primary-tint);
+  }
+  .rt-results {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--vm-border);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .rt-res-item {
+    border: 1px solid var(--vm-border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #fcfcfd;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rt-res-item:hover {
+    border-color: var(--vm-primary);
+  }
+  .rt-res-item h4 {
+    margin: 0 0 3px;
+    font-size: 14.5px;
+    color: var(--vm-text-1);
+  }
+  .rt-res-item p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--vm-text-3);
+  }
+  .vm-map-pin--search {
+    background: #059669;
+  }
+  .vm-map-pin--custom {
+    background: #7c3aed;
+  }
+  @media (max-width: 900px) {
+    .rt-search-bar {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/itineraries/{id}(id=${routeView.tripId})}" th:text="${routeView.tripTitle}">Đà Lạt</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Lộ trình &amp; thời gian di chuyển</span>
+    </nav>
+
+    <div class="pl-head">
+      <div>
+        <h1 th:text="'Lộ trình: ' + ${routeView.tripTitle}">Lộ trình: Đà Lạt</h1>
+        <p class="pl-sub" th:text="${routeView.destination} + (${routeView.selectedDate != null} ? ' · Ngày ' + ${routeView.selectedDay} + ' (' + ${#temporals.format(routeView.selectedDate, 'dd/MM/yyyy')} + ')' : '')">Đà Lạt</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="vm-btn vm-btn--ghost" th:href="@{/trips/{id}/group/map(id=${routeView.tripId})}">Bản đồ nhóm &amp; vị trí trực tiếp</a>
+        <a class="vm-btn vm-btn--outline" th:href="@{/itineraries/{id}(id=${routeView.tripId})}">← Quay lại lịch trình</a>
+      </div>
+    </div>
+
+    <!-- Flash alerts when adding places right on the route page -->
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;">
+      <span th:text="${successMessage}">Đã thêm địa điểm vào lịch trình.</span>
+    </div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;">
+      <span th:text="${errorMessage}">Không thể thêm địa điểm.</span>
+    </div>
+
+    <!-- Alternate Flow 3b (MSG08): Maps API error -->
+    <div class="vm-alert vm-alert--error" th:if="${routeView.mapsError != null}" style="margin-bottom: 16px;">
+      <span th:text="${routeView.mapsError}">Không lấy được dữ liệu bản đồ lúc này. Vui lòng thử lại sau.</span>
+    </div>
+
+    <!-- Alternate Flow 3a (MSG79): Straight line fallback warnings -->
+    <div class="pl-notice" th:if="${!#lists.isEmpty(routeView.warnings)}">
+      <div th:each="w : ${routeView.warnings}" th:text="${w}">Không tìm thấy đường bộ giữa A và B.</div>
+    </div>
+
+    <!-- Day selector tabs & Transport mode selector (UC058 Step 1 & Alternate Flow 4.1) -->
+    <div class="pl-bar">
+      <div class="pl-tabs" role="tablist" aria-label="Chọn ngày trong lịch trình">
+        <a th:each="d : ${routeView.days}"
+           class="pl-tab"
+           th:classappend="${d.dayNumber == routeView.selectedDay} ? 'is-active'"
+           th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${d.dayNumber},mode=${routeView.mode})}">
+          <span th:text="'Ngày ' + ${d.dayNumber}">Ngày 1</span>
+          <span style="font-weight: 400; opacity: 0.85;" th:if="${d.date != null}" th:text="'(' + ${#temporals.format(d.date, 'dd/MM')} + ')'">(01/11)</span>
+        </a>
+      </div>
+
+      <div class="pl-modes" role="group" aria-label="Chọn phương tiện di chuyển">
+        <a th:each="m : ${modes}"
+           class="pl-mode"
+           th:classappend="${m == routeView.mode} ? 'is-active'"
+           th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${m})}"
+           th:text="#{${'place.mode.' + m}}">Ô tô</a>
+      </div>
+    </div>
+
+    <!-- Inline Place Search & Add-to-Itinerary directly on Route Page (UC031, UC032) -->
+    <section class="rt-search-card" th:if="${selectedDayId != null}">
+      <div class="rt-search-top">
+        <h2>
+          <span>🔎 Tìm &amp; thêm địa điểm vào lịch trình</span>
+          <span class="pl-tag" th:text="'Đang chọn Ngày ' + ${routeView.selectedDay}">Đang chọn Ngày 1</span>
+        </h2>
+      </div>
+
+      <details class="rt-custom">
+        <summary class="rt-chip" style="font-weight: 600; color: var(--vm-primary); border-color: var(--vm-primary);">
+          📍 + Chấm trên bản đồ / Tự nhập địa điểm
+        </summary>
+        <form th:action="@{/places/add-to-itinerary}" method="post"
+              id="customStopForm"
+              style="margin-top: 10px; padding: 14px; border: 1px solid var(--vm-border); border-radius: 10px; background: #f8fafc;">
+            <input type="hidden" name="tripId" th:value="${routeView.tripId}"/>
+            <input type="hidden" name="returnDay" th:value="${routeView.selectedDay}"/>
+            <input type="hidden" name="returnMode" th:value="${routeView.mode}"/>
+            <input type="hidden" id="customLatInput" name="latitude"/>
+            <input type="hidden" id="customLngInput" name="longitude"/>
+            <input type="hidden" id="customPlaceIdInput" name="placeId"/>
+
+            <div style="font-size: 13px; color: var(--vm-text-2); margin-bottom: 10px;">
+              💡 <b>Cách dùng:</b> Bạn chỉ cần <b>nhấn trực tiếp vào bất kỳ vị trí nào trên bản đồ</b> bên dưới, hệ thống sẽ tự động xác định địa điểm gần nhất để điền vào form.
+            </div>
+
+            <!-- Khối hiển thị thông tin địa điểm vừa nhận diện khi chấm bản đồ -->
+            <div id="detectedPlaceBox" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                <div style="display: flex; align-items: flex-start; gap: 8px;">
+                  <span style="font-size: 18px; line-height: 1.2;">📍</span>
+                  <div>
+                    <div style="font-size: 13px; font-weight: 600; color: #1e40af;" id="detectedPlaceTitle">Địa điểm gần vị trí vừa chấm</div>
+                    <div style="font-size: 12px; color: #475569; margin-top: 2px;" id="detectedPlaceDesc"></div>
+                  </div>
+                </div>
+                <span id="detectedPlaceLoading" style="display: none; font-size: 12px; color: #2563eb; font-weight: 500; white-space: nowrap;">⏳ Đang tìm địa điểm...</span>
+              </div>
+            </div>
+
+            <div class="pl-add__grid">
+              <div>
+                <label>Thêm vào ngày *</label>
+                <select name="dayId" required>
+                  <option th:each="d : ${routeView.days}"
+                          th:value="${d.dayId}"
+                          th:selected="${d.dayNumber == routeView.selectedDay}"
+                          th:text="'Ngày ' + ${d.dayNumber} + (${d.date != null} ? ' (' + ${#temporals.format(d.date, 'dd/MM')} + ')' : '')">Ngày 1</option>
+                </select>
+              </div>
+              <div style="grid-column: span 2;">
+                <label>Tên địa điểm *</label>
+                <input type="text" id="customPlaceNameInput" name="placeName" required maxlength="200" placeholder="Ví dụ: Quán cà phê ven sông, Khách sạn..."/>
+              </div>
+              <div class="pl-add__wide">
+                <label>Địa chỉ</label>
+                <input type="text" id="customAddressInput" name="address" maxlength="300" th:placeholder="'Ví dụ: ' + ${routeView.destination}"/>
+              </div>
+              <div>
+                <label>Giờ bắt đầu</label>
+                <input type="time" name="startTime"/>
+              </div>
+              <div>
+                <label>Giờ kết thúc</label>
+                <input type="time" name="endTime"/>
+              </div>
+              <div>
+                <label>Chi phí dự kiến (đ)</label>
+                <input type="number" name="estimatedCost" min="0" step="1000" placeholder="0"/>
+              </div>
+              <div>
+                <label>Ghi chú</label>
+                <input type="text" name="details" maxlength="500" placeholder="Ăn sáng, tham quan..."/>
+              </div>
+            </div>
+            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+              <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">+ Thêm vào lộ trình</button>
+            </div>
+          </form>
+        </details>
+
+      <form th:action="@{/itineraries/{id}/route(id=${routeView.tripId})}" method="get" class="rt-search-bar">
+        <input type="hidden" name="day" th:value="${routeView.selectedDay}"/>
+        <input type="hidden" name="mode" th:value="${routeView.mode}"/>
+        <div>
+          <label for="rt-q">Từ khóa địa điểm tại <span th:text="${routeView.destination}">Đà Nẵng</span></label>
+          <input id="rt-q" type="text" name="q"
+                 th:value="${searchForm != null ? searchForm.q : ''}"
+                 th:placeholder="'Tìm quán ăn, cà phê, điểm tham quan tại ' + ${routeView.destination} + '...'"/>
+        </div>
+        <div>
+          <label for="rt-type">Danh mục</label>
+          <select id="rt-type" name="type">
+            <option value="">Tất cả danh mục</option>
+            <option th:each="t : ${types}"
+                    th:value="${t}"
+                    th:text="${t}"
+                    th:selected="${searchForm != null and t == searchForm.type}">tourist_attraction</option>
+          </select>
+        </div>
+        <div>
+          <label for="rt-rating">Đánh giá tối thiểu</label>
+          <select id="rt-rating" name="minRating">
+            <option value="">Mọi mức</option>
+            <option value="3.5" th:selected="${searchForm != null and searchForm.minRating != null and searchForm.minRating == 3.5}">Từ 3.5 ★</option>
+            <option value="4.0" th:selected="${searchForm != null and searchForm.minRating != null and searchForm.minRating == 4.0}">Từ 4.0 ★</option>
+            <option value="4.5" th:selected="${searchForm != null and searchForm.minRating != null and searchForm.minRating == 4.5}">Từ 4.5 ★</option>
+          </select>
+        </div>
+        <button type="submit" class="vm-btn vm-btn--primary" style="height: 38px;">Tìm địa điểm</button>
+        <a th:if="${(searchForm != null and searchForm.hasQuery()) or searchResults != null}"
+           th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${routeView.mode})}"
+           class="vm-btn vm-btn--ghost" style="height: 38px; display: inline-flex; align-items: center;">Đóng kết quả</a>
+      </form>
+
+      <div class="rt-chips">
+        <span style="font-size: 12px; color: var(--vm-text-3);">Gợi ý tìm nhanh:</span>
+        <a class="rt-chip" th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${routeView.mode},q='Điểm tham quan ' + ${routeView.destination},type='tourist_attraction')}">🏛️ Điểm tham quan</a>
+        <a class="rt-chip" th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${routeView.mode},q='Đặc sản ' + ${routeView.destination},type='restaurant')}">🍜 Nhà hàng &amp; Đặc sản</a>
+        <a class="rt-chip" th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${routeView.mode},q='Cà phê đẹp ' + ${routeView.destination},type='cafe')}">☕ Quán cà phê</a>
+        <a class="rt-chip" th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${routeView.mode},q='Mua sắm ' + ${routeView.destination},type='shopping_mall')}">🛍️ Mua sắm</a>
+      </div>
+
+      <div class="vm-alert vm-alert--error" th:if="${searchError != null}" style="margin-top: 12px;">
+        <span th:text="${searchError}">Lỗi tìm kiếm</span>
+      </div>
+
+      <div th:if="${searchResults != null and #lists.isEmpty(searchResults)}" style="margin-top: 12px; font-size: 13.5px; color: var(--vm-text-3);">
+        Không tìm thấy địa điểm phù hợp. Hãy thử từ khóa khác hoặc dùng nút <b>"+ Tự nhập địa điểm / Chấm trên bản đồ"</b> ở góc phải.
+      </div>
+
+      <div class="rt-results" th:if="${searchResults != null and !#lists.isEmpty(searchResults)}">
+        <div class="rt-res-item" th:each="p, pst : ${searchResults}" th:id="'search-res-' + ${pst.index}">
+          <div>
+            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;">
+              <h4 th:text="${p.name}">Hồ Xuân Hương</h4>
+              <span class="pl-tag" th:if="${p.rating != null}" th:text="'★ ' + ${p.rating}">★ 4.6</span>
+            </div>
+            <p th:if="${p.address != null}" th:text="${p.address}">Địa chỉ</p>
+            <div class="pl-meta" style="margin-top: 4px;">
+              <span class="pl-tag" th:if="${p.primaryType != null}" th:text="${p.primaryType}">Điểm tham quan</span>
+              <span class="pl-tag pl-tag--ok" th:if="${p.openNow != null and p.openNow}">Đang mở cửa</span>
+            </div>
+          </div>
+
+          <details class="pl-add" style="margin-top: 6px; padding-top: 8px;">
+            <summary>+ Thêm vào lịch trình</summary>
+            <form th:action="@{/places/add-to-itinerary}" method="post">
+              <input type="hidden" name="tripId" th:value="${routeView.tripId}"/>
+              <input type="hidden" name="returnDay" th:value="${routeView.selectedDay}"/>
+              <input type="hidden" name="returnMode" th:value="${routeView.mode}"/>
+              <input type="hidden" name="placeId" th:value="${p.placeId}"/>
+              <input type="hidden" name="placeName" th:value="${p.name}"/>
+              <input type="hidden" name="address" th:value="${p.address}"/>
+              <input type="hidden" name="latitude" th:if="${p.location != null}" th:value="${p.location.latitude}"/>
+              <input type="hidden" name="longitude" th:if="${p.location != null}" th:value="${p.location.longitude}"/>
+
+              <div class="pl-add__grid">
+                <div class="pl-add__wide">
+                  <label>Chọn ngày *</label>
+                  <select name="dayId" required>
+                    <option th:each="d : ${routeView.days}"
+                            th:value="${d.dayId}"
+                            th:selected="${d.dayNumber == routeView.selectedDay}"
+                            th:text="'Ngày ' + ${d.dayNumber} + (${d.date != null} ? ' (' + ${#temporals.format(d.date, 'dd/MM')} + ')' : '')">Ngày 1</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Bắt đầu</label>
+                  <input type="time" name="startTime"/>
+                </div>
+                <div>
+                  <label>Kết thúc</label>
+                  <input type="time" name="endTime"/>
+                </div>
+                <div>
+                  <label>Chi phí (đ)</label>
+                  <input type="number" name="estimatedCost" min="0" step="1000" placeholder="0"/>
+                </div>
+                <div>
+                  <label>Ghi chú</label>
+                  <input type="text" name="details" maxlength="500" placeholder="Ghi chú..."/>
+                </div>
+              </div>
+              <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">Lưu vào ngày này</button>
+              </div>
+            </form>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary statistics for the selected day -->
+    <div class="pl-stats">
+      <div class="pl-stat">
+        <div class="pl-stat__label">Điểm dừng trên bản đồ</div>
+        <div class="pl-stat__val" th:text="${#lists.size(routeView.stops)} + ' điểm'">3 điểm</div>
+      </div>
+      <div class="pl-stat">
+        <div class="pl-stat__label">Tổng quãng đường</div>
+        <div class="pl-stat__val" th:text="${routeView.totalDistanceText()}">12,4 km</div>
+      </div>
+      <div class="pl-stat">
+        <div class="pl-stat__label">Tổng thời gian di chuyển</div>
+        <div class="pl-stat__val" th:text="${routeView.totalDurationText()}">28 phút</div>
+      </div>
+      <div class="pl-stat">
+        <div class="pl-stat__label">Phương tiện</div>
+        <div class="pl-stat__val" th:text="#{${'place.mode.' + routeView.mode}}">Ô tô</div>
+      </div>
+    </div>
+
+    <div class="pl-layout">
+      <div>
+        <div class="pl-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+            <h2 style="font-size: 18px; margin: 0;" th:text="'Chi tiết lộ trình Ngày ' + ${routeView.selectedDay}">Chi tiết lộ trình Ngày 1</h2>
+            <a class="vm-btn vm-btn--ghost vm-btn--sm" th:href="@{/itineraries/{id}(id=${routeView.tripId})}">Sắp xếp / chỉnh sửa chi tiết</a>
+          </div>
+          <p class="pl-sub" th:if="${routeView.missingPoints > 0}"
+             th:text="${routeView.missingPoints} + ' hoạt động trong ngày chưa có tọa độ nên không hiển thị trên bản đồ.'"></p>
+          <p class="pl-empty" th:if="${#lists.isEmpty(routeView.stops)}">Ngày này chưa có điểm dừng nào có tọa độ. Hãy dùng thanh tìm kiếm phía trên hoặc nhấn lên bản đồ để thêm điểm dừng ngay.</p>
+
+          <div class="pl-list" style="margin-top: 12px;" th:if="${!#lists.isEmpty(routeView.stops)}">
+            <th:block th:each="s, st : ${routeView.stops}">
+              <div class="pl-item" th:id="'stop-' + ${st.index}">
+                <div class="pl-stop-row">
+                  <span class="pl-stop-badge" th:text="${s.order}">1</span>
+                  <div style="flex: 1; min-width: 0;">
+                    <h3 th:text="${s.name}">Hồ Xuân Hương</h3>
+                    <p th:if="${s.address != null}" th:text="${s.address}">Đà Lạt</p>
+                    <div class="pl-meta" th:if="${s.startTime != null or s.endTime != null}">
+                      <span class="pl-tag"
+                            th:text="(${s.startTime != null ? #temporals.format(s.startTime, 'HH:mm') : ''}) + (${s.endTime != null ? ' – ' + #temporals.format(s.endTime, 'HH:mm') : ''})">08:00 – 09:30</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Leg between Stop[i] and Stop[i+1] -->
+              <div th:if="${st.index < #lists.size(routeView.legs)}"
+                   th:with="leg=${routeView.legs[st.index]}"
+                   class="pl-leg"
+                   th:classappend="${leg.straightLine} ? 'pl-leg--straight'">
+                <div>
+                  <strong th:text="'Chặng ' + ${leg.index} + ': ' + ${leg.from.name} + ' → ' + ${leg.to.name}">Chặng 1</strong>
+                  <div th:if="${leg.warning != null}" th:text="${leg.warning}" style="margin-top: 2px;">Không tìm thấy đường bộ</div>
+                </div>
+                <div style="font-weight: 700; white-space: nowrap;">
+                  <span th:text="${leg.distanceText()}">3,4 km</span>
+                  <span> · </span>
+                  <span th:text="${leg.durationText()}">10 phút</span>
+                </div>
+              </div>
+            </th:block>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="map" class="pl-map"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<script th:inline="javascript">
+  const stops = /*[[${routeView.stops}]]*/ [];
+  const legs = /*[[${routeView.legs}]]*/ [];
+  const searchResults = /*[[${searchResults}]]*/ [];
+
+  function initMap() {
+    const el = document.getElementById('map');
+    if (!el || typeof L === 'undefined') return;
+    const map = window.vmCreateMap(el, 16.05, 108.2, 6);
+    const bounds = [];
+
+    stops.forEach((s, i) => {
+      const marker = window.vmNumberMarker(map, s.latitude, s.longitude, String(s.order), s.order + '. ' + s.name);
+      marker.on('click', () => {
+        document.querySelectorAll('.pl-item').forEach(x => x.classList.remove('is-active'));
+        const card = document.getElementById('stop-' + i);
+        if (card) { card.classList.add('is-active'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      });
+      bounds.push([s.latitude, s.longitude]);
+    });
+
+    legs.forEach(leg => {
+      if (leg.straightLine) {
+        L.polyline([
+          [leg.from.latitude, leg.from.longitude],
+          [leg.to.latitude, leg.to.longitude]
+        ], { color: '#d97706', weight: 4, dashArray: '8, 8' }).addTo(map);
+      } else if (leg.encodedPolyline) {
+        const path = window.vmDecodePolyline(leg.encodedPolyline);
+        if (path.length > 0) {
+          L.polyline(path, { color: '#2563eb', weight: 5, opacity: 0.9 }).addTo(map);
+          path.forEach(pt => bounds.push(pt));
+        }
+      } else {
+        L.polyline([
+          [leg.from.latitude, leg.from.longitude],
+          [leg.to.latitude, leg.to.longitude]
+        ], { color: '#2563eb', weight: 4, opacity: 0.8 }).addTo(map);
+      }
+    });
+
+    if (Array.isArray(searchResults)) {
+      searchResults.forEach((p, idx) => {
+        if (!p.location || p.location.latitude == null || p.location.longitude == null) return;
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="vm-map-pin vm-map-pin--search">★</div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        const m = L.marker([p.location.latitude, p.location.longitude], { icon, title: p.name }).addTo(map);
+        m.bindPopup('<b>' + p.name + '</b><br/>' + (p.address || ''));
+        m.on('click', () => {
+          const card = document.getElementById('search-res-' + idx);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            const det = card.querySelector('details');
+            if (det) det.open = true;
+          }
+        });
+        bounds.push([p.location.latitude, p.location.longitude]);
+      });
+    }
+
+    // Allow clicking on map to reverse-geocode and populate nearest place
+    let customPin = null;
+    map.on('click', function (e) {
+      const lat = e.latlng.lat.toFixed(6);
+      const lng = e.latlng.lng.toFixed(6);
+      const latInput = document.getElementById('customLatInput');
+      const lngInput = document.getElementById('customLngInput');
+      const nameInput = document.getElementById('customPlaceNameInput');
+      const addressInput = document.getElementById('customAddressInput');
+      const placeIdInput = document.getElementById('customPlaceIdInput');
+      const placeBox = document.getElementById('detectedPlaceBox');
+      const placeTitle = document.getElementById('detectedPlaceTitle');
+      const placeDesc = document.getElementById('detectedPlaceDesc');
+      const placeLoading = document.getElementById('detectedPlaceLoading');
+
+      if (latInput) latInput.value = lat;
+      if (lngInput) lngInput.value = lng;
+
+      const customForm = document.getElementById('customStopForm');
+      if (customForm && customForm.parentElement && customForm.parentElement.tagName === 'DETAILS') {
+        customForm.parentElement.open = true;
+      }
+
+      if (placeBox) placeBox.style.display = 'block';
+      if (placeLoading) placeLoading.style.display = 'inline-block';
+      if (placeTitle) placeTitle.textContent = 'Đang nhận diện địa điểm gần nhất...';
+      if (placeDesc) placeDesc.textContent = 'Đang tra cứu tên địa điểm tại vị trí đã chấm...';
+
+      if (customPin) {
+        customPin.setLatLng(e.latlng);
+      } else {
+        const icon = L.divIcon({
+          className: '',
+          html: '<div class="vm-map-pin vm-map-pin--custom">+</div>',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14]
+        });
+        customPin = L.marker(e.latlng, { icon }).addTo(map);
+      }
+      customPin.bindPopup('⏳ Đang tìm địa điểm gần nhất...').openPopup();
+
+      fetch('/places/nearest?lat=' + lat + '&lon=' + lng)
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (placeLoading) placeLoading.style.display = 'none';
+          if (data && data.name) {
+            if (nameInput) nameInput.value = data.name;
+            if (addressInput && data.address) addressInput.value = data.address;
+            if (placeIdInput && data.placeId) placeIdInput.value = data.placeId;
+
+            if (placeTitle) placeTitle.textContent = '✓ ' + data.name;
+            if (placeDesc) placeDesc.textContent = data.address ? data.address : ('Vị trí: ' + lat + ', ' + lng);
+            customPin.bindPopup('<b>' + data.name + '</b>' + (data.address ? '<br><small>' + data.address + '</small>' : '')).openPopup();
+          } else {
+            if (placeTitle) placeTitle.textContent = 'Điểm đã chọn trên bản đồ';
+            if (placeDesc) placeDesc.textContent = 'Tọa độ: ' + lat + ', ' + lng;
+            customPin.bindPopup('Điểm đã chọn trên bản đồ').openPopup();
+          }
+        })
+        .catch(function () {
+          if (placeLoading) placeLoading.style.display = 'none';
+          if (placeTitle) placeTitle.textContent = 'Điểm đã chọn trên bản đồ';
+          if (placeDesc) placeDesc.textContent = 'Tọa độ: ' + lat + ', ' + lng;
+          customPin.bindPopup('Điểm đã chọn trên bản đồ').openPopup();
+        });
+    });
+
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 15);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32] });
+    }
+  }
+  window.initMap = initMap;
+</script>
+<th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block>
+</body>
+</html>

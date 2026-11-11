@@ -1,31 +1,164 @@
 package com.vietmate.member.controller;
 
+import com.vietmate.itinerary.service.ItineraryService;
+import com.vietmate.member.service.CurrentUserService;
+import com.vietmate.member.service.InvitationService;
+import com.vietmate.member.service.MemberRuleException;
+import com.vietmate.member.service.TripMemberService;
+import com.vietmate.member.service.TripPermissionService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-/**
- * Pages of the member module (SCR-17, SCR-18, SCR-19). Owner: Bắc.
- * Each method only returns its view built from the mockups.
- */
+import java.util.NoSuchElementException;
+import java.util.function.Supplier;
+
+/** SCR-17 Members & Invitations (UC063, UC104 – UC107), SCR-18 Accept / Decline Invitation (UC020 – UC022). Owner: Bắc. */
 @Controller
 public class TripMemberController {
 
-    /** SCR-17 Members & Roles – UC33, UC35, UC36, UC37, UC41, UC82. TODO: load the view data and add the POST handlers. */
+    private final TripMemberService memberService;
+    private final InvitationService invitationService;
+    private final TripPermissionService permissionService;
+    private final ItineraryService itineraryService;
+    private final CurrentUserService currentUserService;
+
+    public TripMemberController(TripMemberService memberService, InvitationService invitationService,
+                                TripPermissionService permissionService, ItineraryService itineraryService,
+                                CurrentUserService currentUserService) {
+        this.memberService = memberService;
+        this.invitationService = invitationService;
+        this.permissionService = permissionService;
+        this.itineraryService = itineraryService;
+        this.currentUserService = currentUserService;
+    }
+
     @GetMapping("/trips/{tripId}/members")
-    public String members(@PathVariable Long tripId) {
+    public String members(@PathVariable Long tripId, Authentication auth, Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        boolean owner = permissionService.isOwner(tripId, userId);
+        model.addAttribute("members", memberService.list(tripId, userId));
+        model.addAttribute("trip", itineraryService.brief(tripId));
+        model.addAttribute("isOwner", owner);
+        if (owner) {
+            model.addAttribute("invitations", invitationService.pendingOfTrip(tripId, userId));
+        }
         return "member/members";
     }
 
-    /** SCR-18 Respond to Invitation – UC34. TODO: load the view data and add the POST handlers. */
+    @PostMapping("/trips/{tripId}/invitations")
+    public String invite(@PathVariable Long tripId, @RequestParam String target, @RequestParam(required = false) String message,
+                         Authentication auth, HttpServletRequest request, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String baseUrl = baseUrl(request);
+        return run(ra, "/trips/" + tripId + "/members", "Đã gửi lời mời.", () -> {
+            invitationService.invite(tripId, userId, target, message, baseUrl);
+            return null;
+        });
+    }
+
+    @PostMapping("/trips/{tripId}/invitation-links")
+    public String createLink(@PathVariable Long tripId, Authentication auth, HttpServletRequest request, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            ra.addFlashAttribute("joinLink", baseUrl(request) + "/invitations/" + invitationService.createLink(tripId, userId));
+        } catch (MemberRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/trips/" + tripId + "/members";
+    }
+
+    @PostMapping("/trips/{tripId}/invitations/{invitationId}/withdraw")
+    public String withdraw(@PathVariable Long tripId, @PathVariable Long invitationId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/trips/" + tripId + "/members", "Đã hủy lời mời.", () -> {
+            invitationService.withdraw(tripId, invitationId, userId);
+            return null;
+        });
+    }
+
+    /** The invitations addressed to the signed-in user. */
+    @GetMapping("/invitations")
+    public String myInvitations(Authentication auth, Model model) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        model.addAttribute("invitations", invitationService.pendingForUser(userId));
+        return "member/my-invitations";
+    }
+
+    @PostMapping("/invitations/{id:\\d+}/accept")
+    public String accept(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return joined(ra, "/invitations", () -> invitationService.accept(id, userId));
+    }
+
+    @PostMapping("/invitations/{id:\\d+}/decline")
+    public String decline(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/invitations", "Đã từ chối lời mời.", () -> {
+            invitationService.decline(id, userId);
+            return null;
+        });
+    }
+
+    /** UC022: opening an email invitation or a join link; signing in first is handled by Spring Security. */
     @GetMapping("/invitations/{token}")
-    public String respondInvitation(@PathVariable String token) {
+    public String respondInvitation(@PathVariable String token, Model model) {
+        model.addAttribute("token", token);
+        model.addAttribute("inv", invitationService.viewByToken(token));
         return "member/respond-invitation";
     }
 
-    /** SCR-19 Publish Trip Settings – UC39, UC40. TODO: load the view data and add the POST handlers. */
-    @GetMapping("/trips/{tripId}/publish")
-    public String publishTrip(@PathVariable Long tripId) {
-        return "member/publish-trip";
+    @PostMapping("/invitations/tokens/{token}/accept")
+    public String acceptByToken(@PathVariable String token, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return joined(ra, "/invitations/" + token, () -> invitationService.acceptByToken(token, userId));
+    }
+
+    @PostMapping("/invitations/tokens/{token}/decline")
+    public String declineByToken(@PathVariable String token, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/dashboard", "Đã từ chối lời mời.", () -> {
+            invitationService.declineByToken(token, userId);
+            return null;
+        });
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public String notFound(RedirectAttributes ra) {
+        ra.addFlashAttribute("errorMessage", "Không tìm thấy lời mời hoặc chuyến đi.");
+        return "redirect:/invitations";
+    }
+
+    private static String baseUrl(HttpServletRequest request) {
+        return ServletUriComponentsBuilder.fromContextPath(request).build().toUriString();
+    }
+
+    private String joined(RedirectAttributes ra, String onError, Supplier<Long> action) {
+        try {
+            Long tripId = action.get();
+            ra.addFlashAttribute("successMessage", "Bạn đã tham gia chuyến đi.");
+            return "redirect:/itineraries/" + tripId;
+        } catch (MemberRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:" + onError;
+        }
+    }
+
+    private String run(RedirectAttributes ra, String target, String success, Supplier<Void> action) {
+        try {
+            action.get();
+            ra.addFlashAttribute("successMessage", success);
+        } catch (MemberRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:" + target;
     }
 }
