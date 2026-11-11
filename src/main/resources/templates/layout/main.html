@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&subset=vietnamese&display=swap" rel="stylesheet">
   <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script defer th:src="@{/js/nav.js}"></script>
 </head>
 <body>
 
@@ -134,6 +135,9 @@
         <span class="vm-brand__text">VietMate</span>
       </a>
       <span class="vm-badge-role">Quản trị viên</span>
+      <nav class="vm-nav">
+        <a th:href="@{/admin}" th:classappend="${active}=='admin-dashboard' or ${active}=='dashboard' or ${active}=='admin' ? 'active'">Bảng điều khiển quản trị</a>
+      </nav>
     </div>
     <div class="vm-header__right">
       <div class="vm-header__actions">
