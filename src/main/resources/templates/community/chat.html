@@ -197,10 +197,11 @@
               <span class="material-symbols-outlined text-[18px]">how_to_vote</span>
               Bình chọn
             </span>
-            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/checklist(id=${tripId})}">
               <span class="material-symbols-outlined text-[18px]">checklist</span>
               Checklist
-            </span>
+            </a>
             <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
                th:href="@{/trips/{id}/group/expenses(id=${tripId})}">
               <span class="material-symbols-outlined text-[18px]">payments</span>

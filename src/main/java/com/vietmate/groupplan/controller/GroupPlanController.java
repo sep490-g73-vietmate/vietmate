@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 /**
  * Pages of the groupplan module (SCR-27, SCR-28, SCR-29). Keeper: Long.
  * SCR-27 implements Activity Suggestions (UC070, UC112, UC113; DR-30, DR-31, GBR-02).
+ * SCR-29 checklist and notes are in {@link ChecklistNoteController}.
  */
 @Controller
 public class GroupPlanController {
@@ -129,12 +130,6 @@ public class GroupPlanController {
     @GetMapping("/trips/{tripId}/group/polls")
     public String polls(@PathVariable Long tripId) {
         return "groupplan/polls";
-    }
-
-    /** SCR-29 Checklist & Notes – UC56, UC57. */
-    @GetMapping("/trips/{tripId}/group/checklist")
-    public String checklistNotes(@PathVariable Long tripId) {
-        return "groupplan/checklist-notes";
     }
 
     private String renderSuggestionsPage(Long tripId, Long userId, Model model) {
