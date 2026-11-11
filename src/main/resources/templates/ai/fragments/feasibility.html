@@ -20,6 +20,19 @@
     .it-feas__badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
     .it-feas-badge-err { background: #dc2626; color: #fff; }
     .it-feas-badge-warn { background: #d97706; color: #fff; }
+    .it-feas-item-info { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
+    .it-feas-badge-info { background: #64748b; color: #fff; }
+    .it-feas__summary { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; }
+    .it-feas-sum-ok { color: #15803d; }
+    .it-feas-sum-bad { color: #b45309; }
+    /* Activities with feasibility issues on the itinerary (fragment activityIssues below) */
+    .it-act.it-act--feas-err { border-left-color: #dc2626 !important; background: #fef2f2; }
+    .it-act.it-act--feas-warn { border-left-color: #d97706 !important; background: #fffbeb; }
+    .it-act-feas { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; }
+    .it-act-feas li { padding: 4px 8px; border-radius: 6px; }
+    .it-act-feas-err { background: #fee2e2; color: #7f1d1d; }
+    .it-act-feas-warn { background: #fef3c7; color: #78350f; }
+    .it-act-feas-info { background: #e2e8f0; color: #334155; }
     .it-feas__sugs { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--vm-border); }
     .it-feas__suggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
     .it-feas__sug { border: 1px solid #bfdbfe; background: #f8fafc; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
@@ -60,22 +73,23 @@
     </div>
   </div>
 
-  <p th:if="${#lists.isEmpty(feasibility.issues)}" style="margin: 12px 0 0; font-size: 13px; color: #15803d;">
-    ✓ Lịch trình hợp lý: không phát hiện trùng giờ, vượt ngân sách hay thời gian di chuyển bất hợp lý.
-  </p>
+  <!-- MSG70 issues found / MSG71 feasible / MSG73 the map service failed twice -->
+  <p class="it-feas__summary" th:classappend="${feasibility.feasible() and feasibility.checkedWithMaps} ? 'it-feas-sum-ok' : 'it-feas-sum-bad'"
+     th:text="${(feasibility.feasible() ? '✓ ' : '⚠ ') + feasibility.summaryMessage}">✓ Lịch trình của bạn khả thi.</p>
 
   <div class="it-feas__list" th:unless="${#lists.isEmpty(feasibility.issues)}">
     <div class="it-feas__item" th:each="iss : ${feasibility.issues}"
-         th:classappend="${iss.isError()} ? 'it-feas-item-err' : 'it-feas-item-warn'">
+         th:classappend="${iss.isError()} ? 'it-feas-item-err' : (${iss.isWarning()} ? 'it-feas-item-warn' : 'it-feas-item-info')">
       <div>
         <span class="it-feas__badge"
-              th:classappend="${iss.isError()} ? 'it-feas-badge-err' : 'it-feas-badge-warn'"
-              th:text="${iss.isError()} ? 'LỖI' : 'CẢNH BÁO'">LỖI</span>
+              th:classappend="${iss.isError()} ? 'it-feas-badge-err' : (${iss.isWarning()} ? 'it-feas-badge-warn' : 'it-feas-badge-info')"
+              th:text="${iss.isError()} ? 'LỖI' : (${iss.isWarning()} ? 'CẢNH BÁO' : 'CHƯA KIỂM TRA')">LỖI</span>
         <strong th:if="${iss.dayNumber != null}" th:text="'Ngày ' + ${iss.dayNumber} + ': '">Ngày 1: </strong>
+        <span th:if="${iss.placeName != null and !iss.isError() and !iss.isWarning()}" th:text="${iss.placeName} + ': '"></span>
         <span th:text="${iss.message}">Nội dung cảnh báo</span>
         <div th:if="${iss.detail != null}" style="font-size: 12px; opacity: .85; margin-top: 2px;" th:text="${iss.detail}">Chi tiết</div>
       </div>
-      <form th:if="${it.canEdit and iss.activityId != null}"
+      <form th:if="${it.canEdit and iss.activityId != null and (iss.isError() or iss.isWarning())}"
             th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post" style="margin:0; shrink: 0;">
         <input type="hidden" name="activityId" th:value="${iss.activityId}">
         <button class="it-link" type="submit" style="white-space: nowrap;">Gợi ý sửa</button>
@@ -121,6 +135,14 @@
     </div>
   </div>
 </section>
+
+<!-- Issues of one activity, shown inside its card on the itinerary (GBR-01, MSG72). -->
+<ul th:fragment="activityIssues(feasibility, activityId)" class="it-act-feas"
+    th:if="${feasibility != null and !#lists.isEmpty(feasibility.issuesForActivity(activityId))}">
+  <li th:each="iss : ${feasibility.issuesForActivity(activityId)}"
+      th:classappend="${iss.isError()} ? 'it-act-feas-err' : (${iss.isWarning()} ? 'it-act-feas-warn' : 'it-act-feas-info')"
+      th:text="(${iss.isError()} ? '⛔ ' : (${iss.isWarning()} ? '⚠ ' : 'ℹ ')) + ${iss.message}">Lỗi</li>
+</ul>
 </body>
 </html>
 
