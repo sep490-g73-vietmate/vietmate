@@ -49,7 +49,7 @@
 
         <div class="ex-box">
           <h2>Các khoản chi</h2>
-          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses)}">Chưa có khoản chi nào.</p>
+          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses)}">Không tìm thấy kết quả phù hợp. Chưa có khoản chi nào.</p>
           <table class="ex-table" th:unless="${#lists.isEmpty(book.expenses)}">
             <thead><tr><th>Ngày</th><th>Nội dung</th><th>Người trả</th><th class="num">Số tiền</th><th th:if="${book.canManage}"></th></tr></thead>
             <tbody>
@@ -70,7 +70,7 @@
                 <div class="ex-tools" th:unless="${e.locked}">
                   <a class="ex-link" th:href="@{/trips/{t}/group/expenses/{id}/edit(t=${book.tripId},id=${e.id})}">Sửa</a>
                   <form th:action="@{/trips/{t}/group/expenses/{id}/delete(t=${book.tripId},id=${e.id})}" method="post"
-                        onsubmit="return confirm('Xóa khoản chi này?');">
+                        onsubmit="return confirm('Bạn có chắc chắn muốn xóa khoản chi này?');">
                     <button class="ex-link ex-link--danger" type="submit">Xóa</button>
                   </form>
                 </div>
@@ -84,7 +84,7 @@
       <div>
         <div class="ex-box">
           <h2>Số dư</h2>
-          <p class="ex-sub" th:if="${book.settled}" style="margin-top: 0;">Mọi người đã cân bằng, không ai nợ ai.</p>
+          <p class="ex-sub" th:if="${book.settled}" style="margin-top: 0;">Mọi khoản nợ đã được tất toán.</p>
           <table class="ex-table">
             <thead><tr><th>Thành viên</th><th class="num">Đã trả</th><th class="num">Phải chịu</th><th class="num">Số dư</th></tr></thead>
             <tbody>
@@ -110,16 +110,13 @@
               <td><b th:text="${s.fromName}">An</b> → <b th:text="${s.toName}">Bình</b></td>
               <td class="num" th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</td>
               <td>
-                <form th:if="${s.fromId == book.viewerId}" th:action="@{/trips/{t}/group/expenses/payments(t=${book.tripId})}" method="post">
+                <!-- UC099: only the debtor; MSG09 with the creditor's name and the amount -->
+                <form th:if="${s.fromId == book.viewerId}" th:action="@{/trips/{t}/group/expenses/payments(t=${book.tripId})}" method="post"
+                      th:data-confirm="'Bạn có chắc chắn đã chuyển ' + ${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ cho ' + ${s.toName} + '?'"
+                      onsubmit="return confirm(this.dataset.confirm);">
                   <input type="hidden" name="payeeId" th:value="${s.toId}">
                   <input type="hidden" name="amount" th:value="${s.amount}">
-                  <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Tôi đã trả</button>
-                </form>
-                <form th:if="${s.toId == book.viewerId}" th:action="@{/trips/{t}/group/expenses/payments/received(t=${book.tripId})}" method="post"
-                      onsubmit="return confirm('Xác nhận bạn đã nhận đủ số tiền này?');">
-                  <input type="hidden" name="payerId" th:value="${s.fromId}">
-                  <input type="hidden" name="amount" th:value="${s.amount}">
-                  <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit">Tôi đã nhận</button>
+                  <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Đã chuyển</button>
                 </form>
               </td>
             </tr>
@@ -159,12 +156,14 @@
                 <th:block th:if="${p.status.name() == 'PENDING'}">
                   <span class="ex-tag ex-tag--wait">Chờ xác nhận</span>
                   <div class="ex-tools" style="margin-top: 4px;">
+                    <!-- UC100: only the creditor answers -->
                     <form th:if="${p.payeeId == book.viewerId}" th:action="@{/trips/{t}/group/expenses/payments/{id}/confirm(t=${book.tripId},id=${p.id})}" method="post">
-                      <button class="ex-link" type="submit">Xác nhận đã nhận</button>
+                      <button class="ex-link" type="submit">Đã nhận</button>
                     </form>
-                    <form th:if="${p.payeeId == book.viewerId or p.payerId == book.viewerId}"
-                          th:action="@{/trips/{t}/group/expenses/payments/{id}/cancel(t=${book.tripId},id=${p.id})}" method="post">
-                      <button class="ex-link ex-link--danger" type="submit">Hủy</button>
+                    <form th:if="${p.payeeId == book.viewerId}"
+                          th:action="@{/trips/{t}/group/expenses/payments/{id}/not-received(t=${book.tripId},id=${p.id})}" method="post"
+                          onsubmit="return confirm('Bạn có chắc chắn chưa nhận được khoản này? Người chuyển sẽ được báo để kiểm tra lại.');">
+                      <button class="ex-link ex-link--danger" type="submit">Chưa nhận được</button>
                     </form>
                   </div>
                 </th:block>
