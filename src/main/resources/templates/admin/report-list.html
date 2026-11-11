@@ -9,7 +9,7 @@
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
     <div class="ad-head"><div><h1>Báo cáo vi phạm</h1><p class="ad-sub" th:text="${reports.totalElements} + ' báo cáo'">0 báo cáo</p></div></div>
-    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
     <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
 
     <form class="ad-filter" th:action="@{/admin/reports}" method="get">

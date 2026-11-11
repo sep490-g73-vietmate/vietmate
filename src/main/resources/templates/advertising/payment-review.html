@@ -9,7 +9,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
   <div class="vm-container">
-    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
     <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
     <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
 

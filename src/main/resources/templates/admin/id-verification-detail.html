@@ -16,7 +16,7 @@
       <span class="vm-breadcrumb__curr" th:text="${request.fullName}">Nguyễn An</span>
     </nav>
     <h1 th:text="'Xác minh: ' + ${request.fullName}">Xác minh</h1>
-    <nav th:replace="~{admin/fragments/admin :: tabs('verifications')}"></nav>
+    <aside th:replace="~{admin/fragments/admin :: tabs('verifications')}"></aside>
     <p style="color: #5f6368;" th:text="${request.email} + ' · gửi lúc ' + ${#temporals.format(request.submittedAt, 'HH:mm dd/MM/yyyy')}">email</p>
 
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
