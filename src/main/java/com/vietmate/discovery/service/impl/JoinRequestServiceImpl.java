@@ -3,6 +3,7 @@ package com.vietmate.discovery.service.impl;
 import com.vietmate.account.entity.User;
 import com.vietmate.account.repository.UserRepository;
 import com.vietmate.common.exception.NotFoundException;
+import com.vietmate.common.job.Batches;
 import com.vietmate.discovery.dto.DiscoveryViews;
 import com.vietmate.discovery.dto.DiscoveryViews.JoinRequestView;
 import com.vietmate.discovery.dto.MatchResult;
@@ -30,6 +31,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -61,6 +63,7 @@ public class JoinRequestServiceImpl implements JoinRequestService {
     private final JoinEligibility eligibility;
     private final InvitationService invitationService;
     private final NotificationService notificationService;
+    private final TransactionOperations tx;
     private final Clock clock;
 
     public JoinRequestServiceImpl(JoinRequestRepository requestRepository, PublicTripQuery tripQuery,
@@ -68,7 +71,7 @@ public class JoinRequestServiceImpl implements JoinRequestService {
                                   TripPermissionService permissionService, UserRepository userRepository,
                                   MatchScoreService matchScoreService, JoinEligibility eligibility,
                                   InvitationService invitationService, NotificationService notificationService,
-                                  Optional<Clock> clock) {
+                                  TransactionOperations tx, Optional<Clock> clock) {
         this.requestRepository = requestRepository;
         this.tripQuery = tripQuery;
         this.criteriaRepository = criteriaRepository;
@@ -79,6 +82,7 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         this.eligibility = eligibility;
         this.invitationService = invitationService;
         this.notificationService = notificationService;
+        this.tx = tx;
         this.clock = clock.orElseGet(Clock::systemDefaultZone);
     }
 
@@ -264,11 +268,29 @@ public class JoinRequestServiceImpl implements JoinRequestService {
     }
 
     @Override
-    @Transactional
-    public int expireOverdue() {
-        LocalDateTime now = LocalDateTime.now(clock);
-        return requestRepository.expireSentBefore(now.minus(JoinRequest.LIFETIME), now)
-                + requestRepository.expireForStartedTrips(now.toLocalDate());
+    public int expireOverdue(LocalDateTime now) {
+        List<Long> due = requestRepository.findDueIds(now.minus(JoinRequest.LIFETIME), now.toLocalDate());
+        return Batches.run("JOB-02", due, Batches.DEFAULT_SIZE, tx, batch -> expireBatch(batch, now), log).done();
+    }
+
+    /** One batch of JOB-02, inside its own transaction: EXPIRED, then the sender (or the member who suggested) is told. */
+    private int expireBatch(List<Long> ids, LocalDateTime now) {
+        List<JoinRequest> requests = requestRepository.findAllById(ids).stream()
+                .filter(r -> r.getStatus() == JoinRequestStatus.PENDING).toList();   // cancelled or decided meanwhile: skipped
+        Map<Long, Trip> trips = trips(requests);
+        for (JoinRequest r : requests) {
+            r.respond(JoinRequestStatus.EXPIRED, null);
+            requestRepository.save(r);
+            Trip trip = trips.get(r.getTripId());
+            String title = trip == null ? "chuyến đi" : "chuyến \"" + trip.getTitle() + "\"";
+            Long to = r.getType() == JoinRequestType.SUGGESTION ? r.getSuggestedBy() : r.getUserId();
+            if (to != null) {
+                notificationService.notify(to, NotificationType.JOIN_REQUEST, "Yêu cầu tham gia đã hết hạn",
+                        "Yêu cầu tham gia " + title + " đã hết hạn vì chưa được trả lời trong 72 giờ hoặc chuyến đã khởi hành.",
+                        "/discover/" + r.getTripId());
+            }
+        }
+        return requests.size();
     }
 
     // ------------------------------------------------------------------ helpers

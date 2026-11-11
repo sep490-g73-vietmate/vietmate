@@ -2,6 +2,7 @@ package com.vietmate.discovery.service;
 
 import com.vietmate.discovery.dto.DiscoveryViews;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -36,6 +37,11 @@ public interface JoinRequestService {
 
     void reject(Long tripId, Long requestId, Long ownerId);
 
-    /** JOB-02: marks PENDING requests older than 72 hours or of trips that started as EXPIRED. Returns how many. */
-    int expireOverdue();
+    /**
+     * JOB-02 (GBR-03, DR-16): PENDING requests older than 72 hours at {@code now}, or of trips that have started, become
+     * EXPIRED and their sender is told. One transaction per batch; a failed batch waits for the next run.
+     *
+     * @return how many requests expired
+     */
+    int expireOverdue(LocalDateTime now);
 }

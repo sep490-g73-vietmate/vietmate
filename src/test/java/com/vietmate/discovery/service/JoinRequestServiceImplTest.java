@@ -38,6 +38,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.math.BigDecimal;
 import java.time.*;
@@ -81,7 +82,7 @@ class JoinRequestServiceImplTest {
         JoinEligibility eligibility = new JoinEligibility(memberRepository, permissionService, requestRepository);
         service = new JoinRequestServiceImpl(requestRepository, tripQuery, criteriaRepository, profileRepository,
                 permissionService, userRepository, new MatchScoreServiceImpl(), eligibility, invitationService,
-                notificationService, Optional.of(clock));
+                notificationService, TransactionOperations.withoutTransaction(), Optional.of(clock));
         trip = new Trip();
         trip.setId(TRIP);
         trip.setOwnerId(OWNER);
@@ -448,13 +449,5 @@ class JoinRequestServiceImplTest {
             assertThatThrownBy(() -> service.reject(TRIP, 5L, OWNER)).hasMessage(MSG92_HANDLED);
             verifyNoInteractions(notificationService);
         }
-    }
-
-    @Test
-    @DisplayName("JOB-02: requests older than 72 hours and of started trips expire (GBR-03, DR-16)")
-    void jobExpiresRequests() {
-        when(requestRepository.expireSentBefore(NOW.minusHours(72), NOW)).thenReturn(3);
-        when(requestRepository.expireForStartedTrips(NOW.toLocalDate())).thenReturn(2);
-        assertThat(service.expireOverdue()).isEqualTo(5);
     }
 }

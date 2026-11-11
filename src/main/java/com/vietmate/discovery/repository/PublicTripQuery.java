@@ -49,18 +49,12 @@ public interface PublicTripQuery extends Repository<Trip, Long> {
     @Query("select t from Trip t where t.id in :ids")
     List<Trip> findAllById(@Param("ids") Collection<Long> ids);
 
-    /**
-     * JOB-04: a trip leaves the public list once it is no longer UPCOMING or has started
-     * (nobody can join it any more). Returns the number of trips switched off.
-     */
-    @Modifying
-    @Query("update Trip t set t.published = false where t.published = true "
-            + "and (t.status <> com.vietmate.itinerary.entity.TripStatus.UPCOMING or t.startDate <= :today)")
-    int unpublishStarted(@Param("today") LocalDate today);
+    /** JOB-04 (UC047): ids of published trips whose start date is today or earlier, unpublished batch by batch. */
+    @Query("select t.id from Trip t where t.published = true and t.startDate <= :today order by t.id")
+    List<Long> findPublishedStartedIds(@Param("today") LocalDate today);
 
-    /** JOB-04 (DR-12): a trip stays published only while it has open places. */
+    /** JOB-04: unpublishes one batch; a trip already unpublished is not counted again. */
     @Modifying
-    @Query(value = "UPDATE trips t JOIN trip_criteria c ON c.trip_id = t.id SET t.is_published = FALSE "
-            + "WHERE t.is_published = TRUE AND c.open_slots = 0", nativeQuery = true)
-    int unpublishFull();
+    @Query("update Trip t set t.published = false where t.id in :ids and t.published = true")
+    int unpublish(@Param("ids") Collection<Long> ids);
 }

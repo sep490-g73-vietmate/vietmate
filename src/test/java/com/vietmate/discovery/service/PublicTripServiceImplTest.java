@@ -68,7 +68,8 @@ class PublicTripServiceImplTest {
     void setUp() {
         JoinEligibility eligibility = new JoinEligibility(memberRepository, permissionService, requestRepository);
         service = new PublicTripServiceImpl(tripQuery, criteriaRepository, profileRepository, favoriteRepository, requestRepository,
-                permissionService, userRepository, reviewRepository, new MatchScoreServiceImpl(), eligibility);
+                permissionService, userRepository, reviewRepository, new MatchScoreServiceImpl(), eligibility,
+                org.springframework.transaction.support.TransactionOperations.withoutTransaction());
         adventure = trip(10L, "Hà Giang", TripTravelStyle.ADVENTUROUS);
         relaxed = trip(11L, "Phú Quốc", TripTravelStyle.RELAXED);
         when(criteriaRepository.findByTripIdIn(any())).thenReturn(List.of(

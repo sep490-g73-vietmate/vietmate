@@ -28,6 +28,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
+import com.vietmate.common.job.Batches;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -55,12 +57,13 @@ public class PublicTripServiceImpl implements PublicTripService {
     private final CompanionReviewRepository reviewRepository;
     private final MatchScoreService matchingService;
     private final JoinEligibility eligibility;
+    private final TransactionOperations tx;
 
     public PublicTripServiceImpl(PublicTripQuery tripQuery, TripCriteriaViewRepository criteriaRepository,
                                  MatchProfileRepository profileRepository, FavoriteTripRepository favoriteRepository,
                                  JoinRequestRepository requestRepository, TripPermissionService permissionService,
                                  UserRepository userRepository, CompanionReviewRepository reviewRepository,
-                                 MatchScoreService matchingService, JoinEligibility eligibility) {
+                                 MatchScoreService matchingService, JoinEligibility eligibility, TransactionOperations tx) {
         this.tripQuery = tripQuery;
         this.criteriaRepository = criteriaRepository;
         this.profileRepository = profileRepository;
@@ -71,6 +74,7 @@ public class PublicTripServiceImpl implements PublicTripService {
         this.reviewRepository = reviewRepository;
         this.matchingService = matchingService;
         this.eligibility = eligibility;
+        this.tx = tx;
     }
 
     @Override
@@ -193,9 +197,10 @@ public class PublicTripServiceImpl implements PublicTripService {
     }
 
     @Override
-    @Transactional
-    public int unpublishStarted() {
-        return tripQuery.unpublishStarted(LocalDate.now()) + tripQuery.unpublishFull();
+    public int unpublishStarted(LocalDate today) {
+        List<Long> due = tripQuery.findPublishedStartedIds(today);
+        return Batches.run("JOB-04", due, Batches.DEFAULT_SIZE, tx, tripQuery::unpublish,
+                org.slf4j.LoggerFactory.getLogger(PublicTripServiceImpl.class)).done();
     }
 
     /** Builds the cards of several trips with a fixed number of queries (no query per trip for owners or criteria). */
