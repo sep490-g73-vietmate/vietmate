@@ -62,11 +62,27 @@ public record CandidatePlace(
         map.put("name", name);
         map.put("type", typeLabel != null ? typeLabel : toTypeLabel(placeTypeCode));
         map.put("address", truncate(address, 120));
+        String area = areaOf(address);
+        if (!area.isEmpty()) {
+            map.put("area", area);
+        }
         map.put("description", truncate(normalizeSpaces(description), 220));
         if (openHours != null && !openHours.isBlank()) {
             map.put("open_hours", openHours.trim());
         }
         return map;
+    }
+
+    /**
+     * District-level area: the address part just before the province, same as {@code area_of} in common.py.
+     * E.g. "149 Trần Phú, Hội An, Thành phố Đà Nẵng" gives "Hội An"; empty when there is no such part.
+     */
+    public static String areaOf(String address) {
+        if (address == null) {
+            return "";
+        }
+        String[] parts = address.split(",", -1);
+        return parts.length >= 2 ? parts[parts.length - 2].trim() : "";
     }
 
     private static String normalizeSpaces(String s) {

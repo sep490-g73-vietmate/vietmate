@@ -34,7 +34,7 @@ def post_json(url, body, headers, timeout=180):
 
 
 class Gemini:
-    def __init__(self, model, rpm=8, use_schema=True, tries=6, timeout=180):
+    def __init__(self, model, rpm=8, use_schema=True, tries=6, timeout=60):
         """tries / timeout: batch scripts wait out overloads; the HTTP service gives up sooner."""
         self.model, self.gap, self.last, self.use_schema = model, 60.0 / rpm, 0.0, use_schema
         self.tries, self.timeout = tries, timeout
@@ -72,8 +72,13 @@ class Gemini:
                 print(f"  Gemini {e.code}, retry in {wait}s", flush=True)
                 time.sleep(wait)
             except (OSError, KeyError) as e:   # URLError, socket timeout, empty answer
+                if self.use_schema:
+                    print(f"  Thử lại không dùng responseJsonSchema do timeout ({e!r})...", flush=True)
+                    self.use_schema = False
+                    config.pop("responseJsonSchema", None)
+                    continue
                 print(f"  {e!r}, retry", flush=True)
-                time.sleep(10 * 2 ** attempt)
+                time.sleep(min(15, 5 * 2 ** attempt))
         raise GeminiError("Gemini kept failing, try again later")
 
 
