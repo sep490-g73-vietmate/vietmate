@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- SCR-45 Itinerary Group Review: UC059, UC060, UC103, GBR-22. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Nhóm duyệt lịch trình')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style>
+  .rv-status { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .rv-status--OPEN { background: #e8f1ff; color: #1d4ed8; }
+  .rv-status--CONFIRMED { background: #e7f7ee; color: #15803d; }
+  .rv-status--CHANGES_REQUESTED { background: #fff4e5; color: #b45309; }
+  .rv-status--SUPERSEDED { background: #f1f5f9; color: #475569; }
+  .rv-count { display: flex; gap: 24px; margin: 12px 0; }
+  .rv-count b { font-size: 24px; display: block; }
+  .rv-reason { width: 100%; min-height: 80px; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/itineraries/{id}(id=${page.tripId})}" th:text="${page.tripTitle}">Đà Lạt</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Nhóm duyệt lịch trình</span>
+    </nav>
+
+    <div class="it-head">
+      <div>
+        <h1>Nhóm duyệt lịch trình</h1>
+        <p class="it-sub">Lịch trình được chốt khi quá nửa thành viên đồng ý, hoặc sau 48 giờ không ai yêu cầu sửa.</p>
+      </div>
+      <a class="vm-btn vm-btn--secondary" th:href="@{/itineraries/{id}(id=${page.tripId})}">Xem lịch trình</a>
+    </div>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="it-two">
+      <section class="it-box">
+        <h2>Lượt duyệt hiện tại</h2>
+        <div th:if="${page.round == null}">
+          <p class="it-sub">Chủ chuyến chưa gửi lịch trình để nhóm duyệt.</p>
+        </div>
+        <div th:if="${page.round != null}">
+          <p>
+            <b th:text="'Phiên bản ' + ${page.round.version}">Phiên bản 1</b>
+            <span class="rv-status" th:classappend="'rv-status--' + ${page.round.status.name()}"
+                  th:text="${page.round.status.name() == 'OPEN'} ? 'Đang duyệt' : (${page.round.status.name() == 'CONFIRMED'} ? 'Đã chốt' : (${page.round.status.name() == 'CHANGES_REQUESTED'} ? 'Cần sửa' : 'Đã thay bằng phiên bản mới'))">Đang duyệt</span>
+          </p>
+          <p class="it-sub" th:text="'Gửi lúc ' + ${#temporals.format(page.round.submittedAt, 'dd/MM/yyyy HH:mm')} + ' · hạn ' + ${#temporals.format(page.round.deadlineAt, 'dd/MM/yyyy HH:mm')}">Gửi lúc</p>
+          <div class="rv-count">
+            <div><b th:text="${page.round.approvals}">1</b><small>đồng ý</small></div>
+            <div><b th:text="${page.round.changeRequests}">0</b><small>yêu cầu sửa</small></div>
+            <div><b th:text="${page.voters}">3</b><small>thành viên cần duyệt</small></div>
+          </div>
+        </div>
+
+        <form th:if="${page.canSubmit()}" th:action="@{/trips/{id}/review/submit(id=${page.tripId})}" method="post">
+          <button class="vm-btn vm-btn--primary" type="submit"
+                  th:text="${page.round == null} ? 'Gửi lịch trình cho nhóm duyệt' : 'Gửi phiên bản mới'">Gửi duyệt</button>
+        </form>
+        <form th:if="${page.owner and page.round != null and page.round.open()}" th:action="@{/trips/{id}/review/submit(id=${page.tripId})}"
+              method="post" onsubmit="return confirm('Gửi phiên bản mới sẽ hủy các phiếu của lượt đang duyệt. Tiếp tục?');">
+          <button class="vm-btn vm-btn--secondary" type="submit">Gửi lại phiên bản mới</button>
+        </form>
+
+        <div th:if="${page.canVote()}" style="margin-top: 16px;">
+          <p th:if="${page.myDecision != null}" class="it-sub"
+             th:text="'Bạn đã ' + (${page.myDecision.name() == 'APPROVE'} ? 'đồng ý' : 'yêu cầu sửa') + '; bạn có thể đổi ý đến khi lượt duyệt kết thúc.'">Bạn đã đồng ý</p>
+          <form th:action="@{/trips/{id}/review/approve(id=${page.tripId})}" method="post" style="margin-bottom: 12px;">
+            <button class="vm-btn vm-btn--primary" type="submit">Đồng ý lịch trình</button>
+          </form>
+          <form class="it-form" th:action="@{/trips/{id}/review/request-changes(id=${page.tripId})}" method="post">
+            <div class="it-wide">
+              <label for="reason">Lý do cần sửa (tối đa 500 ký tự)</label>
+              <textarea id="reason" name="reason" class="rv-reason" maxlength="500" th:text="${page.myReason}"></textarea>
+            </div>
+            <div class="it-wide"><button class="vm-btn vm-btn--secondary" type="submit">Yêu cầu sửa</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="it-box">
+        <h2>Ý kiến của thành viên</h2>
+        <p class="it-sub" th:if="${#lists.isEmpty(page.answers)}">Chưa có ý kiến nào.</p>
+        <div class="it-row" th:each="a : ${page.answers}">
+          <div class="it-row__main">
+            <b th:text="${a.fullName}">Trần Bình</b>
+            <small th:text="${a.decision.name() == 'APPROVE'} ? 'Đồng ý' : 'Yêu cầu sửa: ' + ${a.reason}">Đồng ý</small>
+          </div>
+          <small th:if="${a.at != null}" th:text="${#temporals.format(a.at, 'dd/MM HH:mm')}">10/11 09:00</small>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
