@@ -193,10 +193,11 @@
               <span class="material-symbols-outlined text-[18px]">lightbulb</span>
               Đề xuất hoạt động
             </a>
-            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/polls(id=${tripId})}">
               <span class="material-symbols-outlined text-[18px]">how_to_vote</span>
               Bình chọn
-            </span>
+            </a>
             <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
               <span class="material-symbols-outlined text-[18px]">checklist</span>
               Checklist
@@ -550,6 +551,11 @@
                class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
               <span class="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
               <span class="font-label-md text-label-md font-medium">Gợi ý hoạt động mới</span>
+            </a>
+            <a th:href="@{/trips/{id}/polls(id=${tripId})}"
+               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
+              <span class="material-symbols-outlined text-primary text-[20px]">how_to_vote</span>
+              <span class="font-label-md text-label-md font-medium">Bình chọn nhóm</span>
             </a>
             <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}"
                class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
