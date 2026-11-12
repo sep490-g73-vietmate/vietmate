@@ -175,10 +175,16 @@
         <!-- TRIP TAB NAVIGATION BAR -->
         <div class="w-full bg-surface-container-lowest px-3 sm:px-space-md py-2 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2 overflow-x-auto border-t border-surface-container-high">
           <nav class="flex items-center gap-1 min-w-max">
-            <span class="px-3.5 py-2 rounded-xl text-on-surface-variant font-label-lg text-label-lg transition-colors flex items-center gap-1.5 opacity-50 cursor-not-allowed" title="Đang phát triển" aria-disabled="true">
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/posts(id=${tripId})}">
               <span class="material-symbols-outlined text-[18px]">feed</span>
               Bảng tin
-            </span>
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/album(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">photo_library</span>
+              Album
+            </a>
             <a aria-current="page"
                class="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors flex items-center gap-1.5 shadow-sm font-semibold"
                th:href="@{/trips/{id}/chat(id=${tripId})}">

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title th:text="#{album.page.title}">Album nhóm chuyến đi – VietMate</title>
+</head>
+<!-- SCR-25 Travel Group Space – Tab Album | module: community | owner: Long | UC088–UC090 -->
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col"
+      th:attr="data-trip-id=${tripId}">
+
+<!-- TOP HEADER -->
+<header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+  <div class="h-18 min-h-[72px] max-w-[1440px] mx-auto px-4 sm:px-margin flex items-center justify-between gap-3">
+    <div class="flex items-center gap-space-lg">
+      <a class="flex items-center gap-space-sm select-none group" th:href="@{/}">
+        <div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-[0_2px_8px_rgba(37,99,235,0.2)]">
+          <span class="material-symbols-outlined text-2xl">explore</span>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-space-xs">
+            <span class="font-headline-sm text-headline-sm text-primary tracking-tight">VietMate</span>
+            <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm tracking-wide">VN</span>
+          </div>
+          <span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Du lịch gắn kết</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
+      <a class="px-space-md py-space-xs transition-colors bg-secondary-container text-on-secondary-fixed font-semibold rounded-xl"
+         th:href="@{/itineraries}">Chuyến đi của tôi</a>
+      <a class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
+         th:href="@{/trips/explore}">Khám phá chuyến đi</a>
+      <a class="px-space-md py-space-xs rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors"
+         th:href="@{/account/profile}">Hồ sơ cá nhân</a>
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-space-md">
+      <a aria-label="Thông báo"
+         class="relative w-10 h-10 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors"
+         th:href="@{/notifications}">
+        <span class="material-symbols-outlined text-xl">notifications</span>
+      </a>
+
+      <div class="relative group">
+        <button class="flex items-center gap-space-sm pl-space-xs pr-2 sm:pr-space-md py-1 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface transition-all"
+                type="button">
+          <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm font-label-sm text-label-sm font-bold"
+               th:text="${album?.currentUserInitials ?: 'TV'}">TV</div>
+          <div class="hidden sm:flex flex-col text-left max-w-[150px]">
+            <span class="font-label-md text-label-md text-on-surface font-semibold leading-tight truncate"
+                  th:text="${album?.currentUserName ?: (#authentication?.name ?: 'Thành viên')}">Thành viên</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant leading-none truncate mt-0.5"
+                  th:text="${album?.currentUserRoleLabel ?: 'Thành viên'}">Thành viên</span>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant text-base transition-transform group-hover:rotate-180">expand_more</span>
+        </button>
+
+        <div class="absolute right-0 top-full mt-2 w-60 bg-surface-container-lowest rounded-xl shadow-[0_4px_20px_rgba(15,23,42,0.08)] py-space-sm hidden group-hover:block transition-all z-50 border border-outline-variant/40">
+          <div class="px-space-md py-space-xs border-b border-surface-container-high">
+            <p class="font-label-md text-label-md text-on-surface font-semibold truncate"
+               th:text="${album?.currentUserName ?: (#authentication?.name ?: 'Thành viên')}">Thành viên</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant truncate"
+               th:text="${album?.currentUserEmail ?: (#authentication?.name ?: 'user@vietmate.vn')}">user@vietmate.vn</p>
+          </div>
+          <div class="py-1">
+            <a class="flex items-center gap-space-sm px-space-md py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors"
+               th:href="@{/account/profile}">
+              <span class="material-symbols-outlined text-lg text-on-surface-variant">person</span>Hồ sơ cá nhân
+            </a>
+            <a class="flex items-center gap-space-sm px-space-md py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors"
+               th:href="@{/settings(tab='privacy')}">
+              <span class="material-symbols-outlined text-lg text-on-surface-variant">shield_lock</span>Quyền riêng tư
+            </a>
+            <a class="flex items-center gap-space-sm px-space-md py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low hover:text-primary transition-colors"
+               th:href="@{/settings(tab='notifications')}">
+              <span class="material-symbols-outlined text-lg text-on-surface-variant">notifications_active</span>Cài đặt thông báo
+            </a>
+          </div>
+          <div class="pt-1 border-t border-surface-container-high">
+            <form th:action="@{/logout}" method="post" class="m-0">
+              <button type="submit"
+                      class="w-full flex items-center gap-space-sm px-space-md py-2 font-body-sm text-body-sm text-error hover:bg-surface-container-low transition-colors text-left">
+                <span class="material-symbols-outlined text-lg text-error">logout</span>Đăng xuất
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN CONTENT -->
+<main class="w-full pt-[76px] bg-background flex-1">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-margin py-space-md sm:py-space-lg">
+    <div class="flex flex-col w-full">
+
+      <!-- TRIP HERO BANNER & WORKSPACE NAVIGATION -->
+      <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden mb-space-md sm:mb-space-lg">
+        <div class="relative w-full min-h-[190px] md:min-h-[220px] bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] flex flex-col justify-between p-4 sm:p-space-lg text-white">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_#ffffff_0%,_transparent_60%)]"></div>
+
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 text-primary font-label-sm text-label-sm shadow-sm font-semibold">
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                Không gian nhóm chuyến đi
+              </span>
+              <span th:if="${album?.dateRangeLabel != null}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 text-on-surface font-label-sm text-label-sm shadow-sm">
+                <span class="material-symbols-outlined text-[15px] text-primary">calendar_month</span>
+                <span th:text="${album.dateRangeLabel}">01/01 - 03/01/2026</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold shadow-sm">
+                <span class="material-symbols-outlined text-sm text-primary">flag</span>
+                <span th:text="${album?.statusLabel ?: 'Đang hoạt động'}">Sắp khởi hành</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-space-md pt-space-md">
+            <div class="space-y-1.5 max-w-2xl">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white font-label-sm text-label-sm backdrop-blur-sm flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">location_on</span>
+                  <span th:text="${album?.destination ?: 'Việt Nam'}">Đà Nẵng</span>
+                </span>
+              </div>
+              <h1 class="font-headline-lg text-2xl sm:text-headline-lg text-white tracking-tight drop-shadow-sm"
+                  th:text="${album?.tripTitle ?: ('Chuyến đi #' + tripId)}">
+                Đà Nẵng – Hội An 4 ngày
+              </h1>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-start gap-2 bg-surface-container-lowest/95 backdrop-blur-md p-2 rounded-xl shadow-md text-on-surface self-start md:self-auto">
+              <div class="flex items-center pl-1">
+                <div class="flex -space-x-2" th:if="${album != null and !#lists.isEmpty(album.members)}">
+                  <th:block th:each="m, stat : ${album.members}" th:if="${stat.index < 5}">
+                    <img th:if="${m.avatarUrl != null and !#strings.isEmpty(m.avatarUrl)}"
+                         th:src="${m.avatarUrl}"
+                         th:alt="${m.fullName}"
+                         th:title="${m.fullName + ' (' + m.roleLabel + ')'}"
+                         class="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow-sm"/>
+                    <div th:if="${m.avatarUrl == null or #strings.isEmpty(m.avatarUrl)}"
+                         th:title="${m.fullName + ' (' + m.roleLabel + ')'}"
+                         th:text="${m.initials}"
+                         class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold ring-2 ring-white shadow-sm">
+                      TV
+                    </div>
+                  </th:block>
+                </div>
+                <span class="ml-2.5 mr-2 font-label-md text-label-md text-on-surface font-semibold"
+                      th:text="${(album?.activeMemberCount ?: 1) + '/' + (album?.partySize ?: 1) + ' thành viên'}">4/5 thành viên</span>
+              </div>
+              <a class="px-3.5 py-2 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-dim transition-colors flex items-center gap-1.5 shadow-sm"
+                 th:href="@{/itineraries/{id}(id=${tripId})}">
+                <span class="material-symbols-outlined text-base">event_note</span>
+                <span th:text="#{feed.tab.itinerary}">Xem lịch trình</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workspace Navigation Tabs -->
+        <div class="px-3 sm:px-space-lg bg-surface-container-lowest border-t border-surface-container-low flex items-center justify-between overflow-x-auto">
+          <div class="flex items-center gap-1">
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/posts(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">dynamic_feed</span>
+              <span th:text="#{feed.tab.posts}">Bảng tin</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm"
+                    th:text="${album?.postCount ?: 0}">0</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-primary text-primary font-label-lg text-label-lg whitespace-nowrap"
+               th:href="@{/trips/{id}/album(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">photo_library</span>
+              <span th:text="#{feed.tab.album}">Album</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm"
+                    th:text="${album != null ? #lists.size(album.photos) : 0}">0</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/chat(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">forum</span>
+              <span th:text="#{feed.tab.chat}">Chat</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/group/suggestions(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">lightbulb</span>
+              <span th:text="#{feed.tab.suggestions}">Đề xuất</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/group/polls(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">how_to_vote</span>
+              <span th:text="#{feed.tab.polls}">Bình chọn</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/group/checklist(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">fact_check</span>
+              <span th:text="#{feed.tab.checklist}">Checklist &amp; Ghi chú</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/map(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">map</span>
+              <span th:text="#{feed.tab.map}">Bản đồ</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/group/expenses(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">payments</span>
+              <span th:text="#{feed.tab.expenses}">Chi tiêu</span>
+            </a>
+            <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
+               th:href="@{/trips/{id}/members(id=${tripId})}">
+              <span class="material-symbols-outlined text-lg">group</span>
+              <span th:text="#{feed.tab.members}">Thành viên</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLASH ALERTS (MSG02, MSG04, MSG05, MSG06, MSG07) -->
+      <div th:if="${albumSuccess != null}"
+           class="vm-alert vm-alert--success mb-space-md px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-2 font-body-sm text-body-sm">
+        <span class="material-symbols-outlined text-lg text-emerald-600">check_circle</span>
+        <span th:text="${albumSuccess}">Đã lưu thành công.</span>
+      </div>
+
+      <div th:if="${albumError != null}"
+           class="vm-alert vm-alert--error mb-space-md px-4 py-3 rounded-xl bg-error-container/40 border border-error/30 text-error flex items-center gap-2 font-body-sm text-body-sm">
+        <span class="material-symbols-outlined text-lg text-error">error</span>
+        <span th:text="${albumError}">Tệp ảnh không hợp lệ.</span>
+      </div>
+
+      <!-- MAIN 2-COLUMN WORKSPACE GRID -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+
+        <!-- LEFT COLUMN: ALBUM UPLOAD & PHOTO GRID (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-space-md">
+
+          <!-- UPLOAD ALBUM PHOTOS CARD (UC089) -->
+          <div class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-space-sm">
+              <div>
+                <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-xl">photo_library</span>
+                  <span th:text="#{album.header.title}">Kho ảnh kỷ niệm chuyến đi</span>
+                </h2>
+                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5"
+                   th:text="#{album.header.subtitle}">
+                  Mọi hình ảnh từ bài viết và tải lên trực tiếp của các thành viên trong chuyến đi.
+                </p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-md text-label-md font-semibold"
+                    th:text="#{album.photo.count(${album != null ? #lists.size(album.photos) : 0})}">0 ảnh</span>
+            </div>
+
+            <form th:action="@{/trips/{id}/album/photos(id=${tripId})}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  id="uploadAlbumPhotosForm"
+                  class="pt-space-sm border-t border-surface-container-low">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label for="albumPhotosInput"
+                         class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface hover:text-primary font-label-md text-label-md transition-colors">
+                    <span class="material-symbols-outlined text-xl text-emerald-600">add_photo_alternate</span>
+                    <span th:text="#{album.upload.select}">Chọn ảnh (JPG/PNG ≤ 5MB)</span>
+                  </label>
+                  <input id="albumPhotosInput"
+                         name="photos"
+                         type="file"
+                         multiple
+                         accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                         class="hidden"/>
+                  <span class="font-body-sm text-body-sm text-on-surface-variant"
+                        id="albumSelectedFilesLabel"
+                        th:text="#{album.upload.hint}">
+                    Chọn tối đa 10 ảnh mỗi lần (JPG hoặc PNG, tối đa 5 MB/ảnh)
+                  </span>
+                </div>
+
+                <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-b from-primary to-primary-dim text-on-primary font-label-lg text-label-lg shadow-sm hover:opacity-95 transition-opacity flex items-center gap-1.5 shrink-0">
+                  <span class="material-symbols-outlined text-base">cloud_upload</span>
+                  <span th:text="#{album.upload.submit}">Tải ảnh lên</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- EMPTY ALBUM STATE (UC088) -->
+          <div th:if="${album == null or #lists.isEmpty(album.photos)}"
+               class="bg-surface-container-lowest rounded-xl p-8 text-center shadow-xs">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-secondary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-3xl">photo_library</span>
+            </div>
+            <h3 class="font-title-md text-title-md text-on-surface mb-1" th:text="#{album.empty.title}">
+              Chưa có ảnh nào trong album của chuyến đi này
+            </h3>
+            <p class="font-body-sm text-body-sm text-on-surface-variant max-w-md mx-auto" th:text="#{album.empty.subtitle}">
+              Hãy tải lên những bức ảnh kỷ niệm đầu tiên để lưu giữ khoảnh khắc đáng nhớ cùng cả nhóm!
+            </p>
+          </div>
+
+          <!-- ALBUM PHOTOS GRID (UC088, newest first) -->
+          <div th:if="${album != null and !#lists.isEmpty(album.photos)}"
+               class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <article th:each="photo : ${album.photos}"
+                     th:id="${'album-photo-' + photo.id}"
+                     class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
+              <div class="relative bg-surface-container-low">
+                <img th:src="@{${photo.url}}"
+                     th:alt="${photo.caption != null ? photo.caption : photo.uploaderName}"
+                     class="w-full h-60 object-cover"/>
+                <p th:if="${photo.caption != null and !#strings.isEmpty(photo.caption)}"
+                   class="px-3.5 py-2 text-body-sm font-body-sm text-on-surface bg-surface-container-low border-t border-surface-container"
+                   th:text="${photo.caption}">Hoàng hôn Mỹ Khê</p>
+              </div>
+
+              <!-- Photo Uploader, Timestamp & Delete Action (UC088, UC090) -->
+              <div class="p-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img th:if="${photo.uploaderAvatar != null and !#strings.isEmpty(photo.uploaderAvatar)}"
+                       th:src="${photo.uploaderAvatar}"
+                       th:alt="${photo.uploaderName}"
+                       class="w-9 h-9 rounded-full object-cover shrink-0"/>
+                  <div th:if="${photo.uploaderAvatar == null or #strings.isEmpty(photo.uploaderAvatar)}"
+                       th:text="${photo.uploaderInitials}"
+                       class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold shrink-0">
+                    TV
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-label-md text-label-md text-on-surface font-semibold"
+                            th:text="${photo.uploaderName}">Nguyễn Văn An</span>
+                      <span th:if="${photo.uploaderOwner}"
+                            class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[11px] font-medium"
+                            th:text="${photo.uploaderRoleLabel}">Trưởng nhóm</span>
+                    </div>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5"
+                       th:text="${photo.formattedTime}">18:00 · 01/10/2026</p>
+                  </div>
+                </div>
+
+                <!-- Delete Photo Action (only Uploader or Trip Owner - UC090) -->
+                <div th:if="${photo.canDelete}" class="shrink-0">
+                  <form th:action="@{/trips/{tId}/album/photos/{pId}/delete(tId=${tripId},pId=${photo.id})}"
+                        method="post"
+                        class="m-0"
+                        th:attr="onsubmit=${'return confirm(''' + msg09Photo + ''');'}">
+                    <button type="submit"
+                            class="px-2.5 py-1.5 rounded-lg text-error hover:bg-error-container/30 font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+                      <span class="material-symbols-outlined text-base">delete</span>
+                      <span th:text="#{album.photo.delete}">Xóa ảnh</span>
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </article>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN: ACTIVE TRIP MEMBERS SIDEBAR (4 cols) -->
+        <aside class="lg:col-span-4 flex flex-col gap-space-md">
+          <div class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs">
+            <div class="flex items-center justify-between mb-space-md">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl">groups</span>
+                <h2 class="font-title-sm text-title-sm text-on-surface" th:text="#{feed.members.title}">Thành viên chuyến đi</h2>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold"
+                    th:text="${(album?.activeMemberCount ?: 1) + '/' + (album?.partySize ?: 1)}">4/5</span>
+            </div>
+
+            <div class="space-y-3" th:if="${album != null and !#lists.isEmpty(album.members)}">
+              <div th:each="member : ${album.members}" class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img th:if="${member.avatarUrl != null and !#strings.isEmpty(member.avatarUrl)}"
+                       th:src="${member.avatarUrl}"
+                       th:alt="${member.fullName}"
+                       class="w-9 h-9 rounded-full object-cover shrink-0"/>
+                  <div th:if="${member.avatarUrl == null or #strings.isEmpty(member.avatarUrl)}"
+                       th:text="${member.initials}"
+                       class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold shrink-0">
+                    TV
+                  </div>
+                  <div class="min-w-0">
+                    <p class="font-label-md text-label-md text-on-surface font-semibold truncate">
+                      <span th:text="${member.fullName}">An Nguyễn</span>
+                      <span th:if="${member.currentUser}" class="text-primary font-normal">(Bạn)</span>
+                    </p>
+                    <p class="font-body-sm text-body-sm text-on-surface-variant truncate"
+                       th:text="${member.roleLabel}">Trưởng nhóm</p>
+                  </div>
+                </div>
+                <span th:if="${member.owner}"
+                      class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm shrink-0">
+                  Chủ chuyến
+                </span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(0,0,0,0.02)] mt-auto">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-margin py-space-lg flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-space-sm">
+      <div class="w-6 h-6 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-sm">explore</span>
+      </div>
+      <span class="font-title-md text-title-md text-primary font-bold">VietMate</span>
+      <span class="font-body-sm text-body-sm text-on-surface-variant">© 2026 VietMate. Nền tảng lập kế hoạch du lịch nhóm.</span>
+    </div>
+    <span class="font-body-sm text-body-sm text-on-surface-variant">Tiếng Việt (VN)</span>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const albumInput = document.getElementById('albumPhotosInput');
+    const albumLabel = document.getElementById('albumSelectedFilesLabel');
+    if (albumInput && albumLabel) {
+      const defaultHint = albumLabel.textContent;
+      albumInput.addEventListener('change', function () {
+        const count = albumInput.files ? albumInput.files.length : 0;
+        if (count > 0) {
+          albumLabel.textContent = 'Đã chọn ' + count + ' ảnh sẵn sàng tải lên';
+          albumLabel.classList.add('text-primary', 'font-semibold');
+        } else {
+          albumLabel.textContent = defaultHint;
+          albumLabel.classList.remove('text-primary', 'font-semibold');
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
+
