@@ -181,7 +181,7 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Đăng ký thất bại khi tên đăng nhập đã được sử dụng (MSG11)")
+    @DisplayName("Đăng ký thất bại khi tên tài khoản đã được sử dụng (MSG11)")
     void testRegisterDuplicateUsername() {
         RegisterRequest request = buildValidRegisterRequest();
         request.setUsername("an.nguyen");
@@ -228,7 +228,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Tên đăng nhập");
+                .hasMessageContaining("Tên tài khoản");
 
         verify(userRepository, never()).save(any(User.class));
     }

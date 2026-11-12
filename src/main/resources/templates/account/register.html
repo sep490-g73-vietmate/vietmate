@@ -150,7 +150,7 @@
 
       <form class="vm-form" th:action="@{/register}" th:object="${registerRequest}" method="post">
         <!-- PHẦN 1: THÔNG TIN TÀI KHOẢN -->
-        <div>
+        <div class="vm-reg-grid-2">
           <!-- Field 1: Họ và tên -->
           <div class="vm-field">
             <label class="vm-label" for="fullName">HỌ VÀ TÊN <span style="color:var(--vm-error)">*</span></label>
@@ -159,7 +159,16 @@
             <span class="vm-field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
           </div>
 
-          <!--/* No username field: sign-in uses the e-mail; the account handle is made from it (Bắc, 12/11/2026). */-->
+          <!--/* Field 2: Tên tài khoản (UC001 / MSG11): used to invite members, not to sign in; no "@" so nobody types
+               an e-mail here. Empty = made from the e-mail (Bắc, 12/11/2026). */-->
+          <div class="vm-field">
+            <label class="vm-label" for="username">TÊN TÀI KHOẢN</label>
+            <input class="vm-input" th:field="*{username}" id="username" placeholder="nguyenvana" autocomplete="username"
+                   pattern="[A-Za-z0-9._]{3,50}" title="3 – 50 ký tự: chữ cái không dấu, chữ số, dấu chấm hoặc gạch dưới"
+                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+            <span style="display:block;margin-top:4px;font-size:12px;color:var(--vm-text-muted);">Dùng để bạn bè mời bạn vào chuyến, không dùng để đăng nhập. Để trống thì tạo từ email.</span>
+            <span class="vm-field__error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+          </div>
         </div>
 
         <!-- Field 3: Email -->

@@ -100,6 +100,7 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("KHÁM PHÁ VIỆT NAM")))
                 .andExpect(content().string(containsString("HỌ VÀ TÊN")))
                 .andExpect(content().string(not(containsString("TÊN ĐĂNG NHẬP"))))
+                .andExpect(content().string(containsString("TÊN TÀI KHOẢN")))
                 .andExpect(content().string(containsString("EMAIL")))
                 .andExpect(content().string(containsString("MẬT KHẨU")))
                 .andExpect(content().string(containsString("Ít nhất 8 ký tự, bao gồm chữ cái và chữ số")))
@@ -231,7 +232,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("POST /register với tên đăng nhập đã tồn tại hiển thị MSG11 dưới ô username (UC001)")
+    @DisplayName("POST /register với tên tài khoản đã tồn tại hiển thị MSG11 dưới ô tên tài khoản (UC001)")
     void testRegisterDuplicateUsernameShowsMsg11() throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())

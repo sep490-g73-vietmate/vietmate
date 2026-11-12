@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
 public class AuthServiceImpl implements AuthService {
 
     public static final String MSG10 = "Email này đã được đăng ký.";
-    public static final String MSG11 = "Tên đăng nhập này đã được sử dụng.";
+    public static final String MSG11 = "Tên tài khoản này đã được sử dụng.";
     public static final String MSG12 = "Mật khẩu phải có ít nhất 8 ký tự, bao gồm chữ cái và chữ số.";
     public static final String MSG13 = "Mật khẩu xác nhận không khớp.";
     public static final String MSG15_FORMAT = "Mã xác thực không đúng. Bạn còn %d lần thử.";
@@ -112,7 +112,7 @@ public class AuthServiceImpl implements AuthService {
             username = handleFromEmail(email);
         }
         if (!USERNAME_PATTERN.matcher(username).matches()) {
-            throw new IllegalArgumentException("Tên đăng nhập không hợp lệ (chỉ gồm chữ cái, chữ số, dấu chấm hoặc gạch dưới).");
+            throw new IllegalArgumentException("Tên tài khoản không hợp lệ (chỉ gồm chữ cái, chữ số, dấu chấm hoặc gạch dưới).");
         }
 
         // DR-01 / UC001 Step 5: Kiểm tra email và username trùng (MSG10, MSG11)
