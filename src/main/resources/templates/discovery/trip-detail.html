@@ -109,7 +109,7 @@
           </form>
           <p class="dc-sub" th:unless="${t.canRequest}" style="margin: 0;" th:text="${t.cannotReason}">Đã đủ người.</p>
           <a sec:authorize="!isAuthenticated()" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/sign-in}">Đăng nhập để tham gia</a>
-          <a th:if="${t.member}" class="vm-btn vm-btn--ghost vm-btn--block" style="margin-top: 10px;" th:href="@{/itineraries/{id}(id=${c.id})}">Mở chuyến đi</a>
+          <a th:if="${t.member}" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/itineraries/{id}(id=${c.id})}">Mở chuyến đi</a>
         </div>
       </div>
     </div>
