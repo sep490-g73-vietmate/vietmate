@@ -31,6 +31,8 @@
   <th:block th:unless="${draft}">
     <div class="tn-side__group">Nhóm du lịch</div>
     <a th:href="@{/trips/{id}/group/chat(id=${tripId})}" th:classappend="${active == 'chat'} ? 'active'"><span>💬</span>Nhắn tin nhóm</a>
+    <a th:href="@{/trips/{id}/posts(id=${tripId})}" th:classappend="${active == 'posts'} ? 'active'"><span>📝</span>Bài viết</a>
+    <a th:href="@{/trips/{id}/album(id=${tripId})}" th:classappend="${active == 'album'} ? 'active'"><span>🖼</span>Album</a>
     <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}" th:classappend="${active == 'suggestions'} ? 'active'"><span>💡</span>Gợi ý hoạt động</a>
     <a th:href="@{/trips/{id}/group/polls(id=${tripId})}" th:classappend="${active == 'polls'} ? 'active'"><span>📊</span>Bình chọn</a>
     <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}" th:classappend="${active == 'checklist'} ? 'active'"><span>☑</span>Checklist &amp; ghi chú</a>

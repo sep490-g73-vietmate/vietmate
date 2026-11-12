@@ -108,8 +108,7 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("NGÀY SINH")))
                 .andExpect(content().string(containsString("GIỚI TÍNH")))
                 .andExpect(content().string(containsString("PHONG CÁCH DU LỊCH")))
-                .andExpect(content().string(containsString("MỨC NGÂN SÁCH")))
-                .andExpect(content().string(containsString("NGÂN SÁCH DỰ KIẾN")))
+                .andExpect(content().string(containsString("NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN")))
                 .andExpect(content().string(containsString("SỞ THÍCH DU LỊCH")))
                 .andExpect(content().string(containsString("Điều khoản dịch vụ")))
                 .andExpect(content().string(containsString("Chính sách quyền riêng tư")))
@@ -171,7 +170,6 @@ class AccountControllerTest {
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "gender"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "interests"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "travelStyle"))
-                .andExpect(model().attributeHasFieldErrors("registerRequest", "budgetLevel"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "budget"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "agreeTerms"));
     }

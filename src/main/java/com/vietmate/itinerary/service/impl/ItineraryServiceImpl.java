@@ -67,7 +67,8 @@ public class ItineraryServiceImpl implements ItineraryService {
         }
         return tripRepository.findByIdInOrderByStartDateDesc(ids).stream()
                 .map(t -> new ItinerarySummary(t.getId(), t.getTitle(), t.getDestination(), t.getStartDate(),
-                        t.getEndDate(), t.getBudget(), t.getStatus(), t.isPublished(), userId.equals(t.getOwnerId())))
+                        t.getEndDate(), t.getBudget(), t.getStatus(), t.isPublished(), userId.equals(t.getOwnerId()),
+                        t.getPartySize() == null ? 1 : t.getPartySize().intValue()))
                 .toList();
     }
 
@@ -129,8 +130,8 @@ public class ItineraryServiceImpl implements ItineraryService {
         f.setDestination(t.getDestination());
         f.setStartDate(t.getStartDate());
         f.setEndDate(t.getEndDate());
-        f.setBudget(t.getBudget());
         f.setPartySize(t.getPartySize() == null ? 1 : t.getPartySize().intValue());
+        f.setBudgetFromTotal(t.getBudget(), f.getPartySize());
         f.setTravelStyle(t.getTravelStyle());
         f.setInterests(t.getInterests());
         return f;

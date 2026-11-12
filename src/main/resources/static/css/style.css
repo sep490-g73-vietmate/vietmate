@@ -2201,3 +2201,63 @@ h1 {
 .vm-admin-main .vm-card {
   max-width: none;
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Price of one person (shown first; the group total is the small line) and shared effects (fx.js).
+   --------------------------------------------------------------------------------------------- */
+.vm-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; margin: 2px 0; }
+.vm-price b {
+  font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #2563eb, #7c3aed); -webkit-background-clip: text; background-clip: text;
+  color: transparent; font-variant-numeric: tabular-nums;
+}
+.vm-price > span { font-size: 13px; font-weight: 600; color: var(--vm-text-3); }
+.vm-price small { flex-basis: 100%; font-size: 12.5px; color: var(--vm-text-3); }
+.vm-price--lg { margin-bottom: 14px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, #eff6ff, #f5f3ff); }
+.vm-price--lg b { font-size: 30px; }
+
+.it-stat b span, .db-money b span { font: inherit; color: inherit; }
+.it-stat.it-stat--price { background: linear-gradient(135deg, #eff6ff, #f5f3ff); border-color: #c7d2fe; }
+.it-stat.it-stat--price b { font-size: 22px; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+.it-daybar__pill.it-daybar__pill--price { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.db-total { display: block; margin-top: -4px; color: var(--vm-text-3); font-size: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-armed { transition: opacity .5s ease var(--fx-delay, 0ms), transform .5s cubic-bezier(.2, .7, .2, 1) var(--fx-delay, 0ms); }
+  .fx-wait { opacity: 0; transform: translateY(18px); }
+  .fx-in { opacity: 1; transform: none; }
+
+  .dc-card, .db-trip, .db-saved, .ld-trip, .gp-card {
+    transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s ease, border-color .25s ease;
+  }
+  .dc-card:hover, .db-trip:hover, .db-saved:hover, .gp-card:hover {
+    transform: translateY(-4px); box-shadow: 0 14px 30px -12px rgba(37, 99, 235, .35);
+  }
+
+  .vm-btn { transition: transform .12s ease, box-shadow .2s ease, filter .2s ease; }
+  .vm-btn:active { transform: scale(.97); }
+  .fx-ripple-host { position: relative; overflow: hidden; }
+  .fx-ripple {
+    position: absolute; border-radius: 50%; background: currentColor; opacity: .25; pointer-events: none;
+    transform: scale(0); animation: fx-ripple .6s ease-out forwards;
+  }
+  @keyframes fx-ripple { to { transform: scale(2.4); opacity: 0; } }
+
+  .fx-page { animation: fx-page .35s ease both; }
+  @keyframes fx-page { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+.ex-hero__total b span { font: inherit; color: inherit; }
+.ex-hero__total small { display: block; font-size: 12px; opacity: .85; margin-top: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pl-bar, .cn-progress > div, .ex-bar > div { transform-origin: left center; animation: fx-grow .8s cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes fx-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .pl-box, .cn-box { transition: box-shadow .25s ease, border-color .25s ease; }
+  .pl-box:hover, .cn-box:hover { box-shadow: 0 10px 26px -14px rgba(37, 99, 235, .35); border-color: #c7d2fe; }
+  .cn-check { transition: transform .15s ease, background .2s ease; }
+  .cn-check:active { transform: scale(.85); }
+}
+.ex-hero__total b span { display: inline; }
+body:has(.tn-side) .pl-tabs, body:has(.tn-side) .cn-tabs { display: none; }
+/* Ghost buttons inside page content read as buttons, not as plain text (header menu keeps its look). */
+.vm-main .vm-btn--ghost { background: var(--vm-surface); border: 1px solid var(--vm-border); }
+.vm-main .vm-btn--ghost:hover { border-color: var(--vm-primary); background: #eff6ff; }

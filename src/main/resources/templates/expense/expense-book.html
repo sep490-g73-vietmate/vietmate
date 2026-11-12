@@ -28,9 +28,10 @@
         <p class="ex-hero__meta" th:text="${#lists.size(book.expenses)} + ' khoản chi · ' + ${#lists.size(book.balances)} + ' thành viên'">5 khoản chi · 4 thành viên</p>
       </div>
       <div class="ex-hero__right">
-        <div class="ex-hero__total">
-          <span>Tổng chi của nhóm</span>
-          <b th:text="${#numbers.formatInteger(book.total, 1, 'POINT')} + ' đ'">0 đ</b>
+        <div class="ex-hero__total" th:with="people=${#lists.size(book.balances)}">
+          <span>Trung bình mỗi người</span>
+          <b><span data-count th:data-count="${people > 0 ? book.total / people : 0}" th:text="${#numbers.formatInteger(people > 0 ? book.total / people : 0, 1, 'POINT')}">0</span> đ</b>
+          <small th:text="'Cả nhóm ' + ${people} + ' người: ' + ${#numbers.formatInteger(book.total, 1, 'POINT')} + ' đ'">Cả nhóm 4 người: 0 đ</small>
         </div>
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
               th:text="${book.myBalance == 0} ? 'Bạn đã cân bằng' : ((${book.myBalance > 0} ? 'Bạn được nhận ' : 'Bạn cần trả ') + ${#numbers.formatInteger(T(java.lang.Math).abs(book.myBalance), 1, 'POINT')} + ' đ')">Bạn đã cân bằng</span>

@@ -561,16 +561,17 @@
         <!-- Ngân sách & Số người -->
         <div class="nw-row">
           <div>
-            <label class="l" for="budget">Ngân sách dự kiến cả nhóm (đồng)</label>
-            <input type="number" id="budget" th:field="*{budget}" min="0" step="1000"
+            <label class="l" for="budget">Ngân sách mỗi người (đồng)</label>
+            <input type="number" id="budget" th:field="*{budgetPerPerson}" min="0" step="1000"
               placeholder="Để trống nếu muốn AI tự ước tính">
+            <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
             <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
             <small class="nw-sub" id="nwPerPerson" style="display:block;margin:4px 0 0;"></small>
             <div class="nw-quickbar" id="aiBudgetQuick" th:hidden="${aiMode != true}">
+              <button type="button" class="nw-qbtn" data-budget="1000000">1 triệu</button>
+              <button type="button" class="nw-qbtn" data-budget="2000000">2 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="3000000">3 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="5000000">5 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="10000000">10 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="15000000">15 triệu</button>
             </div>
           </div>
           <div>
@@ -838,7 +839,7 @@
           nights.hidden = true;
         }
         const b = Number(budget.value), n = Number(size.value);
-        perPerson.textContent = b > 0 && n > 0 ? '~' + Math.round(b / n).toLocaleString('vi-VN') + ' đ/người' : '';
+        perPerson.textContent = b > 0 && n > 0 ? 'Cả nhóm ' + n + ' người: ' + (b * n).toLocaleString('vi-VN') + ' đ' : '';
       }
       [start, end, budget, size].forEach(e => e.addEventListener('input', refresh));
       refresh();

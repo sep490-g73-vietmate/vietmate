@@ -279,21 +279,10 @@
             <span class="vm-field__error" th:if="${#fields.hasErrors('travelStyle')}" th:errors="*{travelStyle}"></span>
           </div>
 
-          <!-- Mức ngân sách & Ngân sách dự kiến -->
+          <!-- Ngân sách của một người cho một chuyến (dùng để tính độ phù hợp với chuyến công khai, GBR-21) -->
           <div class="vm-reg-grid-2" style="margin-top: 14px;">
             <div class="vm-field">
-              <label class="vm-label" for="budgetLevel">MỨC NGÂN SÁCH <span style="color:var(--vm-error)">*</span></label>
-              <select class="vm-input" th:field="*{budgetLevel}" id="budgetLevel" required
-                      th:classappend="${#fields.hasErrors('budgetLevel')} ? 'is-invalid'">
-                <option value="">-- Chọn mức ngân sách --</option>
-                <option th:each="bl : ${budgetLevels}" th:value="${bl}"
-                        th:text="${bl.name() == 'LOW' ? 'Tiết kiệm (Budget)' : (bl.name() == 'MEDIUM' ? 'Tiêu chuẩn (Mid-range)' : 'Cao cấp (Luxury)')}">Tiêu chuẩn</option>
-              </select>
-              <span class="vm-field__error" th:if="${#fields.hasErrors('budgetLevel')}" th:errors="*{budgetLevel}"></span>
-            </div>
-
-            <div class="vm-field">
-              <label class="vm-label" for="budget">NGÂN SÁCH DỰ KIẾN (VND/CHUYẾN) <span style="color:var(--vm-error)">*</span></label>
+              <label class="vm-label" for="budget">NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN (VND) <span style="color:var(--vm-error)">*</span></label>
               <input class="vm-input" type="number" th:field="*{budget}" id="budget" placeholder="Ví dụ: 5000000" min="0" step="50000" required
                      th:classappend="${#fields.hasErrors('budget')} ? 'is-invalid'">
               <span class="vm-field__error" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></span>

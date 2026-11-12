@@ -61,7 +61,7 @@ public class RegisterRequest {
     @NotNull(message = "{error.travelStyle.required}")
     private TravelStyle travelStyle;
 
-    @NotNull(message = "{error.budgetLevel.required}")
+    /** No longer asked on the form (Bắc 12/11/2026): only the budget amount is used; kept for old data. */
     private BudgetLevel budgetLevel;
 
     @NotNull(message = "{error.budget.required}")

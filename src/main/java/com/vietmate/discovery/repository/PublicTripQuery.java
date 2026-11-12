@@ -28,7 +28,8 @@ public interface PublicTripQuery extends Repository<Trip, Long> {
             + " and (:fromDate is null or t.startDate >= :fromDate)"
             + " and (:toDate is null or t.startDate <= :toDate)"
             + " and (:style is null or t.travelStyle = :style)"
-            + " and (:maxBudget is null or t.budget <= :maxBudget)")
+            // maxBudget is the amount of one person; trips.budget is the group total
+            + " and (:maxBudget is null or t.budget <= :maxBudget * t.partySize)")
     Page<Trip> search(@Param("text") String text, @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate,
                       @Param("style") TripTravelStyle style, @Param("maxBudget") BigDecimal maxBudget, Pageable pageable);
 

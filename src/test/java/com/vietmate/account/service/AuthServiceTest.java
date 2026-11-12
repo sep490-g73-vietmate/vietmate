@@ -356,17 +356,10 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("W9-3.2: Đăng ký thất bại khi thiếu mức ngân sách hoặc ngân sách âm")
+    @DisplayName("W9-3.2: Đăng ký thất bại khi ngân sách âm (mức ngân sách không còn hỏi trên form)")
     void shouldRejectRegisterWhenBudgetInvalid() {
-        RegisterRequest missingLevel = buildValidRegisterRequest();
-        missingLevel.setBudgetLevel(null);
-
         when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
         when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
-
-        assertThatThrownBy(() -> authService.register(missingLevel))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Vui lòng chọn mức ngân sách.");
 
         RegisterRequest negativeBudget = buildValidRegisterRequest();
         negativeBudget.setBudget(new BigDecimal("-100000"));

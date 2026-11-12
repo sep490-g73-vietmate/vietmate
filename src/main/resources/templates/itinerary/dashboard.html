@@ -98,9 +98,11 @@
               <span class="db-days" th:text="${t.dayCount()} + 'N' + (${t.dayCount()} - 1) + 'Đ'">5N4Đ</span>
             </div>
             <div class="db-money">
-              <span th:text="${t.published} ? 'Chuyến công khai · ngân sách' : 'Ngân sách dự kiến'">Ngân sách dự kiến</span>
-              <b th:text="${t.budget != null} ? ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ' : 'Chưa đặt'">18.450.000 đ</b>
+              <span th:text="${t.published} ? 'Chuyến công khai · mỗi người' : 'Ngân sách mỗi người'">Ngân sách mỗi người</span>
+              <b th:if="${t.budget != null}"><span data-count th:data-count="${t.perPerson()}" th:text="${#numbers.formatInteger(t.perPerson(), 1, 'POINT')}">3.690.000</span> đ</b>
+              <b th:if="${t.budget == null}">Chưa đặt</b>
             </div>
+            <small class="db-total" th:if="${t.budget != null}" th:text="'Cả nhóm ' + ${t.partySize} + ' người: ' + ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ'">Cả nhóm 5 người: 18.450.000 đ</small>
             <div class="db-trip__foot">
               <small style="color: var(--vm-text-3);" th:text="${t.status.name() == 'ONGOING'} ? 'Chuyến đang đi' : 'Sắp khởi hành'">Sắp khởi hành</small>
               <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/itineraries/{id}(id=${t.id})}" th:text="${t.owner} ? 'Vào phòng →' : 'Xem chi tiết ›'">Vào phòng →</a>
@@ -118,7 +120,7 @@
           <span class="db-tag" th:text="${d.destination}">Đà Lạt</span>
           <h3><a th:href="@{/itineraries/{id}(id=${d.id})}" th:text="${d.title}">Phượt Tà Xùa săn mây</a></h3>
           <div class="db-two">
-            <div>Ngân sách<b th:text="${d.budget != null} ? ${#numbers.formatInteger(d.budget, 1, 'POINT')} + ' đ' : 'Chưa đặt'">2.500.000 đ</b></div>
+            <div>Mỗi người<b th:text="${d.budget != null} ? ${#numbers.formatInteger(d.perPerson(), 1, 'POINT')} + ' đ' : 'Chưa đặt'">2.500.000 đ</b></div>
             <div>Thời gian<b th:text="${d.dayCount()} + 'N' + (${d.dayCount()} - 1) + 'Đ · ' + ${#temporals.format(d.startDate, 'dd/MM')}">3N2Đ</b></div>
           </div>
           <div class="db-saved__foot">

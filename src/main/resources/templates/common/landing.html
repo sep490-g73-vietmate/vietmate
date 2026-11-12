@@ -245,7 +245,10 @@
             <h3 th:text="${t.title}">Đà Nẵng – Hội An 4 ngày</h3>
             <div class="ld-trip__meta"
                  th:text="${#temporals.format(t.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')} + ' · ' + ${t.days} + ' ngày'">20/11 – 23/11/2026 · 4 ngày</div>
-            <div class="ld-trip__meta" th:text="${t.members} + '/' + ${t.partySize} + ' thành viên · ' + (${t.budget != null} ? ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ/người' : 'chưa đặt ngân sách')">2/4 thành viên</div>
+            <div class="vm-price" th:if="${t.budget != null}">
+              <b><span data-count th:data-count="${t.perPerson()}" th:text="${#numbers.formatInteger(t.perPerson(), 1, 'POINT')}">1.500.000</span> đ</b><span>/ người</span>
+            </div>
+            <div class="ld-trip__meta" th:text="${t.members} + '/' + ${t.partySize} + ' thành viên' + (${t.budget != null} ? ' · cả nhóm ' + ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ' : ' · chưa đặt ngân sách')">2/4 thành viên</div>
             <div class="ld-trip__foot">
               <span th:text="${t.ownerName} + (${t.ownerVerified} ? ' ✔' : '')">An ✔</span>
               <span class="ld-link">Xem chuyến →</span>

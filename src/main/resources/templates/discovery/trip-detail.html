@@ -42,8 +42,12 @@
         <div class="dc-box">
           <h2>Thông tin chuyến đi</h2>
           <p th:if="${t.description != null}" th:text="${t.description}" style="margin-top: 0;">Mô tả</p>
+          <div class="vm-price vm-price--lg" th:if="${c.budget != null}">
+            <b><span data-count th:data-count="${c.perPerson()}" th:text="${#numbers.formatInteger(c.perPerson(), 1, 'POINT')}">1.200.000</span> đ</b><span>/ người</span>
+            <small th:text="'Ngân sách cả nhóm ' + ${c.partySize} + ' người: ' + ${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ'">Ngân sách cả nhóm 5 người: 6.000.000 đ</small>
+          </div>
           <dl class="dc-dl">
-            <dt>Ngân sách</dt><dd th:text="${c.budget != null} ? ${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ' : 'Chưa đặt'">6.000.000 đ</dd>
+            <dt th:if="${c.budget == null}">Ngân sách</dt><dd th:if="${c.budget == null}">Chưa đặt</dd>
             <dt>Phong cách</dt><dd th:text="${c.travelStyle != null} ? #{${'discovery.style.' + c.travelStyle}} : 'Không yêu cầu'">Cân bằng</dd>
             <dt>Sở thích</dt><dd th:text="${t.interests != null ? t.interests : 'Không ghi'}">Thiên nhiên</dd>
             <dt>Thành viên</dt><dd th:text="${c.members} + ' / ' + ${c.partySize} + ' người · ' + (${c.openSlots > 0} ? 'còn ' + ${c.openSlots} + ' chỗ' : 'đã đủ người')">2/5</dd>

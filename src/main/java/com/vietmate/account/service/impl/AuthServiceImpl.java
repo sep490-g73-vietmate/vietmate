@@ -138,9 +138,7 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Vui lòng chọn phong cách du lịch.");
         }
 
-        if (request.getBudgetLevel() == null) {
-            throw new IllegalArgumentException("Vui lòng chọn mức ngân sách.");
-        }
+        // The budget level (LOW / MEDIUM / HIGH) is no longer asked: only the amount is used (GBR-21).
 
         if (request.getBudget() == null) {
             throw new IllegalArgumentException("Vui lòng nhập ngân sách dự kiến.");

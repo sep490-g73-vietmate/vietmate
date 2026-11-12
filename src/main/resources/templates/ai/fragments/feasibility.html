@@ -23,6 +23,16 @@
     .it-feas-item-info { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
     .it-feas-badge-info { background: #64748b; color: #fff; }
     .it-feas__summary { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; }
+    .it-feas__more { margin-top: 10px; }
+    .it-feas__more > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; color: var(--vm-primary); padding: 6px 12px; border-radius: 999px; background: #eff6ff; user-select: none; }
+    .it-feas__more > summary::-webkit-details-marker { display: none; }
+    .it-feas__more > summary .it-feas__badge { margin-right: 0; }
+    .it-feas__chev { display: inline-block; transition: transform .2s ease; }
+    .it-feas__more[open] .it-feas__chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .it-feas__more[open] .it-feas__list { animation: it-feas-open .25s ease both; }
+      @keyframes it-feas-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    }
     .it-feas-sum-ok { color: #15803d; }
     .it-feas-sum-bad { color: #b45309; }
     /* Activities with feasibility issues on the itinerary (fragment activityIssues below) */
@@ -77,7 +87,15 @@
   <p class="it-feas__summary" th:classappend="${feasibility.feasible() and feasibility.checkedWithMaps} ? 'it-feas-sum-ok' : 'it-feas-sum-bad'"
      th:text="${(feasibility.feasible() ? '✓ ' : '⚠ ') + feasibility.summaryMessage}">✓ Lịch trình của bạn khả thi.</p>
 
-  <div class="it-feas__list" th:unless="${#lists.isEmpty(feasibility.issues)}">
+  <!--/* W10-2.7: the list of issues is folded by default; the summary line says how many there are. */-->
+  <details class="it-feas__more" th:unless="${#lists.isEmpty(feasibility.issues)}">
+    <summary>
+      <span class="it-feas__chev">▸</span>
+      <span th:text="'Xem chi tiết ' + ${#lists.size(feasibility.issues)} + ' mục'">Xem chi tiết 3 mục</span>
+      <span class="it-feas__badge it-feas-badge-err" th:if="${feasibility.errorCount > 0}" th:text="${feasibility.errorCount} + ' lỗi'">1 lỗi</span>
+      <span class="it-feas__badge it-feas-badge-warn" th:if="${feasibility.warningCount > 0}" th:text="${feasibility.warningCount} + ' cảnh báo'">2 cảnh báo</span>
+    </summary>
+  <div class="it-feas__list">
     <div class="it-feas__item" th:each="iss : ${feasibility.issues}"
          th:classappend="${iss.isError()} ? 'it-feas-item-err' : (${iss.isWarning()} ? 'it-feas-item-warn' : 'it-feas-item-info')">
       <div>
@@ -96,6 +114,7 @@
       </form>
     </div>
   </div>
+  </details>
 
   <!-- UC044 & UC045: AI Fix Suggestions and 3-5 Nearby Alternative Places (GBR-19) -->
   <div class="it-feas__sugs" th:if="${feasibility.fixSuggestions != null and !#lists.isEmpty(feasibility.fixSuggestions)}">
