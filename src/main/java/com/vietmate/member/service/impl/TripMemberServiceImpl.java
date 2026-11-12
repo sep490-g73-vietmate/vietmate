@@ -91,7 +91,7 @@ public class TripMemberServiceImpl implements TripMemberService {
         requireNotStarted(trip);
         String value = target == null ? "" : target.trim();
         if (value.isEmpty()) {
-            throw new MemberRuleException("Hãy nhập tên đăng nhập hoặc email của người muốn đề xuất.");
+            throw new MemberRuleException("Hãy nhập tên tài khoản hoặc email của người muốn đề xuất.");
         }
         UserBrief person = (value.contains("@") ? currentUserService.findByEmail(value) : currentUserService.findByUsername(value))
                 .orElseThrow(() -> new MemberRuleException("Không tìm thấy tài khoản này trên VietMate."));

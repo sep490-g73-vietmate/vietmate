@@ -36,6 +36,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'polls', false)}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/itineraries/{id}(id=${tripId})}" th:text="${polls.tripTitle}">Chuyến đi</a>
       <span class="vm-breadcrumb__sep">/</span>

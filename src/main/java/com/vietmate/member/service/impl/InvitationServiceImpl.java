@@ -74,12 +74,12 @@ public class InvitationServiceImpl implements InvitationService {
         requireNotStarted(trip);
         String value = target == null ? "" : target.trim();
         if (value.isEmpty()) {
-            throw new MemberRuleException("Hãy nhập tên đăng nhập hoặc email của người cần mời.");
+            throw new MemberRuleException("Hãy nhập tên tài khoản hoặc email của người cần mời.");
         }
         boolean byEmail = value.contains("@");
         Optional<UserBrief> user = byEmail ? currentUserService.findByEmail(value) : currentUserService.findByUsername(value);
         if (!byEmail && user.isEmpty()) {
-            throw new MemberRuleException("Không tìm thấy tên đăng nhập này.");
+            throw new MemberRuleException("Không tìm thấy tên tài khoản này.");
         }
         Invitation i = newInvitation(tripId, ownerId, byEmail ? InvitationType.EMAIL : InvitationType.USER);
         i.setMessage(message == null || message.isBlank() ? null : message.trim());

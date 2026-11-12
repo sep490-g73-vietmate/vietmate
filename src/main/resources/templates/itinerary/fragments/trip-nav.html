@@ -11,7 +11,7 @@
     .tn-side__group:first-of-type { margin-top: 0; }
     .tn-side a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--vm-text-2);
                  text-decoration: none; font-size: 14px; font-weight: 500; }
-    .tn-side a span { width: 20px; text-align: center; }
+    .tn-side a span { width: 18px; }
     .tn-side a:hover { background: var(--vm-bg); }
     .tn-side a.active { background: var(--vm-primary-tint); color: var(--vm-primary-dark); font-weight: 600; }
     body:has(.tn-side) .vm-main, body:has(.tn-side) .vm-footer { margin-left: 220px; }
@@ -24,18 +24,20 @@
     }
   </style>
   <div class="tn-side__group">Lịch trình</div>
-  <a th:href="@{/itineraries/{id}(id=${tripId})}" th:classappend="${active == 'itinerary'} ? 'active'"><span>🗓</span>Lịch trình</a>
-  <a th:href="@{/itineraries/{id}/route(id=${tripId})}" th:classappend="${active == 'route'} ? 'active'"><span>🗺</span>Lộ trình</a>
-  <a th:href="@{/trips/{id}/members(id=${tripId})}" th:classappend="${active == 'members'} ? 'active'"><span>👥</span>Thành viên</a>
-  <a th:href="@{/trips/{id}/review(id=${tripId})}" th:classappend="${active == 'review'} ? 'active'"><span>✅</span>Nhóm duyệt</a>
+  <a th:href="@{/itineraries/{id}(id=${tripId})}" th:classappend="${active == 'itinerary'} ? 'active'"><span class="vm-ic vm-ic--calendar"></span>Lịch trình</a>
+  <a th:href="@{/itineraries/{id}/route(id=${tripId})}" th:classappend="${active == 'route'} ? 'active'"><span class="vm-ic vm-ic--route"></span>Lộ trình</a>
+  <a th:href="@{/trips/{id}/members(id=${tripId})}" th:classappend="${active == 'members'} ? 'active'"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
+  <a th:href="@{/trips/{id}/review(id=${tripId})}" th:classappend="${active == 'review'} ? 'active'"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt</a>
   <th:block th:unless="${draft}">
     <div class="tn-side__group">Nhóm du lịch</div>
-    <a th:href="@{/trips/{id}/group/chat(id=${tripId})}" th:classappend="${active == 'chat'} ? 'active'"><span>💬</span>Nhắn tin nhóm</a>
-    <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}" th:classappend="${active == 'suggestions'} ? 'active'"><span>💡</span>Gợi ý hoạt động</a>
-    <a th:href="@{/trips/{id}/group/polls(id=${tripId})}" th:classappend="${active == 'polls'} ? 'active'"><span>📊</span>Bình chọn</a>
-    <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}" th:classappend="${active == 'checklist'} ? 'active'"><span>☑</span>Checklist &amp; ghi chú</a>
-    <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}" th:classappend="${active == 'expenses'} ? 'active'"><span>💰</span>Chi tiêu nhóm</a>
-    <a th:href="@{/trips/{id}/group/map(id=${tripId})}" th:classappend="${active == 'map'} ? 'active'"><span>📍</span>Bản đồ nhóm</a>
+    <a th:href="@{/trips/{id}/group/chat(id=${tripId})}" th:classappend="${active == 'chat'} ? 'active'"><span class="vm-ic vm-ic--chat"></span>Nhắn tin nhóm</a>
+    <a th:href="@{/trips/{id}/posts(id=${tripId})}" th:classappend="${active == 'posts'} ? 'active'"><span class="vm-ic vm-ic--post"></span>Bài viết</a>
+    <a th:href="@{/trips/{id}/album(id=${tripId})}" th:classappend="${active == 'album'} ? 'active'"><span class="vm-ic vm-ic--image"></span>Album</a>
+    <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}" th:classappend="${active == 'suggestions'} ? 'active'"><span class="vm-ic vm-ic--idea"></span>Gợi ý hoạt động</a>
+    <a th:href="@{/trips/{id}/group/polls(id=${tripId})}" th:classappend="${active == 'polls'} ? 'active'"><span class="vm-ic vm-ic--poll"></span>Bình chọn</a>
+    <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}" th:classappend="${active == 'checklist'} ? 'active'"><span class="vm-ic vm-ic--list"></span>Checklist &amp; ghi chú</a>
+    <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}" th:classappend="${active == 'expenses'} ? 'active'"><span class="vm-ic vm-ic--wallet"></span>Chi tiêu nhóm</a>
+    <a th:href="@{/trips/{id}/group/map(id=${tripId})}" th:classappend="${active == 'map'} ? 'active'"><span class="vm-ic vm-ic--pin"></span>Bản đồ nhóm</a>
   </th:block>
 </aside>
 </body>

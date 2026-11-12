@@ -69,6 +69,7 @@
         if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
         busy = false;
         progress(false);
+        document.dispatchEvent(new CustomEvent('vm:swap'));
       })
       .catch(function () { window.location.href = url; });
   }

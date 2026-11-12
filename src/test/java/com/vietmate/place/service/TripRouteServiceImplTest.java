@@ -87,6 +87,28 @@ class TripRouteServiceImplTest {
     }
 
     @Test
+    @DisplayName("DEF-28: a stop with an address in another province keeps its own coordinates")
+    void stopOutsideTheDestinationIsNotMovedOntoIt() {
+        Trip t = sampleTrip();
+        Activity station = stop(1, "Bến xe Mỹ Đình", "21.0284", "105.7782", LocalTime.of(20, 0), LocalTime.of(21, 0));
+        station.setAddress("Bến xe Mỹ Đình, Hà Nội");
+        ItineraryDay day3 = new ItineraryDay(3, LocalDate.of(2026, 11, 3));
+        day3.setId(102L);
+        day3.addActivity(station);
+        t.addDay(day3);
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
+
+        TripRouteView view = service.dayRoute(TRIP, USER, 3, TravelMode.DRIVE);
+
+        assertThat(view.stops()).hasSize(1);
+        assertThat(view.stops().get(0).latitude()).isEqualTo(21.0284);
+        assertThat(station.getLatitude()).isEqualByComparingTo("21.0284");
+        verify(placeService, never()).search(any());
+        assertThat(TripRouteServiceImpl.addressOutside("Hồ Xuân Hương, Đà Lạt", "đà lạt")).isFalse();
+        assertThat(TripRouteServiceImpl.addressOutside(null, "Đà Lạt")).isFalse();
+    }
+
+    @Test
     @DisplayName("UC058 Main Flow: computes route legs, distances, travel times, and polylines for selected day")
     void computesLegsAndTotalsForDay() {
         when(tripRepository.findById(TRIP)).thenReturn(Optional.of(sampleTrip()));

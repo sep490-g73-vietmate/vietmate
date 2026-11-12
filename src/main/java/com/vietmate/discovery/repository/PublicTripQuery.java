@@ -28,9 +28,28 @@ public interface PublicTripQuery extends Repository<Trip, Long> {
             + " and (:fromDate is null or t.startDate >= :fromDate)"
             + " and (:toDate is null or t.startDate <= :toDate)"
             + " and (:style is null or t.travelStyle = :style)"
-            + " and (:maxBudget is null or t.budget <= :maxBudget)")
+            // maxBudget is the amount of one person; trips.budget is the group total
+            + " and (:maxBudget is null or t.budget / t.partySize <= :maxBudget)")
     Page<Trip> search(@Param("text") String text, @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate,
                       @Param("style") TripTravelStyle style, @Param("maxBudget") BigDecimal maxBudget, Pageable pageable);
+
+    /** Same filters as {@link #search}, cheapest per person first; trips without a budget last. */
+    @Query(value = "select t from Trip t where " + PUBLIC
+            + " and (:text is null or lower(t.destination) like :text or lower(t.title) like :text)"
+            + " and (:fromDate is null or t.startDate >= :fromDate)"
+            + " and (:toDate is null or t.startDate <= :toDate)"
+            + " and (:style is null or t.travelStyle = :style)"
+            + " and (:maxBudget is null or t.budget / t.partySize <= :maxBudget)"
+            + " order by case when t.budget is null then 1 else 0 end, t.budget / t.partySize, t.startDate, t.id",
+            countQuery = "select count(t) from Trip t where " + PUBLIC
+            + " and (:text is null or lower(t.destination) like :text or lower(t.title) like :text)"
+            + " and (:fromDate is null or t.startDate >= :fromDate)"
+            + " and (:toDate is null or t.startDate <= :toDate)"
+            + " and (:style is null or t.travelStyle = :style)"
+            + " and (:maxBudget is null or t.budget / t.partySize <= :maxBudget)")
+    Page<Trip> searchCheapestPerPerson(@Param("text") String text, @Param("fromDate") LocalDate fromDate,
+                                       @Param("toDate") LocalDate toDate, @Param("style") TripTravelStyle style,
+                                       @Param("maxBudget") BigDecimal maxBudget, Pageable pageable);
 
     @Query("select t from Trip t where t.id = :id and " + PUBLIC)
     Optional<Trip> findPublic(@Param("id") Long id);

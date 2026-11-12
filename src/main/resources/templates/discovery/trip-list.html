@@ -43,7 +43,7 @@
         </select>
       </div>
       <div>
-        <label for="maxBudget">Ngân sách tối đa</label>
+        <label for="maxBudget">Tối đa mỗi người</label>
         <input id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="đồng">
       </div>
       <div>
@@ -51,7 +51,7 @@
         <select id="sort" name="sort">
           <option value="soon" th:selected="${filter.sort == 'soon'}">Sắp khởi hành</option>
           <option value="new" th:selected="${filter.sort == 'new'}">Mới đăng</option>
-          <option value="budget" th:selected="${filter.sort == 'budget'}">Ngân sách thấp</option>
+          <option value="budget" th:selected="${filter.sort == 'budget'}">Rẻ nhất mỗi người</option>
         </select>
       </div>
       <button class="vm-btn vm-btn--primary" type="submit">Tìm</button>

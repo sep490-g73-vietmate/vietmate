@@ -99,7 +99,8 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("Tạo tài khoản VietMate")))
                 .andExpect(content().string(containsString("KHÁM PHÁ VIỆT NAM")))
                 .andExpect(content().string(containsString("HỌ VÀ TÊN")))
-                .andExpect(content().string(containsString("TÊN ĐĂNG NHẬP")))
+                .andExpect(content().string(not(containsString("TÊN ĐĂNG NHẬP"))))
+                .andExpect(content().string(containsString("TÊN TÀI KHOẢN")))
                 .andExpect(content().string(containsString("EMAIL")))
                 .andExpect(content().string(containsString("MẬT KHẨU")))
                 .andExpect(content().string(containsString("Ít nhất 8 ký tự, bao gồm chữ cái và chữ số")))
@@ -108,8 +109,7 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("NGÀY SINH")))
                 .andExpect(content().string(containsString("GIỚI TÍNH")))
                 .andExpect(content().string(containsString("PHONG CÁCH DU LỊCH")))
-                .andExpect(content().string(containsString("MỨC NGÂN SÁCH")))
-                .andExpect(content().string(containsString("NGÂN SÁCH DỰ KIẾN")))
+                .andExpect(content().string(containsString("NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN")))
                 .andExpect(content().string(containsString("SỞ THÍCH DU LỊCH")))
                 .andExpect(content().string(containsString("Điều khoản dịch vụ")))
                 .andExpect(content().string(containsString("Chính sách quyền riêng tư")))
@@ -163,7 +163,6 @@ class AccountControllerTest {
                 .andExpect(view().name("account/register"))
                 .andExpect(model().hasErrors())
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "fullName"))
-                .andExpect(model().attributeHasFieldErrors("registerRequest", "username"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "email"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "password"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "confirmPassword"))
@@ -171,7 +170,6 @@ class AccountControllerTest {
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "gender"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "interests"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "travelStyle"))
-                .andExpect(model().attributeHasFieldErrors("registerRequest", "budgetLevel"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "budget"))
                 .andExpect(model().attributeHasFieldErrors("registerRequest", "agreeTerms"));
     }
@@ -234,7 +232,7 @@ class AccountControllerTest {
     }
 
     @Test
-    @DisplayName("POST /register với tên đăng nhập đã tồn tại hiển thị MSG11 dưới ô username (UC001)")
+    @DisplayName("POST /register với tên tài khoản đã tồn tại hiển thị MSG11 dưới ô tên tài khoản (UC001)")
     void testRegisterDuplicateUsernameShowsMsg11() throws Exception {
         mockMvc.perform(post("/register")
                         .with(csrf())

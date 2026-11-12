@@ -38,28 +38,23 @@
             <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/itineraries/{id}/route(id=${it.id})}">🗺️ Xem lộ trình &amp; Thêm địa điểm</a>
             <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}"
                th:href="@{/trips/{id}/regenerate(id=${it.id})}">🤖 Tạo lại bằng AI</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/trips/{id}/members(id=${it.id})}">👥 Thành viên</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
-               th:href="@{/trips/{id}/group/chat(id=${it.id})}">💬 Nhắn tin nhóm</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
-               th:href="@{/trips/{id}/group/expenses(id=${it.id})}">💰 Chi tiêu nhóm</a>
-          </div>
-          <!-- Secondary management & export actions -->
-          <div class="it-sum__action-row">
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/publish(id=${it.id})}"
-               th:text="${it.published} ? 'Đang công khai' : 'Công khai'">Công khai</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
-               th:href="@{/trips/{id}/group/map(id=${it.id})}">Lộ trình &amp; bản đồ</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/itineraries/{id}/print(id=${it.id})}" target="_blank" rel="noopener">📄 Xuất PDF</a>
-            <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
-              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">🔗 Tạo link chia sẻ</button>
-            </form>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}"
-               th:href="@{/places(tripId=${it.id},q=${it.destination})}">🔎 Tìm địa điểm</a>
             <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">✏️ Sửa thông tin</a>
-            <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
-              <button class="vm-btn vm-btn--secondary vm-btn--sm it-danger" type="submit">Xóa</button>
-            </form>
+            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/publish(id=${it.id})}"
+               th:text="${it.published} ? '🌐 Đang công khai' : '🌐 Công khai'">Công khai</a>
+            <!--/* Less used actions are folded; members, chat, expenses and the group map are in the left menu. */-->
+            <details class="it-more">
+              <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯ Thêm</summary>
+              <div class="it-more__menu">
+                <a th:if="${it.canEdit}" th:href="@{/places(tripId=${it.id},q=${it.destination})}">🔎 Tìm địa điểm</a>
+                <a th:href="@{/itineraries/{id}/print(id=${it.id})}" target="_blank" rel="noopener">📄 Xuất PDF</a>
+                <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
+                  <button type="submit">🔗 Tạo link chia sẻ</button>
+                </form>
+                <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
+                  <button class="it-danger" type="submit">🗑 Xóa lịch trình</button>
+                </form>
+              </div>
+            </details>
           </div>
         </div>
       </div>
@@ -74,15 +69,16 @@
           <b th:text="${#temporals.format(it.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')}">01/11 – 03/11/2026</b>
           <span th:text="${#lists.size(it.days)} + ' ngày'">3 ngày</span>
         </div>
-        <div class="it-stat">
-          <small>💳 Ngân sách nhóm</small>
-          <b th:text="${it.budget != null} ? ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ' : 'Chưa đặt'">6.000.000 đ</b>
-          <span th:if="${it.budget != null and it.partySize > 0}" th:text="'~' + ${#numbers.formatInteger(it.budget / it.partySize, 1, 'POINT')} + ' đ/người'">~2.000.000 đ/người</span>
+        <div class="it-stat it-stat--price">
+          <small>💳 Ngân sách mỗi người</small>
+          <b th:if="${it.budget != null and it.partySize > 0}"><span data-count th:data-count="${it.budget / it.partySize}" th:text="${#numbers.formatInteger(it.budget / it.partySize, 1, 'POINT')}">2.000.000</span> đ</b>
+          <b th:unless="${it.budget != null and it.partySize > 0}">Chưa đặt</b>
+          <span th:if="${it.budget != null}" th:text="'Cả nhóm ' + ${it.partySize} + ' người: ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ'">Cả nhóm 3 người: 6.000.000 đ</span>
         </div>
         <div class="it-stat">
-          <small>👥 Số người · Dự kiến chi</small>
-          <b th:text="${it.partySize} + ' người'">3 người</b>
-          <span th:text="'Dự kiến ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Dự kiến 550.000 đ</span>
+          <small>🧾 Dự kiến chi mỗi người</small>
+          <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ</b>
+          <span th:text="${it.partySize} + ' người · cả nhóm ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">3 người · cả nhóm 550.000 đ</span>
         </div>
       </div>
     </section>
@@ -109,8 +105,8 @@
         <div class="it-daybar__stats">
           <strong style="font-size: 15px;" th:text="'Ngày ' + ${d.dayNumber} + ' (' + ${#temporals.format(d.date, 'dd/MM/yyyy')} + ')'">Ngày 1 (08/11/2026)</strong>
           <span class="it-daybar__pill"><b th:text="${#lists.size(d.activities)}">2</b> địa điểm</span>
-          <span class="it-daybar__pill">Dự trù <b th:text="${#numbers.formatInteger(d.totalCost, 1, 'POINT')} + ' đ'">150.000 đ</b></span>
-          <span class="it-daybar__pill" th:if="${it.partySize > 0}">~ <b th:text="${#numbers.formatInteger(d.totalCost / it.partySize, 1, 'POINT')} + ' đ'">50.000 đ</b>/người</span>
+          <span class="it-daybar__pill it-daybar__pill--price" th:if="${it.partySize > 0}"><b th:text="${#numbers.formatInteger(d.totalCost / it.partySize, 1, 'POINT')} + ' đ'">50.000 đ</b>/người</span>
+          <span class="it-daybar__pill">Cả nhóm <b th:text="${#numbers.formatInteger(d.totalCost, 1, 'POINT')} + ' đ'">150.000 đ</b></span>
         </div>
         <div class="it-daybar__actions">
           <a class="it-daybar__btn" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">🗺️ Lộ trình &amp; Thêm địa điểm ngày <span th:text="${d.dayNumber}">1</span></a>
