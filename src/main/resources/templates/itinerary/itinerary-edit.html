@@ -142,7 +142,9 @@
                    th:href="'https://www.google.com/maps/dir/?api=1&amp;origin=' + ${#uris.escapeQueryParam(prev.mapQuery())} + '&amp;destination=' + ${#uris.escapeQueryParam(a.mapQuery())}">Chỉ đường ↗</a>
               </div>
 
-              <div class="it-act" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked} ? 'true' : null">
+              <div class="it-act" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked} ? 'true' : null"
+                   th:with="feasIssues=${feasibility != null} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
+                   th:classappend="${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')">
                 <span class="it-step" th:text="${st.count}">1</span>
                 <span class="it-grip" th:if="${it.canEdit and !a.locked}" title="Kéo để đổi thứ tự" aria-hidden="true">⠿</span>
 
@@ -168,6 +170,7 @@
                   <div class="it-act__title">
                     <strong th:text="${a.placeName}">Hồ Xuân Hương</strong>
                   </div>
+                  <ul th:replace="~{ai/fragments/feasibility :: activityIssues(${feasibility}, ${a.id})}"></ul>
 
                   <p class="it-act__addr" th:if="${a.address != null and !#strings.isEmpty(a.address)}">
                     <span>📍</span>
