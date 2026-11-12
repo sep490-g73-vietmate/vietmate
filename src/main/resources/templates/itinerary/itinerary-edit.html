@@ -38,28 +38,23 @@
             <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/itineraries/{id}/route(id=${it.id})}">🗺️ Xem lộ trình &amp; Thêm địa điểm</a>
             <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}"
                th:href="@{/trips/{id}/regenerate(id=${it.id})}">🤖 Tạo lại bằng AI</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/trips/{id}/members(id=${it.id})}">👥 Thành viên</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
-               th:href="@{/trips/{id}/group/chat(id=${it.id})}">💬 Nhắn tin nhóm</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
-               th:href="@{/trips/{id}/group/expenses(id=${it.id})}">💰 Chi tiêu nhóm</a>
-          </div>
-          <!-- Secondary management & export actions -->
-          <div class="it-sum__action-row">
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/publish(id=${it.id})}"
-               th:text="${it.published} ? 'Đang công khai' : 'Công khai'">Công khai</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:unless="${it.status.name() == 'DRAFT'}"
-               th:href="@{/trips/{id}/group/map(id=${it.id})}">Lộ trình &amp; bản đồ</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/itineraries/{id}/print(id=${it.id})}" target="_blank" rel="noopener">📄 Xuất PDF</a>
-            <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
-              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">🔗 Tạo link chia sẻ</button>
-            </form>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}"
-               th:href="@{/places(tripId=${it.id},q=${it.destination})}">🔎 Tìm địa điểm</a>
             <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">✏️ Sửa thông tin</a>
-            <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
-              <button class="vm-btn vm-btn--secondary vm-btn--sm it-danger" type="submit">Xóa</button>
-            </form>
+            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/publish(id=${it.id})}"
+               th:text="${it.published} ? '🌐 Đang công khai' : '🌐 Công khai'">Công khai</a>
+            <!--/* Less used actions are folded; members, chat, expenses and the group map are in the left menu. */-->
+            <details class="it-more">
+              <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯ Thêm</summary>
+              <div class="it-more__menu">
+                <a th:if="${it.canEdit}" th:href="@{/places(tripId=${it.id},q=${it.destination})}">🔎 Tìm địa điểm</a>
+                <a th:href="@{/itineraries/{id}/print(id=${it.id})}" target="_blank" rel="noopener">📄 Xuất PDF</a>
+                <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
+                  <button type="submit">🔗 Tạo link chia sẻ</button>
+                </form>
+                <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/delete(id=${it.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này? Không thể khôi phục.');">
+                  <button class="it-danger" type="submit">🗑 Xóa lịch trình</button>
+                </form>
+              </div>
+            </details>
           </div>
         </div>
       </div>

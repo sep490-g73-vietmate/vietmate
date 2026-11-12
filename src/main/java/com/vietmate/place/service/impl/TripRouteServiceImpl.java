@@ -184,6 +184,12 @@ public class TripRouteServiceImpl implements TripRouteService {
 
     private LatLng resolveActivityCoords(Activity a, String destination) {
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
+        // DEF-28: a stop whose own address is outside the destination (e.g. the departure coach station in
+        // Hà Nội of a Hà Giang trip) stays where it is; only stops of the destination are held to 70 km.
+        boolean elsewhere = addressOutside(a.getAddress(), destination);
+        if (elsewhere) {
+            destCenter = null;
+        }
         if (a.getLatitude() != null && a.getLongitude() != null) {
             LatLng cur = new LatLng(a.getLatitude().doubleValue(), a.getLongitude().doubleValue());
             if (destCenter == null || cur.haversineKm(destCenter) <= 70.0) {
@@ -199,7 +205,8 @@ public class TripRouteServiceImpl implements TripRouteService {
                 || (a.getAddress() != null && !a.getAddress().isBlank());
         if (hasPlaceContext && a.getPlaceName() != null && !a.getPlaceName().isBlank() && placeService.available()) {
             try {
-                String query = a.getPlaceName() + (destination != null && !destination.isBlank() ? ", " + destination : "");
+                String query = elsewhere ? a.getPlaceName() + ", " + a.getAddress()
+                        : a.getPlaceName() + (destination != null && !destination.isBlank() ? ", " + destination : "");
                 List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, null, null));
                 for (PlaceSummary m : matches) {
                     if (m.location() != null) {
@@ -216,6 +223,19 @@ public class TripRouteServiceImpl implements TripRouteService {
         }
         // No real location found: the stop stays without coordinates and is listed as a warning (UC058)
         return null;
+    }
+
+    /** True when the stop has an address that does not name the trip destination (accents and case ignored). */
+    public static boolean addressOutside(String address, String destination) {
+        if (address == null || address.isBlank() || destination == null || destination.isBlank()) {
+            return false;
+        }
+        return !plain(address).contains(plain(destination));
+    }
+
+    private static String plain(String s) {
+        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT).trim();
     }
 
     private static ItineraryDay selectDay(List<ItineraryDay> days, Integer dayNumber) {

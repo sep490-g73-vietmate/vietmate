@@ -31,15 +31,19 @@
 
     <p class="it-empty" th:if="${#lists.isEmpty(itineraries)}">Bạn chưa có lịch trình nào. Hãy tạo lịch trình đầu tiên.</p>
     <div class="it-grid">
-      <a class="it-card" th:each="i : ${itineraries}" th:href="@{/itineraries/{id}(id=${i.id})}">
+      <a class="it-card it-card--trip" th:each="i : ${itineraries}" th:href="@{/itineraries/{id}(id=${i.id})}">
+        <span class="it-card__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(i.destination.hashCode(), 6)}"><b th:text="${i.destination}">Đà Lạt</b></span>
         <span class="it-tag" th:classappend="${i.status.name() == 'DRAFT'} ? 'it-tag--muted'" th:text="#{${'itinerary.status.' + i.status}}">Nháp</span>
         <span class="it-tag" th:if="${i.published}">Công khai</span>
         <span class="it-tag it-tag--muted" th:unless="${i.owner}">Thành viên</span>
         <h3 th:text="${i.title}">Đà Lạt</h3>
         <div class="it-meta">
-          <span th:text="${i.destination}">Đà Lạt</span>
           <span th:text="${#temporals.format(i.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</span>
           <span th:text="${i.dayCount()} + ' ngày'">3 ngày</span>
+        </div>
+        <div class="vm-price" th:if="${i.budget != null}">
+          <b th:text="${#numbers.formatInteger(i.perPerson(), 1, 'POINT')} + ' đ'">2.400.000 đ</b><span>/ người</span>
+          <small th:text="'Cả nhóm ' + ${i.partySize} + ' người: ' + ${#numbers.formatInteger(i.budget, 1, 'POINT')} + ' đ'">Cả nhóm 5 người: 12.000.000 đ</small>
         </div>
       </a>
     </div>
