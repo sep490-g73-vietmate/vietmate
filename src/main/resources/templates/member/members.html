@@ -8,6 +8,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${trip.id}, 'members', ${trip.status.name() == 'DRAFT'})}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/itineraries}">Lịch trình của tôi</a>
       <span class="vm-breadcrumb__sep">/</span>
@@ -21,7 +22,14 @@
         <h1>Thành viên chuyến đi</h1>
         <p class="it-sub" th:text="${#lists.size(members)} + ' / ' + ${trip.partySize} + ' người · ' + ${trip.destination}">2 / 4 người</p>
       </div>
-      <a class="vm-btn vm-btn--secondary" th:if="${isOwner and trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">Yêu cầu tham gia</a>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="vm-btn vm-btn--secondary" th:href="@{/trips/{id}/review(id=${trip.id})}">Nhóm duyệt lịch trình</a>
+        <a class="vm-btn vm-btn--secondary" th:if="${isOwner and trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">Yêu cầu tham gia</a>
+        <form th:unless="${isOwner}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
+              onsubmit="return confirm('Bạn chắc chắn muốn rời chuyến đi này?');">
+          <button class="vm-btn vm-btn--danger" type="submit">Rời chuyến</button>
+        </form>
+      </div>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
@@ -43,7 +51,27 @@
           </div>
           <span th:if="${m.rating != null}" th:text="'★ ' + ${#numbers.formatDecimal(m.rating, 1, 1)}">★ 4.5</span>
           <span class="it-tag" th:if="${m.role.name() == 'OWNER'}">Chủ chuyến</span>
+          <form th:if="${isOwner and m.role.name() != 'OWNER'}" th:action="@{/trips/{id}/members/{uid}/remove(id=${trip.id},uid=${m.userId})}"
+                method="post" th:attr="onsubmit=|return confirm('Xóa ${m.fullName} khỏi chuyến đi?');|">
+            <button class="it-link it-link--danger" type="submit">Xóa</button>
+          </form>
         </div>
+      </section>
+
+      <section class="it-box" th:unless="${isOwner}">
+        <h2>Đề xuất thành viên mới</h2>
+        <p class="it-sub">Chủ chuyến xem đề xuất và quyết định có gửi lời mời hay không.</p>
+        <form class="it-form" th:action="@{/trips/{id}/member-suggestions(id=${trip.id})}" method="post">
+          <div class="it-wide">
+            <label for="suggestTarget">Tên đăng nhập hoặc email *</label>
+            <input id="suggestTarget" name="target" maxlength="100" required placeholder="giang.hoang">
+          </div>
+          <div class="it-wide">
+            <label for="suggestMessage">Lời nhắn cho chủ chuyến</label>
+            <input id="suggestMessage" name="message" maxlength="500">
+          </div>
+          <div class="it-wide"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Gửi đề xuất</button></div>
+        </form>
       </section>
 
       <div th:if="${isOwner}">
@@ -63,6 +91,23 @@
           <form th:action="@{/trips/{id}/invitation-links(id=${trip.id})}" method="post" style="margin-top: 12px;">
             <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tạo liên kết tham gia</button>
           </form>
+        </section>
+
+        <section class="it-box">
+          <h2>Thành viên đề xuất</h2>
+          <p class="it-sub" th:if="${#lists.isEmpty(suggestions)}">Chưa có đề xuất nào.</p>
+          <div class="it-row" th:each="s : ${suggestions}">
+            <div class="it-row__main">
+              <a th:href="@{/users/{id}(id=${s.userId})}"><b th:text="${s.fullName}">Hoàng Giang</b></a>
+              <small th:text="'Đề xuất bởi ' + ${s.suggestedByName} + (${s.message != null} ? ' · ' + ${s.message} : '')">Đề xuất bởi Bình</small>
+            </div>
+            <form th:action="@{/trips/{id}/member-suggestions/{sid}/approve(id=${trip.id},sid=${s.id})}" method="post">
+              <button class="it-link" type="submit">Mời</button>
+            </form>
+            <form th:action="@{/trips/{id}/member-suggestions/{sid}/reject(id=${trip.id},sid=${s.id})}" method="post">
+              <button class="it-link it-link--danger" type="submit">Từ chối</button>
+            </form>
+          </div>
         </section>
 
         <section class="it-box">

@@ -1,5 +1,6 @@
 /**
  * Module <b>expense</b> – keeper: Tỉnh.
+ * Bắc 12/11: page layout of SCR-31 (W10-3.17); the logic stays with Tỉnh.
  * <p>Shared expenses, member debts and settlements.</p>
  * <ul>
  *   <li>Use cases: FE-06; UC097 – UC100, UC114 – UC116 (iteration 2)</li>

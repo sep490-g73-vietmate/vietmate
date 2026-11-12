@@ -131,6 +131,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${routeView.tripId}, 'route', false)}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/itineraries}">Lịch trình của tôi</a>
       <span class="vm-breadcrumb__sep">/</span>
@@ -330,7 +331,7 @@
             </div>
             <p th:if="${p.address != null}" th:text="${p.address}">Địa chỉ</p>
             <div class="pl-meta" style="margin-top: 4px;">
-              <span class="pl-tag" th:if="${p.primaryType != null}" th:text="${p.primaryType}">Điểm tham quan</span>
+              <span class="pl-tag" th:if="${p.type != null}" th:text="${p.type}">Điểm tham quan</span>
               <span class="pl-tag pl-tag--ok" th:if="${p.openNow != null and p.openNow}">Đang mở cửa</span>
             </div>
           </div>

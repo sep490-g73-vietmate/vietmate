@@ -9,7 +9,7 @@
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
     <div class="ad-head"><div><h1>Danh mục vi phạm</h1><p class="ad-sub">Danh mục đã được dùng trong báo cáo chỉ có thể ẩn, không thể xóa.</p></div></div>
-    <nav th:replace="~{admin/fragments/admin :: tabs(${active})}"></nav>
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
     <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
 
     <div class="ad-grid">

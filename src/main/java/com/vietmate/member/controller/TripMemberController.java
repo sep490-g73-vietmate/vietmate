@@ -50,8 +50,66 @@ public class TripMemberController {
         model.addAttribute("isOwner", owner);
         if (owner) {
             model.addAttribute("invitations", invitationService.pendingOfTrip(tripId, userId));
+            model.addAttribute("suggestions", memberService.pendingSuggestions(tripId, userId));
         }
+        model.addAttribute("currentUserId", userId);
         return "member/members";
+    }
+
+    /** UC064: a member suggests a new member (GBR-18). */
+    @PostMapping("/trips/{tripId}/member-suggestions")
+    public String suggest(@PathVariable Long tripId, @RequestParam String target, @RequestParam(required = false) String message,
+                          Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/trips/" + tripId + "/members", "Đã gửi đề xuất cho chủ chuyến.", () -> {
+            memberService.suggest(tripId, userId, target, message);
+            return null;
+        });
+    }
+
+    @PostMapping("/trips/{tripId}/member-suggestions/{suggestionId}/approve")
+    public String approveSuggestion(@PathVariable Long tripId, @PathVariable Long suggestionId, Authentication auth,
+                                    HttpServletRequest request, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String baseUrl = baseUrl(request);
+        return run(ra, "/trips/" + tripId + "/members", "Đã gửi lời mời cho người được đề xuất.", () -> {
+            memberService.approveSuggestion(tripId, suggestionId, userId, baseUrl);
+            return null;
+        });
+    }
+
+    @PostMapping("/trips/{tripId}/member-suggestions/{suggestionId}/reject")
+    public String rejectSuggestion(@PathVariable Long tripId, @PathVariable Long suggestionId, Authentication auth,
+                                   RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/trips/" + tripId + "/members", "Đã từ chối đề xuất.", () -> {
+            memberService.rejectSuggestion(tripId, suggestionId, userId);
+            return null;
+        });
+    }
+
+    /** UC065: leave the trip. */
+    @PostMapping("/trips/{tripId}/leave")
+    public String leave(@PathVariable Long tripId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            memberService.leave(tripId, userId);
+            ra.addFlashAttribute("successMessage", "Bạn đã rời chuyến đi.");
+            return "redirect:/itineraries";
+        } catch (MemberRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/trips/" + tripId + "/members";
+        }
+    }
+
+    /** UC111: the Trip Owner removes a member. */
+    @PostMapping("/trips/{tripId}/members/{memberId}/remove")
+    public String remove(@PathVariable Long tripId, @PathVariable Long memberId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/trips/" + tripId + "/members", "Đã xóa thành viên khỏi chuyến.", () -> {
+            memberService.remove(tripId, memberId, userId);
+            return null;
+        });
     }
 
     @PostMapping("/trips/{tripId}/invitations")

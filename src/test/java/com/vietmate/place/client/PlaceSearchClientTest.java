@@ -50,7 +50,7 @@ class PlaceSearchClientTest {
                           {"place_id":"p2","name":"Không giờ mở cửa"}]}""", MediaType.APPLICATION_JSON));
 
         List<PlaceSummary> result = new PlaceSearchClient(builder.build(), props)
-                .search(new PlaceSearchForm("cà phê Đà Lạt", "cafe", 4.0, true, 11.94, 108.44));
+                .search(new PlaceSearchForm("Hồ Xuân Hương", null, 4.0, true, 11.94, 108.44));
 
         assertThat(result).hasSize(2);
         PlaceSummary first = result.get(0);
@@ -222,5 +222,76 @@ class PlaceSearchClientTest {
         assertThat(offRoadRoute.durationMinutes()).isGreaterThan(30);
         assertThat(offRoadRoute.encodedPolyline()).isNotBlank();
         server.verify();
+    }
+
+    @Test
+    @DisplayName("DEF-16: category + area -> geocode the area, then /v2/places of the category, then the text search")
+    void categorySearchInsideTheNamedArea() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.SEARCH_URL)))
+                .andExpect(requestTo(containsString("limit=1")))
+                .andRespond(withSuccess("""
+                        {"results":[{"name":"Đà Lạt","lat":11.94,"lon":108.44,"result_type":"city",
+                          "bbox":{"lon1":108.3,"lat1":11.8,"lon2":108.6,"lat2":12.1}}]}""", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.PLACES_URL)))
+                .andExpect(requestTo(containsString("categories=catering.cafe")))
+                .andExpect(requestTo(containsString("filter=rect:108.3,11.8,108.6,12.1")))
+                .andRespond(withSuccess("""
+                        {"features":[
+                          {"properties":{"place_id":"c1","name":"Cà phê Túi Mơ To","formatted":"Đà Lạt","lat":11.95,"lon":108.43,
+                                         "categories":["catering","catering.cafe"]}},
+                          {"properties":{"place_id":"c2","categories":["catering.cafe"]}}]}""", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.SEARCH_URL)))
+                .andRespond(withSuccess("""
+                        {"results":[{"place_id":"city","name":"Đà Lạt","lat":11.94,"lon":108.44,"result_type":"city"},
+                                    {"place_id":"c1","name":"Cà phê Túi Mơ To"}]}""", MediaType.APPLICATION_JSON));
+
+        List<PlaceSummary> result = new PlaceSearchClient(builder.build(), props)
+                .search(new PlaceSearchForm("quán cà phê đẹp Đà Lạt", null, null, null, null, null));
+
+        assertThat(result).extracting(PlaceSummary::placeId).containsExactly("c1", "city");   // unnamed c2 dropped, c1 not twice
+        assertThat(result.get(0).type()).isEqualTo("Quán cà phê");
+        assertThat(result.get(0).location()).isEqualTo(new LatLng(11.95, 108.43));
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("DEF-16: category words and the area left over are read from the query")
+    void readsCategoryAndArea() {
+        assertThat(PlaceSearchClient.categoryQuery("quán cà phê đẹp Đà Lạt", null))
+                .isEqualTo(new PlaceSearchClient.CategoryQuery("catering.cafe", "đà lạt"));
+        assertThat(PlaceSearchClient.categoryQuery("nhà hàng đặc sản Hà Giang", "restaurant").categories())
+                .isEqualTo("catering.restaurant,catering.fast_food");
+        assertThat(PlaceSearchClient.categoryQuery("Khách sạn ở Thành phố Hồ Chí Minh", null).area()).isEqualTo("hồ chí minh");
+        assertThat(PlaceSearchClient.categoryQuery("Hồ Gươm", null)).isNull();
+    }
+
+    @Test
+    @DisplayName("DEF-16: when the area is not an area, only the text search answers")
+    void unknownAreaFallsBackToTheTextSearch() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(once(), requestTo(containsString("limit=1")))
+                .andRespond(withSuccess("""
+                        {"results":[{"name":"Cà phê Tùng","lat":11.94,"lon":108.44,"result_type":"amenity"}]}""", MediaType.APPLICATION_JSON));
+        server.expect(once(), requestTo(startsWith(PlaceSearchClient.SEARCH_URL)))
+                .andRespond(withSuccess("""
+                        {"results":[{"place_id":"p1","name":"Cà phê Tùng","lat":11.94,"lon":108.44,"category":"catering.cafe"}]}""",
+                        MediaType.APPLICATION_JSON));
+
+        List<PlaceSummary> result = new PlaceSearchClient(builder.build(), props)
+                .search(new PlaceSearchForm("Cà phê Tùng", null, null, null, null, null));
+
+        assertThat(result).extracting(PlaceSummary::name).containsExactly("Cà phê Tùng");
+        server.verify();
+    }
+
+    @Test
+    @DisplayName("DEF-27: a place without a Geoapify rating has no rating (not invented from importance)")
+    void noInventedRating() {
+        PlaceSearchClient.GeocodeItem item = new PlaceSearchClient.GeocodeItem("p", "Chợ Đà Lạt", null, null, 11.9, 108.4,
+                "commercial.marketplace", null, null, null, null, new PlaceSearchClient.Rank(0.9, 0.5), "amenity", null);
+        assertThat(PlaceSearchClient.toSummary(item, null).rating()).isNull();
     }
 }

@@ -14,7 +14,7 @@
       <span class="vm-breadcrumb__curr">Yêu cầu xác minh</span>
     </nav>
     <h1>Yêu cầu xác minh tài khoản</h1>
-    <nav th:replace="~{admin/fragments/admin :: tabs('verifications')}"></nav>
+    <aside th:replace="~{admin/fragments/admin :: tabs('verifications')}"></aside>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>

@@ -81,13 +81,13 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script th:inline="javascript">
-    window.VM_MAP_KEY = /*[[${key}]]*/ '';
+    // DEF-17: the key stays on the server; Geoapify tiles come through /map-tiles (MapTileController).
+    window.VM_MAP_TILES = /*[[${T(com.vietmate.place.controller.MapTileController).usable(key)} ? @{/map-tiles/} : '']]*/ '';
     window.vmCreateMap = function (el, lat, lng, zoom) {
       const map = L.map(el).setView([lat, lng], zoom);
-      const key = (window.VM_MAP_KEY || '').trim();
-      const useGeoapify = key.length >= 20 && !key.startsWith('AIza');
+      const useGeoapify = !!window.VM_MAP_TILES;
       const tileUrl = useGeoapify
-        ? 'https://maps.geoapify.com/v1/tile/osm-bright/{z}/{x}/{y}.png?apiKey=' + encodeURIComponent(key)
+        ? window.VM_MAP_TILES + '{z}/{x}/{y}.png'
         : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
       const tileLayer = L.tileLayer(tileUrl, {
         maxZoom: 19,

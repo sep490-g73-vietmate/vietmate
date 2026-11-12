@@ -19,10 +19,17 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Geoapify Places / Geocoding & Place Details client (API-02 Text Search, API-03 Place Details, UC031, SCR-14).
@@ -34,7 +41,9 @@ public class PlaceSearchClient {
 
     static final String SEARCH_URL = "https://api.geoapify.com/v1/geocode/search";
     static final String DETAILS_URL = "https://api.geoapify.com/v2/place-details";
+    static final String PLACES_URL = "https://api.geoapify.com/v2/places";
     static final int MAX_RESULTS = 10;
+    static final int CATEGORY_RESULTS = 8;
     private static final int MAX_CACHE = 500;
 
     private static final Map<String, String> TYPE_QUERY_HINTS = Map.of(
@@ -78,6 +87,198 @@ public class PlaceSearchClient {
      */
     public List<PlaceSummary> search(PlaceSearchForm form) {
         requireKey();
+        List<PlaceSummary> results = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        // DEF-16: "quán cà phê Đà Lạt" = category + area -> places of that category inside the area first.
+        CategoryQuery categoryQuery = categoryQuery(form.q(), form.type());
+        if (categoryQuery != null) {
+            try {
+                addAll(results, seen, categorySearch(categoryQuery, form), form);
+            } catch (RestClientException | MapsApiException e) {
+                // the plain text search below still answers
+            }
+        }
+        try {
+            addAll(results, seen, textSearch(form), form);
+        } catch (MapsApiException e) {
+            if (results.isEmpty()) {
+                throw e;
+            }
+        }
+        return results.size() > MAX_RESULTS ? List.copyOf(results.subList(0, MAX_RESULTS)) : results;
+    }
+
+    private void addAll(List<PlaceSummary> results, Set<String> seen, List<PlaceSummary> found, PlaceSearchForm form) {
+        for (PlaceSummary summary : found) {
+            if (form.minRating() != null && form.minRating() > 0 && summary.rating() != null
+                    && summary.rating() < form.minRating()) {
+                continue;
+            }
+            String key = summary.placeId() != null ? summary.placeId() : summary.name();
+            if (key == null || !seen.add(key)) {
+                continue;
+            }
+            if (summary.placeId() != null && recentSummaries.size() < MAX_CACHE) {
+                recentSummaries.put(summary.placeId(), summary);
+            }
+            results.add(summary);
+        }
+    }
+
+    /** What a category query asks for: Geoapify categories and the area words left over (may be blank). */
+    record CategoryQuery(String categories, String area) {
+    }
+
+    /** Category words of a query, longest first ("quán cà phê" before "cà phê"); matched as whole words. */
+    private static final List<Map.Entry<String, String>> CATEGORY_WORDS = List.of(
+            Map.entry("trung tâm thương mại", "commercial.shopping_mall"),
+            Map.entry("danh lam thắng cảnh", "tourism.sights"),
+            Map.entry("điểm tham quan", "tourism.attraction,tourism.sights"),
+            Map.entry("quán cà phê", "catering.cafe"),
+            Map.entry("cà phê", "catering.cafe"),
+            Map.entry("cafe", "catering.cafe"),
+            Map.entry("coffee", "catering.cafe"),
+            Map.entry("nhà hàng", "catering.restaurant"),
+            Map.entry("quán ăn", "catering.restaurant,catering.fast_food"),
+            Map.entry("ẩm thực", "catering.restaurant"),
+            Map.entry("khách sạn", "accommodation.hotel"),
+            Map.entry("nhà nghỉ", "accommodation.guest_house"),
+            Map.entry("homestay", "accommodation.guest_house,accommodation.hostel"),
+            Map.entry("resort", "accommodation"),
+            Map.entry("lưu trú", "accommodation"),
+            Map.entry("bảo tàng", "entertainment.museum"),
+            Map.entry("công viên", "leisure.park"),
+            Map.entry("chợ đêm", "commercial.marketplace"),
+            Map.entry("mua sắm", "commercial.shopping_mall,commercial.marketplace"),
+            Map.entry("chợ", "commercial.marketplace"),
+            Map.entry("bãi biển", "beach"),
+            Map.entry("tham quan", "tourism.attraction,tourism.sights"));
+
+    /** Categories of the type filter of the search form (PlaceSearchForm.TYPES). */
+    private static final Map<String, String> TYPE_CATEGORIES = Map.of(
+            "tourist_attraction", "tourism.attraction,tourism.sights",
+            "restaurant", "catering.restaurant,catering.fast_food",
+            "cafe", "catering.cafe",
+            "lodging", "accommodation",
+            "museum", "entertainment.museum",
+            "park", "leisure.park",
+            "shopping_mall", "commercial.shopping_mall,commercial.marketplace");
+
+    /** Words that only qualify the request and are not part of an area name. */
+    private static final Set<String> FILLER_WORDS = Set.of("quán", "các", "những", "ở", "tại", "gần", "đẹp", "ngon", "nổi",
+            "tiếng", "rẻ", "đặc", "sản", "du", "lịch", "địa", "điểm", "tốt", "nhất", "top", "view", "khu", "vực", "thành",
+            "phố", "tp", "và", "cho", "của", "trong", "hay", "có");
+
+    /** Geocoding result types accepted as the area of a category search. */
+    private static final Set<String> AREA_TYPES = Set.of("city", "county", "state", "district", "suburb", "village", "postcode");
+
+    static CategoryQuery categoryQuery(String q, String type) {
+        Set<String> categories = new LinkedHashSet<>();
+        String rest = " " + (q == null ? "" : q.toLowerCase(Locale.ROOT).replaceAll("[,.;:!?()]", " ").replaceAll("\\s+", " ").trim()) + " ";
+        for (Map.Entry<String, String> word : CATEGORY_WORDS) {
+            String w = " " + word.getKey() + " ";
+            if (rest.contains(w)) {
+                categories.addAll(List.of(word.getValue().split(",")));
+                rest = rest.replace(w, " ");
+            }
+        }
+        if (type != null && TYPE_CATEGORIES.containsKey(type)) {
+            categories.addAll(List.of(TYPE_CATEGORIES.get(type).split(",")));
+        }
+        if (categories.isEmpty()) {
+            return null;
+        }
+        String area = Arrays.stream(rest.trim().split(" "))
+                .filter(t -> !t.isBlank() && !FILLER_WORDS.contains(t))
+                .collect(Collectors.joining(" "));
+        return new CategoryQuery(String.join(",", categories), area);
+    }
+
+    /** Places of the categories inside the named area, or around the user's position when no area is named. */
+    private List<PlaceSummary> categorySearch(CategoryQuery query, PlaceSearchForm form) {
+        String filter;
+        String bias;
+        if (!query.area().isBlank()) {
+            GeocodeItem area = geocodeArea(query.area());
+            if (area == null) {
+                return List.of();
+            }
+            Bbox b = area.bbox();
+            filter = b != null && b.lon1() != null && b.lat1() != null && b.lon2() != null && b.lat2() != null
+                    ? "rect:" + b.lon1() + "," + b.lat1() + "," + b.lon2() + "," + b.lat2()
+                    : "circle:" + area.lon() + "," + area.lat() + "," + ("state".equals(area.resultType()) ? 40000 : 15000);
+            bias = "proximity:" + area.lon() + "," + area.lat();
+        } else if (form.near() != null) {
+            filter = "circle:" + form.near().longitude() + "," + form.near().latitude() + ",5000";
+            bias = "proximity:" + form.near().longitude() + "," + form.near().latitude();
+        } else {
+            return List.of();
+        }
+        URI uri = UriComponentsBuilder.fromUriString(PLACES_URL)
+                .queryParam("categories", query.categories())
+                .queryParam("filter", filter)
+                .queryParam("bias", bias)
+                .queryParam("limit", CATEGORY_RESULTS)
+                .queryParam("lang", "vi")
+                .queryParam("apiKey", properties.apiKey())
+                .build().encode().toUri();
+        FeatureCollection fc = restClient.get().uri(uri).retrieve().body(FeatureCollection.class);
+        if (fc == null || fc.features() == null) {
+            return List.of();
+        }
+        List<PlaceSummary> out = new ArrayList<>();
+        for (Feature f : fc.features()) {
+            FeatureProps p = f.properties();
+            if (p == null || p.name() == null || p.name().isBlank()) {
+                continue;   // unnamed shops are no use as a suggestion
+            }
+            out.add(new PlaceSummary(
+                    p.placeId(),
+                    p.name().trim(),
+                    firstNonBlank(p.formatted(), p.addressLine2(), ""),
+                    extractLocation(p, f.geometry()),
+                    p.rating(),
+                    p.ratingCount(),
+                    labelOf(p.categories(), form.type()),
+                    p.openNow(),
+                    "OPERATIONAL"));
+        }
+        return out;
+    }
+
+    /** First geocoding hit of the area words when it is an area (city, district, province …), else null. */
+    private GeocodeItem geocodeArea(String area) {
+        URI uri = UriComponentsBuilder.fromUriString(SEARCH_URL)
+                .queryParam("text", area)
+                .queryParam("lang", "vi")
+                .queryParam("filter", "countrycode:vn")
+                .queryParam("limit", 1)
+                .queryParam("format", "json")
+                .queryParam("apiKey", properties.apiKey())
+                .build().encode().toUri();
+        GeocodeResponse r = restClient.get().uri(uri).retrieve().body(GeocodeResponse.class);
+        if (r == null || r.results() == null || r.results().isEmpty()) {
+            return null;
+        }
+        GeocodeItem first = r.results().get(0);
+        return first.lat() != null && first.lon() != null && AREA_TYPES.contains(first.resultType()) ? first : null;
+    }
+
+    /** The most specific category that has a label ("catering.cafe" before "catering"). */
+    private static String labelOf(List<String> categories, String fallbackType) {
+        if (categories != null) {
+            return categories.stream()
+                    .sorted(Comparator.comparingInt(String::length).reversed())
+                    .filter(c -> CATEGORY_LABELS.keySet().stream().anyMatch(c::startsWith))
+                    .findFirst()
+                    .map(c -> mapCategoryLabel(c, fallbackType))
+                    .orElse(mapCategoryLabel(null, fallbackType));
+        }
+        return mapCategoryLabel(null, fallbackType);
+    }
+
+    /** Plain text search via Geoapify Geocoding (API-02); finds a place by its name. */
+    private List<PlaceSummary> textSearch(PlaceSearchForm form) {
         String queryText = buildQueryText(form);
         UriComponentsBuilder uriBuilder = UriComponentsBuilder.fromUriString(SEARCH_URL)
                 .queryParam("text", queryText)
@@ -105,15 +306,7 @@ public class PlaceSearchClient {
         }
         List<PlaceSummary> summaries = new ArrayList<>();
         for (GeocodeItem item : response.results()) {
-            PlaceSummary summary = toSummary(item, form.type());
-            if (form.minRating() != null && form.minRating() > 0 && summary.rating() != null
-                    && summary.rating() < form.minRating()) {
-                continue;
-            }
-            if (summary.placeId() != null && recentSummaries.size() < MAX_CACHE) {
-                recentSummaries.put(summary.placeId(), summary);
-            }
-            summaries.add(summary);
+            summaries.add(toSummary(item, form.type()));
         }
         return summaries;
     }
@@ -237,12 +430,7 @@ public class PlaceSearchClient {
         String name = firstNonBlank(item.name(), item.addressLine1(), item.formatted());
         String id = firstNonBlank(item.placeId(), name, "place");
         String type = mapCategoryLabel(item.category(), requestedType);
-        Double rating = item.rating();
-        if (rating == null && item.rank() != null && item.rank().importance() != null) {
-            // Normalize Geoapify importance (0..1) into a 4.0..4.9 display rating when explicit rating is absent
-            double imp = Math.max(0.0, Math.min(1.0, item.rank().importance()));
-            rating = Math.round((4.0 + imp * 0.9) * 10.0) / 10.0;
-        }
+        Double rating = item.rating();   // DEF-27: no rating is shown when Geoapify has none (never invented)
         return new PlaceSummary(
                 id,
                 name,
@@ -331,8 +519,13 @@ public class PlaceSearchClient {
             Integer ratingCount,
             Boolean openNow,
             String businessStatus,
-            Rank rank
+            Rank rank,
+            @JsonProperty("result_type") String resultType,
+            Bbox bbox
     ) { }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Bbox(Double lon1, Double lat1, Double lon2, Double lat2) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Rank(Double importance, Double popularity) { }

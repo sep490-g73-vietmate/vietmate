@@ -35,4 +35,8 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
 
     @Query("SELECT DISTINCT p.province FROM Place p WHERE p.province IS NOT NULL ORDER BY p.province")
     List<String> findProvinces();
+
+    /** Places per province, most first (home page destinations). Each row = {province, count}. */
+    @Query("SELECT p.province, COUNT(p) FROM Place p WHERE p.province IS NOT NULL GROUP BY p.province ORDER BY COUNT(p) DESC")
+    List<Object[]> countByProvince();
 }
