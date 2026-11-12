@@ -291,9 +291,12 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Transactional
     public void saveTransport(Long tripId, Long activityId, Long userId, TransportForm form) {
         Activity a = editableActivity(tripId, activityId, userId);
-        if (form.getDepartureTime() != null && form.getArrivalTime() != null
-                && form.getArrivalTime().isBefore(form.getDepartureTime())) {
-            throw new ItineraryRuleException("Giờ đến phải sau giờ khởi hành.");
+        if (form.getDepartureTime() != null && form.getArrivalTime() != null) {
+            // MSG74 (DEF-34): arrival must be strictly after departure
+            if (!form.getArrivalTime().isAfter(form.getDepartureTime())) {
+                throw new ItineraryRuleException("Giờ đến phải sau giờ khởi hành.");
+            }
+            checkLockedOverlap(a, form.getDepartureTime(), form.getArrivalTime());
         }
         Transport t = a.getTransport();
         if (t == null) {
@@ -398,9 +401,33 @@ public class ItineraryServiceImpl implements ItineraryService {
         }
     }
 
+    /** MSG74 (DEF-34): the end time must be strictly after the start time. */
     private static void checkTimes(LocalTime start, LocalTime end) {
-        if (start != null && end != null && end.isBefore(start)) {
+        if (start != null && end != null && !end.isAfter(start)) {
             throw new ItineraryRuleException("Giờ kết thúc phải sau giờ bắt đầu.");
+        }
+    }
+
+    /**
+     * MSG82 (UC038 – UC040, DEF-31): a transport must not overlap a locked activity of the trip.
+     * The activity that owns the transport is not checked against itself.
+     */
+    private static void checkLockedOverlap(Activity owner, java.time.LocalDateTime departure, java.time.LocalDateTime arrival) {
+        for (ItineraryDay d : owner.getDay().getTrip().getDays()) {
+            if (d.getDate() == null) {
+                continue;
+            }
+            for (Activity other : d.getActivities()) {
+                if (other == owner || !other.isLocked() || other.getStartTime() == null || other.getEndTime() == null) {
+                    continue;
+                }
+                java.time.LocalDateTime from = d.getDate().atTime(other.getStartTime());
+                java.time.LocalDateTime to = d.getDate().atTime(other.getEndTime());
+                if (departure.isBefore(to) && arrival.isAfter(from)) {
+                    throw new ItineraryRuleException("Phương tiện này trùng giờ với hoạt động đã khóa \""
+                            + other.getPlaceName() + "\".");
+                }
+            }
         }
     }
 
