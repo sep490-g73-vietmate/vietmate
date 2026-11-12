@@ -1,821 +1,168 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head>
-  <th:block th:replace="~{layout/head :: common}"></th:block>
-  <title>Polls & New-Owner Vote – VietMate</title>
-</head>
-<!-- SCR-28 Polls & New-Owner Vote | module: groupplan | owner: Tùng | UC55 (UC38 by the member module). Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
-<body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-[1440px] mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-8"><a class="flex items-center gap-space-sm group" href="#"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm group-hover:bg-primary-container transition-colors"><span class="material-symbols-outlined text-[24px]">flight_takeoff</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-title-md text-title-md text-on-surface tracking-tight">VietMate</span><span class="px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">VN</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Du lịch gắn kết</span></div></a><nav class="hidden lg:flex items-center gap-space-lg h-16" data-active-classes="text-primary font-title-md border-b-2 border-primary"><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="bang-dieu-khien" href="#">Bảng điều khiển</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a></nav></div><div class="flex items-center gap-space-md"><div class="relative"><button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors focus:outline-none" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span></button><span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center font-label-sm text-label-sm font-bold ring-2 ring-surface-container-lowest">3</span></div><div class="h-8 w-[1px] bg-outline-variant/40 hidden sm:block"></div><div class="flex items-center gap-space-sm pl-space-xs cursor-pointer rounded-xl p-1.5 hover:bg-surface-container-low transition-colors"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ring-2 ring-primary-fixed"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><div class="flex items-center gap-1.5"><span class="font-label-lg text-label-lg text-on-surface font-semibold">Minh Long</span><span class="px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Trưởng nhóm</span></div></div><span class="material-symbols-outlined text-on-surface-variant text-[20px]">expand_more</span></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
-<!-- TRIP HEADER HERO SECTION -->
-<section class="relative w-full bg-surface-container-low">
-<div class="relative w-full h-72 md:h-80 overflow-hidden" data-alt="A breathtaking panoramic aerial view of Golden Bridge at Ba Na Hills Da Nang shrouded in gentle morning clouds and glowing golden sunlight, vibrant lush forest below, crisp modern travel photography style with deep azure blue skies and emerald flora, high dynamic range 8k." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAUX3SYHxrlZjQjNDQ2e_CBnyOPhI-D6Jb_pmSIFIK7wSV32ddXNb2VgeT0usCUEoZSrMe4ZD3nXulg4j5nVg8POHkWLLhbQ2trBRxK7ynL2ngLTKB9JM8Wf8SopYpobje3OKehRB4CsfTIVyM_rjiXOVKON3trfwE1dlwqFqJ7z2iAcgviSvQUoSQpzKQq0830_ZHp0Kh6N6jnixbZaUKNUr31P9eo9VGXljFFudUWK-n-JuN4GmQrAg')">
-<div class="absolute inset-0 bg-gradient-to-t from-on-background/90 via-on-background/40 to-transparent"></div>
-<!-- Top Meta Floating Pills -->
-<div class="relative max-w-[1440px] mx-auto px-margin pt-6 flex flex-wrap items-center justify-between gap-3 text-on-primary">
-<div class="flex items-center gap-2">
-<span class="px-3 py-1 rounded-full bg-surface-container-lowest/20 backdrop-blur-md text-on-primary font-label-sm text-label-sm tracking-wider uppercase font-semibold">Kế hoạch riêng</span>
-<span class="px-3 py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold flex items-center gap-1 shadow-sm">
-<span class="material-symbols-outlined text-[14px]">location_on</span>
-            Đà Nẵng • Hội An
-          </span>
-<span class="hidden sm:inline-flex px-3 py-1 rounded-full bg-surface-container-lowest/20 backdrop-blur-md text-on-primary font-label-sm text-label-sm">
-            15/12 - 19/12/2024 (4N3Đ)
-          </span>
-</div>
-<div class="flex items-center gap-2">
-<div class="px-3 py-1 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm font-bold flex items-center gap-1.5 shadow-sm animate-pulse">
-<span class="material-symbols-outlined text-[14px]">alarm</span>
-            Sắp khởi hành (còn 3 ngày)
-          </div>
-<button class="w-8 h-8 rounded-full bg-surface-container-lowest/20 backdrop-blur-md hover:bg-surface-container-lowest/30 text-on-primary flex items-center justify-center transition-colors">
-<span class="material-symbols-outlined text-[18px]">settings</span>
-</button>
-</div>
-</div>
-<!-- Main Trip Title & Group Avatars Overlay -->
-<div class="absolute bottom-6 left-0 right-0">
-<div class="max-w-[1440px] mx-auto px-margin flex flex-col md:flex-row md:items-end justify-between gap-4">
-<div class="flex flex-col gap-1 text-on-primary max-w-2xl">
-<h1 class="font-headline-lg text-headline-lg tracking-tight drop-shadow-sm text-on-primary">
-              Khám phá Đà Nẵng - Hội An cùng hội bạn thân
-            </h1>
-<p class="font-body-sm text-body-sm text-surface-variant flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px] text-primary-fixed">calendar_today</span>
-              15/12 - 19/12/2024 • 4 Ngày 3 Đêm • Tạo bởi <span class="font-semibold text-on-primary">Minh Long (Trưởng nhóm)</span>
-</p>
-</div>
-<!-- Members Stack & Action -->
-<div class="flex items-center gap-3">
-<div class="flex items-center">
-<div class="relative flex -space-x-2.5">
-<div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-md text-label-md font-bold shadow-sm ring-2 ring-surface-container-lowest" title="Minh Long (Trưởng nhóm)">ML</div>
-<div class="w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-md text-label-md font-bold shadow-sm ring-2 ring-surface-container-lowest" title="Hải Anh">HA</div>
-<div class="w-9 h-9 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center font-label-md text-label-md font-bold shadow-sm ring-2 ring-surface-container-lowest" title="Thảo My">TM</div>
-<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label-md text-label-md font-bold shadow-sm ring-2 ring-surface-container-lowest" title="Đăng Khoa">ĐK</div>
-<div class="w-9 h-9 rounded-full bg-surface-dim text-on-surface flex items-center justify-center font-label-md text-label-md font-bold shadow-sm ring-2 ring-surface-container-lowest" title="Ngọc Linh">NL</div>
-</div>
-<div class="ml-2 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm text-on-surface font-label-sm text-label-sm font-semibold shadow-sm">
-                5/8 bạn
-              </div>
-</div>
-<button class="h-9 px-3.5 rounded-xl bg-surface-container-lowest text-primary hover:bg-surface-bright font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
-<span class="material-symbols-outlined text-[18px]">person_add</span>
-<span>+ Mời bạn</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-<!-- Navigation Tabs Bar -->
-<div class="w-full bg-surface-container-lowest shadow-[0_1px_4px_rgba(0,0,0,0.05)]">
-<div class="max-w-[1440px] mx-auto px-margin flex items-center justify-between">
-<nav class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">dashboard</span>
-<span>Bảng tin</span>
-</a>
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">forum</span>
-<span>Chat</span>
-<span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">5</span>
-</a>
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">lightbulb</span>
-<span>Đề xuất</span>
-</a>
-<!-- ACTIVE POLL TAB -->
-<a class="px-4 py-3 font-title-md text-title-md text-primary flex items-center gap-2 whitespace-nowrap border-b-2 border-primary bg-primary-fixed/20 rounded-t-lg transition-all" href="#">
-<span class="material-symbols-outlined text-[20px] text-primary" style="font-variation-settings: 'FILL' 1;">how_to_vote</span>
-<span>Bình chọn</span>
-<span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-semibold">2 đang mở</span>
-</a>
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">checklist</span>
-<span>Checklist &amp; Ghi chú</span>
-</a>
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">map</span>
-<span>Bản đồ</span>
-</a>
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
-<span>Chi tiêu</span>
-</a>
-<a class="px-4 py-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface flex items-center gap-2 whitespace-nowrap transition-colors" href="#">
-<span class="material-symbols-outlined text-[20px]">group</span>
-<span>Thành viên</span>
-</a>
-</nav>
-<!-- Realtime status badge -->
-<div class="hidden xl:flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm py-2 px-3 rounded-full bg-surface-container-low">
-<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-<span>Đồng bộ thời gian thực (5 đang online)</span>
-</div>
-</div>
-</div>
-</section>
-<!-- MAIN POLL CONTENT CONTAINER -->
-<section class="w-full max-w-[1440px] mx-auto px-margin py-8">
-<!-- Header Controls & Filters -->
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-8">
-<div class="flex flex-col gap-1.5">
-<div class="flex items-center gap-3">
-<h2 class="font-headline-md text-headline-md text-on-surface tracking-tight">
-            Bình chọn ý kiến nhóm
-          </h2>
-<span class="px-3 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
-            3 bình chọn (2 đang diễn ra • 1 đã chốt)
-          </span>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant">
-          Biểu quyết dân chủ các quyết định về quán ăn, giờ giấc và hoạt động chung của chuyến đi.
-        </p>
-</div>
-<div class="flex flex-wrap items-center gap-3">
-<!-- Filter Tabs -->
-<div class="flex items-center p-1 rounded-xl bg-surface-container-high text-on-surface-variant font-label-md text-label-md">
-<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-semibold shadow-sm transition-colors">
-            Tất cả (3)
-          </button>
-<button class="px-3 py-1.5 rounded-lg hover:text-on-surface transition-colors">
-            Đang diễn ra (2)
-          </button>
-<button class="px-3 py-1.5 rounded-lg hover:text-on-surface transition-colors">
-            Đã chốt (1)
-          </button>
-</div>
-<!-- Search input -->
-<div class="relative">
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span>
-<input class="h-[42px] pl-9 pr-4 rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-sm w-48 sm:w-60" placeholder="Tìm kiếm bình chọn..." type="text">
-</div>
-<!-- Create Poll Trigger -->
-<button class="h-[42px] px-5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg font-semibold flex items-center gap-2 shadow-sm transition-all transform active:scale-95" id="open-modal-btn">
-<span class="material-symbols-outlined text-[20px]">add</span>
-<span>Tạo bình chọn</span>
-</button>
-</div>
-</div>
-<!-- 2-COLUMN MAIN LAYOUT: 8 cols (Polls) + 4 cols (Sidebar/Stats/Create) -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-<!-- LEFT COLUMN: POLL LIST (8 COLS) -->
-<div class="lg:col-span-8 flex flex-col gap-6">
-<!-- POLL CARD 1: OPEN POLL (SEAFOOD DINNER) -->
-<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-sm flex flex-col gap-5 transition-shadow hover:shadow-md">
-<!-- Card Header -->
-<div class="flex items-start justify-between gap-4">
-<div class="flex items-start gap-3">
-<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shadow-sm flex-shrink-0">
-<span class="material-symbols-outlined text-[22px]">restaurant</span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2 flex-wrap">
-<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                    Đang mở biểu quyết
-                  </span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">
-                    Tạo bởi <strong class="text-on-surface font-semibold">Minh Long (Trưởng nhóm)</strong> • 3 giờ trước
-                  </span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 font-semibold">
-                  Chọn quán hải sản ăn tối Ngày 2 tại Đà Nẵng?
-                </h3>
-</div>
-</div>
-<!-- Due countdown badge -->
-<div class="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium flex-shrink-0">
-<span class="material-symbols-outlined text-[16px] text-tertiary">schedule</span>
-<span>Còn 8 giờ (Hôm nay 20:00)</span>
-</div>
-</div>
-<div class="flex items-center gap-4 text-on-surface-variant font-label-md text-label-md">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-outline">verified_user</span>
-              Quy tắc: Mỗi thành viên chỉ bỏ 1 phiếu
-            </span>
-<span>•</span>
-<span class="text-primary font-semibold flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">check_circle</span>
-              Bạn đã bình chọn Lựa chọn 1
-            </span>
-</div>
-<!-- Options List -->
-<div class="flex flex-col gap-3.5">
-<!-- Option 1 (Selected & Leading) -->
-<div class="relative overflow-hidden rounded-xl bg-primary-fixed/20 p-4 transition-all">
-<!-- Horizontal Progress Bar fill -->
-<div class="absolute left-0 top-0 bottom-0 bg-primary-container/15 rounded-xl transition-all duration-700" style="width: 60%;"></div>
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-sm flex-shrink-0">
-<span class="material-symbols-outlined text-[14px]">check</span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<span class="font-title-md text-title-md text-on-surface font-semibold">
-                        Hải sản Năm Đảnh
-                      </span>
-<span class="px-2 py-0.2 rounded bg-primary text-on-primary font-label-sm text-label-sm font-medium">Dẫn đầu</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">K28/89 Trần Hưng Đạo - Ngon rẻ, tươi rói, nổi tiếng đông khách</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<!-- Voter Stack -->
-<div class="flex items-center -space-x-2">
-<div class="w-7 h-7 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Minh Long">ML</div>
-<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Đăng Khoa">ĐK</div>
-<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Hải Anh">HA</div>
-</div>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-primary font-bold">60%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">3/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Option 2 -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-4 transition-all hover:bg-surface-container">
-<!-- Horizontal Progress Bar fill -->
-<div class="absolute left-0 top-0 bottom-0 bg-surface-container-high rounded-xl transition-all duration-700" style="width: 40%;"></div>
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center text-outline flex-shrink-0 cursor-pointer">
-<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
-</div>
-<div>
-<span class="font-title-md text-title-md text-on-surface font-medium">
-                      Hải sản Bé Mặn
-                    </span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Đường Võ Nguyên Giáp - Không gian mở view biển Mỹ Khê lộng gió</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<!-- Voter Stack -->
-<div class="flex items-center -space-x-2">
-<div class="w-7 h-7 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Thảo My">TM</div>
-<div class="w-7 h-7 rounded-full bg-surface-dim text-on-surface font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Ngọc Linh">NL</div>
-</div>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-on-surface font-bold">40%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">2/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Option 3 (0 votes) -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-4 transition-all hover:bg-surface-container">
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center text-outline flex-shrink-0 cursor-pointer">
-<span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
-</div>
-<div>
-<span class="font-title-md text-title-md text-on-surface font-medium">
-                      Quán Bé Ni 2
-                    </span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Hải sản tươi sống tự vớt tại bể cân ký, chế biến theo yêu cầu</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<span class="font-label-sm text-label-sm text-on-surface-variant italic">Chưa có ai vote</span>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-outline font-bold">0%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">0/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Bottom Card Footer & Action buttons -->
-<div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex items-center gap-2">
-<span class="px-2.5 py-1 rounded-md bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[15px]">groups</span>
-                5/5 thành viên đã tham gia (100%)
-              </span>
-</div>
-<!-- Action buttons: Creator and voter actions -->
-<div class="flex items-center gap-2.5">
-<button class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md font-medium transition-colors">
-                Đổi phiếu bầu
-              </button>
-<button class="px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md font-medium transition-colors">
-                Sửa hạn chót
-              </button>
-<button class="px-4 py-1.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
-<span class="material-symbols-outlined text-[16px]">lock</span>
-<span>Chốt kết quả ngay</span>
-</button>
-</div>
-</div>
-</div>
-<!-- POLL CARD 2: OPEN POLL (BÀ NÀ HILLS DEPARTURE TIME) -->
-<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-sm flex flex-col gap-5 transition-shadow hover:shadow-md">
-<!-- Card Header -->
-<div class="flex items-start justify-between gap-4">
-<div class="flex items-start gap-3">
-<div class="w-10 h-10 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed shadow-sm flex-shrink-0">
-<span class="material-symbols-outlined text-[22px]">departure_board</span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2 flex-wrap">
-<span class="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-                    Đang mở biểu quyết
-                  </span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">
-                    Tạo bởi <strong class="text-on-surface font-semibold">Hải Anh (Ảnh &amp; Xe)</strong> • 5 giờ trước
-                  </span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 font-semibold">
-                  Thời gian xuất phát lên Bà Nà Hills săn mây sáng Ngày 2?
-                </h3>
-</div>
-</div>
-<!-- Due badge -->
-<div class="flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium flex-shrink-0">
-<span class="material-symbols-outlined text-[16px] text-primary">event</span>
-<span>Còn 1 ngày (14/12 22:00)</span>
-</div>
-</div>
-<div class="flex items-center gap-4 text-on-surface-variant font-label-md text-label-md">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px] text-outline">verified_user</span>
-              Quy tắc: Mỗi thành viên chỉ bỏ 1 phiếu
-            </span>
-<span>•</span>
-<span class="text-tertiary font-medium flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">pending</span>
-              Bạn chưa bỏ phiếu mục này
-            </span>
-</div>
-<!-- Options List -->
-<div class="flex flex-col gap-3.5">
-<!-- Option 1 -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-4 transition-all hover:bg-surface-container cursor-pointer group">
-<div class="absolute left-0 top-0 bottom-0 bg-primary-container/20 rounded-xl transition-all duration-700" style="width: 60%;"></div>
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-surface-container-highest group-hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition-colors">
-<span class="w-2.5 h-2.5 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity"></span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<span class="font-title-md text-title-md text-on-surface font-semibold">
-                        06:30 sáng
-                      </span>
-<span class="px-2 py-0.2 rounded bg-primary text-on-primary font-label-sm text-label-sm font-medium">Tỷ lệ cao nhất</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Tránh kẹt cáp treo, đón không khí se lạnh, săn biển mây đỉnh núi</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<div class="flex items-center -space-x-2">
-<div class="w-7 h-7 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Minh Long">ML</div>
-<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Hải Anh">HA</div>
-<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Đăng Khoa">ĐK</div>
-</div>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-primary font-bold">60%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">3/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Option 2 -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-4 transition-all hover:bg-surface-container cursor-pointer group">
-<div class="absolute left-0 top-0 bottom-0 bg-surface-container-high rounded-xl transition-all duration-700" style="width: 20%;"></div>
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-surface-container-highest group-hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition-colors">
-<span class="w-2.5 h-2.5 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity"></span>
-</div>
-<div>
-<span class="font-title-md text-title-md text-on-surface font-medium">
-                      07:30 sáng
-                    </span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Thong thả ăn sáng bánh mì chả bò &amp; thưởng thức cà phê sáng</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<div class="flex items-center -space-x-2">
-<div class="w-7 h-7 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest" title="Thảo My">TM</div>
-</div>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-on-surface font-bold">20%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">1/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Option 3 -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-4 transition-all hover:bg-surface-container cursor-pointer group">
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-surface-container-highest group-hover:bg-primary/20 flex items-center justify-center flex-shrink-0 transition-colors">
-<span class="w-2.5 h-2.5 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity"></span>
-</div>
-<div>
-<span class="font-title-md text-title-md text-on-surface font-medium">
-                      08:00 sáng
-                    </span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Ngủ nướng thêm một chút để dưỡng sức leo núi buổi chiều</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<span class="font-label-sm text-label-sm text-on-surface-variant italic">Chưa có phiếu</span>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-outline font-bold">0%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">0/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Footer & Actions -->
-<div class="pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex items-center gap-2">
-<span class="px-2.5 py-1 rounded-md bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[15px]">hourglass_top</span>
-                Còn 1 bạn chưa vote: <strong class="underline decoration-dotted">Ngọc Linh</strong>
-</span>
-</div>
-<div class="flex items-center gap-2.5">
-<button class="px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
-<span class="material-symbols-outlined text-[18px]">how_to_vote</span>
-<span>Bỏ phiếu ngay</span>
-</button>
-</div>
-</div>
-</div>
-<!-- POLL CARD 3: CLOSED POLL (AIRPORT SHUTTLE) -->
-<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-sm flex flex-col gap-5 opacity-95">
-<!-- Card Header with Closed Status -->
-<div class="flex items-start justify-between gap-4">
-<div class="flex items-start gap-3">
-<div class="w-10 h-10 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant shadow-sm flex-shrink-0">
-<span class="material-symbols-outlined text-[22px]">directions_bus</span>
-</div>
-<div class="flex flex-col">
-<div class="flex items-center gap-2 flex-wrap">
-<span class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
-<span class="material-symbols-outlined text-[13px]">lock</span>
-                    Đã chốt kết quả
-                  </span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">
-                    Tạo bởi <strong class="text-on-surface font-semibold">Thảo My (Thủ quỹ)</strong> • Chốt lúc 10:00 ngày 12/12
-                  </span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 font-semibold">
-                  Thuê xe Limousine 16 chỗ đón tiễn sân bay hay đi 2 xe taxi 7 chỗ?
-                </h3>
-</div>
-</div>
-<span class="px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold flex items-center gap-1">
-<span class="material-symbols-outlined text-[15px]">task_alt</span>
-              Đã hoàn tất
-            </span>
-</div>
-<!-- Options List with Victorious Highlight -->
-<div class="flex flex-col gap-3.5">
-<!-- WINNING OPTION (LIMOUSINE) HIGHLIGHTED IN EMERALD / VIBRANT GREEN -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-lowest p-4 shadow-sm" style="box-shadow: 0 0 0 2px #10b981;">
-<!-- Horizontal Progress Bar in Green -->
-<div class="absolute left-0 top-0 bottom-0 rounded-xl transition-all duration-700" style="width: 80%; background-color: rgba(16, 185, 129, 0.12);"></div>
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
-<div class="flex items-center gap-3">
-<div class="w-7 h-7 rounded-full flex items-center justify-center text-on-primary shadow-sm flex-shrink-0" style="background-color: #10b981;">
-<span class="material-symbols-outlined text-[18px]">workspace_premium</span>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<span class="font-title-md text-title-md text-on-surface font-bold">
-                        Thuê trọn gói xe Limousine 16 chỗ đưa đón cả chuyến (Chú Bảy)
-                      </span>
-<span class="px-2 py-0.5 rounded-full text-on-primary font-label-sm text-label-sm font-bold flex items-center gap-1 shadow-xs" style="background-color: #10b981;">
-<span class="material-symbols-outlined text-[13px]">emoji_events</span>
-                        CHIẾN THẮNG (80%)
-                      </span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Cả nhóm đi chung thoải mái, có chỗ để hành lý rộng rãi, chia đều 350k/người</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<div class="flex items-center -space-x-2">
-<div class="w-7 h-7 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest">ML</div>
-<div class="w-7 h-7 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest">HA</div>
-<div class="w-7 h-7 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest">TM</div>
-<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest">ĐK</div>
-</div>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm font-bold" style="color: #059669;">80%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">4/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Alternative Option -->
-<div class="relative overflow-hidden rounded-xl bg-surface-container-low p-4">
-<div class="absolute left-0 top-0 bottom-0 bg-surface-container-high rounded-xl" style="width: 20%;"></div>
-<div class="relative flex flex-col md:flex-row md:items-center justify-between gap-3 opacity-60">
-<div class="flex items-center gap-3">
-<div class="w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center text-outline flex-shrink-0">
-<span class="w-2 rounded-full bg-surface-dim"></span>
-</div>
-<div>
-<span class="font-title-md text-title-md text-on-surface font-medium">
-                      Đi 2 xe taxi Grab 7 chỗ tự do
-                    </span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Tới sân bay mới book, dễ tách đoàn nếu ai muốn đi trước</p>
-</div>
-</div>
-<div class="flex items-center justify-between md:justify-end gap-4">
-<div class="flex items-center -space-x-2">
-<div class="w-7 h-7 rounded-full bg-surface-dim text-on-surface font-label-sm text-label-sm flex items-center justify-center shadow-sm ring-1 ring-surface-container-lowest">NL</div>
-</div>
-<div class="text-right">
-<div class="font-headline-sm text-headline-sm text-on-surface font-bold">20%</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">1/5 phiếu</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- Synced action note banner -->
-<div class="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between gap-3 text-on-surface">
-<div class="flex items-center gap-2.5">
-<span class="material-symbols-outlined text-[20px] text-primary">sync_saved_locally</span>
-<span class="font-body-sm text-body-sm">
-                Kết quả đã được Thủ quỹ <strong class="font-semibold text-primary">Thảo My</strong> đồng bộ vào <strong>Ngân sách &amp; Đặt chỗ xe</strong>.
-              </span>
-</div>
-<a class="font-label-md text-label-md text-primary hover:underline font-semibold flex items-center gap-1 flex-shrink-0" href="#">
-<span>Xem chi tiêu</span>
-<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</a>
-</div>
-</div>
-</div>
-<!-- RIGHT COLUMN: STATS, SHORTCUTS, PREVIEW/CREATE WIDGET (4 COLS) -->
-<div class="lg:col-span-4 flex flex-col gap-6">
-<!-- QUICK CREATE / POLL PREVIEW MODAL CARD -->
-<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-sm flex flex-col gap-4">
-<div class="flex items-center justify-between pb-2">
-<div class="flex items-center gap-2">
-<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
-<h3 class="font-title-md text-title-md text-on-surface font-bold">
-                Tạo bình chọn mới
-              </h3>
-</div>
-<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">Mẫu nhanh</span>
-</div>
-<form class="flex flex-col gap-4" id="poll-form">
-<!-- Question Input -->
-<div class="flex flex-col gap-1.5">
-<label class="font-label-md text-label-md text-on-surface font-medium flex items-center justify-between">
-<span>Câu hỏi biểu quyết</span>
-<span class="text-outline text-label-sm">Bắt buộc</span>
-</label>
-<input class="h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary shadow-xs" placeholder="Ví dụ: Nhóm mình ăn tối ngày 3 ở đâu?" type="text" value="Nhóm mình ăn tối ngày 3 ở đâu?">
-</div>
-<!-- Options inputs -->
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface font-medium">Danh sách lựa chọn</label>
-<div class="flex flex-col gap-2">
-<div class="flex items-center gap-2">
-<span class="w-6 text-center font-label-sm text-outline font-bold">1</span>
-<input class="h-10 flex-1 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="Cơm gà Bà Buội Hội An">
-</div>
-<div class="flex items-center gap-2">
-<span class="w-6 text-center font-label-sm text-outline font-bold">2</span>
-<input class="h-10 flex-1 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="text" value="Bánh mì Phượng &amp; dạo phố cổ">
-</div>
-<div class="flex items-center gap-2">
-<span class="w-6 text-center font-label-sm text-outline font-bold">3</span>
-<input class="h-10 flex-1 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Nhập lựa chọn khác..." type="text">
-</div>
-</div>
-<button class="mt-1 py-1.5 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md font-semibold flex items-center justify-center gap-1 transition-colors self-start" type="button">
-<span class="material-symbols-outlined text-[16px]">add_circle</span>
-<span>+ Thêm lựa chọn</span>
-</button>
-</div>
-<!-- Due Date & Time -->
-<div class="grid grid-cols-2 gap-3 pt-1">
-<div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Hạn chót ngày</label>
-<input class="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="date" value="2024-12-14">
-</div>
-<div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Giờ chốt</label>
-<input class="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="time" value="20:00">
-</div>
-</div>
-<!-- Rules Checkboxes -->
-<div class="flex flex-col gap-2 pt-2">
-<label class="flex items-center gap-2.5 cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface">Mỗi thành viên chỉ được bỏ một phiếu</span>
-</label>
-<label class="flex items-center gap-2.5 cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary cursor-pointer" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface">Cho phép thành viên tự thêm lựa chọn mới</span>
-</label>
-</div>
-<!-- Submit buttons -->
-<div class="pt-2 flex items-center justify-end gap-2">
-<button class="px-4 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md font-medium transition-colors" type="reset">
-                Hủy
-              </button>
-<button class="px-5 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-sm transition-colors" type="submit">
-<span class="material-symbols-outlined text-[18px]">publish</span>
-<span>Tạo bình chọn</span>
-</button>
-</div>
-</form>
-</div>
-<!-- STATS & INSIGHTS CARD -->
-<div class="rounded-2xl bg-surface-container-lowest p-6 shadow-sm flex flex-col gap-5">
-<div class="flex items-center justify-between">
-<h3 class="font-title-md text-title-md text-on-surface font-bold">
-              Thống kê biểu quyết
-            </h3>
-<span class="material-symbols-outlined text-outline text-[20px]">analytics</span>
-</div>
-<!-- Circular Chart Simulation / Progress Rings -->
-<div class="flex items-center gap-5 p-4 rounded-xl bg-surface-container-low">
-<!-- Inline SVG Circle Chart -->
-<div class="relative w-16 h-16 flex-shrink-0 flex items-center justify-center">
-<svg class="w-16 h-16 transform -rotate-90" viewBox="0 0 36 36">
-<!-- Background Ring -->
-<path class="text-surface-container-high" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
-<!-- Foreground Ring (93%) -->
-<path class="text-primary transition-all duration-1000 ease-out" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="93, 100" stroke-linecap="round" stroke-width="3.5"></path>
-</svg>
-<span class="absolute font-title-md text-title-md text-primary font-bold">93%</span>
-</div>
-<div class="flex flex-col">
-<span class="font-title-md text-title-md text-on-surface font-semibold">Tương tác nhóm</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Tỷ lệ bỏ phiếu trung bình 4.6/5 thành viên mỗi phiên biểu quyết.</p>
-</div>
-</div>
-<!-- Group Member Engagement Breakdown -->
-<div class="flex flex-col gap-2.5">
-<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider font-semibold">Mức độ tích cực của các bạn</span>
-<div class="flex items-center justify-between text-body-sm">
-<span class="flex items-center gap-2">
-<span class="w-6 h-6 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">ML</span>
-<span>Minh Long</span>
-</span>
-<span class="font-semibold text-primary">3/3 bình chọn (100%)</span>
-</div>
-<div class="flex items-center justify-between text-body-sm">
-<span class="flex items-center gap-2">
-<span class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center font-bold">HA</span>
-<span>Hải Anh</span>
-</span>
-<span class="font-semibold text-primary">3/3 bình chọn (100%)</span>
-</div>
-<div class="flex items-center justify-between text-body-sm">
-<span class="flex items-center gap-2">
-<span class="w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary font-label-sm text-label-sm flex items-center justify-center font-bold">TM</span>
-<span>Thảo My</span>
-</span>
-<span class="font-semibold text-primary">3/3 bình chọn (100%)</span>
-</div>
-<div class="flex items-center justify-between text-body-sm">
-<span class="flex items-center gap-2">
-<span class="w-6 h-6 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">ĐK</span>
-<span>Đăng Khoa</span>
-</span>
-<span class="font-semibold text-primary">3/3 bình chọn (100%)</span>
-</div>
-<div class="flex items-center justify-between text-body-sm">
-<span class="flex items-center gap-2">
-<span class="w-6 h-6 rounded-full bg-surface-dim text-on-surface font-label-sm text-label-sm flex items-center justify-center font-bold">NL</span>
-<span>Ngọc Linh</span>
-</span>
-<span class="font-semibold text-tertiary">2/3 bình chọn (67%)</span>
-</div>
-</div>
-</div>
-<!-- SMART TIPS & ACTION CARD -->
-<div class="rounded-2xl bg-gradient-to-br from-primary-fixed/40 via-surface-container-low to-surface-container-lowest p-6 shadow-sm flex flex-col gap-3">
-<div class="flex items-center gap-2 text-primary">
-<span class="material-symbols-outlined text-[22px]">tips_and_updates</span>
-<h4 class="font-title-md text-title-md font-bold">Mẹo thông minh VietMate</h4>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-            Sau khi chốt kết quả, các hoạt động được chọn có thể liên kết trực tiếp vào tab <strong>Lịch trình</strong> hoặc <strong>Chi tiêu</strong> chỉ với 1 cú click, tự động tính toán chia tiền đều cho các thành viên tham gia!
-          </p>
-<div class="pt-2">
-<button class="w-full py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-bright text-primary font-label-md text-label-md font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-colors">
-<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
-<span>Đồng bộ tự động vào Lịch trình</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- POPUP FULL MODAL: CREATE POLL (Hidden by default, triggered by CTA) -->
-<div class="fixed inset-0 z-50 bg-on-background/50 backdrop-blur-sm hidden items-center justify-center p-4" id="create-poll-modal">
-<div class="relative w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 shadow-xl flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-2.5">
-<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
-<span class="material-symbols-outlined text-[20px]">how_to_vote</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Tạo bình chọn mới cho chuyến đi</h3>
-</div>
-<button class="w-8 h-8 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface flex items-center justify-center transition-colors" id="close-modal-btn">
-<span class="material-symbols-outlined text-[18px]">close</span>
-</button>
-</div>
-<div class="flex flex-col gap-4">
-<div class="flex flex-col gap-1.5">
-<label class="font-label-md text-label-md text-on-surface font-semibold">Câu hỏi biểu quyết</label>
-<input class="h-11 px-4 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary shadow-xs" placeholder="Nhập câu hỏi (Ví dụ: Nhóm mình ăn tối ngày 3 ở đâu?)" type="text">
-</div>
-<div class="flex flex-col gap-2">
-<label class="font-label-md text-label-md text-on-surface font-semibold">Các phương án lựa chọn</label>
-<div class="flex flex-col gap-2" id="dynamic-options">
-<input class="h-10 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Lựa chọn 1..." type="text" value="Cơm gà Bà Buội Hội An">
-<input class="h-10 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Lựa chọn 2..." type="text" value="Bánh mì Phượng &amp; dạo phố cổ">
-<input class="h-10 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Lựa chọn 3..." type="text">
-</div>
-<button class="py-2 px-3 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md font-semibold flex items-center gap-1.5 self-start transition-colors" type="button">
-<span class="material-symbols-outlined text-[18px]">add</span>
-<span>+ Thêm lựa chọn</span>
-</button>
-</div>
-<div class="grid grid-cols-2 gap-3">
-<div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Hạn chót ngày</label>
-<input class="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="date" value="2024-12-14">
-</div>
-<div class="flex flex-col gap-1">
-<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Giờ chốt</label>
-<input class="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary" type="time" value="21:00">
-</div>
-</div>
-<div class="flex flex-col gap-2 pt-1">
-<label class="flex items-center gap-2.5 cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface">Mỗi thành viên chỉ được bỏ một phiếu</span>
-</label>
-<label class="flex items-center gap-2.5 cursor-pointer">
-<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
-<span class="font-body-sm text-body-sm text-on-surface">Cho phép thành viên tự thêm lựa chọn</span>
-</label>
-</div>
-</div>
-<div class="flex items-center justify-end gap-3 pt-3">
-<button class="px-5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md font-semibold transition-colors" id="cancel-modal-btn">
-          Hủy
-        </button>
-<button class="px-6 py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-semibold shadow-sm transition-colors" id="submit-modal-btn">
-          Tạo bình chọn
-        </button>
-</div>
-</div>
-</div>
-<!-- Micro-interaction Script for Modal toggle -->
+<!-- SCR-28 tab Bình chọn (UC071 – UC076, DR-32, DR-33, GBR-02). Owner: Tỉnh, module keeper: Long. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Bình chọn nhóm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style>
+  .pl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .pl-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .pl-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .pl-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pl-tabs a { padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--vm-text-2); background: var(--vm-surface); border: 1px solid var(--vm-border); text-decoration: none; }
+  .pl-tabs a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; font-weight: 600; }
+  .pl-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .pl-box h2 { font-size: 18px; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .pl-meta { color: var(--vm-text-3); font-size: 13px; margin-bottom: 12px; }
+  .pl-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .pl-tag--open { background: var(--vm-success-bg); color: var(--vm-success); }
+  .pl-tag--closed { background: #eceff1; color: #455a64; }
+  .pl-opt { position: relative; display: flex; align-items: center; gap: 10px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 10px 12px; margin-bottom: 8px; overflow: hidden; }
+  .pl-opt.mine { border-color: var(--vm-primary); }
+  .pl-bar { position: absolute; inset: 0 auto 0 0; background: var(--vm-primary-tint); z-index: 0; }
+  .pl-opt > *:not(.pl-bar) { position: relative; z-index: 1; }
+  .pl-opt label { flex: 1; cursor: pointer; overflow-wrap: anywhere; }
+  .pl-opt .pl-count { font-size: 13px; color: var(--vm-text-2); white-space: nowrap; }
+  .pl-opt.leading .pl-count { font-weight: 700; color: var(--vm-primary-dark); }
+  .pl-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .pl-tools form { margin: 0; }
+  .pl-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .pl-link--danger { color: var(--vm-error); }
+  .pl-form label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+  .pl-form input[type=text] { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; margin-bottom: 6px; }
+  .pl-hint { color: var(--vm-text-3); font-size: 12px; }
+  .pl-empty { color: var(--vm-text-3); text-align: center; padding: 24px 0; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries/{id}(id=${tripId})}" th:text="${polls.tripTitle}">Chuyến đi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Bình chọn</span>
+    </nav>
+
+    <div class="pl-head">
+      <div>
+        <h1>Bình chọn nhóm</h1>
+        <p class="pl-sub">Cả nhóm cùng chọn: mỗi người một phiếu, bỏ phiếu lại sẽ đổi lựa chọn.</p>
+      </div>
+    </div>
+
+    <nav class="pl-tabs">
+      <a th:href="@{/trips/{id}/chat(id=${tripId})}">Trò chuyện</a>
+      <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}">Đề xuất hoạt động</a>
+      <a class="on" th:href="@{/trips/{id}/group/polls(id=${tripId})}">Bình chọn</a>
+      <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}">Checklist</a>
+      <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}">Chi tiêu</a>
+    </nav>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <!-- UC073 Edit poll (only while nobody has voted) -->
+    <div class="pl-box" th:if="${editPollId != null}">
+      <h2>Sửa bình chọn</h2>
+      <form class="pl-form" th:action="@{/trips/{t}/group/polls/{p}/edit(t=${tripId},p=${editPollId})}" method="post" th:object="${editForm}">
+        <label for="edit-question">Câu hỏi</label>
+        <input id="edit-question" type="text" th:field="*{question}" maxlength="300" required>
+        <label>Các lựa chọn</label>
+        <div class="pl-options">
+          <input type="text" th:each="o, st : *{options}" th:name="|options[${st.index}]|" th:value="${o}" maxlength="200"
+                 th:placeholder="|Lựa chọn ${st.count}|">
+        </div>
+        <button class="pl-link pl-add" type="button">+ Thêm lựa chọn</button>
+        <div class="pl-tools">
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu</button>
+          <a class="vm-btn vm-btn--ghost vm-btn--sm" th:href="@{/trips/{t}/group/polls(t=${tripId})}">Hủy</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- UC072 Create poll -->
+    <details class="pl-box" th:open="${openForm != null}" th:if="${editPollId == null}">
+      <summary style="cursor: pointer; font-weight: 600;">+ Tạo bình chọn</summary>
+      <form class="pl-form" th:action="@{/trips/{t}/group/polls(t=${tripId})}" method="post" th:object="${form}">
+        <label for="question">Câu hỏi</label>
+        <input id="question" type="text" th:field="*{question}" maxlength="300" required placeholder="Ví dụ: Tối thứ bảy ăn ở đâu?">
+        <span class="pl-hint">Tối đa 300 ký tự.</span>
+        <label>Các lựa chọn</label>
+        <div class="pl-options">
+          <input type="text" th:each="o, st : *{options}" th:name="|options[${st.index}]|" th:value="${o}" maxlength="200"
+                 th:placeholder="|Lựa chọn ${st.count}|">
+        </div>
+        <span class="pl-hint">Ít nhất 2 lựa chọn khác nhau, mỗi lựa chọn tối đa 200 ký tự.</span><br>
+        <button class="pl-link pl-add" type="button">+ Thêm lựa chọn</button>
+        <div class="pl-tools">
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Tạo bình chọn</button>
+        </div>
+      </form>
+    </details>
+
+    <!-- UC071 View polls -->
+    <p class="pl-empty pl-box" th:if="${#lists.isEmpty(polls.polls)}">Chưa có bình chọn nào. Hãy tạo bình chọn đầu tiên cho nhóm.</p>
+
+    <div class="pl-box" th:each="p : ${polls.polls}" th:id="|poll-${p.id}|">
+      <h2>
+        <span th:text="${p.question}">Câu hỏi</span>
+        <span class="pl-tag pl-tag--open" th:if="${p.open()}">Đang mở</span>
+        <span class="pl-tag pl-tag--closed" th:unless="${p.open()}">Đã đóng</span>
+      </h2>
+      <div class="pl-meta">
+        <span th:text="|${p.creatorName} tạo lúc ${#temporals.format(p.createdAt, 'HH:mm dd/MM/yyyy')}|">An tạo lúc ...</span>
+        · <span th:text="|${p.totalVotes} phiếu|">0 phiếu</span>
+        <span th:if="${p.closedAt != null}" th:text="| · đóng lúc ${#temporals.format(p.closedAt, 'HH:mm dd/MM/yyyy')}|"></span>
+      </div>
+
+      <!-- UC076 Vote: radio per choice while OPEN; results only when CLOSED -->
+      <form th:action="@{/trips/{t}/group/polls/{id}/vote(t=${tripId},id=${p.id})}" method="post">
+        <div class="pl-opt" th:each="c : ${p.options}" th:classappend="${(c.mine ? 'mine ' : '') + (c.leading ? 'leading' : '')}">
+          <div class="pl-bar" th:style="|width: ${c.percent}%|"></div>
+          <input type="radio" name="optionId" th:id="|opt-${c.id}|" th:value="${c.id}" th:checked="${c.mine}"
+                 th:if="${p.open()}" required>
+          <label th:for="|opt-${c.id}|" th:text="${c.text}">Lựa chọn</label>
+          <span class="pl-count" th:text="|${c.votes} phiếu · ${c.percent}%|">0 phiếu · 0%</span>
+        </div>
+        <div class="pl-tools">
+          <button th:if="${p.open()}" class="vm-btn vm-btn--primary vm-btn--sm" type="submit"
+                  th:text="${p.myOptionId == null} ? 'Bỏ phiếu' : 'Đổi lựa chọn'">Bỏ phiếu</button>
+          <span class="pl-hint" th:if="${p.myOptionId != null}">Bạn đã bỏ phiếu.</span>
+        </div>
+      </form>
+
+      <!-- UC073 – UC075: creator or Trip Owner (also checked in PollService) -->
+      <div class="pl-tools" th:if="${p.canManage}">
+        <a class="pl-link" th:if="${p.canEdit}" th:href="@{/trips/{t}/group/polls/{id}/edit(t=${tripId},id=${p.id})}">Sửa</a>
+        <form th:if="${p.open()}" th:action="@{/trips/{t}/group/polls/{id}/close(t=${tripId},id=${p.id})}" method="post"
+              onsubmit="return confirm('Đóng bình chọn? Sau khi đóng sẽ không nhận thêm phiếu.');">
+          <button class="pl-link" type="submit">Đóng bình chọn</button>
+        </form>
+        <form th:action="@{/trips/{t}/group/polls/{id}/delete(t=${tripId},id=${p.id})}" method="post"
+              onsubmit="return confirm('Bạn có chắc chắn muốn xóa bình chọn này? Thao tác không thể hoàn tác.');">
+          <button class="pl-link pl-link--danger" type="submit">Xóa</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
 <script>
-    const openBtn = document.getElementById('open-modal-btn');
-    const closeBtn = document.getElementById('close-modal-btn');
-    const cancelBtn = document.getElementById('cancel-modal-btn');
-    const submitBtn = document.getElementById('submit-modal-btn');
-    const modal = document.getElementById('create-poll-modal');
-
-    if (openBtn && modal) {
-      openBtn.addEventListener('click', () => {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      });
-    }
-
-    const closeModal = () => {
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    };
-
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-    if (submitBtn) {
-      submitBtn.addEventListener('click', () => {
-        closeModal();
-      });
-    }
-
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) closeModal();
-      });
-    }
-  </script>
-</div></main><footer class="w-full bg-surface-container-lowest mt-auto shadow-[0_-1px_8px_rgba(0,0,0,0.03)]"><div class="max-w-[1440px] mx-auto px-margin py-space-xl flex flex-col md:flex-row items-center justify-between gap-4"><p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">© 2025 VietMate. Nền tảng lên kế hoạch du lịch nhóm thông minh hàng đầu Việt Nam.</p><div class="flex items-center gap-space-lg"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="chinh-sach-bao-mat" href="#">Chính sách bảo mật</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="dieu-khoan-dich-vu" href="#">Điều khoản dịch vụ</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="trung-tam-tro-giup" href="#">Trung tâm trợ giúp</a></div></div></footer></body></html>
+  // "+ Thêm lựa chọn": one more empty option row (the server ignores blank rows)
+  document.querySelectorAll('.pl-add').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('form').querySelector('.pl-options');
+      var n = box.querySelectorAll('input').length;
+      if (n >= 20) return;
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.name = 'options[' + n + ']';
+      input.maxLength = 200;
+      input.placeholder = 'Lựa chọn ' + (n + 1);
+      box.appendChild(input);
+      input.focus();
+    });
+  });
+</script>
+</body>
+</html>

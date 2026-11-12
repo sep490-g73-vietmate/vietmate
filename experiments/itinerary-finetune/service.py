@@ -6,7 +6,8 @@ Env:   GEMINI_API_KEY, QDRANT_URL, QDRANT_API_KEY (from .env), optional AI_SERVI
 
   GET  /health
   POST /places/search  {"province": "Đà Nẵng", "query": "biển, chụp ảnh", "limit": 20}
-  POST /itineraries    {"request": "...", "province": "Đà Nẵng", "days": 3, "budget_vnd": 5000000, "pace": "NORMAL"}
+  POST /itineraries    {"request": "...", "province": "Đà Nẵng", "days": 3, "budget_vnd": 5000000, "pace": "NORMAL",
+                       "adults": 2, "children": 0}
 
 /itineraries answers 200 with the itinerary when it passes every check, 422 with the itinerary and the
 remaining errors when it does not (the backend decides: show with warnings or ask again), 400 for a bad request,
@@ -52,7 +53,8 @@ class Engine:
 
     def itinerary(self, req):
         sc = {"request": req["request"], "province": req["province"], "days": req["days"],
-              "budget_vnd": req["budget_vnd"], "pace": req.get("pace", "NORMAL")}
+              "budget_vnd": req["budget_vnd"], "pace": req.get("pace", "NORMAL"),
+              "adults": req.get("adults", 1), "children": req.get("children", 0)}
         t = time.time()
         cands, method = self.retriever.candidates(sc["province"], req.get("interests") or req["request"], seed=0)
         if not cands:
@@ -89,6 +91,10 @@ def check_itinerary_request(b):
         return "'days' must be 1-10"
     if b["budget_vnd"] <= 0:
         return "'budget_vnd' must be positive"
+    if not isinstance(b.get("adults", 1), int) or not 1 <= b.get("adults", 1) <= 50:
+        return "'adults' must be 1-50"
+    if not isinstance(b.get("children", 0), int) or not 0 <= b.get("children", 0) <= 50:
+        return "'children' must be 0-50"
     if b.get("pace", "NORMAL") not in PACES:
         return f"'pace' must be one of {PACES}"
     return None

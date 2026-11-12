@@ -3,7 +3,7 @@
 The prompt built here is the one the fine-tuned model sees in training and in the app, so the backend must
 build the same text (see README, "Prompt contract").
 """
-import json, os, random, re
+import json, math, os, random, re
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +18,9 @@ TYPE_LABEL = {
 # session -> allowed [start, end] of an activity
 SESSIONS = {"MORNING": ("05:30", "11:30"), "AFTERNOON": ("11:00", "18:00"), "EVENING": ("17:00", "23:00")}
 EVENING_ONLY = re.compile(r"chợ đêm|phố đi bộ|bar\b|pub\b|night", re.I)
+MAX_HOP_KM = 25   # two activities in a row further apart than this (straight line) make the day unrealistic
+PRICE_LEVEL = {"PRICE_LEVEL_FREE": "miễn phí", "PRICE_LEVEL_INEXPENSIVE": "rẻ", "PRICE_LEVEL_MODERATE": "vừa phải",
+               "PRICE_LEVEL_EXPENSIVE": "đắt", "PRICE_LEVEL_VERY_EXPENSIVE": "rất đắt"}
 
 SYSTEM_PROMPT = (
     "Bạn là trợ lý lập lịch trình du lịch của VietMate. Chỉ dùng các địa điểm trong danh sách ứng viên, "
@@ -25,7 +28,9 @@ SYSTEM_PROMPT = (
     "mỗi ngày có bữa trưa và bữa tối ở địa điểm loại nhà hàng nếu danh sách có. Không xếp một địa điểm hai lần. "
     "Tôn trọng giờ mở cửa nếu có. Mỗi ngày chỉ di chuyển giữa tối đa 2 khu vực (trường area), "
     "các điểm liên tiếp nên cùng area để không mất nhiều thời gian đi lại. "
-    "estimated_cost là chi phí ước tính bằng VND cho cả nhóm; tổng không vượt ngân sách. "
+    "estimated_cost là chi phí bằng VND cho cả nhóm: địa điểm có ticket_price_vnd (giá vé một người) thì lấy đúng "
+    "giá đó nhân số người; nhà hàng dựa vào price_range hoặc price_level; không có thông tin giá thì ước tính và "
+    "ghi \"(ước tính)\" trong reason. Tổng không vượt ngân sách. "
     "Chỉ trả về một đối tượng JSON đúng cấu trúc: {\"title\", \"summary\", \"days\": [{\"day\", \"theme\", "
     "\"activities\": [{\"session\", \"start_time\", \"end_time\", \"place_id\", \"place_name\", \"estimated_cost\", "
     "\"reason\"}]}], \"total_estimated_cost\", \"notes\"}. Không viết gì ngoài JSON."
@@ -65,7 +70,25 @@ def candidate_view(p):
     v["description"] = desc
     if p.get("open_time") and p.get("close_time"):
         v["open_hours"] = f"{p['open_time']}-{p['close_time']}"
+    # filled by apply_place_data.py (Google Places + ticket prices checked by the team); absent = unknown
+    if p.get("ticket_price") is not None:
+        v["ticket_price_vnd"] = p["ticket_price"]
+    if p.get("price_range") and any(p["price_range"]):
+        v["price_range"] = p["price_range"]
+    elif p.get("price_level") in PRICE_LEVEL:
+        v["price_level"] = PRICE_LEVEL[p["price_level"]]
+    if p.get("latitude") is not None:
+        v["lat"], v["lng"] = round(p["latitude"], 4), round(p["longitude"], 4)
+    if p.get("rating"):
+        v["rating"] = p["rating"]
     return v
+
+
+def km(a, b):
+    """Straight-line distance between two places with coordinates (haversine)."""
+    la1, lo1, la2, lo2 = map(math.radians, (a["latitude"], a["longitude"], b["latitude"], b["longitude"]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))
 
 
 def _words(text):
@@ -123,7 +146,8 @@ def retrieve(places, province, interests, k=20, restaurants=6, seed=0, days=3):
 
 def user_prompt(scenario, candidates):
     return (f"Yêu cầu của khách: {scenario['request']}\n"
-            f"Số ngày: {scenario['days']}. Ngân sách: {scenario['budget_vnd']} VND cho cả nhóm "
+            f"Số ngày: {scenario['days']}. Số người: {scenario.get('adults', 1)} người lớn, "
+            f"{scenario.get('children', 0)} trẻ em. Ngân sách: {scenario['budget_vnd']} VND cho cả nhóm "
             f"(không gồm vé máy bay, khách sạn).\n"
             f"Danh sách địa điểm ứng viên (JSON):\n"
             f"{json.dumps([candidate_view(p) for p in candidates], ensure_ascii=False)}")
@@ -169,7 +193,7 @@ def validate(output, scenario, candidates):
         acts = day.get("activities") or []
         if day.get("day") != d_i:
             errors.append(f"day {d_i}: numbered {day.get('day')}")
-        meals, last_end, last_session = 0, -1, -1
+        meals, last_end, last_session, prev = 0, -1, -1, None
         prev_area, area_path = None, []
         for a in acts:
             where = f"day {d_i} {a.get('place_id')}"
@@ -210,11 +234,20 @@ def validate(output, scenario, candidates):
             if EVENING_ONLY.search(p["name"]) and s != "EVENING":
                 errors.append(f"{where}: '{p['name']}' only makes sense in the evening")
             meals += p["place_type"] == "RESTAURANT"
+            if prev is not None and p.get("latitude") is not None and prev.get("latitude") is not None:
+                d = km(prev, p)
+                if d > MAX_HOP_KM:
+                    errors.append(f"{where}: {d:.0f} km from the previous place (max {MAX_HOP_KM})")
+            prev = p
             cost = a.get("estimated_cost")
             if not isinstance(cost, int) or cost < 0:
                 errors.append(f"{where}: estimated_cost {cost}")
             else:
                 total += cost
+                # adults pay at least the known ticket price (children may pay less, so they are not counted)
+                need = (p.get("ticket_price") or 0) * scenario.get("adults", 1)
+                if cost < need:
+                    errors.append(f"{where}: cost {cost} below the ticket price {p['ticket_price']} x {scenario.get('adults', 1)}")
         # travel: at most one change of area per day (A -> B), never A -> B -> A or a third area
         if len(area_path) > 2:
             errors.append(f"day {d_i}: moves between too many areas ({' -> '.join(area_path)}), "
