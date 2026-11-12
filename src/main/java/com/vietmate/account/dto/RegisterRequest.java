@@ -25,10 +25,12 @@ public class RegisterRequest {
     @Size(max = 100, message = "{error.fullName.size}")
     private String fullName;
 
-    @NotBlank(message = "{error.username.required}")
-    @Size(min = 3, max = 50, message = "{error.username.size}")
+    /**
+     * Account handle (@an.nguyen) used to invite or suggest a member. Sign-in uses the e-mail, so the
+     * register form no longer asks for it (Bắc, 12/11/2026): when empty it is made from the e-mail.
+     */
     @Pattern(
-        regexp = "^[a-zA-Z0-9._]{3,50}$",
+        regexp = "^$|^[a-zA-Z0-9._]{3,50}$",
         message = "{error.username.format}"
     )
     private String username;

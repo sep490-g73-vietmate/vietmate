@@ -71,6 +71,29 @@ public class AuthServiceImpl implements AuthService {
         this.emailService = emailService;
     }
 
+    /**
+     * Handle made from the part of the e-mail before '@': letters, digits, dots and underscores only,
+     * 3 – 40 characters, with a number added when it is already taken (an.nguyen, an.nguyen2 ...).
+     */
+    String handleFromEmail(String email) {
+        String local = email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
+        String base = java.text.Normalizer.normalize(local, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").replace('đ', 'd').toLowerCase()
+                .replaceAll("[^a-z0-9._]+", ".").replaceAll("\\.{2,}", ".").replaceAll("^[._]+|[._]+$", "");
+        if (base.length() < 3) {
+            base = (base + "user").substring(0, Math.max(3, base.length()));
+            if (base.length() < 3) base = "user";
+        }
+        if (base.length() > 40) {
+            base = base.substring(0, 40);
+        }
+        String candidate = base;
+        for (int i = 2; userRepository.existsByUsername(candidate); i++) {
+            candidate = base + i;
+        }
+        return candidate;
+    }
+
     @Override
     @Transactional
     public User register(RegisterRequest request) {
@@ -85,7 +108,8 @@ public class AuthServiceImpl implements AuthService {
 
         String username = request.getUsername() != null ? request.getUsername().trim().toLowerCase() : "";
         if (username.isEmpty()) {
-            throw new IllegalArgumentException("Tên đăng nhập không được để trống.");
+            // Sign-in uses the e-mail; the handle used to invite a member is made from it (Bắc, 12/11/2026).
+            username = handleFromEmail(email);
         }
         if (!USERNAME_PATTERN.matcher(username).matches()) {
             throw new IllegalArgumentException("Tên đăng nhập không hợp lệ (chỉ gồm chữ cái, chữ số, dấu chấm hoặc gạch dưới).");

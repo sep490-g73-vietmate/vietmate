@@ -133,7 +133,7 @@ public class ItineraryServiceImpl implements ItineraryService {
         f.setPartySize(t.getPartySize() == null ? 1 : t.getPartySize().intValue());
         f.setBudgetFromTotal(t.getBudget(), f.getPartySize());
         f.setTravelStyle(t.getTravelStyle());
-        f.setInterests(t.getInterests());
+        f.setInterests(InterestText.plain(t.getInterests()));
         return f;
     }
 

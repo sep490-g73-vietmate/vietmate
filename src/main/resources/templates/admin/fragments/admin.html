@@ -71,20 +71,20 @@
      Fixed on wide screens, a scrollable row on phones; the advertising sub-pages are listed under "Quảng cáo". */-->
 <aside class="ad-side" th:fragment="tabs(active)" data-swap-nav>
   <div class="ad-side__group">Tổng quan</div>
-  <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'"><span>▦</span>Tổng quan</a>
-  <a th:href="@{/admin/analytics}" th:classappend="${active == 'analytics'} ? 'active'"><span>↗</span>Phân tích</a>
+  <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Tổng quan</a>
+  <a th:href="@{/admin/analytics}" th:classappend="${active == 'analytics'} ? 'active'">Phân tích</a>
   <div class="ad-side__group">Doanh thu &amp; quảng cáo</div>
-  <a th:href="@{/admin/revenue}" th:classappend="${active == 'revenue'} ? 'active'"><span>₫</span>Doanh thu</a>
-  <a th:href="@{/admin/advertising/banners}" th:classappend="${active == 'advertising' and (section == null or section == 'banners')} ? 'active'"><span>▭</span>Duyệt banner</a>
-  <a th:href="@{/admin/advertising/payments}" th:classappend="${active == 'advertising' and section == 'payments'} ? 'active'"><span>✓</span>Duyệt thanh toán</a>
-  <a th:href="@{/admin/advertising/running}" th:classappend="${active == 'advertising' and section == 'running'} ? 'active'"><span>▶</span>Banner đang chạy</a>
-  <a th:href="@{/admin/advertising/prices}" th:classappend="${active == 'advertising' and section == 'prices'} ? 'active'"><span>≡</span>Bảng giá</a>
+  <a th:href="@{/admin/revenue}" th:classappend="${active == 'revenue'} ? 'active'">Doanh thu</a>
+  <a th:href="@{/admin/advertising/banners}" th:classappend="${active == 'advertising' and (section == null or section == 'banners')} ? 'active'">Duyệt banner</a>
+  <a th:href="@{/admin/advertising/payments}" th:classappend="${active == 'advertising' and section == 'payments'} ? 'active'">Duyệt thanh toán</a>
+  <a th:href="@{/admin/advertising/running}" th:classappend="${active == 'advertising' and section == 'running'} ? 'active'">Banner đang chạy</a>
+  <a th:href="@{/admin/advertising/prices}" th:classappend="${active == 'advertising' and section == 'prices'} ? 'active'">Bảng giá</a>
   <div class="ad-side__group">Người dùng</div>
-  <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'"><span>☺</span>Người dùng</a>
-  <a th:href="@{/admin/id-verifications}" th:classappend="${active == 'verifications'} ? 'active'"><span>⚑</span>Xác minh danh tính</a>
+  <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Người dùng</a>
+  <a th:href="@{/admin/id-verifications}" th:classappend="${active == 'verifications'} ? 'active'">Xác minh danh tính</a>
   <div class="ad-side__group">Kiểm duyệt</div>
-  <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'"><span>!</span>Báo cáo vi phạm</a>
-  <a th:href="@{/admin/report-categories}" th:classappend="${active == 'categories'} ? 'active'"><span>#</span>Danh mục vi phạm</a>
+  <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">Báo cáo vi phạm</a>
+  <a th:href="@{/admin/report-categories}" th:classappend="${active == 'categories'} ? 'active'">Danh mục vi phạm</a>
 </aside>
 
 <!--/* Time filter of the overview and analytics pages. */-->

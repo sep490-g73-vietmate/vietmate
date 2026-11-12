@@ -51,7 +51,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         TripCriteria c = criteriaService.find(tripId).orElse(null);
         if (c == null) {
             f.setTravelStyle(trip.getTravelStyle());
-            f.setInterests(trip.getInterests());
+            f.setInterests(InterestText.plain(trip.getInterests()));
             int free = (trip.getPartySize() == null ? 1 : trip.getPartySize()) - (int) permissionService.activeMemberCount(tripId);
             f.setOpenSlots(Math.max(1, free));
             return f;
@@ -62,7 +62,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         f.setGender(c.getGender());
         f.setMinBudget(c.getMinBudget());
         f.setMaxBudget(c.getMaxBudget());
-        f.setInterests(c.getInterests());
+        f.setInterests(InterestText.plain(c.getInterests()));
         f.setTravelStyle(c.getTravelStyle() == null ? null : TripTravelStyle.valueOf(c.getTravelStyle()));
         return f;
     }

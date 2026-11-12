@@ -199,14 +199,29 @@ class AuthServiceTest {
         verify(authTokenRepository, never()).save(any(AuthToken.class));
     }
 
+    @Test
+    @DisplayName("Đăng ký không nhập tên tài khoản: hệ thống tạo từ email, thêm số khi đã có người dùng")
+    void testRegisterMakesHandleFromEmail() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername("");
+        request.setEmail("Trần.Bình+test@gmail.com");
+        when(userRepository.existsByEmail(any())).thenReturn(false);
+        when(userRepository.existsByUsername("tran.binh.test")).thenReturn(true);
+        when(userRepository.existsByUsername("tran.binh.test2")).thenReturn(false);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        User result = authService.register(request);
+
+        assertThat(result.getUsername()).isEqualTo("tran.binh.test2");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
-            "",
             "ab",
             "bad space",
             "user@name!"
     })
-    @DisplayName("Đăng ký thất bại khi tên đăng nhập trống hoặc sai định dạng")
+    @DisplayName("Đăng ký thất bại khi tên tài khoản nhập vào sai định dạng")
     void testRegisterInvalidUsernameFormat(String badUsername) {
         RegisterRequest request = buildValidRegisterRequest();
         request.setUsername(badUsername);

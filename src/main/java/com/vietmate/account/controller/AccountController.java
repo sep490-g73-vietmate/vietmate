@@ -109,7 +109,9 @@ public class AccountController {
             if (msg != null && msg.contains("Email")) {
                 bindingResult.rejectValue("email", "MSG10", msg);
             } else if (msg != null && msg.contains("Tên đăng nhập")) {
+                // The form has no username field any more (made from the e-mail): show the message at the top.
                 bindingResult.rejectValue("username", "MSG11", msg);
+                model.addAttribute("errorMessage", msg);
             } else if (msg != null && msg.contains("Mật khẩu xác nhận")) {
                 bindingResult.rejectValue("confirmPassword", "MSG13", msg);
             } else if (msg != null && msg.contains("Mật khẩu")) {
