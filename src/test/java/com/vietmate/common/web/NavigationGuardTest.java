@@ -35,6 +35,24 @@ class NavigationGuardTest {
     }
 
     @Test
+    void guestBrowsingPublicPagesForgetsTheOldSavedPage() throws Exception {   // DEF-35
+        org.springframework.mock.web.MockHttpSession session = new org.springframework.mock.web.MockHttpSession();
+        mockMvc.perform(get("/account/profile").session(session)).andExpect(status().is3xxRedirection());
+        org.assertj.core.api.Assertions.assertThat(session.getAttribute("SPRING_SECURITY_SAVED_REQUEST")).isNotNull();
+        mockMvc.perform(get("/discover").session(session)).andExpect(status().isOk());
+        org.assertj.core.api.Assertions.assertThat(session.getAttribute("SPRING_SECURITY_SAVED_REQUEST")).isNull();
+    }
+
+    @Test
+    void accountPagesKeepTheSavedPageForTheInvitationFlow() throws Exception {   // DEF-35
+        org.springframework.mock.web.MockHttpSession session = new org.springframework.mock.web.MockHttpSession();
+        mockMvc.perform(get("/invitations/abc").session(session)).andExpect(status().is3xxRedirection());
+        mockMvc.perform(get("/sign-in").session(session)).andExpect(status().isOk());
+        mockMvc.perform(get("/register").session(session)).andExpect(status().isOk());
+        org.assertj.core.api.Assertions.assertThat(session.getAttribute("SPRING_SECURITY_SAVED_REQUEST")).isNotNull();
+    }
+
+    @Test
     void signedInAdminIsSentToTheAdminPages() throws Exception {
         mockMvc.perform(get("/").with(user("admin@vietmate.vn").roles("ADMIN")))
                 .andExpect(redirectedUrl("/admin"));
