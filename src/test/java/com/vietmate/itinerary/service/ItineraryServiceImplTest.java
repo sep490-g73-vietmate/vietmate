@@ -275,6 +275,17 @@ class ItineraryServiceImplTest {
     }
 
     @Test
+    void addActivityRejectsEndEqualToStart() {
+        ownerOf(trip(1));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("X");
+        f.setStartTime(LocalTime.of(9, 0));
+        f.setEndTime(LocalTime.of(9, 0));
+
+        assertThatThrownBy(() -> service.addActivity(TRIP, 100L, OWNER, f)).isInstanceOf(ItineraryRuleException.class);
+    }
+
+    @Test
     void reorderFollowsTheDraggedOrderAndReflowsTheTimes() {
         Trip t = trip(1);
         ItineraryDay day = t.getDays().get(0);
@@ -440,6 +451,58 @@ class ItineraryServiceImplTest {
 
         assertThatThrownBy(() -> service.saveTransport(TRIP, 1L, OWNER, f)).isInstanceOf(ItineraryRuleException.class);
         assertThat(a.getTransport()).isNull();
+    }
+
+    @Test
+    void saveTransportRejectsArrivalEqualToDeparture() {
+        Trip t = trip(1);
+        Activity a = activity(t.getDays().get(0), 1, 1, null, null);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        TransportForm f = new TransportForm();
+        f.setVehicleType(VehicleType.CAR);
+        f.setDepartureTime(LocalDate.of(2026, 11, 1).atTime(9, 0));
+        f.setArrivalTime(LocalDate.of(2026, 11, 1).atTime(9, 0));
+
+        assertThatThrownBy(() -> service.saveTransport(TRIP, 1L, OWNER, f)).isInstanceOf(ItineraryRuleException.class);
+        assertThat(a.getTransport()).isNull();
+    }
+
+    @Test
+    void saveTransportRejectsOverlapWithALockedActivity() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "12:00", "13:00");
+        Activity locked = activity(day, 2, 2, "14:00", "16:00");
+        locked.setLocked(true);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        TransportForm f = new TransportForm();
+        f.setVehicleType(VehicleType.CAR);
+        f.setDepartureTime(LocalDate.of(2026, 11, 1).atTime(14, 30));
+        f.setArrivalTime(LocalDate.of(2026, 11, 1).atTime(15, 30));
+
+        assertThatThrownBy(() -> service.saveTransport(TRIP, 1L, OWNER, f))
+                .isInstanceOf(ItineraryRuleException.class).hasMessageContaining("Stop 2");
+        assertThat(a.getTransport()).isNull();
+    }
+
+    @Test
+    void saveTransportAllowsTimesNextToALockedActivity() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "12:00", "13:00");
+        Activity locked = activity(day, 2, 2, "14:00", "16:00");
+        locked.setLocked(true);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a));
+        TransportForm f = new TransportForm();
+        f.setVehicleType(VehicleType.CAR);
+        f.setDepartureTime(LocalDate.of(2026, 11, 1).atTime(13, 0));
+        f.setArrivalTime(LocalDate.of(2026, 11, 1).atTime(14, 0));
+
+        service.saveTransport(TRIP, 1L, OWNER, f);
+        assertThat(a.getTransport()).isNotNull();
     }
 
     @Test

@@ -8,6 +8,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container" th:with="u=${detail.user}">
+    <aside th:replace="~{admin/fragments/admin :: tabs('users')}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/admin/users}">Người dùng</a><span class="vm-breadcrumb__sep">/</span>
       <span class="vm-breadcrumb__curr" th:text="${u.fullName}">An</span>

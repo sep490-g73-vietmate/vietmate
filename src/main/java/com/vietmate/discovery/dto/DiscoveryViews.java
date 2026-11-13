@@ -41,6 +41,12 @@ public final class DiscoveryViews {
                            BigDecimal budget, int partySize, TripTravelStyle travelStyle, long members, Integer openSlots,
                            Long ownerId, String ownerName, boolean ownerVerified, MatchResult match, boolean favorite,
                            boolean stillPublic) {
+
+        /** Budget of one person (group total / party size), the amount the pages show first; null when not set. */
+        public BigDecimal perPerson() {
+            return budget == null ? null
+                    : budget.divide(BigDecimal.valueOf(Math.max(1, partySize)), 0, java.math.RoundingMode.HALF_UP);
+        }
     }
 
     /** Public criteria of a trip, as shown to travelers (SCR-23). */

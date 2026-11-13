@@ -108,7 +108,7 @@ public class AccountController {
             String msg = ex.getMessage();
             if (msg != null && msg.contains("Email")) {
                 bindingResult.rejectValue("email", "MSG10", msg);
-            } else if (msg != null && msg.contains("Tên đăng nhập")) {
+            } else if (msg != null && msg.contains("Tên tài khoản")) {
                 bindingResult.rejectValue("username", "MSG11", msg);
             } else if (msg != null && msg.contains("Mật khẩu xác nhận")) {
                 bindingResult.rejectValue("confirmPassword", "MSG13", msg);

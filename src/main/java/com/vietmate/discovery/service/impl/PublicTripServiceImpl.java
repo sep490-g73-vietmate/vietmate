@@ -102,8 +102,12 @@ public class PublicTripServiceImpl implements PublicTripService {
             default -> Sort.by("startDate").and(Sort.by("id"));
         };
         PageRequest p = PageRequest.of(Math.max(page, 0), PAGE_SIZE, sort);
-        Page<Trip> trips = tripQuery.search(today, text, filter.from(), filter.to(), filter.style(), filter.minBudget(),
-                filter.maxBudget(), filter.minRating(), p);
+        // "Ngân sách thấp" sorts by the budget of one person (group total / party size), Bắc 12/11/2026
+        Page<Trip> trips = "budget".equals(filter.sort())
+                ? tripQuery.searchCheapestPerPerson(today, text, filter.from(), filter.to(), filter.style(), filter.minBudget(),
+                        filter.maxBudget(), filter.minRating(), PageRequest.of(Math.max(page, 0), PAGE_SIZE))
+                : tripQuery.search(today, text, filter.from(), filter.to(), filter.style(), filter.minBudget(),
+                        filter.maxBudget(), filter.minRating(), p);
         return new PageImpl<>(cards(trips.getContent(), viewerId, true), p, trips.getTotalElements());
     }
 

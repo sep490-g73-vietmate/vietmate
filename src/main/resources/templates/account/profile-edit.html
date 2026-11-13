@@ -198,22 +198,9 @@
 
             <!-- Mức ngân sách & Ngân sách dự kiến -->
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
-              <div class="vm-field">
-                <label for="budgetLevel" class="vm-field__label">
-                  Mức ngân sách thường chọn
-                </label>
-                <select id="budgetLevel" th:field="*{budgetLevel}" class="vm-input">
-                  <option value="">-- Chọn mức ngân sách --</option>
-                  <option th:each="bl : ${budgetLevels}" th:value="${bl}"
-                          th:text="${bl.name() == 'LOW' ? 'Tiết kiệm (Budget)' : (bl.name() == 'MEDIUM' ? 'Tiêu chuẩn / Vừa phải (Mid-range)' : 'Cao cấp (Luxury)')}">
-                    Tiêu chuẩn
-                  </option>
-                </select>
-              </div>
-
               <div class="vm-field" th:classappend="${#fields.hasErrors('budget')} ? 'vm-field--error' : ''">
                 <label for="budget" class="vm-field__label">
-                  Ngân sách dự kiến (VND / chuyến)
+                  Ngân sách của bạn cho một chuyến (VND)
                 </label>
                 <input type="number" id="budget" th:field="*{budget}" class="vm-input" placeholder="Ví dụ: 5000000" min="0" step="50000">
                 <div class="vm-field__error" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}">

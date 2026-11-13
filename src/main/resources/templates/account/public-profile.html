@@ -90,7 +90,7 @@
           <p class="pp-sec" style="margin: 0;">Phong cách, ngân sách &amp; sở thích</p>
           <div class="pp-chips">
             <span class="pp-chip">Phong cách: <b th:text="${profile.travelStyleFormatted}">Khám phá</b></span>
-            <span class="pp-chip">Ngân sách: <b th:text="${profile.budgetLevelFormatted}">Tiết kiệm</b></span>
+            <span class="pp-chip" th:if="${profile.budgetLevel != null}">Ngân sách: <b th:text="${profile.budgetLevelFormatted}">Tiết kiệm</b></span>
             <span class="pp-chip" th:each="interest : ${profile.interests}" th:text="${interest}">Trekking</span>
             <span class="pp-chip" th:if="${profile.interests == null or profile.interests.isEmpty()}">Chưa thiết lập sở thích</span>
           </div>

@@ -71,8 +71,11 @@
     <span th:text="${c.destination}">Hà Giang</span>
     <span th:text="${#temporals.format(c.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')} + ' (' + ${c.days} + ' ngày)'">01/11 – 04/11</span>
   </div>
+  <div class="vm-price" th:if="${c.budget != null}">
+    <b><span data-count th:data-count="${c.perPerson()}" th:text="${#numbers.formatInteger(c.perPerson(), 1, 'POINT')}">1.200.000</span> đ</b><span>/ người</span>
+    <small th:text="'Cả nhóm ' + ${c.partySize} + ' người: ' + ${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ'">Cả nhóm 5 người: 6.000.000 đ</small>
+  </div>
   <div class="dc-meta">
-    <span th:if="${c.budget != null}" th:text="${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ'">6.000.000 đ</span>
     <span th:text="${c.members} + '/' + ${c.partySize} + ' người'">2/5 người</span>
     <span th:text="${c.openSlots > 0} ? 'Còn ' + ${c.openSlots} + ' chỗ' : 'Đã đủ người'">Còn 3 chỗ</span>
   </div>

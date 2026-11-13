@@ -50,9 +50,21 @@
         <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
       </div>
       <div>
-        <label for="budget">Ngân sách (đồng)</label>
-        <input id="budget" type="number" min="0" step="1000" th:field="*{budget}">
+        <label for="budget">Ngân sách mỗi người (đồng)</label>
+        <input id="budget" type="number" min="0" step="1000" th:field="*{budgetPerPerson}">
+        <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
         <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
+        <small class="it-sub" id="budgetTotal" style="display:block;margin-top:4px;"></small>
+        <script>
+          (function () {
+            var b = document.getElementById('budget'), n = document.getElementById('partySize'), o = document.getElementById('budgetTotal');
+            function show() {
+              var v = Number(b.value), p = Number(n.value);
+              o.textContent = v > 0 && p > 0 ? 'Cả nhóm ' + p + ' người: ' + (v * p).toLocaleString('vi-VN') + ' đ' : '';
+            }
+            b.addEventListener('input', show); n.addEventListener('input', show); show();
+          })();
+        </script>
       </div>
       <div>
         <label for="travelStyle">Phong cách</label>

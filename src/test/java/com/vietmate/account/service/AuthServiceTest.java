@@ -181,7 +181,7 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("Đăng ký thất bại khi tên đăng nhập đã được sử dụng (MSG11)")
+    @DisplayName("Đăng ký thất bại khi tên tài khoản đã được sử dụng (MSG11)")
     void testRegisterDuplicateUsername() {
         RegisterRequest request = buildValidRegisterRequest();
         request.setUsername("an.nguyen");
@@ -199,21 +199,36 @@ class AuthServiceTest {
         verify(authTokenRepository, never()).save(any(AuthToken.class));
     }
 
+    @Test
+    @DisplayName("Đăng ký không nhập tên tài khoản: hệ thống tạo từ email, thêm số khi đã có người dùng")
+    void testRegisterMakesHandleFromEmail() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setUsername("");
+        request.setEmail("Trần.Bình+test@gmail.com");
+        when(userRepository.existsByEmail(any())).thenReturn(false);
+        when(userRepository.existsByUsername("tran.binh.test")).thenReturn(true);
+        when(userRepository.existsByUsername("tran.binh.test2")).thenReturn(false);
+        when(userRepository.save(any(User.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        User result = authService.register(request);
+
+        assertThat(result.getUsername()).isEqualTo("tran.binh.test2");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
-            "",
             "ab",
             "bad space",
             "user@name!"
     })
-    @DisplayName("Đăng ký thất bại khi tên đăng nhập trống hoặc sai định dạng")
+    @DisplayName("Đăng ký thất bại khi tên tài khoản nhập vào sai định dạng")
     void testRegisterInvalidUsernameFormat(String badUsername) {
         RegisterRequest request = buildValidRegisterRequest();
         request.setUsername(badUsername);
 
         assertThatThrownBy(() -> authService.register(request))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Tên đăng nhập");
+                .hasMessageContaining("Tên tài khoản");
 
         verify(userRepository, never()).save(any(User.class));
     }
@@ -356,17 +371,10 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("W9-3.2: Đăng ký thất bại khi thiếu mức ngân sách hoặc ngân sách âm")
+    @DisplayName("W9-3.2: Đăng ký thất bại khi ngân sách âm (mức ngân sách không còn hỏi trên form)")
     void shouldRejectRegisterWhenBudgetInvalid() {
-        RegisterRequest missingLevel = buildValidRegisterRequest();
-        missingLevel.setBudgetLevel(null);
-
         when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
         when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
-
-        assertThatThrownBy(() -> authService.register(missingLevel))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Vui lòng chọn mức ngân sách.");
 
         RegisterRequest negativeBudget = buildValidRegisterRequest();
         negativeBudget.setBudget(new BigDecimal("-100000"));

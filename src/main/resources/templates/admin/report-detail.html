@@ -8,6 +8,7 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs('reports')}"></aside>
     <nav class="vm-breadcrumb">
       <a th:href="@{/admin/reports}">Báo cáo vi phạm</a><span class="vm-breadcrumb__sep">/</span>
       <span class="vm-breadcrumb__curr" th:text="'#' + ${r.id}">#1</span>

@@ -95,13 +95,13 @@ class TripMemberPagesTest {
 
     @Test
     void aBrokenRuleReturnsToTheMembersPage() throws Exception {
-        doThrow(new MemberRuleException("Không tìm thấy tên đăng nhập này."))
+        doThrow(new MemberRuleException("Không tìm thấy tên tài khoản này."))
                 .when(invitationService).invite(eq(10L), eq(1L), eq("ai"), any(), any());
 
         mockMvc.perform(post("/trips/10/invitations").with(user(EMAIL)).with(csrf()).param("target", "ai"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/trips/10/members"))
-                .andExpect(flash().attribute("errorMessage", "Không tìm thấy tên đăng nhập này."));
+                .andExpect(flash().attribute("errorMessage", "Không tìm thấy tên tài khoản này."));
     }
 
     @Test

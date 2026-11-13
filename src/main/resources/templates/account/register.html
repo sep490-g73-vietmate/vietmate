@@ -159,14 +159,14 @@
             <span class="vm-field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
           </div>
 
-          <!-- Field 2: Tên đăng nhập (SRS UC001 / MSG11) -->
+          <!--/* Field 2: Tên tài khoản (UC001 / MSG11): used to invite members, not to sign in; no "@" so nobody types
+               an e-mail here. Empty = made from the e-mail (Bắc, 12/11/2026). */-->
           <div class="vm-field">
-            <label class="vm-label" for="username">TÊN ĐĂNG NHẬP <span style="color:var(--vm-error)">*</span></label>
-            <div class="vm-input-wrap vm-input-wrap--has-icon">
-              <span class="vm-input__icon-left" style="font-weight:700;font-size:15px;color:var(--vm-text-muted);line-height:1;">@</span>
-              <input class="vm-input" th:field="*{username}" id="username" placeholder="nguyenvana" required autocomplete="username"
-                     th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
-            </div>
+            <label class="vm-label" for="username">TÊN TÀI KHOẢN</label>
+            <input class="vm-input" th:field="*{username}" id="username" placeholder="nguyenvana" autocomplete="username"
+                   pattern="[A-Za-z0-9._]{3,50}" title="3 – 50 ký tự: chữ cái không dấu, chữ số, dấu chấm hoặc gạch dưới"
+                   th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+            <span style="display:block;margin-top:4px;font-size:12px;color:var(--vm-text-muted);">Dùng để bạn bè mời bạn vào chuyến, không dùng để đăng nhập. Để trống thì tạo từ email.</span>
             <span class="vm-field__error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
           </div>
         </div>
@@ -279,21 +279,10 @@
             <span class="vm-field__error" th:if="${#fields.hasErrors('travelStyle')}" th:errors="*{travelStyle}"></span>
           </div>
 
-          <!-- Mức ngân sách & Ngân sách dự kiến -->
+          <!-- Ngân sách của một người cho một chuyến (dùng để tính độ phù hợp với chuyến công khai, GBR-21) -->
           <div class="vm-reg-grid-2" style="margin-top: 14px;">
             <div class="vm-field">
-              <label class="vm-label" for="budgetLevel">MỨC NGÂN SÁCH <span style="color:var(--vm-error)">*</span></label>
-              <select class="vm-input" th:field="*{budgetLevel}" id="budgetLevel" required
-                      th:classappend="${#fields.hasErrors('budgetLevel')} ? 'is-invalid'">
-                <option value="">-- Chọn mức ngân sách --</option>
-                <option th:each="bl : ${budgetLevels}" th:value="${bl}"
-                        th:text="${bl.name() == 'LOW' ? 'Tiết kiệm (Budget)' : (bl.name() == 'MEDIUM' ? 'Tiêu chuẩn (Mid-range)' : 'Cao cấp (Luxury)')}">Tiêu chuẩn</option>
-              </select>
-              <span class="vm-field__error" th:if="${#fields.hasErrors('budgetLevel')}" th:errors="*{budgetLevel}"></span>
-            </div>
-
-            <div class="vm-field">
-              <label class="vm-label" for="budget">NGÂN SÁCH DỰ KIẾN (VND/CHUYẾN) <span style="color:var(--vm-error)">*</span></label>
+              <label class="vm-label" for="budget">NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN (VND) <span style="color:var(--vm-error)">*</span></label>
               <input class="vm-input" type="number" th:field="*{budget}" id="budget" placeholder="Ví dụ: 5000000" min="0" step="50000" required
                      th:classappend="${#fields.hasErrors('budget')} ? 'is-invalid'">
               <span class="vm-field__error" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></span>
