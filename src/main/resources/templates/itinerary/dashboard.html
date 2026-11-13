@@ -1,149 +1,137 @@
 <!DOCTYPE html>
-<!-- SCR-10 Traveler Dashboard. Owner: Bắc. Layout follows the iteration 1 Figma mockup "Bảng điều khiển Du khách":
-     greeting with counts, upcoming trips (UC012), saved draft itineraries, latest notifications (UC018).
-     Preparation progress bars and companions in the mockup are not in the SRS and are left out. -->
+<!-- SCR-10 Traveler Dashboard. Owner: Bắc. W10-3.19 (Bắc 13/11): same look as the landing page, not the mockup –
+     gradient hero, counters, the next trip with a countdown, other trips as cards (UC012), drafts, notifications (UC018). -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Bảng điều khiển')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('dashboard')}"></header>
-<style>
-  .db-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 24px 0 28px; }
-  .db-top h1 { margin: 0; font-size: 34px; }
-  .db-top p { margin: 6px 0 12px; color: var(--vm-text-2); max-width: 620px; }
-  .db-chips { display: flex; gap: 10px; flex-wrap: wrap; }
-  .db-chip { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--vm-text); text-decoration: none; }
-  .db-sec { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
-  .db-sec h2 { margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
-  .db-badge { font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; border-radius: 999px; padding: 2px 10px; }
-  .db-badge--blue { background: #e0e7ff; color: #3730a3; }
-  .db-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 36px; }
-  @media (max-width: 960px) { .db-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 640px) { .db-grid { grid-template-columns: 1fr; } }
-  .db-trip { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-  .db-trip__img { position: relative; height: 150px; background-size: cover; background-position: center; }
-  .db-trip__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.65), transparent 60%); }
-  .db-pill { position: absolute; top: 10px; z-index: 1; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: rgba(255,255,255,.92); color: var(--vm-text); }
-  .db-pill--l { left: 10px; } .db-pill--r { right: 10px; background: #1d4ed8; color: #fff; }
-  .db-trip__name { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 1; color: #fff; }
-  .db-trip__name small { display: block; font-size: 12px; opacity: .9; }
-  .db-trip__name b { font-size: 17px; }
-  .db-trip__body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .db-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--vm-text-2); }
-  .db-days { font-size: 12px; font-weight: 600; background: #e0e7ff; color: #3730a3; border-radius: 6px; padding: 1px 8px; }
-  .db-money { background: var(--vm-bg); border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; font-size: 13px; }
-  .db-money b { color: var(--vm-text); }
-  .db-trip__foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-  .db-saved { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-  .db-saved h3 { margin: 0; font-size: 17px; }
-  .db-saved h3 a { color: inherit; text-decoration: none; }
-  .db-tag { align-self: flex-start; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; border-radius: 6px; padding: 2px 8px; }
-  .db-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .db-two div { background: var(--vm-bg); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--vm-text-3); }
-  .db-two b { display: block; font-size: 14px; color: var(--vm-primary-dark); }
-  .db-saved__foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--vm-text-3); }
-  .db-saved__foot form { margin: 0; }
-  .db-link { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; cursor: pointer; color: var(--vm-primary); text-decoration: none; }
-  .db-link--danger { color: var(--vm-error); }
-  .db-empty { background: var(--vm-surface); border: 1px dashed var(--vm-border); border-radius: 14px; padding: 28px; text-align: center; color: var(--vm-text-2); margin-bottom: 36px; }
-  .db-notes { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; margin-bottom: 12px; }
-  .db-note { display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--vm-border); color: inherit; text-decoration: none; }
-  .db-note:first-child { border-top: 0; }
-  .db-note:hover { background: var(--vm-bg); }
-  .db-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--vm-primary); margin-top: 7px; }
-  .db-note--read .db-dot { background: var(--vm-border); }
-  .db-note p { margin: 0; font-size: 14px; }
-  .db-note small { color: var(--vm-text-3); }
-</style>
 
-<main class="vm-main" style="padding: 8px 0 48px; background: var(--vm-bg);">
-  <div class="vm-container">
-    <div class="db-top">
+<main class="vm-main pg">
+  <section class="pg-hero">
+    <div class="vm-container pg-hero__row">
       <div>
-        <h1 th:text="'Xin chào, ' + ${fullName != null ? fullName : 'bạn'} + ' 👋'">Xin chào, Long 👋</h1>
-        <p>Sẵn sàng cho những hành trình mới cùng gia đình và bạn bè? Lịch trình, chi phí và việc cần làm của cả nhóm ở cùng một chỗ.</p>
-        <div class="db-chips">
-          <a class="db-chip" href="#sap-toi" th:text="'✈ ' + ${upcomingCount} + ' chuyến sắp khởi hành'">✈ 2 chuyến sắp khởi hành</a>
-          <a class="db-chip" href="#da-luu" th:text="'🗂 ' + ${draftCount} + ' lịch trình đã lưu'">🗂 5 lịch trình đã lưu</a>
-          <a class="db-chip" th:href="@{/itineraries}" th:text="'✔ ' + ${completedCount} + ' chuyến đã hoàn thành'">✔ 1 chuyến đã hoàn thành</a>
-          <a class="db-chip" th:href="@{/favorites}" th:text="'♥ ' + ${favoriteCount != null ? favoriteCount : 0} + ' chuyến yêu thích'">♥ 1 chuyến yêu thích</a>
-        </div>
+        <span class="pg-pill" th:text="'📅 Hôm nay ' + ${#temporals.format(today, 'dd/MM/yyyy')}">📅 Hôm nay 13/11/2026</span>
+        <h1>Xin chào, <em th:text="${fullName != null ? fullName : 'bạn'}">Long</em> 👋</h1>
+        <p th:text="${upcomingCount > 0} ? 'Bạn có ' + ${upcomingCount} + ' chuyến đi sắp tới. Lịch trình, chi phí và việc của cả nhóm đều ở đây.' : 'Sẵn sàng cho hành trình mới cùng gia đình và bạn bè? Tạo lịch trình, mời mọi người và chia chi phí ở một nơi.'">Bạn có 2 chuyến đi sắp tới.</p>
       </div>
-      <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new}">+ Tạo chuyến mới</a>
+      <div class="pg-actions">
+        <a class="pg-btn" th:href="@{/itineraries/new}">✈ Tạo chuyến mới</a>
+        <a class="pg-btn pg-btn--ghost" th:href="@{/discover}">Khám phá chuyến đi →</a>
+      </div>
+    </div>
+    <div th:replace="~{common/fragments/page :: wave}"></div>
+  </section>
+
+  <div class="vm-container pg-body">
+    <div class="pg-stats">
+      <a class="pg-stat" href="#sap-toi"><i>✈️</i><div><b data-count th:data-count="${upcomingCount}" th:text="${upcomingCount}">2</b><span>Chuyến sắp đi</span></div></a>
+      <a class="pg-stat" href="#ban-nhap"><i>📝</i><div><b data-count th:data-count="${draftCount}" th:text="${draftCount}">3</b><span>Lịch trình nháp</span></div></a>
+      <a class="pg-stat" th:href="@{/itineraries}"><i>🏁</i><div><b data-count th:data-count="${completedCount}" th:text="${completedCount}">1</b><span>Chuyến đã đi</span></div></a>
+      <a class="pg-stat" th:href="@{/favorites}" th:with="fav=${favoriteCount != null ? favoriteCount : 0}"><i>❤️</i><div><b data-count th:data-count="${fav}" th:text="${fav}">1</b><span>Chuyến yêu thích</span></div></a>
     </div>
 
-    <div class="db-empty" th:unless="${hasItineraries}">
-      <div style="font-size: 32px;">⛵</div>
-      <h2 style="margin: 6px 0;">Bạn chưa có lịch trình nào, hãy tạo chuyến đầu tiên</h2>
-      <p>Lên kế hoạch từng ngày, mời người thân và bạn bè, chia chi phí rõ ràng.</p>
-      <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new}">Tạo chuyến đi ngay</a>
-      <a class="vm-btn vm-btn--secondary" th:href="@{/discover}" style="margin-left: 8px;">Khám phá chuyến đi công khai</a>
-    </div>
-
-    <th:block th:if="${hasItineraries}">
-      <div class="db-sec" id="sap-toi">
-        <h2>Chuyến đi sắp tới <span class="db-badge" th:text="${upcomingCount} + ' chuyến đang hoạt động'">2 chuyến</span></h2>
-        <a th:href="@{/itineraries}" th:text="'Xem tất cả (' + ${itineraryCount} + ') →'">Xem tất cả →</a>
-      </div>
-      <p class="db-empty" style="padding: 18px;" th:if="${#lists.isEmpty(upcoming)}">Chưa có chuyến đi nào sắp tới. Mở một lịch trình nháp hoặc <a th:href="@{/discover}">tìm chuyến công khai</a>.</p>
-      <div class="db-grid" th:unless="${#lists.isEmpty(upcoming)}">
-        <div class="db-trip" th:each="t, st : ${upcoming}">
-          <div class="db-trip__img vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(t.destination.hashCode(), 6)}">
-            <span class="db-pill db-pill--l" th:text="${t.startDate.isAfter(today)} ? '● Còn ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(today, t.startDate)} + ' ngày nữa' : '● Đang diễn ra'">● Còn 5 ngày nữa</span>
-            <span class="db-pill db-pill--r" th:text="${t.owner} ? 'Trưởng nhóm' : 'Thành viên'">Trưởng nhóm</span>
-            <div class="db-trip__name"><small th:text="'📍 ' + ${t.destination}">📍 Hà Giang</small><b th:text="${t.title}">Khám phá Mã Pí Lèng</b></div>
-          </div>
-          <div class="db-trip__body">
-            <div class="db-row">
-              <span th:text="'📅 ' + ${#temporals.format(t.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')}">📅 15/11 – 19/11/2026</span>
-              <span class="db-days" th:text="${t.dayCount()} + 'N' + (${t.dayCount()} - 1) + 'Đ'">5N4Đ</span>
-            </div>
-            <div class="db-money">
-              <span th:text="${t.published} ? 'Chuyến công khai · mỗi người' : 'Ngân sách mỗi người'">Ngân sách mỗi người</span>
-              <b th:if="${t.budget != null}"><span data-count th:data-count="${t.perPerson()}" th:text="${#numbers.formatInteger(t.perPerson(), 1, 'POINT')}">3.690.000</span> đ</b>
-              <b th:if="${t.budget == null}">Chưa đặt</b>
-            </div>
-            <small class="db-total" th:if="${t.budget != null}" th:text="'Cả nhóm ' + ${t.partySize} + ' người: ' + ${#numbers.formatInteger(t.budget, 1, 'POINT')} + ' đ'">Cả nhóm 5 người: 18.450.000 đ</small>
-            <div class="db-trip__foot">
-              <small style="color: var(--vm-text-3);" th:text="${t.status.name() == 'ONGOING'} ? 'Chuyến đang đi' : 'Sắp khởi hành'">Sắp khởi hành</small>
-              <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/itineraries/{id}(id=${t.id})}" th:text="${t.owner} ? 'Vào phòng →' : 'Xem chi tiết ›'">Vào phòng →</a>
-            </div>
+    <div class="db2">
+      <div>
+        <div class="pg-empty" th:unless="${hasItineraries}">
+          <div class="pg-empty__ico">🧭</div>
+          <h3>Bạn chưa có chuyến đi nào</h3>
+          <p>Tạo lịch trình đầu tiên, mời người thân và bạn bè, chia chi phí rõ ràng.</p>
+          <div class="pg-actions">
+            <a class="pg-btn pg-btn--blue" th:href="@{/itineraries/new}">✈ Tạo chuyến đi ngay</a>
+            <a class="vm-btn vm-btn--ghost" th:href="@{/discover}">Xem chuyến công khai</a>
           </div>
         </div>
+
+        <th:block th:if="${hasItineraries}">
+          <div class="pg-sec" id="sap-toi">
+            <h2>Chuyến đi tiếp theo</h2>
+            <a th:href="@{/itineraries}" th:text="'Tất cả lịch trình (' + ${itineraryCount} + ') →'">Tất cả →</a>
+          </div>
+
+          <div class="pg-empty" style="padding: 26px;" th:if="${#lists.isEmpty(upcoming)}">
+            <div class="pg-empty__ico">🗺️</div>
+            <h3>Chưa có chuyến nào sắp khởi hành</h3>
+            <p>Mở một bản nháp để hoàn thiện, hoặc tìm một chuyến công khai để tham gia.</p>
+            <div class="pg-actions"><a class="pg-btn pg-btn--blue" th:href="@{/discover}">Khám phá chuyến đi</a></div>
+          </div>
+
+          <a class="db2-next" th:unless="${#lists.isEmpty(upcoming)}" th:with="n=${upcoming[0]}" th:href="@{/itineraries/{id}(id=${n.id})}" style="text-decoration: none; color: inherit;">
+            <div class="db2-next__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(n.destination.hashCode(), 6)}">
+              <span class="tc__chip" style="align-self: flex-start;" th:text="${n.owner} ? '👑 Bạn là trưởng nhóm' : '🙋 Bạn là thành viên'">👑 Bạn là trưởng nhóm</span>
+              <div class="db2-next__count" th:if="${n.startDate.isAfter(today)}">
+                <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(today, n.startDate)}">5</span>
+                <small>ngày nữa là khởi hành</small>
+              </div>
+              <div class="db2-next__count" th:unless="${n.startDate.isAfter(today)}">
+                <span th:text="'Ngày ' + (${T(java.time.temporal.ChronoUnit).DAYS.between(n.startDate, today)} + 1)">Ngày 2</span><span style="font-size: 26px; opacity: .8;" th:text="' / ' + ${n.dayCount()}"> / 4</span>
+                <small>Chuyến đang diễn ra, chúc cả nhóm đi vui!</small>
+              </div>
+            </div>
+            <div class="db2-next__body">
+              <span class="pg-count" style="align-self: flex-start;" th:text="'📍 ' + ${n.destination}">📍 Hà Giang</span>
+              <h3 th:text="${n.title}">Khám phá Mã Pí Lèng</h3>
+              <div class="tc__meta">
+                <span th:text="'📅 ' + ${#temporals.format(n.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(n.endDate, 'dd/MM/yyyy')}">📅 15/11 – 19/11/2026</span>
+                <span th:text="'🗓 ' + ${n.dayCount()} + ' ngày'">🗓 5 ngày</span>
+                <span th:text="'👥 ' + ${n.partySize} + ' người'">👥 5 người</span>
+              </div>
+              <div class="tc__price">
+                <span>Mỗi người</span>
+                <b th:if="${n.budget != null}" th:text="${#numbers.formatInteger(n.perPerson(), 1, 'POINT')} + ' đ'">3.690.000 đ</b>
+                <b th:if="${n.budget == null}" style="color: var(--vm-text-3); font-size: 14px;">Chưa đặt ngân sách</b>
+              </div>
+              <span class="pg-btn pg-btn--blue" style="align-self: flex-start;">Vào chuyến đi →</span>
+            </div>
+          </a>
+
+          <th:block th:if="${#lists.size(upcoming) > 1}">
+            <div class="pg-sec"><h2>Các chuyến sắp tới khác</h2></div>
+            <div class="pg-grid">
+              <th:block th:each="t, st : ${upcoming}" th:if="${!st.first}">
+                <a th:replace="~{itinerary/fragments/cards :: trip(${t}, ${today})}"></a>
+              </th:block>
+            </div>
+          </th:block>
+
+          <div class="pg-sec" id="ban-nhap">
+            <h2>Lịch trình nháp <span class="pg-count" th:text="${draftCount}">3</span></h2>
+            <a th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
+          </div>
+          <p class="pg-empty" style="padding: 20px;" th:if="${#lists.isEmpty(drafts)}">Chưa có bản nháp nào.</p>
+          <div class="db2-drafts" th:unless="${#lists.isEmpty(drafts)}">
+            <a class="db2-draft" th:each="d : ${drafts}" th:href="@{/itineraries/{id}(id=${d.id})}">
+              <span class="db2-draft__ico vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(d.destination.hashCode(), 6)}"
+                    th:text="${#strings.toUpperCase(#strings.substring(d.destination, 0, 1))}">Đ</span>
+              <span><b th:text="${d.title}">Đà Lạt</b>
+                <small th:text="${d.destination} + ' · ' + ${d.dayCount()} + ' ngày' + (${d.budget != null} ? ' · ' + ${#numbers.formatInteger(d.perPerson(), 1, 'POINT')} + ' đ/người' : '')">Đà Lạt · 3 ngày</small></span>
+              <em>›</em>
+            </a>
+          </div>
+        </th:block>
       </div>
 
-      <div class="db-sec" id="da-luu">
-        <h2>Lịch trình đã lưu <span class="db-badge db-badge--blue" th:text="${draftCount} + ' bản nháp'">6 bản nháp</span></h2>
-      </div>
-      <p class="db-empty" style="padding: 18px;" th:if="${#lists.isEmpty(drafts)}">Chưa có lịch trình nháp nào. <a th:href="@{/itineraries/new}">Tạo lịch trình</a></p>
-      <div class="db-grid" th:unless="${#lists.isEmpty(drafts)}">
-        <div class="db-saved" th:each="d : ${drafts}">
-          <span class="db-tag" th:text="${d.destination}">Đà Lạt</span>
-          <h3><a th:href="@{/itineraries/{id}(id=${d.id})}" th:text="${d.title}">Phượt Tà Xùa săn mây</a></h3>
-          <div class="db-two">
-            <div>Mỗi người<b th:text="${d.budget != null} ? ${#numbers.formatInteger(d.perPerson(), 1, 'POINT')} + ' đ' : 'Chưa đặt'">2.500.000 đ</b></div>
-            <div>Thời gian<b th:text="${d.dayCount()} + 'N' + (${d.dayCount()} - 1) + 'Đ · ' + ${#temporals.format(d.startDate, 'dd/MM')}">3N2Đ</b></div>
-          </div>
-          <div class="db-saved__foot">
-            <a class="db-link" th:href="@{/itineraries/{id}(id=${d.id})}">Mở</a>
-            <form th:if="${d.owner}" th:action="@{/itineraries/{id}/delete(id=${d.id})}" method="post" onsubmit="return confirm('Xóa lịch trình này?');">
-              <button class="db-link db-link--danger" type="submit">Xóa</button>
-            </form>
+      <aside>
+        <div class="pg-panel" id="thong-bao">
+          <h3><span>🔔 Thông báo <span class="pg-count" th:if="${unreadNotifications != null and unreadNotifications > 0}" th:text="${unreadNotifications} + ' mới'">2 mới</span></span>
+            <a th:href="@{/notifications}">Xem tất cả</a></h3>
+          <p style="color: var(--vm-text-3); margin: 0;" th:if="${#lists.isEmpty(notifications)}">Chưa có thông báo nào.</p>
+          <a class="db2-note" th:each="n : ${notifications}" th:classappend="${n.read} ? 'db2-note--read'"
+             th:href="${n.link != null and n.link.startsWith('/')} ? @{${n.link}} : @{/notifications}">
+            <i></i>
+            <span><p><b th:if="${n.title != null}" th:text="${n.title} + ' '">Tiêu đề</b><span th:text="${n.content}">Nội dung</span></p>
+              <small th:text="${#temporals.format(n.createdAt, 'HH:mm dd/MM/yyyy')}">20:54 29/10/2026</small></span>
+          </a>
+        </div>
+        <div class="pg-panel">
+          <h3>⚡ Lối tắt</h3>
+          <div class="db2-quick">
+            <a th:href="@{/itineraries}"><i>🗂️</i>Lịch trình của tôi</a>
+            <a th:href="@{/invitations}"><i>💌</i>Lời mời</a>
+            <a th:href="@{/join-requests}"><i>🙋</i>Yêu cầu tham gia</a>
+            <a th:href="@{/favorites}"><i>❤️</i>Yêu thích</a>
           </div>
         </div>
-      </div>
-    </th:block>
-
-    <div class="db-sec" id="thong-bao">
-      <h2>Thông báo gần đây <span class="db-badge db-badge--blue" th:text="${unreadNotifications} + ' chưa đọc'">2 chưa đọc</span></h2>
-    </div>
-    <p class="db-empty" style="padding: 18px;" th:if="${#lists.isEmpty(notifications)}">Chưa có thông báo nào.</p>
-    <div class="db-notes" th:unless="${#lists.isEmpty(notifications)}">
-      <a class="db-note" th:each="n : ${notifications}" th:classappend="${n.read} ? 'db-note--read'"
-         th:href="${n.link != null and n.link.startsWith('/')} ? @{${n.link}} : '#thong-bao'" href="#thong-bao">
-        <span class="db-dot"></span>
-        <span><p><b th:if="${n.title != null}" th:text="${n.title} + ' '">Tiêu đề</b><span th:text="${n.content}">Nội dung</span></p>
-          <small th:text="${#temporals.format(n.createdAt, 'HH:mm dd/MM/yyyy')}">20:54 29/10/2026</small></span>
-      </a>
+      </aside>
     </div>
   </div>
 </main>
