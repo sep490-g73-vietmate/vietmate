@@ -50,7 +50,7 @@
 </style>
 
 <!--/* "86 % phù hợp" in green / amber / red. */-->
-<span th:fragment="match(m)" th:if="${m != null}" class="dc-match"
+<span th:fragment="match(m)" th:if="${m != null and m.percent != null}" class="dc-match"
       th:classappend="${m.percent >= 70} ? 'dc-match--high' : (${m.percent >= 40} ? 'dc-match--mid' : 'dc-match--low')"
       th:text="${m.percent} + '% phù hợp'">86% phù hợp</span>
 
@@ -64,8 +64,8 @@
   <a class="tc__cover vm-cover" th:href="@{/discover/{id}(id=${c.id})}" style="text-decoration: none;"
      th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(c.destination.hashCode(), 6)}">
     <div class="tc__top">
-      <span class="tc__chip" th:if="${c.match != null}"
-            th:classappend="${c.match.percent >= 70} ? 'tc__chip--ok' : (${c.match.percent >= 40} ? 'tc__chip--mid' : 'tc__chip--low')"
+      <span class="tc__chip" th:if="${c.match != null and c.match.percent != null}"
+            th:classappend="${c.match.percent >= 70} ? 'is-ok' : (${c.match.percent >= 40} ? 'is-mid' : 'is-low')"
             th:text="'★ ' + ${c.match.percent} + '% phù hợp'">★ 86% phù hợp</span>
       <span class="tc__chip tc__chip--dark" th:if="${c.travelStyle != null}" th:text="#{${'discovery.style.' + c.travelStyle}}">Cân bằng</span>
       <span class="tc__chip tc__chip--dark" th:unless="${c.stillPublic}">Không còn công khai</span>
