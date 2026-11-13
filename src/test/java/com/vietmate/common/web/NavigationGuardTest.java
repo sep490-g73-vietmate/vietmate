@@ -25,10 +25,12 @@ class NavigationGuardTest {
     }
 
     @Test
-    void signedInTravelerIsSentToTheDashboard() throws Exception {
-        for (String page : new String[] {"/", "/sign-in", "/register", "/forgot-password"}) {
+    void signedInTravelerKeepsTheLandingPageAsHome() throws Exception {
+        mockMvc.perform(get("/").with(user("binh.tran@gmail.com").roles("TRAVELER")))
+                .andExpect(status().isOk());
+        for (String page : new String[] {"/sign-in", "/register", "/forgot-password"}) {
             mockMvc.perform(get(page).with(user("binh.tran@gmail.com").roles("TRAVELER")))
-                    .andExpect(redirectedUrl("/dashboard"));
+                    .andExpect(redirectedUrl("/"));
         }
     }
 

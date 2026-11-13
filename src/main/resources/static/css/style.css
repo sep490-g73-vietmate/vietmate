@@ -2244,7 +2244,8 @@ h1 {
   @keyframes fx-ripple { to { transform: scale(2.4); opacity: 0; } }
 
   .fx-page { animation: fx-page .35s ease both; }
-  @keyframes fx-page { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  /* opacity only: a transform would make the fixed Admin / trip left menus scroll with the page */
+  @keyframes fx-page { from { opacity: 0; } to { opacity: 1; } }
 }
 .ex-hero__total b span { font: inherit; color: inherit; }
 .ex-hero__total small { display: block; font-size: 12px; opacity: .85; margin-top: 2px; }

@@ -54,11 +54,12 @@
   <!-- 2. TRAVELER HEADER (Figma Iter1) -->
   <div class="vm-container vm-header__inner" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <div class="vm-header__left">
-      <a class="vm-brand" th:href="@{/dashboard}">
+      <a class="vm-brand" th:href="@{/}">
         <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
         <span class="vm-brand__text">VietMate</span>
       </a>
       <nav class="vm-nav">
+        <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
         <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
         <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
@@ -114,6 +115,7 @@
   <!-- Mobile Drawer for Traveler -->
   <div class="vm-mobile-menu" id="vmMobileMenuAuth" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <nav class="vm-mobile-nav">
+      <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
       <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
       <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>

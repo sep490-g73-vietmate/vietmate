@@ -7,14 +7,16 @@
   .ad-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
   .ad-sub { color: var(--vm-text-3); margin: 4px 0 0; }
   .ad-side { position: fixed; top: var(--vm-header-h); bottom: 0; left: 0; width: 236px; overflow-y: auto; z-index: 40;
-             background: #0f172a; padding: 16px 12px 24px; box-sizing: border-box; }
-  .ad-side__group { color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 16px 10px 6px; }
+             background: #fff; border-right: 1px solid var(--vm-border); padding: 16px 12px 24px; box-sizing: border-box; }
+  .ad-side__group { color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 16px 10px 6px; }
   .ad-side__group:first-child { margin-top: 0; }
-  .ad-side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #e2e8f0; text-decoration: none; font-size: 14px; font-weight: 500; }
+  .ad-side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #1e293b; text-decoration: none; font-size: 14px; font-weight: 500; }
   .ad-side a span { width: 18px; text-align: center; opacity: .8; }
-  .ad-side a:hover { background: rgba(255, 255, 255, .08); }
+  .ad-side a:hover { background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
   .ad-side a.active { background: var(--vm-primary); color: #fff; }
   body:has(.ad-side) .vm-main, body:has(.ad-side) .vm-footer { margin-left: 236px; }
+  /* Admin header spans the whole width so the logo sits above the left menu */
+  body:has(.ad-side) .vm-header .vm-container { max-width: none; padding-left: 22px; padding-right: 24px; }
   .ad-side ~ .ads-nav { display: none; }
   @media (max-width: 900px) {
     .ad-side { position: static; width: auto; display: flex; gap: 4px; overflow-x: auto; padding: 8px; border-radius: 10px; margin-bottom: 16px; }

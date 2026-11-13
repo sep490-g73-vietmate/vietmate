@@ -361,7 +361,7 @@ class AccountControllerTest {
                         .param("password", "Secret123!")
                         .param("remember-me", "on"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/discover"))
+                .andExpect(redirectedUrl("/"))
                 .andExpect(cookie().exists("remember-me"));
     }
 
