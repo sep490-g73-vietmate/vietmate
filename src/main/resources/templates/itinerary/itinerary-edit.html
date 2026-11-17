@@ -76,7 +76,7 @@
           <span th:if="${it.budget != null}" th:text="'Cả nhóm ' + ${it.partySize} + ' người: ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ'">Cả nhóm 3 người: 6.000.000 đ</span>
         </div>
         <div class="it-stat">
-          <small>🧾 Dự kiến chi mỗi người</small>
+          <small>🧾 Thực chi theo dự kiến / người</small>
           <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ</b>
           <span th:text="${it.partySize} + ' người · cả nhóm ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">3 người · cả nhóm 550.000 đ</span>
         </div>
