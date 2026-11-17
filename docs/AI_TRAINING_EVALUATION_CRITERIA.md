@@ -79,42 +79,73 @@ Lịch trình chỉ được tính điểm ở Tầng 2 khi đã **vượt qua 1
 └──────────────────────────────────────────────────────────────────────┴──────────┘
 ```
 
+> [!IMPORTANT]
+> **Quy tắc trừ điểm không giới hạn trần (Uncapped Deductions) & Sàn điểm 0**:
+> Theo yêu cầu chuẩn hóa kiểm thử AI của hệ thống VietMate:
+> - **Toàn bộ các tiêu chí phụ không khống chế số điểm tối đa được trừ (bỏ mọi trần trừ điểm)**. Mỗi vi phạm phát sinh đều bị trừ điểm lũy kế trực tiếp theo số lần/mức độ vi phạm.
+> - **Điểm của từng nhóm tiêu chí chính và tổng điểm chất lượng có thể bị trừ về mức sàn là 0 điểm**, sử dụng công thức `MAX(0, 10 + SUM(...))` trên thang 10 hoặc `MAX(0, 100 + SUM(...))` trên thang 100 (đảm bảo không xuất hiện điểm âm).
+
 ### 3.1. Độ khớp sở thích & Ngữ cảnh nhóm khách (25 điểm)
-- **Khớp từ khóa sở thích (15đ)**:
+- **Khớp từ khóa sở thích (Q1.1)**:
   - Khách chọn *"Di tích lịch sử, Văn hóa"*: Ưu tiên các điểm bảo tàng, đền chùa, di tích cổ.
   - Khách chọn *"Ẩm thực, Check-in"*: Ưu tiên quán cà phê đẹp, đặc sản nổi tiếng, phố đi bộ.
-- **Phù hợp chân dung du khách (10đ)**:
+  - *Quy tắc trừ*: Trừ 10 điểm trên thang 100 (−1 điểm trên thang 10) cho mỗi hoạt động tham quan không liên quan đến sở thích nào; trừ 30 điểm trên thang 100 (−3 điểm trên thang 10) cho mỗi sở thích bị bỏ qua dù danh sách ứng viên có địa điểm phù hợp (**không giới hạn mức trừ**, điểm nhóm Q1 trừ tối đa về 0).
+- **Phù hợp chân dung du khách (Q1.2)**:
   - *Gia đình có trẻ nhỏ / Người cao tuổi*: Không xếp các hoạt động leo núi hiểm trở, trekking đường rừng, quán bar/pub ồn ào.
   - *Nhóm bạn trẻ*: Ưu tiên các hoạt động năng động, trải nghiệm khám phá, chợ đêm.
+  - *Quy tắc trừ*: Trừ 30 điểm trên thang 100 (−3 điểm trên thang 10) cho mỗi hoạt động không hợp nhóm khách; trừ 20 điểm trên thang 100 (−2 điểm trên thang 10) nếu nhóm bạn trẻ hoàn toàn không có hoạt động năng động nào (**không giới hạn mức trừ**).
+- **Đáp ứng yêu cầu bổ sung (Q1.3)**:
+  - *Quy tắc trừ*: Trừ 20 điểm trên thang 100 (−2 điểm trên thang 10) cho mỗi ý trong yêu cầu viết thêm của người dùng không được đáp ứng; trừ 20 điểm nếu sở thích không thể đáp ứng do địa phương không có nhưng kết quả không giải thích rõ (**không giới hạn mức trừ**).
 
 ### 3.2. Tính hợp lý về thời điểm hoạt động vui chơi (20 điểm)
-*(Lưu ý: Bỏ quy định chia cứng khung giờ theo 3 buổi Sáng / Chiều / Tối; tiêu chí giờ mở cửa và địa điểm đóng cửa đã chuyển thành tiêu chí liệt **HARD-10**. Trọng số 20 điểm tập trung đánh giá tính hợp lý về thời điểm ngày/đêm của hoạt động vui chơi, trừ điểm **không giới hạn mức trừ** trong phạm vi điểm nhóm thấp nhất là 0).*
-- **Địa điểm hoạt động về đêm xếp vào ban ngày** *(trước 17:00)*: Chợ đêm, phố đi bộ đêm, bar/pub/club, tour thuyền ngắm cảnh đêm → **Trừ 30 điểm/lần trên thang 100** *(tương đương **−3 điểm/lần** trên thang 10 của Q2, không giới hạn trần trừ)*.
-- **Hoạt động ban ngày / ngoài trời xếp vào ban đêm** *(sau 18:30)*: Tắm biển, đi thuyền ngắm cảnh ban ngày, leo núi, trekking rừng, tham quan vườn thú/công viên sinh thái ban ngày → **Trừ 30 điểm/lần trên thang 100** *(tương đương **−3 điểm/lần** trên thang 10 của Q2, không giới hạn trần trừ)*.
+*(Lưu ý: Bỏ quy định chia cứng khung giờ theo 3 buổi Sáng / Chiều / Tối; tiêu chí giờ mở cửa và địa điểm đóng cửa đã chuyển thành tiêu chí liệt **HARD-10**. Trọng số 20 điểm tập trung đánh giá tính hợp lý về thời điểm ngày/đêm của hoạt động vui chơi).*
+- **Địa điểm hoạt động về đêm xếp vào ban ngày** *(trước 17:00)*: Chợ đêm, phố đi bộ đêm, bar/pub/club, tour thuyền ngắm cảnh đêm → **Trừ 30 điểm/lần trên thang 100** *(tương đương **−3 điểm/lần** trên thang 10 của Q2, không giới hạn mức trừ, trừ tối đa về 0)*.
+- **Hoạt động ban ngày / ngoài trời xếp vào ban đêm** *(sau 18:30)*: Tắm biển, đi thuyền ngắm cảnh ban ngày, leo núi, trekking rừng, tham quan vườn thú/công viên sinh thái ban ngày → **Trừ 30 điểm/lần trên thang 100** *(tương đương **−3 điểm/lần** trên thang 10 của Q2, không giới hạn mức trừ, trừ tối đa về 0)*.
 
 ### 3.3. Nhịp độ di chuyển & Mật độ hoạt động (20 điểm)
 Số lượng hoạt động tham quan trong ngày (không tính bữa ăn và nghỉ ngơi) phải tương thích với nhịp đi (`pace`) người dùng lựa chọn:
-- **Thong thả (`RELAXED`)**: Tối đa 4 hoạt động tham quan/ngày (tối đa 5 hoạt động tổng cộng). Mỗi điểm dừng có thời lượng tham quan thư thái.
-- **Vừa phải (`NORMAL` / `BALANCED`)**: Tối đa 5 hoạt động tham quan/ngày (tối đa 6 hoạt động tổng cộng).
-- **Dày đặc / Khám phá (`PACKED` / `ADVENTUROUS`)**: Tối đa 6 hoạt động tham quan/ngày (tối đa 8 hoạt động tổng cộng).
-- *Hình thức trừ điểm*: Xếp quá số lượng tối đa trừ điểm theo ngày vi phạm; thời lượng 1 điểm dừng dưới 20 phút (quá vội vã) hoặc thời lượng vô lý bị trừ điểm.
+- **Thong thả (`RELAXED`)**: Định mức 4 hoạt động tham quan/ngày (tối đa 5 hoạt động tổng cộng). Mỗi điểm dừng có thời lượng tham quan thư thái.
+- **Vừa phải (`NORMAL` / `BALANCED`)**: Định mức 5 hoạt động tham quan/ngày (tối đa 6 hoạt động tổng cộng).
+- **Dày đặc / Khám phá (`PACKED` / `ADVENTUROUS`)**: Định mức 6 hoạt động tham quan/ngày (tối đa 8 hoạt động tổng cộng).
+- *Quy tắc trừ điểm*:
+  - **Q3.1 Vượt số hoạt động theo nhịp**: Trừ 30 điểm trên thang 100 (−3 điểm trên thang 10, cảnh báo `PACE_DENSITY`) cho mỗi ngày vượt định mức (**không giới hạn mức trừ**).
+  - **Q3.2 Thời lượng không hợp lý**: Trừ 20 điểm trên thang 100 (−2 điểm trên thang 10) cho mỗi điểm dừng dưới 20 phút (quá vội vã) hoặc thời lượng vô lý (bảo tàng 15 phút, quán cà phê 4 tiếng) (**không giới hạn mức trừ**).
+  - **Q3.3 Thiếu thời gian di chuyển**: Trừ 20 điểm trên thang 100 (−2 điểm trên thang 10, lỗi `TRAVEL_TIME`) cho mỗi khoảng trống giữa hai hoạt động ngắn hơn thời gian di chuyển thực tế (**không giới hạn mức trừ**). Điểm nhóm Q3 trừ tối đa về 0.
 
 ### 3.4. Đảm bảo nhu cầu ăn uống ẩm thực (15 điểm)
 - Mỗi ngày du lịch cần đảm bảo tối thiểu **2 bữa ăn** (bữa trưa vào khoảng 11:30 – 13:30 và bữa tối vào khoảng 18:00 – 20:00).
-- **Nơi ăn uống phù hợp thực tế (Q4.3)**: Do dữ liệu địa điểm ngoài thực tế đa dạng và thay đổi liên tục, **chấp nhận** bữa ăn tại nhà hàng/quán ăn (`RESTAURANT`), chợ địa phương, phố ẩm thực hoặc khu du lịch có dịch vụ ăn uống. **Chỉ trừ điểm** (10 điểm/lần trên thang 100, tương đương −1 điểm/lần trên thang 10, không giới hạn trần trừ) khi AI gán bữa ăn vào địa điểm thuần tham quan không có dịch vụ ăn uống (đền chùa, tượng đài, bảo tàng...).
-- *Hình thức trừ điểm thiếu bữa / lệch giờ*: Ngày không có bữa ăn hoặc chỉ có 1 bữa bị trừ điểm theo quy tắc trong `Report-5.4`.
+- *Quy tắc trừ điểm*:
+  - **Q4.1 Đủ bữa mỗi ngày**: Trừ 50 điểm trên thang 100 (−5 điểm trên thang 10) cho mỗi ngày không có bữa ăn nào; trừ 30 điểm trên thang 100 (−3 điểm trên thang 10, cảnh báo `MISSING_MEALS`) cho mỗi ngày chỉ có 1 bữa ăn (**không giới hạn mức trừ**).
+  - **Q4.2 Khung giờ ăn hợp lý**: Trừ 10 điểm trên thang 100 (−1 điểm trên thang 10) cho mỗi bữa ăn bị xếp lệch khung giờ chuẩn (**không giới hạn mức trừ**).
+  - **Q4.3 Nơi ăn uống phù hợp thực tế**: Chấp nhận ăn tại nhà hàng/quán ăn (`RESTAURANT`), chợ địa phương, phố ẩm thực hoặc khu du lịch có dịch vụ ăn uống. Chỉ trừ 10 điểm trên thang 100 (−1 điểm trên thang 10) khi AI gán bữa ăn vào địa điểm thuần tham quan không có dịch vụ ăn uống (đền chùa, tượng đài, bảo tàng...) (**không giới hạn mức trừ**). Điểm nhóm Q4 trừ tối đa về 0.
 
 ### 3.5. Tối ưu cụm địa lý & Tuyến đường di chuyển (10 điểm)
-- **Tập trung theo cụm (Clustering)**: Các điểm tham quan liên tiếp trong cùng một buổi nên nằm cùng khu vực (`area` được rút trích qua `area_of(p)` trong `common.py` / `CandidatePlace.areaOf(address)` trong Java) hoặc có cự ly gần nhau (< 7 km khi có lựa chọn gần hơn). Trong kiểm thử tự động `common.py::validate`, mỗi ngày chỉ được di chuyển qua **tối đa 2 khu vực (`area`)** và khoảng cách đường chim bay giữa 2 hoạt động liên tiếp không được vượt quá **`MAX_HOP_KM = 25` km**.
-- **Tránh zíc-zắc (No zigzagging)**: Không di chuyển chéo cánh thành phố rồi lại quay về điểm cũ (ví dụ: Quận 1 -> Quận 9 -> Quận 1 trong cùng một buổi; `area_path` có độ dài > 2 sẽ bị gắn lỗi).
+- **Tập trung theo cụm (Clustering - Q5.1)**: Các điểm tham quan liên tiếp trong cùng một buổi nên nằm cùng khu vực (`area` được rút trích qua `area_of(p)` trong `common.py` / `CandidatePlace.areaOf(address)` trong Java) hoặc có cự ly gần nhau (< 7 km khi có lựa chọn gần hơn). Khoảng cách đường chim bay giữa 2 hoạt động liên tiếp không được vượt quá `MAX_HOP_KM = 25` km. Trừ 10 điểm trên thang 100 (−1 điểm trên thang 10) cho mỗi chặng vi phạm (**không giới hạn mức trừ**).
+- **Tránh zíc-zắc & Giới hạn khu vực (Q5.2)**: Mỗi ngày chỉ được di chuyển qua tối đa 2 khu vực (`area`) và không di chuyển lòng vòng chéo cánh thành phố rồi quay lại khu cũ (A → B → A; `area_path` > 2). Trừ 30 điểm trên thang 100 (−3 điểm trên thang 10) cho mỗi ngày vi phạm (**không giới hạn mức trừ**). Điểm nhóm Q5 trừ tối đa về 0.
 
 ### 3.6. Văn phong, tính thuyết phục & Không bịa thông tin (10 điểm)
-- **Tiêu đề (`title`) & Tóm tắt (`summary`)**: Viết bằng tiếng Việt chuẩn ngữ pháp, gợi cảm xúc hứng khởi, thể hiện rõ tỉnh/thành và chủ đề chuyến đi.
-- **Lý do chọn điểm (`reason`)**: Mỗi hoạt động phải có lời giải thích ngắn gọn, súc tích (1 – 2 câu) giải thích tại sao điểm này phù hợp với sở thích hoặc thời điểm trong ngày.
-- **Không bịa thông tin (Q6.3)**: Nếu AI bịa đặt thông tin không có trong dữ liệu ứng viên hoặc sai sự thật (ví dụ bịa giá vé, bịa giờ mở cửa, sai sự kiện lịch sử, sai đặc điểm địa điểm) thì **0 điểm cho toàn bộ nhóm tiêu chí 6 (trừ 100 điểm trong nhóm 6 / −10 điểm trên thang 10)**.
+- **Tiêu đề (`title`) & Tóm tắt (`summary`) (Q6.1)**: Viết bằng tiếng Việt chuẩn ngữ pháp, gợi cảm xúc, đúng tỉnh/thành và chủ đề. Trừ 20 điểm trên thang 100 (−2 điểm trên thang 10) cho mỗi lỗi chính tả/ngữ pháp hoặc thông tin sai lệch (**không giới hạn mức trừ**).
+- **Lý do chọn điểm (`reason`) (Q6.2)**: Mỗi hoạt động phải có lời giải thích ngắn gọn (1 – 2 câu) vì sao phù hợp. Trừ 10 điểm trên thang 100 (−1 điểm trên thang 10) cho mỗi hoạt động thiếu lý do hoặc lý do sáo rỗng (**không giới hạn mức trừ**).
+- **Không bịa thông tin (Q6.3)**: Nếu AI bịa đặt thông tin không có trong dữ liệu ứng viên hoặc sai sự thật (giá vé, giờ mở cửa, sự kiện lịch sử, đặc điểm) thì **trừ thẳng 100 điểm trên thang 100 (−10 điểm trên thang 10), điểm toàn bộ nhóm Q6 = 0** (**không giới hạn mức trừ**).
+
+### 3.7. Tiêu chí đánh giá gợi ý sửa lịch trình (Fix Suggestions - S1 – S4)
+*(Đồng bộ theo Sheet Tiêu chí gợi ý sửa AI trong `Report-5.4`; mỗi nhóm tiêu chí 0 – 10 điểm, trừ điểm không giới hạn trần, sàn điểm bằng 0)*:
+- **S1. Giải quyết đúng vấn đề (Trọng số 35%)**:
+  - *S1.1 Vấn đề được xử lý*: Trừ 3 điểm cho mỗi gợi ý sau khi áp dụng vẫn còn lỗi đó (**không giới hạn mức trừ**).
+  - *S1.2 Không tạo lỗi mới*: Trừ 2 điểm cho mỗi lỗi mức ERROR mới phát sinh sau khi áp dụng (**không giới hạn mức trừ**).
+- **S2. Số lượng và thông báo (Trọng số 20%)**:
+  - *S2.1 Đủ số gợi ý*: Trừ 4 điểm nếu số gợi ý nằm ngoài khoảng 3 – 5 theo BR-19 khi có đủ ứng viên (**không giới hạn mức trừ**).
+  - *S2.2 Không trùng lặp*: Trừ 1 điểm cho mỗi gợi ý lặp hoặc gần như trùng nhau (**không giới hạn mức trừ**).
+  - *S2.3 Thông báo MSG80 đúng lúc*: Trừ 5 điểm nếu thông báo MSG80 sai thời điểm (**không giới hạn mức trừ**).
+- **S3. Phù hợp vị trí, loại hình, chi phí (Trọng số 25%)**:
+  - *S3.1 Gần lịch trình*: Trừ 2 điểm cho mỗi gợi ý quá xa hoạt động trước (**không giới hạn mức trừ**).
+  - *S3.2 Cùng loại hình*: Trừ 2 điểm cho mỗi gợi ý đổi loại hình bất hợp lý mà không giải thích (**không giới hạn mức trừ**).
+  - *S3.3 Chi phí hợp lý*: Trừ 3 điểm cho mỗi gợi ý đắt hơn khi lịch trình đang vượt ngân sách (**không giới hạn mức trừ**).
+- **S4. Lý do gợi ý & Tính trung thực (Trọng số 20%)**:
+  - *S4.1 Lý do rõ ràng*: Trừ 1 điểm cho mỗi gợi ý thiếu lý do hoặc lý do chung chung (**không giới hạn mức trừ**).
+  - *S4.2 Không bịa thông tin*: Bịa thông tin không có trong dữ liệu thì trừ 10 điểm (điểm nhóm S4 = 0, **không giới hạn mức trừ**).
 
 ---
-
 ## 4. BẢNG TIÊU CHUẨN XẾP HẠNG CHẤT LƯỢNG (FINAL RATING)
 
 Kết quả của mô hình sau khi sinh lịch trình sẽ được xếp theo 4 mức độ:
