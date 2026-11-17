@@ -6,7 +6,7 @@ week is decided by the weekly report** (sheet `WeekNN`), not by this table: a mo
 several people (column "Coded by").
 
 Use case numbers are the 150 single use cases UC001 – UC150 of the SRS (UC List, 25/10/2026).
-Last updated: 12/11/2026 (Bắc fixes the UI of every module for iteration 2 – Admin left menu, trip-space left menu and smooth navigation, expense page, home page – and the open AI / map items of Tùng: google-genai removal, map tiles through the server, category place search; logic and tests stay with the keepers). Before: 07/11/2026 (supervisor: iteration 3 = advertising, re-testing and small parts outside the main flow; iteration 2 = main flow
+Last updated: 18/11/2026 (Tùng codes the AI coins of the user in the `ai` module during iteration 3). Before: 12/11/2026 (Bắc fixes the UI of every module for iteration 2 – Admin left menu, trip-space left menu and smooth navigation, expense page, home page – and the open AI / map items of Tùng: google-genai removal, map tiles through the server, category place search; logic and tests stay with the keepers). Before: 07/11/2026 (supervisor: iteration 3 = advertising, re-testing and small parts outside the main flow; iteration 2 = main flow
 and group content; moved to iteration 3: UC066 new-owner vote, history / ratings / recommended trips, JOB-03, WebSocket chat). Update this file in the same Pull Request as any change of
 module, keeper or tables.
 
@@ -17,7 +17,7 @@ module, keeper or tables.
 | `account` | Long | Long: UC001 – UC005, UC010 – UC013, UC016 (iter 1) · Tỉnh: UC014, UC015 privacy / notification settings, UC019 profile by privacy (iter 1) · Bắc: UC017 submit ID verification (iter 1) | users, travel_profiles, auth_tokens, user_settings, id_verifications |
 | `itinerary` | Bắc | Bắc: UC026 – UC040 my itineraries, activities, transport (iter 1); UC046 – UC050 publish, share, copy (iter 2) · AI parts UC041 – UC045 through the `ai` module (Tùng, iter 2) | trips, itinerary_days, activities, budget_items, transports, feasibility_checks |
 | `member` | Bắc | Bắc: UC020 – UC022, UC057, UC059, UC060, UC063 – UC065, UC101 – UC107, UC111 (iter 2), UC066 (iter 3); TripPermissionService for every trip module | trip_members, invitations, owner_elections, owner_election_votes, trip_criteria, itinerary_reviews, review_votes |
-| `ai` | Tùng | Tùng: UC041, UC042, UC044, UC045, API-01, AI training (iter 2) · UC043 feasibility check with Tỉnh (iter 2) | – (saves through the itinerary services) |
+| `ai` | Tùng | Tùng: UC041, UC042, UC044, UC045, API-01, AI training (iter 2) · UC043 feasibility check with Tỉnh (iter 2) · AI coins of the user – each AI use costs coins, no coins = no AI call (iter 3, proposal 18/11; UC / MSG numbers from Bắc) | – (saves through the itinerary services) · iter 3: a coin table for the AI coins (to add to vietmate.sql when Bắc agrees the design) |
 | `place` | Tỉnh | Tỉnh: UC031 place search, UC058 trip route (iter 1, coded 29/10 – Tùng reviews), UC061, UC062 live location (iter 2); Google Maps clients API-02 – API-05 · Bắc: map tiles through the server, category search (DEF-16, DEF-17, 12/11), PlaceStatsService for the home page | places, location_shares |
 | `discovery` | Tỉnh | Tỉnh: UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 public trips, match score, favourites, join requests (iter 2) | join_requests, favorite_trips |
 | `community` | Long | Long: UC068 – UC070, UC112, UC113 chat and activity suggestions; posts, comments, album (part of UC071 – UC096) (iter 2) | posts, photos, comments, messages |
