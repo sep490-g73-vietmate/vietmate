@@ -116,6 +116,12 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     @Override
     @Transactional
+    public void changeOwner(Long tripId, Long newOwnerId) {
+        load(tripId).setOwnerId(newOwnerId);
+    }
+
+    @Override
+    @Transactional
     public void takeOffPublicList(Long tripId) {
         load(tripId).setPublished(false);
     }

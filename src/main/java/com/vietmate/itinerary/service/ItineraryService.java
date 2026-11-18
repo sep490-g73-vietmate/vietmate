@@ -55,6 +55,9 @@ public interface ItineraryService {
     /** A second ACTIVE member makes the itinerary a trip: DRAFT becomes UPCOMING and never returns (DR-52). */
     void promoteToTrip(Long tripId);
 
+    /** The new-owner vote is over: trips.owner_id follows the new OWNER row of trip_members (UC066, BR-11, DR-05). */
+    void changeOwner(Long tripId, Long newOwnerId);
+
     /** The last place was taken: the trip leaves the public list (DR-12). */
     void takeOffPublicList(Long tripId);
 

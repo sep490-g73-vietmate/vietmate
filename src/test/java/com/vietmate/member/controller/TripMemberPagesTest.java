@@ -49,6 +49,7 @@ class TripMemberPagesTest {
     @Autowired MockMvc mockMvc;
     @MockitoBean CurrentUserService currentUserService;
     @MockitoBean TripMemberService memberService;
+    @MockitoBean com.vietmate.member.service.OwnerElectionService electionService;
     @MockitoBean InvitationService invitationService;
     @MockitoBean TripPermissionService permissionService;
     @MockitoBean ItineraryService itineraryService;

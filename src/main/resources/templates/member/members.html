@@ -29,6 +29,10 @@
               onsubmit="return confirm('Bạn chắc chắn muốn rời chuyến đi này?');">
           <button class="vm-btn vm-btn--danger" type="submit">Rời chuyến</button>
         </form>
+        <form th:if="${isOwner and election == null and trip.status.name() != 'COMPLETED'}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
+              onsubmit="return confirm('Chủ chuyến rời chuyến bằng cách để nhóm bầu chủ chuyến mới trong 48 giờ. Mở cuộc bầu?');">
+          <button class="vm-btn vm-btn--danger" type="submit">Rời chuyến (bầu chủ chuyến mới)</button>
+        </form>
       </div>
     </div>
 
@@ -38,6 +42,43 @@
       <span>Liên kết tham gia (có hiệu lực 7 ngày, chỉ hiện một lần): </span>
       <a th:href="${joinLink}" th:text="${joinLink}">link</a>
     </div>
+
+    <!-- UC066 new-owner vote (BR-11) -->
+    <section class="it-box" th:if="${election != null}" style="margin-bottom: 16px; border-color: #f59e0b;">
+      <h2>Bầu chủ chuyến mới</h2>
+      <p class="it-sub" th:unless="${election.waitingForTiePick}"
+         th:text="${election.oldOwnerName} + ' muốn rời chuyến. Mỗi thành viên có một phiếu, bầu đến '
+                  + ${#temporals.format(election.deadlineAt, 'HH:mm dd/MM/yyyy')} + ' · đã có '
+                  + ${election.votes} + ' / ' + ${election.voters} + ' phiếu. Người nhiều phiếu nhất làm chủ chuyến; nếu không ai bầu, người tham gia sớm nhất được chọn.'">
+        An muốn rời chuyến.</p>
+      <p class="it-sub" th:if="${election.waitingForTiePick}"
+         th:text="'Hòa phiếu. ' + ${election.oldOwnerName} + ' chọn chủ chuyến mới trong số người bằng phiếu trước '
+                  + ${#temporals.format(election.tieDeadlineAt, 'HH:mm dd/MM/yyyy')} + '; quá hạn thì người tham gia sớm nhất được chọn.'">
+        Hòa phiếu.</p>
+
+      <div class="it-row" th:each="c : ${election.candidates}">
+        <div class="it-row__main">
+          <b th:text="${c.fullName}">Bình</b>
+          <small th:text="'@' + ${c.username} + ' · ' + ${c.votes} + ' phiếu'">@binh · 1 phiếu</small>
+        </div>
+        <span class="it-tag" th:if="${election.myChoice != null and election.myChoice == c.userId}">Bạn đã bầu</span>
+        <form th:if="${election.canVote and (election.myChoice == null or election.myChoice != c.userId)}"
+              th:action="@{/trips/{id}/owner-election/votes(id=${trip.id})}" method="post">
+          <input type="hidden" name="candidateId" th:value="${c.userId}">
+          <button class="it-link" type="submit" th:text="${election.myChoice == null} ? 'Bầu' : 'Đổi sang người này'">Bầu</button>
+        </form>
+        <form th:if="${election.isOldOwner and election.waitingForTiePick and #lists.contains(election.tied, c.userId)}"
+              th:action="@{/trips/{id}/owner-election/pick(id=${trip.id})}" method="post"
+              th:attr="onsubmit=|return confirm('Chọn ${c.fullName} làm chủ chuyến mới? Bạn sẽ rời chuyến.');|">
+          <input type="hidden" name="candidateId" th:value="${c.userId}">
+          <button class="it-link" type="submit">Chọn làm chủ chuyến</button>
+        </form>
+      </div>
+
+      <form th:if="${election.isOldOwner}" th:action="@{/trips/{id}/owner-election/cancel(id=${trip.id})}" method="post" style="margin-top: 12px;">
+        <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tôi ở lại, hủy cuộc bầu</button>
+      </form>
+    </section>
 
     <div class="it-two">
       <section class="it-box">
