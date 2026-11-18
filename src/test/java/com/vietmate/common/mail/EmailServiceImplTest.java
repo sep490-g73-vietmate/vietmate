@@ -33,7 +33,7 @@ class EmailServiceImplTest {
 
         assertThat(service.isConfigured()).isFalse();
         assertThat(service.send("an@gmail.com", "Chào", "Nội dung")).isFalse();
-        service.sendVerificationEmail("an@gmail.com", "123456");
+        assertThat(service.sendVerificationEmail("an@gmail.com", "123456")).isFalse();
         verifyNoInteractions(sender);
     }
 

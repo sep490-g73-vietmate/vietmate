@@ -37,10 +37,10 @@
       </p>
 </div>
 <div class="flex items-center gap-space-md self-start lg:self-end">
-<button class="group relative flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary shadow-md hover:shadow-lg transition-all duration-200" id="openShareModalBtn" type="button">
+<a th:href="@{/history}" class="group relative flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary-container hover:bg-primary text-on-primary shadow-md hover:shadow-lg transition-all duration-200 no-underline">
 <span class="material-symbols-outlined text-[20px] transition-transform group-hover:rotate-12">auto_awesome</span>
 <span class="font-title-md text-title-md font-semibold tracking-wide">+ Chia sẻ chuyến của tôi</span>
-</button>
+</a>
 </div>
 </div>
 <!-- Interactive Filter & Sorting Card Container -->
@@ -123,94 +123,71 @@
 <div class="flex items-center gap-2 bg-surface-container-low px-3.5 py-1.5 rounded-full">
 <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
 <span class="font-label-md text-label-md text-on-surface-variant font-medium">
-<strong class="text-on-surface font-semibold">128</strong> lịch trình cộng đồng đã kiểm duyệt
+<strong class="text-on-surface font-semibold" th:text="${totalCount}">128</strong> lịch trình cộng đồng đã kiểm duyệt
         </span>
 </div>
 </div>
 </div>
 <!-- Main 3-Column Trip Card Grid -->
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg mb-space-xl">
-<!-- Trip Card 1 (Hà Giang - Featured / Active Focus) -->
-<div class="bg-surface-container-lowest rounded-xl shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group overflow-hidden">
-<!-- Image & Badges -->
-<div class="relative w-full h-56 overflow-hidden">
-<div class="bg-cover bg-center w-full h-full group-hover:scale-105 transition-transform duration-500" data-alt="Majestic panoramic landscape of Ha Giang northern mountains Vietnam, deep limestone valleys, winding Ma Pi Leng pass under radiant sunrise with golden rays, crisp clear sky, high aesthetic quality travel photograph" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDdmf5mCEiIM6mJY8wQ8dH9XRveXE09d0I2jX16wdfz2RwVPLe40ruTkguyk-MBO-QrnvjPqh_c_uRHxcUmkigyAgFZ89izPKsRT0s2ilPj4gTBxNzWxC0i4IP8Q0C8nz3QJw2nFIxHwqAE8bP4FigM92m7G2j8WZwjFKpctjor-sHklTse2RUGPjAxeD_BpBDTBnu05c-rUvDtoPe-WHjlKtDrmD1hbgMoacUa0U20MwkNwwk_UwcTmQ')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-on-background/80 via-transparent to-transparent"></div>
-<!-- Location Tag -->
-<div class="absolute top-3 left-3 flex items-center gap-1.5 bg-surface-container-lowest/95 backdrop-blur-sm text-primary px-3 py-1 rounded-full shadow-sm font-label-md text-label-md font-semibold">
-<span class="material-symbols-outlined text-[15px]">location_on</span>
-          Hà Giang
+<!-- Dynamic Trip Cards from Community -->
+<div th:if="${recommendedTrips == null or recommendedTrips.isEmpty()}" class="col-span-full p-8 text-center text-on-surface-variant bg-surface-container-lowest rounded-xl">
+  Chưa có chuyến đi đề xuất nào được chia sẻ từ cộng đồng.
+</div>
+
+<div th:each="rt : ${recommendedTrips}" class="bg-surface-container-lowest rounded-xl shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group overflow-hidden">
+  <div class="relative w-full h-56 overflow-hidden">
+    <div class="bg-cover bg-center w-full h-full group-hover:scale-105 transition-transform duration-500" style="background-image: url('https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=600&q=80')"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+    <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-surface-container-lowest/95 backdrop-blur-sm text-primary px-3 py-1 rounded-full shadow-sm font-label-md text-label-md font-semibold">
+      <span class="material-symbols-outlined text-[15px]">location_on</span>
+      <span th:text="${rt.destination}">Hà Giang</span>
+    </div>
+    <div class="absolute top-3 right-3 flex items-center gap-1">
+      <span class="bg-primary/90 backdrop-blur-sm text-on-primary px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1">
+        <span class="material-symbols-outlined text-[13px]">verified</span>
+        Chứng thực 100%
+      </span>
+    </div>
+    <div class="absolute bottom-3 left-3 text-white">
+      <span class="bg-black/60 backdrop-blur-md px-2.5 py-0.5 rounded-md font-label-sm text-label-sm uppercase tracking-wider font-medium text-white" th:text="'Lộ trình ' + ${rt.durationLabel}">
+        Lộ trình 4N3Đ
+      </span>
+    </div>
+  </div>
+  <div class="p-space-lg flex-1 flex flex-col justify-between">
+    <div>
+      <h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-2" th:text="${rt.title}">
+        Hà Giang - Mùa Hoa Tam Giác Mạch
+      </h2>
+      <p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-4 leading-relaxed" th:text="${rt.summary}">
+        Mô tả lịch trình
+      </p>
+    </div>
+    <div>
+      <div class="flex items-center justify-between py-2.5 mb-3 bg-surface-container-low px-3 rounded-lg">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img th:if="${rt.ownerAvatarUrl != null}" th:src="${rt.ownerAvatarUrl}" class="w-8 h-8 rounded-full object-cover shadow-sm" alt="Avatar"/>
+          <div th:unless="${rt.ownerAvatarUrl != null}" class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-xs shadow-sm" th:text="${rt.ownerName.substring(0, 1)}">
+            ML
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title-md text-body-sm font-semibold text-on-surface truncate" th:text="${rt.ownerName}">Minh Long</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant" th:text="'Nhóm ' + ${rt.partySize} + ' người'">Trưởng nhóm</span>
+          </div>
         </div>
-<!-- Duration & Verified badge -->
-<div class="absolute top-3 right-3 flex items-center gap-1">
-<span class="bg-primary/90 backdrop-blur-sm text-on-primary px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1">
-<span class="material-symbols-outlined text-[13px]">verified</span>
-            Chứng thực 100%
-          </span>
-</div>
-<!-- Bottom overlay tag inside photo -->
-<div class="absolute bottom-3 left-3 text-surface">
-<span class="bg-on-background/60 backdrop-blur-md px-2.5 py-0.5 rounded-md font-label-sm text-label-sm uppercase tracking-wider font-medium text-surface">
-            Lộ trình 4N3Đ • Mùa Hoa Tam Giác Mạch
-          </span>
-</div>
-</div>
-<!-- Card Body -->
-<div class="p-space-lg flex-1 flex flex-col justify-between">
-<div>
-<h2 class="font-headline-sm text-headline-sm text-on-surface font-semibold group-hover:text-primary transition-colors line-clamp-2 leading-snug mb-2">
-            Hà Giang - Mùa Hoa Tam Giác Mạch &amp; Săn Mây Mã Pí Lèng
-          </h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 mb-4 leading-relaxed">
-            Hành trình nguyên bản đi qua dốc Bắc Sum, ngắm hoàng hôn Núi Đôi Quản Bạ, chạm đỉnh Cột cờ Lũng Cú và chèo thuyền hẻm Tu Sản sông Nho Quế.
-          </p>
-</div>
-<div>
-<!-- Owner Profile Bar -->
-<div class="flex items-center justify-between py-2.5 mb-3 bg-surface-container-low px-3 rounded-lg">
-<div class="flex items-center gap-2.5 min-w-0">
-<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold text-xs shadow-sm">
-                ML
-              </div>
-<div class="flex flex-col min-w-0">
-<span class="font-title-md text-body-sm font-semibold text-on-surface truncate">Minh Long</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Trưởng nhóm 4 người</span>
-</div>
-</div>
-<div class="flex items-center gap-1 text-tertiary bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm">
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
-<span class="font-label-sm text-label-sm font-bold text-on-surface">5.0</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant">(24 chuyến)</span>
-</div>
-</div>
-<!-- Social Proof Counts -->
-<div class="flex items-center justify-between text-on-surface-variant font-label-md text-label-md mb-4 px-1">
-<div class="flex items-center gap-1 text-tertiary font-semibold">
-<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
-<span>1.420 thích</span>
-</div>
-<div class="flex items-center gap-1 text-primary font-semibold">
-<span class="material-symbols-outlined text-[16px]">fork_right</span>
-<span>350 lần nhân bản</span>
-</div>
-<div class="flex items-center gap-1 text-on-surface-variant">
-<span class="material-symbols-outlined text-[16px]">chat_bubble</span>
-<span>48 nhận xét</span>
-</div>
-</div>
-<!-- Action Buttons -->
-<div class="grid grid-cols-2 gap-2">
-<button class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-secondary-container/60 hover:bg-secondary-container text-primary font-label-lg text-label-lg font-semibold transition-colors" id="openDrawerTriggerBtn" type="button">
-<span class="material-symbols-outlined text-[18px]">visibility</span>
-              Xem chi tiết
-            </button>
-<button class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-sm transition-colors" onclick="handleForkAction('Hà Giang')" type="button">
-<span class="material-symbols-outlined text-[18px]">copy_all</span>
-              Nhân bản
-            </button>
-</div>
-</div>
-</div>
+        <div class="flex items-center gap-1 text-primary bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm font-semibold text-xs" th:if="${rt.budget != null}">
+          <span th:text="${#numbers.formatDecimal(rt.budget, 0, 'COMMA', 0, 'POINT')} + ' đ'">5.000.000 đ</span>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <a th:href="@{/itineraries/{id}(id=${rt.tripId})}" class="w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-sm transition-colors no-underline">
+          <span class="material-symbols-outlined text-[18px]">visibility</span>
+          <span>Xem chi tiết lịch trình</span>
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
 <!-- Trip Card 2 (Đà Nẵng - Hội An) -->
 <div class="bg-surface-container-lowest rounded-xl shadow-md hover:shadow-xl transition-all duration-300 flex flex-col group overflow-hidden">

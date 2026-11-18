@@ -50,7 +50,7 @@ class NavigationGuardTest {
     }
 
     @Test
-    void recommendedTripsLeadToThePublicTripsUntilBuilt() throws Exception {
-        mockMvc.perform(get("/recommended-trips")).andExpect(redirectedUrl("/discover"));
+    void recommendedTripsIsAvailable() throws Exception {
+        mockMvc.perform(get("/recommended-trips")).andExpect(status().isOk());
     }
 }

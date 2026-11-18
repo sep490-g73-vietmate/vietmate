@@ -99,10 +99,14 @@ public class AccountController {
 
         try {
             String normalizedEmail = request.getEmail().trim().toLowerCase();
-            authService.register(request);
+            User savedUser = authService.register(request);
             redirectAttributes.addAttribute("email", normalizedEmail);
-            redirectAttributes.addFlashAttribute("infoMessage",
-                    "Mã xác thực đã được gửi tới " + normalizedEmail + ".");
+            if (savedUser != null && !savedUser.isVerificationEmailSent()) {
+                redirectAttributes.addFlashAttribute("errorMessage", AuthServiceImpl.MSG26);
+            } else {
+                redirectAttributes.addFlashAttribute("infoMessage",
+                        "Mã xác thực đã được gửi tới " + normalizedEmail + ".");
+            }
             return "redirect:/verify-email";
         } catch (IllegalArgumentException ex) {
             String msg = ex.getMessage();

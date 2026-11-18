@@ -14,6 +14,10 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.handler.annotation.DestinationVariable;
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -37,15 +41,23 @@ public class ChatController {
 
     private final ChatService chatService;
     private final MessageSource messageSource;
+    private final SimpMessagingTemplate messagingTemplate;
 
     public ChatController(ChatService chatService) {
-        this(chatService, null);
+        this(chatService, null, null);
+    }
+
+    public ChatController(ChatService chatService, MessageSource messageSource) {
+        this(chatService, messageSource, null);
     }
 
     @Autowired
-    public ChatController(ChatService chatService, MessageSource messageSource) {
+    public ChatController(ChatService chatService,
+                          @Autowired(required = false) MessageSource messageSource,
+                          @Autowired(required = false) SimpMessagingTemplate messagingTemplate) {
         this.chatService = chatService;
         this.messageSource = messageSource;
+        this.messagingTemplate = messagingTemplate;
     }
 
     /**
@@ -96,6 +108,18 @@ public class ChatController {
     }
 
     /**
+     * WebSocket STOMP endpoint for sending real-time chat messages (UC069, GBR-07, GBR-08).
+     */
+    @MessageMapping("/trips/{tripId}/chat")
+    public void sendMessageWebSocket(
+            @DestinationVariable Long tripId,
+            @Valid @Payload SendMessageRequest request,
+            Principal principal) {
+        ChatMessageDto created = chatService.sendMessage(tripId, principal.getName(), request, null);
+        broadcastChatMessage(tripId, created);
+    }
+
+    /**
      * Sends a text-only chat message via JSON request body (UC069).
      */
     @PostMapping(value = "/trips/{tripId}/chat/messages", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -105,6 +129,7 @@ public class ChatController {
             @Valid @RequestBody SendMessageRequest request,
             Principal principal) {
         ChatMessageDto created = chatService.sendMessage(tripId, principal.getName(), request, null);
+        broadcastChatMessage(tripId, created);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -121,6 +146,7 @@ public class ChatController {
             Principal principal) {
         List<MultipartFile> files = (photos != null && !photos.isEmpty()) ? photos : images;
         ChatMessageDto created = chatService.sendMessage(tripId, principal.getName(), request, files);
+        broadcastChatMessage(tripId, created);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -135,11 +161,18 @@ public class ChatController {
             Principal principal,
             RedirectAttributes redirectAttributes) {
         try {
-            chatService.sendMessage(tripId, principal.getName(), request, photos);
+            ChatMessageDto created = chatService.sendMessage(tripId, principal.getName(), request, photos);
+            broadcastChatMessage(tripId, created);
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("chatError", ex.getMessage());
         }
         return "redirect:/trips/" + tripId + "/chat";
+    }
+
+    private void broadcastChatMessage(Long tripId, ChatMessageDto dto) {
+        if (messagingTemplate != null && tripId != null && dto != null) {
+            messagingTemplate.convertAndSend("/topic/trips/" + tripId + "/chat", dto);
+        }
     }
 
     /**
