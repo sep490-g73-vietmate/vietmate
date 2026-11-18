@@ -38,9 +38,25 @@
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
-    <div class="vm-alert vm-alert--success" th:if="${joinLink != null}" style="margin-bottom: 16px;">
-      <span>Liên kết tham gia (có hiệu lực 7 ngày, chỉ hiện một lần): </span>
-      <a th:href="${joinLink}" th:text="${joinLink}">link</a>
+    <!-- UC105: the join link with a Copy button -->
+    <div class="vm-alert vm-alert--success" th:if="${joinLink != null}" style="margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+      <span>Liên kết tham gia (có hiệu lực 7 ngày, chỉ hiện một lần):</span>
+      <input id="joinLink" type="text" readonly th:value="${joinLink}" style="flex: 1; min-width: 240px; height: 34px; padding: 0 8px; border: 1px solid var(--vm-border); border-radius: 8px;">
+      <button class="vm-btn vm-btn--primary vm-btn--sm" type="button" id="copyJoinLink">📋 Copy</button>
+      <small id="copyJoinDone" hidden>Đã copy liên kết.</small>
+      <script>
+        (function () {
+          var input = document.getElementById('joinLink'), btn = document.getElementById('copyJoinLink'), done = document.getElementById('copyJoinDone');
+          btn.addEventListener('click', function () {
+            function ok() { done.hidden = false; btn.textContent = '✔ Đã copy'; }
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(input.value).then(ok, function () { input.select(); document.execCommand('copy'); ok(); });
+            } else {
+              input.select(); document.execCommand('copy'); ok();
+            }
+          });
+        })();
+      </script>
     </div>
 
     <!-- UC066 new-owner vote (BR-11) -->

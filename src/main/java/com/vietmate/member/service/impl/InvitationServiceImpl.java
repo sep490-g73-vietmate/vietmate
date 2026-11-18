@@ -4,7 +4,9 @@ import com.vietmate.account.entity.InvitePermission;
 import com.vietmate.account.service.UserSettingsService;
 import com.vietmate.common.mail.EmailService;
 import com.vietmate.common.util.TokenUtil;
+import com.vietmate.history.repository.CompanionReviewRepository;
 import com.vietmate.itinerary.dto.TripBrief;
+import com.vietmate.itinerary.dto.TripPreview;
 import com.vietmate.itinerary.entity.TripStatus;
 import com.vietmate.itinerary.service.ItineraryService;
 import com.vietmate.member.dto.InvitationView;
@@ -49,12 +51,14 @@ public class InvitationServiceImpl implements InvitationService {
     private final UserSettingsService settingsService;
     private final NotificationService notificationService;
     private final EmailService emailService;
+    private final CompanionReviewRepository reviewRepository;
 
     public InvitationServiceImpl(InvitationRepository invitationRepository, TripMemberRepository memberRepository,
                                  TripCriteriaRepository criteriaRepository, TripPermissionService permissionService,
                                  ItineraryService itineraryService, CurrentUserService currentUserService,
                                  UserSettingsService settingsService, NotificationService notificationService,
-                                 EmailService emailService) {
+                                 EmailService emailService, CompanionReviewRepository reviewRepository) {
+        this.reviewRepository = reviewRepository;
         this.invitationRepository = invitationRepository;
         this.memberRepository = memberRepository;
         this.criteriaRepository = criteriaRepository;
@@ -256,8 +260,9 @@ public class InvitationServiceImpl implements InvitationService {
         }
     }
 
+    /** UC104 step 2: an itinerary without travel dates can still invite members; a started or ended trip cannot. */
     private void requireNotStarted(TripBrief trip) {
-        if (trip.status() == TripStatus.COMPLETED || !trip.startDate().isAfter(LocalDate.now())) {
+        if (trip.started(LocalDate.now())) {
             throw new MemberRuleException("Chuyến đi đã bắt đầu hoặc kết thúc, không thể nhận thêm thành viên.");
         }
     }
@@ -323,9 +328,17 @@ public class InvitationServiceImpl implements InvitationService {
             case USER -> currentUserService.brief(i.getInviteeId()).fullName();
         };
         boolean usable = i.getStatus() == InvitationStatus.PENDING && !i.getExpiresAt().isBefore(LocalDateTime.now())
-                && trip.status() != TripStatus.COMPLETED && trip.startDate().isAfter(LocalDate.now());
+                && !trip.started(LocalDate.now());
+        // UC020 step 2: the Trip Owner and the trip as the invited person sees them before answering
+        UserBrief o = currentUserService.brief(trip.ownerId());
+        InvitationView.Owner owner = new InvitationView.Owner(o.id(), o.fullName(), o.avatarUrl(), o.verified(),
+                reviewRepository.getAverageRatingForUser(o.id()));
+        TripPreview preview = itineraryService.preview(trip.id());
         return new InvitationView(i.getId(), trip.id(), trip.title(), trip.destination(), trip.startDate(), trip.endDate(),
                 currentUserService.brief(i.getInviterId()).fullName(), i.getType(), invitee, i.getMessage(),
-                i.getExpiresAt(), i.getStatus(), usable);
+                i.getExpiresAt(), i.getStatus(), usable, owner, trip.durationLabel(),
+                (int) permissionService.activeMemberCount(trip.id()), trip.partySize(),
+                preview == null ? null : preview.budgetMin(), preview == null ? null : preview.budgetMax(),
+                preview == null ? List.of() : preview.dayLines());
     }
 }

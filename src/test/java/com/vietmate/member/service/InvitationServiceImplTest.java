@@ -59,13 +59,14 @@ class InvitationServiceImplTest {
     @Mock UserSettingsService settingsService;
     @Mock NotificationService notificationService;
     @Mock EmailService emailService;
+    @Mock com.vietmate.history.repository.CompanionReviewRepository reviewRepository;
 
     private InvitationServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new InvitationServiceImpl(invitationRepository, memberRepository, criteriaRepository, permissionService,
-                itineraryService, currentUserService, settingsService, notificationService, emailService);
+                itineraryService, currentUserService, settingsService, notificationService, emailService, reviewRepository);
         when(currentUserService.brief(OWNER)).thenReturn(new UserBrief(OWNER, "an", "An", "an@vietmate.vn", null, true));
         UserBrief guest = new UserBrief(GUEST, "binh", "Bình", "binh@vietmate.vn", null, false);
         when(currentUserService.brief(GUEST)).thenReturn(guest);
