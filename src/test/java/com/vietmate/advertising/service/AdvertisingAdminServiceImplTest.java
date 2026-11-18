@@ -134,7 +134,7 @@ class AdvertisingAdminServiceImplTest {
         when(prices.findFirstByPlacementAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(any(), any())).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.approveBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("bảng giá");
 
-        when(banners.countByPlacementAndStatus(Placement.LEFT, BannerStatus.RUNNING)).thenReturn(5L);
+        when(banners.countRunningIn(Placement.LEFT, null)).thenReturn(5L);
         assertThatThrownBy(() -> service.approveBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("đủ 5");
 
         partner.setStatus(PartnerStatus.BLOCKED);
@@ -281,7 +281,7 @@ class AdvertisingAdminServiceImplTest {
     @Test
     void resumeIsRefusedForABlockedPartnerOrAFullSide() {
         banner.setStatus(BannerStatus.PAUSED);
-        when(banners.countByPlacementAndStatus(Placement.LEFT, BannerStatus.RUNNING)).thenReturn(5L);
+        when(banners.countRunningIn(Placement.LEFT, null)).thenReturn(5L);
         assertThatThrownBy(() -> service.resumeBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("đủ 5");
         partner.setStatus(PartnerStatus.BLOCKED);
         assertThatThrownBy(() -> service.resumeBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("quá hạn");
