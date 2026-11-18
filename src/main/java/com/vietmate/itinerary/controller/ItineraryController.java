@@ -150,15 +150,26 @@ public class ItineraryController {
                               @Valid @ModelAttribute("activityForm") ActivityForm form, BindingResult result,
                               Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
+        String target = "redirect:/itineraries/" + id + "#day-" + dayId;
         if (result.hasErrors()) {
-            ra.addFlashAttribute("errorMessage", result.getAllErrors().get(0).getDefaultMessage());
-            return "redirect:/itineraries/" + id + "#day-" + dayId;
+            return keepActivity(ra, dayId, form, result.getAllErrors().get(0).getDefaultMessage(), target);
         }
-        return run(ra, "/itineraries/" + id + "#day-" + dayId, "Đã thêm hoạt động.",
-                () -> {
-                    itineraryService.addActivity(id, dayId, userId, form);
-                    recheckAfterManualEdit(id, userId);
-                }, null);
+        try {
+            itineraryService.addActivity(id, dayId, userId, form);
+            recheckAfterManualEdit(id, userId);
+            ra.addFlashAttribute("successMessage", "Đã thêm hoạt động.");
+        } catch (ItineraryRuleException e) {
+            return keepActivity(ra, dayId, form, e.getMessage(), target);
+        }
+        return target;
+    }
+
+    /** DEF-32: a refused activity keeps the typed values and shows the message under the form of its day (MSG74). */
+    private static String keepActivity(RedirectAttributes ra, Long dayId, ActivityForm form, String message, String target) {
+        ra.addFlashAttribute("failedActivity", form);
+        ra.addFlashAttribute("failedDayId", dayId);
+        ra.addFlashAttribute("activityError", message);
+        return target;
     }
 
     @GetMapping("/{id}/activities/{activityId}/edit")

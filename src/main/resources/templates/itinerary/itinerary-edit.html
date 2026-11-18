@@ -25,7 +25,8 @@
             <span class="it-tag" th:if="${it.published}">🌐 Công khai</span>
             <span class="it-tag it-tag--muted" th:if="${it.travelStyle != null}"
                   th:text="'Phong cách: ' + #{${'itinerary.style.' + it.travelStyle}}">Phong cách: Thư thả</span>
-            <span class="it-tag it-tag--muted" th:if="${it.startDate.isAfter(T(java.time.LocalDate).now())}"
+            <span class="it-tag it-tag--muted" th:if="${!it.hasDates()}">📅 Chưa chốt ngày đi – chốt khi công khai</span>
+            <span class="it-tag it-tag--muted" th:if="${it.hasDates() and it.startDate.isAfter(T(java.time.LocalDate).now())}"
                   th:text="'⏳ Còn ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(T(java.time.LocalDate).now(), it.startDate)} + ' ngày'">Còn 4 ngày</span>
           </div>
           <h1 th:text="${it.title}">Đà Lạt cuối tuần</h1>
@@ -66,14 +67,14 @@
         </div>
         <div class="it-stat">
           <small>📅 Thời gian</small>
-          <b th:text="${#temporals.format(it.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')}">01/11 – 03/11/2026</b>
-          <span th:text="${#lists.size(it.days)} + ' ngày'">3 ngày</span>
+          <b th:text="${it.hasDates()} ? ${#temporals.format(it.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')} : ${it.durationLabel()}">01/11 – 03/11/2026</b>
+          <span th:text="${it.hasDates()} ? ${it.durationLabel()} : 'Chưa chốt ngày đi'">3 ngày 2 đêm</span>
         </div>
         <div class="it-stat it-stat--price">
           <small>💳 Ngân sách mỗi người</small>
-          <b th:if="${it.budget != null and it.partySize > 0}"><span data-count th:data-count="${it.budget / it.partySize}" th:text="${#numbers.formatInteger(it.budget / it.partySize, 1, 'POINT')}">2.000.000</span> đ</b>
-          <b th:unless="${it.budget != null and it.partySize > 0}">Chưa đặt</b>
-          <span th:if="${it.budget != null}" th:text="'Cả nhóm ' + ${it.partySize} + ' người: ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ'">Cả nhóm 3 người: 6.000.000 đ</span>
+          <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span data-count th:data-count="${it.perPersonMax()}" th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ</b>
+          <b th:unless="${it.perPersonMax() != null}">Chưa đặt</b>
+          <span th:if="${it.budget != null}" th:text="'Cả nhóm ' + ${it.partySize} + ' người: tối đa ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ'">Cả nhóm 3 người: 6.000.000 đ</span>
         </div>
         <div class="it-stat">
           <small>🧾 Thực chi theo dự kiến / người</small>
@@ -96,14 +97,14 @@
     <nav class="it-tabs" id="day-tabs" th:data-trip="${it.id}" aria-label="Các ngày của lịch trình">
       <a class="it-tab" th:each="d : ${it.days}" th:href="'#day-' + ${d.id}" th:data-day="${d.id}">
         <b th:text="'Ngày ' + ${d.dayNumber}">Ngày 1</b>
-        <small th:text="${#temporals.format(d.date, 'dd/MM')} + ' · ' + ${#lists.size(d.activities)} + ' điểm'">01/11 · 2 điểm</small>
+        <small th:text="(${d.date != null} ? ${#temporals.format(d.date, 'dd/MM')} + ' · ' : '') + ${#lists.size(d.activities)} + ' điểm'">01/11 · 2 điểm</small>
       </a>
     </nav>
 
     <section class="it-day" th:each="d : ${it.days}" th:id="'day-' + ${d.id}">
       <div class="it-daybar">
         <div class="it-daybar__stats">
-          <strong style="font-size: 15px;" th:text="'Ngày ' + ${d.dayNumber} + ' (' + ${#temporals.format(d.date, 'dd/MM/yyyy')} + ')'">Ngày 1 (08/11/2026)</strong>
+          <strong style="font-size: 15px;" th:text="'Ngày ' + ${d.dayNumber} + (${d.date != null} ? ' (' + ${#temporals.format(d.date, 'dd/MM/yyyy')} + ')' : '')">Ngày 1 (08/11/2026)</strong>
           <span class="it-daybar__pill"><b th:text="${#lists.size(d.activities)}">2</b> địa điểm</span>
           <span class="it-daybar__pill it-daybar__pill--price" th:if="${it.partySize > 0}"><b th:text="${#numbers.formatInteger(d.totalCost / it.partySize, 1, 'POINT')} + ' đ'">50.000 đ</b>/người</span>
           <span class="it-daybar__pill">Cả nhóm <b th:text="${#numbers.formatInteger(d.totalCost, 1, 'POINT')} + ' đ'">150.000 đ</b></span>
@@ -263,23 +264,26 @@
             </th:block>
           </div>
 
-          <details class="it-more it-addbox" th:if="${it.canEdit}" th:open="${#lists.isEmpty(d.activities)}">
+          <details class="it-more it-addbox" th:if="${it.canEdit}"
+                   th:with="f=${failedDayId != null and failedDayId == d.id} ? ${failedActivity} : null"
+                   th:open="${#lists.isEmpty(d.activities) or f != null}">
             <summary>+ Thêm địa điểm</summary>
             <form class="it-form" style="margin-top: 12px;" th:action="@{/itineraries/{id}/days/{dayId}/activities(id=${it.id},dayId=${d.id})}" method="post">
               <div class="it-wide">
                 <label>Tên địa điểm *</label>
-                <input name="placeName" maxlength="200" required placeholder="Ví dụ: Chợ Đà Lạt">
+                <input name="placeName" maxlength="200" required placeholder="Ví dụ: Chợ Đà Lạt" th:value="${f != null} ? ${f.placeName} : ''">
               </div>
               <div class="it-wide">
                 <label>Địa chỉ</label>
-                <input name="address" maxlength="300">
+                <input name="address" maxlength="300" th:value="${f != null} ? ${f.address} : ''">
               </div>
-              <div><label>Vĩ độ (Latitude)</label><input type="number" name="latitude" step="0.0000001" min="-90" max="90" placeholder="Ví dụ: 11.9416"></div>
-              <div><label>Kinh độ (Longitude)</label><input type="number" name="longitude" step="0.0000001" min="-180" max="180" placeholder="Ví dụ: 108.4383"></div>
-              <div><label>Bắt đầu</label><input type="time" name="startTime"></div>
-              <div><label>Kết thúc</label><input type="time" name="endTime"></div>
-              <div><label>Chi phí dự kiến (đồng)</label><input type="number" name="estimatedCost" min="0" step="1000"></div>
-              <div class="it-wide"><label>Ghi chú</label><input name="details" maxlength="500"></div>
+              <div><label>Vĩ độ (Latitude)</label><input type="number" name="latitude" step="0.0000001" min="-90" max="90" placeholder="Ví dụ: 11.9416" th:value="${f != null} ? ${f.latitude} : ''"></div>
+              <div><label>Kinh độ (Longitude)</label><input type="number" name="longitude" step="0.0000001" min="-180" max="180" placeholder="Ví dụ: 108.4383" th:value="${f != null} ? ${f.longitude} : ''"></div>
+              <div><label>Bắt đầu</label><input type="time" name="startTime" th:value="${f != null} ? ${f.startTime} : ''"></div>
+              <div><label>Kết thúc</label><input type="time" name="endTime" th:value="${f != null} ? ${f.endTime} : ''"></div>
+              <div class="it-wide it-err" th:if="${f != null}" th:text="${activityError}" style="margin-top: -6px;">Giờ kết thúc phải sau giờ bắt đầu.</div>
+              <div><label>Chi phí dự kiến (đồng)</label><input type="number" name="estimatedCost" min="0" step="1000" th:value="${f != null} ? ${f.estimatedCost} : ''"></div>
+              <div class="it-wide"><label>Ghi chú</label><input name="details" maxlength="500" th:value="${f != null} ? ${f.details} : ''"></div>
               <div class="it-wide"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Thêm vào ngày này</button></div>
             </form>
           </details>

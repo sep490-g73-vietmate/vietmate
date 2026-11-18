@@ -68,20 +68,21 @@ public class ItineraryServiceImpl implements ItineraryService {
         return tripRepository.findByIdInOrderByStartDateDesc(ids).stream()
                 .map(t -> new ItinerarySummary(t.getId(), t.getTitle(), t.getDestination(), t.getStartDate(),
                         t.getEndDate(), t.getBudget(), t.getStatus(), t.isPublished(), userId.equals(t.getOwnerId()),
-                        t.getPartySize() == null ? 1 : t.getPartySize().intValue()))
+                        t.getPartySize() == null ? 1 : t.getPartySize().intValue(),
+                        t.getDayCount() == null ? 1 : t.getDayCount(), t.getNightCount() == null ? 0 : t.getNightCount(),
+                        t.getBudgetMin(), t.getBudgetMax()))
                 .toList();
     }
 
     @Override
     @Transactional
     public Long create(Long userId, ItineraryForm form) {
-        checkDates(form.getStartDate(), form.getEndDate());
+        checkForm(form);
         Trip trip = new Trip();
         trip.setOwnerId(userId);
         apply(trip, form);
-        LocalDate date = form.getStartDate();
-        for (int n = 1; !date.isAfter(form.getEndDate()); n++, date = date.plusDays(1)) {
-            trip.addDay(new ItineraryDay(n, date));
+        for (int i = 0; i < form.days(); i++) {
+            trip.addDay(new ItineraryDay(i + 1, dateOf(form.getStartDate(), i)));
         }
         Trip saved = tripRepository.save(trip);
         permissionService.addOwner(saved.getId(), userId);
@@ -102,7 +103,9 @@ public class ItineraryServiceImpl implements ItineraryService {
     public TripBrief brief(Long tripId) {
         Trip t = load(tripId);
         return new TripBrief(t.getId(), t.getOwnerId(), t.getTitle(), t.getDestination(), t.getStartDate(), t.getEndDate(),
-                t.getStatus(), t.isPublished(), t.getPartySize() == null ? 1 : t.getPartySize());
+                t.getStatus(), t.isPublished(), t.getPartySize() == null ? 1 : t.getPartySize(),
+                t.getDayCount() == null ? Math.max(1, t.getDays().size()) : t.getDayCount(),
+                t.getNightCount() == null ? 0 : t.getNightCount());
     }
 
     @Override
@@ -112,6 +115,26 @@ public class ItineraryServiceImpl implements ItineraryService {
         if (t.getStatus() == TripStatus.DRAFT) {
             t.setStatus(TripStatus.UPCOMING);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.vietmate.itinerary.dto.TripPreview preview(Long tripId) {
+        Trip t = load(tripId);
+        List<String> lines = new ArrayList<>();
+        for (ItineraryDay d : t.getDays()) {
+            String places = d.getActivities().stream().map(Activity::getPlaceName).limit(4)
+                    .collect(java.util.stream.Collectors.joining(", "));
+            if (d.getActivities().size() > 4) {
+                places += ", …";
+            }
+            lines.add("Ngày " + d.getDayNumber() + ": " + (places.isEmpty() ? "chưa có hoạt động" : places));
+        }
+        BigDecimal max = t.getBudgetMax();
+        if (max == null && t.getBudget() != null) {
+            max = t.getBudget().divide(BigDecimal.valueOf(Math.max(1, t.getPartySize() == null ? 1 : t.getPartySize())), 0, RoundingMode.HALF_UP);
+        }
+        return new com.vietmate.itinerary.dto.TripPreview(t.getBudgetMin(), max, lines);
     }
 
     @Override
@@ -136,8 +159,10 @@ public class ItineraryServiceImpl implements ItineraryService {
         f.setDestination(t.getDestination());
         f.setStartDate(t.getStartDate());
         f.setEndDate(t.getEndDate());
+        f.setDayCount(t.getDayCount() == null ? t.getDays().size() : t.getDayCount().intValue());
+        f.setNightCount(t.getNightCount() == null ? f.getDayCount() - 1 : t.getNightCount().intValue());
         f.setPartySize(t.getPartySize() == null ? 1 : t.getPartySize().intValue());
-        f.setBudgetFromTotal(t.getBudget(), f.getPartySize());
+        f.setBudgetRange(t.getBudgetMin(), t.getBudgetMax(), t.getBudget(), f.getPartySize());
         f.setTravelStyle(t.getTravelStyle());
         f.setInterests(InterestText.plain(t.getInterests()));
         return f;
@@ -147,8 +172,11 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Transactional
     public void update(Long tripId, Long userId, ItineraryForm form) {
         Trip trip = editable(tripId, userId);
-        checkDates(form.getStartDate(), form.getEndDate());
-        int newCount = (int) (form.getEndDate().toEpochDay() - form.getStartDate().toEpochDay()) + 1;
+        checkForm(form);
+        if (form.getStartDate() == null && trip.isPublished()) {
+            throw new ItineraryRuleException("Chuyến đã công khai phải có ngày đi.");
+        }
+        int newCount = form.days();
         List<ItineraryDay> days = trip.getDays();
         for (int i = days.size() - 1; i >= newCount; i--) {
             if (!days.get(i).getActivities().isEmpty()) {
@@ -157,7 +185,7 @@ public class ItineraryServiceImpl implements ItineraryService {
             days.remove(i);
         }
         for (int i = 0; i < newCount; i++) {
-            LocalDate date = form.getStartDate().plusDays(i);
+            LocalDate date = dateOf(form.getStartDate(), i);
             if (i < days.size()) {
                 days.get(i).setDate(date);
             } else {
@@ -398,13 +426,28 @@ public class ItineraryServiceImpl implements ItineraryService {
         return a;
     }
 
-    private static void checkDates(LocalDate start, LocalDate end) {
-        if (end.isBefore(start)) {
+    /** UC027 steps 4 – 5: days 1 – 30 (MSG43), nights = days or days - 1 (MSG04), budget range not reversed (MSG04). */
+    private static void checkForm(ItineraryForm f) {
+        if (f.getDayCount() == null && f.getStartDate() != null && f.getEndDate() != null && f.getEndDate().isBefore(f.getStartDate())) {
             throw new ItineraryRuleException("Ngày kết thúc không được trước ngày bắt đầu.");
         }
-        if (end.toEpochDay() - start.toEpochDay() + 1 > MAX_DAYS) {
-            throw new ItineraryRuleException("Lịch trình tối đa " + MAX_DAYS + " ngày.");
+        int days = f.days();
+        if (days < 1 || days > MAX_DAYS) {
+            throw new ItineraryRuleException("Số ngày từ 1 đến " + MAX_DAYS + ".");
         }
+        int nights = f.nights();
+        if (nights != days && nights != days - 1) {
+            throw new ItineraryRuleException("Số đêm phải bằng số ngày hoặc ít hơn một (ví dụ 3 ngày 2 đêm).");
+        }
+        if (f.getBudgetMinPerPerson() != null && f.getBudgetPerPerson() != null
+                && f.getBudgetPerPerson().compareTo(f.getBudgetMinPerPerson()) < 0) {
+            throw new ItineraryRuleException("Ngân sách mỗi người: mức \"đến\" không được nhỏ hơn mức \"từ\".");
+        }
+    }
+
+    /** Day i (from 0) gets its date when the travel dates are fixed, else none (shown as "Ngày n"). */
+    private static LocalDate dateOf(LocalDate start, int i) {
+        return start == null ? null : start.plusDays(i);
     }
 
     /** MSG74 (DEF-34): the end time must be strictly after the start time. */
@@ -452,9 +495,13 @@ public class ItineraryServiceImpl implements ItineraryService {
         trip.setDescription(blankToNull(f.getDescription()));
         trip.setDestination(f.getDestination().trim());
         trip.setStartDate(f.getStartDate());
-        trip.setEndDate(f.getEndDate());
-        trip.setBudget(f.getBudget());
+        trip.setEndDate(f.computedEndDate());
+        trip.setDayCount((byte) f.days());
+        trip.setNightCount((byte) f.nights());
         trip.setPartySize(f.getPartySize() == null ? 1 : f.getPartySize().byteValue());
+        trip.setBudgetMin(f.getBudgetMinPerPerson());
+        trip.setBudgetMax(f.getBudgetPerPerson());
+        trip.setBudget(f.getBudget());
         trip.setTravelStyle(f.getTravelStyle());
         trip.setInterests(blankToNull(f.getInterests()));
     }

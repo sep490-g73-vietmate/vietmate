@@ -19,10 +19,10 @@
     <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/}">VietMate</a>
   </div>
   <h1 th:text="${it.title}">Đà Lạt cuối tuần</h1>
-  <p class="it-sub" th:text="${it.destination} + ' · ' + ${#temporals.format(it.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')}">Đà Lạt</p>
+  <p class="it-sub" th:text="${it.destination} + ' · ' + (${it.hasDates()} ? ${#temporals.format(it.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')} : ${it.durationLabel()})">Đà Lạt</p>
   <p class="it-sub" th:if="${it.description != null}" th:text="${it.description}">Mô tả</p>
   <section th:each="d : ${it.days}">
-    <h2 th:text="'Ngày ' + ${d.dayNumber} + ' · ' + ${#temporals.format(d.date, 'dd/MM/yyyy')}">Ngày 1</h2>
+    <h2 th:text="'Ngày ' + ${d.dayNumber} + (${d.date != null} ? ' · ' + ${#temporals.format(d.date, 'dd/MM/yyyy')} : '')">Ngày 1</h2>
     <p class="it-sub" th:if="${#lists.isEmpty(d.activities)}">Chưa có hoạt động.</p>
     <table th:unless="${#lists.isEmpty(d.activities)}">
       <tr><th style="width: 110px;">Giờ</th><th>Địa điểm</th><th style="width: 110px;">Dự kiến</th></tr>

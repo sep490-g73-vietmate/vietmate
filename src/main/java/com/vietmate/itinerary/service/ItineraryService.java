@@ -55,6 +55,12 @@ public interface ItineraryService {
     /** A second ACTIVE member makes the itinerary a trip: DRAFT becomes UPCOMING and never returns (DR-52). */
     void promoteToTrip(Long tripId);
 
+    /**
+     * UC020: budget range per person and a short day-by-day itinerary for the invitation page. No permission check:
+     * the member module only calls it for a person holding a valid invitation or join link.
+     */
+    com.vietmate.itinerary.dto.TripPreview preview(Long tripId);
+
     /** The new-owner vote is over: trips.owner_id follows the new OWNER row of trip_members (UC066, BR-11, DR-05). */
     void changeOwner(Long tripId, Long newOwnerId);
 

@@ -36,6 +36,16 @@
 
     <div class="it-two">
       <form class="it-box it-form" th:action="@{/trips/{id}/publish(id=${trip.id})}" th:object="${form}" method="post">
+        <div class="it-wide"><h2>Ngày đi</h2></div>
+        <div>
+          <label for="startDate">Ngày bắt đầu *</label>
+          <input id="startDate" type="date" th:field="*{startDate}" required>
+          <div class="it-err" th:errors="*{startDate}"></div>
+        </div>
+        <div>
+          <label>Thời gian</label>
+          <p class="it-sub" style="margin-top: 10px;" th:text="${trip.durationLabel()} + ' · ngày về tự tính theo số ngày'">3 ngày 2 đêm</p>
+        </div>
         <div class="it-wide"><h2>Tiêu chí tuyển thành viên</h2></div>
         <div>
           <label for="openSlots">Số chỗ trống *</label>
@@ -92,7 +102,8 @@
       <aside class="it-box">
         <h2 th:text="${trip.title}">Đà Lạt cuối tuần</h2>
         <p class="it-sub" th:text="${trip.destination}">Đà Lạt</p>
-        <p class="it-sub" th:text="${#temporals.format(trip.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(trip.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</p>
+        <p class="it-sub" th:if="${trip.startDate != null}" th:text="${#temporals.format(trip.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(trip.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</p>
+        <p class="it-sub" th:if="${trip.startDate == null}" th:text="${trip.durationLabel()} + ' · chưa chốt ngày đi'">3 ngày 2 đêm</p>
         <p class="it-sub"><span class="it-tag" th:text="${trip.published} ? 'Đang công khai' : 'Chưa công khai'">Chưa công khai</span></p>
         <p class="it-note">Khi hết chỗ, chuyến đi tự rời khỏi danh sách công khai. Yêu cầu tham gia được chủ chuyến duyệt ở trang yêu cầu.</p>
         <a class="it-link" th:if="${trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">Xem yêu cầu tham gia</a>

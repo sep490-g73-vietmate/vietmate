@@ -7,24 +7,24 @@
    th:attr="data-status=${i.status.name()},data-owner=${i.owner}">
   <div class="tc__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(i.destination.hashCode(), 6)}">
     <div class="tc__top">
-      <span class="tc__chip" th:if="${i.status.name() == 'UPCOMING' and i.startDate.isAfter(today)}"
+      <span class="tc__chip" th:if="${i.status.name() == 'UPCOMING' and i.hasDates() and i.startDate.isAfter(today)}"
             th:text="'⏳ Còn ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(today, i.startDate)} + ' ngày'">⏳ Còn 5 ngày</span>
-      <span class="tc__chip" th:unless="${i.status.name() == 'UPCOMING' and i.startDate.isAfter(today)}"
+      <span class="tc__chip" th:unless="${i.status.name() == 'UPCOMING' and i.hasDates() and i.startDate.isAfter(today)}"
             th:text="(${i.status.name() == 'ONGOING'} ? '🟢 ' : (${i.status.name() == 'DRAFT'} ? '✏️ ' : (${i.status.name() == 'COMPLETED'} ? '✔ ' : ''))) + #{${'itinerary.status.' + i.status}}">Nháp</span>
       <span class="tc__chip tc__chip--dark" th:text="${i.owner} ? (${i.published} ? 'Trưởng nhóm · Công khai' : 'Trưởng nhóm') : 'Thành viên'">Trưởng nhóm</span>
     </div>
-    <div class="tc__place"><small th:text="${#temporals.format(i.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')}">15/11 – 19/11/2026</small>
+    <div class="tc__place"><small th:text="${i.hasDates()} ? ${#temporals.format(i.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')} : 'Chưa chốt ngày đi'">15/11 – 19/11/2026</small>
       <b th:text="'📍 ' + ${i.destination}">📍 Hà Giang</b></div>
   </div>
   <div class="tc__body">
     <h3 th:text="${i.title}">Khám phá Mã Pí Lèng</h3>
     <div class="tc__meta">
-      <span th:text="'🗓 ' + ${i.dayCount()} + ' ngày ' + (${i.dayCount()} - 1) + ' đêm'">🗓 3 ngày 2 đêm</span>
+      <span th:text="'🗓 ' + ${i.durationLabel()}">🗓 3 ngày 2 đêm</span>
       <span th:text="'👥 ' + ${i.partySize} + ' người'">👥 4 người</span>
     </div>
     <div class="tc__price">
       <span>Mỗi người</span>
-      <b th:if="${i.budget != null}"><span data-count th:data-count="${i.perPerson()}" th:text="${#numbers.formatInteger(i.perPerson(), 1, 'POINT')}" style="font-size: inherit; color: inherit;">2.400.000</span> đ</b>
+      <b th:if="${i.budget != null}"><th:block th:if="${i.budgetMin != null}" th:text="${#numbers.formatInteger(i.budgetMin, 1, 'POINT')} + ' – '">1.800.000 – </th:block><span data-count th:data-count="${i.perPerson()}" th:text="${#numbers.formatInteger(i.perPerson(), 1, 'POINT')}" style="font-size: inherit; color: inherit;">2.400.000</span> đ</b>
       <b th:if="${i.budget == null}" style="color: var(--vm-text-3); font-size: 14px;">Chưa đặt ngân sách</b>
     </div>
     <div class="tc__foot">

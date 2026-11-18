@@ -58,11 +58,15 @@
           <a class="db2-next" th:unless="${#lists.isEmpty(upcoming)}" th:with="n=${upcoming[0]}" th:href="@{/itineraries/{id}(id=${n.id})}" style="text-decoration: none; color: inherit;">
             <div class="db2-next__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(n.destination.hashCode(), 6)}">
               <span class="tc__chip" style="align-self: flex-start;" th:text="${n.owner} ? '👑 Bạn là trưởng nhóm' : '🙋 Bạn là thành viên'">👑 Bạn là trưởng nhóm</span>
-              <div class="db2-next__count" th:if="${n.startDate.isAfter(today)}">
+              <div class="db2-next__count" th:if="${!n.hasDates()}">
+                <span style="font-size: 30px;" th:text="${n.durationLabel()}">3 ngày 2 đêm</span>
+                <small>Chưa chốt ngày đi</small>
+              </div>
+              <div class="db2-next__count" th:if="${n.hasDates() and n.startDate.isAfter(today)}">
                 <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(today, n.startDate)}">5</span>
                 <small>ngày nữa là khởi hành</small>
               </div>
-              <div class="db2-next__count" th:unless="${n.startDate.isAfter(today)}">
+              <div class="db2-next__count" th:if="${n.hasDates() and !n.startDate.isAfter(today)}">
                 <span th:text="'Ngày ' + (${T(java.time.temporal.ChronoUnit).DAYS.between(n.startDate, today)} + 1)">Ngày 2</span><span style="font-size: 26px; opacity: .8;" th:text="' / ' + ${n.dayCount()}"> / 4</span>
                 <small>Chuyến đang diễn ra, chúc cả nhóm đi vui!</small>
               </div>
@@ -71,13 +75,13 @@
               <span class="pg-count" style="align-self: flex-start;" th:text="'📍 ' + ${n.destination}">📍 Hà Giang</span>
               <h3 th:text="${n.title}">Khám phá Mã Pí Lèng</h3>
               <div class="tc__meta">
-                <span th:text="'📅 ' + ${#temporals.format(n.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(n.endDate, 'dd/MM/yyyy')}">📅 15/11 – 19/11/2026</span>
-                <span th:text="'🗓 ' + ${n.dayCount()} + ' ngày'">🗓 5 ngày</span>
+                <span th:text="${n.hasDates()} ? '📅 ' + ${#temporals.format(n.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(n.endDate, 'dd/MM/yyyy')} : '📅 Chưa chốt ngày'">📅 15/11 – 19/11/2026</span>
+                <span th:text="'🗓 ' + ${n.durationLabel()}">🗓 5 ngày</span>
                 <span th:text="'👥 ' + ${n.partySize} + ' người'">👥 5 người</span>
               </div>
               <div class="tc__price">
                 <span>Mỗi người</span>
-                <b th:if="${n.budget != null}" th:text="${#numbers.formatInteger(n.perPerson(), 1, 'POINT')} + ' đ'">3.690.000 đ</b>
+                <b th:if="${n.budget != null}" th:text="(${n.budgetMin != null} ? ${#numbers.formatInteger(n.budgetMin, 1, 'POINT')} + ' – ' : '') + ${#numbers.formatInteger(n.perPerson(), 1, 'POINT')} + ' đ'">3.690.000 đ</b>
                 <b th:if="${n.budget == null}" style="color: var(--vm-text-3); font-size: 14px;">Chưa đặt ngân sách</b>
               </div>
               <span class="pg-btn pg-btn--blue" style="align-self: flex-start;">Vào chuyến đi →</span>
@@ -103,7 +107,7 @@
               <span class="db2-draft__ico vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(d.destination.hashCode(), 6)}"
                     th:text="${#strings.toUpperCase(#strings.substring(d.destination, 0, 1))}">Đ</span>
               <span><b th:text="${d.title}">Đà Lạt</b>
-                <small th:text="${d.destination} + ' · ' + ${d.dayCount()} + ' ngày' + (${d.budget != null} ? ' · ' + ${#numbers.formatInteger(d.perPerson(), 1, 'POINT')} + ' đ/người' : '')">Đà Lạt · 3 ngày</small></span>
+                <small th:text="${d.destination} + ' · ' + ${d.durationLabel()} + (${d.budget != null} ? ' · ' + ${#numbers.formatInteger(d.perPerson(), 1, 'POINT')} + ' đ/người' : '')">Đà Lạt · 3 ngày</small></span>
               <em>›</em>
             </a>
           </div>
