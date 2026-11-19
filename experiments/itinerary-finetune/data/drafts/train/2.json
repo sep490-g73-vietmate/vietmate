@@ -1,109 +1,107 @@
-﻿{
-    "scenario_id":  2,
-    "model":  "gemini-3.5-flash",
-    "seconds":  23.8,
-    "itinerary":  {
-                      "title":  "Hành trình chinh phục núi rừng và khám phá Tây Ninh 2 ngày",
-                      "summary":  "Lịch trình 2 ngày 1 đêm dành cho nhóm 4 người ưu tiên trải nghiệm leo núi, trekking khám phá thiên nhiên hùng vĩ tại Tây Ninh kết hợp ẩm thực địa phương đặc sắc.",
-                      "days":  [
-                                   {
-                                       "day":  1,
-                                       "theme":  "Chinh phục đỉnh núi Bà Đen và thung lũng Ma Thiên Lãnh",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "06:30",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-99",
-                                                              "place_name":  "Núi Bà Đen",
-                                                              "estimated_cost":  1600000,
-                                                              "reason":  "Thử thách leo núi trekking chinh phục nóc nhà Đông Nam Bộ cho 4 người (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "12:00",
-                                                              "end_time":  "13:30",
-                                                              "place_id":  "VNT-REST-701",
-                                                              "place_name":  "Hải sản Bờ Kè",
-                                                              "estimated_cost":  1200000,
-                                                              "reason":  "Thưởng thức bữa trưa hải sản tươi ngon để phục hồi năng lượng sau khi leo núi (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:00",
-                                                              "end_time":  "17:00",
-                                                              "place_id":  "VNT-DEST-1083",
-                                                              "place_name":  "Khu du lịch Ma Thiên Lãnh",
-                                                              "estimated_cost":  200000,
-                                                              "reason":  "Khám phá thung lũng thiên nhiên hoang sơ giữa 3 ngọn núi tuyệt đẹp (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "17:30",
-                                                              "end_time":  "19:30",
-                                                              "place_id":  "VNT-DEST-526",
-                                                              "place_name":  "Toà thánh Cao Đài Tây Ninh",
-                                                              "estimated_cost":  40000,
-                                                              "reason":  "Tham quan công trình kiến trúc tâm linh độc đáo tại Hòa Thành (ước tính)"
-                                                          }
-                                                      ]
-                                   },
-                                   {
-                                       "day":  2,
-                                       "theme":  "Trekking rừng Vườn quốc gia Lò Gò - Xa Mát và di sản văn hóa",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "07:30",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-485",
-                                                              "place_name":  "Vườn quốc gia Lò Gò - Xa Mát",
-                                                              "estimated_cost":  400000,
-                                                              "reason":  "Trekking khám phá hệ sinh thái rừng đặc trưng và thảm thực vật phong phú (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "12:00",
-                                                              "end_time":  "13:30",
-                                                              "place_id":  "VNT-DEST-1086",
-                                                              "place_name":  "Tháp Chóp Mạt",
-                                                              "estimated_cost":  80000,
-                                                              "reason":  "Ghé thăm di tích tháp cổ Óc Eo độc đáo tại khu vực Tân Biên (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:30",
-                                                              "end_time":  "17:00",
-                                                              "place_id":  "VNT-DEST-1100",
-                                                              "place_name":  "Khu du lịch làng cổ Phước Lộc Thọ",
-                                                              "estimated_cost":  200000,
-                                                              "reason":  "Tham quan quần thể làng cổ không gian hoài niệm và tĩnh lặng (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "17:30",
-                                                              "end_time":  "19:30",
-                                                              "place_id":  "VNT-REST-414",
-                                                              "place_name":  "Nhà hàng Nhật Nguyệt",
-                                                              "estimated_cost":  1000000,
-                                                              "reason":  "Bữa tối tại nhà hàng sân vườn đồng quê ấm cúng cho cả nhóm 4 người (ước tính)"
-                                                          }
-                                                      ]
-                                   }
-                               ],
-                      "total_estimated_cost":  4720000,
-                      "notes":  [
-                                    "Chuẩn bị giày leo núi chuyên dụng, gậy trekking và trang phục thoải mái để vượt địa hình.",
-                                    "Mang theo đủ nước uống, kem chống nắng và thuốc xịt côn trùng khi trekking trong rừng."
-                                ]
-                  },
-    "errors":  [
-
-               ],
-    "rounds":  1,
-    "review":  {
-                   "status":  "APPROVED",
-                   "reviewer":  "Tung",
-                   "comment":  "Reviewed and normalized JSON schema types \u0026 area clustering"
-               }
+{
+ "scenario_id": 2,
+ "model": "gemini-3.5-flash",
+ "seconds": 23.8,
+ "itinerary": {
+  "title": "Hành trình chinh phục núi rừng và khám phá Tây Ninh 2 ngày",
+  "summary": "Lịch trình 2 ngày 1 đêm dành cho nhóm 4 người ưu tiên trải nghiệm leo núi, trekking khám phá thiên nhiên hùng vĩ tại Tây Ninh kết hợp ẩm thực địa phương đặc sắc.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Chinh phục đỉnh núi Bà Đen và thung lũng Ma Thiên Lãnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "06:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 1600000,
+      "reason": "Thử thách leo núi trekking chinh phục nóc nhà Đông Nam Bộ cho 4 người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa trưa hải sản tươi ngon để phục hồi năng lượng sau khi leo núi (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1083",
+      "place_name": "Khu du lịch Ma Thiên Lãnh",
+      "estimated_cost": 200000,
+      "reason": "Khám phá thung lũng thiên nhiên hoang sơ giữa 3 ngọn núi tuyệt đẹp (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 40000,
+      "reason": "Tham quan công trình kiến trúc tâm linh độc đáo tại Hòa Thành (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trekking rừng Vườn quốc gia Lò Gò - Xa Mát và di sản văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-485",
+      "place_name": "Vườn quốc gia Lò Gò - Xa Mát",
+      "estimated_cost": 400000,
+      "reason": "Trekking khám phá hệ sinh thái rừng đặc trưng và thảm thực vật phong phú (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-1086",
+      "place_name": "Tháp Chóp Mạt",
+      "estimated_cost": 80000,
+      "reason": "Ghé thăm di tích tháp cổ Óc Eo độc đáo tại khu vực Tân Biên (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1100",
+      "place_name": "Khu du lịch làng cổ Phước Lộc Thọ",
+      "estimated_cost": 200000,
+      "reason": "Tham quan quần thể làng cổ không gian hoài niệm và tĩnh lặng (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-414",
+      "place_name": "Nhà hàng Nhật Nguyệt",
+      "estimated_cost": 1000000,
+      "reason": "Bữa tối tại nhà hàng sân vườn đồng quê ấm cúng cho cả nhóm 4 người (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4720000,
+  "notes": [
+   "Chuẩn bị giày leo núi chuyên dụng, gậy trekking và trang phục thoải mái để vượt địa hình.",
+   "Mang theo đủ nước uống, kem chống nắng và thuốc xịt côn trùng khi trekking trong rừng."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
 }

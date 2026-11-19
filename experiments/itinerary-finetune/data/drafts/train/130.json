@@ -1,0 +1,88 @@
+{
+ "scenario_id": 130,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.1,
+ "itinerary": {
+  "title": "Hành trình khám phá lịch sử và văn hóa Đắk Lắk",
+  "summary": "Chuyến đi 2 ngày 1 đêm tại Đắk Lắk, tập trung vào các di tích lịch sử và bảo tàng, với ngân sách 3.000.000 VND. Lịch trình được thiết kế vừa phải, phù hợp cho một người.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và văn hóa Buôn Ma Thuột",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1060",
+      "place_name": "Bảo tàng Đắk Lắk",
+      "estimated_cost": 100000,
+      "reason": "Vé vào cổng bảo tàng (ước tính) và chi phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-32",
+      "place_name": "Nhà đày Buôn Ma Thuột",
+      "estimated_cost": 50000,
+      "reason": "Vé tham quan di tích lịch sử (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2642",
+      "place_name": "Nhà hàng Biệt Điện",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối với các món đặc sản địa phương, giá trung bình cao."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tìm hiểu văn hóa bản địa và di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-80",
+      "place_name": "Chùa Khải Đoan",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-356",
+      "place_name": "Buôn Ako Dhong",
+      "estimated_cost": 100000,
+      "reason": "Chi phí tham quan, trải nghiệm văn hóa (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2003",
+      "place_name": "Beer Zone",
+      "estimated_cost": 550000,
+      "reason": "Bữa tối cuối cùng tại Đắk Lắk, giá cả hợp lý."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1400000,
+  "notes": [
+   "Lịch trình này tập trung vào các địa điểm lịch sử và văn hóa tại Thành phố Buôn Ma Thuột. Chi phí ước tính chưa bao gồm vé máy bay, khách sạn, di chuyển giữa các điểm và các chi phí cá nhân khác. Nên đặt nhà hàng trước, đặc biệt là bữa tối ngày đầu tiên. Có thể điều chỉnh thời gian tham quan tùy theo sở thích cá nhân."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

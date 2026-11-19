@@ -5,7 +5,10 @@ Each line is a chat sample {"messages": [system, user, assistant]} – the forma
 --allow-unreviewed also takes drafts that passed the validator but nobody looked at yet (only for a first
 technical run of the notebook, never for the final model).
 """
-import argparse, json, os
+import argparse, json, os, sys
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, SYSTEM_PROMPT, load_places, user_prompt
 

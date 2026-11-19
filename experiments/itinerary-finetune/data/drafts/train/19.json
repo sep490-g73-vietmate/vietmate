@@ -1,117 +1,115 @@
-﻿{
-    "scenario_id":  19,
-    "model":  "google/gemini-2.5-flash",
-    "seconds":  14.2,
-    "itinerary":  {
-                      "title":  "Lịch trình du lịch Tuyên Quang 2 ngày 1 đêm: Nghỉ dưỡng, chụp ảnh",
-                      "summary":  "Khám phá vẻ đẹp yên bình của Tuyên Quang với lịch trình 2 ngày 1 đêm, kết hợp các điểm tham quan lịch sử và thiên nhiên, phù hợp cho gia đình có trẻ nhỏ, chú trọng nghỉ dưỡng và chụp ảnh.",
-                      "days":  [
-                                   {
-                                       "day":  1,
-                                       "theme":  "Hành trình về nguồn và khám phá thành phố",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:00",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-512",
-                                                              "place_name":  "Khu di tích lịch sử Tân Trào",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Tham quan, tìm hiểu lịch sử, chụp ảnh tại căn cứ địa cách mạng. Miễn phí vé vào cửa."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "11:30",
-                                                              "end_time":  "13:00",
-                                                              "place_id":  "VNT-REST-2155",
-                                                              "place_name":  "Hẻm Quán - Tuyên Quang",
-                                                              "estimated_cost":  600000,
-                                                              "reason":  "Thưởng thức ẩm thực địa phương trong không gian ấm cúng, phù hợp cho gia đình (ước tính 150k/người)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:00",
-                                                              "end_time":  "16:00",
-                                                              "place_id":  "VNT-DEST-988",
-                                                              "place_name":  "Thành cổ Tuyên Quang",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Tham quan di tích lịch sử, chụp ảnh kiến trúc cổ kính. Miễn phí vé vào cửa."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "16:00",
-                                                              "end_time":  "17:30",
-                                                              "place_id":  "VNT-DEST-1012",
-                                                              "place_name":  "Khu du lịch Núi Dùm – Cổng Trời",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Tận hưởng không khí trong lành, mát mẻ, chụp ảnh phong cảnh thiên nhiên. Miễn phí vé vào cửa."
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "18:30",
-                                                              "end_time":  "20:00",
-                                                              "place_id":  "VNT-REST-2151",
-                                                              "place_name":  "Nhà hàng Biển Rừng Tuyên Quang",
-                                                              "estimated_cost":  800000,
-                                                              "reason":  "Thưởng thức bữa tối với các món ăn đặc sản Tuyên Quang trong không gian rộng rãi, lịch sự. (ước tính 200k/người)."
-                                                          }
-                                                      ]
-                                   },
-                                   {
-                                       "day":  2,
-                                       "theme":  "Khám phá vẻ đẹp thiên nhiên và văn hóa địa phương",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:00",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-996",
-                                                              "place_name":  "Nhà máy Thủy điện Na Hang",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Chiêm ngưỡng công trình thủy điện lớn, chụp ảnh khung cảnh hùng vĩ của lòng hồ. Miễn phí vé vào cửa."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "11:30",
-                                                              "end_time":  "13:00",
-                                                              "place_id":  "VNT-DEST-1009",
-                                                              "place_name":  "Ruộng bậc thang Hồng Thái",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Ngắm cảnh ruộng bậc thang tuyệt đẹp, chụp ảnh phong cảnh thiên nhiên hùng vĩ. Miễn phí vé vào cửa."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:00",
-                                                              "end_time":  "16:30",
-                                                              "place_id":  "VNT-REST-2153",
-                                                              "place_name":  "Lẩu Kin Kin",
-                                                              "estimated_cost":  799000,
-                                                              "reason":  "Thưởng thức bữa tối với món lẩu ấm cúng, phù hợp cho gia đình (lẩu 3-4 người giá 399k, 2 suất cho 4 người)."
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "17:30",
-                                                              "end_time":  "19:00",
-                                                              "place_id":  "VNT-REST-2152",
-                                                              "place_name":  "Nhà hàng ẩm thực Việt",
-                                                              "estimated_cost":  600000,
-                                                              "reason":  "Thưởng thức bữa trưa với đa dạng món ăn Việt, phù hợp khẩu vị gia đình (ước tính 150k/người)."
-                                                          }
-                                                      ]
-                                   }
-                               ],
-                      "total_estimated_cost":  2799000,
-                      "notes":  [
-                                    "Lịch trình này ưu tiên các địa điểm yên tĩnh, có cảnh quan đẹp để chụp ảnh và không quá tốn sức di chuyển. Các bữa ăn được chọn tại những nhà hàng có không gian thoải mái, phù hợp cho gia đình có trẻ nhỏ. Tổng chi phí ước tính nằm trong ngân sách cho phép. Nên kiểm tra giờ mở cửa và đặt bàn trước tại các nhà hàng nếu đi vào cuối tuần."
-                                ]
-                  },
-    "errors":  [
-
-               ],
-    "rounds":  2,
-    "review":  {
-                   "status":  "APPROVED",
-                   "reviewer":  "Tung",
-                   "comment":  "Approved"
-               }
+{
+ "scenario_id": 19,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.2,
+ "itinerary": {
+  "title": "Lịch trình du lịch Tuyên Quang 2 ngày 1 đêm: Nghỉ dưỡng, chụp ảnh",
+  "summary": "Khám phá vẻ đẹp yên bình của Tuyên Quang với lịch trình 2 ngày 1 đêm, kết hợp các điểm tham quan lịch sử và thiên nhiên, phù hợp cho gia đình có trẻ nhỏ, chú trọng nghỉ dưỡng và chụp ảnh.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình về nguồn và khám phá thành phố",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tham quan, tìm hiểu lịch sử, chụp ảnh tại căn cứ địa cách mạng. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2155",
+      "place_name": "Hẻm Quán - Tuyên Quang",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức ẩm thực địa phương trong không gian ấm cúng, phù hợp cho gia đình (ước tính 150k/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, chụp ảnh kiến trúc cổ kính. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành, mát mẻ, chụp ảnh phong cảnh thiên nhiên. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2151",
+      "place_name": "Nhà hàng Biển Rừng Tuyên Quang",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức bữa tối với các món ăn đặc sản Tuyên Quang trong không gian rộng rãi, lịch sự. (ước tính 200k/người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá vẻ đẹp thiên nhiên và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-996",
+      "place_name": "Nhà máy Thủy điện Na Hang",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng công trình thủy điện lớn, chụp ảnh khung cảnh hùng vĩ của lòng hồ. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-DEST-1009",
+      "place_name": "Ruộng bậc thang Hồng Thái",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh ruộng bậc thang tuyệt đẹp, chụp ảnh phong cảnh thiên nhiên hùng vĩ. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-2153",
+      "place_name": "Lẩu Kin Kin",
+      "estimated_cost": 799000,
+      "reason": "Thưởng thức bữa tối với món lẩu ấm cúng, phù hợp cho gia đình (lẩu 3-4 người giá 399k, 2 suất cho 4 người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-2152",
+      "place_name": "Nhà hàng ẩm thực Việt",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa trưa với đa dạng món ăn Việt, phù hợp khẩu vị gia đình (ước tính 150k/người)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2799000,
+  "notes": [
+   "Lịch trình này ưu tiên các địa điểm yên tĩnh, có cảnh quan đẹp để chụp ảnh và không quá tốn sức di chuyển. Các bữa ăn được chọn tại những nhà hàng có không gian thoải mái, phù hợp cho gia đình có trẻ nhỏ. Tổng chi phí ước tính nằm trong ngân sách cho phép. Nên kiểm tra giờ mở cửa và đặt bàn trước tại các nhà hàng nếu đi vào cuối tuần."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
 }

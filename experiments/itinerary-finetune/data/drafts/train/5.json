@@ -1,174 +1,172 @@
-﻿{
-    "scenario_id":  5,
-    "model":  "gemini-3.5-flash",
-    "seconds":  159.7,
-    "itinerary":  {
-                      "title":  "Hành trình khám phá Thanh Hóa 4 ngày 3 đêm cho gia đình",
-                      "summary":  "Lịch trình 4 ngày thiết kế riêng cho gia đình 4 người (2 người lớn, 2 trẻ em) kết hợp tham quan các di tích lịch sử văn hóa, trải nghiệm thiên nhiên độc đáo và thưởng thức hải sản phong phú tại Thanh Hóa.",
-                      "days":  [
-                                   {
-                                       "day":  1,
-                                       "theme":  "Khám phá lịch sử Hàm Rồng \u0026 Biển Sầm Sơn",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:30",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-AREA-35",
-                                                              "place_name":  "Di tích lịch sử văn hóa Hàm Rồng",
-                                                              "estimated_cost":  200000,
-                                                              "reason":  "Khu di tích lịch sử như một bảo tàng ngoài trời đồ sộ, giúp các bé học hỏi lịch sử hào hùng (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "12:00",
-                                                              "end_time":  "13:30",
-                                                              "place_id":  "VNT-REST-801",
-                                                              "place_name":  "Nhà hàng Quy Sơn",
-                                                              "estimated_cost":  600000,
-                                                              "reason":  "Nhà hàng hải sản thoáng mát, thực đơn đa dạng phù hợp cho bữa trưa của gia đình (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:30",
-                                                              "end_time":  "17:30",
-                                                              "place_id":  "VNT-DEST-22",
-                                                              "place_name":  "Bãi biển Sầm Sơn",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Bãi biển bằng phẳng, bờ cát rộng thích hợp cho trẻ em vui chơi và tắm biển."
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "18:00",
-                                                              "end_time":  "20:00",
-                                                              "place_id":  "VNT-REST-790",
-                                                              "place_name":  "Nhà hàng hải sản Chinh Thuỷ",
-                                                              "estimated_cost":  700000,
-                                                              "reason":  "Thưởng thức hải sản tươi ngon cho bữa tối ngay đường bờ biển (ước tính)."
-                                                          }
-                                                      ]
-                                   },
-                                   {
-                                       "day":  2,
-                                       "theme":  "Di tích Danh nhân \u0026 Văn hóa Tâm linh Sầm Sơn",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:30",
-                                                              "end_time":  "11:00",
-                                                              "place_id":  "VNT-DEST-1237",
-                                                              "place_name":  "DI TÍCH ĐỀN ĐÀO DUY TỪ",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Di tích lịch sử văn hóa tưởng niệm danh nhân kiệt xuất Đào Duy Từ, mang lại giá trị giáo dục cho trẻ (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "11:30",
-                                                              "end_time":  "13:30",
-                                                              "place_id":  "VNT-REST-2675",
-                                                              "place_name":  "Nhà hàng Dũng Quých",
-                                                              "estimated_cost":  600000,
-                                                              "reason":  "Bữa trưa hải sản tại điểm đến ẩm thực quen thuộc của khách du lịch tại Sầm Sơn (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:30",
-                                                              "end_time":  "17:00",
-                                                              "place_id":  "VNT-DEST-1248",
-                                                              "place_name":  "ĐỀN THỜ HOÀNG MINH TỰ",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Di tích văn hóa tâm linh yên bình mang nét đẹp cổ kính của địa phương (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "17:30",
-                                                              "end_time":  "20:00",
-                                                              "place_id":  "VNT-AREA-36",
-                                                              "place_name":  "Biển Sầm Sơn",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Gia đình dạo chơi ngắm cảnh biển Sầm Sơn rực rỡ về đêm."
-                                                          }
-                                                      ]
-                                   },
-                                   {
-                                       "day":  3,
-                                       "theme":  "Trải nghiệm Thiên nhiên \u0026 Bản làng Pù Luông",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:00",
-                                                              "end_time":  "09:45",
-                                                              "place_id":  "VNT-DEST-1212",
-                                                              "place_name":  "BẢN ĐÔN",
-                                                              "estimated_cost":  100000,
-                                                              "reason":  "Tham quan bản làng hoang sơ thanh bình, trải nghiệm nét văn hóa bản địa độc đáo (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "10:00",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-1234",
-                                                              "place_name":  "ĐIỂM DU LỊCH CỘNG ĐỒNG BẢN BÁNG",
-                                                              "estimated_cost":  500000,
-                                                              "reason":  "Gia đình trải nghiệm du lịch cộng đồng, ngắm những nếp nhà sàn truyền thống Thái (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "12:30",
-                                                              "end_time":  "14:00",
-                                                              "place_id":  "VNT-REST-2599",
-                                                              "place_name":  "Nhà hàng Minh Hạnh",
-                                                              "estimated_cost":  600000,
-                                                              "reason":  "Dùng bữa trưa tại nhà hàng rộng rãi, thoáng mát hướng mặt biển (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "18:00",
-                                                              "end_time":  "20:00",
-                                                              "place_id":  "VNT-REST-803",
-                                                              "place_name":  "Nhà hàng Tuấn Năm",
-                                                              "estimated_cost":  600000,
-                                                              "reason":  "Bữa tối hải sản ngon miệng trong không gian hiện đại và sang trọng (ước tính)."
-                                                          }
-                                                      ]
-                                   },
-                                   {
-                                       "day":  4,
-                                       "theme":  "Kỳ quan Thiên nhiên Hang cá Cẩm Lương",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:30",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-164",
-                                                              "place_name":  "Hang cá Cẩm Lương",
-                                                              "estimated_cost":  100000,
-                                                              "reason":  "Trẻ em thích thú ngắm nhìn hàng ngàn con cá bơi lội dưới lòng suối tự nhiên (ước tính)."
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "12:30",
-                                                              "end_time":  "14:00",
-                                                              "place_id":  "VNT-REST-950",
-                                                              "place_name":  "Nhà Hàng Hải Sản Tý Tâm",
-                                                              "estimated_cost":  700000,
-                                                              "reason":  "Dùng bữa trưa hải sản chất lượng cao trước khi kết thúc chuyến đi (ước tính)."
-                                                          }
-                                                      ]
-                                   }
-                               ],
-                      "total_estimated_cost":  4700000,
-                      "notes":  [
-                                    "Chi phí ước tính 4.700.000 VND nằm trong ngân sách 8.400.000 VND của gia đình. Mỗi ngày đều được thu xếp ăn trưa và ăn tối tại các nhà hàng chất lượng trong danh sách ứng viên."
-                                ]
-                  },
-    "errors":  [
-
-               ],
-    "rounds":  2,
-    "review":  {
-                   "status":  "APPROVED",
-                   "reviewer":  "Tung",
-                   "comment":  "Reviewed and normalized JSON schema types \u0026 area clustering"
-               }
+{
+ "scenario_id": 5,
+ "model": "gemini-3.5-flash",
+ "seconds": 159.7,
+ "itinerary": {
+  "title": "Hành trình khám phá Thanh Hóa 4 ngày 3 đêm cho gia đình",
+  "summary": "Lịch trình 4 ngày thiết kế riêng cho gia đình 4 người (2 người lớn, 2 trẻ em) kết hợp tham quan các di tích lịch sử văn hóa, trải nghiệm thiên nhiên độc đáo và thưởng thức hải sản phong phú tại Thanh Hóa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá lịch sử Hàm Rồng & Biển Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-AREA-35",
+      "place_name": "Di tích lịch sử văn hóa Hàm Rồng",
+      "estimated_cost": 200000,
+      "reason": "Khu di tích lịch sử như một bảo tàng ngoài trời đồ sộ, giúp các bé học hỏi lịch sử hào hùng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-801",
+      "place_name": "Nhà hàng Quy Sơn",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng hải sản thoáng mát, thực đơn đa dạng phù hợp cho bữa trưa của gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-22",
+      "place_name": "Bãi biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Bãi biển bằng phẳng, bờ cát rộng thích hợp cho trẻ em vui chơi và tắm biển."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-790",
+      "place_name": "Nhà hàng hải sản Chinh Thuỷ",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức hải sản tươi ngon cho bữa tối ngay đường bờ biển (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di tích Danh nhân & Văn hóa Tâm linh Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1237",
+      "place_name": "DI TÍCH ĐỀN ĐÀO DUY TỪ",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử văn hóa tưởng niệm danh nhân kiệt xuất Đào Duy Từ, mang lại giá trị giáo dục cho trẻ (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 600000,
+      "reason": "Bữa trưa hải sản tại điểm đến ẩm thực quen thuộc của khách du lịch tại Sầm Sơn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1248",
+      "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
+      "estimated_cost": 0,
+      "reason": "Di tích văn hóa tâm linh yên bình mang nét đẹp cổ kính của địa phương (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "20:00",
+      "place_id": "VNT-AREA-36",
+      "place_name": "Biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Gia đình dạo chơi ngắm cảnh biển Sầm Sơn rực rỡ về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm Thiên nhiên & Bản làng Pù Luông",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:45",
+      "place_id": "VNT-DEST-1212",
+      "place_name": "BẢN ĐÔN",
+      "estimated_cost": 100000,
+      "reason": "Tham quan bản làng hoang sơ thanh bình, trải nghiệm nét văn hóa bản địa độc đáo (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1234",
+      "place_name": "ĐIỂM DU LỊCH CỘNG ĐỒNG BẢN BÁNG",
+      "estimated_cost": 500000,
+      "reason": "Gia đình trải nghiệm du lịch cộng đồng, ngắm những nếp nhà sàn truyền thống Thái (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-2599",
+      "place_name": "Nhà hàng Minh Hạnh",
+      "estimated_cost": 600000,
+      "reason": "Dùng bữa trưa tại nhà hàng rộng rãi, thoáng mát hướng mặt biển (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-803",
+      "place_name": "Nhà hàng Tuấn Năm",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối hải sản ngon miệng trong không gian hiện đại và sang trọng (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 4,
+    "theme": "Kỳ quan Thiên nhiên Hang cá Cẩm Lương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-164",
+      "place_name": "Hang cá Cẩm Lương",
+      "estimated_cost": 100000,
+      "reason": "Trẻ em thích thú ngắm nhìn hàng ngàn con cá bơi lội dưới lòng suối tự nhiên (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-950",
+      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "estimated_cost": 700000,
+      "reason": "Dùng bữa trưa hải sản chất lượng cao trước khi kết thúc chuyến đi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4700000,
+  "notes": [
+   "Chi phí ước tính 4.700.000 VND nằm trong ngân sách 8.400.000 VND của gia đình. Mỗi ngày đều được thu xếp ăn trưa và ăn tối tại các nhà hàng chất lượng trong danh sách ứng viên."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
 }

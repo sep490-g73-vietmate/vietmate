@@ -1,0 +1,166 @@
+{
+ "scenario_id": 59,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 18.2,
+ "itinerary": {
+  "title": "Chuyến du lịch tâm linh, thiên nhiên An Giang 3 ngày cho gia đình",
+  "summary": "Chuyến đi 3 ngày khám phá An Giang tập trung vào các địa điểm tâm linh, chùa chiền, và vẻ đẹp thiên nhiên hoang sơ, phù hợp với bố mẹ lớn tuổi, với tổng chi phí ước tính trong ngân sách 2.7 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Châu Đốc: Tâm linh và Di tích",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Miễn phí tham quan"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-881",
+      "place_name": "Nhà hàng Hương Biển",
+      "estimated_cost": 300000,
+      "reason": "Ước tính bữa trưa cho 3 người tại nhà hàng bình dân (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Miễn phí tham quan"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Miễn phí tham quan"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-879",
+      "place_name": "Nhà hàng Xin Chào",
+      "estimated_cost": 350000,
+      "reason": "Ước tính bữa tối cho 3 người tại nhà hàng bình dân (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên hùng vĩ và tâm linh Núi Cấm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-4",
+      "place_name": "Núi Cấm",
+      "estimated_cost": 150000,
+      "reason": "Chi phí di chuyển lên núi và tham quan các điểm (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-888",
+      "place_name": "Quán Nghêu Sò Phú Quốc",
+      "estimated_cost": 300000,
+      "reason": "Ước tính bữa trưa cho 3 người tại nhà hàng bình dân (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 210000,
+      "reason": "Vé tham quan rừng tràm Trà Sư (70.000 VND/người x 3 người)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-897",
+      "place_name": "Quán Ốc 343",
+      "estimated_cost": 350000,
+      "reason": "Ước tính bữa tối cho 3 người tại nhà hàng bình dân (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá Long Xuyên và Hà Tiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-REST-906",
+      "place_name": "Nhà hàng Sunset",
+      "estimated_cost": 300000,
+      "reason": "Ước tính bữa trưa cho 3 người tại nhà hàng bình dân (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-REST-893",
+      "place_name": "Nhà hàng Biên Hải Quán",
+      "estimated_cost": 350000,
+      "reason": "Ước tính bữa tối cho 3 người tại nhà hàng bình dân (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-513",
+      "place_name": "Thắng cảnh Hà Tiên",
+      "estimated_cost": 150000,
+      "reason": "Chi phí tham quan các điểm trong thắng cảnh (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Miễn phí tham quan"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 90000,
+      "reason": "Vé tham quan/chi phí phát sinh tại khu du lịch (30.000 VND/người x 3 người) (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2550000,
+  "notes": [
+   "Lịch trình này ưu tiên các địa điểm tâm linh và thiên nhiên, phù hợp với người lớn tuổi. Chi phí ước tính đã bao gồm vé vào cửa (nếu có) và các bữa ăn chính cho 3 người. Chi phí di chuyển giữa các địa điểm không bao gồm trong ngân sách này. Nên đặt khách sạn ở Châu Đốc hoặc Long Xuyên để tiện di chuyển giữa các khu vực. Các bữa ăn trưa/tối được ước tính ở mức bình dân, có thể điều chỉnh tùy theo sở thích và ngân sách thực tế."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

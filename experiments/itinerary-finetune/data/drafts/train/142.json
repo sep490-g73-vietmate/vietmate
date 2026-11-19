@@ -1,0 +1,148 @@
+{
+ "scenario_id": 142,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.6,
+ "itinerary": {
+  "title": "Lịch trình du lịch An Giang 3 ngày 2 đêm",
+  "summary": "Khám phá vẻ đẹp thiên nhiên hùng vĩ và các di tích lịch sử tâm linh của An Giang, kết hợp trải nghiệm ẩm thực địa phương. Lịch trình được thiết kế tối ưu để di chuyển giữa các khu vực, đảm bảo thời gian chụp ảnh và thư giãn cho cặp đôi.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Châu Đốc và vẻ đẹp tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 40000,
+      "reason": "Tham quan, chụp ảnh các di tích lịch sử và tâm linh nổi tiếng. Vé vào cổng ước tính 20.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-879",
+      "place_name": "Nhà hàng Xin Chào",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa với các món ăn ngon, không gian thoải mái. Ước tính 150.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo, chụp ảnh. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-897",
+      "place_name": "Quán Ốc 343",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức hải sản tươi ngon cho bữa tối. Ước tính 125.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá rừng tràm và di tích cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 200000,
+      "reason": "Khám phá hệ sinh thái rừng tràm ngập nước, đi xuồng ba lá, chụp ảnh thiên nhiên. Vé vào cổng và phí xuồng ước tính 100.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-903",
+      "place_name": "Nhà hàng bãi biển Paradiso",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa với các món ăn ngon, không gian thoải mái. Ước tính 150.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 40000,
+      "reason": "Tham quan di tích khảo cổ học, tìm hiểu lịch sử. Vé vào cổng ước tính 20.000 VND/người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-907",
+      "place_name": "Itaca Restaurant – Lounge",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối với không gian sang trọng, món ăn đa dạng. Ước tính 150.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thoại Sơn và Long Xuyên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 40000,
+      "reason": "Tham quan cảnh quan thiên nhiên, chụp ảnh. Vé vào cổng ước tính 20.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-901",
+      "place_name": "The Pepper Tree Restaurant",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa với các món ăn ngon, không gian ấm cúng. Ước tính 150.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-504",
+      "place_name": "Nhà bảo tàng tỉnh An Giang",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử và văn hóa địa phương. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc chùa cổ. Miễn phí."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1770000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan văn hóa, lịch sử và thiên nhiên ở An Giang, phù hợp cho cặp đôi thích chụp ảnh và khám phá. Chi phí ước tính không bao gồm vé máy bay và khách sạn."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

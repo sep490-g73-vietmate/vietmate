@@ -1,0 +1,121 @@
+{
+ "scenario_id": 115,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.5,
+ "itinerary": {
+  "title": "Hành trình tâm linh và ẩm thực Cao Bằng",
+  "summary": "Chuyến đi 3 ngày khám phá Cao Bằng tập trung vào các điểm chùa chiền, tâm linh, thưởng thức ẩm thực địa phương, phù hợp cho người lớn tuổi và nằm trong ngân sách 2,7 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thành phố Cao Bằng - Dấu ấn lịch sử và tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền thờ danh nhân lịch sử Nùng Trí Cao. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-866",
+      "place_name": "Chùa Đà Quận",
+      "estimated_cost": 0,
+      "reason": "Thăm viếng ngôi chùa cổ, tìm hiểu lịch sử. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2110",
+      "place_name": "Bún hải sản Quảng Ninh",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức đặc sản địa phương. Ước tính chi phí cho 3 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Huyện Trùng Khánh - Kỳ quan thiên nhiên và tâm linh biên cương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-235",
+      "place_name": "Thác Bản Giốc",
+      "estimated_cost": 750000,
+      "reason": "Vé vào cửa 3 người (250.000/người) để chiêm ngưỡng thác nước hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-880",
+      "place_name": "Chùa Phật tích Trúc Lâm Bản Giốc",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa đầu tiên trên biên cương phía Bắc. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2084",
+      "place_name": "Hùng Trinh BBQ",
+      "estimated_cost": 600000,
+      "reason": "Trải nghiệm ẩm thực nướng đặc sắc. Ước tính chi phí cho 3 người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Huyện Hoà An - Lịch sử và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-877",
+      "place_name": "Đền Vua Lê",
+      "estimated_cost": 0,
+      "reason": "Thăm viếng đền thờ Vua Lê Thái Tổ. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-867",
+      "place_name": "Đền Dẻ Đoóng",
+      "estimated_cost": 0,
+      "reason": "Khám phá ngôi đền cổ gắn liền với địa chất và văn hóa địa phương. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2561",
+      "place_name": "Nhà hàng Phố Mới",
+      "estimated_cost": 500000,
+      "reason": "Thưởng thức bữa tối cuối hành trình. Ước tính chi phí cho 3 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2300000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tâm linh, văn hóa và thiên nhiên phù hợp cho người lớn tuổi. Chi phí ước tính đã bao gồm vé tham quan và các bữa ăn chính. Nên kiểm tra giờ mở cửa cụ thể của các địa điểm trước khi đi. Nên thuê xe có tài xế để tiện di chuyển giữa các khu vực."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

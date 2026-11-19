@@ -9,7 +9,7 @@ from common import HERE, SYSTEM_PROMPT
 
 BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash"
+DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite"
 FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite"
 SCHEMA = json.load(open(os.path.join(HERE, "itinerary_schema.json"), encoding="utf-8"))
 for _k in ("$schema", "$id", "title", "description"):

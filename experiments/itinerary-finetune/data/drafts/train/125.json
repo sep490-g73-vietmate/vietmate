@@ -1,0 +1,112 @@
+{
+ "scenario_id": 125,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 25.7,
+ "itinerary": {
+  "title": "Khám phá Thái Nguyên: Hành trình Văn hóa và Thiên nhiên",
+  "summary": "Chuyến đi 3 ngày khám phá Thái Nguyên dành cho 4 người bạn, tập trung vào các bảo tàng và điểm tham quan văn hóa, với ngân sách khoảng 3,6 triệu VND. Lịch trình được thiết kế để đi thong thả, tránh di chuyển quá nhiều giữa các khu vực.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa Thái Nguyên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1032",
+      "place_name": "Làng nhà sàn Thái Hải",
+      "estimated_cost": 16000,
+      "reason": "Vé vào cổng làng nhà sàn Thái Hải cho 4 người (ước tính 4.000/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-540",
+      "place_name": "Bảo tàng Văn hoá các Dân tộc Việt Nam",
+      "estimated_cost": 20000,
+      "reason": "Vé vào cổng bảo tàng cho 4 người (ước tính 5.000/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-941",
+      "place_name": "Lẩu nấm Hoàng Kim Thái Nguyên",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối thưởng thức lẩu nấm tại nhà hàng, chi phí ước tính cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm vẻ đẹp thiên nhiên và văn hóa trà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1026",
+      "place_name": "Đồi chè Tân Cương",
+      "estimated_cost": 400000,
+      "reason": "Chi phí tham quan, thưởng trà và mua sắm quà lưu niệm tại đồi chè Tân Cương, ước tính cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-REST-955",
+      "place_name": "Nhà hàng Thái Việt Gia",
+      "estimated_cost": 700000,
+      "reason": "Bữa trưa tại nhà hàng Thái Việt Gia, chi phí ước tính cho 4 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-968",
+      "place_name": "Xèo Xèo BBQ",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối thưởng thức BBQ Hàn Quốc tại Xèo Xèo BBQ, chi phí ước tính cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thư giãn và mua sắm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:30",
+      "place_id": "VNT-REST-948",
+      "place_name": "Nhà Hàng Hạ Long",
+      "estimated_cost": 500000,
+      "reason": "Bữa sáng/brunch nhẹ nhàng tại Nhà hàng Hạ Long, chi phí ước tính cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-REST-960",
+      "place_name": "Quán Cay Đức Huệ",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức các món ăn đặc sản hoặc đồ ăn nhẹ tại Quán Cay Đức Huệ trước khi kết thúc chuyến đi, chi phí ước tính cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3436000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan bảo tàng và văn hóa, đồng thời kết hợp trải nghiệm ẩm thực địa phương. Các địa điểm chủ yếu tập trung tại khu vực Thành phố Thái Nguyên để thuận tiện di chuyển. Ngân sách còn lại có thể dùng cho chi phí phát sinh hoặc mua sắm thêm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

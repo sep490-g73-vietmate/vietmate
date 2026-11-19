@@ -1,0 +1,115 @@
+{
+ "scenario_id": 71,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 7.0,
+ "itinerary": {
+  "title": "Lịch trình du lịch Huế 2 ngày 1 đêm cho người lớn tuổi",
+  "summary": "Lịch trình tập trung vào các điểm tham quan văn hóa, tâm linh, bảo tàng và nghỉ dưỡng yên tĩnh, phù hợp cho bố mẹ lớn tuổi. Các hoạt động được sắp xếp thong thả, không quá mệt mỏi và trong phạm vi ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản và tâm linh cố đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-162",
+      "place_name": "Lăng Tự Ðức (Khiêm Lăng)",
+      "estimated_cost": 360000,
+      "reason": "Giá vé vào cửa 120,000 VND/người x 3 người. Lăng Tự Đức là nơi yên bình, kiến trúc đẹp, phù hợp để đi dạo thong thả."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1071",
+      "place_name": "Nhà hàng Tịnh Gia Viên",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng tư nhân với không gian yên tĩnh, món ăn truyền thống Huế, phù hợp cho người lớn tuổi. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-959",
+      "place_name": "Chùa Từ Đàm",
+      "estimated_cost": 0,
+      "reason": "Chùa cổ kính, yên bình, mang đậm giá trị lịch sử và tâm linh, miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:15",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-962",
+      "place_name": "Nhà thờ Phủ Cam",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc độc đáo, kết hợp Đông - Tây, không gian thanh tịnh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1053",
+      "place_name": "Nam Châu Hội Quán",
+      "estimated_cost": 750000,
+      "reason": "Không gian cổ kính, món ăn truyền thống, phù hợp cho bữa tối ấm cúng. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nghỉ dưỡng và khám phá văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-487",
+      "place_name": "Khu nghỉ dưỡng suối nước khoáng nóng Thanh Tân",
+      "estimated_cost": 900000,
+      "reason": "Thư giãn với suối nước nóng, tốt cho sức khỏe người lớn tuổi. Giá vé ước tính 300,000 VND/người x 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-972",
+      "place_name": "2 Long Beer",
+      "estimated_cost": 750000,
+      "reason": "Nhà hàng hải sản tươi ngon, không gian thoải mái, dễ chịu. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-958",
+      "place_name": "Bảo tàng Hồ Chí Minh Thừa Thiên Huế",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp của Bác Hồ, phù hợp với sở thích bảo tàng. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1039",
+      "place_name": "Kyodai Japanese Restaurant – Sushi & BBQ",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức ẩm thực Nhật Bản, không gian lịch sự, yên tĩnh. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4110000,
+  "notes": [
+   "Lịch trình tập trung vào sự thoải mái và trải nghiệm văn hóa, tâm linh. Các bữa ăn được lựa chọn ở những nhà hàng có không gian phù hợp cho người lớn tuổi. Chi phí có thể thay đổi tùy thuộc vào lựa chọn món ăn và dịch vụ tại các địa điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

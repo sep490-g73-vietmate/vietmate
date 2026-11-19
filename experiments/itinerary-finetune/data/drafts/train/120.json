@@ -1,0 +1,88 @@
+{
+ "scenario_id": 120,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 14.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Tuyên Quang 2 ngày cho gia đình",
+  "summary": "Chuyến đi 2 ngày khám phá các di tích lịch sử và cảnh quan thiên nhiên Tuyên Quang, phù hợp với gia đình có người lớn tuổi, ngân sách tiết kiệm và lịch trình thoải mái.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tìm về cội nguồn và khám phá thiên nhiên Na Hang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-985",
+      "place_name": "Lán Nà Nưa",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử gắn liền với Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử cách mạng Việt Nam tại một trong những cái nôi của cách mạng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1864",
+      "place_name": "Nhà hàng Hải Hiền",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa tối với các món ăn địa phương, chi phí ước tính cho 3 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chiêm ngưỡng vẻ đẹp hồ Na Hang và các di tích tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-999",
+      "place_name": "Đền Pác Tạ",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền Pác Tạ, một điểm du lịch tâm linh trong khu vực hồ Na Hang."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp hùng vĩ của Thác Mơ, nằm trong khu bảo tồn thiên nhiên Na Hang."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1860",
+      "place_name": "Nhà hàng Lâm Tùng",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa tối với các món ăn địa phương, chi phí ước tính cho 3 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm di tích lịch sử và cảnh quan thiên nhiên tại Tuyên Quang, chủ yếu ở khu vực Huyện Sơn Dương và Huyện Na Hang để giảm thiểu thời gian di chuyển. Nên di chuyển bằng phương tiện cá nhân hoặc thuê xe để thuận tiện. Các nhà hàng được chọn có mức giá hợp lý, phù hợp với ngân sách. Cần kiểm tra lại giờ mở cửa của các điểm tham quan trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

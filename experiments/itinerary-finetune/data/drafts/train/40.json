@@ -1,0 +1,133 @@
+{
+ "scenario_id": 40,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 17.1,
+ "itinerary": {
+  "title": "Lịch trình du lịch Cần Thơ 2 ngày cho gia đình",
+  "summary": "Lịch trình 2 ngày khám phá Cần Thơ và một số điểm lân cận, tập trung vào thiên nhiên và văn hóa, phù hợp cho bố mẹ lớn tuổi với nhịp độ vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Cần Thơ sông nước và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-545",
+      "place_name": "Chợ nổi Cái Răng",
+      "estimated_cost": 300000,
+      "reason": "Trải nghiệm chợ nổi đặc trưng miền Tây, chi phí thuê thuyền (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-431",
+      "place_name": "Bến Ninh Kiều",
+      "estimated_cost": 0,
+      "reason": "Tham quan bến sông nổi tiếng, chụp ảnh lưu niệm"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2063",
+      "place_name": "Nhà hàng hải sản Biển Đông",
+      "estimated_cost": 1000000,
+      "reason": "Bữa trưa với các món hải sản tươi ngon, phù hợp người lớn tuổi. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-382",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc chùa Trung Hoa độc đáo"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2053",
+      "place_name": "Nhà Hàng Hoa Sứ",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối ấm cúng tại nhà hàng với ẩm thực miền Nam. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và di sản Khmer tại Sóc Trăng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-332",
+      "place_name": "Bảo tàng Khmer Sóc Trăng",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa Khmer, đối diện Chùa Kh'leang"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-210",
+      "place_name": "Chùa Kh'leang",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa Khmer cổ nhất Sóc Trăng"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-679",
+      "place_name": "Nem nướng Bảy Gành",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức đặc sản nem nướng Sóc Trăng cho bữa trưa. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-166",
+      "place_name": "Chùa Dơi",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa nổi tiếng với đàn dơi"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-248",
+      "place_name": "Chùa Đất Sét",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa độc đáo với các pho tượng làm từ đất sét"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2075",
+      "place_name": "Trung tâm hội nghị và tiệc cưới Diamond Palace",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối sang trọng tại trung tâm thành phố Cần Thơ. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3550000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan dễ đi lại và phù hợp với người lớn tuổi. Chi phí ước tính không bao gồm di chuyển giữa các tỉnh (Cần Thơ - Sóc Trăng)."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

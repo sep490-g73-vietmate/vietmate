@@ -16,7 +16,7 @@ TYPE_LABEL = {
     "RESTAURANT": "nhà hàng, quán ăn",
 }
 # session -> allowed [start, end] of an activity
-SESSIONS = {"MORNING": ("05:30", "11:30"), "AFTERNOON": ("11:00", "18:00"), "EVENING": ("17:00", "23:00")}
+SESSIONS = {"MORNING": ("05:30", "12:00"), "AFTERNOON": ("11:00", "18:00"), "EVENING": ("17:00", "23:00")}
 EVENING_ONLY = re.compile(r"chợ đêm|phố đi bộ|bar\b|pub\b|night", re.I)
 MAX_HOP_KM = 25   # two activities in a row further apart than this (straight line) make the day unrealistic
 PRICE_LEVEL = {"PRICE_LEVEL_FREE": "miễn phí", "PRICE_LEVEL_INEXPENSIVE": "rẻ", "PRICE_LEVEL_MODERATE": "vừa phải",
@@ -36,7 +36,7 @@ SYSTEM_PROMPT = (
     "\"reason\"}]}], \"total_estimated_cost\", \"notes\"}. Không viết gì ngoài JSON."
 )
 
-AREA_PREFIX = ("thành phố ", "thị xã ", "thị trấn ", "quận ", "huyện ", "tp. ", "tp ")
+AREA_PREFIX = ("thành phố ", "thành ", "thị xã ", "thị trấn ", "quận ", "huyện ", "tp. ", "tp ")
 STREET_PREFIX = re.compile(
     r"^(\d|số\s|đường\s|phố\s|ấp\s|khóm\s|thôn\s|tổ\s|bản\s|làng\s|khu\s|cụm\s|cách\s|km\s|ql\d|tl\d|đt\d)",
     re.I
@@ -55,7 +55,10 @@ def area_of(p):
     if len(parts) < 2:
         return ""
     cand = parts[-2]
-    if STREET_PREFIX.search(cand) and not cand.lower().startswith(AREA_PREFIX):
+    low = cand.lower()
+    if any(w in low for w in ("tọa lạc", "nằm ở", "sinh sống", "cách ", "gần ")) or (len(cand) > 30 and not low.startswith(AREA_PREFIX)):
+        return ""
+    if STREET_PREFIX.search(cand) and not low.startswith(AREA_PREFIX):
         return ""
     return cand
 

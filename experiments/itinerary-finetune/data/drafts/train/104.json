@@ -1,0 +1,157 @@
+{
+ "scenario_id": 104,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 18.5,
+ "itinerary": {
+  "title": "Lịch trình 3 ngày khám phá làng nghề Bắc Ninh",
+  "summary": "Lịch trình 3 ngày tại Bắc Ninh tập trung vào trải nghiệm các làng nghề truyền thống và văn hóa địa phương, với ngân sách vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá làng nghề gốm và văn hóa sông Cầu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-787",
+      "place_name": "Làng gốm Thổ Hà",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề gốm truyền thống, tìm hiểu quy trình sản xuất."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2478",
+      "place_name": "Nhà hàng Bá Tước",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa tại nhà hàng phong cách Châu Âu ở khu vực Việt Yên. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-719",
+      "place_name": "Làng nghề Thổ Hà",
+      "estimated_cost": 0,
+      "reason": "Tiếp tục khám phá kiến trúc cổ kính và không gian làng cổ độc đáo của Thổ Hà."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-718",
+      "place_name": "Làng Rượu Vân Hà",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề nấu rượu truyền thống, tìm hiểu quy trình làm rượu Làng Vân."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1148",
+      "place_name": "Nhà hàng Cố Đô Hoa Lư",
+      "estimated_cost": 350000,
+      "reason": "Bữa tối với đặc sản dê núi Ninh Bình tại thành phố Bắc Ninh. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nghệ thuật tranh dân gian và gốm Phù Lãng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-820",
+      "place_name": "Làng tranh Đông Hồ",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng tranh dân gian nổi tiếng, tìm hiểu về quy trình làm tranh Đông Hồ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1277",
+      "place_name": "Nhà hàng cơm Tuấn Thủy",
+      "estimated_cost": 40000,
+      "reason": "Bữa trưa với các món cơm đa dạng, giá cả phải chăng. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-50",
+      "place_name": "Làng gốm Phù Lãng",
+      "estimated_cost": 0,
+      "reason": "Khám phá làng gốm cổ truyền Phù Lãng, tìm hiểu về các sản phẩm gốm sành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1160",
+      "place_name": "Nhà hàng Hongdae BBQ & Beer",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối với ẩm thực Hàn Quốc tại Vincom Bắc Ninh. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di sản kiến trúc và làng nghề đúc đồng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-303",
+      "place_name": "Đền Đô",
+      "estimated_cost": 0,
+      "reason": "Tham quan Đền Đô, nơi thờ 8 vị vua nhà Lý, tìm hiểu về lịch sử và kiến trúc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1275",
+      "place_name": "Vua Lẩu Nướng Vân An",
+      "estimated_cost": 250000,
+      "reason": "Bữa trưa với các món lẩu nướng tại nhà hàng ở Từ Sơn. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-834",
+      "place_name": "Làng nghề đúc đồng Đại Bái",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề đúc đồng truyền thống, tìm hiểu về các sản phẩm đồng thủ công."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1157",
+      "place_name": "Nhà hàng GoGi House",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối buffet lẩu nướng Hàn Quốc. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1540000,
+  "notes": [
+   "Lịch trình tập trung vào trải nghiệm làng nghề và các di tích văn hóa. Chi phí ước tính cho các bữa ăn có thể thay đổi tùy theo lựa chọn món ăn và nhà hàng. Nên sắp xếp phương tiện di chuyển phù hợp giữa các địa điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

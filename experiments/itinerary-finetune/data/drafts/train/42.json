@@ -1,0 +1,115 @@
+{
+ "scenario_id": 42,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.7,
+ "itinerary": {
+  "title": "Lịch trình du lịch Hải Phòng 2 ngày 1 đêm cho gia đình",
+  "summary": "Chuyến đi Hải Phòng 2 ngày 1 đêm nhẹ nhàng, phù hợp cho bố mẹ lớn tuổi, tập trung vào khám phá lịch sử, văn hóa và cảnh đẹp tự nhiên của Đồ Sơn và một phần Cát Bà, kết hợp thưởng thức ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá lịch sử và cảnh quan Đồ Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-271",
+      "place_name": "Biệt thự Bảo Đại",
+      "estimated_cost": 150000,
+      "reason": "Vé tham quan cho 3 người (ước tính 50.000 VND/người). Địa điểm lịch sử, kiến trúc đẹp để chụp ảnh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-609",
+      "place_name": "Bến nghiêng - Bến tàu không số",
+      "estimated_cost": 0,
+      "reason": "Địa điểm tham quan miễn phí, giàu giá trị lịch sử, phù hợp chụp ảnh và đi dạo nhẹ nhàng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-2300",
+      "place_name": "Nhà Hàng Sam Hoàng Anh",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng có không gian rộng rãi, thoáng mát, phù hợp cho gia đình với bố mẹ lớn tuổi. Chi phí ước tính cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-633",
+      "place_name": "Đền Bà Đế",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền cổ có giá trị lịch sử và kiến trúc, nằm ở chân núi Độc, cảnh quan đẹp để chụp ảnh. Miễn phí vé vào cửa. Thời gian thư thả hơn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2299",
+      "place_name": "Nhà Hàng Tằng Hậu",
+      "estimated_cost": 750000,
+      "reason": "Nhà hàng có không gian biển mát mẻ, phù hợp để thư giãn và thưởng thức hải sản tươi ngon. Chi phí ước tính cho 3 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá vẻ đẹp tự nhiên Cát Bà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-638",
+      "place_name": "Vịnh Lan Hạ",
+      "estimated_cost": 600000,
+      "reason": "Thuê thuyền tham quan Vịnh Lan Hạ (ước tính 200.000 VND/người), ngắm cảnh đẹp, chụp ảnh. Hoạt động nhẹ nhàng phù hợp người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2292",
+      "place_name": "Nhà Hàng Quang Tùng",
+      "estimated_cost": 750000,
+      "reason": "Nhà hàng hải sản nổi tiếng ở Cát Bà, đảm bảo chất lượng và không gian thoải mái. Chi phí ước tính cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-639",
+      "place_name": "Vườn Quốc Gia Cát Bà",
+      "estimated_cost": 150000,
+      "reason": "Tham quan Vườn Quốc Gia Cát Bà, đi bộ nhẹ nhàng trong rừng, hít thở không khí trong lành (ước tính 50.000 VND/người). Phù hợp cho bố mẹ lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2277",
+      "place_name": "Nhà Hàng Trung Thành – Lẩu Hơi Tỳ Hưu",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức lẩu hơi đặc trưng của Hải Phòng, ấm cúng và phù hợp cho bữa tối cuối cùng của chuyến đi. Chi phí ước tính cho 3 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3750000,
+  "notes": [
+   "Lịch trình được thiết kế thong thả, ưu tiên các địa điểm có giá trị lịch sử, cảnh quan đẹp để chụp ảnh và phù hợp với người lớn tuổi. Chi phí ước tính có thể thay đổi tùy theo lựa chọn món ăn và loại hình dịch vụ. Nên đặt trước nhà hàng để có chỗ tốt. Di chuyển giữa các địa điểm trong cùng khu vực để tiết kiệm thời gian và sức lực."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

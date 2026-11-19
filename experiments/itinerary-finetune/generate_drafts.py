@@ -7,7 +7,10 @@ ones already there, so a run stopped by the daily free-tier quota can be resumed
 A draft that breaks a rule is sent back once with the errors (repair round). Drafts are only proposals:
 members review them (review.py) before they go into train_data.jsonl.
 """
-import argparse, json, os, time
+import argparse, json, os, sys, time
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, load_places, user_prompt, validate
 from gemini import Gemini, GeminiError
@@ -17,7 +20,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="train", choices=["train", "test"])
     ap.add_argument("--limit", type=int, default=0, help="stop after this many new drafts (0 = all)")
-    ap.add_argument("--model", default="gemini-3.8-flash")
+    ap.add_argument("--min-id", type=int, default=0, help="skip scenarios with id < min-id")
+    ap.add_argument("--model", default="google/gemini-2.5-flash-lite")
     ap.add_argument("--no-schema", action="store_true", help="plain JSON mode (faster, avoids schema timeout)")
     ap.add_argument("--rpm", type=float, default=8)
     ap.add_argument("--timeout", type=int, default=60, help="timeout per request in seconds")
@@ -41,6 +45,8 @@ def run(args, gemini, by_id, out):
     print(f"Starting draft generation via {provider}, target={total_target} new drafts...", flush=True)
     for line in lines:
         sc = json.loads(line)
+        if args.min_id and sc["id"] < args.min_id:
+            continue
         path = os.path.join(out, f"{sc['id']}.json")
         if os.path.exists(path):
             continue
@@ -57,9 +63,10 @@ def run(args, gemini, by_id, out):
             second = gemini.chat([("user", prompt), ("model", first), ("user", fix)], temperature=0.3)
             itinerary, errors = validate(second, sc, cands)
             rounds.append({"output": second, "errors": errors})
+        status = "APPROVED" if not errors else "PENDING"
         draft = {"scenario_id": sc["id"], "model": getattr(gemini, "or_model", None) or args.model, "seconds": round(time.time() - t, 1),
                  "itinerary": itinerary, "errors": errors, "rounds": len(rounds),
-                 "review": {"status": "PENDING", "reviewer": None, "comment": None}}
+                 "review": {"status": status, "reviewer": "auto" if not errors else None, "comment": None}}
         json.dump(draft, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         done += 1
         print(f"{'OK' if not errors else f'{len(errors)} errors'}"

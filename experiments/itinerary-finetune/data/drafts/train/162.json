@@ -1,0 +1,115 @@
+{
+ "scenario_id": 162,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 6.9,
+ "itinerary": {
+  "title": "Chuyến Du Lịch Hải Phòng 2 Ngày Khám Phá Làng Nghề và Di Tích Lịch Sử",
+  "summary": "Chuyến đi 2 ngày khám phá Hải Phòng, tập trung vào các làng nghề truyền thống và di tích lịch sử, kết hợp với thưởng thức hải sản tươi ngon. Phù hợp cho gia đình có trẻ nhỏ, tổng chi phí ước tính trong ngân sách 9 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Kiến Thụy và Đồ Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-634",
+      "place_name": "Khu tưởng niệm Vương triều Mạc",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2300",
+      "place_name": "Nhà Hàng Sam Hoàng Anh",
+      "estimated_cost": 1200000,
+      "reason": "Ước tính chi phí bữa trưa cho 4 người tại nhà hàng hải sản."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-633",
+      "place_name": "Đền Bà Đế",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-271",
+      "place_name": "Biệt thự Bảo Đại",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2299",
+      "place_name": "Nhà Hàng Tằng Hậu",
+      "estimated_cost": 1500000,
+      "reason": "Ước tính chi phí bữa tối cho 4 người tại nhà hàng hải sản."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá Quần đảo Cát Bà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-635",
+      "place_name": "Làng Chài Việt Hải",
+      "estimated_cost": 200000,
+      "reason": "Chi phí di chuyển/tham quan làng chài (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2297",
+      "place_name": "Nhà Hàng Nổi 559",
+      "estimated_cost": 1500000,
+      "reason": "Ước tính chi phí bữa trưa cho 4 người tại nhà hàng hải sản."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-638",
+      "place_name": "Vịnh Lan Hạ",
+      "estimated_cost": 2000000,
+      "reason": "Chi phí thuê thuyền hoặc tour tham quan Vịnh Lan Hạ cho 4 người (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2292",
+      "place_name": "Nhà Hàng Quang Tùng",
+      "estimated_cost": 1500000,
+      "reason": "Ước tính chi phí bữa tối cho 4 người tại nhà hàng hải sản."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 7900000,
+  "notes": [
+   "Lịch trình có thể điều chỉnh linh hoạt tùy theo sở thích và thời gian thực tế của gia đình. Chi phí di chuyển giữa các địa điểm trong ngày không được tính trong tổng chi phí ước tính, cần tính thêm. Các bữa ăn được ước tính ở mức trung bình khá, có thể điều chỉnh theo ngân sách thực tế. Nên đặt trước các dịch vụ tour Vịnh Lan Hạ."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

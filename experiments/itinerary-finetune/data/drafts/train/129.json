@@ -1,0 +1,106 @@
+{
+ "scenario_id": 129,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.8,
+ "itinerary": {
+  "title": "Lịch trình 2 ngày khám phá văn hóa Tây Ninh",
+  "summary": "Lịch trình 2 ngày dành cho cặp đôi yêu thích văn hóa, khám phá các điểm đến tâm linh và lịch sử nổi bật của Tây Ninh, kết hợp thưởng thức ẩm thực địa phương, với tổng chi phí ước tính trong ngân sách 6 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá các biểu tượng tâm linh và lịch sử của Tây Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 500000,
+      "reason": "Nhà hàng hải sản với menu phong phú, ước tính cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 200000,
+      "reason": "Chi phí vé cáp treo/tham quan (ước tính cho 2 người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 500000,
+      "reason": "Thưởng thức bữa tối hải sản ngon miệng, ước tính cho 2 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình về miền di tích và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1081",
+      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức bữa trưa tại nhà hàng ở Thành phố Tây Ninh để tiện di chuyển, ước tính cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-29",
+      "place_name": "Cụm di tích Bình Tả",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan. Di chuyển đến khu vực Huyện Đức Hòa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-414",
+      "place_name": "Nhà hàng Nhật Nguyệt",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức bữa tối tại nhà hàng ở Huyện Đức Hòa, ước tính cho 2 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2000000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa, tâm linh và lịch sử. Chi phí ăn uống được ước tính dựa trên mức giá trung bình cho 2 người. Nên đi lại bằng phương tiện cá nhân hoặc thuê xe máy để tiện di chuyển giữa các địa điểm. Ngày 2 đã được điều chỉnh để giảm thiểu việc di chuyển giữa các khu vực, tập trung vào Thành phố Tây Ninh và Huyện Đức Hòa."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

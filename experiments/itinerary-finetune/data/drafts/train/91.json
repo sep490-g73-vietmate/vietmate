@@ -1,0 +1,166 @@
+{
+ "scenario_id": 91,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 17.9,
+ "itinerary": {
+  "title": "Hành trình tâm linh Hưng Yên 3 ngày 2 đêm",
+  "summary": "Khám phá các ngôi chùa cổ kính và đền thờ linh thiêng tại Hưng Yên, kết hợp thưởng thức ẩm thực địa phương, phù hợp cho nhóm bạn muốn đi thong thả, thư giãn.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Văn Lâm và Văn Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-722",
+      "place_name": "Chùa Hương Lãng",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ kính, tìm hiểu về Hoàng Thái Hậu Ỷ Lan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-341",
+      "place_name": "Đền Ghênh",
+      "estimated_cost": 0,
+      "reason": "Viếng đền thờ Bà Hoàng Thái hậu Ỷ Lan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-1201",
+      "place_name": "Buffet Chay Tâm Phúc",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức ẩm thực chay đa dạng, phù hợp với không khí tâm linh. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-727",
+      "place_name": "Đình Đa Ngưu - Đình trăm cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc đình cổ độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1197",
+      "place_name": "Ban Mai Xanh - Thủy cung cá",
+      "estimated_cost": 1000000,
+      "reason": "Bữa tối thư giãn với không gian độc đáo. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Dấu ấn Phố Hiến",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-708",
+      "place_name": "Chùa Chuông",
+      "estimated_cost": 0,
+      "reason": "Tham quan một trong 'tứ đại danh thắng' của Phố Hiến."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:45",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-492",
+      "place_name": "Đền Mẫu",
+      "estimated_cost": 0,
+      "reason": "Viếng đền thờ Bà Dương Thiên Hậu."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-552",
+      "place_name": "Nhà hàng Gà tươi Mạnh Hoạch 155",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức món gà đặc sản Hưng Yên. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-385",
+      "place_name": "Chùa Hiến",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ gắn liền với lịch sử Phố Hiến."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-298",
+      "place_name": "Nhà hàng Linh Beer",
+      "estimated_cost": 800000,
+      "reason": "Bữa tối với các món ăn đa dạng, hấp dẫn. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá tâm linh và lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-712",
+      "place_name": "Đền Quốc Mẫu Âu Cơ",
+      "estimated_cost": 0,
+      "reason": "Viếng đền thờ Quốc Mẫu Âu Cơ bên bờ sông Hồng."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-442",
+      "place_name": "Chùa Nễ Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa gắn liền với bà Nguyễn Thị Ngọc Thanh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-298",
+      "place_name": "Nhà hàng Linh Beer",
+      "estimated_cost": 0,
+      "reason": "Bữa trưa tại nhà hàng đã ghé ngày hôm trước để tiện di chuyển. Đã tính chi phí vào ngày trước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-713",
+      "place_name": "Đền Thiên Hậu",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc độc đáo của ngôi đền do người Hoa xây dựng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3400000,
+  "notes": [
+   "Lịch trình tập trung vào các địa điểm tâm linh và di tích lịch sử. Các bữa ăn được sắp xếp tại nhà hàng địa phương. Chi phí ước tính cho các bữa ăn có thể thay đổi tùy thuộc vào lựa chọn món ăn."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

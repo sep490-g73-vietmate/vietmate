@@ -1,0 +1,64 @@
+{
+ "scenario_id": 144,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 4.2,
+ "itinerary": {
+  "title": "Chuyến Du Lịch Khám Phá Quảng Ninh 1 Ngày Cho Bố Mẹ",
+  "summary": "Chuyến đi tập trung khám phá vẻ đẹp thiên nhiên, văn hóa tâm linh và ẩm thực đặc sắc của Uông Bí, Quảng Ninh, phù hợp với người lớn tuổi và sở thích chụp ảnh, với tổng chi phí ước tính dưới 2,1 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Uông Bí: Tâm linh, thiên nhiên và ẩm thực",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1107",
+      "place_name": "Chùa Ba Vàng",
+      "estimated_cost": 0,
+      "reason": "Tham quan, chụp ảnh kiến trúc tâm linh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-641",
+      "place_name": "Nhà hàng Trang Gia Viên",
+      "estimated_cost": 750000,
+      "reason": "Bữa trưa với các món ăn địa phương, không gian đẹp, phù hợp người lớn tuổi. Ước tính 250.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-AREA-20",
+      "place_name": "Khu du lịch Hồ Yên Trung",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hồ, chụp ảnh với thiên nhiên xanh mát, không gian yên bình, phù hợp cho bố mẹ lớn tuổi di chuyển nhẹ nhàng. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-587",
+      "place_name": "Nhà hàng Góc Việt Quán",
+      "estimated_cost": 750000,
+      "reason": "Bữa tối ấm cúng với các món ăn ngon, không gian thoải mái. Ước tính 250.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1500000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan có không gian rộng rãi, thoáng đãng, ít phải di chuyển nhiều và phù hợp cho người lớn tuổi. Các nhà hàng được chọn có không gian đẹp và thực đơn đa dạng món địa phương. Tổng chi phí dự kiến dưới ngân sách cho phép. Nên di chuyển bằng taxi hoặc xe riêng để thuận tiện nhất cho bố mẹ."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

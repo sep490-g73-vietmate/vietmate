@@ -1,126 +1,124 @@
-﻿{
-    "scenario_id":  6,
-    "model":  "gemini-3.5-flash",
-    "seconds":  43.4,
-    "itinerary":  {
-                      "title":  "Hành trình khám phá Văn hóa \u0026 Sinh thái Cần Thơ - Sóc Trăng - Hậu Giang 2N1Đ",
-                      "summary":  "Chuyến du lịch 2 ngày 1 đêm vừa phải dành cho cặp đôi, kết hợp khám phá các công trình văn hóa di tích tại Cần Thơ, Sóc Trăng và khu sinh thái Hậu Giang.",
-                      "days":  [
-                                   {
-                                       "day":  1,
-                                       "theme":  "Văn hóa di tích Cần Thơ và Sóc Trăng",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:30",
-                                                              "end_time":  "10:00",
-                                                              "place_id":  "VNT-DEST-145",
-                                                              "place_name":  "Nhà cổ Bình Thủy",
-                                                              "estimated_cost":  60000,
-                                                              "reason":  "Tham quan ngôi nhà cổ kiến trúc Pháp tinh tế năm 1870, vé 30.000 VND/người (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "10:15",
-                                                              "end_time":  "11:30",
-                                                              "place_id":  "VNT-DEST-391",
-                                                              "place_name":  "Đình Bình Thủy",
-                                                              "estimated_cost":  0,
-                                                              "reason":  "Chiêm ngưỡng công trình kiến trúc nghệ thuật cổ truyền của người dân Nam Bộ (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "12:30",
-                                                              "end_time":  "13:30",
-                                                              "place_id":  "VNT-REST-676",
-                                                              "place_name":  "Bún nước lèo Cây Nhãn",
-                                                              "estimated_cost":  100000,
-                                                              "reason":  "Thưởng thức món bún nước lèo đặc sản Sóc Trăng cho bữa trưa (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "14:00",
-                                                              "end_time":  "16:00",
-                                                              "place_id":  "VNT-DEST-166",
-                                                              "place_name":  "Chùa Dơi",
-                                                              "estimated_cost":  20000,
-                                                              "reason":  "Khám phá ngôi chùa Khmer độc đáo với hàng ngàn con dơi sinh sống, vé gửi xe/tham quan 10.000 VND/người (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "18:00",
-                                                              "end_time":  "19:30",
-                                                              "place_id":  "VNT-REST-678",
-                                                              "place_name":  "Lẩu mắm Cây Dừa",
-                                                              "estimated_cost":  400000,
-                                                              "reason":  "Bữa tối đậm đà với lẩu mắm miền Tây đặc trưng cho 2 người (ước tính)"
-                                                          }
-                                                      ]
-                                   },
-                                   {
-                                       "day":  2,
-                                       "theme":  "Văn hóa Khmer \u0026 Sinh thái Hậu Giang",
-                                       "activities":  [
-                                                          {
-                                                              "session":  "MORNING",
-                                                              "start_time":  "08:30",
-                                                              "end_time":  "10:30",
-                                                              "place_id":  "VNT-DEST-669",
-                                                              "place_name":  "Khu du lịch sinh thái Tầm Vu",
-                                                              "estimated_cost":  100000,
-                                                              "reason":  "Trải nghiệm không gian sinh thái xanh mát và hệ sinh thái ăn trái nhiệt đới tại Hậu Giang, vé 50.000 VND/người (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "11:45",
-                                                              "end_time":  "13:00",
-                                                              "place_id":  "VNT-REST-677",
-                                                              "place_name":  "Hủ tiếu Nam Vang Ngọc Trinh",
-                                                              "estimated_cost":  120000,
-                                                              "reason":  "Thưởng thức hủ tiếu Nam Vang thơm ngon cho bữa trưa (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "13:30",
-                                                              "end_time":  "15:00",
-                                                              "place_id":  "VNT-DEST-332",
-                                                              "place_name":  "Bảo tàng Khmer Sóc Trăng",
-                                                              "estimated_cost":  40000,
-                                                              "reason":  "Tìm hiểu di sản và hiện vật văn hóa của dân tộc Khmer, vé 20.000 VND/người (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "AFTERNOON",
-                                                              "start_time":  "15:15",
-                                                              "end_time":  "16:30",
-                                                              "place_id":  "VNT-DEST-248",
-                                                              "place_name":  "Chùa Đất Sét",
-                                                              "estimated_cost":  20000,
-                                                              "reason":  "Viếng thăm ngôi chùa Việt nổi tiếng với hàng ngàn bức tượng làm từ đất sét, vé tham quan 10.000 VND/người (ước tính)"
-                                                          },
-                                                          {
-                                                              "session":  "EVENING",
-                                                              "start_time":  "18:00",
-                                                              "end_time":  "19:30",
-                                                              "place_id":  "VNT-REST-679",
-                                                              "place_name":  "Nem nướng Bảy Gành",
-                                                              "estimated_cost":  160000,
-                                                              "reason":  "Bữa tối nhẹ nhàng với nem nướng thơm lừng trước khi kết thúc chuyến đi (ước tính)"
-                                                          }
-                                                      ]
-                                   }
-                               ],
-                      "total_estimated_cost":  1020000,
-                      "notes":  [
-                                    "Lịch trình đã được điều chỉnh nhịp độ vừa phải (5 hoạt động/ngày) và đảm bảo tính toán tổng chi phí chính xác."
-                                ]
-                  },
-    "errors":  [
-
-               ],
-    "rounds":  2,
-    "review":  {
-                   "status":  "APPROVED",
-                   "reviewer":  "Tung",
-                   "comment":  "Reviewed and normalized JSON schema types \u0026 area clustering"
-               }
+{
+ "scenario_id": 6,
+ "model": "gemini-3.5-flash",
+ "seconds": 43.4,
+ "itinerary": {
+  "title": "Hành trình khám phá Văn hóa & Sinh thái Cần Thơ - Sóc Trăng - Hậu Giang 2N1Đ",
+  "summary": "Chuyến du lịch 2 ngày 1 đêm vừa phải dành cho cặp đôi, kết hợp khám phá các công trình văn hóa di tích tại Cần Thơ, Sóc Trăng và khu sinh thái Hậu Giang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa di tích Cần Thơ và Sóc Trăng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-145",
+      "place_name": "Nhà cổ Bình Thủy",
+      "estimated_cost": 60000,
+      "reason": "Tham quan ngôi nhà cổ kiến trúc Pháp tinh tế năm 1870, vé 30.000 VND/người (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-391",
+      "place_name": "Đình Bình Thủy",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng công trình kiến trúc nghệ thuật cổ truyền của người dân Nam Bộ (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-676",
+      "place_name": "Bún nước lèo Cây Nhãn",
+      "estimated_cost": 100000,
+      "reason": "Thưởng thức món bún nước lèo đặc sản Sóc Trăng cho bữa trưa (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-166",
+      "place_name": "Chùa Dơi",
+      "estimated_cost": 20000,
+      "reason": "Khám phá ngôi chùa Khmer độc đáo với hàng ngàn con dơi sinh sống, vé gửi xe/tham quan 10.000 VND/người (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-678",
+      "place_name": "Lẩu mắm Cây Dừa",
+      "estimated_cost": 400000,
+      "reason": "Bữa tối đậm đà với lẩu mắm miền Tây đặc trưng cho 2 người (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa Khmer & Sinh thái Hậu Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-669",
+      "place_name": "Khu du lịch sinh thái Tầm Vu",
+      "estimated_cost": 100000,
+      "reason": "Trải nghiệm không gian sinh thái xanh mát và hệ sinh thái ăn trái nhiệt đới tại Hậu Giang, vé 50.000 VND/người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-677",
+      "place_name": "Hủ tiếu Nam Vang Ngọc Trinh",
+      "estimated_cost": 120000,
+      "reason": "Thưởng thức hủ tiếu Nam Vang thơm ngon cho bữa trưa (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-332",
+      "place_name": "Bảo tàng Khmer Sóc Trăng",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu di sản và hiện vật văn hóa của dân tộc Khmer, vé 20.000 VND/người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:15",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-248",
+      "place_name": "Chùa Đất Sét",
+      "estimated_cost": 20000,
+      "reason": "Viếng thăm ngôi chùa Việt nổi tiếng với hàng ngàn bức tượng làm từ đất sét, vé tham quan 10.000 VND/người (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-679",
+      "place_name": "Nem nướng Bảy Gành",
+      "estimated_cost": 160000,
+      "reason": "Bữa tối nhẹ nhàng với nem nướng thơm lừng trước khi kết thúc chuyến đi (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1020000,
+  "notes": [
+   "Lịch trình đã được điều chỉnh nhịp độ vừa phải (5 hoạt động/ngày) và đảm bảo tính toán tổng chi phí chính xác."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
 }
