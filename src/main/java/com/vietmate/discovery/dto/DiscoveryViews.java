@@ -38,14 +38,29 @@ public final class DiscoveryViews {
      * @param stillPublic false for a favourite that was unpublished or has started
      */
     public record TripCard(Long id, String title, String destination, LocalDate startDate, LocalDate endDate, int days,
-                           BigDecimal budget, int partySize, TripTravelStyle travelStyle, long members, Integer openSlots,
+                           BigDecimal budget, BigDecimal budgetMin, BigDecimal budgetMax, int partySize,
+                           TripTravelStyle travelStyle, long members, Integer openSlots,
                            Long ownerId, String ownerName, boolean ownerVerified, MatchResult match, boolean favorite,
                            boolean stillPublic) {
 
-        /** Budget of one person (group total / party size), the amount the pages show first; null when not set. */
+        /** Upper budget of one person, the amount the pages show first; null when not set (W11-3.4). */
         public BigDecimal perPerson() {
+            if (budgetMax != null) {
+                return budgetMax;
+            }
             return budget == null ? null
                     : budget.divide(BigDecimal.valueOf(Math.max(1, partySize)), 0, java.math.RoundingMode.HALF_UP);
+        }
+
+        /** True when the trip has a real range per person ("1.500.000 – 2.000.000 đ / người"). */
+        public boolean perPersonRange() {
+            return budgetMin != null && perPerson() != null && budgetMin.compareTo(perPerson()) < 0;
+        }
+
+        /** Group budget = upper value per person × party size (UC027). */
+        public BigDecimal groupBudget() {
+            BigDecimal one = perPerson();
+            return one == null ? budget : one.multiply(BigDecimal.valueOf(Math.max(1, partySize)));
         }
     }
 

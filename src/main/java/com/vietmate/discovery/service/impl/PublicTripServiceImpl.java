@@ -225,13 +225,15 @@ public class PublicTripServiceImpl implements PublicTripService {
         for (Trip t : trips) {
             TripCriteriaView c = criteria.get(t.getId());
             User owner = owners.get(t.getOwnerId());
-            MatchResult match = viewerId == null || viewerId.equals(t.getOwnerId()) ? null : matchingService.score(profile, c, today);
+            MatchResult match = viewerId == null || viewerId.equals(t.getOwnerId()) ? null
+                    : matchingService.score(profile, c, TripBudgets.range(t), today);
             int open = eligibility.openSlots(t, c);
             // UC054: a saved trip that started, is full or was unpublished is marked "Không còn nhận thành viên"
             boolean stillPublic = listedAsPublic
                     || (t.isPublished() && t.getStatus() == TripStatus.UPCOMING && t.getStartDate().isAfter(today) && open > 0);
             cards.add(new TripCard(t.getId(), t.getTitle(), t.getDestination(), t.getStartDate(), t.getEndDate(),
                     (int) ChronoUnit.DAYS.between(t.getStartDate(), t.getEndDate()) + 1, t.getBudget(),
+                    TripBudgets.min(t), TripBudgets.max(t),
                     t.getPartySize() == null ? 1 : t.getPartySize(), t.getTravelStyle(),
                     permissionService.activeMemberCount(t.getId()), open,
                     t.getOwnerId(), owner == null ? "Người dùng VietMate" : owner.getFullName(),

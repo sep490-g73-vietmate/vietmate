@@ -113,7 +113,8 @@ public class JoinRequestServiceImpl implements JoinRequestService {
                     requestRepository.save(r);
                 });
         // The % at the time of sending is kept for UC023 (R4 II.7.2)
-        MatchResult match = matchScoreService.score(profileRepository.findByUserId(userId).orElse(null), criteria, now.toLocalDate());
+        MatchResult match = matchScoreService.score(profileRepository.findByUserId(userId).orElse(null), criteria,
+                TripBudgets.range(trip), now.toLocalDate());
         BigDecimal score = match.known() ? BigDecimal.valueOf(match.percent()) : null;
         JoinRequest request = new JoinRequest(tripId, userId, text == null || text.isEmpty() ? null : text, score);
         request.setCreatedAt(now);
@@ -177,7 +178,7 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         for (JoinRequest r : requests) {
             boolean waiting = r.getStatus() == JoinRequestStatus.PENDING && !r.isOverdue(now);
             // UC108: the % of waiting requests uses the trip's current criteria, so every row is on the same scale
-            MatchResult match = waiting ? matchScoreService.score(profiles.get(r.getUserId()), criteria, now.toLocalDate()) : null;
+            MatchResult match = waiting ? matchScoreService.score(profiles.get(r.getUserId()), criteria, TripBudgets.range(trip), now.toLocalDate()) : null;
             JoinRequestView v = view(r, trip, users.get(r.getUserId()), now, match, users.get(r.getSuggestedBy()));
             (waiting ? pending : history).add(v);
         }

@@ -6,6 +6,7 @@ import com.vietmate.discovery.dto.MatchResult.Outcome;
 import com.vietmate.discovery.entity.MatchProfile;
 import com.vietmate.discovery.entity.TripCriteriaView;
 import com.vietmate.discovery.service.MatchScoreService;
+import com.vietmate.discovery.service.MatchScoreService.BudgetRange;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -16,7 +17,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * GBR-21 exactly as written in R3 (see {@link MatchScoreService}). A pure calculation: no database.
+ * BR-21 exactly as written in R3 (see {@link MatchScoreService}). A pure calculation: no database.
  * A criterion the Trip Owner did not set is left out of the denominator; one the traveler's profile does not fill is
  * left out too, so an unfilled profile is neither punished nor rewarded (GBR-21 does not say otherwise).
  */
@@ -32,8 +33,8 @@ public class MatchScoreServiceImpl implements MatchScoreService {
     static final double BUDGET_ZERO_AT = 0.5;
 
     @Override
-    public MatchResult score(MatchProfile profile, TripCriteriaView criteria, LocalDate today) {
-        List<Scored> scored = List.of(budget(profile, criteria), style(profile, criteria), interests(profile, criteria),
+    public MatchResult score(MatchProfile profile, TripCriteriaView criteria, BudgetRange tripRange, LocalDate today) {
+        List<Scored> scored = List.of(budget(profile, criteria, tripRange), style(profile, criteria), interests(profile, criteria),
                 age(profile, criteria, today), gender(profile, criteria));
         double weightUsed = 0;
         double points = 0;
@@ -49,10 +50,22 @@ public class MatchScoreServiceImpl implements MatchScoreService {
 
     // ------------------------------------------------------------------ criteria
 
-    /** 100% inside [min, max]; outside, 1 - deviation / 50%, where deviation is the gap divided by the nearest bound. */
     static Scored budget(MatchProfile p, TripCriteriaView c) {
+        return budget(p, c, null);
+    }
+
+    /**
+     * 100% inside [min, max]; outside, 1 - deviation / 50%, where deviation is the gap divided by the nearest bound.
+     * The range is the owner's companion criteria; when they set no budget, the trip's budget range of one person
+     * (W11-3.4: trips keep a range per person since 17/11, UC027, DR-11).
+     */
+    static Scored budget(MatchProfile p, TripCriteriaView c, BudgetRange tripRange) {
         BigDecimal min = c == null ? null : c.getMinBudget();
         BigDecimal max = c == null ? null : c.getMaxBudget();
+        if (min == null && max == null && tripRange != null) {
+            min = tripRange.min();
+            max = tripRange.max();
+        }
         BigDecimal b = p == null ? null : p.getBudget();
         if (min == null && max == null) {
             return skipped("budget", W_BUDGET, "Chuyến đi không đặt yêu cầu ngân sách");

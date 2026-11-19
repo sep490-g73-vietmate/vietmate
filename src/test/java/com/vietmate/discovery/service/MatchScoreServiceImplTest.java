@@ -92,4 +92,39 @@ class MatchScoreServiceImplTest {
                 .isFalse();
         assertThat(service.score(null, null, TODAY).known()).isFalse();
     }
+
+    // ------------------------------------------------------------------ W11-3.4: budget range per person of the trip
+
+    private static MatchScoreService.BudgetRange range(Long min, Long max) {
+        return MatchScoreService.BudgetRange.of(min == null ? null : BigDecimal.valueOf(min), max == null ? null : BigDecimal.valueOf(max));
+    }
+
+    @Test
+    @DisplayName("W11-3.4: no budget in the criteria -> the trip's range per person is used (BR-21 example 2 – 3M, 3.5M = 67%)")
+    void tripRangeWhenCriteriaHaveNoBudget() {
+        TripCriteriaView noBudget = criteria(null, null, null, null, null, null, null);
+        MatchResult r = service.score(profile(null, null, null, 3_500_000L, null), noBudget, range(2_000_000L, 3_000_000L), TODAY);
+        assertThat(r.percent()).isEqualTo(67);
+        assertThat(criterion(r, "budget").outcome()).isEqualTo(Outcome.PARTIAL);
+        assertThat(service.score(profile(null, null, null, 2_500_000L, null), null, range(2_000_000L, 3_000_000L), TODAY).percent())
+                .isEqualTo(100);
+    }
+
+    @Test
+    @DisplayName("W11-3.4: the owner's criteria budget wins over the trip's range")
+    void criteriaBudgetWins() {
+        TripCriteriaView c = criteria(null, null, null, 1_000_000L, 2_000_000L, null, null);
+        assertThat(service.score(profile(null, null, null, 3_000_000L, null), c, range(2_500_000L, 3_000_000L), TODAY).percent())
+                .isZero();   // 50% above the criteria range, although inside the trip's range
+    }
+
+    @Test
+    @DisplayName("W11-3.4: no criteria budget and no trip budget -> budget left out; the 3-argument call has no trip range")
+    void noRangeAtAll() {
+        TripCriteriaView onlyStyle = criteria(null, null, null, null, null, null, "BALANCED");
+        MatchResult r = service.score(profile(null, null, null, 9_000_000L, "BALANCED"), onlyStyle, null, TODAY);
+        assertThat(criterion(r, "budget").outcome()).isEqualTo(Outcome.SKIPPED);
+        assertThat(r.percent()).isEqualTo(100);
+        assertThat(MatchScoreService.BudgetRange.of(null, null)).isNull();
+    }
 }

@@ -23,7 +23,7 @@
         <tbody>
         <tr><th>Điểm đến</th><td th:each="c : ${trips}" th:text="${c.destination}">Hà Giang</td></tr>
         <tr><th>Thời gian</th><td th:each="c : ${trips}" th:text="${#temporals.format(c.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')} + ' (' + ${c.days} + ' ngày)'">01/11</td></tr>
-        <tr><th>Ngân sách</th><td th:each="c : ${trips}" th:text="${c.budget != null} ? ${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ' : '–'">6.000.000 đ</td></tr>
+        <tr><th>Ngân sách mỗi người</th><td th:each="c : ${trips}" th:text="${c.perPerson() == null} ? '–' : (${c.perPersonRange()} ? ${#numbers.formatInteger(c.budgetMin, 1, 'POINT')} + ' – ' : '') + ${#numbers.formatInteger(c.perPerson(), 1, 'POINT')} + ' đ'">1.000.000 – 1.200.000 đ</td></tr>
         <tr><th>Phong cách</th><td th:each="c : ${trips}" th:text="${c.travelStyle != null} ? #{${'discovery.style.' + c.travelStyle}} : '–'">Cân bằng</td></tr>
         <tr><th>Thành viên</th><td th:each="c : ${trips}" th:text="${c.members} + ' / ' + ${c.partySize}">2/5</td></tr>
         <tr><th>Còn chỗ</th><td th:each="c : ${trips}" th:text="${c.openSlots}">3</td></tr>

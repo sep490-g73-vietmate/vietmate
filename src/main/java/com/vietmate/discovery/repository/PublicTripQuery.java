@@ -27,38 +27,37 @@ public interface PublicTripQuery extends Repository<Trip, Long> {
             + " and t.startDate > :today"
             + " and not exists (select c.id from TripCriteriaView c where c.tripId = t.id and c.openSlots <= 0)";
 
-    @Query("select t from Trip t where " + PUBLIC
-            + " and (:text is null or lower(t.destination) like :text or lower(t.title) like :text)"
+    /**
+     * Budget range of one person (UC027, DR-11): budget_min – budget_max; a trip saved before 17/11 only has the group
+     * total, so both ends are the total divided by the party size (W11-3.4).
+     */
+    String PER_PERSON_MAX = "coalesce(t.budgetMax, t.budget / t.partySize)";
+    String PER_PERSON_MIN = "coalesce(t.budgetMin, t.budgetMax, t.budget / t.partySize)";
+
+    /**
+     * UC006 step 4 filters. The budget filter is a range per person too: a trip is shown when its range overlaps the
+     * one asked (its upper value not below "Từ", its lower value not above "Đến"); trips without a budget only when no
+     * budget is asked.
+     */
+    String FILTERS = " and (:text is null or lower(t.destination) like :text or lower(t.title) like :text)"
             + " and (:fromDate is null or t.startDate >= :fromDate)"
             + " and (:toDate is null or t.startDate <= :toDate)"
             + " and (:style is null or t.travelStyle = :style)"
-            // budgets are the amount of one person; trips.budget is the group total (Bắc 12/11/2026)
-            + " and (:minBudget is null or t.budget / t.partySize >= :minBudget)"
-            + " and (:maxBudget is null or t.budget / t.partySize <= :maxBudget)"
-            + " and (:minRating is null or (select avg(r.rating) from CompanionReview r where r.revieweeId = t.ownerId) >= :minRating)")
+            + " and (:minBudget is null or " + PER_PERSON_MAX + " >= :minBudget)"
+            + " and (:maxBudget is null or " + PER_PERSON_MIN + " <= :maxBudget)"
+            + " and (:minRating is null or (select avg(r.rating) from CompanionReview r where r.revieweeId = t.ownerId) >= :minRating)";
+
+    @Query("select t from Trip t where " + PUBLIC + FILTERS)
     Page<Trip> search(@Param("today") LocalDate today, @Param("text") String text, @Param("fromDate") LocalDate fromDate,
                       @Param("toDate") LocalDate toDate, @Param("style") TripTravelStyle style,
                       @Param("minBudget") BigDecimal minBudget, @Param("maxBudget") BigDecimal maxBudget,
                       @Param("minRating") Double minRating, Pageable pageable);
 
-    /** Same filters as {@link #search}, cheapest per person first; trips without a budget last. */
-    @Query(value = "select t from Trip t where " + PUBLIC
-            + " and (:text is null or lower(t.destination) like :text or lower(t.title) like :text)"
-            + " and (:fromDate is null or t.startDate >= :fromDate)"
-            + " and (:toDate is null or t.startDate <= :toDate)"
-            + " and (:style is null or t.travelStyle = :style)"
-            + " and (:minBudget is null or t.budget / t.partySize >= :minBudget)"
-            + " and (:maxBudget is null or t.budget / t.partySize <= :maxBudget)"
-            + " and (:minRating is null or (select avg(r.rating) from CompanionReview r where r.revieweeId = t.ownerId) >= :minRating)"
-            + " order by case when t.budget is null then 1 else 0 end, t.budget / t.partySize, t.startDate, t.id",
-            countQuery = "select count(t) from Trip t where " + PUBLIC
-            + " and (:text is null or lower(t.destination) like :text or lower(t.title) like :text)"
-            + " and (:fromDate is null or t.startDate >= :fromDate)"
-            + " and (:toDate is null or t.startDate <= :toDate)"
-            + " and (:style is null or t.travelStyle = :style)"
-            + " and (:minBudget is null or t.budget / t.partySize >= :minBudget)"
-            + " and (:maxBudget is null or t.budget / t.partySize <= :maxBudget)"
-            + " and (:minRating is null or (select avg(r.rating) from CompanionReview r where r.revieweeId = t.ownerId) >= :minRating)")
+    /** Same filters as {@link #search}, cheapest per person first (by the lower value of the range); no budget last. */
+    @Query(value = "select t from Trip t where " + PUBLIC + FILTERS
+            + " order by case when " + PER_PERSON_MIN + " is null then 1 else 0 end, " + PER_PERSON_MIN + ", "
+            + PER_PERSON_MAX + ", t.startDate, t.id",
+            countQuery = "select count(t) from Trip t where " + PUBLIC + FILTERS)
     Page<Trip> searchCheapestPerPerson(@Param("today") LocalDate today, @Param("text") String text,
                                        @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate,
                                        @Param("style") TripTravelStyle style, @Param("minBudget") BigDecimal minBudget,

@@ -75,9 +75,10 @@
   </a>
   <div class="tc__body">
     <h3><a th:href="@{/discover/{id}(id=${c.id})}" th:text="${c.title}">Hà Giang mùa hoa</a></h3>
-    <div class="tc__price" th:if="${c.budget != null}">
-      <span>Mỗi người<br><small th:text="'Cả nhóm ' + ${#numbers.formatInteger(c.budget, 1, 'POINT')} + ' đ'">Cả nhóm 6.000.000 đ</small></span>
-      <b><span data-count th:data-count="${c.perPerson()}" th:text="${#numbers.formatInteger(c.perPerson(), 1, 'POINT')}" style="font-size: inherit; color: inherit;">1.200.000</span> đ</b>
+    <div class="tc__price" th:if="${c.perPerson() != null}">
+      <span>Mỗi người<br><small th:text="'Cả nhóm ' + ${#numbers.formatInteger(c.groupBudget(), 1, 'POINT')} + ' đ'">Cả nhóm 6.000.000 đ</small></span>
+      <b th:if="${c.perPersonRange()}" th:text="${#numbers.formatInteger(c.budgetMin, 1, 'POINT')} + ' – ' + ${#numbers.formatInteger(c.perPerson(), 1, 'POINT')} + ' đ'">1.000.000 – 1.200.000 đ</b>
+      <b th:unless="${c.perPersonRange()}"><span data-count th:data-count="${c.perPerson()}" th:text="${#numbers.formatInteger(c.perPerson(), 1, 'POINT')}" style="font-size: inherit; color: inherit;">1.200.000</span> đ</b>
     </div>
     <div class="tc__seats">
       <div style="display: flex; justify-content: space-between;">
