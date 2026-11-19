@@ -7,7 +7,7 @@ import json, math, os, random, re
 from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PLACES_JSON = os.path.join(HERE, "..", "..", "database", "places", "places_import.json")
+PLACES_JSON = os.path.join(HERE, "..", "database", "places", "places_import.json")
 
 TYPE_LABEL = {
     "MUSEUM": "bảo tàng", "PARK": "công viên", "RELIGIOUS_SITE": "chùa, đền, nhà thờ",

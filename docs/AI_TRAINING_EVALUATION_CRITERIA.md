@@ -132,7 +132,7 @@ Khi chạy đánh giá mô hình trên tập dữ liệu kiểm thử độc l�
 
 ```bash
 # Lệnh thực thi đánh giá tự động:
-python experiments/itinerary-finetune/evaluate.py data/predictions_finetuned.jsonl
+python ai/evaluation/evaluate.py ai/data/predictions_finetuned.jsonl
 ```
 
 | Chỉ số (Metric) | Công thức / Định nghĩa | Mục tiêu tối thiểu chấp nhận (Target) |
@@ -151,10 +151,10 @@ python experiments/itinerary-finetune/evaluate.py data/predictions_finetuned.jso
 
 Bộ tiêu chí trên được chuẩn hóa trực tiếp tương thích với các module đang chạy trong mã nguồn VietMate:
 
-1. **Pipeline huấn luyện Python (`experiments/itinerary-finetune/`)**:
-   - [`common.py`](file:///g:/Capstone_Project/Project/vietmate/experiments/itinerary-finetune/common.py): Chứa hàm `validate(output, scenario, candidates)` kiểm tra tự động các tiêu chí liệt `HARD-01` đến `HARD-08`.
-   - [`evaluate.py`](file:///g:/Capstone_Project/Project/vietmate/experiments/itinerary-finetune/evaluate.py): Tính toán ma trận kết quả, tỉ lệ `valid_json`, `no_error`, `invented_place`, `over_budget`, độ trễ `p90_s`.
-   - [`service.py`](file:///g:/Capstone_Project/Project/vietmate/experiments/itinerary-finetune/service.py): Tự động trả về HTTP 422 khi phát hiện vi phạm và kích hoạt 1 vòng tự sửa (Auto-repair).
+1. **Pipeline huấn luyện Python (`ai/`)**:
+   - [`common.py`](file:///g:/Capstone_Project/Project/vietmate/ai/common.py): Chứa hàm `validate(output, scenario, candidates)` kiểm tra tự động các tiêu chí liệt `HARD-01` đến `HARD-08`.
+   - [`evaluation/evaluate.py`](file:///g:/Capstone_Project/Project/vietmate/ai/evaluation/evaluate.py): Tính toán ma trận kết quả, tỉ lệ `valid_json`, `no_error`, `invented_place`, `over_budget`, độ trễ `p90_s`.
+   - [`service.py`](file:///g:/Capstone_Project/Project/vietmate/ai/service.py): Tự động trả về HTTP 422 khi phát hiện vi phạm và kích hoạt 1 vòng tự sửa (Auto-repair).
 2. **Backend Java Spring Boot (`src/main/java/com/vietmate/ai/`)**:
    - [`AiPromptBuilder.java`](file:///g:/Capstone_Project/Project/vietmate/src/main/java/com/vietmate/ai/service/AiPromptBuilder.java): Đóng gói System Prompt và hàm `validatePlan()` kiểm tra các lỗi schema, trùng lặp và chi phí.
    - [`FeasibilityServiceImpl.java`](file:///g:/Capstone_Project/Project/vietmate/src/main/java/com/vietmate/ai/service/impl/FeasibilityServiceImpl.java): Kiểm tra khả thi (GBR-01) bao gồm thời gian di chuyển qua Routes API (`MAX_TRAVEL_MINUTES = 90`), giờ mở cửa và trạng thái địa điểm.

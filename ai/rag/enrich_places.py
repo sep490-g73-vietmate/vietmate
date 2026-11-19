@@ -9,7 +9,10 @@ before running everything; --sights-only (~1,100 calls) first is the cheap start
 
 Results are cached in data/places_enrichment.json (resumable, nothing is written to the database here).
 """
-import argparse, difflib, json, os, re, time, unicodedata, urllib.error
+import argparse, difflib, json, os, re, sys, time, unicodedata, urllib.error
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, load_places
 from gemini import post_json, setting

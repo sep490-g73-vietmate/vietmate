@@ -7,7 +7,10 @@ Resumable: points already in Qdrant are skipped. Sights go first, restaurants af
 daily quota already gives a useful collection. Afterwards places.vector_id is not updated – run the app's
 reindex later if that column is needed.
 """
-import argparse, json, os, subprocess, time, urllib.error, urllib.request
+import argparse, json, os, subprocess, sys, time, urllib.error, urllib.request
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from gemini import BASE, post_json, setting
 

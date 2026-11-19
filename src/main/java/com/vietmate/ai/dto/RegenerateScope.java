@@ -4,7 +4,7 @@ import java.time.LocalTime;
 
 /**
  * Time-of-day scope for partial AI regeneration (UC042, SCR-15).
- * Matches the session boundaries in {@code experiments/itinerary-finetune/common.py}.
+ * Matches the session boundaries in {@code ai/common.py}.
  */
 public enum RegenerateScope {
     ALL_DAY("Cả ngày", LocalTime.of(0, 0), LocalTime.of(23, 59)),

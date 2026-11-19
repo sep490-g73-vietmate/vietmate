@@ -7,8 +7,12 @@ Provinces are used in turn, so each one gets (nearly) the same number of trainin
 sights get shorter trips, because 20 candidates cannot fill a long trip without repeating or inventing.
 Candidates are clustered by area (common.retrieve), so a good itinerary without long drives exists.
 """
-import argparse, json, os, random
+import argparse, json, os, random, sys
 from collections import Counter
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, load_places, retrieve
 

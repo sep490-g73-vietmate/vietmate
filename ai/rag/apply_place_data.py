@@ -10,12 +10,16 @@ own page, the provincial tourism department...) and write source_url and checked
 the AI then marks the cost as an estimate instead of inventing a price.
 Only Google matches with score >= --min-score are used; check data/places_enrichment.json for doubtful ones.
 """
-import argparse, csv, json, os
+import argparse, csv, json, os, sys
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, PLACES_JSON
 
+RAG_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "data", "places_enrichment.json")
-TICKETS = os.path.join(HERE, "ticket_prices.csv")
+TICKETS = os.path.join(RAG_DIR, "ticket_prices.csv")
 SQL_OUT = os.path.join(HERE, "data", "place_updates.sql")
 COLUMNS = ["google_place_id", "name", "province", "place_type", "ticket_price_vnd", "source_url", "checked_on", "note"]
 

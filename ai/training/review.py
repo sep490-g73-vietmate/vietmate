@@ -5,7 +5,10 @@ For each draft it prints the request, the itinerary and the validator errors, th
   a = approve, r = reject, e = open the JSON in $EDITOR (fix it, then it is checked again), s = skip, q = quit
 Only APPROVED drafts without errors go into train_data.jsonl. Split the work, e.g. Tỉnh reviews ids 1-50.
 """
-import argparse, json, os, subprocess
+import argparse, json, os, subprocess, sys
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, load_places, validate
 

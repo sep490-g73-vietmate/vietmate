@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 /**
  * Builds the exact prompts and runs the exact validation rules of the fine-tuned itinerary model
- * ({@code experiments/itinerary-finetune/common.py} and {@code itinerary_schema.json}).
+ * ({@code ai/common.py} and {@code itinerary_schema.json}).
  */
 public final class AiPromptBuilder {
 

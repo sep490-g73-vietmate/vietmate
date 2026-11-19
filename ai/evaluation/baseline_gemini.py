@@ -5,7 +5,10 @@ Writes data/predictions_gemini.jsonl (resumable), the same format as the noteboo
   python3 evaluate.py data/predictions_gemini.jsonl data/predictions_finetuned.jsonl
 One call per scenario and no repair round, so the numbers compare fairly with the fine-tuned model.
 """
-import argparse, json, os, time
+import argparse, json, os, sys, time
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import HERE, load_places, user_prompt
 from gemini import Gemini, GeminiError

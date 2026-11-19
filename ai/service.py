@@ -18,7 +18,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from common import candidate_view, user_prompt, validate, SYSTEM_PROMPT
 from gemini import Gemini, GeminiError, SCHEMA, post_json, setting
-from retrieval import Retriever
+from rag.retrieval import Retriever
 
 PACES = ("RELAXED", "NORMAL", "PACKED")
 

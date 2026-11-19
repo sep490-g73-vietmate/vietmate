@@ -28,7 +28,7 @@ import java.util.Map;
  * (UC041, UC042, UC043, UC044).
  * <p>Supports calling the fine-tuned model via:</p>
  * <ul>
- *   <li>Python AI HTTP service ({@code experiments/itinerary-finetune/service.py}) when {@code vietmate.ai.service-url} is set</li>
+ *   <li>Python AI HTTP service ({@code ai/service.py}) when {@code vietmate.ai.service-url} is set</li>
  *   <li>Fine-tuned QLoRA / GGUF model served by Ollama when {@code vietmate.ai.ollama-url} is set</li>
  *   <li>Gemini Generative Language API ({@code generateContent} with JSON mode and {@code SYSTEM_PROMPT})</li>
  * </ul>

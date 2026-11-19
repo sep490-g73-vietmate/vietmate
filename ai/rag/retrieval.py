@@ -5,7 +5,10 @@ Hits are matched back to places_import.json by the google_place_id payload (inde
 indexed by the app (no google_place_id), by name + province + address. If Qdrant or the embedding API is not reachable, the
 keyword ranking of common.retrieve is used instead (the answer says which one ran).
 """
-import random
+import os, random, sys
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
 
 from common import load_places, retrieve as keyword_retrieve
 from gemini import embed_query, post_json, setting
