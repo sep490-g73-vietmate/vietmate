@@ -462,19 +462,20 @@
 
   <main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
     <div class="vm-container" style="max-width: 900px;">
-      <nav class="vm-breadcrumb">
-        <a th:href="@{/dashboard}">Bảng điều khiển</a>
-        <span class="vm-breadcrumb__sep">/</span>
-        <span class="vm-breadcrumb__curr">Tạo lịch trình mới</span>
-      </nav>
-      <div class="nw-top">
+      <div class="nw-top nw-hero">
         <div>
-          <h1>Tạo lịch trình mới</h1>
-          <p class="it-sub">Bắt đầu lên kế hoạch cho chuyến đi tiếp theo. Bạn là chủ chuyến và có thể mời thành viên sau
-            khi tạo.</p>
+          <a class="nw-hero__back" th:href="@{/itineraries}">← Chuyến của tôi</a>
+          <h1>Chuyến tiếp theo đi đâu? ✈️</h1>
+          <p class="it-sub">Tự xếp từng điểm dừng hoặc để AI lên lịch trong vài giây. Tạo xong bạn là chủ chuyến và rủ bạn bè vào sau.</p>
         </div>
-        <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/itineraries}">← Quay lại</a>
       </div>
+      <style>
+        .nw-hero { padding: 22px 24px; border-radius: 22px; color: #fff; margin-bottom: 18px;
+                   background: linear-gradient(120deg, #6366f1 0%, #0ea5e9 50%, #ff7a59 100%); box-shadow: 0 12px 30px rgba(99,102,241,.2); }
+        .nw-hero h1 { color: #fff; margin: 6px 0 4px; }
+        .nw-hero .it-sub { color: rgba(255,255,255,.92); margin: 0; }
+        .nw-hero__back { color: #fff; opacity: .9; text-decoration: none; font-size: 14px; }
+      </style>
 
       <div class="nw-modes">
         <div class="nw-mode" id="modeManual" style="cursor: pointer;"

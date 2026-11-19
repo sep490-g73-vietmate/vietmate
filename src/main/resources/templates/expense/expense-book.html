@@ -172,6 +172,16 @@
           </div>
         </section>
 
+
+        <section class="ex-box" th:unless="${#lists.isEmpty(book.suggestions)}">
+          <h2>Ai nợ ai 🤝</h2>
+          <p class="ex-sub" style="margin: 0 0 8px;">Chuyển theo các dòng này là cả nhóm hết nợ, ít lần chuyển nhất.</p>
+          <div class="ex-transfer" th:each="s : ${book.suggestions}">
+            <span class="ex-transfer__who"><span class="ex-avatar" th:text="${#strings.substring(s.fromName, 0, 1)}">A</span><b th:text="${s.fromName}">An</b>
+              <span class="ex-transfer__arrow">→</span><span class="ex-avatar" th:text="${#strings.substring(s.toName, 0, 1)}">B</span><b th:text="${s.toName}">Bình</b></span>
+            <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
+          </div>
+        </section>
         <section class="ex-box">
           <h2>Số dư thành viên</h2>
           <p class="ex-sub" th:if="${book.settled}" style="margin: 0 0 8px;">Mọi người đã cân bằng, không ai nợ ai.</p>
@@ -184,15 +194,6 @@
             </div>
             <b class="ex-member__bal" th:classappend="${b.balance > 0} ? 'ex-pos' : (${b.balance < 0} ? 'ex-neg' : '')"
                th:text="(${b.balance > 0} ? '+' : '') + ${#numbers.formatInteger(b.balance, 1, 'POINT')} + ' đ'">0 đ</b>
-          </div>
-        </section>
-
-        <section class="ex-box" th:unless="${#lists.isEmpty(book.suggestions)}">
-          <h2>Ai chuyển cho ai</h2>
-          <p class="ex-sub" style="margin: 0 0 8px;">Số lần chuyển ít nhất để cả nhóm cân bằng.</p>
-          <div class="ex-transfer" th:each="s : ${book.suggestions}">
-            <span><b th:text="${s.fromName}">An</b> → <b th:text="${s.toName}">Bình</b></span>
-            <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
           </div>
         </section>
 
@@ -213,6 +214,7 @@
       </div>
     </div>
   </div>
+  <a class="ex-fab" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
 </main>
 
 <script>
