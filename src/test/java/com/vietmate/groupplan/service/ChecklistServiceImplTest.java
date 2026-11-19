@@ -109,10 +109,46 @@ class ChecklistServiceImplTest {
         assertThatThrownBy(() -> service.add(TRIP, LEFT, "Ô")).isInstanceOf(AccessDeniedException.class);
     }
 
+    // ------------------------------------------------------------------ UC094 (W11-3.6, 17/11 comment)
+
     @Test
-    @DisplayName("UC094 assign to an ACTIVE member: saved and that member is told")
-    void assignToMember() {
-        service.assign(TRIP, ITEM, BINH, CHI);
+    @DisplayName("UC094 claim: any ACTIVE member takes an item nobody took; nobody is told; taking it again changes nothing")
+    void claimFreeItem() {
+        service.claim(TRIP, ITEM, CHI);
+        assertThat(item.getAssignedTo()).isEqualTo(CHI);
+        service.claim(TRIP, ITEM, CHI);
+        assertThat(item.getAssignedTo()).isEqualTo(CHI);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    @DisplayName("UC094 claim: an item another member took is refused; an item of a member who left can be taken")
+    void claimTakenItem() {
+        item.setAssignedTo(BINH);
+        assertThatThrownBy(() -> service.claim(TRIP, ITEM, CHI))
+                .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.UC094_TAKEN);
+        assertThat(item.getAssignedTo()).isEqualTo(BINH);
+
+        item.setAssignedTo(LEFT);
+        service.claim(TRIP, ITEM, CHI);
+        assertThat(item.getAssignedTo()).isEqualTo(CHI);
+        assertThatThrownBy(() -> service.claim(TRIP, ITEM, STRANGER)).isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    @DisplayName("UC094 release: only the member in charge gives the item back")
+    void release() {
+        item.setAssignedTo(CHI);
+        assertThatThrownBy(() -> service.release(TRIP, ITEM, OWNER))
+                .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.UC094_NOT_YOURS);
+        service.release(TRIP, ITEM, CHI);
+        assertThat(item.getAssignedTo()).isNull();
+    }
+
+    @Test
+    @DisplayName("UC094 assign: the Trip Owner names an ACTIVE member for a free item; that member is told")
+    void ownerNamesAMember() {
+        service.assign(TRIP, ITEM, OWNER, CHI);
 
         assertThat(item.getAssignedTo()).isEqualTo(CHI);
         verify(notificationService).notify(eq(CHI), eq(NotificationType.CHECKLIST), anyString(), contains("Áo khoác"),
@@ -120,29 +156,50 @@ class ChecklistServiceImplTest {
     }
 
     @Test
-    @DisplayName("UC094 assign to someone outside the trip or who left is refused (DR-34); nobody is told")
-    void assignToOutsider() {
-        assertThatThrownBy(() -> service.assign(TRIP, ITEM, BINH, STRANGER))
+    @DisplayName("UC094 assign: not the Trip Owner (even the creator) -> MSG07; no member chosen; outsider or member who left (DR-34)")
+    void assignRefused() {
+        assertThatThrownBy(() -> service.assign(TRIP, ITEM, BINH, CHI))
+                .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.MSG07_NOT_ALLOWED);
+        assertThatThrownBy(() -> service.assign(TRIP, ITEM, OWNER, null))
+                .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.UC094_CHOOSE_MEMBER);
+        assertThatThrownBy(() -> service.assign(TRIP, ITEM, OWNER, STRANGER))
                 .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.DR34_NOT_MEMBER);
-        assertThatThrownBy(() -> service.assign(TRIP, ITEM, BINH, LEFT))
+        assertThatThrownBy(() -> service.assign(TRIP, ITEM, OWNER, LEFT))
                 .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.DR34_NOT_MEMBER);
         assertThat(item.getAssignedTo()).isNull();
         verifyNoInteractions(notificationService);
     }
 
     @Test
-    @DisplayName("UC094 null takes the assignment away; assigning yourself sends no notification; another member may not assign (MSG07)")
-    void unassignAndPermissions() {
-        item.setAssignedTo(CHI);
-        service.assign(TRIP, ITEM, BINH, null);
-        assertThat(item.getAssignedTo()).isNull();
-
-        service.assign(TRIP, ITEM, BINH, BINH);
+    @DisplayName("UC094 assign: an item a member already took is not given to another person")
+    void assignTakenItem() {
+        item.setAssignedTo(BINH);
+        assertThatThrownBy(() -> service.assign(TRIP, ITEM, OWNER, CHI))
+                .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.UC094_TAKEN);
         assertThat(item.getAssignedTo()).isEqualTo(BINH);
+        service.assign(TRIP, ITEM, OWNER, BINH);   // the same person: nothing changes, nobody told again
         verifyNoInteractions(notificationService);
+    }
 
-        assertThatThrownBy(() -> service.assign(TRIP, ITEM, CHI, CHI))
-                .isInstanceOf(GroupPlanRuleException.class).hasMessage(GroupPlanMessages.MSG07_NOT_ALLOWED);
+    @Test
+    @DisplayName("UC091 view flags: free item -> Nhận for all, Chỉ định for the owner; own item -> Bỏ nhận")
+    void viewFlags() {
+        ChecklistItem free = new ChecklistItem(TRIP, BINH, "Ô");
+        free.setId(81L);
+        ChecklistItem chis = new ChecklistItem(TRIP, BINH, "Sạc");
+        chis.setId(82L);
+        chis.setAssignedTo(CHI);
+        when(itemRepository.findByTripIdOrderByCreatedAtAscIdAsc(TRIP)).thenReturn(List.of(free, chis));
+
+        List<GroupBoardViews.Item> asOwner = service.checklist(TRIP, OWNER).items();
+        assertThat(asOwner.get(0).canClaim()).isTrue();
+        assertThat(asOwner.get(0).canDesignate()).isTrue();
+        assertThat(asOwner.get(1).canDesignate()).isFalse();
+        assertThat(asOwner.get(1).canClaim()).isFalse();
+
+        List<GroupBoardViews.Item> asChi = service.checklist(TRIP, CHI).items();
+        assertThat(asChi.get(0).canDesignate()).isFalse();
+        assertThat(asChi.get(1).canRelease()).isTrue();
     }
 
     @Test

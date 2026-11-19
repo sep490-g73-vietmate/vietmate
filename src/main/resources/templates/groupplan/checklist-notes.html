@@ -86,18 +86,27 @@
             <div class="cn-name" th:text="${i.name}">Áo khoác</div>
             <div class="cn-meta">
               <span class="cn-tag" th:if="${i.assigneeName != null}" th:text="'Phụ trách: ' + ${i.assigneeName}">Phụ trách: An</span>
-              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa giao</span>
+              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa ai nhận</span>
               <span th:text="' · thêm bởi ' + ${i.creatorName}"> · thêm bởi Bình</span>
             </div>
-            <!-- UC093, UC094, UC096: creator or Trip Owner (also checked in ChecklistService) -->
-            <div class="cn-tools" th:if="${i.canManage}">
-              <form th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
-                <select name="assigneeId" aria-label="Người phụ trách">
-                  <option value="" th:selected="${i.assigneeId == null}">Chưa giao</option>
-                  <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}" th:selected="${m.id == i.assigneeId}">An</option>
-                </select>
-                <button class="cn-link" type="submit">Giao</button>
+            <!-- UC094 (17/11): members take an item first; the Trip Owner names someone only for an item nobody took -->
+            <div class="cn-tools" th:if="${i.canClaim or i.canRelease or i.canDesignate}">
+              <form th:if="${i.canClaim}" th:action="@{/trips/{t}/group/checklist/{id}/claim(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">🙋 Nhận mang</button>
               </form>
+              <form th:if="${i.canRelease}" th:action="@{/trips/{t}/group/checklist/{id}/release(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">Bỏ nhận</button>
+              </form>
+              <form th:if="${i.canDesignate}" th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
+                <select name="assigneeId" aria-label="Chỉ định người mang" required>
+                  <option value="">Chỉ định người mang…</option>
+                  <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}">An</option>
+                </select>
+                <button class="cn-link" type="submit">Chỉ định</button>
+              </form>
+            </div>
+            <!-- UC093, UC096: creator or Trip Owner (also checked in ChecklistService) -->
+            <div class="cn-tools" th:if="${i.canManage}">
               <details>
                 <summary class="cn-link">Đổi tên</summary>
                 <form th:action="@{/trips/{t}/group/checklist/{id}/rename(t=${tripId},id=${i.id})}" method="post" style="margin-top: 6px;">

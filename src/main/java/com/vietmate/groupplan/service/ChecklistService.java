@@ -27,8 +27,17 @@ public interface ChecklistService {
     /** UC093. */
     void rename(Long tripId, Long itemId, Long userId, String name);
 
-    /** UC094: {@code assigneeId} null takes the assignment away. */
+    /**
+     * UC094 (17/11 comment): the Trip Owner names an ACTIVE member for an item nobody has taken yet; an item someone
+     * already took is not given to another person. The member named is told.
+     */
     void assign(Long tripId, Long itemId, Long userId, Long assigneeId);
+
+    /** UC094: an ACTIVE member takes an item nobody has taken ("Nhận"), to bring it themselves. */
+    void claim(Long tripId, Long itemId, Long userId);
+
+    /** UC094: the member in charge gives the item back ("Bỏ nhận"); it shows "Chưa giao" again. */
+    void release(Long tripId, Long itemId, Long userId);
 
     /** UC095: done / not done. Returns the new state. */
     boolean toggleDone(Long tripId, Long itemId, Long userId);

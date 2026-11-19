@@ -62,7 +62,8 @@ public class ChecklistServiceImpl implements ChecklistService {
                     : others.computeIfAbsent(i.getCreatedBy(), this::name);
             return new GroupBoardViews.Item(i.getId(), i.getItemName(), i.isCompleted(), assignee,
                     assignee == null ? null : active.get(assignee), i.getCreatedBy(), creator,
-                    owner || i.getCreatedBy().equals(userId));
+                    owner || i.getCreatedBy().equals(userId),
+                    assignee == null, userId.equals(assignee), owner && assignee == null);
         }).toList();
         long done = items.stream().filter(GroupBoardViews.Item::completed).count();
         return new GroupBoardViews.Checklist(items, done, items.size());
@@ -92,17 +93,54 @@ public class ChecklistServiceImpl implements ChecklistService {
         itemRepository.save(item);
     }
 
-    // ------------------------------------------------------------------ UC094 assign
+    // ------------------------------------------------------------------ UC094 take, give back, name a member
+
+    @Override
+    @Transactional
+    public void claim(Long tripId, Long itemId, Long userId) {
+        permissionService.requireMember(tripId, userId);
+        ChecklistItem item = find(tripId, itemId);
+        if (userId.equals(item.getAssignedTo())) {
+            return;
+        }
+        if (inCharge(tripId, item) != null) {
+            throw new GroupPlanRuleException(UC094_TAKEN);
+        }
+        item.setAssignedTo(userId);
+        itemRepository.save(item);
+    }
+
+    @Override
+    @Transactional
+    public void release(Long tripId, Long itemId, Long userId) {
+        permissionService.requireMember(tripId, userId);
+        ChecklistItem item = find(tripId, itemId);
+        if (!userId.equals(item.getAssignedTo())) {
+            throw new GroupPlanRuleException(UC094_NOT_YOURS);
+        }
+        item.setAssignedTo(null);
+        itemRepository.save(item);
+    }
 
     @Override
     @Transactional
     public void assign(Long tripId, Long itemId, Long userId, Long assigneeId) {
-        ChecklistItem item = managed(tripId, itemId, userId);
-        if (assigneeId != null && !permissionService.isActiveMember(tripId, assigneeId)) {
+        permissionService.requireMember(tripId, userId);
+        if (!permissionService.isOwner(tripId, userId)) {
+            throw new GroupPlanRuleException(MSG07_NOT_ALLOWED);   // only the Trip Owner names somebody (BR-02)
+        }
+        ChecklistItem item = find(tripId, itemId);
+        if (assigneeId == null) {
+            throw new GroupPlanRuleException(UC094_CHOOSE_MEMBER);
+        }
+        if (!permissionService.isActiveMember(tripId, assigneeId)) {
             throw new GroupPlanRuleException(DR34_NOT_MEMBER);
         }
         if (Objects.equals(item.getAssignedTo(), assigneeId)) {
             return;
+        }
+        if (inCharge(tripId, item) != null) {
+            throw new GroupPlanRuleException(UC094_TAKEN);   // somebody took it: not given to another person
         }
         item.setAssignedTo(assigneeId);
         itemRepository.save(item);
@@ -133,6 +171,12 @@ public class ChecklistServiceImpl implements ChecklistService {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    /** The member in charge, or null when nobody is or they left the trip (the item then shows "Chưa giao"). */
+    private Long inCharge(Long tripId, ChecklistItem item) {
+        Long a = item.getAssignedTo();
+        return a != null && permissionService.isActiveMember(tripId, a) ? a : null;
+    }
 
     private ChecklistItem find(Long tripId, Long itemId) {
         return itemRepository.findByIdAndTripId(itemId, tripId).orElseThrow(() -> new NotFoundException("Checklist item " + itemId));
