@@ -38,17 +38,31 @@
   .pp-trip__body { padding: 12px 14px; }
   .pp-trip__body h3 { margin: 0 0 4px; font-size: 16px; }
   .pp-trip__body small { color: var(--vm-text-3); }
+  /* 19/11 youth refresh: social-style profile (cover, round avatar over it). */
+  .pp-card { border: 0; border-radius: 24px; padding: 0 24px 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,.06); }
+  .pp-cover { height: 150px; margin: 0 -24px; background: linear-gradient(120deg, #6366f1 0%, #0ea5e9 45%, #ff7a59 100%); position: relative; }
+  .pp-cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.35), transparent 40%); }
+  .pp-head { margin-top: -48px; position: relative; }
+  .pp-avatar { width: 112px; height: 112px; flex-basis: 112px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 6px 18px rgba(15,23,42,.15); background: #fff; }
+  .pp-main { padding-top: 56px; }
+  .pp-actions { padding-top: 60px; }
+  .pp-prefs { background: #f6f7fb; border-radius: 16px; }
+  .pp-chip { border: 0; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .pp-trip { border: 0; border-radius: 18px; box-shadow: 0 6px 18px rgba(15,23,42,.06); transition: transform .2s; }
+  .pp-trip:hover { transform: translateY(-3px); }
+  .pp-trip__img { height: 120px; font-size: 15px; }
+  @media (max-width: 640px) {
+    .pp-head { flex-direction: column; align-items: center; text-align: center; }
+    .pp-main, .pp-actions { padding-top: 0; }
+    .pp-name, .pp-meta { justify-content: center; }
+  }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
   <div class="vm-container">
-    <nav class="vm-breadcrumb">
-      <a th:href="@{/discover}">Khám phá chuyến đi</a>
-      <span class="vm-breadcrumb__sep">/</span>
-      <span class="vm-breadcrumb__curr" th:text="${profile.fullName}">Nguyễn Văn A</span>
-    </nav>
 
     <section class="pp-card">
+      <div class="pp-cover" aria-hidden="true"></div>
       <div class="pp-head">
         <img class="pp-avatar" th:src="${profile.avatarUrl != null ? profile.avatarUrl : '/images/default-avatar.svg'}" alt="">
         <div class="pp-main">

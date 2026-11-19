@@ -8,30 +8,75 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;" th:with="c=${t.card}">
   <div class="vm-container">
-    <nav class="vm-breadcrumb">
-      <a th:href="@{/discover}">Khám phá chuyến đi</a><span class="vm-breadcrumb__sep">/</span>
-      <span class="vm-breadcrumb__curr" th:text="${c.title}">Hà Giang</span>
-    </nav>
+    <style>
+      .pt-cover { position: relative; overflow: hidden; border-radius: 24px; color: #fff; padding: 22px 24px; min-height: 210px;
+                  display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 20px; }
+      .pt-cover__map { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .28; mix-blend-mode: luminosity; }
+      .pt-cover > * { position: relative; }
+      .pt-cover__top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .pt-cover__top a { color: #fff; text-decoration: none; font-size: 14px; opacity: .9; }
+      .pt-chip { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 13px; font-weight: 600; }
+      .pt-chip--hot { background: #fff; color: #e85d3d; }
+      .pt-cover h1 { margin: 18px 0 6px; font-size: 32px; line-height: 1.2; text-shadow: 0 2px 12px rgba(0,0,0,.18); }
+      .pt-cover__meta { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 15px; opacity: .95; }
+      .pt-cover__tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+      .pt-cover__tools form { margin: 0; }
+      .pt-cover__tools .vm-btn { background: rgba(255,255,255,.18); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+      .pt-cover__tools .vm-btn:hover { background: rgba(255,255,255,.3); }
+      .pt-owner { display: flex; gap: 14px; align-items: center; }
+      .pt-owner img { border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffe1d6; }
+      .pt-owner a { font-weight: 700; font-size: 16px; color: var(--vm-text); text-decoration: none; }
+      .pt-ring { --p: 0; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 10px;
+                 background: conic-gradient(#ff7a59 calc(var(--p) * 1%), #f1f5f9 0); }
+      .pt-ring b { width: 72px; height: 72px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 22px; }
+      .pt-joinbar { display: none; }
+      .dc-crit .dc-tag { align-self: center; white-space: nowrap; }
+      @media (max-width: 760px) {
+        .pt-cover { min-height: 180px; padding: 18px; border-radius: 20px; }
+        .pt-cover h1 { font-size: 24px; }
+        .pt-joinbar { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; gap: 10px; align-items: center;
+                      padding: 10px 12px 10px 16px; border-radius: 18px; background: #fff; box-shadow: 0 10px 30px rgba(15,23,42,.18); }
+        .pt-joinbar span { flex: 1; font-size: 13px; color: var(--vm-text-2); }
+        .pt-joinbar b { display: block; font-size: 16px; color: var(--vm-text); }
+        main.vm-main { padding-bottom: 96px !important; }
+      }
+    </style>
 
-    <div class="dc-head">
+    <section class="pt-cover" th:with="h=${@tripSpace.header(c.id)}"
+             th:classappend="'vm-cover-' + (${h != null} ? ${h.cover()} : 0)">
+      <div class="pt-cover__map" th:if="${h != null and h.tileUrl() != null}" th:style="'background-image:url(' + ${h.tileUrl()} + ')'"></div>
+      <div class="pt-cover__top">
+        <a th:href="@{/discover}">← Khám phá chuyến đi</a>
+        <span>
+          <span class="pt-chip" th:if="${h != null and h.countdown() != null}" th:text="${h.countdown()}">Còn 20 ngày</span>
+          <span class="pt-chip pt-chip--hot" th:text="${c.openSlots > 0} ? 'Còn ' + ${c.openSlots} + ' chỗ' : 'Đã đủ người'">Còn 2 chỗ</span>
+        </span>
+      </div>
       <div>
         <h1 th:text="${c.title}">Hà Giang mùa hoa</h1>
-        <p class="dc-sub">
-          <span th:text="${c.destination}">Hà Giang</span> ·
-          <span th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')}">01/11 – 04/11</span>
-          · <span th:text="${c.days} + ' ngày'">4 ngày</span>
-        </p>
+        <div class="pt-cover__meta">
+          <span th:text="'📍 ' + ${c.destination}">📍 Hà Giang</span>
+          <span th:text="'📅 ' + ${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')}">📅 01/11 – 04/11</span>
+          <span th:text="'⏱ ' + ${c.days} + ' ngày'">⏱ 4 ngày</span>
+          <span th:text="'👥 ' + ${c.members} + ' / ' + ${c.partySize} + ' người'">👥 2 / 5 người</span>
+        </div>
+        <div class="pt-cover__tools" sec:authorize="isAuthenticated()">
+          <form th:action="@{/discover/{id}/favorite(id=${c.id})}" method="post">
+            <input type="hidden" name="back" th:value="'/discover/' + ${c.id}">
+            <button class="vm-btn vm-btn--sm" type="submit" th:text="${c.favorite} ? '♥ Đã lưu' : '♡ Lưu chuyến'">♡ Lưu chuyến</button>
+          </form>
+          <form th:action="@{/itineraries/{id}/copy(id=${c.id})}" method="post">
+            <button class="vm-btn vm-btn--sm" type="submit">📋 Sao chép lịch trình</button>
+          </form>
+          <a class="vm-btn vm-btn--sm" th:href="@{/reports/new(type='TRIP',id=${c.id})}">⚑ Báo cáo</a>
+        </div>
       </div>
-      <div class="dc-tools" sec:authorize="isAuthenticated()">
-        <form th:action="@{/discover/{id}/favorite(id=${c.id})}" method="post">
-          <input type="hidden" name="back" th:value="'/discover/' + ${c.id}">
-          <button class="vm-btn vm-btn--ghost" type="submit" th:text="${c.favorite} ? '♥ Bỏ yêu thích' : '♡ Yêu thích'">♡ Yêu thích</button>
-        </form>
-        <form th:action="@{/itineraries/{id}/copy(id=${c.id})}" method="post">
-          <button class="vm-btn vm-btn--ghost" type="submit">Sao chép lịch trình</button>
-        </form>
-        <a class="vm-btn vm-btn--ghost" th:href="@{/reports/new(type='TRIP',id=${c.id})}">Báo cáo</a>
-      </div>
+    </section>
+
+    <div class="pt-joinbar" th:if="${t.canRequest}">
+      <span><b th:text="${c.budget != null} ? ${#numbers.formatInteger(c.perPerson(), 1, 'POINT')} + ' đ / người' : 'Chưa đặt ngân sách'">1.200.000 đ / người</b>
+        <th:block th:text="${c.openSlots > 0} ? 'còn ' + ${c.openSlots} + ' chỗ trống' : ''">còn 2 chỗ</th:block></span>
+      <a class="vm-btn vm-btn--accent" href="#join">🙋 Xin tham gia</a>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
@@ -70,9 +115,9 @@
 
       <div>
         <div class="dc-box">
-          <h2>Trưởng nhóm</h2>
-          <div style="display: flex; gap: 12px; align-items: center;">
-            <img th:src="${t.ownerAvatar != null} ? ${t.ownerAvatar} : @{/images/default-avatar.svg}" alt="" width="48" height="48" style="border-radius: 50%; object-fit: cover;">
+          <h2>Chủ chuyến 👑</h2>
+          <div class="pt-owner">
+            <img th:src="${t.ownerAvatar != null} ? ${t.ownerAvatar} : @{/images/default-avatar.svg}" alt="" width="64" height="64">
             <div>
               <a th:href="@{/users/{id}(id=${c.ownerId})}" th:text="${c.ownerName}">An</a>
               <span class="dc-tag dc-tag--ok" th:if="${c.ownerVerified}">Đã xác minh</span>
@@ -82,7 +127,8 @@
         </div>
 
         <div class="dc-box" th:if="${c.match != null}">
-          <h2>Mức độ phù hợp: <span th:replace="~{discovery/fragments/discovery :: match(${c.match})}"></span></h2>
+          <h2>Hợp với bạn đến đâu? <span th:replace="~{discovery/fragments/discovery :: match(${c.match})}"></span></h2>
+          <div class="pt-ring" th:if="${c.match.percent != null}" th:style="'--p:' + ${c.match.percent}"><b th:text="${c.match.percent} + '%'">86%</b></div>
           <div class="dc-crit" th:each="k : ${c.match.criteria}">
             <span><b th:text="#{${'discovery.criterion.' + k.key}}">Ngân sách</b> <span class="dc-sub" th:text="'(' + ${k.weight} + '%)'">(30%)</span>
               <span class="dc-sub" style="display: block; margin: 0;" th:text="${k.detail}">Nằm trong khoảng</span></span>
@@ -95,8 +141,8 @@
           <p class="dc-sub" style="margin: 0;">Chưa tính được. Hãy bổ sung <a th:href="@{/profile}">hồ sơ du lịch</a> (ngày sinh, ngân sách, sở thích) để xem mức độ phù hợp.</p>
         </div>
 
-        <div class="dc-box">
-          <h2>Tham gia chuyến đi</h2>
+        <div class="dc-box" id="join">
+          <h2>Đi cùng nhóm này 🎒</h2>
           <div th:if="${t.myRequest != null}" style="margin-bottom: 12px;">
             Yêu cầu gần nhất của bạn: <span th:replace="~{discovery/fragments/discovery :: request-status(${t.myRequest})}"></span>
             <div class="dc-sub" th:if="${t.myRequest.status.name() == 'PENDING' and !t.myRequest.overdue}"
@@ -104,8 +150,8 @@
           </div>
           <form class="dc-form" th:if="${t.canRequest}" th:action="@{/discover/{id}/join(id=${c.id})}" method="post">
             <label for="message">Lời nhắn cho trưởng nhóm</label>
-            <textarea id="message" name="message" maxlength="500" placeholder="Giới thiệu ngắn về bạn"></textarea>
-            <button class="vm-btn vm-btn--primary vm-btn--block" type="submit" style="margin-top: 10px;">Gửi yêu cầu tham gia</button>
+            <textarea id="message" name="message" maxlength="500" placeholder="Chào anh/chị, mình 22 tuổi, thích chụp ảnh và đi phượt…"></textarea>
+            <button class="vm-btn vm-btn--accent vm-btn--block" type="submit" style="margin-top: 10px;">🙋 Gửi yêu cầu tham gia</button>
           </form>
           <p class="dc-sub" th:unless="${t.canRequest}" style="margin: 0;" th:text="${t.cannotReason}">Đã đủ người.</p>
           <a sec:authorize="!isAuthenticated()" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/sign-in}">Đăng nhập để tham gia</a>

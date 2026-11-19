@@ -68,6 +68,10 @@ class CommunityControllerTest {
     @MockitoBean
     private GroupPostService groupPostService;
 
+    /** Trip header of the trip-space menu (itinerary/fragments/trip-nav); null = header not shown. */
+    @MockitoBean(name = "tripSpace")
+    private com.vietmate.itinerary.controller.TripSpace tripSpace;
+
     @MockitoBean
     private UserRepository userRepository;
 

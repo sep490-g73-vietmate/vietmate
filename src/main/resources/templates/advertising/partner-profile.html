@@ -21,7 +21,7 @@
     <section class="it-box" th:if="${partner == null and !canRegister}">
       <h2>Cần xác minh danh tính</h2>
       <p th:text="${msg113}">Vui lòng xác minh danh tính trước khi đăng ký làm đối tác.</p>
-      <p class="pa-note">Chỉ tài khoản đã xác minh danh tính mới đăng ký đối tác, để có người chịu trách nhiệm về nội dung quảng cáo (BR-26).</p>
+      <p class="pa-note">Chỉ tài khoản đã xác minh danh tính mới đăng ký đối tác, để có người chịu trách nhiệm về nội dung quảng cáo.</p>
       <a class="vm-btn vm-btn--primary" th:href="@{/id-verifications}">Xác minh danh tính</a>
     </section>
 

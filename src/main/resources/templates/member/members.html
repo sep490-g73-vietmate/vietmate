@@ -9,55 +9,58 @@
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
     <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${trip.id}, 'members', ${trip.status.name() == 'DRAFT'})}"></aside>
-    <nav class="vm-breadcrumb">
-      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
-      <span class="vm-breadcrumb__sep">/</span>
-      <a th:href="@{/itineraries/{id}(id=${trip.id})}" th:text="${trip.title}">Đà Lạt</a>
-      <span class="vm-breadcrumb__sep">/</span>
-      <span class="vm-breadcrumb__curr">Thành viên</span>
-    </nav>
-
     <div class="it-head">
       <div>
-        <h1>Thành viên chuyến đi</h1>
-        <p class="it-sub" th:text="${#lists.size(members)} + ' / ' + ${trip.partySize} + ' người · ' + ${trip.destination}">2 / 4 người</p>
+        <h1>Thành viên</h1>
+        <p class="it-sub" th:text="${#lists.size(members)} + ' / ' + ${trip.partySize} + ' người · còn ' + ${trip.partySize - #lists.size(members) > 0 ? trip.partySize - #lists.size(members) : 0} + ' chỗ'">2 / 4 người</p>
       </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a class="vm-btn vm-btn--secondary" th:href="@{/trips/{id}/review(id=${trip.id})}">Nhóm duyệt lịch trình</a>
-        <a class="vm-btn vm-btn--secondary" th:if="${isOwner and trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">Yêu cầu tham gia</a>
-        <form th:unless="${isOwner}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
-              onsubmit="return confirm('Bạn chắc chắn muốn rời chuyến đi này?');">
-          <button class="vm-btn vm-btn--danger" type="submit">Rời chuyến</button>
-        </form>
-        <form th:if="${isOwner and election == null and trip.status.name() != 'COMPLETED'}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
-              onsubmit="return confirm('Chủ chuyến rời chuyến bằng cách để nhóm bầu chủ chuyến mới trong 48 giờ. Mở cuộc bầu?');">
-          <button class="vm-btn vm-btn--danger" type="submit">Rời chuyến (bầu chủ chuyến mới)</button>
-        </form>
+      <div class="it-quick__actions" style="margin: 0;">
+        <a class="vm-btn vm-btn--secondary" th:if="${isOwner and trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">📨 Yêu cầu tham gia</a>
+        <details class="it-more it-pop">
+          <summary class="vm-btn vm-btn--secondary" aria-label="Thao tác khác">⋯</summary>
+          <div class="it-more__menu" style="left: auto; right: 0;">
+            <a th:href="@{/trips/{id}/review(id=${trip.id})}">✅ Nhóm duyệt lịch trình</a>
+            <form th:unless="${isOwner}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
+                  onsubmit="return confirm('Rời chuyến đi này? Các khoản chi bạn đã ghi vẫn được giữ trong sổ chi tiêu của nhóm.');">
+              <button class="it-danger" type="submit">🚪 Rời chuyến</button>
+            </form>
+            <form th:if="${isOwner and election == null and trip.status.name() != 'COMPLETED'}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
+                  onsubmit="return confirm('Bạn là chủ chuyến: để rời chuyến, nhóm sẽ bầu chủ chuyến mới trong 48 giờ. Mở cuộc bầu?');">
+              <button class="it-danger" type="submit">🚪 Rời chuyến (bầu chủ chuyến mới)</button>
+            </form>
+          </div>
+        </details>
       </div>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
-    <!-- UC105: the join link with a Copy button -->
-    <div class="vm-alert vm-alert--success" th:if="${joinLink != null}" style="margin-bottom: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-      <span>Liên kết tham gia (có hiệu lực 7 ngày, chỉ hiện một lần):</span>
-      <input id="joinLink" type="text" readonly th:value="${joinLink}" style="flex: 1; min-width: 240px; height: 34px; padding: 0 8px; border: 1px solid var(--vm-border); border-radius: 8px;">
-      <button class="vm-btn vm-btn--primary vm-btn--sm" type="button" id="copyJoinLink">📋 Copy</button>
-      <small id="copyJoinDone" hidden>Đã copy liên kết.</small>
-      <script>
+    <!-- UC105: the join link with Copy and (on phones) the share sheet -->
+    <section class="it-box" th:if="${joinLink != null}" style="margin-bottom: 16px; background: linear-gradient(135deg, #fff7ed, #fff1f2);">
+      <h2 style="margin-bottom: 4px;">🎉 Link mời đã sẵn sàng</h2>
+      <p class="it-sub" style="margin: 0 0 10px;">Gửi vào nhóm Zalo hoặc Messenger của cả bọn. Link dùng được 7 ngày và chỉ hiện một lần – hãy copy ngay.</p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <input id="joinLink" type="text" readonly th:value="${joinLink}" style="flex: 1; min-width: 220px; height: 42px; padding: 0 14px; border: 1px solid #fed7aa; border-radius: 999px; background: #fff; font: inherit;">
+        <button class="vm-btn vm-btn--accent" type="button" id="copyJoinLink">📋 Copy link</button>
+        <button class="vm-btn vm-btn--secondary" type="button" id="shareJoinLink" hidden>📤 Chia sẻ…</button>
+      </div>
+      <script th:inline="javascript">
         (function () {
-          var input = document.getElementById('joinLink'), btn = document.getElementById('copyJoinLink'), done = document.getElementById('copyJoinDone');
+          var input = document.getElementById('joinLink'), btn = document.getElementById('copyJoinLink'), share = document.getElementById('shareJoinLink');
+          var title = /*[[${trip.title}]]*/ 'Chuyến đi';
           btn.addEventListener('click', function () {
-            function ok() { done.hidden = false; btn.textContent = '✔ Đã copy'; }
+            function ok() { btn.textContent = '✔ Đã copy'; if (window.vmToast) { window.vmToast('Đã copy link mời – dán vào nhóm chat nhé!'); } }
             if (navigator.clipboard && window.isSecureContext) {
               navigator.clipboard.writeText(input.value).then(ok, function () { input.select(); document.execCommand('copy'); ok(); });
-            } else {
-              input.select(); document.execCommand('copy'); ok();
-            }
+            } else { input.select(); document.execCommand('copy'); ok(); }
           });
+          if (navigator.share) {
+            share.hidden = false;
+            share.addEventListener('click', function () { navigator.share({ title: title, text: 'Đi cùng mình chuyến "' + title + '" trên VietMate nhé!', url: input.value }).catch(function () {}); });
+          }
         })();
       </script>
-    </div>
+    </section>
 
     <!-- UC066 new-owner vote (BR-11) -->
     <section class="it-box" th:if="${election != null}" style="margin-bottom: 16px; border-color: #f59e0b;">
@@ -98,20 +101,44 @@
 
     <div class="it-two">
       <section class="it-box">
-        <h2>Danh sách thành viên</h2>
-        <div class="it-row" th:each="m : ${members}">
-          <img class="it-avatar" th:if="${m.avatarUrl != null}" th:src="${m.avatarUrl}" alt="">
-          <span class="it-avatar" th:unless="${m.avatarUrl != null}" th:text="${m.initial()}">A</span>
-          <div class="it-row__main">
-            <a th:href="@{/users/{id}(id=${m.userId})}"><b th:text="${m.fullName}">Nguyễn Văn An</b></a>
-            <small th:text="'@' + ${m.username} + ' · tham gia ' + ${#temporals.format(m.joinedAt, 'dd/MM/yyyy')}">@an</small>
+        <h2>Cả nhóm</h2>
+        <style>
+          .mb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+          .mb-card { position: relative; text-align: center; padding: 18px 10px 14px; border-radius: 18px; background: #f8fafc; }
+          .mb-card .it-avatar, .mb-card img.it-avatar { width: 68px; height: 68px; margin: 0 auto 8px; font-size: 24px; border: 3px solid #fff; box-shadow: 0 4px 14px rgba(15,23,42,.12); }
+          .mb-card .mb-c0 { background: #dbeafe; color: #1d4ed8; } .mb-card .mb-c1 { background: #ffedd5; color: #c2410c; } .mb-card .mb-c2 { background: #dcfce7; color: #15803d; }
+          .mb-card .mb-c3 { background: #ede9fe; color: #6d28d9; } .mb-card .mb-c4 { background: #ccfbf1; color: #0f766e; } .mb-card .mb-c5 { background: #ffe4e6; color: #be123c; }
+          .mb-card a { color: #0f172a; text-decoration: none; }
+          .mb-card b { display: block; font-size: 15px; }
+          .mb-card small { color: #64748b; font-size: 12.5px; }
+          .mb-owner { position: absolute; top: 10px; left: 10px; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #fff7ed; color: #c2410c; }
+          .mb-rate { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 700; color: #b45309; }
+          .mb-remove { position: absolute; top: 6px; right: 6px; margin: 0; }
+          .mb-remove button { border: 0; background: none; color: #94a3b8; font-size: 16px; cursor: pointer; border-radius: 50%; width: 28px; height: 28px; }
+          .mb-remove button:hover { background: #ffe4e6; color: #e11d48; }
+          .mb-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px dashed #cbd5e1; border-radius: 18px; color: #64748b;
+                      text-decoration: none; min-height: 150px; font-weight: 600; font-size: 13.5px; }
+          .mb-empty span { font-size: 26px; }
+          .mb-empty:hover { border-color: #ff7a59; color: #ea580c; }
+        </style>
+        <div class="mb-grid">
+          <div class="mb-card" th:each="m : ${members}">
+            <span class="mb-owner" th:if="${m.role.name() == 'OWNER'}">👑 Chủ chuyến</span>
+            <form class="mb-remove" th:if="${isOwner and m.role.name() != 'OWNER'}" th:action="@{/trips/{id}/members/{uid}/remove(id=${trip.id},uid=${m.userId})}"
+                  method="post" th:attr="onsubmit=|return confirm('Mời ${m.fullName} rời khỏi chuyến đi?');|">
+              <button type="submit" title="Mời rời nhóm" aria-label="Mời rời nhóm">✕</button>
+            </form>
+            <a th:href="@{/users/{id}(id=${m.userId})}">
+              <img class="it-avatar" th:if="${m.avatarUrl != null}" th:src="${m.avatarUrl}" alt="">
+              <span class="it-avatar" th:unless="${m.avatarUrl != null}" th:classappend="'mb-c' + ${T(java.lang.Math).floorMod(m.fullName.hashCode(), 6)}" th:text="${m.initial()}">A</span>
+              <b th:text="${m.fullName}">Nguyễn Văn An</b>
+            </a>
+            <small th:text="'@' + ${m.username} + ' · từ ' + ${#temporals.format(m.joinedAt, 'dd/MM')}">@an</small>
+            <br><span class="mb-rate" th:if="${m.rating != null}" th:text="'★ ' + ${#numbers.formatDecimal(m.rating, 1, 1)}">★ 4.5</span>
           </div>
-          <span th:if="${m.rating != null}" th:text="'★ ' + ${#numbers.formatDecimal(m.rating, 1, 1)}">★ 4.5</span>
-          <span class="it-tag" th:if="${m.role.name() == 'OWNER'}">Chủ chuyến</span>
-          <form th:if="${isOwner and m.role.name() != 'OWNER'}" th:action="@{/trips/{id}/members/{uid}/remove(id=${trip.id},uid=${m.userId})}"
-                method="post" th:attr="onsubmit=|return confirm('Xóa ${m.fullName} khỏi chuyến đi?');|">
-            <button class="it-link it-link--danger" type="submit">Xóa</button>
-          </form>
+          <a class="mb-empty" th:if="${isOwner and #lists.size(members) < trip.partySize}" href="#target">
+            <span>＋</span>Còn chỗ trống<br>Mời thêm bạn
+          </a>
         </div>
       </section>
 
@@ -133,7 +160,11 @@
 
       <div th:if="${isOwner}">
         <section class="it-box">
-          <h2>Mời thành viên</h2>
+          <h2>Mời bạn đi cùng 🎒</h2>
+          <form th:action="@{/trips/{id}/invitation-links(id=${trip.id})}" method="post" style="margin: 4px 0 14px;">
+            <button class="vm-btn vm-btn--accent" type="submit" style="width: 100%; justify-content: center;">🔗 Tạo link mời gửi qua Zalo / Messenger</button>
+          </form>
+          <p class="it-sub" style="margin: 0 0 8px;">Hoặc mời bằng tên tài khoản / email:</p>
           <form class="it-form" th:action="@{/trips/{id}/invitations(id=${trip.id})}" method="post">
             <div class="it-wide">
               <label for="target">Email hoặc tên tài khoản (@...) *</label>
@@ -144,9 +175,6 @@
               <input id="message" name="message" maxlength="500">
             </div>
             <div class="it-wide"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Gửi lời mời</button></div>
-          </form>
-          <form th:action="@{/trips/{id}/invitation-links(id=${trip.id})}" method="post" style="margin-top: 12px;">
-            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tạo liên kết tham gia</button>
           </form>
         </section>
 
