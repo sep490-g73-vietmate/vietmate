@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- SCR-47 Partner Profile: UC133 Register as Partner, UC134 Update Partner Profile (BR-26, MSG113). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Hồ sơ đối tác')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('ads')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style th:replace="~{advertising/fragments/partner :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav th:replace="~{advertising/fragments/partner :: nav('profile')}"></nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="it-head"><div><h1 th:text="${partner == null} ? 'Đăng ký làm đối tác quảng cáo' : 'Hồ sơ đối tác'">Hồ sơ đối tác</h1>
+      <p class="it-sub" th:if="${partner == null}">Doanh nghiệp du lịch (lưu trú, ăn uống, tour, vận chuyển, cửa hàng) chạy quảng cáo banner trả bằng ví trả trước.</p>
+      <p class="it-sub" th:if="${partner != null}"><span class="pa-st" th:classappend="'pa-st--' + (${partner.active} ? 'ok' : 'bad')" th:text="#{${'advertising.partner.' + partner.status.name()}}">Đang hoạt động</span>
+        <span th:if="${partner.lockedReason != null}" th:text="' ' + ${partner.lockedReason}"></span></p></div></div>
+
+    <section class="it-box" th:if="${partner == null and !canRegister}">
+      <h2>Cần xác minh danh tính</h2>
+      <p th:text="${msg113}">Vui lòng xác minh danh tính trước khi đăng ký làm đối tác.</p>
+      <p class="pa-note">Chỉ tài khoản đã xác minh danh tính mới đăng ký đối tác, để có người chịu trách nhiệm về nội dung quảng cáo (BR-26).</p>
+      <a class="vm-btn vm-btn--primary" th:href="@{/id-verifications}">Xác minh danh tính</a>
+    </section>
+
+    <section class="it-box" th:if="${partner != null or canRegister}">
+      <form class="it-form" th:action="@{/partner-profile}" th:object="${form}" method="post">
+        <div class="it-wide"><label for="businessName">Tên doanh nghiệp</label><input id="businessName" th:field="*{businessName}" maxlength="150" required>
+          <div class="it-err" th:errors="*{businessName}"></div></div>
+        <div><label for="businessType">Loại hình</label>
+          <select id="businessType" th:field="*{businessType}" required>
+            <option value="">– Chọn –</option>
+            <option th:each="t : ${types}" th:value="${t}" th:text="#{${'advertising.type.' + t.name()}}">Lưu trú</option>
+          </select><div class="it-err" th:errors="*{businessType}"></div></div>
+        <div><label for="taxCode">Mã số thuế (không bắt buộc)</label><input id="taxCode" th:field="*{taxCode}" maxlength="20">
+          <div class="it-err" th:errors="*{taxCode}"></div></div>
+        <div><label for="phoneNumber">Số điện thoại liên hệ</label><input id="phoneNumber" th:field="*{phoneNumber}" maxlength="11" required>
+          <div class="it-err" th:errors="*{phoneNumber}"></div></div>
+        <div><label for="contactEmail">Email liên hệ</label><input id="contactEmail" type="email" th:field="*{contactEmail}" maxlength="100" required>
+          <div class="it-err" th:errors="*{contactEmail}"></div></div>
+        <div class="it-wide"><label for="address">Địa chỉ</label><input id="address" th:field="*{address}" maxlength="300">
+          <div class="it-err" th:errors="*{address}"></div></div>
+        <div class="it-wide"><button class="vm-btn vm-btn--primary" type="submit" th:text="${partner == null} ? 'Đăng ký đối tác' : 'Lưu hồ sơ'">Lưu</button></div>
+      </form>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

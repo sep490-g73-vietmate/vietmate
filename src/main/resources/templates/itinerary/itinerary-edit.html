@@ -313,6 +313,8 @@
         </aside>
       </div>
     </section>
+    <!-- Advertising of the destination's province (BR-30), kept below the itinerary -->
+    <th:block th:replace="~{advertising/fragments/slot :: trip(${it.destination}, 'ITINERARY')}"></th:block>
   </div>
 </main>
 

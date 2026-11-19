@@ -3,22 +3,34 @@ package com.vietmate.advertising.service.impl;
 import com.vietmate.advertising.dto.AdPriceForm;
 import com.vietmate.advertising.dto.AdViews;
 import com.vietmate.advertising.entity.AdBanner;
+import com.vietmate.advertising.entity.AdCampaign;
+import com.vietmate.advertising.entity.AdClickDispute;
 import com.vietmate.advertising.entity.AdEnums;
-import com.vietmate.advertising.entity.AdPayment;
+import com.vietmate.advertising.entity.AdEnums.BannerStatus;
+import com.vietmate.advertising.entity.AdEnums.CampaignStatus;
+import com.vietmate.advertising.entity.AdEnums.DisputeStatus;
+import com.vietmate.advertising.entity.AdEnums.TopUpStatus;
 import com.vietmate.advertising.entity.AdPrice;
-import com.vietmate.advertising.entity.AdStatement;
+import com.vietmate.advertising.entity.AdTopUp;
 import com.vietmate.advertising.entity.Partner;
-import com.vietmate.advertising.repository.AdReportQuery;
 import com.vietmate.advertising.repository.AdBannerRepository;
-import com.vietmate.advertising.repository.AdPaymentRepository;
+import com.vietmate.advertising.repository.AdCampaignRepository;
+import com.vietmate.advertising.repository.AdClickDisputeRepository;
+import com.vietmate.advertising.repository.AdClickRepository;
 import com.vietmate.advertising.repository.AdPriceRepository;
-import com.vietmate.advertising.repository.AdStatementRepository;
+import com.vietmate.advertising.repository.AdStatsQuery;
+import com.vietmate.advertising.repository.AdTopUpRepository;
+import com.vietmate.advertising.repository.AdWalletTransactionRepository;
 import com.vietmate.advertising.repository.PartnerRepository;
+import com.vietmate.advertising.service.AdClock;
+import com.vietmate.advertising.service.AdEligibility;
 import com.vietmate.advertising.service.AdRuleException;
+import com.vietmate.advertising.service.AdRules;
 import com.vietmate.advertising.service.AdvertisingAdminService;
 import com.vietmate.common.exception.NotFoundException;
 import com.vietmate.common.storage.FileStorageException;
 import com.vietmate.common.storage.FileStorageService;
+import com.vietmate.member.service.CurrentUserService;
 import com.vietmate.notification.entity.NotificationType;
 import com.vietmate.notification.service.NotificationService;
 import org.springframework.core.io.Resource;
@@ -27,54 +39,72 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 @PreAuthorize("hasRole('ADMIN')")
 public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
 
-    /** Rule 21 of database/vietmate.sql: at most 5 RUNNING banners per side of the home page. */
-    static final int MAX_RUNNING_PER_SIDE = 5;
-    private static final int REASON_MAX = 500;
+    /** Marks campaigns suspended by a partner lock, so that unlocking runs them again (UC152). */
+    static final String LOCK_PREFIX = "Đối tác bị khóa: ";
     private static final Set<Integer> REPORT_MONTHS = Set.of(3, 6, 12);
-    private static final int DEFAULT_MONTHS = 6;
 
     private final PartnerRepository partners;
     private final AdPriceRepository prices;
+    private final AdCampaignRepository campaigns;
     private final AdBannerRepository banners;
-    private final AdStatementRepository statements;
-    private final AdPaymentRepository payments;
-    private final AdReportQuery reports;
+    private final AdTopUpRepository topUps;
+    private final AdClickRepository clicks;
+    private final AdClickDisputeRepository disputes;
+    private final AdWalletTransactionRepository transactions;
+    private final AdStatsQuery stats;
+    private final AdSelector selector;
+    private final WalletLedger ledger;
     private final NotificationService notifications;
     private final FileStorageService files;
+    private final CurrentUserService users;
+    private final AdClock clock;
 
-    public AdvertisingAdminServiceImpl(PartnerRepository partners, AdPriceRepository prices,
-                                       AdBannerRepository banners, AdStatementRepository statements,
-                                       AdPaymentRepository payments, AdReportQuery reports,
-                                       NotificationService notifications, FileStorageService files) {
+    public AdvertisingAdminServiceImpl(PartnerRepository partners, AdPriceRepository prices, AdCampaignRepository campaigns,
+                                       AdBannerRepository banners, AdTopUpRepository topUps, AdClickRepository clicks,
+                                       AdClickDisputeRepository disputes, AdWalletTransactionRepository transactions,
+                                       AdStatsQuery stats, AdSelector selector, WalletLedger ledger,
+                                       NotificationService notifications, FileStorageService files, CurrentUserService users,
+                                       AdClock clock) {
         this.partners = partners;
         this.prices = prices;
+        this.campaigns = campaigns;
         this.banners = banners;
-        this.statements = statements;
-        this.payments = payments;
-        this.reports = reports;
+        this.topUps = topUps;
+        this.clicks = clicks;
+        this.disputes = disputes;
+        this.transactions = transactions;
+        this.stats = stats;
+        this.selector = selector;
+        this.ledger = ledger;
         this.notifications = notifications;
         this.files = files;
+        this.users = users;
+        this.clock = clock;
     }
 
     @Override
     @Transactional(readOnly = true)
     public AdViews.Todo todo() {
-        return new AdViews.Todo(reports.countBannersToReview(), reports.countPaymentsToReview(), reports.countOverdue());
+        return new AdViews.Todo(banners.countReviewQueue(), topUps.countByStatusAndReportedAtIsNotNull(TopUpStatus.PENDING),
+                disputes.countByStatus(DisputeStatus.PENDING));
     }
+
+    // ------------------------------------------------------------------ UC144 prices
 
     @Override
     @Transactional(readOnly = true)
@@ -85,249 +115,440 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
     @Override
     @Transactional(readOnly = true)
     public List<AdPrice> currentPrices() {
-        List<AdPrice> current = new ArrayList<>();
-        for (AdEnums.Placement placement : AdEnums.Placement.values()) {
-            priceOn(placement, LocalDate.now()).ifPresent(current::add);
+        List<AdPrice> list = new ArrayList<>();
+        for (AdEnums.Placement p : AdEnums.Placement.values()) {
+            prices.findFirstByPlacementAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(p, clock.today()).ifPresent(list::add);
         }
-        return current;
-    }
-
-    private java.util.Optional<AdPrice> priceOn(AdEnums.Placement placement, LocalDate date) {
-        return prices.findFirstByPlacementAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(placement, date);
+        return list;
     }
 
     @Override
     @Transactional
     public void addPrice(Long adminId, AdPriceForm form) {
-        if (form.getEffectiveFrom().isBefore(LocalDate.now())) {
-            throw new AdRuleException("Ngày hiệu lực phải từ hôm nay trở đi để không làm thay đổi giá đã áp dụng.");
+        if (form.getEffectiveFrom().isBefore(clock.today())) {
+            throw new AdRuleException("Ngày hiệu lực phải từ hôm nay trở đi để không làm thay đổi giá của các lượt nhấp đã tính.");
         }
         if (prices.existsByPlacementAndEffectiveFrom(form.getPlacement(), form.getEffectiveFrom())) {
             throw new AdRuleException("Vị trí này đã có giá cho ngày hiệu lực đã chọn.");
         }
-        prices.save(new AdPrice(form.getPlacement(), form.getFixedFee(), form.getCpcPrice(), form.getEffectiveFrom(), adminId));
+        prices.save(new AdPrice(form.getPlacement(), form.getCpcPrice(), form.getEffectiveFrom(), adminId));
     }
+
+    // ------------------------------------------------------------------ UC145 / UC146 banners
 
     @Override
     @Transactional(readOnly = true)
-    public List<AdReportQuery.ReviewRow> bannersToReview() {
-        return reports.bannersToReview();
+    public List<AdViews.BannerReview> bannersToReview() {
+        List<AdBanner> queue = banners.reviewQueue();
+        Map<Long, AdCampaign> byId = campaigns.findAllById(queue.stream().map(AdBanner::getCampaignId).distinct().toList())
+                .stream().collect(Collectors.toMap(AdCampaign::getId, Function.identity()));
+        Map<Long, Partner> partnerById = partnersOf(byId.values().stream().map(AdCampaign::getPartnerId).toList());
+        return queue.stream().filter(b -> byId.containsKey(b.getCampaignId()))
+                .map(b -> {
+                    AdCampaign c = byId.get(b.getCampaignId());
+                    return new AdViews.BannerReview(b, c, partnerById.get(c.getPartnerId()));
+                }).toList();
     }
 
     @Override
     @Transactional
     public void approveBanner(Long adminId, Long bannerId) {
-        AdBanner banner = banner(bannerId);
-        Partner partner = partner(banner);
-        LocalDateTime now = LocalDateTime.now();
-        if (banner.getStatus() == AdEnums.BannerStatus.PENDING) {
-            if (partner.getStatus() == AdEnums.PartnerStatus.BLOCKED) {
-                throw new AdRuleException("Đối tác đang có bảng kê quá hạn nên chưa duyệt được banner mới.");
+        AdBanner b = banner(bannerId);
+        AdCampaign c = campaign(b.getCampaignId());
+        Partner p = findPartner(c.getPartnerId());
+        LocalDateTime now = clock.now();
+        if (b.getStatus() == BannerStatus.PENDING) {
+            b.setStatus(BannerStatus.APPROVED);
+            if (c.getStatus() == CampaignStatus.PENDING) {
+                c.setStatus(CampaignStatus.ACTIVE);
+                if (c.getActivatedAt() == null) {
+                    c.setActivatedAt(now);
+                }
             }
-            requireFreeSlot(banner);
-            AdPrice price = priceOn(banner.getPlacement(), now.toLocalDate())
-                    .orElseThrow(() -> new AdRuleException("Vị trí này chưa có bảng giá có hiệu lực."));
-            banner.setFixedFee(price.getFixedFeePerCycle());
-            banner.setCpcPrice(price.getCpcPrice());
-            banner.setStatus(AdEnums.BannerStatus.RUNNING);
-            banner.setApprovedAt(now);
-            statements.save(AdStatement.open(banner.getId(), 1, now, price.getFixedFeePerCycle()));
-        } else if (isPendingEdit(banner)) {
-            banner.setTitle(banner.getPendingTitle());
-            banner.setTargetUrl(banner.getPendingTargetUrl());
-            if (banner.getPendingImagePath() != null) {
-                banner.setImagePath(banner.getPendingImagePath());
+        } else if (b.getStatus() == BannerStatus.APPROVED && b.isHasPendingChange()) {
+            String oldImage = b.getImagePath();
+            boolean newImage = b.getPendingImagePath() != null;
+            b.applyPendingChange();
+            if (newImage) {
+                files.delete(oldImage);
             }
-            clearEdit(banner);
         } else {
             throw new AdRuleException("Banner này không còn chờ duyệt.");
         }
-        banner.setReviewedBy(adminId);
-        banner.setReviewedAt(now);
-        banner.setRejectReason(null);
-        notifications.notify(partner.getUserId(), NotificationType.BANNER, "Banner đã được duyệt",
-                "Banner \"" + banner.getTitle() + "\" đã được duyệt.", null);
+        b.setReviewedBy(adminId);
+        b.setReviewedAt(now);
+        b.setRejectReason(null);
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Banner đã được duyệt",
+                "Banner \"" + b.getTitle() + "\" của chiến dịch \"" + c.getName() + "\" đã được duyệt.", "/campaigns/" + c.getId());
     }
 
     @Override
     @Transactional
     public void rejectBanner(Long adminId, Long bannerId, String reason) {
         String why = reason(reason);
-        AdBanner banner = banner(bannerId);
-        if (banner.getStatus() == AdEnums.BannerStatus.PENDING) {
-            banner.setStatus(AdEnums.BannerStatus.REJECTED);
-        } else if (isPendingEdit(banner)) {
-            clearEdit(banner);
+        AdBanner b = banner(bannerId);
+        AdCampaign c = campaign(b.getCampaignId());
+        Partner p = findPartner(c.getPartnerId());
+        String title;
+        if (b.getStatus() == BannerStatus.PENDING) {
+            title = b.getTitle();
+            b.setStatus(BannerStatus.REJECTED);
+            if (c.getStatus() == CampaignStatus.PENDING && banners.countByCampaignIdAndStatusIn(c.getId(),
+                    List.of(BannerStatus.PENDING, BannerStatus.APPROVED)) == 0) {
+                c.setStatus(CampaignStatus.REJECTED);
+            }
+        } else if (b.getStatus() == BannerStatus.APPROVED && b.isHasPendingChange()) {
+            title = b.getPendingTitle() != null ? b.getPendingTitle() : b.getTitle();
+            if (b.getPendingImagePath() != null) {
+                files.delete(b.getPendingImagePath());
+            }
+            b.clearPendingChange();
         } else {
             throw new AdRuleException("Banner này không còn chờ duyệt.");
         }
-        banner.setRejectReason(why);
-        banner.setReviewedBy(adminId);
-        banner.setReviewedAt(LocalDateTime.now());
-        notifications.notify(partner(banner).getUserId(), NotificationType.BANNER, "Banner bị từ chối",
-                "Banner \"" + banner.getTitle() + "\" bị từ chối. Lý do: " + why, null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<AdReportQuery.PaymentRow> paymentsToReview() {
-        return reports.paymentsToReview();
-    }
-
-    @Override
-    @Transactional
-    public void approvePayment(Long adminId, Long paymentId) {
-        AdPayment payment = pendingPayment(paymentId);
-        AdStatement statement = statements.findById(payment.getStatementId())
-                .orElseThrow(() -> new NotFoundException("Statement " + payment.getStatementId()));
-        if (statement.getStatus() == AdEnums.StatementStatus.PAID) {
-            throw new AdRuleException("Bảng kê này đã được thanh toán.");
-        }
-        if (statement.getStatus() == AdEnums.StatementStatus.OPEN) {
-            throw new AdRuleException("Kỳ của bảng kê này chưa kết thúc.");
-        }
-        if (payment.getAmount().compareTo(statement.getTotalAmount()) != 0) {
-            throw new AdRuleException("Số tiền không khớp tổng bảng kê, vui lòng từ chối khoản này.");
-        }
-        LocalDateTime now = LocalDateTime.now();
-        review(payment, adminId, now, AdEnums.PaymentStatus.APPROVED, null);
-        statement.setStatus(AdEnums.StatementStatus.PAID);
-        statement.setPaidAt(now);
-
-        AdBanner banner = banners.findById(statement.getBannerId())
-                .orElseThrow(() -> new NotFoundException("Banner " + statement.getBannerId()));
-        Partner partner = partner(banner);
-        if (partner.getStatus() == AdEnums.PartnerStatus.BLOCKED
-                && statements.countOfPartner(partner.getId(), List.of(AdEnums.StatementStatus.UNPAID, AdEnums.StatementStatus.OVERDUE)) == 0) {
-            partner.setStatus(AdEnums.PartnerStatus.ACTIVE);
-        }
-        notifications.notify(partner.getUserId(), NotificationType.AD_PAYMENT, "Thanh toán đã được duyệt",
-                "Khoản thanh toán cho bảng kê kỳ " + statement.getCycleNo() + " của banner \"" + banner.getTitle() + "\" đã được duyệt.", null);
-    }
-
-    @Override
-    @Transactional
-    public void rejectPayment(Long adminId, Long paymentId, String reason) {
-        String why = reason(reason);
-        AdPayment payment = pendingPayment(paymentId);
-        review(payment, adminId, LocalDateTime.now(), AdEnums.PaymentStatus.REJECTED, why);
-        AdStatement statement = statements.findById(payment.getStatementId())
-                .orElseThrow(() -> new NotFoundException("Statement " + payment.getStatementId()));
-        AdBanner banner = banners.findById(statement.getBannerId())
-                .orElseThrow(() -> new NotFoundException("Banner " + statement.getBannerId()));
-        notifications.notify(partner(banner).getUserId(), NotificationType.AD_PAYMENT, "Thanh toán bị từ chối",
-                "Khoản thanh toán cho bảng kê kỳ " + statement.getCycleNo() + " bị từ chối. Lý do: " + why, null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<AdReportQuery.RunningRow> runningBanners() {
-        return reports.runningBanners();
-    }
-
-    @Override
-    @Transactional
-    public void pauseBanner(Long adminId, Long bannerId) {
-        AdBanner banner = banner(bannerId);
-        if (banner.getStatus() != AdEnums.BannerStatus.RUNNING) {
-            throw new AdRuleException("Chỉ tạm dừng được banner đang chạy.");
-        }
-        banner.setStatus(AdEnums.BannerStatus.PAUSED);
-        notifications.notify(partner(banner).getUserId(), NotificationType.BANNER, "Banner bị tạm dừng",
-                "Banner \"" + banner.getTitle() + "\" bị tạm dừng. Phí cố định của kỳ vẫn được tính.", null);
-    }
-
-    @Override
-    @Transactional
-    public void resumeBanner(Long adminId, Long bannerId) {
-        AdBanner banner = banner(bannerId);
-        if (banner.getStatus() != AdEnums.BannerStatus.PAUSED) {
-            throw new AdRuleException("Chỉ chạy lại được banner đang tạm dừng.");
-        }
-        Partner partner = partner(banner);
-        if (partner.getStatus() == AdEnums.PartnerStatus.BLOCKED) {
-            throw new AdRuleException("Đối tác đang có bảng kê quá hạn nên chưa chạy lại được banner.");
-        }
-        requireFreeSlot(banner);
-        banner.setStatus(AdEnums.BannerStatus.RUNNING);
-        notifications.notify(partner.getUserId(), NotificationType.BANNER, "Banner chạy lại",
-                "Banner \"" + banner.getTitle() + "\" đã chạy lại.", null);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public AdViews.RevenueReport revenue(int months) {
-        int n = REPORT_MONTHS.contains(months) ? months : DEFAULT_MONTHS;
-        YearMonth first = YearMonth.now().minusMonths(n - 1L);
-        LocalDateTime from = first.atDay(1).atStartOfDay();
-        Map<String, AdReportQuery.MonthRow> issued = byMonth(reports.issuedByMonth(from));
-        Map<String, AdReportQuery.MonthRow> collected = byMonth(reports.collectedByMonth(from));
-
-        List<AdViews.RevenueMonth> rows = new ArrayList<>();
-        BigDecimal issuedTotal = BigDecimal.ZERO;
-        BigDecimal collectedTotal = BigDecimal.ZERO;
-        for (int i = n - 1; i >= 0; i--) {
-            String key = first.plusMonths(i).toString();
-            AdReportQuery.MonthRow in = issued.get(key);
-            AdReportQuery.MonthRow out = collected.get(key);
-            AdViews.RevenueMonth row = new AdViews.RevenueMonth(key,
-                    in == null ? BigDecimal.ZERO : in.getFixedFee(), in == null ? BigDecimal.ZERO : in.getCpc(),
-                    in == null ? BigDecimal.ZERO : in.getTotal(),
-                    out == null ? BigDecimal.ZERO : out.getFixedFee(), out == null ? BigDecimal.ZERO : out.getCpc(),
-                    out == null ? BigDecimal.ZERO : out.getTotal());
-            rows.add(row);
-            issuedTotal = issuedTotal.add(row.issuedTotal());
-            collectedTotal = collectedTotal.add(row.collectedTotal());
-        }
-
-        List<AdReportQuery.DebtRow> debts = reports.debts();
-        BigDecimal unpaid = BigDecimal.ZERO;
-        BigDecimal overdue = BigDecimal.ZERO;
-        for (AdReportQuery.DebtRow d : debts) {
-            if ("OVERDUE".equals(d.getStatus())) {
-                overdue = overdue.add(d.getTotal());
-            } else {
-                unpaid = unpaid.add(d.getTotal());
-            }
-        }
-        List<AdViews.PlacementStat> placements = reports.placementStats(first.atDay(1)).stream()
-                .map(p -> new AdViews.PlacementStat(p.getPlacement(), p.getImpressions(), p.getClicks(), p.getValidClicks(),
-                        clickRate(p.getValidClicks(), p.getImpressions())))
-                .toList();
-        return new AdViews.RevenueReport(n, rows, issuedTotal, collectedTotal, unpaid, overdue,
-                reports.runningEstimate(), debts, placements);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public String revenueCsv(int months) {
-        StringBuilder csv = new StringBuilder("Tháng,Phát hành - phí cố định,Phát hành - CPC,Phát hành - tổng,Đã thu - phí cố định,Đã thu - CPC,Đã thu - tổng\r\n");
-        for (AdViews.RevenueMonth m : revenue(months).rows()) {
-            csv.append(m.month()).append(',').append(m.issuedFixed().toPlainString()).append(',').append(m.issuedCpc().toPlainString())
-                    .append(',').append(m.issuedTotal().toPlainString()).append(',').append(m.collectedFixed().toPlainString())
-                    .append(',').append(m.collectedCpc().toPlainString()).append(',').append(m.collectedTotal().toPlainString()).append("\r\n");
-        }
-        return csv.toString();
+        b.setRejectReason(why);
+        b.setReviewedBy(adminId);
+        b.setReviewedAt(clock.now());
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Banner bị từ chối",
+                "Banner \"" + title + "\" bị từ chối: " + why, "/campaigns/" + c.getId());
     }
 
     @Override
     @Transactional(readOnly = true)
     public Resource bannerImage(Long bannerId, boolean pendingVersion) {
-        AdBanner banner = banner(bannerId);
-        return load(pendingVersion ? banner.getPendingImagePath() : banner.getImagePath());
+        AdBanner b = banner(bannerId);
+        return load(pendingVersion && b.getPendingImagePath() != null ? b.getPendingImagePath() : b.getImagePath());
+    }
+
+    // ------------------------------------------------------------------ UC147 / UC148 top-ups
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdViews.TopUpReview> topUpsToReview() {
+        List<AdTopUp> queue = topUps.findByStatusAndReportedAtIsNotNullOrderByReportedAtAsc(TopUpStatus.PENDING);
+        Map<Long, Partner> byId = partnersOf(queue.stream().map(AdTopUp::getPartnerId).toList());
+        return queue.stream().map(t -> new AdViews.TopUpReview(t, byId.get(t.getPartnerId()),
+                t.getBankReference() != null && topUps.existsByApprovedReference(t.getBankReference()))).toList();
+    }
+
+    @Override
+    @Transactional
+    public void approveTopUp(Long adminId, Long topUpId, BigDecimal receivedAmount) {
+        AdTopUp t = topUps.findById(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
+        if (t.getStatus() != TopUpStatus.PENDING || !t.isReported()) {
+            throw new AdRuleException("Lần nạp này chưa được báo chuyển khoản hoặc đã được xử lý.");
+        }
+        if (topUps.existsByApprovedReference(t.getBankReference())) {
+            throw new AdRuleException(AdRules.MSG107);
+        }
+        BigDecimal received = receivedAmount == null ? t.getAmount() : receivedAmount;
+        if (received.signum() <= 0 || received.stripTrailingZeros().scale() > 0) {
+            throw new AdRuleException("Số tiền thực nhận phải là số nguyên dương.");
+        }
+        LocalDateTime now = clock.now();
+        Partner p = ledger.lock(t.getPartnerId());
+        t.setStatus(TopUpStatus.APPROVED);
+        t.setReceivedAmount(received);
+        t.setApprovedReference(t.getBankReference());
+        t.setReviewedBy(adminId);
+        t.setReviewedAt(now);
+        topUps.saveAndFlush(t);
+        Long id = t.getId();
+        ledger.post(p, AdEnums.TransactionType.TOP_UP, received, now, tx -> tx.topUp(id).by(adminId));
+        p.setLowBalanceAlertedOn(null);
+        notifications.notify(p.getUserId(), NotificationType.AD_PAYMENT, "Nạp tiền thành công",
+                "Ví quảng cáo đã được cộng " + money(received) + " (" + t.getTransferCode() + "). Số dư: " + money(p.getWalletBalance()) + ".",
+                "/wallet");
+    }
+
+    @Override
+    @Transactional
+    public void rejectTopUp(Long adminId, Long topUpId, String reason) {
+        String why = reason(reason);
+        AdTopUp t = topUps.findById(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
+        if (t.getStatus() != TopUpStatus.PENDING) {
+            throw new AdRuleException("Lần nạp này đã được xử lý.");
+        }
+        t.setStatus(TopUpStatus.REJECTED);
+        t.setRejectReason(why);
+        t.setReviewedBy(adminId);
+        t.setReviewedAt(clock.now());
+        notifications.notify(findPartner(t.getPartnerId()).getUserId(), NotificationType.AD_PAYMENT, "Nạp tiền bị từ chối",
+                "Yêu cầu nạp " + money(t.getAmount()) + " (" + t.getTransferCode() + ") bị từ chối: " + why, "/wallet");
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Resource paymentReceipt(Long paymentId) {
-        AdPayment payment = payments.findById(paymentId).orElseThrow(() -> new NotFoundException("Payment " + paymentId));
-        return load(payment.getReceiptImagePath());
+    public Resource receipt(Long topUpId) {
+        AdTopUp t = topUps.findById(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
+        if (t.getReceiptImagePath() == null) {
+            throw new NotFoundException("Receipt " + topUpId);
+        }
+        return load(t.getReceiptImagePath());
+    }
+
+    // ------------------------------------------------------------------ UC149 campaigns
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdViews.AdminCampaign> campaigns() {
+        return adminRows(campaigns.findAllByOrderByIdDesc());
+    }
+
+    private List<AdViews.AdminCampaign> adminRows(List<AdCampaign> list) {
+        Map<Long, Partner> byId = partnersOf(list.stream().map(AdCampaign::getPartnerId).toList());
+        Map<AdEnums.Placement, AdSelector.Snapshot> snaps = new EnumMap<>(AdEnums.Placement.class);
+        return list.stream().map(c -> {
+            AdEligibility.State s = c.getStatus() == CampaignStatus.ACTIVE
+                    ? snaps.computeIfAbsent(c.getPlacement(), pl -> selector.snapshot(pl, clock.today())).stateOf(c.getId())
+                    : AdEligibility.State.NOT_ACTIVE;
+            return new AdViews.AdminCampaign(c, byId.get(c.getPartnerId()), s);
+        }).toList();
+    }
+
+    @Override
+    @Transactional
+    public void suspendCampaign(Long adminId, Long campaignId, String reason) {
+        String why = reason(reason);
+        AdCampaign c = campaign(campaignId);
+        if (c.getStatus() != CampaignStatus.ACTIVE && c.getStatus() != CampaignStatus.PAUSED) {
+            throw new AdRuleException("Chỉ tạm ngưng được chiến dịch đang hoạt động hoặc đang tạm dừng.");
+        }
+        c.setStatus(CampaignStatus.SUSPENDED);
+        c.setSuspendedReason(why);
+        notifications.notify(findPartner(c.getPartnerId()).getUserId(), NotificationType.BANNER, "Chiến dịch bị tạm ngưng",
+                "Chiến dịch \"" + c.getName() + "\" bị Admin tạm ngưng: " + why, "/campaigns/" + c.getId());
+    }
+
+    @Override
+    @Transactional
+    public void reinstateCampaign(Long adminId, Long campaignId) {
+        AdCampaign c = campaign(campaignId);
+        if (c.getStatus() != CampaignStatus.SUSPENDED) {
+            throw new AdRuleException("Chiến dịch này không bị tạm ngưng.");
+        }
+        Partner p = findPartner(c.getPartnerId());
+        if (!p.isActive()) {
+            throw new AdRuleException("Đối tác đang bị khóa; hãy mở khóa đối tác trước.");
+        }
+        c.setStatus(CampaignStatus.ACTIVE);
+        c.setSuspendedReason(null);
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Chiến dịch chạy lại",
+                "Chiến dịch \"" + c.getName() + "\" đã được Admin mở lại.", "/campaigns/" + c.getId());
+    }
+
+    // ------------------------------------------------------------------ UC151 / UC152 partners
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdViews.PartnerSummary> partners() {
+        Map<Long, AdStatsQuery.PartnerRow> figures = stats.partnerFigures().stream()
+                .collect(Collectors.toMap(AdStatsQuery.PartnerRow::getId, Function.identity()));
+        return partners.findAllByOrderByCreatedAtDesc().stream().map(p -> {
+            AdStatsQuery.PartnerRow r = figures.get(p.getId());
+            return new AdViews.PartnerSummary(p, r == null ? 0 : r.getCampaigns(), r == null ? 0 : r.getActiveCampaigns(),
+                    r == null ? BigDecimal.ZERO : r.getSpent());
+        }).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdViews.PartnerDetail partner(Long partnerId) {
+        Partner p = findPartner(partnerId);
+        var owner = users.brief(p.getUserId());
+        return new AdViews.PartnerDetail(p, owner.fullName(), owner.email(),
+                adminRows(campaigns.findByPartnerIdOrderByIdDesc(p.getId())), topUps.findByPartnerIdOrderByIdDesc(p.getId()),
+                transactions.findTop20ByPartnerIdOrderByIdDesc(p.getId()));
+    }
+
+    @Override
+    @Transactional
+    public void lockPartner(Long adminId, Long partnerId, String reason) {
+        String why = reason(reason);
+        Partner p = ledger.lock(partnerId);
+        if (!p.isActive()) {
+            throw new AdRuleException("Đối tác này đã bị khóa.");
+        }
+        p.setStatus(AdEnums.PartnerStatus.LOCKED);
+        p.setLockedReason(why);
+        for (AdCampaign c : campaigns.findByPartnerIdAndStatusIn(p.getId(), List.of(CampaignStatus.ACTIVE, CampaignStatus.PAUSED))) {
+            c.setStatus(CampaignStatus.SUSPENDED);
+            c.setSuspendedReason(cut(LOCK_PREFIX + why));
+        }
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Tài khoản đối tác bị khóa",
+                "Tài khoản đối tác \"" + p.getBusinessName() + "\" bị khóa: " + why + ". Các chiến dịch đã tạm ngưng; số dư ví vẫn được giữ.",
+                "/campaigns");
+    }
+
+    @Override
+    @Transactional
+    public void unlockPartner(Long adminId, Long partnerId) {
+        Partner p = ledger.lock(partnerId);
+        if (p.isActive()) {
+            throw new AdRuleException("Đối tác này không bị khóa.");
+        }
+        p.setStatus(AdEnums.PartnerStatus.ACTIVE);
+        p.setLockedReason(null);
+        for (AdCampaign c : campaigns.findByPartnerIdAndStatusIn(p.getId(), List.of(CampaignStatus.SUSPENDED))) {
+            if (c.getSuspendedReason() != null && c.getSuspendedReason().startsWith(LOCK_PREFIX)) {
+                c.setStatus(CampaignStatus.ACTIVE);
+                c.setSuspendedReason(null);
+            }
+        }
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Tài khoản đối tác đã mở khóa",
+                "Tài khoản đối tác \"" + p.getBusinessName() + "\" đã được mở khóa.", "/campaigns");
+    }
+
+    @Override
+    @Transactional
+    public void adjustWallet(Long adminId, Long partnerId, BigDecimal amount, String reason) {
+        String why = reason(reason);
+        if (amount == null || amount.signum() == 0 || amount.stripTrailingZeros().scale() > 0) {
+            throw new AdRuleException("Số tiền điều chỉnh phải là số nguyên khác 0.");
+        }
+        Partner p = ledger.lock(partnerId);
+        ledger.post(p, AdEnums.TransactionType.ADJUSTMENT, amount, clock.now(), tx -> tx.note(why).by(adminId));
+        notifications.notify(p.getUserId(), NotificationType.AD_PAYMENT, "Điều chỉnh ví quảng cáo",
+                "Ví quảng cáo được điều chỉnh " + (amount.signum() > 0 ? "+" : "") + money(amount) + ": " + why
+                        + ". Số dư: " + money(p.getWalletBalance()) + ".", "/wallet");
+    }
+
+    // ------------------------------------------------------------------ UC154 disputes
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AdViews.DisputeReview> disputes() {
+        List<AdClickDispute> list = new ArrayList<>(disputes.findByStatusOrderByIdAsc(DisputeStatus.PENDING));
+        list.addAll(disputes.findTop50ByStatusNotOrderByIdDesc(DisputeStatus.PENDING));
+        Map<Long, AdCampaign> byId = campaigns.findAllById(list.stream().map(AdClickDispute::getCampaignId).distinct().toList())
+                .stream().collect(Collectors.toMap(AdCampaign::getId, Function.identity()));
+        Map<Long, Partner> partnerById = partnersOf(list.stream().map(AdClickDispute::getPartnerId).toList());
+        return list.stream().map(d -> new AdViews.DisputeReview(d, byId.get(d.getCampaignId()), partnerById.get(d.getPartnerId()),
+                d.getStatus() == DisputeStatus.PENDING
+                        ? clicks.findByCampaignIdAndClickedAtGreaterThanEqualAndClickedAtLessThanOrderByClickedAtDesc(
+                                d.getCampaignId(), d.getFromDate().atStartOfDay(), d.getToDate().plusDays(1).atStartOfDay())
+                        : List.of())).toList();
+    }
+
+    @Override
+    @Transactional
+    public void acceptDispute(Long adminId, Long disputeId, BigDecimal refund, String note) {
+        String why = reason(note);
+        AdClickDispute d = pendingDispute(disputeId);
+        if (refund == null || refund.signum() <= 0 || refund.stripTrailingZeros().scale() > 0) {
+            throw new AdRuleException("Số tiền hoàn phải là số nguyên dương.");
+        }
+        if (refund.compareTo(d.getChargedAmount()) > 0) {
+            throw new AdRuleException("Số tiền hoàn không được vượt số đã trừ trong những ngày khiếu nại ("
+                    + money(d.getChargedAmount()) + ", BR-32).");
+        }
+        LocalDateTime now = clock.now();
+        Partner p = ledger.lock(d.getPartnerId());
+        d.setStatus(DisputeStatus.ACCEPTED);
+        d.setRefundAmount(refund);
+        d.setAdminNote(why);
+        d.setReviewedBy(adminId);
+        d.setReviewedAt(now);
+        disputes.saveAndFlush(d);
+        Long id = d.getId();
+        ledger.post(p, AdEnums.TransactionType.ADJUSTMENT, refund, now,
+                tx -> tx.dispute(id).note(cut("Hoàn phí click theo khiếu nại #" + id + ": " + why)).by(adminId));
+        notifications.notify(p.getUserId(), NotificationType.AD_PAYMENT, "Khiếu nại được chấp nhận",
+                "Ví quảng cáo được hoàn " + money(refund) + ": " + why, "/campaigns/" + d.getCampaignId());
+    }
+
+    @Override
+    @Transactional
+    public void rejectDispute(Long adminId, Long disputeId, String note) {
+        String why = reason(note);
+        AdClickDispute d = pendingDispute(disputeId);
+        d.setStatus(DisputeStatus.REJECTED);
+        d.setAdminNote(why);
+        d.setReviewedBy(adminId);
+        d.setReviewedAt(clock.now());
+        notifications.notify(findPartner(d.getPartnerId()).getUserId(), NotificationType.AD_PAYMENT, "Khiếu nại bị từ chối",
+                "Khiếu nại phí click #" + d.getId() + " bị từ chối: " + why, "/campaigns/" + d.getCampaignId());
+    }
+
+    // ------------------------------------------------------------------ UC150 report (BR-33)
+
+    @Override
+    @Transactional(readOnly = true)
+    public AdViews.Report report(int months) {
+        int period = REPORT_MONTHS.contains(months) ? months : 6;
+        YearMonth current = YearMonth.from(clock.today());
+        LocalDateTime from = current.minusMonths(period - 1L).atDay(1).atStartOfDay();
+        Map<String, BigDecimal> charges = byMonth(stats.chargesByMonth(from));
+        Map<String, BigDecimal> refunds = byMonth(stats.refundsByMonth(from));
+        Map<String, BigDecimal> received = byMonth(stats.receivedByMonth(from));
+        List<AdViews.Month> rows = new ArrayList<>();
+        for (int i = period - 1; i >= 0; i--) {
+            String key = current.minusMonths(i).toString();
+            rows.add(new AdViews.Month(key, charges.getOrDefault(key, BigDecimal.ZERO), refunds.getOrDefault(key, BigDecimal.ZERO),
+                    received.getOrDefault(key, BigDecimal.ZERO)));
+        }
+        BigDecimal revenue = rows.stream().map(AdViews.Month::revenue).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal receivedTotal = rows.stream().map(AdViews.Month::received).reduce(BigDecimal.ZERO, BigDecimal::add);
+        List<AdViews.Group> groups = stats.revenueByGroup(from).stream()
+                .map(g -> new AdViews.Group(g.getPlacement(), g.getProvince(), g.getValidClicks(), g.getRevenue())).toList();
+        List<AdViews.ReasonCount> reasons = stats.allInvalidReasons(from).stream()
+                .map(r -> new AdViews.ReasonCount(r.getReason(), r.getClicks())).toList();
+        List<AdViews.Slot> slots = stats.activeSlots().stream()
+                .map(s -> new AdViews.Slot(s.getPlacement(), s.getProvince(), s.getCampaigns())).toList();
+        LocalDateTime now = clock.now();
+        return new AdViews.Report(period, rows, revenue, receivedTotal, partners.sumBalances(), groups, stats.countClicks(from),
+                stats.countInvalidClicks(from), reasons, slots, todo(), stats.bannerWaitHours(now), stats.topUpWaitHours(now),
+                currentPrices());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String reportCsv(int months) {
+        AdViews.Report r = report(months);
+        StringBuilder sb = new StringBuilder("Tháng,Tiền trừ theo click,Tiền hoàn,Doanh thu ghi nhận,Tiền nạp đã nhận\r\n");
+        for (AdViews.Month m : r.rows()) {
+            sb.append(m.month()).append(',').append(m.charges().toPlainString()).append(',').append(m.refunds().toPlainString())
+                    .append(',').append(m.revenue().toPlainString()).append(',').append(m.received().toPlainString()).append("\r\n");
+        }
+        return sb.toString();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static Map<String, BigDecimal> byMonth(List<AdStatsQuery.MonthRow> rows) {
+        Map<String, BigDecimal> map = new HashMap<>();
+        for (AdStatsQuery.MonthRow r : rows) {
+            map.put(r.getMonth(), r.getAmount() == null ? BigDecimal.ZERO : r.getAmount());
+        }
+        return map;
+    }
+
+    private Map<Long, Partner> partnersOf(List<Long> ids) {
+        return partners.findAllById(ids.stream().distinct().toList()).stream()
+                .collect(Collectors.toMap(Partner::getId, Function.identity()));
+    }
+
+    private AdClickDispute pendingDispute(Long id) {
+        AdClickDispute d = disputes.findById(id).orElseThrow(() -> new NotFoundException("Dispute " + id));
+        if (d.getStatus() != DisputeStatus.PENDING) {
+            throw new AdRuleException("Khiếu nại này đã được xử lý.");
+        }
+        return d;
+    }
+
+    private AdBanner banner(Long id) {
+        return banners.findById(id).orElseThrow(() -> new NotFoundException("Banner " + id));
+    }
+
+    private AdCampaign campaign(Long id) {
+        return campaigns.findById(id).orElseThrow(() -> new NotFoundException("Campaign " + id));
+    }
+
+    private Partner findPartner(Long id) {
+        return partners.findById(id).orElseThrow(() -> new NotFoundException("Partner " + id));
     }
 
     private Resource load(String path) {
-        if (path == null) {
-            throw new NotFoundException("File");
-        }
         try {
             return files.load(path);
         } catch (FileStorageException e) {
@@ -335,67 +556,22 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
         }
     }
 
-    private static Map<String, AdReportQuery.MonthRow> byMonth(List<AdReportQuery.MonthRow> rows) {
-        Map<String, AdReportQuery.MonthRow> map = new HashMap<>();
-        rows.forEach(r -> map.put(r.getMonth(), r));
-        return map;
-    }
-
-    static String clickRate(long clicks, long impressions) {
-        return impressions == 0 ? "–" : String.format(Locale.ROOT, "%.2f%%", clicks * 100.0 / impressions);
-    }
-
-    /** At most 5 RUNNING banners per side in one province / city; nationwide banners are counted apart (UC145, UC149). */
-    private void requireFreeSlot(AdBanner banner) {
-        if (banners.countRunningIn(banner.getPlacement(), banner.getTargetProvince()) >= MAX_RUNNING_PER_SIDE) {
-            String where = banner.getTargetProvince() == null ? "toàn quốc" : banner.getTargetProvince();
-            throw new AdRuleException("Vị trí này đã đủ " + MAX_RUNNING_PER_SIDE + " banner đang chạy (" + where + ").");
+    static String reason(String reason) {
+        String r = reason == null ? "" : reason.trim();
+        if (r.isEmpty()) {
+            throw new AdRuleException("Vui lòng nhập lý do.");
         }
-    }
-
-    private static boolean isPendingEdit(AdBanner banner) {
-        return banner.isHasPendingChange()
-                && (banner.getStatus() == AdEnums.BannerStatus.RUNNING || banner.getStatus() == AdEnums.BannerStatus.PAUSED);
-    }
-
-    private static void clearEdit(AdBanner banner) {
-        banner.setHasPendingChange(false);
-        banner.setPendingTitle(null);
-        banner.setPendingTargetUrl(null);
-        banner.setPendingImagePath(null);
-    }
-
-    private static void review(AdPayment payment, Long adminId, LocalDateTime now, AdEnums.PaymentStatus status, String reason) {
-        payment.setStatus(status);
-        payment.setReviewedBy(adminId);
-        payment.setReviewedAt(now);
-        payment.setRejectReason(reason);
-    }
-
-    private AdPayment pendingPayment(Long paymentId) {
-        AdPayment payment = payments.findById(paymentId).orElseThrow(() -> new NotFoundException("Payment " + paymentId));
-        if (payment.getStatus() != AdEnums.PaymentStatus.PENDING) {
-            throw new AdRuleException("Khoản thanh toán này đã được xử lý.");
+        if (r.length() > AdRules.REASON_MAX) {
+            throw new AdRuleException("Lý do tối đa 500 ký tự.");
         }
-        return payment;
+        return r;
     }
 
-    private AdBanner banner(Long bannerId) {
-        return banners.findById(bannerId).orElseThrow(() -> new NotFoundException("Banner " + bannerId));
+    static String cut(String s) {
+        return s.length() <= AdRules.REASON_MAX ? s : s.substring(0, AdRules.REASON_MAX);
     }
 
-    private Partner partner(AdBanner banner) {
-        return partners.findById(banner.getPartnerId()).orElseThrow(() -> new NotFoundException("Partner " + banner.getPartnerId()));
-    }
-
-    private static String reason(String reason) {
-        String why = reason == null ? "" : reason.trim();
-        if (why.isEmpty()) {
-            throw new AdRuleException("Vui lòng nhập lý do từ chối.");
-        }
-        if (why.length() > REASON_MAX) {
-            throw new AdRuleException("Lý do từ chối tối đa " + REASON_MAX + " ký tự.");
-        }
-        return why;
+    static String money(BigDecimal v) {
+        return String.format(java.util.Locale.ROOT, "%,d", v.longValue()).replace(',', '.') + " đ";
     }
 }

@@ -78,8 +78,10 @@
   <div class="ad-side__group">Doanh thu &amp; quảng cáo</div>
   <a th:href="@{/admin/revenue}" th:classappend="${active == 'revenue'} ? 'active'">Doanh thu</a>
   <a th:href="@{/admin/advertising/banners}" th:classappend="${active == 'advertising' and (section == null or section == 'banners')} ? 'active'">Duyệt banner</a>
-  <a th:href="@{/admin/advertising/payments}" th:classappend="${active == 'advertising' and section == 'payments'} ? 'active'">Duyệt thanh toán</a>
-  <a th:href="@{/admin/advertising/running}" th:classappend="${active == 'advertising' and section == 'running'} ? 'active'">Banner đang chạy</a>
+  <a th:href="@{/admin/advertising/top-ups}" th:classappend="${active == 'advertising' and section == 'top-ups'} ? 'active'">Duyệt nạp tiền</a>
+  <a th:href="@{/admin/advertising/campaigns}" th:classappend="${active == 'advertising' and section == 'campaigns'} ? 'active'">Chiến dịch</a>
+  <a th:href="@{/admin/advertising/partners}" th:classappend="${active == 'advertising' and section == 'partners'} ? 'active'">Đối tác</a>
+  <a th:href="@{/admin/advertising/disputes}" th:classappend="${active == 'advertising' and section == 'disputes'} ? 'active'">Khiếu nại click</a>
   <a th:href="@{/admin/advertising/prices}" th:classappend="${active == 'advertising' and section == 'prices'} ? 'active'">Bảng giá</a>
   <div class="ad-side__group">Người dùng</div>
   <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Người dùng</a>

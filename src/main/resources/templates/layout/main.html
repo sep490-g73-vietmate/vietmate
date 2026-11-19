@@ -95,6 +95,10 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               <span>Cài đặt</span>
             </a>
+            <a class="vm-dropdown__item" th:href="@{/campaigns}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7v16L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span>Quảng cáo đối tác</span>
+            </a>
             <div class="vm-dropdown__divider"></div>
             <form th:action="@{/logout}" method="post" class="vm-dropdown__logout-form">
               <button type="submit" class="vm-dropdown__item vm-dropdown__item--danger">
@@ -123,6 +127,7 @@
       <div class="vm-dropdown__divider"></div>
       <a th:href="@{/account/profile}">Hồ sơ</a>
       <a th:href="@{/settings(tab='privacy')}">Cài đặt</a>
+      <a th:href="@{/campaigns}">Quảng cáo đối tác</a>
     </nav>
     <div class="vm-mobile-menu__actions">
       <form th:action="@{/logout}" method="post" style="margin:0;">

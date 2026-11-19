@@ -23,11 +23,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.function.Consumer;
 
-/** Admin side of advertising: SCR-51 prices, SCR-52 banners, SCR-53 payments, SCR-54 running banners and report. Owner: Bắc. */
+/**
+ * Admin side of advertising (FE-09): SCR-51 prices (UC144), SCR-52 banners (UC145, UC146), SCR-53 top-ups (UC147, UC148),
+ * SCR-54 campaigns and report (UC149, UC150), SCR-56 partners (UC151, UC152) and click disputes (UC154). Owner: Bắc.
+ */
 @Controller
 @RequestMapping("/admin")
 public class AdvertisingAdminController {
@@ -44,6 +48,8 @@ public class AdvertisingAdminController {
     public String home() {
         return "redirect:/admin/advertising/banners";
     }
+
+    // ------------------------------------------------------------------ UC144
 
     @GetMapping("/advertising/prices")
     public String prices(Model model) {
@@ -67,7 +73,7 @@ public class AdvertisingAdminController {
             model.addAttribute("errorMessage", e.getMessage());
             return pricesPage(model);
         }
-        ra.addFlashAttribute("successMessage", "Đã thêm bảng giá mới.");
+        ra.addFlashAttribute("successMessage", "Đã thêm giá mới. Các lượt nhấp trước ngày hiệu lực vẫn tính theo giá cũ.");
         return "redirect:/admin/advertising/prices";
     }
 
@@ -77,21 +83,23 @@ public class AdvertisingAdminController {
         return page(model, "prices", "advertising/prices");
     }
 
+    // ------------------------------------------------------------------ UC145 / UC146
+
     @GetMapping("/advertising/banners")
     public String banners(Model model) {
         model.addAttribute("banners", service.bannersToReview());
-        model.addAttribute("current", service.currentPrices());
         return page(model, "banners", "advertising/banner-review");
     }
 
     @PostMapping("/advertising/banners/{id}/approve")
     public String approveBanner(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        return act(ra, "banners", "Đã duyệt banner.", admin -> service.approveBanner(admin, id), auth);
+        return act(ra, "/admin/advertising/banners", "Đã duyệt banner.", admin -> service.approveBanner(admin, id), auth);
     }
 
     @PostMapping("/advertising/banners/{id}/reject")
-    public String rejectBanner(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth, RedirectAttributes ra) {
-        return act(ra, "banners", "Đã từ chối banner.", admin -> service.rejectBanner(admin, id, reason), auth);
+    public String rejectBanner(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth,
+                               RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/banners", "Đã từ chối banner.", admin -> service.rejectBanner(admin, id, reason), auth);
     }
 
     @GetMapping("/advertising/banners/{id}/image")
@@ -99,46 +107,108 @@ public class AdvertisingAdminController {
         return file(service.bannerImage(id, pending));
     }
 
-    @GetMapping("/advertising/payments")
-    public String payments(Model model) {
-        model.addAttribute("payments", service.paymentsToReview());
-        return page(model, "payments", "advertising/payment-review");
+    // ------------------------------------------------------------------ UC147 / UC148
+
+    @GetMapping("/advertising/top-ups")
+    public String topUps(Model model) {
+        model.addAttribute("topUps", service.topUpsToReview());
+        return page(model, "top-ups", "advertising/topup-review");
     }
 
-    @PostMapping("/advertising/payments/{id}/approve")
-    public String approvePayment(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        return act(ra, "payments", "Đã duyệt thanh toán, bảng kê chuyển sang đã trả.", admin -> service.approvePayment(admin, id), auth);
+    @PostMapping("/advertising/top-ups/{id}/approve")
+    public String approveTopUp(@PathVariable Long id, @RequestParam(required = false) BigDecimal receivedAmount,
+                               Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/top-ups", "Đã duyệt nạp tiền, ví của đối tác đã được cộng.",
+                admin -> service.approveTopUp(admin, id, receivedAmount), auth);
     }
 
-    @PostMapping("/advertising/payments/{id}/reject")
-    public String rejectPayment(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth, RedirectAttributes ra) {
-        return act(ra, "payments", "Đã từ chối thanh toán.", admin -> service.rejectPayment(admin, id, reason), auth);
+    @PostMapping("/advertising/top-ups/{id}/reject")
+    public String rejectTopUp(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth,
+                              RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/top-ups", "Đã từ chối nạp tiền.", admin -> service.rejectTopUp(admin, id, reason), auth);
     }
 
-    @GetMapping("/advertising/payments/{id}/receipt")
+    @GetMapping("/advertising/top-ups/{id}/receipt")
     public ResponseEntity<Resource> receipt(@PathVariable Long id) {
-        return file(service.paymentReceipt(id));
+        return file(service.receipt(id));
     }
 
-    @GetMapping("/advertising/running")
-    public String running(Model model) {
-        model.addAttribute("banners", service.runningBanners());
-        return page(model, "running", "advertising/running");
+    // ------------------------------------------------------------------ UC149
+
+    @GetMapping("/advertising/campaigns")
+    public String campaigns(Model model) {
+        model.addAttribute("campaigns", service.campaigns());
+        return page(model, "campaigns", "advertising/campaigns-admin");
     }
 
-    @PostMapping("/advertising/running/{id}/pause")
-    public String pause(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        return act(ra, "running", "Đã tạm dừng banner.", admin -> service.pauseBanner(admin, id), auth);
+    @PostMapping("/advertising/campaigns/{id}/suspend")
+    public String suspend(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth,
+                          RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/campaigns", "Đã tạm ngưng chiến dịch.", admin -> service.suspendCampaign(admin, id, reason), auth);
     }
 
-    @PostMapping("/advertising/running/{id}/resume")
-    public String resume(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
-        return act(ra, "running", "Banner đã chạy lại.", admin -> service.resumeBanner(admin, id), auth);
+    @PostMapping("/advertising/campaigns/{id}/reinstate")
+    public String reinstate(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/campaigns", "Chiến dịch đã chạy lại.", admin -> service.reinstateCampaign(admin, id), auth);
     }
+
+    // ------------------------------------------------------------------ UC151 / UC152, wallet adjustments
+
+    @GetMapping("/advertising/partners")
+    public String partners(Model model) {
+        model.addAttribute("partners", service.partners());
+        return page(model, "partners", "advertising/partners");
+    }
+
+    @GetMapping("/advertising/partners/{id}")
+    public String partner(@PathVariable Long id, Model model) {
+        model.addAttribute("d", service.partner(id));
+        return page(model, "partners", "advertising/partner-detail");
+    }
+
+    @PostMapping("/advertising/partners/{id}/lock")
+    public String lock(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/partners/" + id, "Đã khóa đối tác; các chiến dịch đã tạm ngưng.",
+                admin -> service.lockPartner(admin, id, reason), auth);
+    }
+
+    @PostMapping("/advertising/partners/{id}/unlock")
+    public String unlock(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/partners/" + id, "Đã mở khóa đối tác.", admin -> service.unlockPartner(admin, id), auth);
+    }
+
+    @PostMapping("/advertising/partners/{id}/adjust")
+    public String adjust(@PathVariable Long id, @RequestParam(required = false) BigDecimal amount,
+                         @RequestParam(required = false) String reason, Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/partners/" + id, "Đã điều chỉnh ví.", admin -> service.adjustWallet(admin, id, amount, reason), auth);
+    }
+
+    // ------------------------------------------------------------------ UC154
+
+    @GetMapping("/advertising/disputes")
+    public String disputes(Model model) {
+        model.addAttribute("disputes", service.disputes());
+        return page(model, "disputes", "advertising/disputes");
+    }
+
+    @PostMapping("/advertising/disputes/{id}/accept")
+    public String accept(@PathVariable Long id, @RequestParam(required = false) BigDecimal refund,
+                         @RequestParam(required = false) String note, Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/disputes", "Đã chấp nhận khiếu nại và hoàn tiền vào ví.",
+                admin -> service.acceptDispute(admin, id, refund, note), auth);
+    }
+
+    @PostMapping("/advertising/disputes/{id}/reject")
+    public String rejectDispute(@PathVariable Long id, @RequestParam(required = false) String note, Authentication auth,
+                                RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/disputes", "Đã từ chối khiếu nại.", admin -> service.rejectDispute(admin, id, note), auth);
+    }
+
+    // ------------------------------------------------------------------ UC150
 
     @GetMapping("/revenue")
     public String revenue(@RequestParam(defaultValue = "6") int months, Model model) {
-        model.addAttribute("report", service.revenue(months));
+        model.addAttribute("report", service.report(months));
         model.addAttribute("active", "revenue");
         return "advertising/revenue";
     }
@@ -146,12 +216,14 @@ public class AdvertisingAdminController {
     @GetMapping("/revenue/export.csv")
     public ResponseEntity<byte[]> revenueCsv(@RequestParam(defaultValue = "6") int months) {
         // The byte order mark makes Excel read the Vietnamese headers as UTF-8
-        byte[] body = ("﻿" + service.revenueCsv(months)).getBytes(StandardCharsets.UTF_8);
+        byte[] body = ("﻿" + service.reportCsv(months)).getBytes(StandardCharsets.UTF_8);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"doanh-thu-quang-cao.csv\"")
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
                 .body(body);
     }
+
+    // ------------------------------------------------------------------ helpers
 
     private String page(Model model, String section, String view) {
         model.addAttribute("active", "advertising");
@@ -159,24 +231,24 @@ public class AdvertisingAdminController {
         return view;
     }
 
-    private String act(RedirectAttributes ra, String section, String success, Consumer<Long> action, Authentication auth) {
+    private String act(RedirectAttributes ra, String back, String ok, Consumer<Long> action, Authentication auth) {
         try {
             action.accept(adminId(auth));
-            ra.addFlashAttribute("successMessage", success);
+            ra.addFlashAttribute("successMessage", ok);
         } catch (AdRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
-        return "redirect:/admin/advertising/" + section;
+        return "redirect:" + back;
     }
 
-    private Long adminId(Authentication auth) {
-        return currentUser.requireUserId(auth.getName());
-    }
-
-    private static ResponseEntity<Resource> file(Resource resource) {
+    static ResponseEntity<Resource> file(Resource resource) {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .contentType(MediaTypeFactory.getMediaType(resource).orElse(MediaType.APPLICATION_OCTET_STREAM))
                 .body(resource);
+    }
+
+    private Long adminId(Authentication auth) {
+        return currentUser.requireUserId(auth.getName());
     }
 }

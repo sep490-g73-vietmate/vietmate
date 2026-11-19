@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- SCR-53 Top-up Review: UC147 approve, UC148 reject (BR-28, MSG107). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Duyệt nạp tiền')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box">
+      <h2>Nạp tiền chờ duyệt</h2>
+      <p class="ads-note">Đối chiếu sao kê ngân hàng: nội dung chuyển khoản phải có mã nạp, mã giao dịch chưa được dùng. Ví được cộng đúng số tiền thực nhận; tiền nạp là tiền trả trước, chưa phải doanh thu (BR-33).</p>
+      <p class="ad-empty" th:if="${#lists.isEmpty(topUps)}">Không có lần nạp nào đang chờ duyệt.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(topUps)}">
+        <tr><th>Đối tác</th><th>Mã nạp</th><th>Số tiền khai</th><th>Chuyển khoản</th><th>Xử lý</th></tr>
+        <tr th:each="r : ${topUps}" th:with="t=${r.topUp}">
+          <td><a th:href="@{/admin/advertising/partners/{id}(id=${t.partnerId})}" th:text="${r.partner != null} ? ${r.partner.businessName} : ''">Đối tác</a></td>
+          <td><b th:text="${t.transferCode}">VM NAP 000001</b></td>
+          <td class="ads-money" th:text="${#numbers.formatInteger(t.amount, 1, 'POINT')} + ' đ'">500.000 đ</td>
+          <td>
+            <span th:text="${t.bankReference}">VCB-1</span>
+            <span class="ad-tag ad-tag--bad" th:if="${r.referenceUsed}">Mã đã được dùng</span><br>
+            <small th:text="${#temporals.format(t.transferredAt, 'HH:mm dd/MM/yyyy')}">10:00</small>
+            <br><a th:if="${t.receiptImagePath != null}" th:href="@{/admin/advertising/top-ups/{id}/receipt(id=${t.id})}" target="_blank">Xem biên lai</a>
+          </td>
+          <td>
+            <form class="ads-reject" th:action="@{/admin/advertising/top-ups/{id}/approve(id=${t.id})}" method="post">
+              <input name="receivedAmount" type="number" min="1" step="1" th:value="${t.amount}" aria-label="Số tiền thực nhận" style="max-width:150px">
+              <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Duyệt</button>
+            </form>
+            <form class="ads-reject" th:action="@{/admin/advertising/top-ups/{id}/reject(id=${t.id})}" method="post">
+              <input name="reason" maxlength="500" required placeholder="Lý do (sai số tiền, không thấy giao dịch…)" aria-label="Lý do từ chối">
+              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Từ chối</button>
+            </form>
+          </td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

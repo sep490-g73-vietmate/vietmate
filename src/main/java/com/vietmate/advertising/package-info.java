@@ -1,9 +1,10 @@
 /**
- * Advertising module (FE-09, BF-05). Owner: Bắc.
- * Admin side built: UC144 prices, UC145 / UC146 banner review, UC147 / UC148 payment review, UC149 pause and resume,
- * UC150 revenue report, cycle closing (rule 23 of database/vietmate.sql).
- * Partner side (iteration 3): UC136 submit with a province / city, UC137 my banners, UC138 edit, UC139 cancel built by Bắc (PartnerBannerService, /banners);
- * UC133 – UC135 partner profile and prices (Tỉnh), UC140 – UC143 statistics, statements, payments and the display / clicks (Tùng, Tỉnh) not built yet.
- * Tables: partners, ad_prices, ad_banners, ad_statements, ad_payments, ad_clicks, ad_daily_stats.
+ * Advertising module (FE-09, BF-05, UC133 – UC154, BR-26 – BR-33). Owner and coder: Bắc (19/11/2026).
+ * Prepaid wallet model: an ID-verified Traveler registers a partner profile (PartnerService), tops up the wallet by bank
+ * transfer approved by the Admin (WalletService), runs campaigns with 1 – 3 banners (CampaignService); banners are picked by
+ * AdSelector / AdDisplayService (5 slots per position and province / city) and every valid click is charged from the wallet
+ * in one transaction through WalletLedger; the Admin side is AdvertisingAdminService; jobs JOB-08 – JOB-10.
+ * Tables: partners, ad_prices, ad_campaigns, ad_banners, ad_topups, ad_impressions, ad_clicks, ad_click_disputes,
+ * ad_wallet_transactions, ad_daily_stats.
  */
 package com.vietmate.advertising;

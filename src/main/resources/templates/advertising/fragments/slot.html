@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--/* Advertising slots shown on other pages (BR-30): every banner is labelled "Quảng cáo", links to /ads/click/{token}
+     and is kept apart from the itinerary content. Owner: Bắc. Usage:
+       <th:block th:replace="~{advertising/fragments/slot :: home}"></th:block>
+       <th:block th:replace="~{advertising/fragments/slot :: trip(${t.destination}, 'TRIP')}"></th:block> */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="home"><th:block th:with="ads=${@adSlots.home(2)}">
+<section class="adslot-home" th:unless="${#lists.isEmpty(ads)}">
+  <style th:replace="~{advertising/fragments/slot :: adslotcss}"></style>
+  <div class="vm-container">
+    <div class="adslot-grid">
+      <a class="adslot" th:each="a : ${ads}" th:href="@{${a.clickUrl}}" target="_blank" rel="noopener sponsored">
+        <img th:src="@{${a.imageUrl}}" alt="" loading="lazy">
+        <span class="adslot__body"><span class="adslot__label">Quảng cáo · <span th:text="${a.businessName}">Đối tác</span></span>
+          <b th:text="${a.title}">Tiêu đề banner</b></span>
+      </a>
+    </div>
+  </div>
+</section>
+</th:block></th:block>
+
+<th:block th:fragment="trip(destination, page)"><th:block th:with="ads=${@adSlots.trip(destination, page)}">
+<aside class="adslot-side" th:unless="${#lists.isEmpty(ads)}">
+  <style th:replace="~{advertising/fragments/slot :: adslotcss}"></style>
+  <a class="adslot adslot--wide" th:each="a : ${ads}" th:href="@{${a.clickUrl}}" target="_blank" rel="noopener sponsored">
+    <img th:src="@{${a.imageUrl}}" alt="" loading="lazy">
+    <span class="adslot__body"><span class="adslot__label">Quảng cáo · <span th:text="${a.businessName}">Đối tác</span></span>
+      <b th:text="${a.title}">Tiêu đề banner</b></span>
+  </a>
+</aside>
+</th:block></th:block>
+
+<style th:fragment="adslotcss">
+  .adslot-home { padding: 8px 0 24px; }
+  .adslot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .adslot { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px dashed #cbd5e1; border-radius: 14px; background: #fff;
+            color: inherit; text-decoration: none; transition: box-shadow .2s, border-color .2s; }
+  .adslot:hover { border-color: var(--vm-primary); box-shadow: 0 6px 18px rgba(15, 23, 42, .08); }
+  .adslot img { width: 120px; height: 80px; object-fit: cover; border-radius: 10px; background: #eef2f7; flex: none; }
+  .adslot__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .adslot__body b { font-size: 15px; line-height: 1.35; }
+  .adslot__label { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+  .adslot-side { margin: 16px 0; }
+  .adslot--wide img { width: 160px; height: 96px; }
+  @media (max-width: 560px) { .adslot img, .adslot--wide img { width: 96px; height: 72px; } }
+</style>
+</body>
+</html>

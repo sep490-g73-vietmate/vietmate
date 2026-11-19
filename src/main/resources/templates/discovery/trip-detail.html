@@ -111,6 +111,7 @@
           <a sec:authorize="!isAuthenticated()" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/sign-in}">Đăng nhập để tham gia</a>
           <a th:if="${t.member}" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/itineraries/{id}(id=${c.id})}">Mở chuyến đi</a>
         </div>
+        <th:block th:replace="~{advertising/fragments/slot :: trip(${c.destination}, 'TRIP')}"></th:block>
       </div>
     </div>
   </div>
