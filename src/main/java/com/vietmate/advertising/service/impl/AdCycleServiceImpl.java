@@ -46,7 +46,7 @@ public class AdCycleServiceImpl implements AdCycleService {
             }
             Partner partner = partners.findById(banner.getPartnerId()).orElseThrow();
             notifications.notify(partner.getUserId(), NotificationType.AD_STATEMENT, "Bảng kê quảng cáo mới",
-                    "Banner \"" + banner.getTitle() + "\" có bảng kê kỳ " + s.getCycleNo() + ". Vui lòng thanh toán trước hạn.", null);
+                    "Banner \"" + banner.getTitle() + "\" có bảng kê kỳ " + s.getCycleNo() + ". Vui lòng thanh toán trước hạn.", "/partner/statements");
         }
         return ended.size();
     }
@@ -77,6 +77,6 @@ public class AdCycleServiceImpl implements AdCycleService {
         Partner partner = partners.findById(partnerId).orElseThrow();
         partner.setStatus(AdEnums.PartnerStatus.BLOCKED);
         notifications.notify(partner.getUserId(), NotificationType.AD_STATEMENT, "Bảng kê quá hạn",
-                "Bạn có bảng kê quá hạn: các banner đang chạy đã dừng và bạn chưa gửi được banner mới cho đến khi trả hết.", null);
+                "Bạn có bảng kê quá hạn: các banner đang chạy đã dừng và bạn chưa gửi được banner mới cho đến khi trả hết.", "/partner/statements");
     }
 }

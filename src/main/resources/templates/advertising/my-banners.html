@@ -28,6 +28,7 @@
       <div style="display: flex; gap: 8px; flex-wrap: wrap;" th:if="${partner != null}">
         <a class="vm-btn vm-btn--secondary" th:href="@{/partner}">Hồ sơ đối tác</a>
         <a class="vm-btn vm-btn--secondary" th:href="@{/partner/prices}">Bảng giá</a>
+        <a class="vm-btn vm-btn--secondary" th:href="@{/partner/statements}">Bảng kê &amp; thanh toán</a>
         <a class="vm-btn vm-btn--primary" th:if="${partner.status.name() == 'ACTIVE'}" th:href="@{/banners/new}">Gửi banner mới</a>
       </div>
     </div>

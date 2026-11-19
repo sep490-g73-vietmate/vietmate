@@ -13,6 +13,9 @@ import java.util.Optional;
 
 public interface AdStatementRepository extends JpaRepository<AdStatement, Long> {
 
+    /** UC141: every statement of the partner's banners, newest cycle first. */
+    List<AdStatement> findByBannerIdInOrderByCycleStartDescIdDesc(Collection<Long> bannerIds);
+
     Optional<AdStatement> findFirstByBannerIdAndStatus(Long bannerId, AdEnums.StatementStatus status);
 
     List<AdStatement> findByStatusAndCycleEndLessThanEqual(AdEnums.StatementStatus status, LocalDateTime time);

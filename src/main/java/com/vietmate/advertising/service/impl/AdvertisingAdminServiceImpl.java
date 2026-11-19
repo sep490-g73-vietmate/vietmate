@@ -202,7 +202,7 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
             partner.setStatus(AdEnums.PartnerStatus.ACTIVE);
         }
         notifications.notify(partner.getUserId(), NotificationType.AD_PAYMENT, "Thanh toán đã được duyệt",
-                "Khoản thanh toán cho bảng kê kỳ " + statement.getCycleNo() + " của banner \"" + banner.getTitle() + "\" đã được duyệt.", null);
+                "Khoản thanh toán cho bảng kê kỳ " + statement.getCycleNo() + " của banner \"" + banner.getTitle() + "\" đã được duyệt.", "/partner/statements");
     }
 
     @Override
@@ -216,7 +216,7 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
         AdBanner banner = banners.findById(statement.getBannerId())
                 .orElseThrow(() -> new NotFoundException("Banner " + statement.getBannerId()));
         notifications.notify(partner(banner).getUserId(), NotificationType.AD_PAYMENT, "Thanh toán bị từ chối",
-                "Khoản thanh toán cho bảng kê kỳ " + statement.getCycleNo() + " bị từ chối. Lý do: " + why, null);
+                "Khoản thanh toán cho bảng kê kỳ " + statement.getCycleNo() + " bị từ chối. Lý do: " + why, "/partner/statements");
     }
 
     @Override

@@ -20,6 +20,13 @@ public class AdPayment {
     @Column(name = "amount", nullable = false, precision = 12, scale = 0)
     private BigDecimal amount;
 
+    /** Bank transaction code, unique (uk_ad_payments_bank_reference); written by the partner (UC142, W11-4.4). */
+    @Column(name = "bank_reference", nullable = false, length = 50)
+    private String bankReference;
+
+    @Column(name = "transferred_at", nullable = false)
+    private LocalDateTime transferredAt;
+
     @Column(name = "receipt_image_path", length = 255)
     private String receiptImagePath;
 
@@ -36,12 +43,20 @@ public class AdPayment {
     @Column(name = "reviewed_at")
     private LocalDateTime reviewedAt;
 
+    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
+    private LocalDateTime createdAt;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getStatementId() { return statementId; }
     public void setStatementId(Long statementId) { this.statementId = statementId; }
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }
+    public String getBankReference() { return bankReference; }
+    public void setBankReference(String bankReference) { this.bankReference = bankReference; }
+    public LocalDateTime getTransferredAt() { return transferredAt; }
+    public void setTransferredAt(LocalDateTime transferredAt) { this.transferredAt = transferredAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
     public String getReceiptImagePath() { return receiptImagePath; }
     public void setReceiptImagePath(String receiptImagePath) { this.receiptImagePath = receiptImagePath; }
     public AdEnums.PaymentStatus getStatus() { return status; }
