@@ -232,6 +232,57 @@ class AccountControllerTest {
     }
 
     @Test
+    @DisplayName("DEF-33 (TC-ACC-001): POST /register với email không có đuôi domain (ví dụ abc@gmail) bị từ chối với lỗi định dạng email")
+    void shouldRejectRegisterWhenEmailHasNoDomainExtension() throws Exception {
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fullName", "Nguyễn Văn Test")
+                        .param("username", "test.nodomain")
+                        .param("email", "abc@gmail")
+                        .param("password", "Vietmate123")
+                        .param("confirmPassword", "Vietmate123")
+                        .param("dateOfBirth", "2000-01-01")
+                        .param("gender", "MALE")
+                        .param("interests", "Biển")
+                        .param("travelStyle", "BALANCED")
+                        .param("budgetLevel", "MEDIUM")
+                        .param("budget", "5000000")
+                        .param("agreeTerms", "true"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("account/register"))
+                .andExpect(model().attributeHasFieldErrors("registerRequest", "email"));
+    }
+
+    @Test
+    @DisplayName("DEF-30 (UC001): POST /register khi không gửi được email xác thực thì vẫn lưu tài khoản và chuyển hướng /verify-email kèm thông báo lỗi MSG26")
+    void shouldKeepAccountAndShowMsg26WhenVerificationEmailFailsToSend() throws Exception {
+        String email = "def30.nomail@vietmate.vn";
+        LocalDate dob = LocalDate.now().minusYears(22);
+
+        mockMvc.perform(post("/register")
+                        .with(csrf())
+                        .param("fullName", "Trần DEF30")
+                        .param("username", "tran.def30")
+                        .param("email", email)
+                        .param("password", "Vietmate123")
+                        .param("confirmPassword", "Vietmate123")
+                        .param("dateOfBirth", dob.toString())
+                        .param("gender", "MALE")
+                        .param("interests", "Biển")
+                        .param("travelStyle", "BALANCED")
+                        .param("budgetLevel", "MEDIUM")
+                        .param("budget", "5000000")
+                        .param("agreeTerms", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/verify-email?email=*"))
+                .andExpect(flash().attribute("errorMessage", AuthServiceImpl.MSG26))
+                .andExpect(result -> assertThat(result.getFlashMap().containsKey("infoMessage")).isFalse());
+
+        // Xác nhận tài khoản vẫn được tạo trong DB
+        assertThat(userRepository.existsByEmail(email)).isTrue();
+    }
+
+    @Test
     @DisplayName("POST /register với tên tài khoản đã tồn tại hiển thị MSG11 dưới ô tên tài khoản (UC001)")
     void testRegisterDuplicateUsernameShowsMsg11() throws Exception {
         mockMvc.perform(post("/register")

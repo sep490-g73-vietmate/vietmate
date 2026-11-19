@@ -33,7 +33,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendVerificationEmail(String toEmail, String code) {
+    public boolean sendVerificationEmail(String toEmail, String code) {
         String body = "Xin chào,\n\nMã xác thực tài khoản VietMate của bạn là: " + code
                 + "\n\nMã này có hiệu lực trong vòng 15 phút. Vui lòng không chia sẻ mã này với bất kỳ ai."
                 + "\n\nTrân trọng,\nĐội ngũ VietMate";
@@ -42,6 +42,7 @@ public class EmailServiceImpl implements EmailService {
             // Development without SMTP: the code is only printed here so that sign-up can still be tested.
             log.warn("[DEV] Email verification code for {}: {} (valid 15 minutes)", toEmail, code);
         }
+        return sent;
     }
 
     @Override

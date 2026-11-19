@@ -62,6 +62,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
+        lenient().when(emailService.sendVerificationEmail(anyString(), anyString())).thenReturn(true);
         sampleUser = new User();
         sampleUser.setId(1L);
         sampleUser.setEmail("traveler@vietmate.vn");
@@ -567,5 +568,63 @@ class AuthServiceTest {
                 .hasMessageContaining("Vui lòng chờ");
 
         verify(emailService, never()).sendVerificationEmail(anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("DEF-33 (TC-ACC-001): Đăng ký với email thiếu phần mở rộng domain (abc@gmail) bị ném lỗi định dạng email")
+    void testRegisterEmailWithoutFullDomainThrowsException() {
+        RegisterRequest request = buildValidRegisterRequest();
+        request.setEmail("abc@gmail");
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Địa chỉ email không đúng định dạng.");
+
+        verify(userRepository, never()).save(any(User.class));
+        verify(emailService, never()).sendVerificationEmail(anyString(), anyString());
+    }
+
+    @Test
+    @DisplayName("DEF-30 (UC001): Khi gửi email xác thực thất bại, tài khoản vẫn được lưu và đánh dấu verificationEmailSent = false")
+    void testRegisterWhenEmailSendingFailsUserKeptAndFlagIsFalse() {
+        RegisterRequest request = buildValidRegisterRequest();
+
+        when(userRepository.existsByEmail("traveler@vietmate.vn")).thenReturn(false);
+        when(userRepository.existsByUsername("nguyen.van.a")).thenReturn(false);
+        when(passwordEncoder.encode("Password123")).thenReturn("encoded_secret");
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User u = invocation.getArgument(0);
+            u.setId(2L);
+            return u;
+        });
+        when(emailService.sendVerificationEmail(eq("traveler@vietmate.vn"), anyString())).thenReturn(false);
+
+        User result = authService.register(request);
+
+        assertThat(result).isNotNull();
+        assertThat(result.getId()).isEqualTo(2L);
+        assertThat(result.isVerificationEmailSent()).isFalse();
+        verify(userRepository, times(1)).save(any(User.class));
+        verify(authTokenRepository, times(1)).save(any(AuthToken.class));
+        verify(emailService, times(1)).sendVerificationEmail(eq("traveler@vietmate.vn"), anyString());
+    }
+
+    @Test
+    @DisplayName("DEF-30 (UC002): Gửi lại mã xác thực khi gửi email thất bại thì ném lỗi MSG26")
+    void testResendVerificationCodeWhenEmailSendingFailsThrowsMsg26() {
+        AuthToken oldToken = new AuthToken();
+        oldToken.setUser(sampleUser);
+        oldToken.setType(TokenType.EMAIL_VERIFY);
+        oldToken.setTokenHash("old_hash");
+        oldToken.setCreatedAt(LocalDateTime.now().minusMinutes(5));
+
+        when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(sampleUser));
+        when(authTokenRepository.findByUserAndType(sampleUser, TokenType.EMAIL_VERIFY))
+                .thenReturn(List.of(oldToken));
+        when(emailService.sendVerificationEmail(eq("traveler@vietmate.vn"), anyString())).thenReturn(false);
+
+        assertThatThrownBy(() -> authService.resendVerificationCode("traveler@vietmate.vn"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage(AuthServiceImpl.MSG26);
     }
 }

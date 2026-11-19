@@ -64,20 +64,20 @@ public class ChatServiceImpl implements ChatService {
     private final ObjectMapper objectMapper;
 
     public ChatServiceImpl(MessageRepository messageRepository,
-                           UserRepository userRepository,
-                           TripPermissionService tripPermissionService,
-                           FileStorageService fileStorageService) {
+            UserRepository userRepository,
+            TripPermissionService tripPermissionService,
+            FileStorageService fileStorageService) {
         this(messageRepository, userRepository, tripPermissionService, fileStorageService, null, null, null);
     }
 
     @Autowired
     public ChatServiceImpl(MessageRepository messageRepository,
-                           UserRepository userRepository,
-                           TripPermissionService tripPermissionService,
-                           FileStorageService fileStorageService,
-                           TripRepository tripRepository,
-                           EntityManager entityManager,
-                           MessageSource messageSource) {
+            UserRepository userRepository,
+            TripPermissionService tripPermissionService,
+            FileStorageService fileStorageService,
+            TripRepository tripRepository,
+            EntityManager entityManager,
+            MessageSource messageSource) {
         this.messageRepository = messageRepository;
         this.userRepository = userRepository;
         this.tripPermissionService = tripPermissionService;
@@ -109,7 +109,8 @@ public class ChatServiceImpl implements ChatService {
         tripPermissionService.requireMember(tripId, currentUser.getId());
 
         // Load messages chronologically (GBR-09)
-        List<Message> messages = messageRepository.findByTripIdAndStatusOrderByCreatedAtAsc(tripId, MessageStatus.VISIBLE);
+        List<Message> messages = messageRepository.findByTripIdAndStatusOrderByCreatedAtAsc(tripId,
+                MessageStatus.VISIBLE);
         if (messages.isEmpty()) {
             return Collections.emptyList();
         }
@@ -127,7 +128,7 @@ public class ChatServiceImpl implements ChatService {
             List<String> imageUrls = parseImagePaths(m.getImagePaths());
             boolean isMe = m.getSenderId().equals(currentUser.getId());
 
-            return new ChatMessageDto(
+            ChatMessageDto dto = new ChatMessageDto(
                     m.getId(),
                     m.getTripId(),
                     m.getSenderId(),
@@ -136,8 +137,11 @@ public class ChatServiceImpl implements ChatService {
                     m.getContent(),
                     imageUrls,
                     m.getCreatedAt(),
-                    isMe
-            );
+                    isMe);
+            if (sender != null) {
+                dto.setSenderEmail(sender.getEmail());
+            }
+            return dto;
         }).toList();
     }
 
@@ -170,7 +174,8 @@ public class ChatServiceImpl implements ChatService {
                 String duration = nights > 0
                         ? msg("chat.trip.duration.days.nights", days, nights)
                         : msg("chat.trip.duration.days", days);
-                view.setDateRangeLabel(trip.getStartDate().format(SHORT_DATE) + " - " + trip.getEndDate().format(FULL_DATE) + duration);
+                view.setDateRangeLabel(trip.getStartDate().format(SHORT_DATE) + " - "
+                        + trip.getEndDate().format(FULL_DATE) + duration);
             }
             if (Objects.equals(trip.getOwnerId(), currentUser.getId())) {
                 view.setCurrentUserRoleLabel(ownerRoleLabel);
@@ -185,8 +190,8 @@ public class ChatServiceImpl implements ChatService {
 
         if (entityManager != null) {
             List<TripMember> activeMembers = entityManager.createQuery(
-                            "SELECT m FROM TripMember m WHERE m.tripId = :tripId AND m.status = :status ORDER BY m.joinedAt ASC",
-                            TripMember.class)
+                    "SELECT m FROM TripMember m WHERE m.tripId = :tripId AND m.status = :status ORDER BY m.joinedAt ASC",
+                    TripMember.class)
                     .setParameter("tripId", tripId)
                     .setParameter("status", MemberStatus.ACTIVE)
                     .getResultList();
@@ -195,7 +200,7 @@ public class ChatServiceImpl implements ChatService {
             Map<Long, User> memberUserMap = memberUserIds.isEmpty()
                     ? Collections.emptyMap()
                     : userRepository.findAllById(memberUserIds).stream()
-                    .collect(Collectors.toMap(User::getId, Function.identity()));
+                            .collect(Collectors.toMap(User::getId, Function.identity()));
 
             List<ChatMemberViewDto> memberDtos = activeMembers.stream()
                     .sorted(Comparator.comparing((TripMember m) -> m.getRole() != TripRole.OWNER))
@@ -219,8 +224,7 @@ public class ChatServiceImpl implements ChatService {
                                 isOwner,
                                 isMe,
                                 verified,
-                                isOwner ? ownerRoleLabel : memberRoleLabel
-                        );
+                                isOwner ? ownerRoleLabel : memberRoleLabel);
                     })
                     .toList();
 
@@ -248,13 +252,15 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     @Transactional
-    public ChatMessageDto sendMessage(Long tripId, String currentUserEmail, SendMessageRequest request, List<MultipartFile> photos) {
+    public ChatMessageDto sendMessage(Long tripId, String currentUserEmail, SendMessageRequest request,
+            List<MultipartFile> photos) {
         User currentUser = getCurrentUser(currentUserEmail);
 
         // Enforce GBR-07, DR-28: Active trip members only
         tripPermissionService.requireMember(tripId, currentUser.getId());
 
-        String content = request != null && StringUtils.hasText(request.getContent()) ? request.getContent().trim() : null;
+        String content = request != null && StringUtils.hasText(request.getContent()) ? request.getContent().trim()
+                : null;
         List<MultipartFile> validPhotos = photos != null
                 ? photos.stream().filter(p -> p != null && !p.isEmpty()).toList()
                 : Collections.emptyList();
@@ -294,7 +300,7 @@ public class ChatServiceImpl implements ChatService {
         Message message = new Message(tripId, currentUser.getId(), content, imagePathsJson);
         Message saved = messageRepository.save(message);
 
-        return new ChatMessageDto(
+        ChatMessageDto dto = new ChatMessageDto(
                 saved.getId(),
                 saved.getTripId(),
                 currentUser.getId(),
@@ -303,8 +309,9 @@ public class ChatServiceImpl implements ChatService {
                 saved.getContent(),
                 storedPaths,
                 saved.getCreatedAt(),
-                true
-        );
+                true);
+        dto.setSenderEmail(currentUser.getEmail());
+        return dto;
     }
 
     @Override
@@ -312,7 +319,8 @@ public class ChatServiceImpl implements ChatService {
     public Resource loadChatAttachment(Long tripId, String filename, String currentUserEmail) {
         User currentUser = getCurrentUser(currentUserEmail);
 
-        // Enforce GBR-07, DR-28: Only ACTIVE members of this trip may view chat attachments
+        // Enforce GBR-07, DR-28: Only ACTIVE members of this trip may view chat
+        // attachments
         tripPermissionService.requireMember(tripId, currentUser.getId());
 
         if (!StringUtils.hasText(filename)

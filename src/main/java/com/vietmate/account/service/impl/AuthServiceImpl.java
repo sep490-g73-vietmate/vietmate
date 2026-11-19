@@ -36,9 +36,11 @@ public class AuthServiceImpl implements AuthService {
     public static final String MSG13 = "Mật khẩu xác nhận không khớp.";
     public static final String MSG15_FORMAT = "Mã xác thực không đúng. Bạn còn %d lần thử.";
     public static final String MSG16 = "Mã xác thực này không còn hiệu lực. Vui lòng yêu cầu gửi mã mới.";
+    public static final String MSG26 = "Không thể gửi email xác thực. Vui lòng yêu cầu mã mới sau ít phút.";
 
     private static final Pattern PASSWORD_PATTERN = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,}$");
     private static final Pattern USERNAME_PATTERN = Pattern.compile("^[a-zA-Z0-9._]{3,50}$");
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     private static final BigDecimal MAX_BUDGET = new BigDecimal("999999999999");
 
     private final UserRepository userRepository;
@@ -104,6 +106,9 @@ public class AuthServiceImpl implements AuthService {
         String email = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
         if (email.isEmpty()) {
             throw new IllegalArgumentException("Email không được để trống.");
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            throw new IllegalArgumentException("Địa chỉ email không đúng định dạng.");
         }
 
         String username = request.getUsername() != null ? request.getUsername().trim().toLowerCase() : "";
@@ -204,7 +209,8 @@ public class AuthServiceImpl implements AuthService {
         }
 
         // UC001 Step 7: Sinh mã xác thực 6 chữ số qua SecureRandom (15 phút) và lưu hash SHA-256
-        createAndSendVerificationToken(savedUser);
+        boolean sent = createAndSendVerificationToken(savedUser);
+        savedUser.setVerificationEmailSent(sent);
 
         return savedUser;
     }
@@ -330,10 +336,13 @@ public class AuthServiceImpl implements AuthService {
         authTokenRepository.saveAll(existingTokens);
 
         // Sinh mã mới và gửi email
-        createAndSendVerificationToken(user);
+        boolean sent = createAndSendVerificationToken(user);
+        if (!sent) {
+            throw new IllegalStateException(MSG26);
+        }
     }
 
-    private void createAndSendVerificationToken(User user) {
+    private boolean createAndSendVerificationToken(User user) {
         String otpCode = TokenUtil.generate6DigitOtp();
         String tokenHash = TokenUtil.sha256Hex(otpCode);
 
@@ -348,7 +357,7 @@ public class AuthServiceImpl implements AuthService {
 
         authTokenRepository.save(authToken);
 
-        emailService.sendVerificationEmail(user.getEmail(), otpCode);
+        return emailService.sendVerificationEmail(user.getEmail(), otpCode);
     }
 
     @Override

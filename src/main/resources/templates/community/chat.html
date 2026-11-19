@@ -5,13 +5,15 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer th:src="@{/js/nav.js}"></script>
   <script defer th:src="@{/js/fx.js}"></script>
+  <script th:src="@{/js/sockjs.min.js}"></script>
+  <script th:src="@{/js/stomp.min.js}"></script>
   <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
   <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
   <title th:text="#{chat.page.title}">Trò chuyện nhóm – VietMate</title>
 </head>
 <!-- SCR-26 Group Chat | module: community | owner: Long | UC068, UC069 -->
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col"
-      th:attr="data-trip-id=${tripId}">
+      th:attr="data-trip-id=${tripId},data-current-user-email=${#authentication.name},data-current-user-name=${chatRoom?.currentUserName}">
 
 <!--/* Shared header and left trip menu (UI pass 12/11/2026, Bắc); the page content below is Long's. */-->
 <header th:replace="~{layout/main :: header('itineraries')}"></header>
@@ -544,6 +546,7 @@
   (function initGroupChat() {
     const tripId = document.body.getAttribute('data-trip-id');
     if (!tripId) return;
+    const currentUserEmail = (document.body.getAttribute('data-current-user-email') || '').trim();
 
     const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
     const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
@@ -762,7 +765,7 @@
     };
 
     const buildMessageElement = (msg) => {
-      const isMe = Boolean(msg.me);
+      const isMe = (msg.senderEmail && currentUserEmail && msg.senderEmail.toLowerCase() === currentUserEmail.toLowerCase()) || Boolean(msg.me);
       const row = document.createElement('div');
       row.setAttribute('data-msg-id', String(msg.id));
       row.setAttribute('data-sender', msg.senderName || '');
@@ -873,6 +876,60 @@
       return true;
     };
 
+    let stompClient = null;
+    let isWsConnected = false;
+    let pollIntervalId = null;
+
+    const startPollingFallback = () => {
+      if (!pollIntervalId) {
+        pollIntervalId = setInterval(pollMessages, 5000);
+      }
+    };
+
+    const stopPolling = () => {
+      if (pollIntervalId) {
+        clearInterval(pollIntervalId);
+        pollIntervalId = null;
+      }
+    };
+
+    const connectWebSocket = () => {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        startPollingFallback();
+        return;
+      }
+      try {
+        const socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        const connectHeaders = {};
+        if (csrfToken) {
+          connectHeaders[csrfHeader] = csrfToken;
+        }
+        stompClient.connect(connectHeaders, () => {
+          isWsConnected = true;
+          stopPolling();
+          stompClient.subscribe('/topic/trips/' + tripId + '/chat', (frame) => {
+            try {
+              const msg = JSON.parse(frame.body);
+              if (appendMessageIfNew(msg)) {
+                scrollToBottom();
+              }
+            } catch (err) {
+              console.error('Failed to parse incoming chat message', err);
+            }
+          });
+        }, () => {
+          isWsConnected = false;
+          startPollingFallback();
+          setTimeout(connectWebSocket, 10000);
+        });
+      } catch (e) {
+        isWsConnected = false;
+        startPollingFallback();
+      }
+    };
+
     if (sendForm) {
       sendForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -896,6 +953,21 @@
 
         isSubmitting = true;
         if (sendBtn) sendBtn.disabled = true;
+
+        // If sending text-only and WebSocket is active, send via STOMP
+        if (selectedFiles.length === 0 && stompClient && isWsConnected) {
+          try {
+            stompClient.send('/app/trips/' + tripId + '/chat', {}, JSON.stringify({ content: text }));
+            if (contentInput) contentInput.value = '';
+            updateCharCounter();
+          } catch (wsErr) {
+            showError('Lỗi gửi tin nhắn qua WebSocket. Vui lòng thử lại.');
+          } finally {
+            isSubmitting = false;
+            if (sendBtn) sendBtn.disabled = false;
+          }
+          return;
+        }
 
         try {
           const headers = { 'Accept': 'application/json' };
@@ -960,7 +1032,8 @@
       refreshBtn.addEventListener('click', pollMessages);
     }
 
-    setInterval(pollMessages, 5000);
+    // Connect WebSocket; polling will start only if connection fails or disconnects
+    connectWebSocket();
 
     // Search filter
     if (searchInput && messagesContainer) {

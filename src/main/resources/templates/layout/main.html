@@ -68,9 +68,10 @@
     <div class="vm-header__right">
       <div class="vm-header__actions">
         <!-- Bell icon -->
-        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
+        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo" id="vmNotificationBellLink">
           <img th:src="@{/images/bell.svg}" alt="Thông báo">
-          <span class="vm-badge" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+          <span class="vm-badge" id="vmNotificationBadge"
+                th:if="${unreadNotifications != null and unreadNotifications > 0}"
                 th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
         </a>
         <!-- User Avatar Dropdown -->
@@ -185,6 +186,48 @@
     }
   });
 </script>
+<th:block sec:authorize="isAuthenticated()">
+  <script th:src="@{/js/sockjs.min.js}"></script>
+  <script th:src="@{/js/stomp.min.js}"></script>
+  <script>
+    (function initRealtimeNotificationBadge() {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') return;
+      try {
+        const socket = new SockJS('/ws');
+        const stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        stompClient.connect({}, function() {
+          stompClient.subscribe('/user/queue/notifications', function(message) {
+            try {
+              const event = JSON.parse(message.body);
+              let badge = document.getElementById('vmNotificationBadge');
+              const bellLink = document.getElementById('vmNotificationBellLink');
+              if (!badge && bellLink) {
+                badge = document.createElement('span');
+                badge.id = 'vmNotificationBadge';
+                badge.className = 'vm-badge';
+                bellLink.appendChild(badge);
+              }
+              if (badge) {
+                const count = event.unreadCount != null ? Number(event.unreadCount) : 0;
+                if (count > 0) {
+                  badge.textContent = count > 99 ? '99+' : count;
+                  badge.style.display = '';
+                } else {
+                  badge.style.display = 'none';
+                }
+              }
+            } catch (e) {
+              console.error('Error handling notification event', e);
+            }
+          });
+        }, function() {
+          setTimeout(initRealtimeNotificationBadge, 15000);
+        });
+      } catch (_) {}
+    })();
+  </script>
+</th:block>
 </header>
 
 <!-- Fragment: Admin Aside Navigation (6 items) -->
