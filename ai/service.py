@@ -41,13 +41,13 @@ class Ollama:
 
 
 class Engine:
-    def __init__(self, name):
+    def __init__(self, name, model=None):
         self.name = name
         if name == "ollama":
-            self.model = setting("OLLAMA_MODEL", "vietmate-itinerary")
+            self.model = model or setting("OLLAMA_MODEL", "vietmate-itinerary")
             self.llm = Ollama(setting("OLLAMA_URL", "http://localhost:11434"), self.model)
         else:
-            self.model = setting("GEMINI_MODEL", "gemini-3.8-flash")
+            self.model = model or setting("GEMINI_MODEL", "gemini-3.8-flash")
             self.llm = Gemini(self.model, rpm=60, tries=2, timeout=60)
         self.retriever = Retriever()
 
@@ -125,9 +125,25 @@ def make_handler(engine, service_key):
             if not self._authorised():
                 return
             try:
-                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-            except json.JSONDecodeError:
-                return self._send(400, {"error": "body must be JSON"})
+                if self.headers.get("Transfer-Encoding", "").lower() == "chunked":
+                    chunks = []
+                    while True:
+                        line = self.rfile.readline().strip()
+                        if not line:
+                            break
+                        chunk_size = int(line, 16)
+                        if chunk_size == 0:
+                            self.rfile.readline()
+                            break
+                        chunks.append(self.rfile.read(chunk_size))
+                        self.rfile.readline()
+                    raw_data = b"".join(chunks)
+                else:
+                    length = int(self.headers.get("Content-Length", 0))
+                    raw_data = self.rfile.read(length) if length > 0 else b""
+                body = json.loads(raw_data.decode("utf-8") if raw_data else "{}")
+            except Exception as e:
+                return self._send(400, {"error": f"body must be JSON: {e}"})
             try:
                 if self.path == "/places/search":
                     if not body.get("province") or not body.get("query"):
@@ -155,8 +171,9 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=int(os.environ.get("AI_SERVICE_PORT", 8090)))
     ap.add_argument("--engine", choices=["gemini", "ollama"], default=setting("AI_ENGINE", "gemini"))
+    ap.add_argument("--model", default=None, help="Tùy chọn ghi đè tên model (mặc định vietmate-itinerary cho ollama)")
     args = ap.parse_args()
-    engine = Engine(args.engine)
+    engine = Engine(args.engine, model=args.model)
     server = ThreadingHTTPServer((args.host, args.port), make_handler(engine, setting("AI_SERVICE_KEY")))
     print(f"AI service on http://{args.host}:{args.port} (engine {engine.name}, model {engine.model})", flush=True)
     server.serve_forever()

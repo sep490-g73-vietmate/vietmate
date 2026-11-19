@@ -303,21 +303,33 @@ public class AiModelClient {
         body.put("budget_vnd", budgetVnd > 0 ? budgetVnd : 5_000_000L);
         body.put("pace", normalizePace(pace));
 
+        byte[] payload;
+        try {
+            payload = MAPPER.writeValueAsBytes(body);
+        } catch (Exception e) {
+            throw new AiServiceException("Failed to serialize request body: " + e.getMessage(), e);
+        }
+
         AiServiceException lastError = null;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
+                log.info("Calling Python AI service at {}/itineraries (attempt {}/{}, province='{}', days={})",
+                        serviceUrl, attempt, MAX_ATTEMPTS, province, days);
                 var reqSpec = restClient.post()
                         .uri(serviceUrl + "/itineraries")
-                        .contentType(MediaType.APPLICATION_JSON);
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .contentLength(payload.length);
                 if (!serviceKey.isBlank()) {
                     reqSpec = reqSpec.header("X-Service-Key", serviceKey);
                 }
                 Map<String, Object> response = reqSpec
-                        .body(body)
+                        .body(payload)
                         .retrieve()
                         .onStatus(s -> s.value() == 422, (rq, rs) -> { })
                         .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
                 if (response != null && response.get("itinerary") != null) {
+                    log.info("Python AI service responded successfully (engine={}, model={})",
+                            response.get("engine"), response.get("model"));
                     String itJson = MAPPER.writeValueAsString(response.get("itinerary"));
                     AiItineraryPlan plan = MAPPER.readValue(itJson, AiItineraryPlan.class);
                     return AiPromptBuilder.enrichWithCandidates(plan, candidates);
