@@ -1,0 +1,106 @@
+{
+ "scenario_id": 127,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "Hành trình khám phá Hải Phòng: Leo núi, Văn hóa và Biển cả",
+  "summary": "Chuyến đi 2 ngày 1 đêm khám phá vẻ đẹp thiên nhiên, lịch sử và văn hóa của Hải Phòng dành cho nhóm 4 người, với ngân sách 5.600.000 VNĐ. Lịch trình kết hợp các hoạt động leo núi, trekking tại Cát Bà, tham quan các di tích lịch sử và đền chùa, cùng trải nghiệm biển đảo.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Cát Bà - Thiên đường biển đảo và trekking",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-246",
+      "place_name": "Khu Bảo tồn sinh quyển thế giới Cát Bà",
+      "estimated_cost": 0,
+      "reason": "Khám phá hệ sinh thái đa dạng của Khu Bảo tồn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-639",
+      "place_name": "Vườn Quốc Gia Cát Bà",
+      "estimated_cost": 160000,
+      "reason": "Đi bộ nhẹ nhàng, khám phá các cung đường trekking trong Vườn Quốc Gia (vé vào cổng 40.000/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2322",
+      "place_name": "Nhà hàng Pepper’s Pizza",
+      "estimated_cost": 800000,
+      "reason": "Bữa tối với các món pizza và đồ ăn Âu hấp dẫn (ước tính 200.000/người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di tích lịch sử, văn hóa và biển Đồ Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-615",
+      "place_name": "Chùa Tháp Tường Long",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, tìm hiểu văn hóa địa phương."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-633",
+      "place_name": "Đền Bà Đế",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích lịch sử gắn liền với các sự kiện quan trọng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-227",
+      "place_name": "Bãi biển Ðồ Sơn",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, tắm biển và tận hưởng không khí trong lành tại bãi biển Đồ Sơn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-2495",
+      "place_name": "Nhà hàng Nam Sơn",
+      "estimated_cost": 1200000,
+      "reason": "Bữa trưa với các món ăn địa phương trong không gian thoáng đãng (ước tính 300.000/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-2312",
+      "place_name": "Nhà hàng AMIS Hotpot & Grill",
+      "estimated_cost": 1000000,
+      "reason": "Bữa tối với các món lẩu và nướng (ước tính 250.000/người)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3160000,
+  "notes": [
+   "Ngân sách còn lại: 2.440.000 VNĐ. Lịch trình đã được tối ưu hóa để di chuyển giữa các khu vực hợp lý hơn. Nên chuẩn bị trang phục phù hợp cho các hoạt động trekking và tham quan tâm linh."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Auto-repaired clean"
+ }
+}

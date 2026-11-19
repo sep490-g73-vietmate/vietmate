@@ -1,0 +1,115 @@
+{
+ "scenario_id": 52,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.8,
+ "itinerary": {
+  "title": "Lịch trình du lịch Huế 2 ngày: Thiên nhiên và Làng nghề",
+  "summary": "Lịch trình 2 ngày khám phá vẻ đẹp thiên nhiên yên bình và các làng nghề truyền thống của Huế, phù hợp cho gia đình có trẻ nhỏ, với ngân sách vừa phải và di chuyển thong thả.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp thiên nhiên và văn hóa Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-960",
+      "place_name": "Đồi Vọng Cảnh",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh sông Hương và đồi núi, không gian thoáng đãng phù hợp cho gia đình thư giãn. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1071",
+      "place_name": "Nhà hàng Tịnh Gia Viên",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức ẩm thực Huế trong không gian nhà vườn truyền thống. Ước tính 200.000 VND/người x 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 0,
+      "reason": "Tham quan nhà vườn truyền thống, tìm hiểu văn hóa địa phương, không gian xanh mát. Miễn phí (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-316",
+      "place_name": "Nhà vườn An Hiển",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc nhà rường cổ kính, thư giãn trong không gian yên bình. Miễn phí (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-1072",
+      "place_name": "Nhà hàng Vườn nhiệt đới",
+      "estimated_cost": 700000,
+      "reason": "Bữa tối trong không gian xanh mát, thư thái. Ước tính 175.000 VND/người x 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Làng nghề truyền thống và suối khoáng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-584",
+      "place_name": "Làng nghề truyền thống Hoa giấy Thanh Tiên – Tranh dân gian Làng Sình",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về làng nghề truyền thống, xem quy trình làm hoa giấy và tranh dân gian, thích hợp cho trẻ nhỏ khám phá. Miễn phí (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-234",
+      "place_name": "Suối nước khoáng Mỹ An",
+      "estimated_cost": 800000,
+      "reason": "Thư giãn tại suối nước khoáng, tốt cho sức khỏe và phù hợp để gia đình nghỉ ngơi sau các hoạt động. Ước tính 200.000 VND/người x 4 người. Suối nước khoáng Mỹ An nằm ở Huyện Phú Vang, cùng khu vực với làng nghề."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1082",
+      "place_name": "Vỹ Dạ Xưa",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức ẩm thực Huế trong không gian nhà vườn cổ kính. Ước tính 150.000 VND/người x 4 người. Nhà hàng này ở Thành phố Huế, gần khu vực Huyện Phú Vang."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-974",
+      "place_name": "BBQ 54 Quán Nướng Thái Lan - Hàn Quốc",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối ấm cúng với các món nướng, phù hợp với sở thích của gia đình. Ước tính 225.000 VND/người x 4 người. Nhà hàng này ở Thành phố Huế, tiện lợi sau khi quay về từ Huyện Phú Vang."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3800000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan thiên nhiên và làng nghề, đảm bảo di chuyển thong thả và không quá mệt mỏi cho gia đình có trẻ nhỏ. Các bữa ăn được sắp xếp tại các nhà hàng có không gian đẹp và ẩm thực đa dạng. Tổng chi phí ước tính nằm trong ngân sách 4.200.000 VND. Ngày 2 đã được điều chỉnh để giảm thiểu việc di chuyển giữa các khu vực, tập trung vào Huyện Phú Vang và Thành phố Huế."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

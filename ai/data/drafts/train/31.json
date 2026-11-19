@@ -1,0 +1,157 @@
+{
+ "scenario_id": 31,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.3,
+ "itinerary": {
+  "title": "Lịch trình du lịch Điện Biên 3 ngày 2 đêm",
+  "summary": "Khám phá lịch sử hào hùng của Điện Biên Phủ và thưởng thức ẩm thực địa phương trong 3 ngày, phù hợp cho gia đình có trẻ nhỏ với lịch trình thong thả.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Điện Biên Phủ - Về nguồn cội lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-23",
+      "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
+      "estimated_cost": 60000,
+      "reason": "Giá vé 15.000 VND/người x 4 người. Giúp gia đình tìm hiểu về lịch sử chiến dịch."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1956",
+      "place_name": "Nhà hàng Song Hỷ Điện Biên",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng nổi tiếng, phù hợp cho gia đình. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-276",
+      "place_name": "Đồi A1",
+      "estimated_cost": 60000,
+      "reason": "Giá vé 15.000 VND/người x 4 người. Cứ điểm quan trọng trong chiến dịch Điện Biên Phủ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-975",
+      "place_name": "Nghĩa trang liệt sỹ A1",
+      "estimated_cost": 0,
+      "reason": "Tham quan, tưởng niệm. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1959",
+      "place_name": "Dân tộc quán",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức ẩm thực dân tộc Tây Bắc. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Dấu ấn lịch sử và thiên nhiên Điện Biên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-894",
+      "place_name": "Khu di tích hầm Đờ Cát",
+      "estimated_cost": 60000,
+      "reason": "Giá vé 15.000 VND/người x 4 người. Tìm hiểu về hầm chỉ huy của tướng Đờ Cát."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1970",
+      "place_name": "Nhà hàng chay Yên Ninh",
+      "estimated_cost": 350000,
+      "reason": "Thay đổi khẩu vị với món chay ngon. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-900",
+      "place_name": "Sở chỉ huy chiến dịch Điện Biên Phủ",
+      "estimated_cost": 60000,
+      "reason": "Giá vé 15.000 VND/người x 4 người. Nơi Đại tướng Võ Nguyên Giáp làm việc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1981",
+      "place_name": "Dung Béo – quán ăn ngon Điện Biên",
+      "estimated_cost": 400000,
+      "reason": "Quán ăn đa dạng món, phù hợp cho gia đình. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá vùng ven và mua sắm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-944",
+      "place_name": "Thành Bản Phủ",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử, miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1987",
+      "place_name": "Thanh Hải Quán",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức đặc sản thịt lợn gác bếp. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-972",
+      "place_name": "Cầu Mường Thanh",
+      "estimated_cost": 0,
+      "reason": "Cây cầu lịch sử, đường tiến quân của quân đội nhân dân Việt Nam. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1964",
+      "place_name": "Hải sản Phúc An",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức hải sản tươi ngon. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2690000,
+  "notes": [
+   "Lịch trình này tập trung vào các di tích lịch sử và ẩm thực địa phương. Các bữa ăn có thể điều chỉnh tùy theo sở thích và ngân sách thực tế. Nên đặt trước nhà hàng để đảm bảo chỗ. Di chuyển giữa các điểm bằng taxi hoặc xe riêng để thuận tiện cho gia đình có trẻ nhỏ."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

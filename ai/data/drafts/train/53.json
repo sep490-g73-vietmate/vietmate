@@ -1,0 +1,88 @@
+{
+ "scenario_id": 53,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 17.9,
+ "itinerary": {
+  "title": "Hành trình khám phá Tuyên Quang cùng gia đình",
+  "summary": "Chuyến đi 2 ngày khám phá Tuyên Quang dành cho gia đình có bố mẹ lớn tuổi, ưu tiên các điểm văn hóa, thiên nhiên hùng vĩ, kết hợp ẩm thực địa phương với ngân sách 1.800.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản văn hóa và thiên nhiên Tuyên Quang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tham quan bảo tàng để tìm hiểu về lịch sử và văn hóa địa phương. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 150000,
+      "reason": "Chi phí di chuyển và vé vào cổng (ước tính) cho cả nhóm. Địa điểm có không khí trong lành, cảnh quan đẹp, phù hợp với người lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2151",
+      "place_name": "Nhà hàng Biển Rừng Tuyên Quang",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối thưởng thức đặc sản địa phương. Giá tham khảo cho 3 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm tâm linh và cảnh quan hùng vĩ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử quan trọng của tỉnh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-REST-2155",
+      "place_name": "Hẻm Quán - Tuyên Quang",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối chia tay, thưởng thức ẩm thực tại nhà hàng có không gian độc đáo. Giá tham khảo cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-1007",
+      "place_name": "Khám phá động Song Long",
+      "estimated_cost": 200000,
+      "reason": "Chi phí di chuyển và vé tham quan (ước tính) cho cả nhóm. Động Song Long thuộc khu vực Huyện Lâm Bình, gần với các điểm tham quan khác trong khu vực này, giúp giảm thiểu thời gian di chuyển."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1550000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan văn hóa và thiên nhiên phù hợp với người lớn tuổi, đồng thời tối ưu hóa việc di chuyển giữa các khu vực. Chi phí di chuyển giữa các điểm không bao gồm trong ước tính này. Nên đặt nhà hàng trước để đảm bảo có chỗ, đặc biệt vào cuối tuần. Cần chuẩn bị trang phục thoải mái, phù hợp cho việc đi bộ nhẹ nhàng và kính râm, mũ nón nếu đi vào ngày nắng."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Auto-repaired clean"
+ }
+}

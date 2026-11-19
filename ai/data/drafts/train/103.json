@@ -1,0 +1,82 @@
+{
+ "scenario_id": 103,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.7,
+ "itinerary": {
+  "title": "Chuyến đi Thanh Hóa 1 ngày: Khám phá di tích lịch sử và văn hóa",
+  "summary": "Chuyến đi tập trung vào các điểm đến văn hóa và lịch sử, đặc biệt là các bảo tàng và di tích, với các bữa ăn tại nhà hàng địa phương. Lịch trình tối ưu hóa việc di chuyển trong khu vực Sầm Sơn để thăm quan được nhiều nơi nhất trong một ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và lịch sử Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:30",
+      "place_id": "VNT-DEST-1253",
+      "place_name": "KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có thông tin giá vé."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1247",
+      "place_name": "ĐỀN BÀ TRIỀU",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích văn hóa tâm linh, không có thông tin giá vé. Điều chỉnh giờ để phù hợp với buổi MORNING."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 250000,
+      "reason": "Ăn trưa tại nhà hàng hải sản địa phương, ước tính chi phí cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-1246",
+      "place_name": "HÒN TRỐNG MÁI",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích quốc gia, không có thông tin giá vé."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1248",
+      "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích cấp tỉnh, không có thông tin giá vé. Giữ các điểm trong cùng khu vực Sầm Sơn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-801",
+      "place_name": "Nhà hàng Quy Sơn",
+      "estimated_cost": 250000,
+      "reason": "Ăn tối tại nhà hàng đặc sản biển, ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 500000,
+  "notes": [
+   "Lịch trình đã được điều chỉnh để tập trung vào các điểm tham quan văn hóa và lịch sử tại khu vực Sầm Sơn, đảm bảo không di chuyển quá nhiều giữa các khu vực khác nhau. Các chi phí ăn uống là ước tính cho 1 người. Tổng chi phí nằm trong ngân sách cho phép."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

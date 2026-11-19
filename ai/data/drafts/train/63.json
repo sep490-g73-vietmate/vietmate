@@ -1,0 +1,73 @@
+{
+ "scenario_id": 63,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.6,
+ "itinerary": {
+  "title": "Chuyến đi Điện Biên 1 ngày thong thả cho gia đình",
+  "summary": "Chuyến đi Điện Biên 1 ngày được thiết kế riêng cho gia đình có bố mẹ lớn tuổi, chú trọng các địa điểm tâm linh và di tích lịch sử, di chuyển thong thả, không quá mệt mỏi. Lịch trình sẽ tập trung vào khu vực Thành phố Điện Biên Phủ để tối ưu thời gian di chuyển.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tâm linh và khám phá lịch sử Điện Biên Phủ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-23",
+      "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
+      "estimated_cost": 0,
+      "reason": "Tham quan bảo tàng để tìm hiểu về lịch sử hào hùng của Điện Biên Phủ. Không có thông tin giá vé, ước tính miễn phí hoặc phí rất thấp."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-895",
+      "place_name": "Di tích đồi Him Lam",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử quan trọng, địa điểm thích hợp cho người lớn tuổi vì không yêu cầu đi bộ quá nhiều."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1974",
+      "place_name": "Nhà hàng Song Hỷ",
+      "estimated_cost": 300000,
+      "reason": "Nhà hàng gần trung tâm thành phố, thuận tiện di chuyển. Ước tính chi phí bữa trưa cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-936",
+      "place_name": "Đồi C1",
+      "estimated_cost": 0,
+      "reason": "Tham quan cứ điểm lịch sử, tìm hiểu thêm về chiến dịch Điện Biên Phủ. Không có thông tin giá vé, ước tính miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-1968",
+      "place_name": "Nhà hàng Điện Biên Phủ",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức ẩm thực địa phương, đặc biệt là món lẩu cá sông danh tiếng. Ước tính chi phí bữa tối cho 3 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 600000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm di tích lịch sử và cảnh quan nhẹ nhàng trong khu vực Thành phố Điện Biên Phủ, phù hợp với người lớn tuổi. Các bữa ăn được sắp xếp tại các nhà hàng có món ăn địa phương. Chi phí ước tính không bao gồm đồ uống hoặc các chi phí cá nhân khác. Tổng chi phí nằm trong ngân sách cho phép. Đã giảm số lượng hoạt động để đảm bảo nhịp độ thong thả."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

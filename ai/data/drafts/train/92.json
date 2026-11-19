@@ -1,0 +1,166 @@
+{
+ "scenario_id": 92,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.4,
+ "itinerary": {
+  "title": "Lịch trình du lịch Phú Thọ 3 ngày khám phá văn hóa và thiên nhiên",
+  "summary": "Chuyến đi 3 ngày 2 đêm tại Phú Thọ và các khu vực lân cận, tập trung khám phá văn hóa dân tộc, trải nghiệm thiên nhiên hùng vĩ và các hoạt động leo núi, trekking phù hợp cho gia đình có trẻ nhỏ. Ngân sách vừa phải, lịch trình cân đối.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa Mai Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp yên bình của thung lũng, chụp ảnh và tìm hiểu văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2370",
+      "place_name": "Nhà hàng Hợp Thủy",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức các món ăn địa phương tại nhà hàng có không gian rộng rãi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-702",
+      "place_name": "Bản Pom Coọng",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng văn hóa, tìm hiểu đời sống của người dân tộc Thái, mua sắm đồ thủ công."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-684",
+      "place_name": "Nhà trưng bày hiện vật, cổ vật văn hoá Thái",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu sâu hơn về văn hóa truyền thống của dân tộc Thái qua các hiện vật."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2344",
+      "place_name": "Nhà hàng Thúy Nga",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối ấm cúng với các món ăn bình dân, ngon miệng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thám hiểm hang động và cảnh quan thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-706",
+      "place_name": "Hang Chiều",
+      "estimated_cost": 80000,
+      "reason": "Leo núi, khám phá hang động với vẻ đẹp lung linh khi có ánh sáng chiếu vào. Giá vé ước tính 20,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2345",
+      "place_name": "Quán 3 chị em",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức các món ăn dân dã, đặc sản Hòa Bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-319",
+      "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
+      "estimated_cost": 0,
+      "reason": "Tiếp tục hành trình khám phá hang động, tìm hiểu lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-703",
+      "place_name": "Bản Văn Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan bản làng xinh đẹp, chụp ảnh và thư giãn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2371",
+      "place_name": "Lẩu nướng Hải Cẩm",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức lẩu nướng BBQ với các món ăn ngon."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình về Đất Tổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-523",
+      "place_name": "Đền Quốc mẫu Âu Cơ",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền Quốc mẫu Âu Cơ, tìm hiểu về lịch sử và văn hóa dân tộc. Địa điểm này ở Phú Thọ, phù hợp với yêu cầu của khách."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2349",
+      "place_name": "Nhà hàng Thuấn Mơ",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức đặc sản núi rừng tại nhà hàng địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-682",
+      "place_name": "Lũng Vân",
+      "estimated_cost": 0,
+      "reason": "Khám phá nóc nhà xứ Mường với cảnh sắc thiên nhiên hùng vĩ và văn hóa Mường cổ xưa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2352",
+      "place_name": "Cá nướng đồ",
+      "estimated_cost": 650000,
+      "reason": "Thưởng thức món cá nướng đặc trưng của vùng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3830000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa và thiên nhiên ở Mai Châu (Hòa Bình) và Phú Thọ. Các bữa ăn được sắp xếp tại các nhà hàng địa phương. Chi phí ước tính chưa bao gồm chi phí di chuyển giữa các khu vực và các chi phí phát sinh khác. Đảm bảo di chuyển giữa các điểm cùng khu vực để tiết kiệm thời gian."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

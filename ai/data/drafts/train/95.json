@@ -1,0 +1,121 @@
+{
+ "scenario_id": 95,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 25.0,
+ "itinerary": {
+  "title": "Hành trình khám phá Cao Bằng",
+  "summary": "Chuyến đi 3 ngày 2 đêm khám phá lịch sử và văn hóa Cao Bằng dành cho gia đình 4 người, với lịch trình thong thả, tập trung vào các di tích lịch sử và thưởng thức ẩm thực địa phương. Ngân sách dự kiến 6.300.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử tại Thành phố Cao Bằng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-871",
+      "place_name": "Di tích Hoàng Đình Giong",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2110",
+      "place_name": "Bún hải sản Quảng Ninh",
+      "estimated_cost": 350000,
+      "reason": "Bữa tối cho 4 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình về Pác Bó và chiến khu xưa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-565",
+      "place_name": "Di tích Pắc Bó",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan cho 4 người (ước tính 100.000/người lớn, trẻ em miễn phí hoặc giá ưu đãi)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-870",
+      "place_name": "Khu di tích anh hùng liệt sỹ Kim Đồng",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2082",
+      "place_name": "Hạt Dẻ Quán",
+      "estimated_cost": 500000,
+      "reason": "Bữa tối cho 4 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Dấu ấn chiến dịch biên giới và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-872",
+      "place_name": "Khu di tích Chủ tịch Hồ Chí Minh với chiến dịch biên giới 1950",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan cho 4 người (ước tính 100.000/người lớn, trẻ em miễn phí hoặc giá ưu đãi)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-281",
+      "place_name": "Khu di tích Đông Khê",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2097",
+      "place_name": "Phở thịt nướng Cao Bằng",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối chia tay cho 4 người (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1950000,
+  "notes": [
+   "Lịch trình này tập trung vào các di tích lịch sử và văn hóa, phù hợp với gia đình có trẻ nhỏ và muốn đi thong thả. Chi phí ước tính chưa bao gồm vé máy bay/xe di chuyển đến Cao Bằng, khách sạn, chi phí cá nhân và các hoạt động tự túc khác. Nên kiểm tra lại giờ mở cửa của các địa điểm trước khi đi. Có thể điều chỉnh thứ tự các điểm tham quan tùy thuộc vào vị trí khách sạn và thời gian di chuyển thực tế."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

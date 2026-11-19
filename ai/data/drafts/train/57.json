@@ -1,0 +1,88 @@
+{
+ "scenario_id": 57,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 24.8,
+ "itinerary": {
+  "title": "Khám phá Cần Thơ Lịch Sử",
+  "summary": "Hành trình 2 ngày khám phá Cần Thơ dành cho gia đình 2 người lớn và 2 trẻ nhỏ, tập trung vào các di tích lịch sử và văn hóa. Lịch trình được thiết kế để tối ưu hóa thời gian di chuyển và đảm bảo chi phí trong khoảng 1.800.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và văn hóa Cần Thơ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-145",
+      "place_name": "Nhà cổ Bình Thủy",
+      "estimated_cost": 100000,
+      "reason": "Vé tham quan nhà cổ cho 4 người (ước tính giá vé trẻ em bằng 50% người lớn). Gia đình có thể tìm hiểu về kiến trúc cổ và lịch sử của ngôi nhà."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-358",
+      "place_name": "Chùa Nam Nhã",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa chiền, tìm hiểu về kiến trúc và văn hóa Phật giáo. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2611",
+      "place_name": "Quán Đối Chứng",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối với các món đặc sản miền Tây cho cả gia đình. Ước tính chi phí dựa trên giá trung bình của nhà hàng cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá di tích và thiên nhiên Hậu Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-666",
+      "place_name": "Di tích lịch sử quốc gia đặc biệt Chiến thắng Chương Thiện",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử kháng chiến hào hùng của dân tộc. Miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-REST-2149",
+      "place_name": "Nhà hàng Tiến Thơ",
+      "estimated_cost": 500000,
+      "reason": "Bữa trưa với các món ăn đặc sản Hậu Giang. Nhà hàng nằm cùng khu vực với di tích lịch sử, giúp tiết kiệm thời gian di chuyển. Ước tính chi phí cho 4 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2609",
+      "place_name": "Nhà hàng Tân Hậu Giang",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối cuối hành trình với các món ăn đặc trưng Hậu Giang. Nhà hàng nằm cùng khu vực với bữa trưa, giúp tối ưu hóa việc di chuyển. Ước tính chi phí cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1500000,
+  "notes": [
+   "Lịch trình này tập trung vào các di tích lịch sử và văn hóa, đồng thời có các điểm đến thiên nhiên. Chi phí ước tính bao gồm vé tham quan và các bữa ăn chính. Có thể điều chỉnh các nhà hàng hoặc món ăn để phù hợp hơn với ngân sách. Nên kiểm tra lại giá vé và giờ mở cửa của các điểm tham quan trước khi đi. Lịch trình ngày 2 tập trung vào khu vực Thành phố Vị Thanh để giảm thiểu thời gian di chuyển."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

@@ -1,0 +1,157 @@
+{
+ "scenario_id": 101,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.6,
+ "itinerary": {
+  "title": "Chuyến đi tâm linh và ẩm thực địa phương tại Khánh Hòa 3 ngày 2 đêm",
+  "summary": "Chuyến đi khám phá văn hóa Chăm pa, chùa chiền tâm linh và thưởng thức ẩm thực đặc sắc của Khánh Hòa trong 3 ngày 2 đêm, phù hợp cho một người du lịch với ngân sách tiết kiệm.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản Chăm pa và văn hóa địa phương tại Phan Rang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-901",
+      "place_name": "Tháp Pô Klông Garai",
+      "estimated_cost": 20000,
+      "reason": "Giá vé tham quan 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-488",
+      "place_name": "Nhà Hàng Phong Ký",
+      "estimated_cost": 150000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, ước tính cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-892",
+      "place_name": "Bảo tàng Ninh Thuận",
+      "estimated_cost": 0,
+      "reason": "Tham quan bảo tàng, miễn phí vào cửa (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-475",
+      "place_name": "Cuban Bar and Grill",
+      "estimated_cost": 200000,
+      "reason": "Bữa tối tại nhà hàng với các món ăn đa dạng, ước tính cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tâm linh và thư giãn tại Nha Trang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 30000,
+      "reason": "Giá vé tham quan 1 người."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:45",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Tham quan nhà thờ, miễn phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1036",
+      "place_name": "Quán nhậu 126",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa với ẩm thực địa phương bình dân, ước tính cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 100000,
+      "reason": "Vé tắm bùn/khoáng cơ bản cho 1 người (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-1030",
+      "place_name": "Hải sản bình dân 9999",
+      "estimated_cost": 150000,
+      "reason": "Bữa tối hải sản tươi ngon, ước tính cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá thiên nhiên và làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa, miễn phí vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 50000,
+      "reason": "Vé vào cổng và trải nghiệm cho 1 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-AREA-10",
+      "place_name": "Vườn quốc gia Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Tham quan cảnh quan thiên nhiên, miễn phí vào cửa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-1045",
+      "place_name": "Nhà Hàng Cây Dừa",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa với các món ăn gia đình, ước tính cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tâm linh, văn hóa và ẩm thực địa phương. Chi phí di chuyển giữa các địa điểm trong ngày không được tính trong ngân sách này. Nên ưu tiên di chuyển bằng xe máy hoặc taxi để tiết kiệm thời gian và chi phí. Các chi phí ước tính có thể thay đổi tùy thuộc vào thời điểm và lựa chọn cá nhân."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "scenario_id": 118,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 14.0,
+ "itinerary": {
+  "title": "Hành trình khám phá Quảng Ngãi: Lịch sử và Thiên nhiên",
+  "summary": "Chuyến đi 2 ngày 1 đêm tại Quảng Ngãi dành cho gia đình 4 người (2 người lớn, 2 trẻ em) với ngân sách khoảng 4.2 triệu VND, tập trung vào các điểm tham quan lịch sử và thiên nhiên. Lịch trình được thiết kế để tối ưu hóa việc di chuyển giữa các khu vực và đảm bảo trải nghiệm trọn vẹn cho cả gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và vẻ đẹp biển cả",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-918",
+      "place_name": "Bảo tàng Tổng hợp tỉnh Quảng Ngãi",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, văn hóa địa phương. Miễn phí vé vào cửa cho trẻ em và người lớn theo quy định chung."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-919",
+      "place_name": "Bãi biển Mỹ Khê",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, vui chơi trên bãi biển đẹp. Miễn phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-605",
+      "place_name": "Cơm gà Cô Nguyệt",
+      "estimated_cost": 700000,
+      "reason": "Ăn tối với các món đặc sản địa phương. Ước tính chi phí cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-187",
+      "place_name": "Di tích lịch sử Sơn Mỹ",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tưởng niệm, giáo dục về lịch sử. Miễn phí vé vào cửa."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá non nước và cảnh quan hùng vĩ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1275",
+      "place_name": "Núi Thiên Ấn",
+      "estimated_cost": 0,
+      "reason": "Leo núi, ngắm cảnh, tham quan chùa. Miễn phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:30",
+      "place_id": "VNT-REST-604",
+      "place_name": "Bún đậu mắm tôm Quảng Ngãi",
+      "estimated_cost": 500000,
+      "reason": "Ăn trưa với món bún đậu hấp dẫn. Ước tính chi phí cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-923",
+      "place_name": "Thạch Ky điếu tẩu",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan ghềnh đá độc đáo ven biển. Miễn phí vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-605",
+      "place_name": "Cơm gà Cô Nguyệt",
+      "estimated_cost": 700000,
+      "reason": "Ăn tối với các món đặc sản địa phương. Ước tính chi phí cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1900000,
+  "notes": [
+   "Ngân sách 4.200.000 VND. Tổng chi phí ước tính cho ăn uống là 1.900.000 VND. Ngân sách còn lại cho các chi phí phát sinh hoặc mua sắm là 2.300.000 VND. Lịch trình này tập trung chủ yếu vào các địa điểm miễn phí vé vào cửa để tối ưu chi phí. Các nhà hàng được chọn có mức giá trung bình, phù hợp với gia đình có trẻ nhỏ. Nên kiểm tra giờ mở cửa cụ thể của từng địa điểm trước khi đến. Lịch trình đã được điều chỉnh để giảm thiểu di chuyển giữa các khu vực, đảm bảo trải nghiệm tốt hơn."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Auto-repaired clean"
+ }
+}

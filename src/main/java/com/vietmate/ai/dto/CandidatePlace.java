@@ -6,7 +6,7 @@ import java.util.Map;
 
 /**
  * One candidate place passed into the fine-tuned AI itinerary prompt (GBR-04, API-01).
- * Matches {@code candidate_view(p)} in {@code experiments/itinerary-finetune/common.py}.
+ * Matches {@code candidate_view(p)} in {@code ai/common.py}.
  */
 public record CandidatePlace(
         String placeId,

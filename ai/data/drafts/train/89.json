@@ -1,0 +1,106 @@
+{
+ "scenario_id": 89,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.5,
+ "itinerary": {
+  "title": "Chuyến đi Vĩnh Long 2 ngày 1 đêm: Khám phá Văn hóa & Thiên nhiên Miền Tây",
+  "summary": "Chuyến đi 2 ngày 1 đêm khám phá văn hóa, thiên nhiên Vĩnh Long, với các hoạt động tham quan bảo tàng, chùa cổ và trải nghiệm cuộc sống sông nước miền Tây. Lịch trình vừa phải, phù hợp cho 1 người, tổng chi phí dự kiến trong ngân sách 1.400.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và Cuộc sống sông nước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1070",
+      "place_name": "Chợ nổi Trà Ôn",
+      "estimated_cost": 50000,
+      "reason": "Khám phá văn hóa chợ nổi đặc trưng miền Tây. Chi phí ước tính cho trải nghiệm và mua sắm nhỏ."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-1071",
+      "place_name": "Chùa cổ Long An",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính, tìm hiểu kiến trúc và lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1084",
+      "place_name": "Hải sản Hùng Biển",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức hải sản tươi ngon, đặc trưng của vùng sông nước. Ước tính cho 1 người. Nhà hàng này có chi nhánh ở Vĩnh Long."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-515",
+      "place_name": "Cù Lao An Bình và Bình Hòa Phước",
+      "estimated_cost": 50000,
+      "reason": "Tham quan, ngắm cảnh hoàng hôn trên cù lao. Chi phí ước tính cho di chuyển."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-1084",
+      "place_name": "Hải sản Hùng Biển",
+      "estimated_cost": 200000,
+      "reason": "Ăn tối tại nhà hàng địa phương, thưởng thức đặc sản."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm miệt vườn và văn hóa nhà xưa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1073",
+      "place_name": "Khu du lịch Vinh Sang",
+      "estimated_cost": 100000,
+      "reason": "Tham gia các hoạt động vui chơi, trải nghiệm miệt vườn tại khu du lịch sinh thái. Chi phí ước tính cho vé vào cửa/một số hoạt động."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1084",
+      "place_name": "Hải sản Hùng Biển",
+      "estimated_cost": 200000,
+      "reason": "Ăn trưa tại nhà hàng địa phương trước khi tiếp tục hành trình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1074",
+      "place_name": "Khu Sinh thái Nhà Xưa",
+      "estimated_cost": 50000,
+      "reason": "Tham quan nhà cổ, tìm hiểu kiến trúc và lối sống xưa. Chi phí ước tính cho vé vào cửa."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 850000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan văn hóa và thiên nhiên tại Vĩnh Long, phù hợp với sở thích của khách. Các bữa ăn được sắp xếp tại nhà hàng địa phương để thưởng thức đặc sản. Chi phí ước tính cho các bữa ăn có thể thay đổi tùy thuộc vào lựa chọn món ăn. Vĩnh Long không có địa điểm leo núi/trekking trong danh sách ứng viên."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

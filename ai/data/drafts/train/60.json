@@ -1,0 +1,73 @@
+{
+ "scenario_id": 60,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 4.1,
+ "itinerary": {
+  "title": "Lịch trình 1 ngày khám phá Sa Pa - Lào Cai",
+  "summary": "Tận hưởng một ngày yên bình và khám phá văn hóa địa phương tại Sa Pa, Lào Cai, với các điểm tham quan thiên nhiên và ẩm thực đặc sắc, phù hợp cho gia đình có trẻ nhỏ.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp Sa Pa và ẩm thực địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-249",
+      "place_name": "Làng Cát Cát ở Sa Pa",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-215",
+      "place_name": "Nhà hàng Quang Dũng",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng ấm cúng, phù hợp cho gia đình. Ước tính chi phí 150.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-167",
+      "place_name": "Núi Hàm Rồng",
+      "estimated_cost": 0,
+      "reason": "Ngắm toàn cảnh Sa Pa, nhiều hoa đẹp, phù hợp gia đình. Miễn phí vé vào cửa (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
+      "estimated_cost": 0,
+      "reason": "Không gian thiên nhiên yên tĩnh, phù hợp nghỉ dưỡng. Miễn phí vé vào cửa (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-864",
+      "place_name": "Sapa Lotus Restaurant",
+      "estimated_cost": 700000,
+      "reason": "Không gian sang trọng, ấm cúng. Ước tính chi phí 175.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1300000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan tại Sa Pa để giảm thời gian di chuyển. Các chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn thực đơn và hoạt động cụ thể. Nên kiểm tra giờ mở cửa và giá vé chính xác trước chuyến đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

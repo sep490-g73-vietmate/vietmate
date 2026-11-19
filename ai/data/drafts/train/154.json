@@ -1,0 +1,115 @@
+{
+ "scenario_id": 154,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.1,
+ "itinerary": {
+  "title": "Lịch trình du lịch Nghệ An 2 ngày 1 đêm cho gia đình",
+  "summary": "Lịch trình 2 ngày 1 đêm tại Nghệ An, tập trung vào văn hóa, lịch sử và ẩm thực địa phương, phù hợp với bố mẹ lớn tuổi. Các điểm tham quan được chọn lọc kỹ lưỡng để đảm bảo lịch trình vừa phải, không quá sức và di chuyển thuận tiện.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình về nguồn và khám phá văn hóa xứ Nghệ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1002",
+      "place_name": "Cụm di tích Hoàng Trù",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí, liền kề Làng Sen."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-447",
+      "place_name": "Nhà hàng Làng Việt",
+      "estimated_cost": 300000,
+      "reason": "Nhà hàng phù hợp cho gia đình, ước tính chi phí cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-297",
+      "place_name": "Khu du lịch núi Quyết",
+      "estimated_cost": 0,
+      "reason": "Tham quan, đi dạo, ngắm cảnh. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-149",
+      "place_name": "Nhà hàng Vườn Đá",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng nổi tiếng với hải sản, ước tính chi phí cho 3 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá di tích lịch sử và thư giãn bên biển",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-387",
+      "place_name": "Khu di tích lịch sử Truông Bồn",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1353",
+      "place_name": "Nhà hàng Hành Hiệp",
+      "estimated_cost": 350000,
+      "reason": "Nhà hàng gần biển, thuận tiện cho bữa trưa. Ước tính chi phí cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-509",
+      "place_name": "Bãi biển Cửa Lò",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, đi dạo trên bãi biển. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1350",
+      "place_name": "Nhà hàng Lan Châu",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức hải sản tại nhà hàng nổi tiếng ở Cửa Lò. Ước tính chi phí cho 3 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1500000,
+  "notes": [
+   "Lịch trình được thiết kế để phù hợp với người lớn tuổi, đảm bảo thời gian nghỉ ngơi hợp lý và di chuyển giữa các khu vực không quá xa. Các hoạt động leo núi/trekking được hạn chế để tránh quá sức cho bố mẹ. Ngân sách 1,8 triệu VND là đủ cho các bữa ăn và tham quan."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "scenario_id": 27,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "3 ngày nghỉ dưỡng gia đình thong thả tại Hà Nội",
+  "summary": "Lịch trình nhẹ nhàng cho gia đình có trẻ nhỏ tham quan di tích lịch sử, bảo tàng và vui chơi công viên nước.",
+  "total_days": 3,
+  "total_estimated_cost": 2100000,
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thong dong dạo bước trái tim thủ đô",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "10:30",
+      "estimated_cost": 60000,
+      "reason": "Cả nhà cùng đi cầu Thê Húc đỏ son vào viếng đền Ngọc Sơn cổ kính."
+     },
+     {
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "session": "MORNING",
+      "start_time": "10:45",
+      "end_time": "11:30",
+      "estimated_cost": 0,
+      "reason": "Check-in bên ngoài công trình kiến trúc biểu tượng của thủ đô."
+     },
+     {
+      "place_id": "VNT-REST-1407",
+      "place_name": "Nhà Hàng Long Đình",
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức dimsum và món ăn gia đình ấm cúng."
+     },
+     {
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu nét đẹp truyền thống và trang phục phụ nữ các dân tộc."
+     },
+     {
+      "place_id": "VNT-REST-1411",
+      "place_name": "Green Tangerine",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "estimated_cost": 500000,
+      "reason": "Bữa tối ấm cúng cùng gia đình trong lòng phố cổ."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thế giới động vật và mỹ thuật",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-357",
+      "place_name": "Vườn thú Hà Nội",
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "estimated_cost": 60000,
+      "reason": "Các bé thỏa thích ngắm nhìn các loài động vật hoang dã đáng yêu."
+     },
+     {
+      "place_id": "VNT-REST-176",
+      "place_name": "Nhà hàng GimBab Hàn Quốc",
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa ngon miệng với kimbap và cơm trộn hợp khẩu vị trẻ em."
+     },
+     {
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "estimated_cost": 80000,
+      "reason": "Chiêm ngưỡng những kiệt tác nghệ thuật hội họa Việt Nam."
+     },
+     {
+      "place_id": "VNT-REST-1639",
+      "place_name": "Bò King Beefsteak",
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "estimated_cost": 420000,
+      "reason": "Thưởng thức món bít tết bò nóng hổi thơm ngon."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Vui chơi giải trí công viên nước",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-573",
+      "place_name": "Công viên Thiên đường Bảo Sơn",
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:30",
+      "estimated_cost": 0,
+      "reason": "Khám phá thủy cung và tổ hợp vui chơi sinh thái hấp dẫn."
+     },
+     {
+      "place_id": "VNT-REST-178",
+      "place_name": "Aozora Sushi",
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "estimated_cost": 0,
+      "reason": "Bữa trưa sushi thanh nhẹ cho cả nhà."
+     }
+    ]
+   }
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "scenario_id": 37,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 20.9,
+ "itinerary": {
+  "title": "Một Ngày Khám Phá Lịch Sử Nghệ An",
+  "summary": "Chuyến đi một ngày khám phá các di tích lịch sử tại Nghệ An, phù hợp cho người lớn tuổi, với nhịp độ thong thả và ngân sách khoảng 0.9 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu Ấn Lịch Sử Quê Bác",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê nội của Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1002",
+      "place_name": "Cụm di tích Hoàng Trù",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê ngoại của Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1004",
+      "place_name": "Di tích Mộ bà Hoàng Thị Loan",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm mộ thân mẫu Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-445",
+      "place_name": "Nhà hàng Việt Đức",
+      "estimated_cost": 600000,
+      "reason": "Bữa trưa cho 3 người lớn, ước tính dựa trên phân khúc nhà hàng tầm trung (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2665",
+      "place_name": "Nhà hàng Suối Mơ Nghệ An",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối cho 3 người lớn, không gian sang trọng, lịch lãm (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Lịch trình tập trung vào các địa điểm lịch sử và văn hóa tại Thành phố Vinh và khu vực lân cận để giảm thiểu di chuyển. Đảm bảo sự thong thả, phù hợp với người lớn tuổi."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Trimmed 6th activity for relaxed pace"
+ }
+}

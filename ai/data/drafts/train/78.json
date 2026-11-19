@@ -1,0 +1,106 @@
+{
+ "scenario_id": 78,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 7.5,
+ "itinerary": {
+  "title": "Lịch trình du lịch Hà Tĩnh 2 ngày: Văn hóa, chụp ảnh và thư giãn",
+  "summary": "Khám phá Hà Tĩnh với lịch trình 2 ngày tập trung vào văn hóa, di tích lịch sử và cảnh quan thiên nhiên, phù hợp cho người thích chụp ảnh và muốn đi thong thả với ngân sách thấp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di tích lịch sử và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-163",
+      "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2573",
+      "place_name": "Nhà hàng Thành Công",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, gần khu di tích Đồng Lộc. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-990",
+      "place_name": "Chùa Hương Tích",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ trên núi Hồng Lĩnh, cảnh đẹp phù hợp chụp ảnh. Không có thông tin vé, ước tính 0 VND cho vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-2571",
+      "place_name": "Nhà hàng Nhà Tôi",
+      "estimated_cost": 100000,
+      "reason": "Bữa tối với ẩm thực địa phương. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thư giãn bên biển và tìm hiểu văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-121",
+      "place_name": "Khu lưu niệm cụ Nguyễn Du",
+      "estimated_cost": 0,
+      "reason": "Tham quan khu lưu niệm danh nhân văn hóa. Không có thông tin vé, ước tính 0 VND cho vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2567",
+      "place_name": "Nhà hàng Biển Quê",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa với các món ăn biển. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-458",
+      "place_name": "Bãi biển Xuân Thành",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, chụp ảnh tại bãi biển. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-2144",
+      "place_name": "Nhà hàng Đại hương Biển",
+      "estimated_cost": 100000,
+      "reason": "Bữa tối cuối cùng tại Hà Tĩnh. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 400000,
+  "notes": [
+   "Lịch trình được thiết kế thong thả, tập trung vào các điểm văn hóa, lịch sử và thiên nhiên để chụp ảnh. Chi phí ước tính cho các bữa ăn là 100,000 VND/bữa/người. Các địa điểm tham quan không có thông tin vé được tính là miễn phí hoặc chi phí rất thấp. Ngân sách còn lại có thể dùng cho chi phí đi lại (xe ôm/taxi) hoặc mua sắm nhỏ."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

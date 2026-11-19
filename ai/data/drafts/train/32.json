@@ -1,0 +1,130 @@
+{
+ "scenario_id": 32,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 8.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Quảng Trị 3 ngày: Lịch sử và làng nghề",
+  "summary": "Chuyến đi 3 ngày 2 đêm tại Quảng Trị, tập trung vào các di tích lịch sử hào hùng và trải nghiệm văn hóa làng nghề truyền thống, phù hợp cho bố mẹ lớn tuổi với lịch trình nhẹ nhàng, không di chuyển quá nhiều giữa các khu vực. Tổng chi phí ước tính dưới 13.5 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Về nguồn: Dấu ấn lịch sử Vĩ tuyến 17",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-272",
+      "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không mất phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-70",
+      "place_name": "Nhà hàng LỬA VIỆT",
+      "estimated_cost": 1000000,
+      "reason": "Bữa trưa với ẩm thực đồng quê, ước tính 300.000 - 400.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-443",
+      "place_name": "Địa đạo Vịnh Mốc",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không mất phí vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-59",
+      "place_name": "Nhà hàng Đồng Nội",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối với các món ăn truyền thống, ước tính 300.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hồi ức chiến trường và Làng nghề cổ kính",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-78",
+      "place_name": "Nghĩa trang liệt sĩ Trường Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không mất phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2558",
+      "place_name": "Nhà hàng Ý Hằng",
+      "estimated_cost": 900000,
+      "reason": "Bữa trưa với các món ăn địa phương, ước tính 300.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-966",
+      "place_name": "Làng cổ Bích La",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng cổ, không mất phí vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-70",
+      "place_name": "Nhà hàng LỬA VIỆT",
+      "estimated_cost": 1000000,
+      "reason": "Bữa tối với ẩm thực đồng quê, ước tính 300.000 - 400.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Biển xanh và kết thúc hành trình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-136",
+      "place_name": "Bãi biển Cửa Tùng",
+      "estimated_cost": 0,
+      "reason": "Tham quan, nghỉ ngơi tại bãi biển, không mất phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2558",
+      "place_name": "Nhà hàng Ý Hằng",
+      "estimated_cost": 900000,
+      "reason": "Bữa trưa trước khi khởi hành về, ước tính 300.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4700000,
+  "notes": [
+   "Lịch trình này tập trung vào các di tích lịch sử và làng nghề, phù hợp với yêu cầu của khách hàng về việc đưa bố mẹ lớn tuổi đi cùng. Các địa điểm được sắp xếp theo khu vực địa lý để hạn chế di chuyển. Chi phí ước tính cho các bữa ăn có thể điều chỉnh tùy theo lựa chọn món ăn."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "scenario_id": 172,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 15.6,
+ "itinerary": {
+  "title": "Hành trình khám phá Tuyên Quang yên bình",
+  "summary": "Chuyến đi 2 ngày 1 đêm dành cho cặp đôi khám phá vẻ đẹp yên bình và văn hóa Tuyên Quang, tập trung vào các điểm tham quan thiên nhiên và di tích lịch sử, với các bữa ăn ngon tại các nhà hàng địa phương, đảm bảo tổng chi phí nằm trong ngân sách cho phép.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản và thiên nhiên Huyện Na Hang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-996",
+      "place_name": "Nhà máy Thủy điện Na Hang",
+      "estimated_cost": 0,
+      "reason": "Tham quan công trình thủy điện hùng vĩ và cảnh quan xung quanh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng vẻ đẹp thiên nhiên hùng vĩ của thác Mơ và khu bảo tồn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2154",
+      "place_name": "Nhà hàng Tràng An",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức ẩm thực địa phương đặc sắc của Tuyên Quang với chi phí ước tính cho bữa tối của 2 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tìm về cội nguồn và thưởng ngoạn cảnh đẹp",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu về lịch sử cách mạng tại khu di tích Tân Trào."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:30",
+      "place_id": "VNT-REST-2155",
+      "place_name": "Hẻm Quán - Tuyên Quang",
+      "estimated_cost": 300000,
+      "reason": "Ăn trưa tại Hẻm Quán, một nhà hàng trong khu vực Thành phố Tuyên Quang, chi phí ước tính cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tham quan Bảo tàng tỉnh Tuyên Quang để hiểu thêm về văn hóa và lịch sử địa phương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2157",
+      "place_name": "MỘC Restaurant",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối cuối cùng tại Tuyên Quang, thưởng thức món ăn tại MỘC Restaurant với chi phí ước tính cho 2 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1000000,
+  "notes": [
+   "Chuyến đi tập trung vào các địa điểm có cảnh quan thiên nhiên và giá trị lịch sử, phù hợp với tiêu chí yên tĩnh, nghỉ dưỡng. Lịch trình đã được điều chỉnh để giảm thiểu di chuyển giữa các khu vực. Chi phí ước tính chưa bao gồm vé vào cổng (nếu có) và chi phí di chuyển giữa các địa điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": null
+ }
+}

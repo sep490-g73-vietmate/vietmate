@@ -1,0 +1,106 @@
+{
+ "scenario_id": 102,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.5,
+ "itinerary": {
+  "title": "Hành trình khám phá văn hóa và thiên nhiên Tây Ninh 2 ngày cho bố mẹ",
+  "summary": "Chuyến đi 2 ngày tại Tây Ninh tập trung vào các điểm văn hóa tâm linh, di tích lịch sử và cảnh quan thiên nhiên hùng vĩ, phù hợp cho bố mẹ lớn tuổi với lịch trình thoải mái và chi phí hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa tâm linh và lịch sử Tây Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan. Giờ mở cửa buổi sáng phù hợp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 900000,
+      "reason": "Nhà hàng hải sản tươi ngon, phù hợp cho 3 người với mức giá tầm trung (ước tính 300.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 300000,
+      "reason": "Vé cáp treo khứ hồi lên núi Bà Đen (ước tính 100.000 VND/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-261",
+      "place_name": "Papas' Chicken & Pizza",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng với không gian hiện đại, món ăn đa dạng, phù hợp cho bữa tối (ước tính 200.000 VND/người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá thiên nhiên và di tích lịch sử Tây Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1086",
+      "place_name": "Tháp Chóp Mạt",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử văn hóa, miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1269",
+      "place_name": "Quán ăn đặc sản Thanh Hà",
+      "estimated_cost": 750000,
+      "reason": "Quán ăn đặc sản địa phương với giá cả bình dân, phù hợp cho bữa trưa (ước tính 250.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-485",
+      "place_name": "Vườn quốc gia Lò Gò - Xa Mát",
+      "estimated_cost": 150000,
+      "reason": "Vé tham quan vườn quốc gia (ước tính 50.000 VND/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-414",
+      "place_name": "Nhà hàng Nhật Nguyệt",
+      "estimated_cost": 900000,
+      "reason": "Nhà hàng sân vườn với không gian thư thái và món ăn đồng quê, phù hợp cho bữa tối (ước tính 300.000 VND/người)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3600000,
+  "notes": [
+   "Lịch trình này ưu tiên các điểm tham quan văn hóa, lịch sử và thiên nhiên, phù hợp với người lớn tuổi. Các bữa ăn được sắp xếp tại các nhà hàng địa phương với mức giá hợp lý. Chi phí chưa bao gồm di chuyển giữa các điểm, khách sạn và các chi phí cá nhân khác. Nên di chuyển bằng ô tô hoặc thuê xe riêng để tiện lợi cho bố mẹ."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}
