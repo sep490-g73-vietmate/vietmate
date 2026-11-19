@@ -42,12 +42,17 @@ public class AiModelClient {
     private static final Logger log = LoggerFactory.getLogger(AiModelClient.class);
 
     public static final String GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta";
+    public static final String OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
+    public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
+    public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
     public static final int DEFAULT_TIMEOUT_SECONDS = 60;
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final RestClient restClient;
+    private final String openRouterApiKey;
+    private final String openRouterModel;
     private final String geminiApiKey;
     private final String geminiModel;
     private final String serviceUrl;
@@ -58,6 +63,8 @@ public class AiModelClient {
 
     @Autowired
     public AiModelClient(
+            @Value("${vietmate.openrouter.api-key:}") String openRouterApiKey,
+            @Value("${vietmate.ai.openrouter-model:google/gemini-2.5-flash}") String openRouterModel,
             @Value("${vietmate.gemini.api-key:}") String geminiApiKey,
             @Value("${vietmate.ai.gemini-model:${vietmate.ai.model:gemini-3.8-flash}}") String geminiModel,
             @Value("${vietmate.ai.service-url:}") String serviceUrl,
@@ -66,6 +73,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
             @Value("${vietmate.ai.timeout-seconds:60}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
+                openRouterApiKey, openRouterModel,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
     }
 
@@ -78,7 +86,24 @@ public class AiModelClient {
             String ollamaUrl,
             String ollamaModel,
             int timeoutSeconds) {
+        this(restClient, "", DEFAULT_OPENROUTER_MODEL,
+                geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
+    }
+
+    public AiModelClient(
+            RestClient restClient,
+            String openRouterApiKey,
+            String openRouterModel,
+            String geminiApiKey,
+            String geminiModel,
+            String serviceUrl,
+            String serviceKey,
+            String ollamaUrl,
+            String ollamaModel,
+            int timeoutSeconds) {
         this.restClient = restClient;
+        this.openRouterApiKey = openRouterApiKey == null ? "" : openRouterApiKey.trim();
+        this.openRouterModel = normalizeOpenRouterModel(openRouterModel);
         this.geminiApiKey = geminiApiKey == null ? "" : geminiApiKey.trim();
         this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-3.8-flash" : geminiModel.trim();
         this.serviceUrl = serviceUrl == null ? "" : serviceUrl.trim().replaceAll("/+$", "");
@@ -86,6 +111,24 @@ public class AiModelClient {
         this.ollamaUrl = ollamaUrl == null ? "" : ollamaUrl.trim().replaceAll("/+$", "");
         this.ollamaModel = (ollamaModel == null || ollamaModel.isBlank()) ? "vietmate-itinerary" : ollamaModel.trim();
         this.timeoutSeconds = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
+    }
+
+    public static String normalizeOpenRouterModel(String model) {
+        if (model == null || model.isBlank()) {
+            return DEFAULT_OPENROUTER_MODEL;
+        }
+        String trimmed = model.trim();
+        if (trimmed.contains("/")) {
+            return trimmed;
+        }
+        String lower = trimmed.toLowerCase();
+        if (lower.contains("lite")) {
+            return FALLBACK_OPENROUTER_MODEL;
+        }
+        if (lower.startsWith("gemini-")) {
+            return DEFAULT_OPENROUTER_MODEL;
+        }
+        return "google/" + trimmed;
     }
 
     private static RestClient buildDefaultRestClient(int timeoutSeconds) {
@@ -97,7 +140,7 @@ public class AiModelClient {
     }
 
     public boolean isConfigured() {
-        return !serviceUrl.isBlank() || !ollamaUrl.isBlank() || !geminiApiKey.isBlank();
+        return !serviceUrl.isBlank() || !ollamaUrl.isBlank() || !openRouterApiKey.isBlank() || !geminiApiKey.isBlank();
     }
 
     public int timeoutSeconds() {
@@ -212,26 +255,36 @@ public class AiModelClient {
     }
 
     /**
-     * Executes one chat completion against Ollama (if configured) or Gemini API, retrying once on failure
-     * (MAX_ATTEMPTS = 2, timeout = 60s per attempt).
+     * Executes one chat completion against Ollama (if configured), OpenRouter (if configured), or Gemini API,
+     * retrying once on failure (MAX_ATTEMPTS = 2, timeout = 60s per attempt).
      */
     public String chatWithRetry(List<ChatMessage> messages) {
-        if (ollamaUrl.isBlank()) {
-            // callGemini already attempts the primary model plus fallback model (2 attempts total)
-            return callGemini(messages);
+        if (!ollamaUrl.isBlank()) {
+            AiServiceException lastException = null;
+            for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+                try {
+                    return callOllama(messages);
+                } catch (Exception e) {
+                    lastException = (e instanceof AiServiceException ase)
+                            ? ase
+                            : new AiServiceException("AI call attempt " + attempt + " failed: " + e.getMessage(), e);
+                    log.warn("AI model call attempt {}/{} failed: {}", attempt, MAX_ATTEMPTS, e.getMessage());
+                }
+            }
+            throw lastException != null ? lastException : new AiServiceException("AI model failed after " + MAX_ATTEMPTS + " attempts");
         }
-        AiServiceException lastException = null;
-        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+        if (!openRouterApiKey.isBlank()) {
             try {
-                return callOllama(messages);
-            } catch (Exception e) {
-                lastException = (e instanceof AiServiceException ase)
-                        ? ase
-                        : new AiServiceException("AI call attempt " + attempt + " failed: " + e.getMessage(), e);
-                log.warn("AI model call attempt {}/{} failed: {}", attempt, MAX_ATTEMPTS, e.getMessage());
+                return callOpenRouter(messages);
+            } catch (AiServiceException e) {
+                if (!geminiApiKey.isBlank()) {
+                    log.warn("OpenRouter failed ({}), falling back to Gemini direct API", e.getMessage());
+                    return callGemini(messages);
+                }
+                throw e;
             }
         }
-        throw lastException != null ? lastException : new AiServiceException("AI model failed after " + MAX_ATTEMPTS + " attempts");
+        return callGemini(messages);
     }
 
     @SuppressWarnings("unchecked")
@@ -313,6 +366,63 @@ public class AiModelClient {
         } catch (RestClientException e) {
             throw new AiServiceException("Ollama call failed: " + e.getMessage(), e);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private String callOpenRouter(List<ChatMessage> messages) {
+        if (openRouterApiKey.isBlank()) {
+            throw new AiServiceException("OPEN_ROUTER_KEY is not set");
+        }
+        List<Map<String, String>> oaMsgs = new ArrayList<>();
+        oaMsgs.add(Map.of("role", "system", "content", AiPromptBuilder.SYSTEM_PROMPT));
+        for (ChatMessage m : messages) {
+            String role = "model".equalsIgnoreCase(m.role()) ? "assistant" : m.role();
+            oaMsgs.add(Map.of("role", role, "content", m.text()));
+        }
+
+        List<String> modelChain = new ArrayList<>();
+        modelChain.add(openRouterModel);
+        if (!modelChain.contains(FALLBACK_OPENROUTER_MODEL)) {
+            modelChain.add(FALLBACK_OPENROUTER_MODEL);
+        }
+
+        AiServiceException lastErr = null;
+        for (String modelName : modelChain) {
+            Map<String, Object> body = Map.of(
+                    "model", modelName,
+                    "messages", oaMsgs,
+                    "temperature", 0.4,
+                    "response_format", Map.of("type", "json_object")
+            );
+            try {
+                Map<String, Object> res = restClient.post()
+                        .uri(OPENROUTER_CHAT_URL)
+                        .header("Authorization", "Bearer " + openRouterApiKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .body(body)
+                        .retrieve()
+                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+                if (res == null || !(res.get("choices") instanceof List<?> choices) || choices.isEmpty()) {
+                    throw new AiServiceException("OpenRouter returned no choices");
+                }
+                Object firstChoice = choices.get(0);
+                if (!(firstChoice instanceof Map<?, ?> choiceMap)
+                        || !(choiceMap.get("message") instanceof Map<?, ?> msgMap)) {
+                    throw new AiServiceException("OpenRouter choice has no message");
+                }
+                Object content = msgMap.get("content");
+                if (content == null || content.toString().isBlank()) {
+                    throw new AiServiceException("OpenRouter returned empty content");
+                }
+                return content.toString();
+            } catch (Exception e) {
+                lastErr = (e instanceof AiServiceException ase)
+                        ? ase
+                        : new AiServiceException("OpenRouter API call (" + modelName + ") failed: " + e.getMessage(), e);
+                log.debug("OpenRouter model '{}' failed ({}), trying next fallback if available", modelName, e.getMessage());
+            }
+        }
+        throw lastErr != null ? lastErr : new AiServiceException("All OpenRouter models failed");
     }
 
     @SuppressWarnings("unchecked")
