@@ -21,6 +21,19 @@ public class AdBanner {
     @Column(name = "placement", nullable = false, length = 20)
     private AdEnums.Placement placement;
 
+    /** Province / city where the banner shows (UC136); null = nationwide. */
+    @Column(name = "target_province", length = 100)
+    private String targetProvince;
+
+    @Column(name = "terms_accepted_at", nullable = false)
+    private LocalDateTime termsAcceptedAt;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
+
     @Column(name = "title", nullable = false, length = 100)
     private String title;
 
@@ -70,6 +83,23 @@ public class AdBanner {
     @Column(name = "pending_target_url", length = 500)
     private String pendingTargetUrl;
 
+    @PrePersist
+    void onCreate() {
+        LocalDateTime now = LocalDateTime.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    public String getTargetProvince() { return targetProvince; }
+    public void setTargetProvince(String targetProvince) { this.targetProvince = targetProvince; }
+    public LocalDateTime getTermsAcceptedAt() { return termsAcceptedAt; }
+    public void setTermsAcceptedAt(LocalDateTime termsAcceptedAt) { this.termsAcceptedAt = termsAcceptedAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Long getPartnerId() { return partnerId; }

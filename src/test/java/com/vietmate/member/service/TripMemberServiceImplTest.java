@@ -52,13 +52,14 @@ class TripMemberServiceImplTest {
     @Mock ItineraryService itineraryService;
     @Mock InvitationService invitationService;
     @Mock NotificationService notificationService;
+    @Mock OwnerElectionService electionService;
 
     private TripMemberServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new TripMemberServiceImpl(memberRepository, suggestionRepository, permissionService, currentUserService,
-                reviewRepository, itineraryService, invitationService, notificationService, Optional.empty());
+                reviewRepository, itineraryService, invitationService, notificationService, electionService, Optional.empty());
         when(currentUserService.brief(OWNER)).thenReturn(new UserBrief(OWNER, "an", "An", "an@vietmate.vn", null, true));
         when(currentUserService.brief(MEMBER)).thenReturn(new UserBrief(MEMBER, "binh", "Bình", "binh@vietmate.vn", null, true));
         UserBrief friend = new UserBrief(FRIEND, "giang", "Giang", "giang@vietmate.vn", null, false);
@@ -142,7 +143,7 @@ class TripMemberServiceImplTest {
         TripMember m = new TripMember(TRIP, MEMBER, TripRole.MEMBER);
         when(memberRepository.findByTripIdAndUserId(TRIP, MEMBER)).thenReturn(Optional.of(m));
 
-        service.leave(TRIP, MEMBER);
+        assertThat(service.leave(TRIP, MEMBER)).isTrue();
 
         assertThat(m.getStatus()).isEqualTo(MemberStatus.LEFT);
         assertThat(m.getLeftAt()).isNotNull();
@@ -151,9 +152,9 @@ class TripMemberServiceImplTest {
     }
 
     @Test
-    void theOwnerCannotSimplyLeave() {
-        assertThatThrownBy(() -> service.leave(TRIP, OWNER))
-                .isInstanceOf(MemberRuleException.class).hasMessageContaining("GBR-11");
+    void theOwnerDoesNotLeaveDirectlyButOpensTheNewOwnerVote() {
+        assertThat(service.leave(TRIP, OWNER)).isFalse();
+        verify(electionService).start(TRIP, OWNER);
         verify(memberRepository, never()).save(any());
     }
 

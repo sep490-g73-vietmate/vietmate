@@ -1,13 +1,33 @@
 package com.vietmate.member.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
 
-/** A vote for a new Trip Owner when the owner wants to leave (table owner_elections, UC066, GBR-11, JOB-07). */
+/**
+ * The new-owner vote opened when the Trip Owner wants to leave (table owner_elections, UC065, UC066, BR-11):
+ * OPEN for 48 hours (DR-41), then COMPLETED by JOB-07; CANCELLED when the owner decides to stay.
+ */
 @Entity
 @Table(name = "owner_elections")
 public class OwnerElection {
+
+    public enum Status { OPEN, COMPLETED, CANCELLED }
+
+    /** How the new owner was chosen (BR-11, DR-43). */
+    public enum Method { VOTE, TIE_PICK, EARLIEST_MEMBER }
+
+    public static final int VOTE_HOURS = 48;
+    public static final int TIE_PICK_HOURS = 24;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,20 +44,18 @@ public class OwnerElection {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private OwnerElectionStatus status = OwnerElectionStatus.OPEN;
+    private Status status = Status.OPEN;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "method", length = 20)
-    private OwnerElectionMethod method;
+    private Method method;
 
     @Column(name = "started_at", nullable = false)
     private LocalDateTime startedAt;
 
-    /** started_at + 48 hours (DR-41). */
     @Column(name = "deadline_at", nullable = false)
     private LocalDateTime deadlineAt;
 
-    /** Set on a tie: the former owner picks one of the tied members before this time (GBR-11). */
     @Column(name = "tie_deadline_at")
     private LocalDateTime tieDeadlineAt;
 
@@ -50,49 +68,51 @@ public class OwnerElection {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    protected OwnerElection() {
+    public OwnerElection() {
     }
 
-    public OwnerElection(Long tripId, Long oldOwnerId, LocalDateTime startedAt) {
+    public OwnerElection(Long tripId, Long oldOwnerId, LocalDateTime now) {
         this.tripId = tripId;
         this.oldOwnerId = oldOwnerId;
-        this.startedAt = startedAt;
-        this.deadlineAt = startedAt.plusHours(48);
+        this.startedAt = now;
+        this.deadlineAt = now.plusHours(VOTE_HOURS);
     }
 
     @PrePersist
-    protected void onCreate() {
+    void onCreate() {
         LocalDateTime now = LocalDateTime.now();
-        if (createdAt == null) {
-            createdAt = now;
-        }
+        createdAt = now;
         updatedAt = now;
     }
 
     @PreUpdate
-    protected void onUpdate() {
+    void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
 
-    public void complete(Long newOwner, OwnerElectionMethod how, LocalDateTime at) {
-        status = OwnerElectionStatus.COMPLETED;
-        newOwnerId = newOwner;
-        method = how;
-        resolvedAt = at;
+    /** The vote time is over and the former owner is choosing among the tied members. */
+    public boolean isWaitingForTiePick() {
+        return status == Status.OPEN && tieDeadlineAt != null;
     }
 
-    public void cancel(LocalDateTime at) {
-        status = OwnerElectionStatus.CANCELLED;
-        resolvedAt = at;
+    public void complete(Long newOwner, Method how, LocalDateTime now) {
+        status = Status.COMPLETED;
+        newOwnerId = newOwner;
+        method = how;
+        resolvedAt = now;
+    }
+
+    public void cancel(LocalDateTime now) {
+        status = Status.CANCELLED;
+        resolvedAt = now;
     }
 
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
     public Long getTripId() { return tripId; }
     public Long getOldOwnerId() { return oldOwnerId; }
     public Long getNewOwnerId() { return newOwnerId; }
-    public OwnerElectionStatus getStatus() { return status; }
-    public OwnerElectionMethod getMethod() { return method; }
+    public Status getStatus() { return status; }
+    public Method getMethod() { return method; }
     public LocalDateTime getStartedAt() { return startedAt; }
     public LocalDateTime getDeadlineAt() { return deadlineAt; }
     public LocalDateTime getTieDeadlineAt() { return tieDeadlineAt; }

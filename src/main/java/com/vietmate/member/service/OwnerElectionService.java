@@ -1,22 +1,27 @@
 package com.vietmate.member.service;
 
-import java.time.LocalDateTime;
+import com.vietmate.member.dto.ElectionView;
 
-/** Owner elections (UC066, GBR-11). Only the closing step (JOB-07) exists so far; starting a vote and voting are UC066 (iteration 3). */
+import java.util.Optional;
+
+/** New-owner vote when the Trip Owner wants to leave (UC065, UC066, BR-11, JOB-07). Owner: Bắc. */
 public interface OwnerElectionService {
 
-    /**
-     * JOB-07: closes the OPEN elections that are due at {@code now} (48 hours passed, or every member voted):
-     * <ul>
-     *   <li>one member with the most votes becomes Trip Owner (VOTE);</li>
-     *   <li>a tie gives the former owner 24 hours to pick; after that the earliest-joined of the tied members wins (EARLIEST_MEMBER);</li>
-     *   <li>no votes: the earliest-joined member wins (EARLIEST_MEMBER);</li>
-     *   <li>no other ACTIVE member: the owner cannot leave, the election is CANCELLED.</li>
-     * </ul>
-     * The former owner becomes a LEFT member and the whole group is told. One transaction per election: a failure keeps
-     * the former owner and is retried on the next run.
-     *
-     * @return how many elections were closed (COMPLETED or CANCELLED)
-     */
-    int closeDue(LocalDateTime now);
+    /** UC065: the Trip Owner wants to leave; a 48-hour vote opens for the other ACTIVE members (BR-11, DR-41). */
+    Long start(Long tripId, Long ownerId);
+
+    /** The Trip Owner decides to stay; the open vote is cancelled. */
+    void cancel(Long tripId, Long ownerId);
+
+    /** UC066: an ACTIVE member votes (or changes the vote) for another ACTIVE member; one vote each (DR-42). */
+    void vote(Long tripId, Long userId, Long candidateUserId);
+
+    /** BR-11: on a tie the former owner picks one of the tied members within 24 hours. */
+    void pickOnTie(Long tripId, Long ownerId, Long candidateUserId);
+
+    /** The open vote of a trip for the members page, if there is one. */
+    Optional<ElectionView> current(Long tripId, Long userId);
+
+    /** JOB-07: closes the votes whose time is over and hands the trip to the new owner; returns how many were closed. */
+    int closeDue();
 }

@@ -17,6 +17,7 @@ public interface AdReportQuery extends Repository<AdBanner, Long> {
         Long getId();
         String getBusinessName();
         String getPlacement();
+        String getTargetProvince();
         String getStatus();
         String getTitle();
         String getTargetUrl();
@@ -82,8 +83,8 @@ public interface AdReportQuery extends Repository<AdBanner, Long> {
     }
 
     @Query(value = """
-            SELECT b.id AS id, p.business_name AS businessName, b.placement AS placement, b.status AS status,
-                   b.title AS title, b.target_url AS targetUrl, b.cpc_cap_per_cycle AS cap,
+            SELECT b.id AS id, p.business_name AS businessName, b.placement AS placement, b.target_province AS targetProvince,
+                   b.status AS status, b.title AS title, b.target_url AS targetUrl, b.cpc_cap_per_cycle AS cap,
                    b.has_pending_change AS `change`, b.pending_title AS pendingTitle,
                    b.pending_target_url AS pendingTargetUrl, b.pending_image_path AS pendingImagePath,
                    b.created_at AS createdAt

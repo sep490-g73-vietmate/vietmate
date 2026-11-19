@@ -121,8 +121,8 @@ class AccountDeactivationControllerTest {
     }
 
     @Test
-    @DisplayName("POST /reactivate thành công -> Cập nhật quyền và redirect tới /discover")
-    void postReactivate_Success_RedirectsToExploreTrips() throws Exception {
+    @DisplayName("POST /reactivate thành công -> Cập nhật quyền và redirect tới trang chủ /")
+    void postReactivate_Success_RedirectsToHomePage() throws Exception {
         User reactivatedUser = new User();
         reactivatedUser.setEmail("giang.hoang@gmail.com");
         reactivatedUser.setRole(UserRole.TRAVELER);
@@ -135,7 +135,7 @@ class AccountDeactivationControllerTest {
                         .with(user("giang.hoang@gmail.com").roles("DEACTIVATED"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/discover"));
+                .andExpect(redirectedUrl("/"));
 
         verify(accountLifecycleService).reactivateAccount("giang.hoang@gmail.com");
     }

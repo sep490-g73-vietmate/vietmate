@@ -20,12 +20,12 @@
 
     <section class="it-box">
       <p class="it-sub" th:if="${#lists.isEmpty(invitations)}">Bạn không có lời mời nào.</p>
-      <div class="it-row" th:each="i : ${invitations}">
+      <div class="it-row" th:each="i : ${invitations}" style="align-items: flex-start;">
         <div class="it-row__main">
           <b th:text="${i.tripTitle}">Đà Lạt cuối tuần</b>
-          <small th:text="${i.destination} + ' · ' + ${#temporals.format(i.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')}">Đà Lạt</small>
           <small th:text="'Từ ' + ${i.inviterName} + ' · hết hạn ' + ${#temporals.format(i.expiresAt, 'dd/MM/yyyy HH:mm')}">Từ An</small>
           <small th:if="${i.message != null}" th:text="'“' + ${i.message} + '”'">Lời nhắn</small>
+          <div th:replace="~{member/fragments/invitation-trip :: facts(${i})}"></div>
         </div>
         <div class="it-tools" th:if="${i.usable}">
           <form th:action="@{/invitations/{id}/accept(id=${i.id})}" method="post">

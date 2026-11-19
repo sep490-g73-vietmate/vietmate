@@ -169,6 +169,11 @@ INSERT INTO trips (id, owner_id, title, description, destination, start_date, en
                                                                             'Hà Giang', @today + INTERVAL 20 DAY, @today + INTERVAL 23 DAY, 12000000, 5, '["Leo núi","Chụp ảnh"]','ADVENTUROUS', 'UPCOMING',  TRUE,  @today - INTERVAL 5 DAY, @today - INTERVAL 6 DAY, '[]'),
   (4, 4, 'Phú Quốc nghỉ dưỡng',     NULL,                                   'Phú Quốc', @today + INTERVAL 45 DAY, @today + INTERVAL 49 DAY, 25000000, 2, '["Biển","Lặn biển"]',  'RELAXED',     'DRAFT',     FALSE, NULL, NULL, NULL);
 
+-- Number of days / nights and the budget range per person follow the dates and the group budget (UC027, DR-08, DR-11)
+UPDATE trips SET day_count = DATEDIFF(end_date, start_date) + 1, night_count = DATEDIFF(end_date, start_date),
+                 budget_max = ROUND(budget / party_size, -3)
+WHERE id BETWEEN 1 AND 4;
+
 INSERT INTO itinerary_days (id, trip_id, day_number, date, note) VALUES
   (1, 1, 1, @today - INTERVAL 40 DAY, 'Đến Đà Nẵng, tắm biển'),
   (2, 1, 2, @today - INTERVAL 39 DAY, 'Bà Nà Hills'),

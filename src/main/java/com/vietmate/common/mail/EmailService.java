@@ -3,7 +3,7 @@ package com.vietmate.common.mail;
 /** Gmail SMTP sender used by every module (API-06). Credentials come from MAIL_USERNAME / MAIL_PASSWORD in .env. */
 public interface EmailService {
 
-    void sendVerificationEmail(String toEmail, String code);
+    boolean sendVerificationEmail(String toEmail, String code);
     void sendPasswordResetEmail(String toEmail, String resetLink);
 
     /**

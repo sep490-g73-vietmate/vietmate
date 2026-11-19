@@ -345,9 +345,11 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
         return impressions == 0 ? "–" : String.format(Locale.ROOT, "%.2f%%", clicks * 100.0 / impressions);
     }
 
+    /** At most 5 RUNNING banners per side in one province / city; nationwide banners are counted apart (UC145, UC149). */
     private void requireFreeSlot(AdBanner banner) {
-        if (banners.countByPlacementAndStatus(banner.getPlacement(), AdEnums.BannerStatus.RUNNING) >= MAX_RUNNING_PER_SIDE) {
-            throw new AdRuleException("Vị trí này đã đủ " + MAX_RUNNING_PER_SIDE + " banner đang chạy.");
+        if (banners.countRunningIn(banner.getPlacement(), banner.getTargetProvince()) >= MAX_RUNNING_PER_SIDE) {
+            String where = banner.getTargetProvince() == null ? "toàn quốc" : banner.getTargetProvince();
+            throw new AdRuleException("Vị trí này đã đủ " + MAX_RUNNING_PER_SIDE + " banner đang chạy (" + where + ").");
         }
     }
 

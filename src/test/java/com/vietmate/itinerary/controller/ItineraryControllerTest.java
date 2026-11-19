@@ -130,17 +130,20 @@ class ItineraryControllerTest {
 
         mockMvc.perform(post("/itineraries").with(user(EMAIL)).with(csrf())
                         .param("title", "Đà Lạt").param("destination", "Đà Lạt")
-                        .param("startDate", "2026-11-01").param("endDate", "2026-11-03").param("partySize", "4"))
+                        .param("dayCount", "3").param("nightCount", "2").param("partySize", "4")
+                        .param("budgetMinPerPerson", "1500000").param("budgetPerPerson", "2000000"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/itineraries/10"));
+        verify(itineraryService).create(eq(1L), argThat(f -> f.getStartDate() == null && f.days() == 3
+                && f.getBudget().longValue() == 8_000_000L));
     }
 
     @Test
     void createWithMissingFieldsShowsTheForm() throws Exception {
-        mockMvc.perform(post("/itineraries").with(user(EMAIL)).with(csrf()).param("title", ""))
+        mockMvc.perform(post("/itineraries").with(user(EMAIL)).with(csrf()).param("title", "").param("dayCount", "31"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("itinerary/new-itinerary"))
-                .andExpect(model().attributeHasFieldErrors("form", "title", "destination", "startDate", "endDate"));
+                .andExpect(model().attributeHasFieldErrors("form", "title", "destination", "dayCount", "nightCount"));
         verify(itineraryService, never()).create(any(), any());
     }
 
@@ -190,6 +193,20 @@ class ItineraryControllerTest {
                         .param("placeName", "Chợ Đà Lạt").param("startTime", "19:00").param("endTime", "21:00"))
                 .andExpect(status().is3xxRedirection());
         verify(itineraryService).addActivity(eq(10L), eq(100L), eq(1L), any(ActivityForm.class));
+    }
+
+    @Test
+    void refusedActivityKeepsTheTypedValuesAndTheMessageOfItsDay() throws Exception {   // DEF-32
+        doThrow(new ItineraryRuleException("Giờ kết thúc phải sau giờ bắt đầu."))
+                .when(itineraryService).addActivity(eq(10L), eq(100L), eq(1L), any(ActivityForm.class));
+
+        mockMvc.perform(post("/itineraries/10/days/100/activities").with(user(EMAIL)).with(csrf())
+                        .param("placeName", "Chợ Đà Lạt").param("startTime", "21:00").param("endTime", "19:00"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("failedDayId", 100L))
+                .andExpect(flash().attribute("activityError", containsString("Giờ kết thúc")))
+                .andExpect(flash().attribute("failedActivity",
+                        org.hamcrest.Matchers.hasProperty("placeName", org.hamcrest.Matchers.is("Chợ Đà Lạt"))));
     }
 
     @Test

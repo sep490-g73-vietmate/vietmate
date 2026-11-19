@@ -6,15 +6,18 @@ import com.vietmate.account.repository.UserRepository;
 import com.vietmate.account.service.UserSettingsService;
 import com.vietmate.common.exception.NotFoundException;
 import com.vietmate.common.mail.EmailService;
+import com.vietmate.notification.dto.NotificationRealtimeDto;
 import com.vietmate.notification.entity.Notification;
 import com.vietmate.notification.entity.NotificationType;
 import com.vietmate.notification.repository.NotificationRepository;
 import com.vietmate.notification.service.NotificationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,16 +38,26 @@ public class NotificationServiceImpl implements NotificationService {
     private final UserSettingsService settingsService;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final SimpMessagingTemplate messagingTemplate;
     private final String baseUrl;
 
+    @Autowired
     public NotificationServiceImpl(NotificationRepository repository, UserSettingsService settingsService,
                                    UserRepository userRepository, EmailService emailService,
+                                   @Autowired(required = false) SimpMessagingTemplate messagingTemplate,
                                    @Value("${vietmate.base-url:http://localhost:8080}") String baseUrl) {
         this.repository = repository;
         this.settingsService = settingsService;
         this.userRepository = userRepository;
         this.emailService = emailService;
+        this.messagingTemplate = messagingTemplate;
         this.baseUrl = baseUrl;
+    }
+
+    public NotificationServiceImpl(NotificationRepository repository, UserSettingsService settingsService,
+                                   UserRepository userRepository, EmailService emailService,
+                                   String baseUrl) {
+        this(repository, settingsService, userRepository, emailService, null, baseUrl);
     }
 
     @Override
@@ -59,8 +72,9 @@ public class NotificationServiceImpl implements NotificationService {
         }
         boolean stored = false;
         if (settings.isNotifyInApp() || alwaysInApp(type)) {
-            repository.save(new Notification(userId, type, cut(title, 150), cut(content.trim(), 500), cut(link, 255)));
+            Notification saved = repository.save(new Notification(userId, type, cut(title, 150), cut(content.trim(), 500), cut(link, 255)));
             stored = true;
+            pushRealtime(userId, saved);
         }
         if (settings.isNotifyEmail() && type != NotificationType.MESSAGE) {
             sendEmail(userId, title, content, link);
@@ -141,6 +155,30 @@ public class NotificationServiceImpl implements NotificationService {
                 + "\n\nBạn có thể tắt email thông báo trong Cài đặt > Thông báo.";
         if (!emailService.send(email, subject, body)) {
             log.debug("Notification email to user {} not sent", userId);
+        }
+    }
+
+    private void pushRealtime(Long userId, Notification notification) {
+        if (messagingTemplate == null || userId == null || notification == null) {
+            return;
+        }
+        try {
+            String email = userRepository.findById(userId).map(User::getEmail).orElse(null);
+            if (email != null && !email.isBlank()) {
+                long unreadCount = countUnread(userId);
+                NotificationRealtimeDto dto = new NotificationRealtimeDto(
+                        notification.getId(),
+                        notification.getType() != null ? notification.getType().name() : null,
+                        notification.getTitle(),
+                        notification.getContent(),
+                        notification.getLink(),
+                        unreadCount,
+                        notification.getCreatedAt() != null ? notification.getCreatedAt().toString() : null
+                );
+                messagingTemplate.convertAndSendToUser(email, "/queue/notifications", dto);
+            }
+        } catch (Exception e) {
+            log.warn("Failed to push realtime notification to user {}: {}", userId, e.getMessage());
         }
     }
 

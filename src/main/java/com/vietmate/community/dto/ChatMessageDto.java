@@ -20,6 +20,7 @@ public class ChatMessageDto {
     private LocalDateTime createdAt;
     private String formattedTime;
     private boolean isMe;
+    private String senderEmail;
 
     public ChatMessageDto() {
     }
@@ -162,5 +163,13 @@ public class ChatMessageDto {
 
     public void setMe(boolean me) {
         isMe = me;
+    }
+
+    public String getSenderEmail() {
+        return senderEmail;
+    }
+
+    public void setSenderEmail(String senderEmail) {
+        this.senderEmail = senderEmail;
     }
 }

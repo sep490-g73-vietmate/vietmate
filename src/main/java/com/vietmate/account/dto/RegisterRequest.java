@@ -36,7 +36,7 @@ public class RegisterRequest {
     private String username;
 
     @NotBlank(message = "{error.email.required}")
-    @Email(message = "{error.email.invalid}")
+    @Email(regexp = "^[^@\\s]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", message = "{error.email.invalid}")
     @Size(max = 100, message = "{error.email.invalid}")
     private String email;
 
