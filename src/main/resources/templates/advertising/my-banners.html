@@ -25,7 +25,11 @@
         <h1>Banner của tôi</h1>
         <p class="it-sub" th:if="${partner != null}" th:text="${partner.businessName}">Homestay Phố Núi</p>
       </div>
-      <a class="vm-btn vm-btn--primary" th:if="${partner != null and partner.status.name() == 'ACTIVE'}" th:href="@{/banners/new}">Gửi banner mới</a>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;" th:if="${partner != null}">
+        <a class="vm-btn vm-btn--secondary" th:href="@{/partner}">Hồ sơ đối tác</a>
+        <a class="vm-btn vm-btn--secondary" th:href="@{/partner/prices}">Bảng giá</a>
+        <a class="vm-btn vm-btn--primary" th:if="${partner.status.name() == 'ACTIVE'}" th:href="@{/banners/new}">Gửi banner mới</a>
+      </div>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
@@ -34,6 +38,7 @@
     <section class="it-box" th:if="${partner == null}">
       <h2>Bạn chưa là đối tác</h2>
       <p class="it-sub">Đăng ký hồ sơ đối tác (tên doanh nghiệp, loại hình, số điện thoại, email liên hệ) để quảng cáo bằng banner trên VietMate.</p>
+      <a class="vm-btn vm-btn--primary" th:href="@{/partner}">Đăng ký đối tác</a>
     </section>
 
     <div class="vm-alert vm-alert--error" th:if="${partner != null and partner.status.name() == 'BLOCKED'}" style="margin-bottom: 16px;">

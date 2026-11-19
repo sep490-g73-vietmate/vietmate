@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- SCR-47 Partner Profile: UC133 Register as Partner, UC134 Update Partner Profile (W11-4.1). Owner of the page: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head(${partner == null} ? 'Đăng ký đối tác' : 'Hồ sơ đối tác')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('banners')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="it-head">
+      <div>
+        <h1 th:text="${partner == null} ? 'Đăng ký làm đối tác quảng cáo' : 'Hồ sơ đối tác'">Hồ sơ đối tác</h1>
+        <p class="it-sub" th:if="${partner == null}">Doanh nghiệp địa phương (lưu trú, nhà hàng, tour, vận chuyển…) quảng cáo bằng banner bên trái hoặc phải trang, tính phí theo kỳ 30 ngày.</p>
+        <p class="it-sub" th:if="${partner != null}">
+          <span class="it-tag" th:text="#{${'advertising.partnerStatus.' + partner.status.name()}}">Đang hoạt động</span>
+          <span th:if="${partner.createdAt != null}" th:text="' · Đối tác từ ' + ${#temporals.format(partner.createdAt, 'dd/MM/yyyy')}"> · Đối tác từ 01/11/2026</span>
+        </p>
+      </div>
+      <div th:if="${partner != null}" style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="vm-btn vm-btn--secondary" th:href="@{/partner/prices}">Bảng giá quảng cáo</a>
+        <a class="vm-btn vm-btn--primary" th:href="@{/banners}">Banner của tôi</a>
+      </div>
+    </div>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${partner != null and partner.status.name() == 'BLOCKED'}" style="margin-bottom: 16px;">
+      <span>Bạn có bảng kê quá hạn: banner đã dừng và chưa gửi được banner mới cho đến khi thanh toán xong.</span>
+    </div>
+
+    <section class="it-box">
+      <h2 th:text="${partner == null} ? 'Thông tin đơn vị' : 'Sửa hồ sơ đối tác'">Thông tin đơn vị</h2>
+      <form class="it-form" th:object="${form}" method="post" th:action="${partner == null} ? @{/partner} : @{/partner/profile}">
+        <div class="it-wide">
+          <label for="businessName">Tên đơn vị *</label>
+          <input id="businessName" th:field="*{businessName}" maxlength="150" required placeholder="Homestay Phố Núi">
+          <small class="vm-field__error" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}">Lỗi</small>
+        </div>
+        <div>
+          <label for="businessType">Loại hình *</label>
+          <select id="businessType" th:field="*{businessType}" required>
+            <option value="">Chọn loại hình</option>
+            <option th:each="t : ${businessTypes}" th:value="${t}" th:text="#{${'advertising.businessType.' + t.name()}}">Lưu trú</option>
+          </select>
+          <small class="vm-field__error" th:if="${#fields.hasErrors('businessType')}" th:errors="*{businessType}">Lỗi</small>
+        </div>
+        <div>
+          <label for="phoneNumber">Số điện thoại liên hệ *</label>
+          <input id="phoneNumber" th:field="*{phoneNumber}" maxlength="20" required placeholder="0912 345 678" inputmode="tel">
+          <small class="vm-field__error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}">Lỗi</small>
+        </div>
+        <div class="it-wide">
+          <label for="address">Địa chỉ</label>
+          <input id="address" th:field="*{address}" maxlength="300" placeholder="12 Trần Phú, Phường 3, Đà Lạt, Lâm Đồng">
+          <small class="vm-field__error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}">Lỗi</small>
+        </div>
+        <div class="it-wide">
+          <label for="contactEmail">Email liên hệ *</label>
+          <input id="contactEmail" type="email" th:field="*{contactEmail}" maxlength="100" required placeholder="lienhe@phonui.vn">
+          <small class="vm-field__error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}">Lỗi</small>
+        </div>
+        <div class="it-wide">
+          <button class="vm-btn vm-btn--primary" type="submit" th:text="${partner == null} ? 'Đăng ký đối tác' : 'Lưu hồ sơ'">Đăng ký đối tác</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

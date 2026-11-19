@@ -10,6 +10,9 @@ public final class AdEnums {
 
     public enum PartnerStatus { ACTIVE, BLOCKED }
 
+    /** Business type of a partner (UC133, chk_partners_type). */
+    public enum BusinessType { HOTEL, RESTAURANT, TOUR, TRANSPORT, SHOP, OTHER }
+
     public enum BannerStatus { PENDING, RUNNING, REJECTED, PAUSED, CANCELLED, ENDED }
 
     public enum StatementStatus { OPEN, UNPAID, PAID, OVERDUE }

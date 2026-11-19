@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- UC135 View Advertising Prices (W11-4.1). Owner of the page: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Bảng giá quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('banners')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style>
+  .pr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .pr-card { border: 1px solid var(--vm-border); border-radius: 14px; padding: 18px; }
+  .pr-card b { font-size: 22px; }
+  .pr-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .pr-table th, .pr-table td { text-align: left; padding: 8px; border-top: 1px solid var(--vm-border); }
+  .pr-terms li { margin-bottom: 6px; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/partner}">Hồ sơ đối tác</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Bảng giá quảng cáo</span>
+    </nav>
+    <div class="it-head">
+      <h1>Bảng giá quảng cáo</h1>
+      <a class="vm-btn vm-btn--primary" th:href="@{/banners/new}">Gửi banner</a>
+    </div>
+
+    <section class="it-box">
+      <h2 th:text="'Giá đang áp dụng (' + ${#temporals.format(prices.today, 'dd/MM/yyyy')} + ')'">Giá đang áp dụng</h2>
+      <p class="it-sub" th:if="${#lists.isEmpty(prices.current)}">Admin chưa đặt bảng giá.</p>
+      <div class="pr-grid">
+        <div class="pr-card" th:each="p : ${prices.current}">
+          <div class="it-sub" th:text="#{${'advertising.placement.' + p.placement.name()}}">Bên trái trang chủ</div>
+          <div style="margin-top: 8px;"><b th:text="${#numbers.formatInteger(p.fixedFeePerCycle, 1, 'POINT')} + ' đ'">300.000 đ</b> / kỳ 30 ngày</div>
+          <div style="margin-top: 4px;">+ <b style="font-size: 16px;" th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</b> / lượt nhấp hợp lệ (CPC)</div>
+          <div class="it-sub" style="margin-top: 6px;" th:text="'Áp dụng từ ' + ${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">Áp dụng từ</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="it-box" th:unless="${#lists.isEmpty(prices.upcoming)}">
+      <h2>Giá sắp áp dụng</h2>
+      <table class="pr-table">
+        <tr><th>Vị trí</th><th>Phí cố định / kỳ</th><th>Đơn giá CPC</th><th>Từ ngày</th></tr>
+        <tr th:each="p : ${prices.upcoming}">
+          <td th:text="#{${'advertising.placement.' + p.placement.name()}}">Bên trái</td>
+          <td th:text="${#numbers.formatInteger(p.fixedFeePerCycle, 1, 'POINT')} + ' đ'">300.000 đ</td>
+          <td th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
+          <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/12/2026</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="it-box">
+      <h2>Điều khoản thanh toán</h2>
+      <ul class="pr-terms">
+        <li>Banner chỉ hiển thị sau khi Admin duyệt; kỳ 30 ngày đầu tiên bắt đầu từ ngày duyệt và giữ giá của ngày đó.</li>
+        <li>Mỗi kỳ tính đủ phí cố định (kể cả khi hủy hoặc bị tạm dừng giữa kỳ) cộng số lượt nhấp hợp lệ × đơn giá CPC, không vượt trần CPC bạn đặt.</li>
+        <li>Hết kỳ hệ thống lập bảng kê; bạn chuyển khoản và báo thanh toán trong 7 ngày. Admin đối chiếu sao kê rồi xác nhận.</li>
+        <li>Bảng kê quá hạn thì banner bị chấm dứt và bạn không gửi được banner mới cho đến khi trả hết.</li>
+        <li>Banner chọn tỉnh / thành chỉ hiện ở trang chuyến đi, địa điểm, lịch trình thuộc tỉnh / thành đó; để trống là toàn quốc.</li>
+      </ul>
+    </section>
+
+    <section class="it-box" th:unless="${#lists.isEmpty(prices.history)}">
+      <h2>Giá trước đây</h2>
+      <table class="pr-table">
+        <tr><th>Vị trí</th><th>Phí cố định / kỳ</th><th>Đơn giá CPC</th><th>Từ ngày</th></tr>
+        <tr th:each="p : ${prices.history}">
+          <td th:text="#{${'advertising.placement.' + p.placement.name()}}">Bên trái</td>
+          <td th:text="${#numbers.formatInteger(p.fixedFeePerCycle, 1, 'POINT')} + ' đ'">300.000 đ</td>
+          <td th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
+          <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/11/2026</td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>
