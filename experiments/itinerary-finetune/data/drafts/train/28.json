@@ -1,0 +1,166 @@
+{
+ "scenario_id": 28,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 29.2,
+ "itinerary": {
+  "title": "Lịch trình khám phá Đà Lạt 3 ngày 2 đêm cho cặp đôi",
+  "summary": "Lịch trình 3 ngày 2 đêm khám phá Đà Lạt dành cho cặp đôi, tập trung vào các điểm tham quan văn hóa, kiến trúc và thiên nhiên đặc trưng của thành phố, đồng thời thưởng thức ẩm thực địa phương. Ngân sách cao cho phép trải nghiệm thoải mái các nhà hàng chất lượng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá trung tâm thành phố và ẩm thực địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 200000,
+      "reason": "Tham quan, mua sắm quà lưu niệm và thưởng thức đặc sản địa phương. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:00",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-921",
+      "place_name": "Phở Uyên Đà Lạt",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức phở truyền thống trong không gian cổ kính. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-30",
+      "place_name": "Chùa Linh Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc Á Đông giản dị và tìm hiểu văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-46",
+      "place_name": "Chùa Linh Phong (Chùa sư nữ)",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo của chùa Sư nữ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-915",
+      "place_name": "Lẩu bò Quán Gỗ",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức lẩu bò đặc sản Đà Lạt. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và lãng mạn Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 100000,
+      "reason": "Chiêm ngưỡng các loài hoa quý hiếm và chụp ảnh. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-876",
+      "place_name": "Nhà hàng chay Hoa Sen",
+      "estimated_cost": 300000,
+      "reason": "Trải nghiệm ẩm thực chay thanh đạm và nổi tiếng. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-159",
+      "place_name": "Thung lũng Tình yêu",
+      "estimated_cost": 300000,
+      "reason": "Tận hưởng không gian lãng mạn, cảnh quan thiên nhiên. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-679",
+      "place_name": "Cánh đồng Cẩm Tú Cầu",
+      "estimated_cost": 200000,
+      "reason": "Chụp ảnh với cánh đồng hoa cẩm tú cầu rộng lớn. (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-986",
+      "place_name": "Tiệm cơm Singapore",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức món ăn truyền thống Singapore. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thác nước và cảnh quan ngoại ô Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 100000,
+      "reason": "Tham quan thác nước đẹp nằm ở cửa ngõ thành phố. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-911",
+      "place_name": "Quán cơm tấm MEI",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức cơm tấm ngon nổi tiếng. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-213",
+      "place_name": "Thành phố Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Khám phá thêm các khu vực khác của thành phố Đà Lạt, đi dạo hoặc mua sắm quà lưu niệm cuối chuyến đi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-921",
+      "place_name": "Phở Uyên Đà Lạt",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức lại món phở ngon hoặc chọn nhà hàng khác tùy ý. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2750000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan ở Thành phố Đà Lạt và khu vực lân cận để tối ưu thời gian di chuyển. Tổng chi phí ước tính thấp hơn ngân sách 9 triệu, cho phép cặp đôi linh hoạt hơn trong chi tiêu hoặc lựa chọn các dịch vụ cao cấp hơn."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": "total_cost normalized"
+ }
+}

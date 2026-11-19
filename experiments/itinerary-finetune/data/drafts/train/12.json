@@ -1,0 +1,141 @@
+﻿{
+    "scenario_id":  12,
+    "model":  "gemini-3.5-flash",
+    "seconds":  58.2,
+    "itinerary":  {
+                      "title":  "Hành trình 3 ngày vui chơi thong thả cho gia đình tại Phú Quốc - An Giang",
+                      "summary":  "Lịch trình 3 ngày 2 đêm thiết kế nhẹ nhàng, thong thả dành cho gia đình 4 người (2 người lớn, 2 trẻ em) trọn vẹn tại Phú Quốc. Lịch trình tập trung vào các điểm vui chơi biển đảo thú vị cho trẻ em, kết hợp thưởng thức ẩm thực hải sản đặc sắc và tìm hiểu văn hóa lịch sử, đảm bảo di chuyển hợp lý trong cùng khu vực và không vượt ngân sách.",
+                      "days":  [
+                                   {
+                                       "day":  1,
+                                       "theme":  "Khám phá biển đảo và làng chài thanh bình",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:30",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-694",
+                                                              "place_name":  "Hòn Thơm",
+                                                              "estimated_cost":  1600000,
+                                                              "reason":  "Điểm vui chơi biển hấp dẫn với không gian thoáng mát, nhiều trải nghiệm thú vị thích hợp cho trẻ em (ước tính 400.000 VND/người)"
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "12:00",
+                                                              "end_time":  "13:30",
+                                                              "place_id":  "VNT-REST-889",
+                                                              "place_name":  "Hủ tiếu mực Tư Hường",
+                                                              "estimated_cost":  320000,
+                                                              "reason":  "Bữa trưa nhẹ nhàng với món hủ tiếu mực tươi ngon, không gian sạch sẽ thoáng mát cho cả gia đình (ước tính 80.000 VND/người)"
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "14:30",
+                                                              "end_time":  "17:00",
+                                                              "place_id":  "VNT-DEST-456",
+                                                              "place_name":  "Làng chài Hàm Ninh",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tham quan ngôi làng cổ hoang sơ, không khí mộc mạc yên bình, trẻ nhỏ thoải mái dạo chơi ngắm cảnh biển (ước tính)"
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-878",
+                                                              "place_name":  "Nhà hàng Ra Khơi",
+                                                              "estimated_cost":  800000,
+                                                              "reason":  "Thưởng thức bữa tối hải sản tươi ngon trong không gian rộng rãi tại trung tâm (ước tính 200.000 VND/người)"
+                                                          }
+                                                      ]
+                                   },
+                                   {
+                                       "day":  2,
+                                       "theme":  "Trải nghiệm các hòn đảo hoang sơ \u0026 Ẩm thực hải sản",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:30",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-695",
+                                                              "place_name":  "Hòn Mây Rút",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Hòn đảo giữ nét hoang sơ, nước biển trong xanh thích hợp cho gia đình tắm biển và nghỉ dưỡng thong thả (ước tính)"
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "12:00",
+                                                              "end_time":  "13:30",
+                                                              "place_id":  "VNT-REST-899",
+                                                              "place_name":  "Hải sản Chi Hậu",
+                                                              "estimated_cost":  600000,
+                                                              "reason":  "Bữa trưa hải sản tươi ngon phong phú cho cả gia đình (ước tính 150.000 VND/người)"
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "14:00",
+                                                              "end_time":  "16:30",
+                                                              "place_id":  "VNT-DEST-696",
+                                                              "place_name":  "Hòn Gầm Ghì",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Khung cảnh thiên nhiên đẹp như thiên đường, biển êm giúp các bé vui chơi bãi cát nhẹ nhàng (ước tính)"
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-894",
+                                                              "place_name":  "Crab House – Nhà Ghẹ Phú Quốc",
+                                                              "estimated_cost":  900000,
+                                                              "reason":  "Thưởng thức các món chế biến từ ghẹ nức tiếng trong không gian đầm ấm (ước tính 225.000 VND/người)"
+                                                          }
+                                                      ]
+                                   },
+                                   {
+                                       "day":  3,
+                                       "theme":  "Tìm hiểu di tích lịch sử và thư giãn ẩm thực",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:30",
+                                                              "end_time":  "11:00",
+                                                              "place_id":  "VNT-DEST-51",
+                                                              "place_name":  "Nhà tù Phú Quốc",
+                                                              "estimated_cost":  40000,
+                                                              "reason":  "Điểm di tích lịch sử quan trọng giúp các bé tìm hiểu thêm về lịch sử dân tộc (ước tính 10.000 VND/người)"
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "12:00",
+                                                              "end_time":  "14:00",
+                                                              "place_id":  "VNT-REST-902",
+                                                              "place_name":  "Sea 48",
+                                                              "estimated_cost":  600000,
+                                                              "reason":  "Nhà hàng thiết kế bình dị miền biển, phục vụ bữa trưa thong thả cho gia đình (ước tính 150.000 VND/người)"
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-901",
+                                                              "place_name":  "The Pepper Tree Restaurant",
+                                                              "estimated_cost":  1000000,
+                                                              "reason":  "Bữa tối ấm cúng khép lại chuyến đi trong không gian sang trọng đậm phong cách Pháp (ước tính 250.000 VND/người)"
+                                                          }
+                                                      ]
+                                   }
+                               ],
+                      "total_estimated_cost":  5860000,
+                      "notes":  [
+                                    "Lịch trình toàn bộ diễn ra tại khu vực Thành phố Phú Quốc giúp giảm thiểu thời gian di chuyển giữa các địa điểm, phù hợp với tiêu chí thong thả cho gia đình có trẻ nhỏ. Tổng chi phí ước tính là 5.860.000 VND, nằm trong ngân sách 6.300.000 VND."
+                                ]
+                  },
+    "errors":  [
+
+               ],
+    "rounds":  2,
+    "review":  {
+                   "status":  "APPROVED",
+                   "reviewer":  "Tung",
+                   "comment":  "Reviewed and normalized JSON schema types \u0026 area clustering"
+               }
+}

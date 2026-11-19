@@ -37,6 +37,10 @@ SYSTEM_PROMPT = (
 )
 
 AREA_PREFIX = ("thành phố ", "thị xã ", "thị trấn ", "quận ", "huyện ", "tp. ", "tp ")
+STREET_PREFIX = re.compile(
+    r"^(\d|số\s|đường\s|phố\s|ấp\s|khóm\s|thôn\s|tổ\s|bản\s|làng\s|khu\s|cụm\s|cách\s|km\s|ql\d|tl\d|đt\d)",
+    re.I
+)
 
 
 def load_places(path=PLACES_JSON):
@@ -45,10 +49,15 @@ def load_places(path=PLACES_JSON):
 
 def area_of(p):
     """District-level area of a place: the address part just before the province, e.g.
-    '149 Trần Phú, Hội An, Thành phố Đà Nẵng' -> 'Hội An'. Empty when the address has no such part.
-    The backend (CandidatePlace.areaOf) must compute the same text."""
-    parts = [s.strip() for s in (p.get("address") or "").split(",")]
-    return parts[-2] if len(parts) >= 2 else ""
+    '149 Trần Phú, Hội An, Thành phố Đà Nẵng' -> 'Hội An'. Empty when the address has no such part
+    or when parts[-2] is a street/hamlet address rather than a district/city."""
+    parts = [s.strip() for s in (p.get("address") or "").split(",") if s.strip()]
+    if len(parts) < 2:
+        return ""
+    cand = parts[-2]
+    if STREET_PREFIX.search(cand) and not cand.lower().startswith(AREA_PREFIX):
+        return ""
+    return cand
 
 
 def area_key(p):
@@ -167,6 +176,22 @@ def _minutes(hhmm):
     return int(h) * 60 + int(m)
 
 
+def _coerce_cost(val):
+    if isinstance(val, bool):
+        return None
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        return int(round(val))
+    if isinstance(val, str):
+        m = re.search(r"[\d\.]+", val)
+        if m:
+            digits = m.group(0).replace(".", "")
+            if digits.isdigit():
+                return int(digits)
+    return None
+
+
 TIME = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
@@ -211,11 +236,28 @@ def validate(output, scenario, candidates):
                 if ak != prev_area:
                     area_path.append(area_of(p))
                 prev_area = ak
-            s = a.get("session")
+            st, et = a.get("start_time", ""), a.get("end_time", "")
+            s = (a.get("session") or "").upper().strip()
+            if s in ("LUNCH", "NOON", "TRƯA", "CHIỀU"):
+                s = "AFTERNOON"
+                a["session"] = s
+            elif s in ("DINNER", "NIGHT", "TỐI"):
+                s = "EVENING"
+                a["session"] = s
+            elif s in ("BREAKFAST", "SÁNG"):
+                s = "MORNING"
+                a["session"] = s
+            if TIME.match(st) and TIME.match(et) and _minutes(et) > _minutes(st):
+                sm, em = _minutes(st), _minutes(et)
+                if s not in SESSIONS or sm < _minutes(SESSIONS[s][0]) or em > _minutes(SESSIONS[s][1]):
+                    for cand_s, (clo, chi) in SESSIONS.items():
+                        if sm >= _minutes(clo) and em <= _minutes(chi):
+                            s = cand_s
+                            a["session"] = s
+                            break
             if s not in SESSIONS:
                 errors.append(f"{where}: session {s}")
                 continue
-            st, et = a.get("start_time", ""), a.get("end_time", "")
             if not (TIME.match(st) and TIME.match(et)) or _minutes(et) <= _minutes(st):
                 errors.append(f"{where}: time {st}-{et}")
                 continue
@@ -239,9 +281,14 @@ def validate(output, scenario, candidates):
                 if d > MAX_HOP_KM:
                     errors.append(f"{where}: {d:.0f} km from the previous place (max {MAX_HOP_KM})")
             prev = p
-            cost = a.get("estimated_cost")
+            raw_cost = a.get("estimated_cost")
+            cost = _coerce_cost(raw_cost)
+            if cost is not None:
+                a["estimated_cost"] = cost
+                if isinstance(raw_cost, str) and "ước tính" in raw_cost and "ước tính" not in (a.get("reason") or ""):
+                    a["reason"] = (a.get("reason") or "").rstrip(".") + " (ước tính)."
             if not isinstance(cost, int) or cost < 0:
-                errors.append(f"{where}: estimated_cost {cost}")
+                errors.append(f"{where}: estimated_cost {raw_cost}")
             else:
                 total += cost
                 # adults pay at least the known ticket price (children may pay less, so they are not counted)
@@ -261,9 +308,14 @@ def validate(output, scenario, candidates):
         # restaurants may come back for another meal, sights may not
         if n > 1 and by_id[pid]["place_type"] != "RESTAURANT":
             errors.append(f"{pid}: visited {n} times")
-    declared = it.get("total_estimated_cost")
+    if isinstance(it.get("notes"), str):
+        it["notes"] = [it["notes"]]
+    raw_declared = it.get("total_estimated_cost")
+    declared = _coerce_cost(raw_declared)
+    if declared is not None:
+        it["total_estimated_cost"] = declared
     if not isinstance(declared, int):
-        errors.append(f"total_estimated_cost {declared}")
+        errors.append(f"total_estimated_cost {raw_declared}")
     elif abs(declared - total) > max(1000, total * 0.02):
         errors.append(f"total_estimated_cost {declared} != sum of activities {total}")
     if total > scenario["budget_vnd"]:

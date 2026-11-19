@@ -30,7 +30,7 @@ def main():
                     path = os.path.join(data, "drafts", "train", f"{sc['id']}.json")
                     if not os.path.exists(path):
                         continue
-                    d = json.load(open(path, encoding="utf-8"))
+                    d = json.load(open(path, encoding="utf-8-sig"))
                     ok = d["review"]["status"] == "APPROVED" or (args.allow_unreviewed and d["review"]["status"] == "PENDING")
                     if not ok or d["errors"]:
                         continue

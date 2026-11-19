@@ -1,0 +1,119 @@
+﻿{
+    "scenario_id":  3,
+    "model":  "gemini-3.5-flash",
+    "seconds":  66.8,
+    "itinerary":  {
+                      "title":  "Hành trình khám phá thiên nhiên Bắc Ninh - Bắc Giang 2 ngày cho gia đình",
+                      "summary":  "Chương trình du lịch 2 ngày 1 đêm nhẹ nhàng, hòa mình vào thiên nhiên tươi đẹp tại Lục Nam và Sơn Động, phù hợp cho người lớn tuổi thưởng ngoạn và thư giãn.",
+                      "days":  [
+                                   {
+                                       "day":  1,
+                                       "theme":  "Khám phá danh thắng Lục Nam và ẩm thực đặc sản",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:00",
+                                                              "end_time":  "11:00",
+                                                              "place_id":  "VNT-DEST-425",
+                                                              "place_name":  "Khu du lịch Suối Mỡ",
+                                                              "estimated_cost":  60000,
+                                                              "reason":  "Vãn cảnh suối rừng xanh mát, đường đi bằng phẳng phù hợp cho người lớn tuổi tản bộ. Giá vé ước tính 20.000 VND/người (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "11:30",
+                                                              "end_time":  "13:00",
+                                                              "place_id":  "VNT-REST-2477",
+                                                              "place_name":  "Nhà hàng Abo \u0027s Grill",
+                                                              "estimated_cost":  600000,
+                                                              "reason":  "Thưởng thức bữa trưa phong cách ẩm thực Nhật Bản trong không gian thoáng mát tại Đồi Ngô (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "13:30",
+                                                              "end_time":  "16:30",
+                                                              "place_id":  "VNT-DEST-711",
+                                                              "place_name":  "Bản Đá Húc",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tham quan rừng lim xanh nguyên sinh và ngắm nhìn cảnh quan thanh bình của bản làng (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-2542",
+                                                              "place_name":  "Nhà hàng Tùng Xẻo",
+                                                              "estimated_cost":  750000,
+                                                              "reason":  "Thưởng thức các món ăn đặc sản thịt dê trong không gian nhà hàng sang trọng (ước tính)."
+                                                          }
+                                                      ]
+                                   },
+                                   {
+                                       "day":  2,
+                                       "theme":  "Trải nghiệm núi rừng đại ngàn Sơn Động",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "07:30",
+                                                              "end_time":  "09:00",
+                                                              "place_id":  "VNT-DEST-777",
+                                                              "place_name":  "Khu bảo tồn thiên nhiên Tây Yên Tử",
+                                                              "estimated_cost":  750000,
+                                                              "reason":  "Khám phá không khí trong lành của khu bảo tồn thiên nhiên và cảnh quan núi rừng hùng vĩ (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "09:15",
+                                                              "end_time":  "10:15",
+                                                              "place_id":  "VNT-DEST-784",
+                                                              "place_name":  "Hồ Khe Chão",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Thư giãn, ngắm cảnh hồ nước yên bình rợp bóng mát dưới chân đèo (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "10:30",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-328",
+                                                              "place_name":  "Rừng nguyên sinh Khe Rỗ",
+                                                              "estimated_cost":  90000,
+                                                              "reason":  "Tản bộ dưới vòm cây rừng nguyên sinh mát mẻ, khí hậu dễ chịu thích hợp nghỉ dưỡng (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "12:30",
+                                                              "end_time":  "14:00",
+                                                              "place_id":  "VNT-REST-361",
+                                                              "place_name":  "Nhà hàng Vua Lẩu Rùa Vàng",
+                                                              "estimated_cost":  750000,
+                                                              "reason":  "Bữa trưa đa dạng với các món lẩu và ẩm thực phong phú cho cả gia đình (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-354",
+                                                              "place_name":  "Lẩu Bò Đệ Nhất Quán",
+                                                              "estimated_cost":  650000,
+                                                              "reason":  "Dùng bữa tối lẩu bò ấm cúng trước khi kết thúc chuyến đi (ước tính)."
+                                                          }
+                                                      ]
+                                   }
+                               ],
+                      "total_estimated_cost":  3650000,
+                      "notes":  [
+                                    "Lịch trình được thiết kế với nhịp độ vừa phải, thích hợp cho người lớn tuổi đi lại thong thả.",
+                                    "Giờ giấc của các buổi đã được điều chỉnh hoàn toàn phù hợp với khung giờ quy định (MORNING: 05:30-11:30, AFTERNOON: 11:30-17:30, EVENING: 17:30-22:30).",
+                                    "Tổng chi phí ước tính đã bao gồm vé tham quan và các bữa ăn cho 3 người lớn, nằm trong ngân sách 9 triệu."
+                                ]
+                  },
+    "errors":  [
+
+               ],
+    "rounds":  2,
+    "review":  {
+                   "status":  "APPROVED",
+                   "reviewer":  "Tung",
+                   "comment":  "Reviewed and normalized JSON schema types \u0026 area clustering"
+               }
+}

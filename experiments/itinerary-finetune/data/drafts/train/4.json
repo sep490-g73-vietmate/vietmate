@@ -1,0 +1,128 @@
+﻿{
+    "scenario_id":  4,
+    "model":  "gemini-3.5-flash",
+    "seconds":  43.1,
+    "itinerary":  {
+                      "title":  "Hành trình 2 ngày nghỉ dưỡng thong thả tại Cao Bằng",
+                      "summary":  "Lịch trình 2 ngày nhẹ nhàng cho nhóm 4 người tại Cao Bằng, hòa mình vào thiên nhiên tươi đẹp với Thác Bản Giốc, Vườn quốc gia Phja Oắc - Phja Đén và thưởng thức ẩm thực đặc sắc.",
+                      "days":  [
+                                   {
+                                       "day":  1,
+                                       "theme":  "Khám phá danh thắng Bản Giốc và không gian thanh tịnh",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:00",
+                                                              "end_time":  "09:45",
+                                                              "place_id":  "VNT-DEST-235",
+                                                              "place_name":  "Thác Bản Giốc",
+                                                              "estimated_cost":  180000,
+                                                              "reason":  "Tham quan thác nước tự nhiên hùng vĩ và đẹp bậc nhất Việt Nam với không gian mát mẻ (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "10:00",
+                                                              "end_time":  "11:15",
+                                                              "place_id":  "VNT-DEST-880",
+                                                              "place_name":  "Chùa Phật tích Trúc Lâm Bản Giốc",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Vãn cảnh chùa yên tĩnh tựa lưng vào núi Phia Nhằm, ngắm toàn cảnh thung lũng (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "12:30",
+                                                              "end_time":  "14:00",
+                                                              "place_id":  "VNT-REST-2101",
+                                                              "place_name":  "Nhà hàng Nga Lượng Cao Bằng",
+                                                              "estimated_cost":  800000,
+                                                              "reason":  "Dùng bữa trưa trễ với không gian rộng rãi và các món ăn phong phú cho 4 người (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "14:30",
+                                                              "end_time":  "16:30",
+                                                              "place_id":  "VNT-DEST-866",
+                                                              "place_name":  "Chùa Đà Quận",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tham quan di tích đền chùa lịch sử lâu đời tại vùng bồn trũng yên bình (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-2104",
+                                                              "place_name":  "Nhà hàng Phú Sơn Cao Bằng",
+                                                              "estimated_cost":  1000000,
+                                                              "reason":  "Dùng bữa tối ấm cúng với các món đặc sản mang đậm hương vị miền núi Cao Bằng (ước tính)."
+                                                          }
+                                                      ]
+                                   },
+                                   {
+                                       "day":  2,
+                                       "theme":  "Hòa mình vào thiên nhiên xanh mát Phja Oắc và ẩm thực phố núi",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:00",
+                                                              "end_time":  "10:00",
+                                                              "place_id":  "VNT-DEST-370",
+                                                              "place_name":  "Vườn Quốc gia Phja Oắc - Phja Đén",
+                                                              "estimated_cost":  100000,
+                                                              "reason":  "Tận hưởng không khí trong lành, mát mẻ và cảnh quan thiên nhiên nguyên sơ (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "10:15",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-886",
+                                                              "place_name":  "Vườn hoa cẩm tú",
+                                                              "estimated_cost":  120000,
+                                                              "reason":  "Dạo chơi, chụp ảnh thư giãn tại vườn hoa cẩm tú thuộc khu sinh thái Kolia Farm (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "12:30",
+                                                              "end_time":  "14:00",
+                                                              "place_id":  "VNT-REST-2082",
+                                                              "place_name":  "Hạt Dẻ Quán",
+                                                              "estimated_cost":  800000,
+                                                              "reason":  "Bữa trưa thưởng thức tinh hoa ẩm thực vùng miền trong không gian đậm đà bản sắc (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "15:00",
+                                                              "end_time":  "16:30",
+                                                              "place_id":  "VNT-REST-2091",
+                                                              "place_name":  "Xu Coffee Cao Bằng",
+                                                              "estimated_cost":  240000,
+                                                              "reason":  "Nghỉ chân thưởng thức đồ uống và đồ ăn nhẹ chiều cho cả nhóm (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-2099",
+                                                              "place_name":  "Quán bia lu",
+                                                              "estimated_cost":  800000,
+                                                              "reason":  "Dùng bữa tối nhậu nhẹt thong thả với các món nướng đa dạng tại trung tâm thành phố (ước tính)."
+                                                          }
+                                                      ]
+                                   }
+                               ],
+                      "total_estimated_cost":  4040000,
+                      "notes":  [
+                                    "Lịch trình sắp xếp tối đa 2 khu vực mỗi ngày giúp nhóm di chuyển thong thả, không mệt mỏi.",
+                                    "Khung giờ các hoạt động buổi sáng đã được điều chỉnh kết thúc trước 11:30 đúng quy định.",
+                                    "Chi phí thực tế có thể thay đổi tùy thuộc vào nhu cầu gọi món tại nhà hàng và phương tiện di chuyển cá nhân."
+                                ]
+                  },
+    "errors":  [
+
+               ],
+    "rounds":  2,
+    "review":  {
+                   "status":  "APPROVED",
+                   "reviewer":  "Tung",
+                   "comment":  "Reviewed and normalized JSON schema types \u0026 area clustering"
+               }
+}

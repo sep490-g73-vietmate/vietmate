@@ -1,0 +1,155 @@
+{
+ "scenario_id": 25,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "3 ngày khám phá lịch sử, văn hóa và thiên nhiên Hà Nội",
+  "summary": "Lịch trình 3 ngày dành cho nhóm bạn yêu thích lịch sử, trekking và thiên nhiên tại Hà Nội và Ba Vì.",
+  "total_days": 3,
+  "total_estimated_cost": 7200000,
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và văn hóa phố cổ Hà Nội",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-53",
+      "place_name": "Hồ Hoàn Kiếm",
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:30",
+      "estimated_cost": 0,
+      "reason": "Dạo quanh hồ Gươm tận hưởng không khí trong lành buổi sáng."
+     },
+     {
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "estimated_cost": 160000,
+      "reason": "Khám phá các hiện vật và câu chuyện lịch sử phụ nữ Việt Nam."
+     },
+     {
+      "place_id": "VNT-REST-163",
+      "place_name": "Nhà hàng Al Fresco's",
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "estimated_cost": 800000,
+      "reason": "Ăn trưa pizza, pasta và đồ nướng kiểu Ý thơm ngon."
+     },
+     {
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc tân cổ điển Pháp đặc trưng."
+     },
+     {
+      "place_id": "VNT-REST-1416",
+      "place_name": "Jacksons Steakhouse",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "estimated_cost": 1600000,
+      "reason": "Thưởng thức bít tết hảo hạng cùng nhóm bạn trong không gian sang trọng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Làng nghề thủ công và nghệ thuật Ba Đình",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-291",
+      "place_name": "Làng đúc đồng Ngũ Xã",
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề đúc đồng truyền thống trăm năm của Thăng Long."
+     },
+     {
+      "place_id": "VNT-DEST-467",
+      "place_name": "Hậu Lâu",
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:30",
+      "estimated_cost": 120000,
+      "reason": "Tham quan lầu tĩnh Bắc trong quần thể Hoàng thành Thăng Long."
+     },
+     {
+      "place_id": "VNT-REST-178",
+      "place_name": "Aozora Sushi",
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "estimated_cost": 1000000,
+      "reason": "Bữa trưa ẩm thực Nhật Bản thanh đạm, tươi ngon."
+     },
+     {
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "estimated_cost": 160000,
+      "reason": "Thưởng lãm các tác phẩm hội họa và điêu khắc kinh điển."
+     },
+     {
+      "place_id": "VNT-REST-1398",
+      "place_name": "Nhà hàng Trống Đồng",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "estimated_cost": 1200000,
+      "reason": "Bữa tối ẩm thực dân tộc truyền thống ấm cúng."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trekking thiên nhiên Vườn Quốc gia Ba Vì",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "estimated_cost": 240000,
+      "reason": "Trekking khám phá rừng nguyên sinh, nhà thờ đổ và đền Thượng."
+     },
+     {
+      "place_id": "VNT-DEST-284",
+      "place_name": "Khu du lịch sinh thái Thác Đa",
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "16:30",
+      "estimated_cost": 320000,
+      "reason": "Tắm suối, dã ngoại và thư giãn ngắm thác nước mát rượi."
+     },
+     {
+      "place_id": "VNT-REST-1411",
+      "place_name": "Green Tangerine",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "estimated_cost": 1600000,
+      "reason": "Bữa tiệc tối phong cách Pháp kết thúc chuyến hành trình đáng nhớ."
+     }
+    ]
+   }
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto_normalizer",
+  "comment": "clean normalized draft"
+ }
+}

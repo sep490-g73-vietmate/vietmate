@@ -1,0 +1,99 @@
+﻿{
+    "scenario_id":  17,
+    "model":  "google/gemini-2.5-flash",
+    "seconds":  6.2,
+    "itinerary":  {
+                      "title":  "Lịch trình du lịch Đắk Lắk 2 ngày 1 đêm: Văn hóa, Lịch sử và Làng nghề",
+                      "summary":  "Khám phá Buôn Ma Thuột với các điểm đến lịch sử, văn hóa và làng nghề truyền thống trong 2 ngày 1 đêm, phù hợp cho một người đi thong thả.",
+                      "days":  [
+                                   {
+                                       "day":  1,
+                                       "theme":  "Khám phá Lịch sử và Văn hóa Buôn Ma Thuột",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:00",
+                                                              "end_time":  "11:00",
+                                                              "place_id":  "VNT-DEST-1060",
+                                                              "place_name":  "Bảo tàng Đắk Lắk",
+                                                              "estimated_cost":  30000,
+                                                              "reason":  "Khám phá lịch sử và văn hóa địa phương. Giá vé ước tính 30.000 VND."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "11:00",
+                                                              "end_time":  "12:00",
+                                                              "place_id":  "VNT-REST-1993",
+                                                              "place_name":  "Nhà hàng Hoa Lư",
+                                                              "estimated_cost":  150000,
+                                                              "reason":  "Bữa trưa tại nhà hàng địa phương. Giá ước tính dựa trên price_range."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "13:30",
+                                                              "end_time":  "16:00",
+                                                              "place_id":  "VNT-DEST-32",
+                                                              "place_name":  "Nhà đày Buôn Ma Thuột",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tìm hiểu về di tích lịch sử quan trọng. Miễn phí vào cửa (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "17:00",
+                                                              "end_time":  "18:30",
+                                                              "place_id":  "VNT-REST-1993",
+                                                              "place_name":  "Nhà hàng Hoa Lư",
+                                                              "estimated_cost":  150000,
+                                                              "reason":  "Bữa tối tại nhà hàng địa phương. Giá ước tính dựa trên price_range."
+                                                          }
+                                                      ]
+                                   },
+                                   {
+                                       "day":  2,
+                                       "theme":  "Trải nghiệm Làng nghề và Tâm linh",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:30",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-356",
+                                                              "place_name":  "Buôn Ako Dhong",
+                                                              "estimated_cost":  20000,
+                                                              "reason":  "Khám phá làng truyền thống Ê Đê, tìm hiểu văn hóa và làng nghề. Phí vào cửa/đóng góp (ước tính)."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "11:30",
+                                                              "end_time":  "12:30",
+                                                              "place_id":  "VNT-REST-1993",
+                                                              "place_name":  "Nhà hàng Hoa Lư",
+                                                              "estimated_cost":  150000,
+                                                              "reason":  "Bữa trưa tại nhà hàng địa phương. Giá ước tính dựa trên price_range."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "14:00",
+                                                              "end_time":  "16:00",
+                                                              "place_id":  "VNT-DEST-1061",
+                                                              "place_name":  "Đình Lạc Giao",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tham quan ngôi đình cổ, tìm hiểu về tín ngưỡng người Việt tại Tây Nguyên. Miễn phí vào cửa (ước tính)."
+                                                          }
+                                                      ]
+                                   }
+                               ],
+                      "total_estimated_cost":  500000,
+                      "notes":  [
+                                    "Lịch trình được thiết kế để di chuyển giữa các điểm ở Thành phố Buôn Ma Thuột, đảm bảo không quá mệt mỏi. Các bữa ăn được sắp xếp tại nhà hàng địa phương. Tổng chi phí ước tính nằm trong ngân sách cho một người."
+                                ]
+                  },
+    "errors":  [
+
+               ],
+    "rounds":  1,
+    "review":  {
+                   "status":  "APPROVED",
+                   "reviewer":  "Tung",
+                   "comment":  "Approved"
+               }
+}

@@ -91,7 +91,7 @@ class Gemini:
                          "json_schema": {"name": "itinerary", "strict": True, "schema": SCHEMA}}
                         if self.use_schema else {"type": "json_object"})
             body = {"model": self.or_model, "messages": oa_msgs, "temperature": temperature,
-                    "response_format": resp_fmt}
+                    "max_tokens": 2000, "response_format": resp_fmt}
             try:
                 res = post_json(OPENROUTER_CHAT_URL, body,
                                 {"Authorization": f"Bearer {self.or_key}"}, self.timeout)
@@ -103,6 +103,10 @@ class Gemini:
                 text = e.read().decode(errors="replace")
                 if e.code == 400 and self.use_schema:
                     self.use_schema = False
+                    continue
+                if e.code == 402 and "in_flight" in text and attempt < self.tries - 1:
+                    print("  OpenRouter in-flight credit settling, waiting 8s...", flush=True)
+                    time.sleep(8)
                     continue
                 if e.code not in (429, 500, 502, 503, 504):
                     raise GeminiError(f"OpenRouter {e.code}: {text[:300] or 'empty body'}")

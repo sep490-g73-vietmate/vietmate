@@ -35,7 +35,11 @@ def main():
 
 def run(args, gemini, by_id, out):
     done = 0
-    for line in open(os.path.join(HERE, "data", f"scenarios_{args.split}.jsonl"), encoding="utf-8"):
+    lines = list(open(os.path.join(HERE, "data", f"scenarios_{args.split}.jsonl"), encoding="utf-8"))
+    total_target = args.limit if args.limit else len(lines)
+    provider = f"OpenRouter ({gemini.or_model})" if getattr(gemini, "or_key", None) else f"Gemini ({args.model})"
+    print(f"Starting draft generation via {provider}, target={total_target} new drafts...", flush=True)
+    for line in lines:
         sc = json.loads(line)
         path = os.path.join(out, f"{sc['id']}.json")
         if os.path.exists(path):
@@ -43,20 +47,22 @@ def run(args, gemini, by_id, out):
         cands = [by_id[i] for i in sc["candidate_ids"]]
         prompt = user_prompt(sc, cands)
         t = time.time()
+        print(f"[{done + 1}/{total_target}] Generating #{sc['id']} ({sc['province']}, {sc['days']}d)...", end=" ", flush=True)
         first = gemini.chat([("user", prompt)])
         itinerary, errors = validate(first, sc, cands)
         rounds = [{"output": first, "errors": errors}]
         if errors:
+            print(f"repairing ({len(errors)} err)...", end=" ", flush=True)
             fix = ("Lịch trình trên có lỗi sau, hãy sửa và trả lại toàn bộ JSON:\n- " + "\n- ".join(errors[:15]))
             second = gemini.chat([("user", prompt), ("model", first), ("user", fix)], temperature=0.3)
             itinerary, errors = validate(second, sc, cands)
             rounds.append({"output": second, "errors": errors})
-        draft = {"scenario_id": sc["id"], "model": args.model, "seconds": round(time.time() - t, 1),
+        draft = {"scenario_id": sc["id"], "model": getattr(gemini, "or_model", None) or args.model, "seconds": round(time.time() - t, 1),
                  "itinerary": itinerary, "errors": errors, "rounds": len(rounds),
                  "review": {"status": "PENDING", "reviewer": None, "comment": None}}
         json.dump(draft, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         done += 1
-        print(f"#{sc['id']} {sc['province']} {sc['days']}d: {'OK' if not errors else f'{len(errors)} errors'}"
+        print(f"{'OK' if not errors else f'{len(errors)} errors'}"
               f" after {len(rounds)} round(s), {draft['seconds']}s", flush=True)
         if args.limit and done >= args.limit:
             break

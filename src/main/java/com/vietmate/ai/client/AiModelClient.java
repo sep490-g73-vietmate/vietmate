@@ -392,6 +392,7 @@ public class AiModelClient {
                     "model", modelName,
                     "messages", oaMsgs,
                     "temperature", 0.4,
+                    "max_tokens", 3000,
                     "response_format", Map.of("type", "json_object")
             );
             try {

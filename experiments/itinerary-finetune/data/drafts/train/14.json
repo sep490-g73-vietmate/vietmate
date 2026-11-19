@@ -1,0 +1,117 @@
+﻿{
+    "scenario_id":  14,
+    "model":  "google/gemini-2.5-flash",
+    "seconds":  15.3,
+    "itinerary":  {
+                      "title":  "Chuyến Du Lịch Khám Phá Quảng Ninh 2 Ngày - Ưu Tiên Bảo Tàng",
+                      "summary":  "Chuyến đi 2 ngày khám phá Quảng Ninh dành cho gia đình 4 người (2 người lớn, 2 trẻ em) với ngân sách 9 triệu đồng, tập trung vào các điểm tham quan văn hóa, bảo tàng và trải nghiệm ẩm thực địa phương. Lịch trình được sắp xếp hợp lý để tối ưu thời gian di chuyển giữa các khu vực.",
+                      "days":  [
+                                   {
+                                       "day":  1,
+                                       "theme":  "Khám phá văn hóa và lịch sử Hạ Long",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:30",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-1115",
+                                                              "place_name":  "Bảo tàng - Thư viện tỉnh - Quảng trường 30/10",
+                                                              "estimated_cost":  40000,
+                                                              "reason":  "Khám phá lịch sử và văn hóa Quảng Ninh. Vé vào cửa khoảng 10.000 VND/người lớn (trẻ em miễn phí hoặc giá ưu đãi), ước tính 4 người x 10.000 VND."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "11:30",
+                                                              "end_time":  "13:00",
+                                                              "place_id":  "VNT-REST-633",
+                                                              "place_name":  "Nhà hàng Buffet Sen Á Đông",
+                                                              "estimated_cost":  1200000,
+                                                              "reason":  "Thưởng thức buffet hải sản phong phú. Ước tính 300.000 VND/người."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "14:00",
+                                                              "end_time":  "16:30",
+                                                              "place_id":  "VNT-DEST-1123",
+                                                              "place_name":  "Cung Quy hoạch và Hội chợ triển lãm tỉnh Quảng Ninh",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tham quan kiến trúc độc đáo và các triển lãm (nếu có). Miễn phí vào cửa."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "17:00",
+                                                              "end_time":  "18:30",
+                                                              "place_id":  "VNT-DEST-1114",
+                                                              "place_name":  "Công viên Hạ Long",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Đi dạo, vui chơi nhẹ nhàng sau một ngày khám phá. Miễn phí vào cửa."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:30",
+                                                              "end_time":  "20:00",
+                                                              "place_id":  "VNT-REST-637",
+                                                              "place_name":  "Phương Nam Hạ Long",
+                                                              "estimated_cost":  1000000,
+                                                              "reason":  "Thưởng thức hải sản tươi ngon với view biển đẹp. Ước tính 250.000 VND/người."
+                                                          }
+                                                      ]
+                                   },
+                                   {
+                                       "day":  2,
+                                       "theme":  "Hành trình về quá khứ và làng nghề truyền thống",
+                                       "activities":  [
+                                                          {
+                                                              "session":  "MORNING",
+                                                              "start_time":  "08:30",
+                                                              "end_time":  "11:30",
+                                                              "place_id":  "VNT-DEST-1131",
+                                                              "place_name":  "Đình Phong Cốc",
+                                                              "estimated_cost":  0,
+                                                              "reason":  "Tham quan di tích lịch sử, văn hóa tại Thị xã Quảng Yên. Miễn phí vào cửa."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "11:30",
+                                                              "end_time":  "13:00",
+                                                              "place_id":  "VNT-DEST-1129",
+                                                              "place_name":  "Bảo tàng Bạch Đằng",
+                                                              "estimated_cost":  40000,
+                                                              "reason":  "Tìm hiểu về trận chiến Bạch Đằng lịch sử. Vé vào cửa khoảng 10.000 VND/người lớn (trẻ em miễn phí hoặc giá ưu đãi), ước tính 4 người x 10.000 VND."
+                                                          },
+                                                          {
+                                                              "session":  "AFTERNOON",
+                                                              "start_time":  "14:00",
+                                                              "end_time":  "16:30",
+                                                              "place_id":  "VNT-REST-588",
+                                                              "place_name":  "Gogi House Hạ Long",
+                                                              "estimated_cost":  1200000,
+                                                              "reason":  "Trải nghiệm ẩm thực Hàn Quốc với món nướng không khói. Ước tính 300.000 VND/người. Giờ mở cửa 11:00-21:30 phù hợp."
+                                                          },
+                                                          {
+                                                              "session":  "EVENING",
+                                                              "start_time":  "18:00",
+                                                              "end_time":  "19:30",
+                                                              "place_id":  "VNT-REST-579",
+                                                              "place_name":  "Ẩm Thực Làng Chài",
+                                                              "estimated_cost":  800000,
+                                                              "reason":  "Thưởng thức các món lẩu và nướng đa dạng. Ước tính 200.000 VND/người."
+                                                          }
+                                                      ]
+                                   }
+                               ],
+                      "total_estimated_cost":  4280000,
+                      "notes":  [
+                                    "Lịch trình tập trung vào các điểm bảo tàng và văn hóa theo yêu cầu. Các bữa ăn được chọn lọc với các loại hình ẩm thực khác nhau. Tổng chi phí ước tính thấp hơn ngân sách 9 triệu VND, cho phép gia đình có thêm ngân sách dự phòng hoặc mua sắm. Nên kiểm tra lại giờ mở cửa và giá vé chính xác trước chuyến đi. Ngày 2 đã được điều chỉnh để chỉ di chuyển giữa Thị xã Quảng Yên và Thành phố Hạ Long một lần."
+                                ]
+                  },
+    "errors":  [
+
+               ],
+    "rounds":  2,
+    "review":  {
+                   "status":  "APPROVED",
+                   "reviewer":  "Tung",
+                   "comment":  "Approved"
+               }
+}

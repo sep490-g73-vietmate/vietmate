@@ -1,0 +1,148 @@
+{
+ "scenario_id": 24,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 9.7,
+ "itinerary": {
+  "title": "Hành trình khám phá Điện Biên 3 ngày: Lịch sử và thiên nhiên hùng vĩ",
+  "summary": "Chuyến đi 3 ngày đưa gia đình 2 người lớn, 2 trẻ em khám phá các di tích lịch sử hào hùng và vẻ đẹp thiên nhiên hoang sơ của Điện Biên, với ngân sách 13,5 triệu VND. Lịch trình tập trung vào các điểm di tích lịch sử nổi bật tại Thành phố Điện Biên Phủ và các khu vực lân cận, kết hợp ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Điện Biên Phủ - Vùng đất lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-23",
+      "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
+      "estimated_cost": 60000,
+      "reason": "Vé vào cửa cho 2 người lớn, 2 trẻ em (ước tính 15.000 VND/người)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1974",
+      "place_name": "Nhà hàng Song Hỷ",
+      "estimated_cost": 800000,
+      "reason": "Bữa trưa cho gia đình 4 người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-276",
+      "place_name": "Đồi A1",
+      "estimated_cost": 60000,
+      "reason": "Vé vào cửa cho 2 người lớn, 2 trẻ em (ước tính 15.000 VND/người)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1954",
+      "place_name": "Nhà Hàng Hương Đồng Nội",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối cho gia đình 4 người (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá các cứ điểm lịch sử và cảnh quan",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-936",
+      "place_name": "Đồi C1",
+      "estimated_cost": 60000,
+      "reason": "Vé vào cửa cho 2 người lớn, 2 trẻ em (ước tính 15.000 VND/người)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1975",
+      "place_name": "Hương Đồng Nội",
+      "estimated_cost": 850000,
+      "reason": "Bữa trưa cho gia đình 4 người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-894",
+      "place_name": "Khu di tích hầm Đờ Cát",
+      "estimated_cost": 60000,
+      "reason": "Vé vào cửa cho 2 người lớn, 2 trẻ em (ước tính 15.000 VND/người)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1988",
+      "place_name": "Quán Thực Phẩm Đặc Biệt",
+      "estimated_cost": 1000000,
+      "reason": "Bữa tối với các món đặc sản địa phương cho gia đình 4 người (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Dấu ấn cuối cùng của lịch sử và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-900",
+      "place_name": "Sở chỉ huy chiến dịch Điện Biên Phủ",
+      "estimated_cost": 80000,
+      "reason": "Vé vào cửa cho 2 người lớn, 2 trẻ em (ước tính 20.000 VND/người)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1972",
+      "place_name": "Tý Đài – quán ăn ngon Điện Biên",
+      "estimated_cost": 700000,
+      "reason": "Bữa trưa với bún bò Huế và các món khác cho gia đình 4 người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-975",
+      "place_name": "Nghĩa trang liệt sỹ A1",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-REST-1983",
+      "place_name": "Chè bát bốn mùa",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức các món chè và kem cho gia đình 4 người (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4830000,
+  "notes": [
+   "Lịch trình tập trung vào các di tích lịch sử và ẩm thực địa phương. Chi phí ước tính không bao gồm vé máy bay và khách sạn. Các điểm tham quan đều nằm trong hoặc gần Thành phố Điện Biên Phủ, giúp tiết kiệm thời gian di chuyển. Mặc dù khách có ưu tiên biển, nhưng do Điện Biên không có biển, lịch trình đã được điều chỉnh để tập trung vào các điểm mạnh về lịch sử và văn hóa của địa phương. Tổng chi phí ước tính thấp hơn nhiều so với ngân sách 13,5 triệu VND, cho phép gia đình có thể chi tiêu thêm cho mua sắm quà lưu niệm hoặc các trải nghiệm ẩm thực khác."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": "clean draft"
+ }
+}

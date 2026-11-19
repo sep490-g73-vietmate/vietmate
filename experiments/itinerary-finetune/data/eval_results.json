@@ -1,0 +1,74 @@
+[
+ {
+  "file": "predictions_finetuned.jsonl",
+  "n": 3,
+  "valid_json": 0.6666666666666666,
+  "no_error": 0.0,
+  "invented_place": 0.0,
+  "over_budget": 0.0,
+  "median_s": 21.9,
+  "p90_s": 21.9,
+  "top_errors": [
+   [
+    "estimated_cost",
+    4
+   ],
+   [
+    "moves",
+    3
+   ],
+   [
+    "10:00-12:00",
+    2
+   ],
+   [
+    "total_estimated_cost",
+    2
+   ],
+   [
+    "Expecting",
+    1
+   ],
+   [
+    "name",
+    1
+   ]
+  ]
+ },
+ {
+  "file": "predictions_base.jsonl",
+  "n": 3,
+  "valid_json": 1.0,
+  "no_error": 0.0,
+  "invented_place": 0.0,
+  "over_budget": 0.0,
+  "median_s": 19.5,
+  "p90_s": 19.5,
+  "top_errors": [
+   [
+    "estimated_cost",
+    11
+   ],
+   [
+    "numbered",
+    6
+   ],
+   [
+    "session",
+    3
+   ],
+   [
+    "moves",
+    2
+   ],
+   [
+    "name",
+    2
+   ],
+   [
+    "total_estimated_cost",
+    2
+   ]
+  ]
+ }
+]

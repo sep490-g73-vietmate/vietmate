@@ -1,0 +1,115 @@
+{
+ "scenario_id": 30,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.7,
+ "itinerary": {
+  "title": "Chuyến đi Thanh Hóa 2 ngày 1 đêm: Làng nghề, Ẩm thực và Biển Sầm Sơn",
+  "summary": "Tận hưởng chuyến đi Thanh Hóa 2 ngày 1 đêm thư thái cùng gia đình, khám phá làng nghề truyền thống, thưởng thức ẩm thực địa phương phong phú và thư giãn tại bãi biển Sầm Sơn xinh đẹp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Sầm Sơn: Văn hóa và Biển",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1245",
+      "place_name": "ĐỀN ĐỘC CƯỚC",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích quốc gia, tìm hiểu văn hóa tâm linh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 1000000,
+      "reason": "Thưởng thức hải sản tươi ngon, đặc sản Sầm Sơn. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-86",
+      "place_name": "Hòn Trống Mái",
+      "estimated_cost": 0,
+      "reason": "Tham quan danh thắng thiên nhiên nổi tiếng với truyền thuyết tình yêu. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-22",
+      "place_name": "Bãi biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Tắm biển, đi dạo và ngắm hoàng hôn. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2599",
+      "place_name": "Nhà hàng Minh Hạnh",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối hải sản với không gian thoáng đãng hướng biển. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thưởng thức ẩm thực và mua sắm quà lưu niệm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1249",
+      "place_name": "ĐỀN CÔ TIÊN",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền thờ Mẫu với địa thế đẹp, ngắm cảnh biển từ trên cao. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-950",
+      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "estimated_cost": 1100000,
+      "reason": "Thưởng thức bữa trưa với các món hải sản địa phương. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-AREA-36",
+      "place_name": "Biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Tự do mua sắm đặc sản địa phương, quà lưu niệm tại các cửa hàng xung quanh khu vực biển Sầm Sơn. (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-780",
+      "place_name": "Diệp Anh Restaurant",
+      "estimated_cost": 1300000,
+      "reason": "Thưởng thức bữa tối tại nhà hàng sang trọng, kết thúc chuyến đi. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4600000,
+  "notes": [
+   "Lịch trình tập trung vào khu vực Sầm Sơn để thuận tiện di chuyển và phù hợp với gia đình có trẻ nhỏ. Chi phí ăn uống được ước tính cho 4 người. Nên đặt bàn trước tại các nhà hàng để đảm bảo có chỗ."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": "clean draft"
+ }
+}

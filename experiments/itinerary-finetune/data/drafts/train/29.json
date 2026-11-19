@@ -1,0 +1,155 @@
+{
+ "scenario_id": 29,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "3 ngày trải nghiệm làng nghề và nghỉ dưỡng Hưng Yên",
+  "summary": "Chuyến du lịch gia đình thư thái khám phá các làng nghề cổ truyền Văn Lâm và di tích lịch sử Phố Hiến.",
+  "total_days": 3,
+  "total_estimated_cost": 4050000,
+  "days": [
+   {
+    "day": 1,
+    "theme": "Làng cổ và làng nghề truyền thống",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-717",
+      "place_name": "Làng Nôm",
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "estimated_cost": 0,
+      "reason": "Dạo bước qua cổng làng cổ, cầu đá chín nhịp và hồ nước thanh bình."
+     },
+     {
+      "place_id": "VNT-DEST-729",
+      "place_name": "Làng nghề Đúc đồng Lộng Thượng",
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:30",
+      "estimated_cost": 0,
+      "reason": "Xem các nghệ nhân đúc đồng thủ công tinh xảo."
+     },
+     {
+      "place_id": "VNT-REST-1211",
+      "place_name": "Liên Dương 99",
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa trưa ấm cúng các món ăn đồng quê."
+     },
+     {
+      "place_id": "VNT-DEST-727",
+      "place_name": "Đình Đa Ngưu - Đình trăm cột",
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo của ngôi đình trăm cột bề thế."
+     },
+     {
+      "place_id": "VNT-REST-1217",
+      "place_name": "Đặc sản gà già Hùng Thúy",
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "estimated_cost": 650000,
+      "reason": "Bữa tối đặc sản gà đồi hấp dẫn cho cả nhà."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Dấu ấn Phố Hiến ngàn năm",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về thương cảng cổ sầm uất thứ hai của xứ Đàng Ngoài."
+     },
+     {
+      "place_id": "VNT-DEST-385",
+      "place_name": "Chùa Hiến",
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:30",
+      "estimated_cost": 0,
+      "reason": "Chiêm bái cây nhãn tổ hơn 300 năm tuổi trong sân chùa."
+     },
+     {
+      "place_id": "VNT-REST-547",
+      "place_name": "Nhà hàng Phố Cũ",
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức các món ngon truyền thống Phố Hiến."
+     },
+     {
+      "place_id": "VNT-DEST-492",
+      "place_name": "Đền Mẫu",
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "estimated_cost": 0,
+      "reason": "Viếng đền Mẫu linh thiêng soi bóng bên hồ Bán Nguyệt."
+     },
+     {
+      "place_id": "VNT-DEST-728",
+      "place_name": "Hồ Bán Nguyệt",
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "estimated_cost": 0,
+      "reason": "Dạo mát quanh hồ ngắm cảnh hoàng hôn thơ mộng."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thanh tịnh chốn thiền môn và ẩm thực Ecopark",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-723",
+      "place_name": "Chùa Phú Thị",
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "estimated_cost": 0,
+      "reason": "Vãn cảnh ngôi chùa thanh tịnh giữa miền quê êm đềm."
+     },
+     {
+      "place_id": "VNT-REST-294",
+      "place_name": "Cây Cau Restaurant",
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "estimated_cost": 900000,
+      "reason": "Bữa trưa ngon miệng với thực đơn phong phú."
+     },
+     {
+      "place_id": "VNT-REST-1207",
+      "place_name": "Bếp Ngon Eco",
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "estimated_cost": 1100000,
+      "reason": "Bữa tối nhẹ nhàng kết thúc kỳ nghỉ cuối tuần hạnh phúc."
+     }
+    ]
+   }
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto_normalizer",
+  "comment": "clean normalized draft"
+ }
+}
