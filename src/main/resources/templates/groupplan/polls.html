@@ -8,9 +8,6 @@
   .pl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 16px; }
   .pl-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
   .pl-sub { color: var(--vm-text-3); margin: 4px 0 0; }
-  .pl-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-  .pl-tabs a { padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--vm-text-2); background: var(--vm-surface); border: 1px solid var(--vm-border); text-decoration: none; }
-  .pl-tabs a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; font-weight: 600; }
   .pl-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
   .pl-box h2 { font-size: 18px; margin: 0 0 4px; overflow-wrap: anywhere; }
   .pl-meta { color: var(--vm-text-3); font-size: 13px; margin-bottom: 12px; }
@@ -50,13 +47,6 @@
       </div>
     </div>
 
-    <nav class="pl-tabs">
-      <a th:href="@{/trips/{id}/chat(id=${tripId})}">Trò chuyện</a>
-      <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}">Đề xuất hoạt động</a>
-      <a class="on" th:href="@{/trips/{id}/group/polls(id=${tripId})}">Bình chọn</a>
-      <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}">Checklist</a>
-      <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}">Chi tiêu</a>
-    </nav>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
