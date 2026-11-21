@@ -438,9 +438,12 @@ INSERT INTO violation_reports (reporter_id, report_category_id, target_type, tar
 --   Wallet balance = sum of the partner's ad_wallet_transactions (BR-27).
 -- ---------------------------------------------------------------------
 
-INSERT INTO partners (id, user_id, business_name, business_type, tax_code, address, phone_number, contact_email, wallet_balance, status) VALUES
-  (1, 3, 'Homestay Phố Núi',      'HOTEL',     '5801234567', '15 Lê Hồng Phong, Đà Lạt, Lâm Đồng', '0912345678', 'phonui.homestay@gmail.com', 1495500, 'ACTIVE'),
-  (2, 2, 'Hà Giang Loop Travel', 'TRANSPORT', NULL,         'Thị trấn Đồng Văn, Hà Giang',        '0901234567', 'hagiang.loop@gmail.com',     197000, 'ACTIVE');
+INSERT INTO partners (id, user_id, business_name, business_type, tax_code, licence_path, address, phone_number, contact_email, wallet_balance, status,
+                      verification_status, reviewed_by, reviewed_at) VALUES
+  (1, 3, 'Homestay Phố Núi',      'HOTEL',     '5801234567', 'private/partner-licences/seed-licence-1.png', '15 Lê Hồng Phong, Đà Lạt, Lâm Đồng', '0912345678', 'phonui.homestay@gmail.com', 1495500, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 12 DAY),
+  (2, 2, 'Hà Giang Loop Travel', 'TRANSPORT', '0109876543', 'private/partner-licences/seed-licence-2.png', 'Thị trấn Đồng Văn, Hà Giang',        '0901234567', 'hagiang.loop@gmail.com',     197000, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 5 DAY);
 
 INSERT INTO ad_campaigns (id, partner_id, name, placement, target_province, start_date, end_date, daily_budget, total_budget, spent_today, spent_date, spent_total, status, activated_at) VALUES
   (1, 1, 'Mùa săn mây Đà Lạt',      'PROVINCE', 'Lâm Đồng', @today - INTERVAL 10 DAY, @today + INTERVAL 20 DAY, 30000, 600000, 0,    NULL,   4500, 'ACTIVE', @today - INTERVAL 10 DAY),

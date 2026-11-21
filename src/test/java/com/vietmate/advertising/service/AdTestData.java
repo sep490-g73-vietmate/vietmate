@@ -35,6 +35,9 @@ public final class AdTestData {
         p.setPhoneNumber("0912345678");
         p.setContactEmail("p" + id + "@example.com");
         p.setWalletBalance(BigDecimal.valueOf(balance));
+        p.setTaxCode(String.format("%010d", id));
+        p.setLicencePath("private/partner-licences/p" + id + ".png");
+        p.setVerificationStatus(AdEnums.PartnerVerification.APPROVED);
         return p;
     }
 

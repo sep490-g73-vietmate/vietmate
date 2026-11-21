@@ -26,6 +26,14 @@ public interface PartnerRepository extends JpaRepository<Partner, Long> {
 
     List<Partner> findByStatus(AdEnums.PartnerStatus status);
 
+    /** MSG115: one partner profile per tax code (uk_partners_tax_code). */
+    Optional<Partner> findByTaxCode(String taxCode);
+
+    /** UC155: profiles waiting for the Admin's check of the documents. */
+    List<Partner> findByVerificationStatusOrderByIdAsc(AdEnums.PartnerVerification status);
+
+    long countByVerificationStatus(AdEnums.PartnerVerification status);
+
     @Query("select coalesce(sum(p.walletBalance), 0) from Partner p")
     BigDecimal sumBalances();
 }

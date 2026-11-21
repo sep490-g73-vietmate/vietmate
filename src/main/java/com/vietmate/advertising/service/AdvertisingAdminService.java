@@ -1,5 +1,6 @@
 package com.vietmate.advertising.service;
 
+import com.vietmate.advertising.entity.Partner;
 import com.vietmate.advertising.dto.AdPriceForm;
 import com.vietmate.advertising.dto.AdViews;
 import com.vietmate.advertising.entity.AdPrice;
@@ -8,7 +9,7 @@ import org.springframework.core.io.Resource;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** What the Admin does with advertising (UC144 – UC152, UC154). Only Admins may call it. */
+/** What the Admin does with advertising (UC144 – UC152, UC154 – UC156). Only Admins may call it. */
 public interface AdvertisingAdminService {
 
     AdViews.Todo todo();
@@ -51,6 +52,18 @@ public interface AdvertisingAdminService {
     List<AdViews.PartnerSummary> partners();
 
     AdViews.PartnerDetail partner(Long partnerId);
+
+    /** UC155: partner profiles whose tax code and business licence wait for the Admin (BR-34). */
+    List<Partner> partnersToReview();
+
+    /** UC156 approve: the partner may top up and create campaigns. */
+    void approvePartner(Long adminId, Long partnerId);
+
+    /** UC156 reject with a reason; the partner corrects the documents and saves again. */
+    void rejectPartner(Long adminId, Long partnerId, String reason);
+
+    /** BR-34: the business licence, shown only to the Admin and the partner. */
+    Resource partnerLicence(Long partnerId);
 
     /** UC152: the partner's ACTIVE and PAUSED campaigns are suspended; the wallet is kept (BR-26). */
     void lockPartner(Long adminId, Long partnerId, String reason);

@@ -967,7 +967,12 @@ CREATE TABLE partners (
   user_id                BIGINT        NOT NULL COMMENT 'ID-verified Traveler who registered as a partner (UC133, BR-26)',
   business_name          VARCHAR(150)  NOT NULL,
   business_type          VARCHAR(30)   NOT NULL COMMENT 'HOTEL, RESTAURANT, TOUR, TRANSPORT, SHOP, OTHER',
-  tax_code               VARCHAR(20)   NULL,
+  tax_code               VARCHAR(14)   NOT NULL COMMENT '10 digits, or 10 digits + "-" + 3 digits for a branch (BR-34, MSG114); unique (MSG115)',
+  licence_path           VARCHAR(300)  NOT NULL COMMENT 'Business licence (JPG / PNG / PDF, at most 5 MB) under private/partner-licences; shown only to the partner and the Admin (BR-34)',
+  verification_status    VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING / APPROVED / REJECTED by the Admin (UC155, UC156); only APPROVED partners top up and create campaigns (BR-34, MSG116)',
+  reviewed_by            BIGINT        NULL COMMENT 'Admin who approved or rejected the documents',
+  reviewed_at            DATETIME      NULL,
+  reject_reason          VARCHAR(500)  NULL,
   address                VARCHAR(300)  NULL,
   phone_number           VARCHAR(20)   NOT NULL,
   contact_email          VARCHAR(100)  NOT NULL,
@@ -979,11 +984,16 @@ CREATE TABLE partners (
   updated_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_partners_user (user_id) COMMENT 'At most one partner profile per user (BR-26)',
+  UNIQUE KEY uk_partners_tax_code (tax_code) COMMENT 'One partner profile per tax code (BR-34, MSG115)',
+  KEY idx_partners_verification (verification_status),
   CONSTRAINT fk_partners_users FOREIGN KEY (user_id) REFERENCES users (id),
+  CONSTRAINT fk_partners_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id),
   CONSTRAINT chk_partners_type    CHECK (business_type IN ('HOTEL', 'RESTAURANT', 'TOUR', 'TRANSPORT', 'SHOP', 'OTHER')),
   CONSTRAINT chk_partners_status  CHECK (status IN ('ACTIVE', 'LOCKED')),
   CONSTRAINT chk_partners_balance CHECK (wallet_balance >= 0),
-  CONSTRAINT chk_partners_locked  CHECK (status <> 'LOCKED' OR locked_reason IS NOT NULL)
+  CONSTRAINT chk_partners_locked  CHECK (status <> 'LOCKED' OR locked_reason IS NOT NULL),
+  CONSTRAINT chk_partners_verification CHECK (verification_status IN ('PENDING', 'APPROVED', 'REJECTED')),
+  CONSTRAINT chk_partners_rejected     CHECK (verification_status <> 'REJECTED' OR reject_reason IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ad_prices (
@@ -1272,6 +1282,10 @@ CREATE TABLE ad_daily_stats (
 -- 24. Click (BR-31): one transaction locks the partner row, checks the rules of BR-31 again,
 --     inserts ad_clicks and, when valid, the CLICK_CHARGE transaction, the wallet debit, the
 --     campaign spending and ad_daily_stats. The visitor is always redirected to target_url.
+-- 25. Partner documents (BR-34): tax_code and licence_path are required at registration and the
+--     profile starts PENDING; the Admin approves (reviewed_by, reviewed_at) or rejects with
+--     reject_reason. Only APPROVED partners create top-ups and campaigns. Changing tax_code or
+--     licence_path, or saving a REJECTED profile, sets PENDING again; ACTIVE campaigns keep running.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------

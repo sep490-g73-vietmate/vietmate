@@ -5,7 +5,7 @@ import com.vietmate.common.storage.FileRules;
 import java.math.BigDecimal;
 import java.util.Set;
 
-/** Numbers and messages of the advertising rules BR-26 – BR-33 (R3 V.1, V.2 MSG106 – MSG113), agreed on 19/11/2026. */
+/** Numbers and messages of the advertising rules BR-26 – BR-34 (R3 V.1, V.2 MSG106 – MSG116), agreed on 19/11/2026. */
 public final class AdRules {
 
     private AdRules() {
@@ -30,6 +30,11 @@ public final class AdRules {
     /** JOB-10: MSG110 when the wallet covers fewer clicks than this. */
     public static final int LOW_BALANCE_CLICKS = 50;
     public static final int REASON_MAX = 500;
+    /** BR-34: business licence photo or PDF of at most 5 MB, kept outside the web root. */
+    public static final FileRules LICENCE = FileRules.IMAGE_OR_PDF_5MB;
+    public static final String LICENCE_FOLDER = "private/partner-licences";
+    /** BR-34: 10 digits, or 10 digits + "-" + 3 digits for a branch. */
+    public static final String TAX_CODE_PATTERN = "^[0-9]{10}(-[0-9]{3})?$";
 
     public static final String MSG106 = "Số tiền nạp tối thiểu là 200.000 đ.";
     public static final String MSG107 = "Mã giao dịch ngân hàng này đã được dùng.";
@@ -37,6 +42,9 @@ public final class AdRules {
     public static final String MSG109 = "Tài khoản đối tác của bạn đang bị khóa. Vui lòng liên hệ quản trị viên.";
     public static final String MSG111 = "Ví quảng cáo của bạn đã hết tiền. Các chiến dịch tạm ẩn cho đến khi bạn nạp thêm.";
     public static final String MSG112 = "Chỉ khiếu nại được phí click trong 7 ngày gần nhất.";
+    public static final String MSG114 = "Mã số thuế không hợp lệ: gồm 10 chữ số, hoặc 10 chữ số, dấu gạch ngang và 3 chữ số với chi nhánh.";
+    public static final String MSG115 = "Mã số thuế này đã được một đối tác khác đăng ký.";
+    public static final String MSG116 = "Hồ sơ đối tác chưa được duyệt. Bạn chỉ nạp tiền và tạo chiến dịch được sau khi quản trị viên duyệt mã số thuế và giấy phép kinh doanh.";
     public static final String MSG113 = "Vui lòng xác minh danh tính trước khi đăng ký làm đối tác.";
 
     /** MSG110 with the number of clicks the wallet still covers. */

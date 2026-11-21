@@ -126,6 +126,9 @@ public class CampaignServiceImpl implements CampaignService {
     @Transactional
     public Long create(Long userId, CampaignForm form, List<BannerInput> inputs) {
         Partner partner = activePartner(userId);
+        if (!partner.isApproved()) {
+            throw new AdRuleException(AdRules.MSG116);   // BR-34: running campaigns keep going, new ones wait
+        }
         List<BannerInput> filled = inputs == null ? List.of() : inputs.stream().filter(b -> b != null && !b.isBlank()).toList();
         if (filled.isEmpty()) {
             throw new AdRuleException("Chiến dịch cần ít nhất một banner (tiêu đề, liên kết và ảnh).");
