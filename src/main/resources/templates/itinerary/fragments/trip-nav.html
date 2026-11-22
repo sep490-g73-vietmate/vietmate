@@ -6,7 +6,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <section class="ts" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
-         more=${active == 'route' or active == 'map' or active == 'suggestions' or active == 'review' or active == 'publish'},
+         more=${active == 'budget' or active == 'route' or active == 'map' or active == 'suggestions' or active == 'review' or active == 'publish'},
          moments=${active == 'posts' or active == 'album'}">
   <style>
     .ts { margin: -8px 0 20px; }
@@ -119,6 +119,7 @@
     <details class="ts-more">
       <summary class="ts-tab" th:classappend="${more} ? 'on'">⋯ Thêm</summary>
       <div class="ts-more__menu">
+        <a th:href="@{/trips/{id}/budget(id=${tripId})}" th:classappend="${active == 'budget'} ? 'on'"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
         <a th:href="@{/itineraries/{id}/route(id=${tripId})}" th:classappend="${active == 'route'} ? 'on'"><span class="vm-ic vm-ic--route"></span>Lộ trình</a>
         <a th:href="@{/trips/{id}/review(id=${tripId})}" th:classappend="${active == 'review'} ? 'on'"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
         <th:block th:unless="${draft}">
@@ -155,6 +156,7 @@
           <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}"><span class="vm-ic vm-ic--idea"></span>Gợi ý hoạt động</a>
           <a th:href="@{/trips/{id}/group/map(id=${tripId})}"><span class="vm-ic vm-ic--pin"></span>Bản đồ nhóm</a>
         </th:block>
+        <a th:href="@{/trips/{id}/budget(id=${tripId})}"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
         <a th:href="@{/itineraries/{id}/route(id=${tripId})}"><span class="vm-ic vm-ic--route"></span>Lộ trình</a>
         <a th:href="@{/trips/{id}/review(id=${tripId})}"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
         <a th:href="@{/trips/{id}/publish(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Công khai tìm bạn đồng hành</a>

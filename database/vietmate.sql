@@ -1258,8 +1258,9 @@ CREATE TABLE ad_daily_stats (
 --     cannot be invited or found, and signing in again offers to reactivate (status back to
 --     ACTIVE). The owner of a trip that is not COMPLETED must hand it over first (GBR-11).
 --     A LOCKED account can only be unlocked by the Admin (GBR-06).
--- 17. When a trip has budget_items, trips.budget is their total; the expense page shows planned
---     vs actual per category (sum of expenses.amount with the same category) (UC097, UC102).
+-- 17. budget_items are the Trip Owner's plan per category (UC102); their total is shown next to trips.budget
+--     (not copied into it, the budget range per person stays the source) and each category is compared with
+--     the sum of expenses.amount of the same category (UC097).
 -- 18. Feasibility (GBR-01): every change of the itinerary inserts a feasibility_checks row and
 --     copies its time and issues to trips.feasibility_checked_at / feasibility_warnings.
 -- 19. Places (GBR-04): the AI may only use places from the candidate list built from places
