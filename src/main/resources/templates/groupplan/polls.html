@@ -29,6 +29,20 @@
   .pl-form input[type=text] { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; margin-bottom: 6px; }
   .pl-hint { color: var(--vm-text-3); font-size: 12px; }
   .pl-empty { color: var(--vm-text-3); text-align: center; padding: 24px 0; }
+  .pl-new { list-style: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #fff;
+            background: linear-gradient(135deg, var(--vm-primary), #7c3aed); padding: 10px 18px; border-radius: 999px; }
+  .pl-new::-webkit-details-marker { display: none; }
+  details.pl-create { background: none; border: 0; padding: 0; }
+  details.pl-create[open] { background: var(--vm-surface); border: 1px solid var(--vm-border); padding: 20px; }
+  .pl-opt { transition: border-color .15s, transform .15s; }
+  .pl-opt:has(input[type=radio]):hover { border-color: var(--vm-primary); transform: translateY(-1px); }
+  .pl-opt input[type=radio] { width: 18px; height: 18px; accent-color: var(--vm-primary); margin: 0; }
+  .pl-opt.mine label::after { content: " ✓ bạn chọn"; font-size: 12px; color: var(--vm-primary-dark); font-weight: 600; }
+  .pl-win { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #fff7e6, #ffe8d9); border: 1px solid #ffd8a8;
+            border-radius: var(--vm-radius-sm); padding: 10px 14px; margin-bottom: 12px; font-weight: 600; color: #8a4b00; }
+  .pl-win b { color: #5c3200; }
+  .pl-empty-ic { font-size: 40px; display: block; margin-bottom: 8px; }
+  .pl-box.is-open { border-left: 4px solid var(--vm-success); }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
@@ -71,8 +85,8 @@
     </div>
 
     <!-- UC072 Create poll -->
-    <details class="pl-box" th:open="${openForm != null}" th:if="${editPollId == null}">
-      <summary style="cursor: pointer; font-weight: 600;">+ Tạo bình chọn</summary>
+    <details class="pl-box pl-create" th:open="${openForm != null}" th:if="${editPollId == null}">
+      <summary class="pl-new">＋ Tạo bình chọn mới</summary>
       <form class="pl-form" th:action="@{/trips/{t}/group/polls(t=${tripId})}" method="post" th:object="${form}">
         <label for="question">Câu hỏi</label>
         <input id="question" type="text" th:field="*{question}" maxlength="300" required placeholder="Ví dụ: Tối thứ bảy ăn ở đâu?">
@@ -91,9 +105,9 @@
     </details>
 
     <!-- UC071 View polls -->
-    <p class="pl-empty pl-box" th:if="${#lists.isEmpty(polls.polls)}">Chưa có bình chọn nào. Hãy tạo bình chọn đầu tiên cho nhóm.</p>
+    <p class="pl-empty pl-box" th:if="${#lists.isEmpty(polls.polls)}"><span class="pl-empty-ic">🗳️</span>Chưa có bình chọn nào. Hãy tạo bình chọn đầu tiên cho nhóm.</p>
 
-    <div class="pl-box" th:each="p : ${polls.polls}" th:id="|poll-${p.id}|">
+    <div class="pl-box" th:each="p : ${polls.polls}" th:id="|poll-${p.id}|" th:classappend="${p.open()} ? 'is-open'">
       <h2>
         <span th:text="${p.question}">Câu hỏi</span>
         <span class="pl-tag pl-tag--open" th:if="${p.open()}">Đang mở</span>
@@ -104,6 +118,9 @@
         · <span th:text="|${p.totalVotes} phiếu|">0 phiếu</span>
         <span th:if="${p.closedAt != null}" th:text="| · đóng lúc ${#temporals.format(p.closedAt, 'HH:mm dd/MM/yyyy')}|"></span>
       </div>
+
+      <div class="pl-win" th:if="${!p.open() and p.totalVotes > 0}">🏆 <span>Nhóm đã chọn:
+        <th:block th:each="c : ${p.options}"><b th:if="${c.leading}" th:text="${c.text}">Lựa chọn</b> </th:block></span></div>
 
       <!-- UC076 Vote: radio per choice while OPEN; results only when CLOSED -->
       <form th:action="@{/trips/{t}/group/polls/{id}/vote(t=${tripId},id=${p.id})}" method="post">
