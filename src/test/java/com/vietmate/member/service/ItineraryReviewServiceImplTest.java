@@ -183,6 +183,17 @@ class ItineraryReviewServiceImplTest {
     }
 
     @Test
+    void approvingIsRefusedWhenNoRoundIsOpen() {
+        when(reviewRepository.findFirstByTripIdOrderByVersionDesc(TRIP)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.approve(TRIP, 2L)).isInstanceOf(MemberRuleException.class);
+
+        ItineraryReview r = openRound(NOW.minusHours(1));
+        r.close(ReviewStatus.CONFIRMED, NOW.minusMinutes(5));
+        assertThatThrownBy(() -> service.approve(TRIP, 2L)).isInstanceOf(MemberRuleException.class);
+        assertThat(votes).isEmpty();
+    }
+
+    @Test
     void theOwnerDoesNotVote() {
         openRound(NOW.minusHours(1));
         assertThatThrownBy(() -> service.approve(TRIP, OWNER)).isInstanceOf(MemberRuleException.class);
