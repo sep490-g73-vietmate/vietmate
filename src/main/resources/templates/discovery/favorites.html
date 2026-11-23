@@ -19,7 +19,7 @@
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-    <p class="dc-empty" th:if="${#lists.isEmpty(trips)}">Bạn chưa lưu chuyến đi nào.</p>
+    <p class="dc-empty" th:if="${#lists.isEmpty(trips)}">Bạn chưa có chuyến đi yêu thích nào. <a th:href="@{/discover}">Khám phá chuyến đi</a></p>
     <form th:unless="${#lists.isEmpty(trips)}" th:action="@{/discover/compare}" method="get" id="compare-form">
       <div class="dc-box" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
         <span id="picked">Chưa chọn chuyến đi nào</span>

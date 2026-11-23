@@ -11,10 +11,12 @@ import com.vietmate.expense.repository.SettlementRepository;
 import com.vietmate.expense.repository.TripMemberLookup;
 import com.vietmate.expense.service.ExpenseRuleException;
 import com.vietmate.expense.service.ExpenseService;
-import com.vietmate.expense.service.SettlementCalculator;
-import com.vietmate.expense.service.SettlementCalculator.ExpenseLine;
-import com.vietmate.expense.service.SettlementCalculator.PaymentLine;
-import com.vietmate.expense.service.SettlementCalculator.Totals;
+
+import static com.vietmate.expense.service.ExpenseMessages.*;
+import com.vietmate.expense.service.DebtCalculator;
+import com.vietmate.expense.service.DebtCalculator.ExpenseLine;
+import com.vietmate.expense.service.DebtCalculator.PaymentLine;
+import com.vietmate.expense.service.DebtCalculator.Totals;
 import com.vietmate.itinerary.entity.Trip;
 import com.vietmate.itinerary.entity.TripStatus;
 import com.vietmate.itinerary.repository.TripRepository;
@@ -105,7 +107,7 @@ public class ExpenseServiceImpl implements ExpenseService {
                     e.getExpenseDate(), e.getPayerId(), name(names, e.getPayerId()), parts, locked));
         }
 
-        Map<Long, Totals> totals = totals(expenses, payments);
+        Map<Long, Totals> totals = ExpenseLedger.totals(expenses, payments);
         people.forEach(m -> totals.putIfAbsent(m.getUserId(), new Totals(0, 0, 0, 0)));
         List<ExpenseOverview.Balance> balances = totals.entrySet().stream()
                 .map(en -> new ExpenseOverview.Balance(en.getKey(), name(names, en.getKey()), en.getValue().paid(),
@@ -117,7 +119,7 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         Map<Long, Long> balanceMap = new LinkedHashMap<>();
         totals.forEach((user, t) -> balanceMap.put(user, t.balance()));
-        List<ExpenseOverview.Suggestion> suggestions = SettlementCalculator.transfers(balanceMap).stream()
+        List<ExpenseOverview.Suggestion> suggestions = DebtCalculator.transfers(balanceMap).stream()
                 .map(t -> new ExpenseOverview.Suggestion(t.from(), name(names, t.from()), t.to(), name(names, t.to()), t.amount()))
                 .toList();
 
@@ -150,7 +152,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         expense.setTripId(tripId);
         expense.setCreatedBy(userId);
         fill(expense, tripId, form);
-        return expenseRepository.save(expense).getId();
+        Long id = expenseRepository.save(expense).getId();
+        notifyShares(expense, userId, "Khoản chi mới");
+        return id;
     }
 
     @Override
@@ -182,6 +186,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         requireNotLocked(e);
         fill(e, tripId, form);
         expenseRepository.save(e);
+        notifyShares(e, userId, "Khoản chi đã được sửa");
     }
 
     @Override
@@ -198,7 +203,7 @@ public class ExpenseServiceImpl implements ExpenseService {
     private void fill(Expense expense, Long tripId, ExpenseForm form) {
         long amount = wholeDong(form.getAmount(), "Số tiền");
         if (amount <= 0) {
-            throw new ExpenseRuleException("Số tiền phải lớn hơn 0.");
+            throw new ExpenseRuleException(MSG04_AMOUNT);
         }
         if (!permissionService.isActiveMember(tripId, form.getPayerId())) {
             throw new ExpenseRuleException("Người trả tiền phải là thành viên đang tham gia chuyến đi.");
@@ -228,10 +233,10 @@ public class ExpenseServiceImpl implements ExpenseService {
                 sum += part;
             }
             if (sum != amount) {
-                throw new ExpenseRuleException("Tổng các phần (" + sum + " đ) phải bằng số tiền khoản chi (" + amount + " đ).");
+                throw new ExpenseRuleException(msg100SharesTotal(amount));
             }
         } else {
-            parts = SettlementCalculator.splitEqually(amount, participants, form.getPayerId());
+            parts = DebtCalculator.splitEqually(amount, participants, form.getPayerId());
         }
 
         expense.setDescription(form.getDescription().trim());
@@ -247,147 +252,20 @@ public class ExpenseServiceImpl implements ExpenseService {
     /** DR-24: the expenses of a COMPLETED trip cannot be changed (settling the debts is still allowed). */
     private void requireNotCompleted(Long tripId) {
         tripRepository.findById(tripId).filter(t -> t.getStatus() == TripStatus.COMPLETED).ifPresent(t -> {
-            throw new ExpenseRuleException("Chuyến đi đã kết thúc nên không thể thêm, sửa hoặc xóa khoản chi.");
+            throw new ExpenseRuleException(MSG102_COMPLETED);
         });
     }
 
     private void requireNotLocked(Expense e) {
         if (e.getCreatedAt() != null && paymentRepository.existsByTripIdAndStatusAndConfirmedAtAfter(
                 e.getTripId(), PaymentStatus.CONFIRMED, e.getCreatedAt())) {
-            throw new ExpenseRuleException("Khoản chi này đã được dùng để quyết toán nên không thể sửa hoặc xóa.");
+            throw new ExpenseRuleException(MSG101_LOCKED);
         }
     }
-
-    // ------------------------------------------------------------------ payments (GBR-23)
-
-    @Override
-    @Transactional
-    public Long recordPayment(Long tripId, Long userId, Long payeeId, BigDecimal amount) {
-        permissionService.requireMember(tripId, userId);
-        long value = checkPayment(tripId, userId, payeeId, amount);
-        Long id = paymentRepository.save(new Settlement(tripId, userId, payeeId, BigDecimal.valueOf(value))).getId();
-        notificationService.notify(payeeId, NotificationType.SETTLEMENT, "Xác nhận thanh toán",
-                nameOf(userId) + " báo đã chuyển cho bạn " + money(value) + ". Hãy xác nhận khi đã nhận được.",
-                expensesLink(tripId));
-        return id;
-    }
-
-    @Override
-    @Transactional
-    public Long recordReceived(Long tripId, Long userId, Long payerId, BigDecimal amount) {
-        permissionService.requireMember(tripId, userId);
-        long value = checkPayment(tripId, payerId, userId, amount);
-        Settlement p = new Settlement(tripId, payerId, userId, BigDecimal.valueOf(value));
-        p.confirm(LocalDateTime.now());
-        return paymentRepository.save(p).getId();
-    }
-
-    @Override
-    @Transactional
-    public void confirmPayment(Long tripId, Long paymentId, Long userId) {
-        permissionService.requireMember(tripId, userId);
-        Settlement p = payment(tripId, paymentId);
-        if (!p.getCreditorId().equals(userId)) {
-            throw new AccessDeniedException("Only the creditor confirms a settlement (DR-49)");
-        }
-        if (p.getStatus() != PaymentStatus.PENDING) {
-            throw new ExpenseRuleException("Khoản thanh toán này đã được xác nhận.");
-        }
-        // Balances may have changed since the payment was recorded: it must still not overpay.
-        Map<Long, Long> balances = confirmedBalances(tripId);
-        long amount = p.getAmount().longValueExact();
-        if (amount > -balances.getOrDefault(p.getDebtorId(), 0L) || amount > balances.getOrDefault(p.getCreditorId(), 0L)) {
-            throw new ExpenseRuleException("Số tiền vượt quá số còn nợ hiện tại. Hãy hủy khoản này và ghi nhận lại.");
-        }
-        p.confirm(LocalDateTime.now());
-        paymentRepository.save(p);
-        notificationService.notify(p.getDebtorId(), NotificationType.SETTLEMENT, "Thanh toán đã được xác nhận",
-                nameOf(userId) + " đã xác nhận nhận " + money(amount) + ".", expensesLink(tripId));
-    }
-
-    @Override
-    @Transactional
-    public void cancelPayment(Long tripId, Long paymentId, Long userId) {
-        permissionService.requireMember(tripId, userId);
-        Settlement p = payment(tripId, paymentId);
-        if (!p.getDebtorId().equals(userId) && !p.getCreditorId().equals(userId)) {
-            throw new AccessDeniedException("Only the debtor or the creditor withdraws a settlement");
-        }
-        if (p.getStatus() != PaymentStatus.PENDING) {
-            throw new ExpenseRuleException("Không thể hủy khoản thanh toán đã được xác nhận.");
-        }
-        paymentRepository.delete(p);
-    }
-
-    /**
-     * A payment may not be larger than what the payer still owes or what the payee still gets back,
-     * counting the payments that are already waiting for confirmation.
-     */
-    private long checkPayment(Long tripId, Long payerId, Long payeeId, BigDecimal amount) {
-        if (payerId == null || payeeId == null || payerId.equals(payeeId)) {
-            throw new ExpenseRuleException("Người trả và người nhận phải khác nhau.");
-        }
-        long value = wholeDong(amount, "Số tiền");
-        if (value <= 0) {
-            throw new ExpenseRuleException("Số tiền phải lớn hơn 0.");
-        }
-        List<Settlement> payments = paymentRepository.findByTripIdOrderBySentAtDesc(tripId);
-        Map<Long, Long> balances = balances(tripId, payments);
-        if (!balances.containsKey(payeeId) || !balances.containsKey(payerId)) {
-            throw new ExpenseRuleException("Người này không có khoản nào trong sổ chi tiêu của chuyến đi.");
-        }
-        long pendingSent = pending(payments, p -> p.getDebtorId().equals(payerId));
-        long pendingReceived = pending(payments, p -> p.getCreditorId().equals(payeeId));
-        long stillOwes = -balances.get(payerId) - pendingSent;
-        long stillGets = balances.get(payeeId) - pendingReceived;
-        if (stillOwes <= 0) {
-            throw new ExpenseRuleException("Người trả hiện không còn nợ khoản nào.");
-        }
-        if (stillGets <= 0) {
-            throw new ExpenseRuleException("Người nhận hiện không còn được nhận lại khoản nào.");
-        }
-        long max = Math.min(stillOwes, stillGets);
-        if (value > max) {
-            throw new ExpenseRuleException("Số tiền tối đa có thể ghi nhận là " + max + " đ.");
-        }
-        return value;
-    }
-
-    private static long pending(List<Settlement> payments, java.util.function.Predicate<Settlement> filter) {
-        return payments.stream().filter(p -> p.getStatus() == PaymentStatus.PENDING).filter(filter)
-                .mapToLong(p -> p.getAmount().longValueExact()).sum();
-    }
-
-    private Map<Long, Long> confirmedBalances(Long tripId) {
-        return balances(tripId, paymentRepository.findByTripIdOrderBySentAtDesc(tripId));
-    }
-
-    private Map<Long, Long> balances(Long tripId, List<Settlement> payments) {
-        Map<Long, Long> result = new LinkedHashMap<>();
-        totals(expenseRepository.findByTripIdOrderByExpenseDateDescIdDesc(tripId), payments)
-                .forEach((user, t) -> result.put(user, t.balance()));
-        return result;
-    }
-
-    private static Map<Long, Totals> totals(List<Expense> expenses, List<Settlement> payments) {
-        List<ExpenseLine> lines = expenses.stream().map(e -> new ExpenseLine(e.getPayerId(), e.getAmount().longValueExact(),
-                e.getShares().stream().collect(Collectors.toMap(ExpenseShare::getUserId,
-                        s -> s.getShareAmount().longValueExact(), Long::sum, LinkedHashMap::new)))).toList();
-        List<PaymentLine> confirmed = payments.stream().filter(p -> p.getStatus() == PaymentStatus.CONFIRMED)
-                .map(p -> new PaymentLine(p.getDebtorId(), p.getCreditorId(), p.getAmount().longValueExact())).toList();
-        return SettlementCalculator.totals(lines, confirmed);
-    }
-
-    // ------------------------------------------------------------------ helpers
 
     private Expense expense(Long tripId, Long expenseId) {
         return expenseRepository.findByIdAndTripId(expenseId, tripId)
                 .orElseThrow(() -> new NotFoundException("Expense " + expenseId));
-    }
-
-    private Settlement payment(Long tripId, Long paymentId) {
-        return paymentRepository.findByIdAndTripId(paymentId, tripId)
-                .orElseThrow(() -> new NotFoundException("Payment " + paymentId));
     }
 
     private static long wholeDong(BigDecimal value, String field) {
@@ -403,12 +281,18 @@ public class ExpenseServiceImpl implements ExpenseService {
         return value.longValue();
     }
 
-    private String nameOf(Long userId) {
-        return userRepository.findById(userId).map(User::getFullName).orElse("Một thành viên");
+    /** UC114 step 7, UC115: the people who share the expense are told (by their expense notification setting, UC015). */
+    private void notifyShares(Expense e, Long ownerId, String title) {
+        List<Long> people = e.getShares().stream().map(ExpenseShare::getUserId).filter(id -> !id.equals(ownerId)).toList();
+        if (!people.isEmpty()) {
+            notificationService.notifyAll(people, NotificationType.EXPENSE, title,
+                    "\"" + e.getDescription() + "\" " + money(e.getAmount().longValueExact()) + " – xem phần của bạn trong sổ chi tiêu.",
+                    expensesLink(e.getTripId()));
+        }
     }
 
-    private static String money(long value) {
-        return String.format("%,d đ", value).replace(',', '.');
+    private String nameOf(Long userId) {
+        return userRepository.findById(userId).map(User::getFullName).orElse("Một thành viên");
     }
 
     private static String expensesLink(Long tripId) {

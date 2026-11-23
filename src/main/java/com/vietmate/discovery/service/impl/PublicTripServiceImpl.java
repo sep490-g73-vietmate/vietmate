@@ -1,5 +1,7 @@
 package com.vietmate.discovery.service.impl;
 
+import static com.vietmate.discovery.service.DiscoveryMessages.*;
+
 import com.vietmate.account.entity.User;
 import com.vietmate.account.repository.UserRepository;
 import com.vietmate.common.exception.NotFoundException;
@@ -12,7 +14,7 @@ import com.vietmate.discovery.entity.TripCriteriaView;
 import com.vietmate.discovery.repository.*;
 import com.vietmate.discovery.service.DiscoveryRuleException;
 import com.vietmate.discovery.service.PublicTripService;
-import com.vietmate.discovery.service.TripMatchingService;
+import com.vietmate.discovery.service.MatchScoreService;
 import com.vietmate.history.repository.CompanionReviewRepository;
 import com.vietmate.itinerary.entity.Activity;
 import com.vietmate.itinerary.entity.ItineraryDay;
@@ -26,6 +28,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
+import com.vietmate.common.job.Batches;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -51,14 +55,15 @@ public class PublicTripServiceImpl implements PublicTripService {
     private final TripPermissionService permissionService;
     private final UserRepository userRepository;
     private final CompanionReviewRepository reviewRepository;
-    private final TripMatchingService matchingService;
+    private final MatchScoreService matchingService;
     private final JoinEligibility eligibility;
+    private final TransactionOperations tx;
 
     public PublicTripServiceImpl(PublicTripQuery tripQuery, TripCriteriaViewRepository criteriaRepository,
                                  MatchProfileRepository profileRepository, FavoriteTripRepository favoriteRepository,
                                  JoinRequestRepository requestRepository, TripPermissionService permissionService,
                                  UserRepository userRepository, CompanionReviewRepository reviewRepository,
-                                 TripMatchingService matchingService, JoinEligibility eligibility) {
+                                 MatchScoreService matchingService, JoinEligibility eligibility, TransactionOperations tx) {
         this.tripQuery = tripQuery;
         this.criteriaRepository = criteriaRepository;
         this.profileRepository = profileRepository;
@@ -69,37 +74,61 @@ public class PublicTripServiceImpl implements PublicTripService {
         this.reviewRepository = reviewRepository;
         this.matchingService = matchingService;
         this.eligibility = eligibility;
+        this.tx = tx;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<TripCard> search(DiscoveryViews.Filter f, int page, Long viewerId) {
-        DiscoveryViews.Filter filter = f == null ? new DiscoveryViews.Filter(null, null, null, null, null, null) : f;
-        if (filter.from() != null && filter.to() != null && filter.to().isBefore(filter.from())) {
-            throw new DiscoveryRuleException("Ngày kết thúc của khoảng tìm kiếm phải sau ngày bắt đầu.");
-        }
-        if (filter.maxBudget() != null && filter.maxBudget().signum() < 0) {
-            throw new DiscoveryRuleException("Ngân sách tối đa không được âm.");
+        DiscoveryViews.Filter filter = f == null ? DiscoveryViews.Filter.none() : f;
+        validate(filter);
+        String text = filter.q() == null || filter.q().isBlank() ? null : "%" + filter.q().trim().toLowerCase(Locale.ROOT) + "%";
+        LocalDate today = LocalDate.now();
+        boolean byMatch = "match".equals(filter.sort()) && viewerId != null;
+        if (byMatch) {
+            // UC006 step 3: highest % first. The % is computed per viewer, so the public list is sorted in memory.
+            List<Trip> all = tripQuery.search(today, text, filter.from(), filter.to(), filter.style(), filter.minBudget(),
+                    filter.maxBudget(), filter.minRating(), PageRequest.of(0, Integer.MAX_VALUE, Sort.by("startDate").and(Sort.by("id")))).getContent();
+            List<TripCard> sorted = new ArrayList<>(cards(all, viewerId, true));
+            sorted.sort(Comparator.comparing((TripCard c) -> c.match() == null ? null : c.match().percent(),
+                    Comparator.nullsLast(Comparator.reverseOrder())));
+            PageRequest p = PageRequest.of(Math.max(page, 0), PAGE_SIZE);
+            int from = (int) Math.min(p.getOffset(), sorted.size());
+            return new PageImpl<>(sorted.subList(from, Math.min(from + PAGE_SIZE, sorted.size())), p, sorted.size());
         }
         Sort sort = switch (filter.sort() == null ? "soon" : filter.sort()) {
             case "new" -> Sort.by(Sort.Direction.DESC, "publishedAt").and(Sort.by("id"));
             case "budget" -> Sort.by(Sort.Order.asc("budget").nullsLast()).and(Sort.by("startDate"));
             default -> Sort.by("startDate").and(Sort.by("id"));
         };
-        String text = filter.q() == null || filter.q().isBlank() ? null : "%" + filter.q().trim().toLowerCase(Locale.ROOT) + "%";
         PageRequest p = PageRequest.of(Math.max(page, 0), PAGE_SIZE, sort);
         // "Ngân sách thấp" sorts by the budget of one person (group total / party size), Bắc 12/11/2026
         Page<Trip> trips = "budget".equals(filter.sort())
-                ? tripQuery.searchCheapestPerPerson(text, filter.from(), filter.to(), filter.style(), filter.maxBudget(),
-                        PageRequest.of(Math.max(page, 0), PAGE_SIZE))
-                : tripQuery.search(text, filter.from(), filter.to(), filter.style(), filter.maxBudget(), p);
+                ? tripQuery.searchCheapestPerPerson(today, text, filter.from(), filter.to(), filter.style(), filter.minBudget(),
+                        filter.maxBudget(), filter.minRating(), PageRequest.of(Math.max(page, 0), PAGE_SIZE))
+                : tripQuery.search(today, text, filter.from(), filter.to(), filter.style(), filter.minBudget(),
+                        filter.maxBudget(), filter.minRating(), p);
         return new PageImpl<>(cards(trips.getContent(), viewerId, true), p, trips.getTotalElements());
+    }
+
+    /** UC006 step 5: start not after end, budgets not negative and min not above max, rating 0 – 5 (MSG04). */
+    static void validate(DiscoveryViews.Filter f) {
+        if (f.from() != null && f.to() != null && f.to().isBefore(f.from())) {
+            throw new DiscoveryRuleException(MSG04_DATES);
+        }
+        if ((f.minBudget() != null && f.minBudget().signum() < 0) || (f.maxBudget() != null && f.maxBudget().signum() < 0)
+                || (f.minBudget() != null && f.maxBudget() != null && f.minBudget().compareTo(f.maxBudget()) > 0)) {
+            throw new DiscoveryRuleException(MSG04_BUDGET);
+        }
+        if (f.minRating() != null && (f.minRating() < 0 || f.minRating() > 5)) {
+            throw new DiscoveryRuleException(MSG04_RATING);
+        }
     }
 
     @Override
     @Transactional(readOnly = true)
     public DiscoveryViews.TripDetail detail(Long tripId, Long viewerId) {
-        Trip trip = tripQuery.findPublic(tripId).orElseThrow(() -> new NotFoundException("Public trip " + tripId));
+        Trip trip = tripQuery.findPublic(tripId, LocalDate.now()).orElseThrow(() -> new NotFoundException("Public trip " + tripId));
         TripCard card = cards(List.of(trip), viewerId, true).get(0);
         TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
 
@@ -115,7 +144,7 @@ public class PublicTripServiceImpl implements PublicTripService {
         DiscoveryViews.JoinRequestView mine = null;
         if (viewerId != null) {
             mine = requestRepository.findFirstByTripIdAndUserIdOrderByCreatedAtDesc(tripId, viewerId)
-                    .map(r -> JoinRequestServiceImpl.view(r, trip, null, LocalDateTime.now())).orElse(null);
+                    .map(r -> JoinRequestServiceImpl.view(r, trip, null, LocalDateTime.now(), null, null)).orElse(null);
         }
         String refusal = eligibility.refusal(trip, viewerId, criteria, LocalDateTime.now());
         User owner = userRepository.findById(trip.getOwnerId()).orElse(null);
@@ -136,7 +165,7 @@ public class PublicTripServiceImpl implements PublicTripService {
         if (ids.size() < 2) {
             throw new DiscoveryRuleException("Chọn từ 2 đến " + MAX_COMPARE + " chuyến đi để so sánh.");
         }
-        Map<Long, Trip> found = tripQuery.findPublic(ids).stream().collect(Collectors.toMap(Trip::getId, Function.identity()));
+        Map<Long, Trip> found = tripQuery.findPublic(ids, LocalDate.now()).stream().collect(Collectors.toMap(Trip::getId, Function.identity()));
         List<Trip> ordered = ids.stream().map(found::get).filter(Objects::nonNull).toList();
         return cards(ordered, viewerId, true);
     }
@@ -160,7 +189,9 @@ public class PublicTripServiceImpl implements PublicTripService {
             favoriteRepository.delete(existing.get());
             return false;
         }
-        tripQuery.findPublic(tripId).orElseThrow(() -> new NotFoundException("Public trip " + tripId));
+        if (tripQuery.findPublic(tripId, LocalDate.now()).isEmpty()) {
+            throw new DiscoveryRuleException(MSG87_NOT_ACCEPTING);   // only public trips can be saved (DR-36)
+        }
         try {
             favoriteRepository.saveAndFlush(new FavoriteTrip(userId, tripId));
         } catch (DataIntegrityViolationException e) {
@@ -170,9 +201,10 @@ public class PublicTripServiceImpl implements PublicTripService {
     }
 
     @Override
-    @Transactional
-    public int unpublishStarted() {
-        return tripQuery.unpublishStarted(LocalDate.now()) + tripQuery.unpublishFull();
+    public int unpublishStarted(LocalDate today) {
+        List<Long> due = tripQuery.findPublishedStartedIds(today);
+        return Batches.run("JOB-04", due, Batches.DEFAULT_SIZE, tx, tripQuery::unpublish,
+                org.slf4j.LoggerFactory.getLogger(PublicTripServiceImpl.class)).done();
     }
 
     /** Builds the cards of several trips with a fixed number of queries (no query per trip for owners or criteria). */
@@ -193,12 +225,17 @@ public class PublicTripServiceImpl implements PublicTripService {
         for (Trip t : trips) {
             TripCriteriaView c = criteria.get(t.getId());
             User owner = owners.get(t.getOwnerId());
-            MatchResult match = viewerId == null || viewerId.equals(t.getOwnerId()) ? null : matchingService.match(profile, c, today);
-            boolean stillPublic = listedAsPublic || (t.isPublished() && t.getStatus() == TripStatus.UPCOMING);
+            MatchResult match = viewerId == null || viewerId.equals(t.getOwnerId()) ? null
+                    : matchingService.score(profile, c, TripBudgets.range(t), today);
+            int open = eligibility.openSlots(t, c);
+            // UC054: a saved trip that started, is full or was unpublished is marked "Không còn nhận thành viên"
+            boolean stillPublic = listedAsPublic
+                    || (t.isPublished() && t.getStatus() == TripStatus.UPCOMING && t.getStartDate().isAfter(today) && open > 0);
             cards.add(new TripCard(t.getId(), t.getTitle(), t.getDestination(), t.getStartDate(), t.getEndDate(),
                     (int) ChronoUnit.DAYS.between(t.getStartDate(), t.getEndDate()) + 1, t.getBudget(),
+                    TripBudgets.min(t), TripBudgets.max(t),
                     t.getPartySize() == null ? 1 : t.getPartySize(), t.getTravelStyle(),
-                    permissionService.activeMemberCount(t.getId()), eligibility.openSlots(t, c),
+                    permissionService.activeMemberCount(t.getId()), open,
                     t.getOwnerId(), owner == null ? "Người dùng VietMate" : owner.getFullName(),
                     owner != null && owner.isVerified(), match == null || !match.known() ? null : match,
                     favorites.contains(t.getId()), stillPublic));

@@ -47,7 +47,7 @@ class ViolationReportServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new ViolationReportServiceImpl(reportRepository, categoryRepository, targets, userQuery, notificationService);
+        service = new ViolationReportServiceImpl(reportRepository, categoryRepository, targets, userQuery, notificationService, mock(AccountLockMailer.class));
         spam = new ReportCategory("Spam", null);
         spam.setId(1L);
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(spam));
