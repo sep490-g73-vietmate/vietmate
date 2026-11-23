@@ -32,6 +32,9 @@ public class Photo {
     @Column(name = "post_id")
     private Long postId;
 
+    @Column(name = "folder_id")
+    private Long folderId;
+
     @Column(name = "file_path", nullable = false, length = 255)
     private String filePath;
 
@@ -48,9 +51,14 @@ public class Photo {
     }
 
     public Photo(Long tripId, Long uploadedBy, Long postId, String filePath, String caption) {
+        this(tripId, uploadedBy, postId, null, filePath, caption);
+    }
+
+    public Photo(Long tripId, Long uploadedBy, Long postId, Long folderId, String filePath, String caption) {
         this.tripId = tripId;
         this.uploadedBy = uploadedBy;
         this.postId = postId;
+        this.folderId = folderId;
         this.filePath = filePath;
         this.caption = caption;
     }
@@ -101,6 +109,14 @@ public class Photo {
 
     public void setPostId(Long postId) {
         this.postId = postId;
+    }
+
+    public Long getFolderId() {
+        return folderId;
+    }
+
+    public void setFolderId(Long folderId) {
+        this.folderId = folderId;
     }
 
     public String getFilePath() {

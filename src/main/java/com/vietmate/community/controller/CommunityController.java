@@ -237,15 +237,16 @@ public class CommunityController {
     }
 
     /**
-     * SCR-25 Travel Group Space – Tab Album (UC088).
+     * SCR-25 Travel Group Space – Tab Album (UC088, UC157).
      */
     @GetMapping({"/trips/{tripId}/album", "/trips/{tripId}/group/album"})
     public String viewGroupAlbum(
             @PathVariable Long tripId,
+            @RequestParam(value = "folderId", required = false) Long folderId,
             Model model,
             Principal principal) {
         String email = principal != null ? principal.getName() : null;
-        AlbumPageViewDto album = groupPostService.getAlbumPage(tripId, email);
+        AlbumPageViewDto album = groupPostService.getAlbumPage(tripId, folderId, email);
         if (album == null) {
             album = new AlbumPageViewDto();
             album.setTripId(tripId);
@@ -255,28 +256,94 @@ public class CommunityController {
         }
         model.addAttribute("album", album);
         model.addAttribute("photos", album.getPhotos());
+        model.addAttribute("folders", album.getFolders());
+        model.addAttribute("selectedFolderId", album.getSelectedFolderId());
         model.addAttribute("tripId", tripId);
         model.addAttribute("msg09Photo", msg("community.MSG09.photo"));
         return "community/album";
     }
 
     /**
-     * Uploads one or more photos (up to 10, JPG/PNG, <= 5 MB each) to the trip album (UC089).
+     * Creates a new album folder in a trip (UC157).
+     */
+    @PostMapping("/trips/{tripId}/album/folders")
+    public String createAlbumFolder(
+            @PathVariable Long tripId,
+            @RequestParam("name") String name,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        String email = principal != null ? principal.getName() : null;
+        try {
+            var folder = groupPostService.createFolder(tripId, email, name);
+            redirectAttributes.addFlashAttribute("albumSuccess", msg("album.folder.create.success"));
+            return "redirect:/trips/" + tripId + "/album?folderId=" + folder.getId();
+        } catch (BusinessException | AccessDeniedException ex) {
+            redirectAttributes.addFlashAttribute("albumError", ex.getMessage());
+            return "redirect:/trips/" + tripId + "/album";
+        }
+    }
+
+    /**
+     * Renames an album folder in a trip (UC157).
+     */
+    @PostMapping("/trips/{tripId}/album/folders/{folderId}/rename")
+    public String renameAlbumFolder(
+            @PathVariable Long tripId,
+            @PathVariable Long folderId,
+            @RequestParam("name") String name,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        String email = principal != null ? principal.getName() : null;
+        try {
+            groupPostService.renameFolder(tripId, folderId, email, name);
+            redirectAttributes.addFlashAttribute("albumSuccess", msg("album.folder.rename.success"));
+        } catch (BusinessException | AccessDeniedException ex) {
+            redirectAttributes.addFlashAttribute("albumError", ex.getMessage());
+        }
+        return "redirect:/trips/" + tripId + "/album?folderId=" + folderId;
+    }
+
+    /**
+     * Deletes an album folder and safely moves photos to default 'Chung' (UC157).
+     */
+    @PostMapping("/trips/{tripId}/album/folders/{folderId}/delete")
+    public String deleteAlbumFolder(
+            @PathVariable Long tripId,
+            @PathVariable Long folderId,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        String email = principal != null ? principal.getName() : null;
+        try {
+            groupPostService.deleteFolder(tripId, folderId, email);
+            redirectAttributes.addFlashAttribute("albumSuccess", msg("album.folder.delete.success"));
+        } catch (BusinessException | AccessDeniedException ex) {
+            redirectAttributes.addFlashAttribute("albumError", ex.getMessage());
+        }
+        return "redirect:/trips/" + tripId + "/album";
+    }
+
+    /**
+     * Uploads one or more photos (up to 10, JPG/PNG, <= 5 MB each) to the trip album (UC089, UC157).
      */
     @PostMapping("/trips/{tripId}/album/photos")
     public String uploadAlbumPhotos(
             @PathVariable Long tripId,
+            @RequestParam(value = "folderId", required = false) Long folderId,
             @RequestParam(value = "photos", required = false) List<MultipartFile> photos,
             Principal principal,
             RedirectAttributes redirectAttributes) {
         String email = principal != null ? principal.getName() : null;
         try {
-            groupPostService.uploadAlbumPhotos(tripId, email, photos);
+            groupPostService.uploadAlbumPhotos(tripId, folderId, email, photos);
             redirectAttributes.addFlashAttribute("albumSuccess", msg("community.MSG05"));
         } catch (BusinessException ex) {
             redirectAttributes.addFlashAttribute("albumError", ex.getMessage());
         }
-        return "redirect:/trips/" + tripId + "/album";
+        String redirectUrl = "/trips/" + tripId + "/album";
+        if (folderId != null) {
+            redirectUrl += "?folderId=" + folderId;
+        }
+        return "redirect:" + redirectUrl;
     }
 
     /**

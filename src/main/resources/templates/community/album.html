@@ -174,7 +174,81 @@
         <!-- LEFT COLUMN: ALBUM UPLOAD & PHOTO GRID (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-space-md">
 
-          <!-- UPLOAD ALBUM PHOTOS CARD (UC089) -->
+          <!-- FOLDER NAVIGATION BAR (UC157 - Album nhóm chia thư mục) -->
+          <div class="bg-surface-container-lowest rounded-xl p-3 sm:p-4 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl">folder_shared</span>
+                <span class="font-title-sm text-title-sm text-on-surface font-semibold">Thư mục ảnh</span>
+              </div>
+              <button type="button"
+                      onclick="openCreateFolderModal()"
+                      class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1">
+                <span class="material-symbols-outlined text-base">create_new_folder</span>
+                <span th:text="#{album.folder.create}">Thư mục mới</span>
+              </button>
+            </div>
+
+            <!-- Folder Chips Horizontal Scroller -->
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- All Photos Chip -->
+              <a th:href="@{/trips/{id}/album(id=${tripId})}"
+                 th:classappend="${selectedFolderId == null ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface-container-low text-on-surface hover:bg-surface-container'}"
+                 class="px-3.5 py-1.5 rounded-full font-label-md text-label-md transition-colors flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">photo_library</span>
+                <span th:text="#{album.folder.all}">Tất cả ảnh</span>
+                <span class="px-1.5 py-0.2 rounded-full font-label-sm text-[11px]"
+                      th:classappend="${selectedFolderId == null ? 'bg-white/20 text-white' : 'bg-surface-container-high text-on-surface-variant'}"
+                      th:text="${album?.totalPhotoCount ?: 0}">0</span>
+              </a>
+
+              <!-- Specific Folder Chips -->
+              <div th:each="folder : ${folders}" class="inline-flex items-center rounded-full overflow-hidden border border-surface-container-low shadow-2xs"
+                   th:classappend="${selectedFolderId != null and selectedFolderId == folder.id ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'}">
+                <a th:href="@{/trips/{id}/album(id=${tripId},folderId=${folder.id})}"
+                   class="pl-3.5 pr-2 py-1.5 font-label-md text-label-md flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base"
+                        th:text="${folder.default ? 'home_storage' : 'folder'}">folder</span>
+                  <span th:text="${folder.name}">Chung</span>
+                  <span class="px-1.5 py-0.2 rounded-full font-label-sm text-[11px]"
+                        th:classappend="${selectedFolderId != null and selectedFolderId == folder.id ? 'bg-white/20 text-white' : 'bg-secondary-container text-on-secondary-fixed'}"
+                        th:text="${folder.photoCount}">0</span>
+                </a>
+
+                <!-- Folder Actions Dropdown (Rename / Delete) -->
+                <div th:if="${folder.canEdit or folder.canDelete}" class="relative pr-1.5">
+                  <button type="button"
+                          th:onclick="'toggleFolderMenu(' + ${folder.id} + ', event)'"
+                          class="p-1 rounded-full hover:bg-black/10 transition-colors flex items-center justify-center">
+                    <span class="material-symbols-outlined text-sm">more_vert</span>
+                  </button>
+                  <div th:id="'folder-menu-' + ${folder.id}"
+                       class="hidden absolute right-0 top-full mt-1 w-36 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1 z-30 text-on-surface">
+                    <button th:if="${folder.canEdit}"
+                            type="button"
+                            th:onclick="'openRenameFolderModal(' + ${folder.id} + ', ''' + ${#strings.escapeJavaScript(folder.name)} + ''')'"
+                            class="w-full px-3 py-1.5 text-left text-body-sm font-body-sm hover:bg-surface-container flex items-center gap-2">
+                      <span class="material-symbols-outlined text-base text-primary">edit</span>
+                      <span th:text="#{album.folder.rename}">Đổi tên</span>
+                    </button>
+                    <form th:if="${folder.canDelete}"
+                          th:action="@{/trips/{tId}/album/folders/{fId}/delete(tId=${tripId},fId=${folder.id})}"
+                          method="post"
+                          class="m-0"
+                          th:attr="onsubmit='return confirm(''' + #{album.folder.delete.confirm} + ''');'">
+                      <button type="submit"
+                              class="w-full px-3 py-1.5 text-left text-body-sm font-body-sm text-error hover:bg-error-container/30 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-base">delete</span>
+                        <span th:text="#{album.folder.delete}">Xóa thư mục</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- UPLOAD ALBUM PHOTOS CARD (UC089, UC157) -->
           <div class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs">
             <div class="flex flex-wrap items-start justify-between gap-2 mb-space-sm">
               <div>
@@ -197,7 +271,7 @@
                   id="uploadAlbumPhotosForm"
                   class="pt-space-sm border-t border-surface-container-low">
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-3">
                   <label for="albumPhotosInput"
                          class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface hover:text-primary font-label-md text-label-md transition-colors">
                     <span class="material-symbols-outlined text-xl text-emerald-600">add_photo_alternate</span>
@@ -209,6 +283,19 @@
                          multiple
                          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                          class="hidden"/>
+
+                  <!-- Folder Destination Selector (UC157) -->
+                  <div class="flex items-center gap-1.5" th:if="${folders != null and !#lists.isEmpty(folders)}">
+                    <span class="material-symbols-outlined text-base text-on-surface-variant">folder</span>
+                    <select name="folderId"
+                            class="px-3 py-2 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md border-0 focus:ring-2 focus:ring-primary">
+                      <option th:each="f : ${folders}"
+                              th:value="${f.id}"
+                              th:text="${f.name + ' (' + f.photoCount + ' ảnh)'}"
+                              th:selected="${selectedFolderId != null ? (selectedFolderId == f.id) : f.default}">Chung</option>
+                    </select>
+                  </div>
+
                   <span class="font-body-sm text-body-sm text-on-surface-variant"
                         id="albumSelectedFilesLabel"
                         th:text="#{album.upload.hint}">
@@ -345,9 +432,108 @@
   </div>
 </main>
 
+<!-- CREATE FOLDER MODAL (UC157) -->
+<div id="createFolderModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+  <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-xl border border-surface-container animate-fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">create_new_folder</span>
+        <span th:text="#{album.folder.create}">Tạo thư mục mới</span>
+      </h3>
+      <button type="button" onclick="closeCreateFolderModal()" class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form th:action="@{/trips/{id}/album/folders(id=${tripId})}" method="post">
+      <div class="mb-4">
+        <label class="block font-label-md text-label-md text-on-surface mb-1.5" th:text="#{album.folder.name}">Tên thư mục</label>
+        <input type="text"
+               name="name"
+               required
+               maxlength="50"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface border border-surface-container focus:border-primary focus:ring-2 focus:ring-primary/20 font-body-md text-body-md"
+               th:placeholder="#{album.folder.name.placeholder}"/>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeCreateFolderModal()" class="px-4 py-2 rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md">Hủy</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:opacity-95">Tạo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- RENAME FOLDER MODAL (UC157) -->
+<div id="renameFolderModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+  <div class="bg-surface-container-lowest rounded-2xl max-w-md w-full p-6 shadow-xl border border-surface-container animate-fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary">edit</span>
+        <span th:text="#{album.folder.rename}">Đổi tên thư mục</span>
+      </h3>
+      <button type="button" onclick="closeRenameFolderModal()" class="p-1 rounded-full text-on-surface-variant hover:bg-surface-container">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form id="renameFolderForm" method="post">
+      <div class="mb-4">
+        <label class="block font-label-md text-label-md text-on-surface mb-1.5" th:text="#{album.folder.name}">Tên thư mục mới</label>
+        <input type="text"
+               id="renameFolderInput"
+               name="name"
+               required
+               maxlength="50"
+               class="w-full px-3.5 py-2.5 rounded-xl bg-surface-container-low text-on-surface border border-surface-container focus:border-primary focus:ring-2 focus:ring-primary/20 font-body-md text-body-md"/>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="closeRenameFolderModal()" class="px-4 py-2 rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md">Hủy</button>
+        <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-sm hover:opacity-95">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <footer th:replace="~{layout/main :: footer}"></footer>
 
-<script>
+<script th:inline="javascript">
+  const currentTripId = /*[[${tripId}]]*/ 0;
+
+  function toggleFolderMenu(folderId, event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('folder-menu-' + folderId);
+    document.querySelectorAll('[id^="folder-menu-"]').forEach(m => {
+      if (m !== menu) m.classList.add('hidden');
+    });
+    if (menu) {
+      menu.classList.toggle('hidden');
+    }
+  }
+
+  document.addEventListener('click', function () {
+    document.querySelectorAll('[id^="folder-menu-"]').forEach(m => m.classList.add('hidden'));
+  });
+
+  function openCreateFolderModal() {
+    document.getElementById('createFolderModal').classList.remove('hidden');
+  }
+
+  function closeCreateFolderModal() {
+    document.getElementById('createFolderModal').classList.add('hidden');
+  }
+
+  function openRenameFolderModal(folderId, currentName) {
+    const modal = document.getElementById('renameFolderModal');
+    const form = document.getElementById('renameFolderForm');
+    const input = document.getElementById('renameFolderInput');
+    form.action = '/trips/' + currentTripId + '/album/folders/' + folderId + '/rename';
+    input.value = currentName;
+    modal.classList.remove('hidden');
+    input.focus();
+  }
+
+  function closeRenameFolderModal() {
+    document.getElementById('renameFolderModal').classList.add('hidden');
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     const albumInput = document.getElementById('albumPhotosInput');
     const albumLabel = document.getElementById('albumSelectedFilesLabel');
