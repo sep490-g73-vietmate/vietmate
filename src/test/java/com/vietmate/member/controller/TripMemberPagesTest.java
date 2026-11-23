@@ -49,6 +49,7 @@ class TripMemberPagesTest {
     @Autowired MockMvc mockMvc;
     @MockitoBean CurrentUserService currentUserService;
     @MockitoBean TripMemberService memberService;
+    @MockitoBean com.vietmate.member.service.OwnerElectionService electionService;
     @MockitoBean InvitationService invitationService;
     @MockitoBean TripPermissionService permissionService;
     @MockitoBean ItineraryService itineraryService;
@@ -80,8 +81,8 @@ class TripMemberPagesTest {
         mockMvc.perform(get("/trips/10/members").with(user(EMAIL)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("An Nguyễn")))
-                .andExpect(content().string(containsString("Mời thành viên")))
-                .andExpect(content().string(containsString("Liên kết tham gia")));
+                .andExpect(content().string(containsString("Mời bạn đi cùng")))
+                .andExpect(content().string(containsString("Tạo link mời")));
     }
 
     @Test
@@ -90,7 +91,7 @@ class TripMemberPagesTest {
 
         mockMvc.perform(get("/trips/10/members").with(user(EMAIL)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Mời thành viên"))));
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Mời bạn đi cùng"))));
     }
 
     @Test

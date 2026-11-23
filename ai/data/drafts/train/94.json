@@ -1,0 +1,139 @@
+{
+ "scenario_id": 94,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.9,
+ "itinerary": {
+  "title": "Lịch trình du lịch An Giang 3 ngày 2 đêm",
+  "summary": "Lịch trình khám phá An Giang 3 ngày 2 đêm dành cho một người, tập trung vào các điểm đến tự nhiên và văn hóa, có nhiều cơ hội chụp ảnh đẹp. Tổng chi phí ước tính trong ngân sách 4.500.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Rừng tràm Trà Sư và Châu Đốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 100000,
+      "reason": "Vé vào cổng Rừng tràm Trà Sư (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-887",
+      "place_name": "Nhà hàng Zen",
+      "estimated_cost": 200000,
+      "reason": "Bữa trưa tại nhà hàng Zen (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-881",
+      "place_name": "Nhà hàng Hương Biển",
+      "estimated_cost": 250000,
+      "reason": "Bữa tối tại nhà hàng Hương Biển (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tham quan Long Xuyên và các di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-504",
+      "place_name": "Nhà bảo tàng tỉnh An Giang",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-196",
+      "place_name": "Nhà hàng biển xanh",
+      "estimated_cost": 250000,
+      "reason": "Bữa trưa tại nhà hàng biển xanh (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-197",
+      "place_name": "The Home Pizza Bai Truong",
+      "estimated_cost": 200000,
+      "reason": "Bữa tối tại The Home Pizza Bai Truong (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá thiên nhiên Thoại Sơn và kết thúc chuyến đi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 50000,
+      "reason": "Vé vào cổng khu du lịch (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-892",
+      "place_name": "Quán Gia Tường",
+      "estimated_cost": 200000,
+      "reason": "Bữa trưa tại Quán Gia Tường (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-51",
+      "place_name": "Nhà tù Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1250000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm đến ở các khu vực lân cận nhau để tối ưu thời gian di chuyển. Chi phí ăn uống được ước tính dựa trên mức giá trung bình tại các nhà hàng. Du khách có thể điều chỉnh chi phí tùy theo sở thích cá nhân. Các địa điểm như Hòn Gầm Ghì, Hòn Thơm, Hòn Mây Rút, Công viên Vinpearl Safari Phú Quốc, Vườn Quốc gia Phú Quốc, Thắng cảnh Thạch Động, Thắng cảnh Hà Tiên, Khu di tích lăng Mạc Cửu nằm ở khu vực Phú Quốc và Hà Tiên, khá xa các địa điểm khác trong danh sách, do đó không được đưa vào lịch trình để đảm bảo di chuyển thuận tiện và tiết kiệm thời gian."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

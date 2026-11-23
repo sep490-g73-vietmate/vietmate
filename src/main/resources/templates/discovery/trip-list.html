@@ -1,77 +1,109 @@
 <!DOCTYPE html>
-<!-- SCR-20 Trip Discovery & Filter (FE-05). Owner: Tỉnh. -->
+<!-- SCR-20 Trip Discovery & Filter (FE-05). Owner: Tỉnh. W10-3.19 (Bắc 13/11): gradient hero with the search box and
+     popular destinations, filters in one panel, trip cards (discovery/fragments/discovery :: card). Same request parameters. -->
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/main :: head('Khám phá chuyến đi')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('explore')}"></header>
 <style th:replace="~{discovery/fragments/discovery :: style}"></style>
 
-<main class="vm-main" style="padding: 24px 0 48px;">
-  <div class="vm-container">
-    <div class="dc-head">
-      <div>
-        <h1>Khám phá chuyến đi</h1>
-        <p class="dc-sub">Tìm chuyến đi đang tuyển bạn đồng hành. Điểm phù hợp dựa trên hồ sơ du lịch của bạn.</p>
+<main class="vm-main pg">
+  <form id="dcSearch" th:action="@{/discover}" method="get"></form>
+    <section class="pg-hero pg-hero--teal">
+      <div class="vm-container pg-hero__row">
+        <div style="flex: 1; min-width: 280px;">
+          <span class="pg-pill">🧭 Chuyến đi đang tìm bạn đồng hành</span>
+          <h1>Tìm nhóm cho <em>chuyến đi tiếp theo</em></h1>
+          <p>Xem lịch trình, chi phí mỗi người và số chỗ còn trống. Điểm phù hợp tính theo hồ sơ du lịch của bạn.</p>
+          <div class="pg-search">
+            <span>🔎</span>
+            <input form="dcSearch" id="q" name="q" th:value="${filter.q}" maxlength="100" placeholder="Bạn muốn đi đâu? Đà Lạt, Hà Giang, Phú Quốc…" aria-label="Điểm đến hoặc tên chuyến đi">
+            <button form="dcSearch" type="submit">Tìm chuyến</button>
+          </div>
+          <div class="pg-chips">
+            <a th:each="d : ${ {'Đà Lạt','Hà Giang','Hội An','Sa Pa','Phú Quốc','Ninh Bình'} }" th:href="@{/discover(q=${d})}" th:text="${d}">Đà Lạt</a>
+          </div>
+        </div>
+        <div class="pg-actions" sec:authorize="isAuthenticated()">
+          <a class="pg-btn pg-btn--ghost" th:href="@{/favorites}">❤️ Yêu thích</a>
+          <a class="pg-btn pg-btn--ghost" th:href="@{/join-requests}">🙋 Yêu cầu của tôi</a>
+        </div>
       </div>
-      <div class="dc-tools" sec:authorize="isAuthenticated()">
-        <a class="vm-btn vm-btn--ghost" th:href="@{/favorites}">Chuyến đi yêu thích</a>
-        <a class="vm-btn vm-btn--ghost" th:href="@{/join-requests}">Yêu cầu của tôi</a>
+      <div th:replace="~{common/fragments/page :: wave}"></div>
+    </section>
+
+    <div class="vm-container pg-body">
+      <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+      <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+      <div class="pg-panel pg-filter">
+        <div>
+          <label for="from">Khởi hành từ</label>
+          <input form="dcSearch" id="from" type="date" name="from" th:value="${filter.from}">
+        </div>
+        <div>
+          <label for="to">Đến ngày</label>
+          <input form="dcSearch" id="to" type="date" name="to" th:value="${filter.to}">
+        </div>
+        <div>
+          <label for="style">Phong cách</label>
+          <select form="dcSearch" id="style" name="style">
+            <option value="">Tất cả</option>
+            <option th:each="s : ${styles}" th:value="${s}" th:selected="${s == filter.style}" th:text="#{${'discovery.style.' + s}}">Cân bằng</option>
+          </select>
+        </div>
+        <div>
+          <label for="minBudget">Ngân sách mỗi người từ (đ)</label>
+          <input form="dcSearch" id="minBudget" type="number" min="0" step="100000" name="minBudget" th:value="${filter.minBudget}" placeholder="VD 1000000">
+        </div>
+        <div>
+          <label for="maxBudget">đến (đ)</label>
+          <input form="dcSearch" id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="VD 3000000">
+        </div>
+        <div>
+          <label for="minRating">Đánh giá chủ chuyến từ</label>
+          <select form="dcSearch" id="minRating" name="minRating">
+            <option value="">Bất kỳ</option>
+            <option th:each="v : ${ {3.0, 3.5, 4.0, 4.5} }" th:value="${v}" th:selected="${filter.minRating == v}" th:text="${v} + ' ★'">4 ★</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort">Sắp xếp</label>
+          <select form="dcSearch" id="sort" name="sort">
+            <option value="soon" th:selected="${filter.sort == 'soon'}">Sắp khởi hành</option>
+            <option value="new" th:selected="${filter.sort == 'new'}">Mới đăng</option>
+            <option value="budget" th:selected="${filter.sort == 'budget'}">Rẻ nhất mỗi người</option>
+            <option value="match" th:selected="${filter.sort == 'match'}" sec:authorize="isAuthenticated()">Phù hợp nhất</option>
+          </select>
+        </div>
+        <button form="dcSearch" class="pg-btn pg-btn--blue" type="submit">Lọc</button>
       </div>
+
+      <th:block th:if="${trips != null}">
+        <div class="pg-result">
+          <span><b th:text="${trips.totalElements}">0</b> chuyến đi phù hợp</span>
+          <a th:if="${filter.q != null or filter.from != null or filter.to != null or filter.style != null or filter.minBudget != null or filter.maxBudget != null or filter.minRating != null}"
+             th:href="@{/discover}" style="font-weight: 600; color: var(--vm-primary); text-decoration: none;">✕ Bỏ bộ lọc</a>
+        </div>
+        <div class="pg-empty" th:if="${trips.empty}">
+          <div class="pg-empty__ico">🏝️</div>
+          <h3>Chưa có chuyến đi phù hợp</h3>
+          <p>Hãy thử bỏ bớt bộ lọc, hoặc tự tạo một chuyến và mời mọi người tham gia.</p>
+          <div class="pg-actions"><a class="pg-btn pg-btn--blue" th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng</a></div>
+        </div>
+        <div class="pg-grid">
+          <th:block th:each="c : ${trips.content}"><div th:replace="~{discovery/fragments/discovery :: card(${c}, ${'/discover'})}"></div></th:block>
+        </div>
+        <div class="pg-pager" th:if="${trips.totalPages > 1}">
+          <a th:if="${trips.hasPrevious()}"
+             th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},minRating=${filter.minRating},sort=${filter.sort},page=${trips.number - 1})}">← Trước</a>
+          <span th:text="'Trang ' + ${trips.number + 1} + ' / ' + ${trips.totalPages}">Trang 1 / 2</span>
+          <a th:if="${trips.hasNext()}"
+             th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},minRating=${filter.minRating},sort=${filter.sort},page=${trips.number + 1})}">Sau →</a>
+        </div>
+      </th:block>
     </div>
 
-    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
-    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
-
-    <form class="dc-box dc-filter" th:action="@{/discover}" method="get">
-      <div>
-        <label for="q">Điểm đến hoặc tên chuyến đi</label>
-        <input id="q" name="q" th:value="${filter.q}" maxlength="100" placeholder="Đà Lạt, Hà Giang …">
-      </div>
-      <div>
-        <label for="from">Khởi hành từ</label>
-        <input id="from" type="date" name="from" th:value="${filter.from}">
-      </div>
-      <div>
-        <label for="to">Đến ngày</label>
-        <input id="to" type="date" name="to" th:value="${filter.to}">
-      </div>
-      <div>
-        <label for="style">Phong cách</label>
-        <select id="style" name="style">
-          <option value="">Tất cả</option>
-          <option th:each="s : ${styles}" th:value="${s}" th:selected="${s == filter.style}" th:text="#{${'discovery.style.' + s}}">Cân bằng</option>
-        </select>
-      </div>
-      <div>
-        <label for="maxBudget">Tối đa mỗi người</label>
-        <input id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="đồng">
-      </div>
-      <div>
-        <label for="sort">Sắp xếp</label>
-        <select id="sort" name="sort">
-          <option value="soon" th:selected="${filter.sort == 'soon'}">Sắp khởi hành</option>
-          <option value="new" th:selected="${filter.sort == 'new'}">Mới đăng</option>
-          <option value="budget" th:selected="${filter.sort == 'budget'}">Rẻ nhất mỗi người</option>
-        </select>
-      </div>
-      <button class="vm-btn vm-btn--primary" type="submit">Tìm</button>
-    </form>
-
-    <th:block th:if="${trips != null}">
-      <p class="dc-sub" style="margin-bottom: 12px;" th:text="${trips.totalElements} + ' chuyến đi'">0 chuyến đi</p>
-      <p class="dc-empty" th:if="${trips.empty}">Không có chuyến đi phù hợp. Hãy thử bỏ bớt bộ lọc.</p>
-      <div class="dc-grid">
-        <th:block th:each="c : ${trips.content}"><div th:replace="~{discovery/fragments/discovery :: card(${c}, ${'/discover'})}"></div></th:block>
-      </div>
-      <div class="dc-pager" th:if="${trips.totalPages > 1}">
-        <a th:if="${trips.hasPrevious()}"
-           th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},maxBudget=${filter.maxBudget},sort=${filter.sort},page=${trips.number - 1})}">← Trước</a>
-        <span th:text="'Trang ' + ${trips.number + 1} + ' / ' + ${trips.totalPages}">Trang 1 / 2</span>
-        <a th:if="${trips.hasNext()}"
-           th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},maxBudget=${filter.maxBudget},sort=${filter.sort},page=${trips.number + 1})}">Sau →</a>
-      </div>
-    </th:block>
-  </div>
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>

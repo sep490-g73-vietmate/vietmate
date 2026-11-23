@@ -22,7 +22,8 @@ public class ItineraryDay {
     @Column(name = "day_number", nullable = false)
     private Short dayNumber;
 
-    @Column(name = "date", nullable = false)
+    /** Null until the travel dates of the trip are fixed (UC027, UC046); the day is then shown as "Ngày n". */
+    @Column(name = "date")
     private LocalDate date;
 
     @Column(name = "note", length = 500)

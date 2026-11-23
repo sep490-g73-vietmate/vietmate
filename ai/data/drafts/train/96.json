@@ -1,0 +1,97 @@
+{
+ "scenario_id": 96,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 12.6,
+ "itinerary": {
+  "title": "Lịch trình du lịch Lào Cai 2 ngày 1 đêm cho gia đình",
+  "summary": "Lịch trình 2 ngày 1 đêm khám phá vẻ đẹp thiên nhiên và văn hóa đặc sắc của Lào Cai, tập trung vào các điểm đến phù hợp với bố mẹ lớn tuổi, không quá mất sức và có thời gian nghỉ ngơi hợp lý. Đặc biệt, có các địa điểm có sông/hồ để đáp ứng sở thích 'biển' của khách hàng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và thiên nhiên Bắc Hà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-141",
+      "place_name": "Chợ phiên Bắc Hà",
+      "estimated_cost": 0,
+      "reason": "Tham quan, tìm hiểu văn hóa địa phương (miễn phí vé vào cửa)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-138",
+      "place_name": "Dinh Hoàng A Tưởng (Lâu đài Hoàng Yến Chao)",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, kiến trúc độc đáo, không quá mất sức. (miễn phí vé vào cửa)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-754",
+      "place_name": "Nhà hàng PUBU",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng có không gian rộng, phù hợp cho gia đình, các món ăn địa phương. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-759",
+      "place_name": "O Thanh Quán",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức ẩm thực địa phương, có các món ăn đa dạng. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thư giãn bên Hồ Thác Bà và khám phá di tích",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-103",
+      "place_name": "Hồ Thác Bà",
+      "estimated_cost": 300000,
+      "reason": "Đi thuyền ngắm cảnh hồ, thư giãn, phù hợp với người lớn tuổi. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-215",
+      "place_name": "Nhà hàng Quang Dũng",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng trung tâm, không gian đẹp, ấm cúng. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-457",
+      "place_name": "Đền Đại Cại - núi Hắc Y",
+      "estimated_cost": 0,
+      "reason": "Tham quan cụm di tích lịch sử, tâm linh, dễ dàng di chuyển. (miễn phí vé vào cửa)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2100000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan nhẹ nhàng, phù hợp với bố mẹ lớn tuổi. Các địa điểm được sắp xếp theo khu vực để giảm thời gian di chuyển. Chi phí nhà hàng là ước tính cho cả nhóm 3 người. Khách hàng có thể điều chỉnh thời gian và các bữa ăn tùy theo sở thích cá nhân."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

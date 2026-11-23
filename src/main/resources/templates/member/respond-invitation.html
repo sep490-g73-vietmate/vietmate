@@ -12,10 +12,7 @@
     <section class="it-box">
       <p class="it-sub" th:text="${inv.inviterName} + ' mời bạn tham gia chuyến đi'">An mời bạn</p>
       <h1 style="margin: 6px 0 12px; font-size: 24px;" th:text="${inv.tripTitle}">Đà Lạt cuối tuần</h1>
-      <div class="it-stats">
-        <div class="it-stat"><small>Điểm đến</small><b th:text="${inv.destination}">Đà Lạt</b></div>
-        <div class="it-stat"><small>Thời gian</small><b th:text="${#temporals.format(inv.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(inv.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</b></div>
-      </div>
+      <div th:replace="~{member/fragments/invitation-trip :: facts(${inv})}"></div>
       <p class="it-sub" style="margin-top: 12px;" th:if="${inv.message != null}" th:text="'“' + ${inv.message} + '”'">Lời nhắn</p>
       <div class="it-tools" style="margin-top: 16px;" th:if="${inv.usable}">
         <form th:action="@{/invitations/tokens/{t}/accept(t=${token})}" method="post">

@@ -38,8 +38,11 @@ SET @today = CURDATE();
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE ad_daily_stats;
 TRUNCATE TABLE ad_clicks;
-TRUNCATE TABLE ad_payments;
-TRUNCATE TABLE ad_statements;
+TRUNCATE TABLE ad_wallet_transactions;
+TRUNCATE TABLE ad_click_disputes;
+TRUNCATE TABLE ad_impressions;
+TRUNCATE TABLE ad_topups;
+TRUNCATE TABLE ad_campaigns;
 TRUNCATE TABLE ad_banners;
 TRUNCATE TABLE partners;
 TRUNCATE TABLE violation_reports;
@@ -168,6 +171,11 @@ INSERT INTO trips (id, owner_id, title, description, destination, start_date, en
   (3, 2, 'Phượt Hà Giang mùa hoa',  'Chạy xe máy cung đường Hà Giang – Đồng Văn – Mã Pì Lèng, tìm thêm 2 bạn có kinh nghiệm đi đèo.',
                                                                             'Hà Giang', @today + INTERVAL 20 DAY, @today + INTERVAL 23 DAY, 12000000, 5, '["Leo núi","Chụp ảnh"]','ADVENTUROUS', 'UPCOMING',  TRUE,  @today - INTERVAL 5 DAY, @today - INTERVAL 6 DAY, '[]'),
   (4, 4, 'Phú Quốc nghỉ dưỡng',     NULL,                                   'Phú Quốc', @today + INTERVAL 45 DAY, @today + INTERVAL 49 DAY, 25000000, 2, '["Biển","Lặn biển"]',  'RELAXED',     'DRAFT',     FALSE, NULL, NULL, NULL);
+
+-- Number of days / nights and the budget range per person follow the dates and the group budget (UC027, DR-08, DR-11)
+UPDATE trips SET day_count = DATEDIFF(end_date, start_date) + 1, night_count = DATEDIFF(end_date, start_date),
+                 budget_max = ROUND(budget / party_size, -3)
+WHERE id BETWEEN 1 AND 4;
 
 INSERT INTO itinerary_days (id, trip_id, day_number, date, note) VALUES
   (1, 1, 1, @today - INTERVAL 40 DAY, 'Đến Đà Nẵng, tắm biển'),
@@ -422,36 +430,77 @@ INSERT INTO violation_reports (reporter_id, report_category_id, target_type, tar
   (6, 6, 'COMMENT', 2,  NULL,                                       'PENDING',   NULL, NULL,           NULL,                                       NULL);
 
 -- ---------------------------------------------------------------------
--- advertising (ad_prices 1 = LEFT, 2 = RIGHT are created by vietmate.sql)
---   Dũng's homestay: banner 1 RUNNING on the left since 40 days (cycle 1 paid, cycle 2 open),
---   banner 2 waiting for the Admin on the right.
+-- advertising (ad_prices 1 = HOME 2,000 đ, 2 = PROVINCE 1,500 đ are created by vietmate.sql)
+--   Bình (ID verified): Homestay Phố Núi, Lâm Đồng campaign running with 2 approved banners and
+--   1 waiting, home-page campaign paused, a top-up reported and waiting, a click dispute.
+--   An (ID verified): Hà Giang campaign running, home-page campaign waiting for review.
+--   Dũng is not ID verified and cannot register as a partner (BR-26, MSG113).
+--   Wallet balance = sum of the partner's ad_wallet_transactions (BR-27).
 -- ---------------------------------------------------------------------
 
-INSERT INTO partners (id, user_id, business_name, business_type, address, phone_number, contact_email, status) VALUES
-  (1, 5, 'Homestay Phố Núi', 'HOTEL', '15 Lê Hồng Phong, Đà Lạt', '0987654321', 'phonui.homestay@gmail.com', 'ACTIVE');
+INSERT INTO partners (id, user_id, business_name, business_type, tax_code, licence_path, address, phone_number, contact_email, wallet_balance, status,
+                      verification_status, reviewed_by, reviewed_at) VALUES
+  (1, 3, 'Homestay Phố Núi',      'HOTEL',     '5801234567', 'private/partner-licences/seed-licence-1.png', '15 Lê Hồng Phong, Đà Lạt, Lâm Đồng', '0912345678', 'phonui.homestay@gmail.com', 1495500, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 12 DAY),
+  (2, 2, 'Hà Giang Loop Travel', 'TRANSPORT', '0109876543', 'private/partner-licences/seed-licence-2.png', 'Thị trấn Đồng Văn, Hà Giang',        '0901234567', 'hagiang.loop@gmail.com',     197000, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 5 DAY);
 
-INSERT INTO ad_banners (id, partner_id, placement, title, image_path, target_url, cpc_cap_per_cycle, fixed_fee, cpc_price, status, terms_accepted_at, reviewed_by, reviewed_at, approved_at) VALUES
-  (1, 1, 'LEFT',  'Homestay Phố Núi – giảm 15% cho nhóm', 'uploads/banners/seed-phonui-left.jpg',  'https://phonui.example.com', 200000, 300000, 2000, 'RUNNING', @today - INTERVAL 41 DAY, 1, @today - INTERVAL 40 DAY, @today - INTERVAL 40 DAY),
-  (2, 1, 'RIGHT', 'Tour săn mây Đà Lạt',                  'uploads/banners/seed-phonui-right.jpg', 'https://phonui.example.com/tour', 100000, NULL, NULL, 'PENDING', NOW() - INTERVAL 1 DAY, NULL, NULL, NULL);
+INSERT INTO ad_campaigns (id, partner_id, name, placement, target_province, start_date, end_date, daily_budget, total_budget, spent_today, spent_date, spent_total, status, activated_at) VALUES
+  (1, 1, 'Mùa săn mây Đà Lạt',      'PROVINCE', 'Lâm Đồng', @today - INTERVAL 10 DAY, @today + INTERVAL 20 DAY, 30000, 600000, 0,    NULL,   4500, 'ACTIVE', @today - INTERVAL 10 DAY),
+  (2, 1, 'Homestay cho nhóm bạn',    'HOME',     NULL,       @today - INTERVAL 10 DAY, NULL,                     40000, NULL,   0,    NULL,   0,    'ACTIVE', @today - INTERVAL 9 DAY),
+  (3, 2, 'Thuê xe máy Hà Giang',     'PROVINCE', 'Hà Giang', @today - INTERVAL 3 DAY,  @today + INTERVAL 27 DAY, 20000, 200000, 3000, @today, 3000, 'ACTIVE', @today - INTERVAL 3 DAY),
+  (4, 2, 'Tour Hà Giang 3 ngày',     'HOME',     NULL,       @today,                   @today + INTERVAL 30 DAY, 50000, 500000, 0,    NULL,   0,    'PENDING', NULL);
 
--- total_amount = fixed_fee + cpc_amount (chk_ad_statements_amounts)
-INSERT INTO ad_statements (id, banner_id, cycle_no, cycle_start, cycle_end, fixed_fee, valid_clicks, cpc_amount, total_amount, cap_reached_at, due_at, status, paid_at) VALUES
-  (1, 1, 1, @today - INTERVAL 40 DAY, @today - INTERVAL 10 DAY, 300000, 45, 90000, 390000, NULL, @today - INTERVAL 3 DAY, 'PAID', @today - INTERVAL 5 DAY),
-  (2, 1, 2, @today - INTERVAL 10 DAY, @today + INTERVAL 20 DAY, 300000, 12, 24000, 324000, NULL, NULL,                    'OPEN', NULL);
+INSERT INTO ad_banners (id, campaign_id, title, image_path, target_url, status, reviewed_by, reviewed_at, last_shown_at) VALUES
+  (1, 1, 'Homestay Phố Núi – giảm 15% cho nhóm', 'banners/seed-phonui-left.jpg',  'https://phonui.example.com',       'APPROVED', 1, @today - INTERVAL 10 DAY, NOW() - INTERVAL 2 HOUR),
+  (2, 1, 'Tour săn mây Đà Lạt lúc bình minh',    'banners/seed-phonui-right.jpg', 'https://phonui.example.com/tour',  'APPROVED', 1, @today - INTERVAL 10 DAY, NOW() - INTERVAL 1 HOUR),
+  (3, 1, 'Cà phê view đồi thông',                'banners/seed-phonui-left.jpg',  'https://phonui.example.com/cafe',  'PENDING',  NULL, NULL, NULL),
+  (4, 2, 'Phòng 6 người cho nhóm bạn',           'banners/seed-phonui-right.jpg', 'https://phonui.example.com/group', 'APPROVED', 1, @today - INTERVAL 9 DAY, NULL),
+  (5, 3, 'Thuê xe máy Hà Giang 150.000 đ / ngày', 'banners/seed-phonui-left.jpg', 'https://hagiangloop.example.com',  'APPROVED', 1, @today - INTERVAL 3 DAY, NOW() - INTERVAL 30 MINUTE),
+  (6, 4, 'Tour Hà Giang 3 ngày 2 đêm',           'banners/seed-phonui-right.jpg', 'https://hagiangloop.example.com/tour', 'PENDING', NULL, NULL, NULL);
 
-INSERT INTO ad_payments (statement_id, amount, bank_reference, transferred_at, receipt_image_path, status, reviewed_by, reviewed_at) VALUES
-  (1, 390000, 'VCB-SEED-0001', @today - INTERVAL 7 DAY, 'uploads/ad-payments/seed-0001.jpg', 'APPROVED', 1, @today - INTERVAL 5 DAY);
+INSERT INTO ad_topups (id, partner_id, amount, transfer_code, bank_reference, transferred_at, receipt_image_path, reported_at, received_amount, approved_reference, status, reject_reason, reviewed_by, reviewed_at, created_at) VALUES
+  (1, 1, 1000000, 'VM NAP 000001', 'VCB-SEED-0001', @today - INTERVAL 11 DAY, NULL, @today - INTERVAL 11 DAY, 1000000, 'VCB-SEED-0001', 'APPROVED', NULL, 1, @today - INTERVAL 11 DAY, @today - INTERVAL 11 DAY),
+  (2, 2, 200000,  'VM NAP 000002', 'TCB-SEED-0002', @today - INTERVAL 4 DAY,  NULL, @today - INTERVAL 4 DAY,  200000,  'TCB-SEED-0002', 'APPROVED', NULL, 1, @today - INTERVAL 4 DAY,  @today - INTERVAL 4 DAY),
+  (3, 1, 500000,  'VM NAP 000003', 'VCB-SEED-0003', @today - INTERVAL 1 DAY,  NULL, @today - INTERVAL 1 DAY,  500000,  'VCB-SEED-0003', 'APPROVED', NULL, 1, @today - INTERVAL 1 DAY,  @today - INTERVAL 1 DAY),
+  (4, 2, 300000,  'VM NAP 000004', 'TCB-SEED-0004', @today - INTERVAL 2 DAY,  NULL, @today - INTERVAL 2 DAY,  NULL,    NULL,            'REJECTED', 'Không thấy giao dịch trên sao kê.', 1, @today - INTERVAL 1 DAY, @today - INTERVAL 2 DAY),
+  (5, 1, 1000000, 'VM NAP 000005', 'VCB-SEED-0005', NOW() - INTERVAL 2 HOUR,  NULL, NOW() - INTERVAL 2 HOUR,  NULL,    NULL,            'PENDING',  NULL, NULL, NULL, NOW() - INTERVAL 3 HOUR);
 
-INSERT INTO ad_clicks (banner_id, statement_id, session_hash, clicked_at, is_valid, invalid_reason) VALUES
-  (1, 2, SHA2('seed-session-1', 256), NOW() - INTERVAL 3 HOUR,  TRUE,  NULL),
-  (1, 2, SHA2('seed-session-1', 256), NOW() - INTERVAL 170 MINUTE, FALSE, 'DUPLICATE'),
-  (1, 2, SHA2('seed-session-2', 256), NOW() - INTERVAL 1 HOUR,  TRUE,  NULL),
-  (1, 2, SHA2('seed-session-3', 256), NOW() - INTERVAL 30 MINUTE, FALSE, 'OWN_CLICK');
+INSERT INTO ad_impressions (id, banner_id, campaign_id, page, province, session_hash, created_at) VALUES
+  (1, 1, 1, 'TRIP',      'Lâm Đồng', SHA2('seed-session-1', 256), @today - INTERVAL 2 DAY + INTERVAL 10 HOUR),
+  (2, 1, 1, 'TRIP',      'Lâm Đồng', SHA2('seed-session-2', 256), @today - INTERVAL 1 DAY + INTERVAL 9 HOUR),
+  (3, 2, 1, 'ITINERARY', 'Lâm Đồng', SHA2('seed-session-3', 256), @today - INTERVAL 1 DAY + INTERVAL 15 HOUR),
+  (4, 5, 3, 'TRIP',      'Hà Giang', SHA2('seed-session-4', 256), @today + INTERVAL 8 HOUR),
+  (5, 5, 3, 'TRIP',      'Hà Giang', SHA2('seed-session-5', 256), @today + INTERVAL 9 HOUR);
 
-INSERT INTO ad_daily_stats (banner_id, stat_date, impressions, clicks, valid_clicks) VALUES
-  (1, @today - INTERVAL 2 DAY, 310, 6, 5),
-  (1, @today - INTERVAL 1 DAY, 284, 5, 5),
-  (1, @today,                  120, 4, 2);
+INSERT INTO ad_clicks (id, banner_id, campaign_id, impression_id, session_hash, ip_hash, clicked_at, is_valid, invalid_reason, charged_amount) VALUES
+  (1, 1, 1, 1,    SHA2('seed-session-1', 256), SHA2('10.0.0.1', 256), @today - INTERVAL 2 DAY + INTERVAL 10 HOUR + INTERVAL 1 MINUTE, TRUE,  NULL,        1500),
+  (2, 1, 1, 1,    SHA2('seed-session-1', 256), SHA2('10.0.0.1', 256), @today - INTERVAL 2 DAY + INTERVAL 10 HOUR + INTERVAL 3 MINUTE, FALSE, 'DUPLICATE', 0),
+  (3, 1, 1, NULL, SHA2('seed-session-9', 256), SHA2('10.0.0.9', 256), @today - INTERVAL 2 DAY + INTERVAL 11 HOUR, FALSE, 'NO_IMPRESSION', 0),
+  (4, 1, 1, 2,    SHA2('seed-session-2', 256), SHA2('10.0.0.2', 256), @today - INTERVAL 1 DAY + INTERVAL 9 HOUR + INTERVAL 2 MINUTE,  TRUE,  NULL,        1500),
+  (5, 2, 1, 3,    SHA2('seed-session-3', 256), SHA2('10.0.0.3', 256), @today - INTERVAL 1 DAY + INTERVAL 15 HOUR + INTERVAL 1 MINUTE, TRUE,  NULL,        1500),
+  (6, 5, 3, 4,    SHA2('seed-session-4', 256), SHA2('10.0.0.4', 256), @today + INTERVAL 8 HOUR + INTERVAL 1 MINUTE, TRUE, NULL, 1500),
+  (7, 5, 3, 5,    SHA2('seed-session-5', 256), SHA2('10.0.0.5', 256), @today + INTERVAL 9 HOUR + INTERVAL 1 MINUTE, TRUE, NULL, 1500);
+
+INSERT INTO ad_click_disputes (id, partner_id, campaign_id, from_date, to_date, content, charged_amount, status, created_at) VALUES
+  (1, 1, 1, @today - INTERVAL 1 DAY, @today - INTERVAL 1 DAY, 'Hôm qua nhân viên của chúng tôi bấm thử banner trên máy công ty, mong được hoàn phí lượt nhấp này.', 3000, 'PENDING', NOW() - INTERVAL 1 HOUR);
+
+INSERT INTO ad_wallet_transactions (partner_id, type, amount, balance_after, topup_id, click_id, note, created_by, created_at) VALUES
+  (1, 'TOP_UP',       1000000, 1000000, 1,    NULL, NULL, 1,    @today - INTERVAL 11 DAY),
+  (1, 'CLICK_CHARGE', -1500,   998500,  NULL, 1,    NULL, NULL, @today - INTERVAL 2 DAY + INTERVAL 10 HOUR + INTERVAL 1 MINUTE),
+  (1, 'CLICK_CHARGE', -1500,   997000,  NULL, 4,    NULL, NULL, @today - INTERVAL 1 DAY + INTERVAL 9 HOUR + INTERVAL 2 MINUTE),
+  (1, 'CLICK_CHARGE', -1500,   995500,  NULL, 5,    NULL, NULL, @today - INTERVAL 1 DAY + INTERVAL 15 HOUR + INTERVAL 1 MINUTE),
+  (1, 'TOP_UP',       500000,  1495500, 3,    NULL, NULL, 1,    @today - INTERVAL 1 DAY + INTERVAL 16 HOUR),
+  (2, 'TOP_UP',       200000,  200000,  2,    NULL, NULL, 1,    @today - INTERVAL 4 DAY),
+  (2, 'CLICK_CHARGE', -1500,   198500,  NULL, 6,    NULL, NULL, @today + INTERVAL 8 HOUR + INTERVAL 1 MINUTE),
+  (2, 'CLICK_CHARGE', -1500,   197000,  NULL, 7,    NULL, NULL, @today + INTERVAL 9 HOUR + INTERVAL 1 MINUTE);
+
+INSERT INTO ad_daily_stats (campaign_id, banner_id, stat_date, impressions, clicks, valid_clicks, spend) VALUES
+  (1, 1, @today - INTERVAL 2 DAY, 124, 3, 1, 1500),
+  (1, 2, @today - INTERVAL 2 DAY, 118, 0, 0, 0),
+  (1, 1, @today - INTERVAL 1 DAY, 97,  1, 1, 1500),
+  (1, 2, @today - INTERVAL 1 DAY, 102, 1, 1, 1500),
+  (3, 5, @today,                  41,  2, 2, 3000);
 
 -- ---------------------------------------------------------------------
 -- Places from csdl.vietnamtourism.gov.vn (database/places): 1.064 destinations,

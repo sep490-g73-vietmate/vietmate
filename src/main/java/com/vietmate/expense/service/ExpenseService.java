@@ -6,13 +6,14 @@ import com.vietmate.expense.dto.ExpenseOverview;
 import java.math.BigDecimal;
 
 /**
- * Shared expenses of a trip (FE-06, SCR-31).
+ * Shared expenses of a trip (SCR-31: UC097 view, UC114 add, UC115 edit, UC116 delete). Settling debts (UC098 – UC100)
+ * is {@link SettlementService}.
  * <ul>
  *   <li>Every ACTIVE member sees the book; only the Trip Owner adds, edits and deletes expenses (GBR-02).</li>
- *   <li>A member who owes money records a payment; it counts only after the payee confirms it (GBR-23).</li>
- *   <li>An expense recorded before a confirmed payment can no longer be edited or deleted (GBR-23).</li>
+ *   <li>An expense recorded before a confirmed settlement can no longer be edited or deleted (GBR-23, MSG101).</li>
  *   <li>A member who left keeps their balance until it is settled.</li>
- *   <li>The expenses of a COMPLETED trip cannot be changed; its debts can still be settled (DR-24).</li>
+ *   <li>The expenses of a COMPLETED trip cannot be changed (DR-24, MSG102); its debts can still be settled.</li>
+ *   <li>CUSTOM split: the parts must add up to the amount (DR-22, MSG100).</li>
  *   <li>EQUAL split: the đồng that cannot be divided go to the payer (DR-23).</li>
  * </ul>
  * Every method throws {@link org.springframework.security.access.AccessDeniedException} for a user without the
@@ -29,16 +30,4 @@ public interface ExpenseService {
     void update(Long tripId, Long expenseId, Long userId, ExpenseForm form);
 
     void delete(Long tripId, Long expenseId, Long userId);
-
-    /** The signed-in member says they paid {@code payeeId}; PENDING until the payee confirms. */
-    Long recordPayment(Long tripId, Long userId, Long payeeId, BigDecimal amount);
-
-    /** The signed-in member says they received money from {@code payerId} (e.g. cash); CONFIRMED at once. */
-    Long recordReceived(Long tripId, Long userId, Long payerId, BigDecimal amount);
-
-    /** The payee confirms a PENDING payment. */
-    void confirmPayment(Long tripId, Long paymentId, Long userId);
-
-    /** The payer or the payee withdraws a PENDING payment. */
-    void cancelPayment(Long tripId, Long paymentId, Long userId);
 }

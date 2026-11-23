@@ -2,6 +2,7 @@ package com.vietmate.discovery.service;
 
 import com.vietmate.discovery.dto.DiscoveryViews;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -26,10 +27,21 @@ public interface JoinRequestService {
     /** @throws org.springframework.security.access.AccessDeniedException when the user is not the Trip Owner */
     DiscoveryViews.TripRequests forTrip(Long tripId, Long ownerId);
 
-    void accept(Long tripId, Long requestId, Long ownerId);
+    /**
+     * UC109. REQUEST: APPROVED, ACTIVE member, one open place less and DRAFT -> UPCOMING in one transaction (DR-15);
+     * SUGGESTION: APPROVED and an invitation for the suggested person (GBR-18). The request row is locked meanwhile.
+     *
+     * @return the name of the accepted person, for MSG90
+     */
+    String accept(Long tripId, Long requestId, Long ownerId);
 
     void reject(Long tripId, Long requestId, Long ownerId);
 
-    /** JOB-02: marks PENDING requests older than 72 hours or of trips that started as EXPIRED. Returns how many. */
-    int expireOverdue();
+    /**
+     * JOB-02 (GBR-03, DR-16): PENDING requests older than 72 hours at {@code now}, or of trips that have started, become
+     * EXPIRED and their sender is told. One transaction per batch; a failed batch waits for the next run.
+     *
+     * @return how many requests expired
+     */
+    int expireOverdue(LocalDateTime now);
 }

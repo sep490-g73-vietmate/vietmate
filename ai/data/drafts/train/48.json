@@ -1,0 +1,115 @@
+{
+ "scenario_id": 48,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.3,
+ "itinerary": {
+  "title": "Chuyến đi Quảng Ngãi 2 ngày: Trekking và khám phá biển",
+  "summary": "Lịch trình 2 ngày tại Quảng Ngãi tập trung vào các hoạt động trekking, khám phá vẻ đẹp thiên nhiên hoang sơ của núi rừng và thư giãn tại các bãi biển độc đáo, với ngân sách cao và lịch trình vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Trekking và khám phá núi rừng Quảng Ngãi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1274",
+      "place_name": "Thác Trắng",
+      "estimated_cost": 50000,
+      "reason": "Hoạt động trekking và khám phá thác nước, ước tính phí vào cửa hoặc phí hướng dẫn viên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-606",
+      "place_name": "Cơm gà Hân",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, ước tính theo giá trung bình của một suất ăn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-919",
+      "place_name": "Bãi biển Mỹ Khê",
+      "estimated_cost": 0,
+      "reason": "Thư giãn tại bãi biển (không có phí vào cửa)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "21:00",
+      "place_id": "VNT-REST-606",
+      "place_name": "Cơm gà Hân",
+      "estimated_cost": 100000,
+      "reason": "Bữa tối tại nhà hàng địa phương, ước tính theo giá trung bình của một suất ăn."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá vẻ đẹp biển đảo Lý Sơn và ghềnh đá độc đáo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-525",
+      "place_name": "Đảo Lý Sơn",
+      "estimated_cost": 300000,
+      "reason": "Chi phí di chuyển ra đảo và khám phá các điểm tham quan trên đảo (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-922",
+      "place_name": "Hang Câu",
+      "estimated_cost": 50000,
+      "reason": "Khám phá vẻ đẹp độc đáo của Hang Câu dưới chân núi Thới Lới (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-606",
+      "place_name": "Cơm gà Hân",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, ước tính theo giá trung bình của một suất ăn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-923",
+      "place_name": "Thạch Ky điếu tẩu",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp ghềnh đá độc đáo (không có phí vào cửa)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-606",
+      "place_name": "Cơm gà Hân",
+      "estimated_cost": 100000,
+      "reason": "Bữa tối tại nhà hàng địa phương, ước tính theo giá trung bình của một suất ăn."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 800000,
+  "notes": [
+   "Lịch trình có thể điều chỉnh linh hoạt tùy theo sở thích và điều kiện thời tiết. Nên chuẩn bị trang phục và giày phù hợp cho hoạt động trekking, cũng như đồ bơi khi đi biển."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

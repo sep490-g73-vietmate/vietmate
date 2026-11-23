@@ -1,0 +1,124 @@
+{
+ "scenario_id": 151,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "Chuyến đi 2 ngày khám phá Hưng Yên: Bình yên và Văn hóa",
+  "summary": "Hành trình 2 ngày khám phá Hưng Yên tập trung vào các điểm đến yên tĩnh, mang đậm giá trị văn hóa và lịch sử, với tổng chi phí ước tính nằm trong ngân sách 1.4 triệu VND. Du khách sẽ có cơ hội tìm hiểu về các di tích cổ kính, làng nghề truyền thống và thưởng thức ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Văn hóa và Lịch sử Thành phố Hưng Yên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-721",
+      "place_name": "Văn Miếu Hưng Yên",
+      "estimated_cost": 0,
+      "reason": "Văn Miếu Hưng Yên là một di tích lịch sử quan trọng, mang đậm giá trị văn hóa và kiến trúc cổ kính. Miễn phí tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-492",
+      "place_name": "Đền Mẫu",
+      "estimated_cost": 0,
+      "reason": "Đền Mẫu là một trong những ngôi đền linh thiêng và kiến trúc đẹp của Hưng Yên. Miễn phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-296",
+      "place_name": "Nhà hàng Sen Đồng",
+      "estimated_cost": 150000,
+      "reason": "Nhà hàng Sen Đồng nằm trên tuyến phố sầm uất, thuận tiện cho bữa trưa. Ước tính chi phí cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "estimated_cost": 0,
+      "reason": "Khám phá Phố Hiến, thương cảng cổ kính với nhiều di tích và kiến trúc cổ. Miễn phí tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-296",
+      "place_name": "Nhà hàng Sen Đồng",
+      "estimated_cost": 150000,
+      "reason": "Quay lại Nhà hàng Sen Đồng để thưởng thức bữa tối. Ước tính chi phí cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tìm hiểu Làng nghề và Di tích cổ tại Văn Lâm - Văn Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-717",
+      "place_name": "Làng Nôm",
+      "estimated_cost": 0,
+      "reason": "Khám phá làng Nôm cổ kính, nơi giữ gìn nhiều nét văn hóa truyền thống. Miễn phí tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-729",
+      "place_name": "Làng nghề Đúc đồng Lộng Thượng",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề đúc đồng truyền thống, tìm hiểu quy trình chế tác. Miễn phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1213",
+      "place_name": "Quán Minh - Bún Hải sản Bà Thu",
+      "estimated_cost": 40000,
+      "reason": "Thưởng thức bún hải sản ngon tại Quán Minh. Giá 40k/bát."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-727",
+      "place_name": "Đình Đa Ngưu - Đình trăm cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan đình Đa Ngưu, một ngôi đình cổ với kiến trúc độc đáo. Miễn phí tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-551",
+      "place_name": "Quán Xưa 2",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức ẩm thực đồng quê tại Quán Xưa 2 cho bữa tối. Ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 490000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm đến văn hóa, lịch sử và làng nghề truyền thống. Chi phí ước tính cho ẩm thực có thể thay đổi tùy thuộc vào lựa chọn món ăn. Ngân sách còn lại đủ cho các chi phí phát sinh nhỏ hoặc mua sắm quà lưu niệm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

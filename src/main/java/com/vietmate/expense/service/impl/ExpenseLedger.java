@@ -1,0 +1,52 @@
+package com.vietmate.expense.service.impl;
+
+import com.vietmate.expense.entity.Expense;
+import com.vietmate.expense.entity.ExpenseShare;
+import com.vietmate.expense.entity.PaymentStatus;
+import com.vietmate.expense.entity.Settlement;
+import com.vietmate.expense.repository.ExpenseRepository;
+import com.vietmate.expense.repository.SettlementRepository;
+import com.vietmate.expense.service.DebtCalculator;
+import com.vietmate.expense.service.DebtCalculator.ExpenseLine;
+import com.vietmate.expense.service.DebtCalculator.PaymentLine;
+import com.vietmate.expense.service.DebtCalculator.Totals;
+import org.springframework.stereotype.Component;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/** Reads a trip's expenses and settlements and hands them to {@link DebtCalculator}; shared by the two services. */
+@Component
+public class ExpenseLedger {
+
+    private final ExpenseRepository expenseRepository;
+    private final SettlementRepository settlementRepository;
+
+    public ExpenseLedger(ExpenseRepository expenseRepository, SettlementRepository settlementRepository) {
+        this.expenseRepository = expenseRepository;
+        this.settlementRepository = settlementRepository;
+    }
+
+    /** Balance per person (GBR-23): only CONFIRMED settlements count. */
+    public Map<Long, Long> balances(Long tripId) {
+        return balances(expenseRepository.findByTripIdOrderByExpenseDateDescIdDesc(tripId),
+                settlementRepository.findByTripIdOrderBySentAtDesc(tripId));
+    }
+
+    public static Map<Long, Long> balances(List<Expense> expenses, List<Settlement> settlements) {
+        Map<Long, Long> result = new LinkedHashMap<>();
+        totals(expenses, settlements).forEach((user, t) -> result.put(user, t.balance()));
+        return result;
+    }
+
+    public static Map<Long, Totals> totals(List<Expense> expenses, List<Settlement> settlements) {
+        List<ExpenseLine> lines = expenses.stream().map(e -> new ExpenseLine(e.getPayerId(), e.getAmount().longValueExact(),
+                e.getShares().stream().collect(Collectors.toMap(ExpenseShare::getUserId,
+                        s -> s.getShareAmount().longValueExact(), Long::sum, LinkedHashMap::new)))).toList();
+        List<PaymentLine> confirmed = settlements.stream().filter(p -> p.getStatus() == PaymentStatus.CONFIRMED)
+                .map(p -> new PaymentLine(p.getDebtorId(), p.getCreditorId(), p.getAmount().longValueExact())).toList();
+        return DebtCalculator.totals(lines, confirmed);
+    }
+}

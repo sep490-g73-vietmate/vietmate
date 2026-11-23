@@ -1,0 +1,106 @@
+{
+ "scenario_id": 150,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.4,
+ "itinerary": {
+  "title": "Lịch trình 2 ngày ở Quảng Trị: Khám phá thiên nhiên và lịch sử cùng bố mẹ",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Trị, tập trung vào các địa điểm thiên nhiên hùng vĩ và di tích lịch sử, phù hợp với bố mẹ lớn tuổi, có bao gồm các hoạt động nhẹ nhàng như đi bộ, trekking. Tổng chi phí ước tính trong ngân sách 9 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản thiên nhiên và lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-472",
+      "place_name": "Di sản thiên nhiên thế giới Phong Nha - Kẻ Bàng",
+      "estimated_cost": 0,
+      "reason": "Tham quan cảnh quan hùng vĩ, phù hợp cho bố mẹ lớn tuổi đi dạo nhẹ nhàng. (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-631",
+      "place_name": "Động Phong Nha",
+      "estimated_cost": 0,
+      "reason": "Khám phá hang động đẹp với hệ thống sông ngầm, di chuyển bằng thuyền phù hợp cho người lớn tuổi. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-665",
+      "place_name": "Nhà hàng Đại Dương",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng hải sản tươi sống, mức giá trung bình. Ước tính 200.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-657",
+      "place_name": "Cơm niêu Minh Phượng",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức cơm niêu đặc trưng, mức giá bình dân. Ước tính 150.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình về nguồn và khám phá vùng biên giới",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-272",
+      "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử quan trọng, phù hợp để tìm hiểu về lịch sử Việt Nam. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-62",
+      "place_name": "Nhà hàng Cơm Niêu Xưa",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức các món ăn truyền thống trong không gian thanh lịch. Ước tính 200.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-443",
+      "place_name": "Địa đạo Vịnh Mốc",
+      "estimated_cost": 0,
+      "reason": "Khám phá hệ thống địa đạo độc đáo, tìm hiểu về cuộc sống trong chiến tranh. (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-66",
+      "place_name": "Muối Ớt Seafood",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức hải sản tươi ngon. Ước tính 250.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2400000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan thiên nhiên và lịch sử, phù hợp với người lớn tuổi. Các bữa ăn được sắp xếp ở các nhà hàng địa phương. Chi phí ước tính không bao gồm vé máy bay và khách sạn. Các hoạt động trekking và leo núi được hạn chế để đảm bảo sức khỏe cho bố mẹ."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

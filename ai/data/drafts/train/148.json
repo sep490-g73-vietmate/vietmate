@@ -1,0 +1,106 @@
+{
+ "scenario_id": 148,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 6.3,
+ "itinerary": {
+  "title": "Lịch trình du lịch Thanh Hóa 2 ngày - Khám phá ẩm thực và văn hóa Sầm Sơn",
+  "summary": "Chuyến đi 2 ngày tập trung khám phá văn hóa, thắng cảnh và ẩm thực địa phương tại khu vực Sầm Sơn, Thanh Hóa với ngân sách vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và ẩm thực Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1245",
+      "place_name": "ĐỀN ĐỘC CƯỚC",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích văn hóa, không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức hải sản địa phương, ước tính cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1246",
+      "place_name": "HÒN TRỐNG MÁI",
+      "estimated_cost": 0,
+      "reason": "Tham quan thắng cảnh thiên nhiên, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-803",
+      "place_name": "Nhà hàng Tuấn Năm",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức ẩm thực địa phương, ước tính cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thăm quan các di tích và thư giãn tại Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1249",
+      "place_name": "ĐỀN CÔ TIÊN",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích tâm linh với khung cảnh đẹp, không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-950",
+      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức hải sản tươi ngon, ước tính cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-22",
+      "place_name": "Bãi biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, tắm biển và tận hưởng không khí trong lành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2598",
+      "place_name": "Nhà hàng Mái Lá Làng Chài",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức bữa tối cuối cùng tại Sầm Sơn, ước tính cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1000000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan miễn phí và nhà hàng hải sản địa phương tại Sầm Sơn. Chi phí nhà hàng được ước tính ở mức vừa phải cho 1 người. Nên đặt trước nhà hàng vào mùa cao điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

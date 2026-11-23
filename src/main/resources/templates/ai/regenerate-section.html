@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SCR-15 Regenerate Section | module: ai | owner: Tùng | UC042 (GBR-04).
+<!-- SCR-15 Regenerate Section | module: ai | owner: Tùng | UC042.
      Allows the Trip Owner to regenerate a full day or a single session (MORNING / AFTERNOON / EVENING) with AI
      while keeping locked activities untouched, and compares old vs new activities side-by-side before applying. -->
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
@@ -56,8 +56,8 @@
 
     <div class="rg-head">
       <div>
-        <h1>🤖 Tạo lại một phần lịch trình bằng AI (UC042)</h1>
-        <p class="it-sub">Chọn ngày hoặc buổi muốn tối ưu lại. Các hoạt động đã khóa sẽ được giữ nguyên vị trí và khung giờ (GBR-04).</p>
+        <h1>🤖 Nhờ AI làm lại một phần lịch trình</h1>
+        <p class="it-sub">Chọn ngày hoặc buổi muốn tối ưu lại. Các hoạt động đã khóa sẽ được giữ nguyên vị trí và khung giờ.</p>
       </div>
       <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it != null}" th:href="@{/itineraries/{id}(id=${it.id})}">← Quay lại lịch trình</a>
     </div>
@@ -165,7 +165,7 @@
 
         <div style="margin-top: 18px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <strong style="font-size: 14px;">3. Trạng thái khóa hoạt động trong ngày đang chọn (GBR-04)</strong>
+            <strong style="font-size: 14px;">3. Hoạt động đã khóa trong ngày này</strong>
             <small style="color: var(--vm-text-3);">Hoạt động đã khóa được giữ nguyên; chỉ hoạt động không khóa mới được AI tạo lại.</small>
           </div>
 

@@ -1,0 +1,88 @@
+{
+ "scenario_id": 116,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.9,
+ "itinerary": {
+  "title": "Hành trình khám phá Cần Thơ 2 ngày 1 đêm",
+  "summary": "Chuyến đi 2 ngày 1 đêm khám phá Cần Thơ với chi phí tiết kiệm, tập trung vào trải nghiệm thiên nhiên và văn hóa địa phương. Nhóm 4 người sẽ được thưởng thức ẩm thực đặc sắc và tham quan những địa điểm nổi tiếng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Cần Thơ - Sông nước và Miệt Vườn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-545",
+      "place_name": "Chợ nổi Cái Răng",
+      "estimated_cost": 400000,
+      "reason": "Tham quan chợ nổi - nét đặc trưng văn hóa miền Tây. Chi phí bao gồm đi thuyền (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-239",
+      "place_name": "Du lịch vườn Cần Thơ",
+      "estimated_cost": 400000,
+      "reason": "Trải nghiệm không khí miệt vườn, tham quan các vườn trái cây (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2052",
+      "place_name": "Nhà Hàng Ẩm Thực Dân Gian Nam Bộ Lúa Nếp",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức ẩm thực Nam Bộ trong không gian văn hóa (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Dạo chơi Sông Hậu và Kiến trúc Cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-431",
+      "place_name": "Bến Ninh Kiều",
+      "estimated_cost": 0,
+      "reason": "Tản bộ, ngắm cảnh và chụp ảnh tại biểu tượng của Cần Thơ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-382",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo của chùa Ông."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2071",
+      "place_name": "Nhà hàng Enishi Cần Thơ",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức ẩm thực Nhật Bản trong không gian ấm cúng (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2200000,
+  "notes": [
+   "Lịch trình có thể điều chỉnh tùy theo sở thích và tình hình thực tế. Nên đặt vé thuyền đi chợ nổi và nhà hàng trước để đảm bảo có chỗ. Chi phí ước tính chưa bao gồm các khoản chi tiêu cá nhân, vé tham quan nếu có phát sinh."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

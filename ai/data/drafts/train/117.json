@@ -1,0 +1,88 @@
+{
+ "scenario_id": 117,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Hưng Yên: Yên tĩnh, nghỉ dưỡng và di sản",
+  "summary": "Chuyến đi 2 ngày 1 đêm dành cho cặp đôi, khám phá vẻ đẹp yên bình, tìm hiểu di sản văn hóa và thưởng thức ẩm thực đặc sắc của Hưng Yên. Lịch trình được thiết kế vừa phải, tập trung vào các điểm tham quan yên tĩnh, có giá trị lịch sử và văn hóa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử Phố Hiến",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "estimated_cost": 0,
+      "reason": "Khám phá thương cảng cổ, tìm hiểu lịch sử Hưng Yên. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-721",
+      "place_name": "Văn Miếu Hưng Yên",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, tìm hiểu về giáo dục khoa cử xưa. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-291",
+      "place_name": "Tiệm Bánh Tài Lộc",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức các món bánh ngọt đặc sắc, không gian ấm cúng. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nét đẹp tâm linh và văn hóa làng quê",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-724",
+      "place_name": "Chùa Thái Lạc",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính, kiến trúc độc đáo, không gian thanh tịnh. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-717",
+      "place_name": "Làng Nôm",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian làng quê yên bình, khám phá nét văn hóa truyền thống. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-548",
+      "place_name": "Bún Thang",
+      "estimated_cost": 350000,
+      "reason": "Thưởng thức đặc sản bún thang nổi tiếng của Hưng Yên, không gian quán ăn địa phương. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 550000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan văn hóa, lịch sử và không gian yên tĩnh phù hợp với yêu cầu nghỉ dưỡng. Các chi phí ước tính cho nhà hàng dựa trên mức giá trung bình cho 2 người. Nên chuẩn bị thêm chi phí di chuyển giữa các điểm và chi phí cá nhân khác. Kiểm tra giờ mở cửa của các địa điểm trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

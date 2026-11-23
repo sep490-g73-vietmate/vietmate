@@ -1,0 +1,106 @@
+{
+ "scenario_id": 99,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.7,
+ "itinerary": {
+  "title": "Khám phá Quảng Ngãi: Tâm linh, Thiên nhiên và Ẩm thực",
+  "summary": "Chuyến đi 2 ngày 1 đêm cho nhóm 4 người bạn khám phá vẻ đẹp tâm linh, thiên nhiên hùng vĩ và ẩm thực đặc sắc của Quảng Ngãi với ngân sách tiết kiệm.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn tâm linh và vẻ đẹp biển cả",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-918",
+      "place_name": "Bảo tàng Tổng hợp tỉnh Quảng Ngãi",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử và văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-919",
+      "place_name": "Bãi biển Mỹ Khê",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh biển."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-923",
+      "place_name": "Thạch Ky điếu tẩu",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp độc đáo của ghềnh đá."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-625",
+      "place_name": "Thúng Hải Sản",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức hải sản tươi ngon với mức giá hợp lý cho nhóm 4 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục thiên nhiên và khám phá văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1276",
+      "place_name": "Thác Sơ Roách và thác Hơ Kook",
+      "estimated_cost": 120000,
+      "reason": "Khám phá vẻ đẹp hoang sơ của thác, chi phí di chuyển và vé vào cổng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-1050",
+      "place_name": "Hồ Đăk Ke",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ nước trong xanh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1054",
+      "place_name": "Thác Pa Sỹ",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên tươi đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-622",
+      "place_name": "Phố Nướng Osaka",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức ẩm thực Nhật Bản với thực đơn phong phú cho nhóm 4 người (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2120000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm có vé vào cổng miễn phí hoặc chi phí thấp để tối ưu ngân sách. Cần tính toán chi phí di chuyển giữa các địa điểm. Có thể điều chỉnh nhà hàng tùy theo sở thích và ngân sách thực tế của nhóm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft approved"
+ }
+}

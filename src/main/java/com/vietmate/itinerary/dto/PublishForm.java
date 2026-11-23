@@ -38,6 +38,13 @@ public class PublishForm {
 
     private TripTravelStyle travelStyle;
 
+    /** UC046 step 2: travel start date, required when the itinerary has no dates yet; the end follows the number of days. */
+    @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+    private java.time.LocalDate startDate;
+
+    public java.time.LocalDate getStartDate() { return startDate; }
+    public void setStartDate(java.time.LocalDate startDate) { this.startDate = startDate; }
+
     public Integer getOpenSlots() { return openSlots; }
     public void setOpenSlots(Integer openSlots) { this.openSlots = openSlots; }
     public Integer getMinAge() { return minAge; }

@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/** SCR-51 – SCR-54, UC150 and the analytics page render from the real tables; only an Admin can open them. */
+/** SCR-51 – SCR-54, SCR-56 and UC150 render from the real tables; only an Admin can open them; click links are public. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AdvertisingPagesTest {
@@ -29,20 +29,20 @@ class AdvertisingPagesTest {
 
     @Test
     void everyAdminPageRenders() throws Exception {
-        for (String page : new String[] {"/admin/advertising/banners", "/admin/advertising/payments", "/admin/advertising/running",
-                "/admin/advertising/prices", "/admin/revenue", "/admin/revenue?months=12", "/admin/analytics", "/admin/analytics?days=7",
-                "/admin?days=90"}) {
+        for (String page : new String[] {"/admin/advertising/banners", "/admin/advertising/top-ups", "/admin/advertising/campaigns",
+                "/admin/advertising/partners", "/admin/advertising/disputes", "/admin/advertising/prices", "/admin/revenue",
+                "/admin/revenue?months=12", "/admin/analytics", "/admin?days=90", "/admin/advertising/partners/1"}) {
             mockMvc.perform(get(page).with(admin())).andExpect(status().isOk());
         }
     }
 
     @Test
-    void revenuePageShowsBothDefinitions() throws Exception {
+    void revenuePageShowsTheThreeFigures() throws Exception {
         mockMvc.perform(get("/admin/revenue").with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Đã phát hành")))
-                .andExpect(content().string(containsString("Đã thu")))
-                .andExpect(content().string(containsString("Quá hạn")));
+                .andExpect(content().string(containsString("Doanh thu ghi nhận")))
+                .andExpect(content().string(containsString("Tiền nạp đã nhận")))
+                .andExpect(content().string(containsString("Số dư đang giữ")));
     }
 
     @Test
@@ -58,18 +58,20 @@ class AdvertisingPagesTest {
 
     @Test
     void aTravelerAndAGuestCannotOpenThem() throws Exception {
-        for (String page : new String[] {"/admin/revenue", "/admin/revenue/export.csv", "/admin/advertising/banners", "/admin/analytics"}) {
+        for (String page : new String[] {"/admin/revenue", "/admin/revenue/export.csv", "/admin/advertising/banners", "/admin/advertising/top-ups",
+                "/admin/advertising/partners/1/licence"}) {
             mockMvc.perform(get(page).with(user("a@b.vn").roles("TRAVELER"))).andExpect(status().isForbidden());
             mockMvc.perform(get(page)).andExpect(status().is3xxRedirection());
         }
         mockMvc.perform(post("/admin/advertising/banners/1/approve").with(user("a@b.vn").roles("TRAVELER")).with(csrf()))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/advertising/partners/1/approve").with(user("a@b.vn").roles("TRAVELER")).with(csrf()))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    void anUnknownPeriodFallsBackToTheDefault() throws Exception {
-        Object growth = mockMvc.perform(get("/admin?days=12345").with(admin())).andExpect(status().isOk())
-                .andReturn().getModelAndView().getModel().get("growth");
-        assertThat(((com.vietmate.admin.dto.AdminViews.Growth) growth).days()).isEqualTo(30);
+    void aBrokenClickLinkSendsAGuestHome() throws Exception {
+        mockMvc.perform(get("/ads/click/not-a-token").header("User-Agent", "Mozilla/5.0"))
+                .andExpect(status().isFound()).andExpect(header().string("Location", "/"));
     }
 }

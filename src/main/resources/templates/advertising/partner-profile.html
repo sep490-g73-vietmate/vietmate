@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- SCR-47 Partner Profile: UC133 Register as Partner, UC134 Update Partner Profile (BR-26, BR-34, MSG113 – MSG116). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Hồ sơ đối tác')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('ads')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style th:replace="~{advertising/fragments/partner :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav th:replace="~{advertising/fragments/partner :: nav('profile')}"></nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="it-head"><div><h1 th:text="${partner == null} ? 'Đăng ký làm đối tác quảng cáo' : 'Hồ sơ đối tác'">Hồ sơ đối tác</h1>
+      <p class="it-sub" th:if="${partner == null}">Doanh nghiệp du lịch (lưu trú, ăn uống, tour, vận chuyển, cửa hàng) chạy quảng cáo banner trả bằng ví trả trước.</p>
+      <p class="it-sub" th:if="${partner != null}"><span class="pa-st" th:classappend="'pa-st--' + (${partner.active} ? 'ok' : 'bad')" th:text="#{${'advertising.partner.' + partner.status.name()}}">Đang hoạt động</span>
+        <span th:if="${partner.lockedReason != null}" th:text="' ' + ${partner.lockedReason}"></span>
+        <span class="pa-st" th:classappend="'pa-st--' + ${partner.verificationStatus.name()}" th:text="#{${'advertising.verification.' + partner.verificationStatus.name()}}">Chờ duyệt</span></p></div></div>
+
+    <section class="it-box" th:if="${partner != null and !partner.approved}">
+      <h2 th:text="${partner.verificationStatus.name() == 'REJECTED'} ? 'Giấy tờ bị từ chối' : 'Đang chờ duyệt giấy tờ'">Đang chờ duyệt</h2>
+      <p th:if="${partner.verificationStatus.name() == 'REJECTED'}" th:text="'Lý do: ' + ${partner.rejectReason}">Lý do</p>
+      <p th:text="${msg116}">Hồ sơ chưa được duyệt.</p>
+      <p class="pa-note" th:if="${partner.verificationStatus.name() == 'REJECTED'}">Sửa mã số thuế hoặc tải lên giấy phép mới rồi bấm Lưu hồ sơ để gửi lại.</p>
+    </section>
+
+    <section class="it-box" th:if="${partner == null and !canRegister}">
+      <h2>Cần xác minh danh tính</h2>
+      <p th:text="${msg113}">Vui lòng xác minh danh tính trước khi đăng ký làm đối tác.</p>
+      <p class="pa-note">Chỉ tài khoản đã xác minh danh tính mới đăng ký đối tác, để có người chịu trách nhiệm về nội dung quảng cáo.</p>
+      <a class="vm-btn vm-btn--primary" th:href="@{/id-verifications}">Xác minh danh tính</a>
+    </section>
+
+    <section class="it-box" th:if="${partner != null or canRegister}">
+      <form class="it-form" th:action="@{/partner-profile}" th:object="${form}" method="post" enctype="multipart/form-data">
+        <div class="it-wide"><label for="businessName">Tên doanh nghiệp</label><input id="businessName" th:field="*{businessName}" maxlength="150" required>
+          <div class="it-err" th:errors="*{businessName}"></div></div>
+        <div><label for="businessType">Loại hình</label>
+          <select id="businessType" th:field="*{businessType}" required>
+            <option value="">– Chọn –</option>
+            <option th:each="t : ${types}" th:value="${t}" th:text="#{${'advertising.type.' + t.name()}}">Lưu trú</option>
+          </select><div class="it-err" th:errors="*{businessType}"></div></div>
+        <div><label for="taxCode">Mã số thuế</label><input id="taxCode" th:field="*{taxCode}" maxlength="14" required
+               pattern="[0-9]{10}(-[0-9]{3})?" title="10 chữ số, hoặc 10 chữ số - 3 chữ số với chi nhánh" placeholder="0123456789">
+          <div class="it-err" th:errors="*{taxCode}"></div></div>
+        <div class="it-wide"><label for="licence">Giấy phép kinh doanh (ảnh JPG / PNG hoặc PDF, tối đa 5 MB)</label>
+          <input id="licence" name="licence" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" th:required="${partner == null}">
+          <p class="pa-note" th:if="${partner != null}">Đã có giấy phép – <a th:href="@{/partner-profile/licence}" target="_blank">xem file đã gửi</a>. Chỉ chọn file khi muốn thay; đổi mã số thuế hoặc giấy phép thì hồ sơ được duyệt lại.</p>
+          <p class="pa-note" th:if="${partner == null}">Giấy tờ chỉ quản trị viên xem để duyệt hồ sơ; bạn nạp tiền và tạo chiến dịch sau khi hồ sơ được duyệt.</p></div>
+        <div><label for="phoneNumber">Số điện thoại liên hệ</label><input id="phoneNumber" th:field="*{phoneNumber}" maxlength="11" required>
+          <div class="it-err" th:errors="*{phoneNumber}"></div></div>
+        <div><label for="contactEmail">Email liên hệ</label><input id="contactEmail" type="email" th:field="*{contactEmail}" maxlength="100" required>
+          <div class="it-err" th:errors="*{contactEmail}"></div></div>
+        <div class="it-wide"><label for="address">Địa chỉ</label><input id="address" th:field="*{address}" maxlength="300">
+          <div class="it-err" th:errors="*{address}"></div></div>
+        <div class="it-wide"><button class="vm-btn vm-btn--primary" type="submit" th:text="${partner == null} ? 'Gửi hồ sơ đối tác' : 'Lưu hồ sơ'">Lưu</button></div>
+      </form>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

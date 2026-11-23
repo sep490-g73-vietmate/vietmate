@@ -1,0 +1,115 @@
+{
+ "scenario_id": 65,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.7,
+ "itinerary": {
+  "title": "Lịch trình du lịch Đà Nẵng - Hội An 2 ngày 1 đêm: Yên tĩnh, nghỉ dưỡng, chụp ảnh",
+  "summary": "Lịch trình 2 ngày 1 đêm khám phá vẻ đẹp yên bình của Đà Nẵng và Hội An, tập trung vào các điểm đến có cảnh quan đẹp, văn hóa truyền thống, phù hợp cho việc nghỉ dưỡng và chụp ảnh. Tổng chi phí ước tính là 2.250.000 VND, phù hợp với ngân sách 3.000.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp cổ kính của Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 0,
+      "reason": "Khám phá phố cổ Hội An, chụp ảnh kiến trúc cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2526",
+      "place_name": "Cơm gà Phúc",
+      "estimated_cost": 100000,
+      "reason": "Thưởng thức đặc sản cơm gà Hội An (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-112",
+      "place_name": "Làng gốm Thanh Hà",
+      "estimated_cost": 0,
+      "reason": "Tham quan và trải nghiệm làm gốm truyền thống, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ kính, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:30",
+      "end_time": "21:00",
+      "place_id": "VNT-REST-668",
+      "place_name": "Mango Mango",
+      "estimated_cost": 400000,
+      "reason": "Bữa tối lãng mạn tại nhà hàng Mango Mango với không gian đẹp (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá những điểm đến yên bình của Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-404",
+      "place_name": "Bà Nà - Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành, cảnh quan thiên nhiên hùng vĩ, chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2534",
+      "place_name": "Mỳ Quảng Ếch Bếp Trang",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức đặc sản Mỳ Quảng Ếch (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 0,
+      "reason": "Tham quan các tác phẩm nghệ thuật, tìm hiểu văn hóa địa phương, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2047",
+      "place_name": "Nhà Hàng The Rachel Restaurant & Bar Đà Nẵng",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối sang trọng với view sông Hàn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1250000,
+  "notes": [
+   "Lịch trình này tập trung vào các hoạt động nhẹ nhàng, thư giãn và chụp ảnh. Chi phí khách sạn và vé máy bay không bao gồm trong ngân sách. Các địa điểm ăn uống được lựa chọn dựa trên sự đa dạng và trải nghiệm ẩm thực địa phương. Nên đặt chỗ trước tại các nhà hàng nếu có thể."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

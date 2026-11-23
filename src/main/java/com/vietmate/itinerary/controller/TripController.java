@@ -23,12 +23,6 @@ public class TripController {
         return "redirect:/itineraries/" + tripId;
     }
 
-    /** SCR-13 Budget & Booking Files – UC20, UC21. TODO: load the view data and add the POST handlers. */
-    @GetMapping("/trips/{tripId}/budget")
-    public String budgetFiles(@PathVariable Long tripId) {
-        return "itinerary/budget-files";
-    }
-
     /** SCR-16 Calendar & Reminders mockup – UC059 (UC058 route view is served by TripRouteController). */
     @GetMapping("/trips/{tripId}/reminders")
     public String routeReminders(@PathVariable Long tripId) {

@@ -1,0 +1,106 @@
+{
+ "scenario_id": 136,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 12.3,
+ "itinerary": {
+  "title": "Lịch trình du lịch Lâm Đồng 2 ngày",
+  "summary": "Lịch trình khám phá ẩm thực và các địa điểm nổi bật ở Đà Lạt trong 2 ngày, với ngân sách tiết kiệm và các hoạt động vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Đà Lạt: Kiến trúc và ẩm thực địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-444",
+      "place_name": "Nhà thờ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ kính."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo và tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-276",
+      "place_name": "Nhà hàng Nhà Tôi",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức ẩm thực địa phương (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1020",
+      "place_name": "Đường hầm điêu khắc",
+      "estimated_cost": 60000,
+      "reason": "Giá vé vào cổng cho 1 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-277",
+      "place_name": "Nhà hàng Buffet rau Leguda Đà Lạt",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức buffet rau đặc sản Đà Lạt (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên Đà Lạt và trải nghiệm thư giãn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 0,
+      "reason": "Tham quan thác nước tự nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-345",
+      "place_name": "The May Restaurant",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức các món ăn Việt 3 miền (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-159",
+      "place_name": "Thung lũng Tình yêu",
+      "estimated_cost": 0,
+      "reason": "Tham quan cảnh quan thiên nhiên lãng mạn."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 560000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan và ẩm thực đặc trưng của Đà Lạt, đảm bảo không quá gấp rút và phù hợp với ngân sách 600.000 VND cho 1 người. Chi phí nhà hàng là ước tính cho một bữa ăn vừa phải. Các địa điểm không có vé vào cửa được tính là 0 VND."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

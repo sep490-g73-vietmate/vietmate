@@ -5,13 +5,16 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer th:src="@{/js/nav.js}"></script>
   <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
+  <script th:src="@{/js/sockjs.min.js}"></script>
+  <script th:src="@{/js/stomp.min.js}"></script>
   <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
   <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
   <title th:text="#{chat.page.title}">Trò chuyện nhóm – VietMate</title>
 </head>
 <!-- SCR-26 Group Chat | module: community | owner: Long | UC068, UC069 -->
 <body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col"
-      th:attr="data-trip-id=${tripId}">
+      th:attr="data-trip-id=${tripId},data-current-user-email=${#authentication.name},data-current-user-name=${chatRoom?.currentUserName}">
 
 <!--/* Shared header and left trip menu (UI pass 12/11/2026, Bắc); the page content below is Long's. */-->
 <header th:replace="~{layout/main :: header('itineraries')}"></header>
@@ -241,7 +244,7 @@
             <!-- ACTIVE MESSAGE STREAM -->
             <div id="chat-messages-container"
                  th:classappend="${#lists.isEmpty(messages)} ? 'hidden' : 'flex'"
-                 class="flex-col space-y-5 max-h-[560px] overflow-y-auto pr-1 sm:pr-2">
+                 class="flex-col space-y-5 max-h-[calc(100vh-330px)] min-h-[320px] overflow-y-auto pr-1 sm:pr-2">
 
               <div th:each="msg : ${messages}"
                    th:attr="data-msg-id=${msg.id},data-sender=${msg.senderName}"
@@ -476,44 +479,6 @@
             </p>
           </div>
 
-          <!-- QUICK TRIP LINKS CARD -->
-          <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-space-md flex flex-col space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-title-md text-title-md text-on-surface font-semibold">Lối tắt chuyến đi</span>
-              <span class="material-symbols-outlined text-primary text-xl">travel_explore</span>
-            </div>
-            <a th:href="@{/trips/{id}(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-primary text-[20px]">event_note</span>
-              <span class="font-label-md text-label-md font-medium">Xem lịch trình chi tiết</span>
-            </a>
-            <a th:href="@{/trips/{id}/suggestions(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
-              <span class="font-label-md text-label-md font-medium">Gợi ý hoạt động mới</span>
-            </a>
-            <a th:href="@{/trips/{id}/polls(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-primary text-[20px]">how_to_vote</span>
-              <span class="font-label-md text-label-md font-medium">Bình chọn nhóm</span>
-            </a>
-            <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-emerald-600 text-[20px]">payments</span>
-              <span class="font-label-md text-label-md font-medium">Quản lý chi tiêu nhóm</span>
-            </a>
-          </div>
-
-          <!-- CHAT RULES INFO CARD (GBR-07, GBR-08, GBR-09) -->
-          <div class="w-full bg-surface-container-low rounded-2xl p-space-md flex items-start gap-space-sm text-on-surface-variant">
-            <span class="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">info</span>
-            <div class="min-w-0 text-body-sm font-body-sm">
-              <p class="font-semibold text-on-surface mb-1" th:text="#{chat.rules.title}">Quy tắc trò chuyện nhóm</p>
-              <span th:text="#{chat.rules.body}">
-                Chỉ thành viên đang hoạt động mới có thể xem và gửi tin nhắn. Tối đa 1.000 ký tự và 5 ảnh (JPG, PNG, WEBP ≤ 5MB) mỗi tin nhắn.
-              </span>
-            </div>
-          </div>
 
         </div>
       </div>
@@ -544,6 +509,7 @@
   (function initGroupChat() {
     const tripId = document.body.getAttribute('data-trip-id');
     if (!tripId) return;
+    const currentUserEmail = (document.body.getAttribute('data-current-user-email') || '').trim();
 
     const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
     const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
@@ -762,7 +728,7 @@
     };
 
     const buildMessageElement = (msg) => {
-      const isMe = Boolean(msg.me);
+      const isMe = (msg.senderEmail && currentUserEmail && msg.senderEmail.toLowerCase() === currentUserEmail.toLowerCase()) || Boolean(msg.me);
       const row = document.createElement('div');
       row.setAttribute('data-msg-id', String(msg.id));
       row.setAttribute('data-sender', msg.senderName || '');
@@ -873,6 +839,60 @@
       return true;
     };
 
+    let stompClient = null;
+    let isWsConnected = false;
+    let pollIntervalId = null;
+
+    const startPollingFallback = () => {
+      if (!pollIntervalId) {
+        pollIntervalId = setInterval(pollMessages, 5000);
+      }
+    };
+
+    const stopPolling = () => {
+      if (pollIntervalId) {
+        clearInterval(pollIntervalId);
+        pollIntervalId = null;
+      }
+    };
+
+    const connectWebSocket = () => {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        startPollingFallback();
+        return;
+      }
+      try {
+        const socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        const connectHeaders = {};
+        if (csrfToken) {
+          connectHeaders[csrfHeader] = csrfToken;
+        }
+        stompClient.connect(connectHeaders, () => {
+          isWsConnected = true;
+          stopPolling();
+          stompClient.subscribe('/topic/trips/' + tripId + '/chat', (frame) => {
+            try {
+              const msg = JSON.parse(frame.body);
+              if (appendMessageIfNew(msg)) {
+                scrollToBottom();
+              }
+            } catch (err) {
+              console.error('Failed to parse incoming chat message', err);
+            }
+          });
+        }, () => {
+          isWsConnected = false;
+          startPollingFallback();
+          setTimeout(connectWebSocket, 10000);
+        });
+      } catch (e) {
+        isWsConnected = false;
+        startPollingFallback();
+      }
+    };
+
     if (sendForm) {
       sendForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -896,6 +916,21 @@
 
         isSubmitting = true;
         if (sendBtn) sendBtn.disabled = true;
+
+        // If sending text-only and WebSocket is active, send via STOMP
+        if (selectedFiles.length === 0 && stompClient && isWsConnected) {
+          try {
+            stompClient.send('/app/trips/' + tripId + '/chat', {}, JSON.stringify({ content: text }));
+            if (contentInput) contentInput.value = '';
+            updateCharCounter();
+          } catch (wsErr) {
+            showError('Lỗi gửi tin nhắn qua WebSocket. Vui lòng thử lại.');
+          } finally {
+            isSubmitting = false;
+            if (sendBtn) sendBtn.disabled = false;
+          }
+          return;
+        }
 
         try {
           const headers = { 'Accept': 'application/json' };
@@ -960,7 +995,8 @@
       refreshBtn.addEventListener('click', pollMessages);
     }
 
-    setInterval(pollMessages, 5000);
+    // Connect WebSocket; polling will start only if connection fails or disconnects
+    connectWebSocket();
 
     // Search filter
     if (searchInput && messagesContainer) {

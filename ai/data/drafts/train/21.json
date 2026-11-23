@@ -1,0 +1,82 @@
+{
+ "scenario_id": 21,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.6,
+ "itinerary": {
+  "title": "Chuyến đi Huế 1 ngày: Khám phá thiên nhiên cố đô",
+  "summary": "Chuyến đi 1 ngày khám phá vẻ đẹp thiên nhiên yên bình của Huế, với các điểm đến nổi bật như Đồi Vọng Cảnh, Sông Hương và Nhà vườn Lương Quán – Nguyệt Biều, kết hợp thưởng thức ẩm thực địa phương với ngân sách tiết kiệm.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và ẩm thực Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-960",
+      "place_name": "Đồi Vọng Cảnh",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn toàn cảnh sông Hương và thành phố Huế. Không mất phí vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành, ngắm cảnh sông Hương. Không mất phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1065",
+      "place_name": "Nhà Hàng Chay Tịnh Lâm Nhi",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức bữa trưa chay thanh đạm với chi phí hợp lý (ước tính 50.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 0,
+      "reason": "Khám phá không gian nhà vườn truyền thống, gần gũi thiên nhiên. Không mất phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-961",
+      "place_name": "Hồ Tịnh Tâm",
+      "estimated_cost": 0,
+      "reason": "Tản bộ quanh hồ, ngắm cảnh non nước hữu tình. Không mất phí vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1056",
+      "place_name": "Niêu Deli - Vincom Plaza",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối với các món cơm niêu đặc trưng, giá cả phải chăng (ước tính 75.000 VND/người)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 500000,
+  "notes": [
+   "Chuyến đi tập trung vào các địa điểm thiên nhiên miễn phí hoặc chi phí thấp để phù hợp với ngân sách. Di chuyển chủ yếu trong khu vực Thành phố Huế để tiết kiệm thời gian và chi phí đi lại. Nên chuẩn bị mũ, nón, kem chống nắng và nước uống."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

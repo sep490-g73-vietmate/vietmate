@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SCR-51 Advertising Prices: UC144. Owner: Bắc. -->
+<!-- SCR-51 Advertising Prices: UC144 (price per valid click, BR-31). Owner: Bắc. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Bảng giá quảng cáo')}"></head>
 <body>
@@ -18,25 +18,23 @@
         <section class="ad-box">
           <h2>Giá đang áp dụng</h2>
           <table class="ad-table">
-            <tr><th>Vị trí</th><th>Phí cố định mỗi kỳ 30 ngày</th><th>Đơn giá CPC</th><th>Từ ngày</th></tr>
+            <tr><th>Vị trí</th><th>Giá mỗi lượt nhấp hợp lệ</th><th>Từ ngày</th></tr>
             <tr th:each="p : ${current}">
-              <td th:text="#{${'advertising.placement.' + p.placement}}">Bên trái</td>
-              <td th:text="${#numbers.formatInteger(p.fixedFeePerCycle, 1, 'POINT')} + ' đ'">300.000 đ</td>
-              <td th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
+              <td th:text="#{${'advertising.placement.' + p.placement}}">Cột trang chủ</td>
+              <td class="ads-money" th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
               <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/10/2026</td>
             </tr>
           </table>
         </section>
         <section class="ad-box">
-          <h2>Lịch sử bảng giá</h2>
-          <p class="ads-note">Giá cũ được giữ lại. Banner đang chạy giữ giá đã chốt khi được duyệt.</p>
+          <h2>Lịch sử giá</h2>
+          <p class="ads-note">Giá cũ được giữ lại. Mỗi lượt nhấp tính theo giá đang áp dụng vào ngày nhấp; đổi giá không tính lại các lượt nhấp cũ.</p>
           <table class="ad-table">
-            <tr><th>Từ ngày</th><th>Vị trí</th><th>Phí cố định</th><th>Đơn giá CPC</th></tr>
+            <tr><th>Từ ngày</th><th>Vị trí</th><th>Giá mỗi lượt nhấp</th></tr>
             <tr th:each="p : ${history}">
               <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/10/2026</td>
-              <td th:text="#{${'advertising.placement.' + p.placement}}">Bên trái</td>
-              <td th:text="${#numbers.formatInteger(p.fixedFeePerCycle, 1, 'POINT')} + ' đ'">300.000 đ</td>
-              <td th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
+              <td th:text="#{${'advertising.placement.' + p.placement}}">Cột trang chủ</td>
+              <td class="ads-money" th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
             </tr>
           </table>
         </section>
@@ -47,19 +45,14 @@
           <div>
             <label for="placement">Vị trí</label>
             <select id="placement" th:field="*{placement}" required>
-              <option value="LEFT" th:text="#{advertising.placement.LEFT}">Bên trái</option>
-              <option value="RIGHT" th:text="#{advertising.placement.RIGHT}">Bên phải</option>
+              <option value="HOME" th:text="#{advertising.placement.HOME}">Cột trang chủ</option>
+              <option value="PROVINCE" th:text="#{advertising.placement.PROVINCE}">Trang theo tỉnh</option>
             </select>
             <small class="vm-field__error" th:errors="*{placement}"></small>
           </div>
           <div>
-            <label for="fixedFee">Phí cố định mỗi kỳ (đồng)</label>
-            <input id="fixedFee" type="number" min="0" step="1000" th:field="*{fixedFee}" required>
-            <small class="vm-field__error" th:errors="*{fixedFee}"></small>
-          </div>
-          <div>
-            <label for="cpcPrice">Đơn giá CPC (đồng)</label>
-            <input id="cpcPrice" type="number" min="0" step="100" th:field="*{cpcPrice}" required>
+            <label for="cpcPrice">Giá mỗi lượt nhấp hợp lệ (đồng)</label>
+            <input id="cpcPrice" type="number" min="100" step="100" th:field="*{cpcPrice}" required>
             <small class="vm-field__error" th:errors="*{cpcPrice}"></small>
           </div>
           <div>

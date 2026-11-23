@@ -11,6 +11,7 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer th:src="@{/js/nav.js}"></script>
   <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
 </head>
 <body>
 
@@ -54,11 +55,12 @@
   <!-- 2. TRAVELER HEADER (Figma Iter1) -->
   <div class="vm-container vm-header__inner" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <div class="vm-header__left">
-      <a class="vm-brand" th:href="@{/dashboard}">
+      <a class="vm-brand" th:href="@{/}">
         <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
         <span class="vm-brand__text">VietMate</span>
       </a>
       <nav class="vm-nav">
+        <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
         <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
         <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
@@ -67,9 +69,10 @@
     <div class="vm-header__right">
       <div class="vm-header__actions">
         <!-- Bell icon -->
-        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo">
+        <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo" id="vmNotificationBellLink">
           <img th:src="@{/images/bell.svg}" alt="Thông báo">
-          <span class="vm-badge" th:if="${unreadNotifications != null and unreadNotifications > 0}"
+          <span class="vm-badge" id="vmNotificationBadge"
+                th:if="${unreadNotifications != null and unreadNotifications > 0}"
                 th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
         </a>
         <!-- User Avatar Dropdown -->
@@ -93,6 +96,10 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               <span>Cài đặt</span>
             </a>
+            <a class="vm-dropdown__item" th:href="@{/campaigns}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7v16L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span>Quảng cáo đối tác</span>
+            </a>
             <div class="vm-dropdown__divider"></div>
             <form th:action="@{/logout}" method="post" class="vm-dropdown__logout-form">
               <button type="submit" class="vm-dropdown__item vm-dropdown__item--danger">
@@ -114,12 +121,14 @@
   <!-- Mobile Drawer for Traveler -->
   <div class="vm-mobile-menu" id="vmMobileMenuAuth" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <nav class="vm-mobile-nav">
+      <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
       <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
       <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
       <div class="vm-dropdown__divider"></div>
       <a th:href="@{/account/profile}">Hồ sơ</a>
       <a th:href="@{/settings(tab='privacy')}">Cài đặt</a>
+      <a th:href="@{/campaigns}">Quảng cáo đối tác</a>
     </nav>
     <div class="vm-mobile-menu__actions">
       <form th:action="@{/logout}" method="post" style="margin:0;">
@@ -183,6 +192,48 @@
     }
   });
 </script>
+<th:block sec:authorize="isAuthenticated()">
+  <script th:src="@{/js/sockjs.min.js}"></script>
+  <script th:src="@{/js/stomp.min.js}"></script>
+  <script>
+    (function initRealtimeNotificationBadge() {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') return;
+      try {
+        const socket = new SockJS('/ws');
+        const stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        stompClient.connect({}, function() {
+          stompClient.subscribe('/user/queue/notifications', function(message) {
+            try {
+              const event = JSON.parse(message.body);
+              let badge = document.getElementById('vmNotificationBadge');
+              const bellLink = document.getElementById('vmNotificationBellLink');
+              if (!badge && bellLink) {
+                badge = document.createElement('span');
+                badge.id = 'vmNotificationBadge';
+                badge.className = 'vm-badge';
+                bellLink.appendChild(badge);
+              }
+              if (badge) {
+                const count = event.unreadCount != null ? Number(event.unreadCount) : 0;
+                if (count > 0) {
+                  badge.textContent = count > 99 ? '99+' : count;
+                  badge.style.display = '';
+                } else {
+                  badge.style.display = 'none';
+                }
+              }
+            } catch (e) {
+              console.error('Error handling notification event', e);
+            }
+          });
+        }, function() {
+          setTimeout(initRealtimeNotificationBadge, 15000);
+        });
+      } catch (_) {}
+    })();
+  </script>
+</th:block>
 </header>
 
 <!-- Fragment: Admin Aside Navigation (6 items) -->

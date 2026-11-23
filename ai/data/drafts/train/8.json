@@ -1,0 +1,121 @@
+{
+ "scenario_id": 8,
+ "model": "gemini-3.5-flash",
+ "seconds": 92.8,
+ "itinerary": {
+  "title": "Hành trình khám phá văn hóa và thiên nhiên Thái Nguyên 3 ngày 2 đêm dành cho cặp đôi",
+  "summary": "Lịch trình 3 ngày thư thái tại Thành phố Thái Nguyên dành cho 2 người với tiêu chí tiết kiệm chi phí, tập trung vào các điểm di tích, bảo tàng văn hóa, đồi chè và thưởng thức ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tìm hiểu văn hóa các dân tộc và thưởng thức ẩm thực thanh tịnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-540",
+      "place_name": "Bảo tàng Văn hoá các Dân tộc Việt Nam",
+      "estimated_cost": 60000,
+      "reason": "Địa điểm văn hóa lịch sử nổi tiếng tại trung tâm thành phố, thích hợp cho cặp đôi tìm hiểu di sản các dân tộc (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-923",
+      "place_name": "Cơm chay Chân Tâm",
+      "estimated_cost": 100000,
+      "reason": "Nhà hàng cơm chay ngon, không gian thanh tịnh và giá cả rất phải chăng (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-957",
+      "place_name": "Ốc Cao Quán",
+      "estimated_cost": 150000,
+      "reason": "Quán ăn bình dân có không gian thoáng mát, phù hợp cho bữa tối nhẹ nhàng của cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá không gian sinh thái bảo tàng Làng nhà sàn Thái Hải",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1032",
+      "place_name": "Làng nhà sàn Thái Hải",
+      "estimated_cost": 100000,
+      "reason": "Khu bảo tàng sinh thái lưu giữ nét văn hóa nhà sàn độc đáo, không gian yên bình và mát mẻ (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-967",
+      "place_name": "Viên Tâm quán - Nhà hàng buffet & Thực dưỡng Thuần chay",
+      "estimated_cost": 120000,
+      "reason": "Thưởng thức buffet chay thực dưỡng thanh sạch với mức chi phí hợp lý (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-944",
+      "place_name": "LẨU SAO",
+      "estimated_cost": 250000,
+      "reason": "Địa điểm ăn lẩu ấm cúng, không gian rộng rãi thích hợp cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thưởng ngoạn đồi chè Tân Cương và trải nghiệm ẩm thực nướng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1026",
+      "place_name": "Đồi chè Tân Cương",
+      "estimated_cost": 40000,
+      "reason": "Ngắm cảnh đồi chè xanh bạt ngàn, chụp ảnh kỷ niệm và thưởng thức trà đặc sản (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-844",
+      "place_name": "1990 BBQ & Hotpot",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa lẩu nướng phong phú trong không gian trẻ trung (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-934",
+      "place_name": "GoGi House Thái Nguyên",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức tiệc nướng Hàn Quốc đậm đà kết thúc chuyến đi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1570000,
+  "notes": [
+   "Lịch trình tập trung trọn vẹn tại khu vực Thành phố Thái Nguyên giúp tối ưu thời gian di chuyển, chi phí nằm trong ngân sách 1.800.000 VND của quý khách."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

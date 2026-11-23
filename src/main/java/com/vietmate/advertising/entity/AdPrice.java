@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-/** Price of one side of the home page from a date on (UC144). Old rows are kept; a banner keeps its approval price. */
+/** Price of one valid click on a position from a date on (UC135, UC144). Old rows are kept; a click costs the price of its day (BR-31). */
 @Entity
 @Table(name = "ad_prices")
 public class AdPrice {
@@ -17,9 +17,6 @@ public class AdPrice {
     @Enumerated(EnumType.STRING)
     @Column(name = "placement", nullable = false, length = 20)
     private AdEnums.Placement placement;
-
-    @Column(name = "fixed_fee_per_cycle", nullable = false, precision = 12, scale = 0)
-    private BigDecimal fixedFeePerCycle;
 
     @Column(name = "cpc_price", nullable = false, precision = 12, scale = 0)
     private BigDecimal cpcPrice;
@@ -33,10 +30,8 @@ public class AdPrice {
     public AdPrice() {
     }
 
-    public AdPrice(AdEnums.Placement placement, BigDecimal fixedFeePerCycle, BigDecimal cpcPrice,
-                   LocalDate effectiveFrom, Long createdBy) {
+    public AdPrice(AdEnums.Placement placement, BigDecimal cpcPrice, LocalDate effectiveFrom, Long createdBy) {
         this.placement = placement;
-        this.fixedFeePerCycle = fixedFeePerCycle;
         this.cpcPrice = cpcPrice;
         this.effectiveFrom = effectiveFrom;
         this.createdBy = createdBy;
@@ -44,7 +39,6 @@ public class AdPrice {
 
     public Long getId() { return id; }
     public AdEnums.Placement getPlacement() { return placement; }
-    public BigDecimal getFixedFeePerCycle() { return fixedFeePerCycle; }
     public BigDecimal getCpcPrice() { return cpcPrice; }
     public LocalDate getEffectiveFrom() { return effectiveFrom; }
     public Long getCreatedBy() { return createdBy; }

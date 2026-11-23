@@ -37,11 +37,16 @@
           <span th:text="${infoMessage}">Mã xác thực đã được gửi tới email của bạn.</span>
         </div>
       </div>
-      <div class="vm-alert vm-alert--success" th:if="${infoMessage == null and param.resent != null}">
+      <div class="vm-alert vm-alert--success" th:if="${infoMessage == null and errorMessage == null and param.resent != null}">
         <div class="vm-alert__body">
           <strong>Đã gửi lại mã mới</strong>
           <span th:text="${email != null and !email.isEmpty()} ? ('Mã xác thực đã được gửi tới ' + ${email} + '.') : 'Vui lòng kiểm tra hộp thư email của bạn.'"></span>
         </div>
+      </div>
+
+      <!-- General Error / Send Error Alert (MSG26) -->
+      <div class="vm-alert vm-alert--error" th:if="${errorMessage != null and errorMessage.contains('Không thể gửi email')}" style="margin-bottom: 16px;">
+        <span th:text="${errorMessage}">Không thể gửi email xác thực. Vui lòng yêu cầu mã mới sau ít phút.</span>
       </div>
 
       <!-- Verification Form -->
@@ -52,16 +57,16 @@
         <div class="vm-field" style="margin-bottom: 0;">
           <!-- 6-digit OTP Inputs Flex Grid (Figma 23:679) -->
           <div class="vm-otp-grid">
-            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" autofocus autocomplete="one-time-code" data-index="0">
-            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
-            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
-            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
-            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="4">
-            <input type="text" class="vm-otp-input" th:style="${errorMessage != null} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="5">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null and !errorMessage.contains('Không thể gửi email')} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" autofocus autocomplete="one-time-code" data-index="0">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null and !errorMessage.contains('Không thể gửi email')} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="1">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null and !errorMessage.contains('Không thể gửi email')} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="2">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null and !errorMessage.contains('Không thể gửi email')} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="3">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null and !errorMessage.contains('Không thể gửi email')} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="4">
+            <input type="text" class="vm-otp-input" th:style="${errorMessage != null and !errorMessage.contains('Không thể gửi email')} ? 'border-color: var(--vm-error);' : ''" maxlength="1" inputmode="numeric" pattern="[0-9]*" data-index="5">
           </div>
 
           <!-- Inline Error Under Field (SRS MSG15 / MSG16) -->
-          <span class="vm-field__error" th:if="${errorMessage != null}" th:text="${errorMessage}"
+          <span class="vm-field__error" th:if="${errorMessage != null and !errorMessage.contains('Không thể gửi email')}" th:text="${errorMessage}"
                 style="display:block; text-align:center; margin-top:8px; font-weight:500;">
             Mã xác thực không đúng. Bạn còn 4 lần thử.
           </span>

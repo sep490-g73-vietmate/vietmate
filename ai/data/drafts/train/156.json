@@ -1,0 +1,115 @@
+{
+ "scenario_id": 156,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 10.3,
+ "itinerary": {
+  "title": "Lịch trình khám phá Hải Phòng: Biển, Leo núi và Thiên nhiên (2 ngày)",
+  "summary": "Lịch trình 2 ngày tại Hải Phòng dành cho gia đình 2 người lớn và 2 trẻ em, tập trung vào các hoạt động biển, leo núi và khám phá thiên nhiên tại khu vực Đồ Sơn và Cát Bà. Tổng chi phí ước tính dưới 9 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Đồ Sơn: Biển và Di tích",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-227",
+      "place_name": "Bãi biển Ðồ Sơn",
+      "estimated_cost": 0,
+      "reason": "Tắm biển, vui chơi tại bãi biển Đồ Sơn. Không có phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2290",
+      "place_name": "Nhà Hàng Gió Biển",
+      "estimated_cost": 1000000,
+      "reason": "Bữa trưa với hải sản tươi ngon tại nhà hàng gần biển Đồ Sơn. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-271",
+      "place_name": "Biệt thự Bảo Đại",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo và tìm hiểu lịch sử tại Biệt thự Bảo Đại. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-615",
+      "place_name": "Chùa Tháp Tường Long",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ trên đỉnh núi Long Sơn, ngắm cảnh Đồ Sơn từ trên cao. (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2300",
+      "place_name": "Nhà Hàng Sam Hoàng Anh",
+      "estimated_cost": 1200000,
+      "reason": "Bữa tối với các món ăn đặc sản Hải Phòng. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá Cát Bà: Vịnh Lan Hạ và Vườn Quốc Gia",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-638",
+      "place_name": "Vịnh Lan Hạ",
+      "estimated_cost": 2000000,
+      "reason": "Thuê thuyền tham quan Vịnh Lan Hạ, khám phá các đảo đá vôi và bãi biển hoang sơ. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2297",
+      "place_name": "Nhà Hàng Nổi 559",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức hải sản tươi sống tại nhà hàng nổi trên Cát Bà. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-639",
+      "place_name": "Vườn Quốc Gia Cát Bà",
+      "estimated_cost": 80000,
+      "reason": "Trekking nhẹ trong Vườn Quốc Gia Cát Bà, khám phá hệ sinh thái đa dạng. Vé vào cửa: 40.000 VND/người lớn (2 người lớn x 40.000 = 80.000 VND). Trẻ em thường miễn phí hoặc vé ưu đãi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2292",
+      "place_name": "Nhà Hàng Quang Tùng",
+      "estimated_cost": 1200000,
+      "reason": "Bữa tối cuối cùng tại Cát Bà với các món hải sản đặc trưng. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6680000,
+  "notes": [
+   "Lịch trình tập trung vào các hoạt động ngoài trời, phù hợp với gia đình có trẻ nhỏ yêu thích khám phá. Chi phí di chuyển giữa các địa điểm (xe máy, taxi, phà) chưa được tính vào ngân sách này. Nên đặt vé tàu/phà ra Cát Bà trước nếu đi vào mùa cao điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

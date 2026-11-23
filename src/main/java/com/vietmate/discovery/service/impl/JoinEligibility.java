@@ -1,5 +1,6 @@
 package com.vietmate.discovery.service.impl;
 
+import com.vietmate.discovery.service.DiscoveryMessages;
 import com.vietmate.discovery.entity.JoinRequest;
 import com.vietmate.discovery.entity.JoinRequestStatus;
 import com.vietmate.discovery.entity.TripCriteriaView;
@@ -48,21 +49,21 @@ public class JoinEligibility {
             return "Đăng nhập để gửi yêu cầu tham gia.";
         }
         if (userId.equals(trip.getOwnerId())) {
-            return "Bạn là trưởng nhóm của chuyến đi này.";
+            return DiscoveryMessages.MSG88_ALREADY;   // the Trip Owner is in the trip (DR-14)
         }
         Optional<TripMember> member = memberRepository.findByTripIdAndUserId(trip.getId(), userId);
         if (member.isPresent() && member.get().getStatus() == MemberStatus.ACTIVE) {
-            return "Bạn đã là thành viên của chuyến đi này.";
+            return DiscoveryMessages.MSG88_ALREADY;
         }
         if (member.isPresent() && member.get().getStatus() == MemberStatus.REMOVED) {
             return "Bạn đã bị mời khỏi chuyến đi này nên không thể gửi lại yêu cầu.";
         }
         Optional<JoinRequest> last = requestRepository.findFirstByTripIdAndUserIdOrderByCreatedAtDesc(trip.getId(), userId);
         if (last.isPresent() && last.get().getStatus() == JoinRequestStatus.PENDING && !last.get().isOverdue(now)) {
-            return "Bạn đã gửi yêu cầu, đang chờ trưởng nhóm phản hồi.";
+            return DiscoveryMessages.MSG88_ALREADY;   // one PENDING request per trip (DR-14)
         }
         if (openSlots(trip, criteria) <= 0) {
-            return "Chuyến đi đã đủ người.";
+            return DiscoveryMessages.MSG87_NOT_ACCEPTING;
         }
         return null;
     }

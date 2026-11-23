@@ -1,0 +1,88 @@
+{
+ "scenario_id": 77,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.3,
+ "itinerary": {
+  "title": "Hành trình khám phá Đắk Lắk và vẻ đẹp biển đảo Phú Yên",
+  "summary": "Chuyến đi 2 ngày 1 đêm dành cho bố mẹ lớn tuổi, kết hợp tham quan bảo tàng và trải nghiệm biển đảo, với lịch trình thong thả, không quá mệt mỏi và nằm trong ngân sách cho phép.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và lịch sử Buôn Ma Thuột",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1060",
+      "place_name": "Bảo tàng Đắk Lắk",
+      "estimated_cost": 90000,
+      "reason": "Tham quan bảo tàng theo yêu cầu, giá vé 30.000/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-32",
+      "place_name": "Nhà đày Buôn Ma Thuột",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2000",
+      "place_name": "Nhà hàng Hoàng Gia BBQ",
+      "estimated_cost": 1500000,
+      "reason": "Bữa tối với ẩm thực đa dạng, giá trung bình 500.000/người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm vẻ đẹp biển đảo Phú Yên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-614",
+      "place_name": "Bãi Xép",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian biển xanh, cát trắng, nắng vàng, phù hợp cho người lớn tuổi đi dạo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-134",
+      "place_name": "Ghềnh Đá Đĩa",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên độc đáo, không mất phí tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1740",
+      "place_name": "Nhà hàng Chúc Xíu",
+      "estimated_cost": 1500000,
+      "reason": "Thưởng thức hải sản tươi ngon và các món đặc sản địa phương, giá trung bình 500.000/người (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3090000,
+  "notes": [
+   "Lịch trình này tập trung vào việc di chuyển giữa các địa điểm trong cùng một khu vực để tiết kiệm thời gian và công sức. Các bữa ăn được lựa chọn tại các nhà hàng có không gian thoải mái và ẩm thực đa dạng, phù hợp với người lớn tuổi. Chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn thực tế."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

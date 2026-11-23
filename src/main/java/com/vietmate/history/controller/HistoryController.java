@@ -1,39 +1,205 @@
 package com.vietmate.history.controller;
 
+import com.vietmate.common.exception.BusinessException;
+import com.vietmate.history.dto.*;
+import com.vietmate.history.service.HistoryService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.security.Principal;
+import java.util.List;
 
 /**
- * Pages of the history module (SCR-32, SCR-33, SCR-34, SCR-35). Keeper: Bắc, code: Long (iteration 3).
- * The pages are not built yet. Until then their addresses lead to the real page that already holds
- * the same information, instead of the static mockups with sample data (the mockup templates stay
- * in templates/history for iteration 3).
+ * Controller for history module (SCR-32, SCR-33, SCR-35).
+ * UC055 (Trip History), UC056 (Trip History Details), UC067 (Evaluate
+ * Companions),
+ * UC117 (Share Recommended Trip), UC118 (Unshare Recommended Trip).
+ * Owner: Long (Iteration 3).
  */
 @Controller
 public class HistoryController {
 
-    /** SCR-32 Trip History: finished trips are in the list of the user's itineraries (status "Đã kết thúc"). */
+    private final HistoryService historyService;
+    private final MessageSource messageSource;
+
+    @Autowired
+    public HistoryController(HistoryService historyService,
+            @Autowired(required = false) MessageSource messageSource) {
+        this.historyService = historyService;
+        this.messageSource = messageSource;
+    }
+
+    private String msg(String key, Object... args) {
+        if (messageSource == null)
+            return key;
+        return messageSource.getMessage(key, args, LocaleContextHolder.getLocale());
+    }
+
+    /**
+     * SCR-32: Displays the user's completed trips history (UC055).
+     */
     @GetMapping("/history")
-    public String tripHistory() {
-        return "redirect:/itineraries";
+    public String tripHistory(@RequestParam(value = "tripId", required = false) Long tripId,
+            Model model,
+            Principal principal) {
+        List<TripHistoryDto> trips = historyService.getTripHistory(principal.getName());
+        model.addAttribute("trips", trips);
+        model.addAttribute("totalTrips", trips.size());
+        long totalCompanions = trips.stream().mapToLong(TripHistoryDto::getMemberCount).sum();
+        model.addAttribute("totalCompanions", totalCompanions);
+
+        TripHistoryDto selectedTrip = null;
+        if (!trips.isEmpty()) {
+            Long targetId = (tripId != null) ? tripId : trips.get(0).getId();
+            try {
+                selectedTrip = historyService.getTripHistoryDetail(targetId, principal.getName());
+            } catch (Exception ignored) {
+                selectedTrip = trips.get(0);
+            }
+        }
+        model.addAttribute("selectedTrip", selectedTrip);
+        if (selectedTrip != null) {
+            model.addAttribute("isRecommended", historyService.isTripRecommended(selectedTrip.getId()));
+            try {
+                model.addAttribute("companions",
+                        historyService.getCompanionReviews(selectedTrip.getId(), principal.getName()));
+            } catch (Exception ignored) {
+            }
+        }
+        model.addAttribute("shareForm", new ShareRecommendedTripRequest());
+        return "history/trip-history";
     }
 
-    /** SCR-33 Recommended Trips (iteration 3): the public trips. */
+    /**
+     * SCR-35: Displays companion review page for a completed trip (UC067).
+     */
+    @GetMapping("/trips/{tripId}/reviews")
+    public String evaluateCompanions(@PathVariable Long tripId, Model model, Principal principal) {
+        try {
+            TripHistoryDto trip = historyService.getTripHistoryDetail(tripId, principal.getName());
+            List<CompanionReviewDto> reviews = historyService.getCompanionReviews(tripId, principal.getName());
+            model.addAttribute("trip", trip);
+            model.addAttribute("reviews", reviews);
+            model.addAttribute("tripId", tripId);
+            model.addAttribute("reviewForm", new CreateReviewRequest());
+            return "history/evaluate-companions";
+        } catch (BusinessException | AccessDeniedException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "redirect:/history";
+        }
+    }
+
+    /**
+     * Form submission for companion review (UC067, GBR-14, DR-37, DR-38).
+     */
+    @PostMapping("/trips/{tripId}/reviews")
+    public String submitReviewForm(@PathVariable Long tripId,
+            @Valid @ModelAttribute("reviewForm") CreateReviewRequest request,
+            BindingResult bindingResult,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            String error = bindingResult.getAllErrors().get(0).getDefaultMessage();
+            redirectAttributes.addFlashAttribute("errorMessage", error);
+            return "redirect:/trips/" + tripId + "/reviews";
+        }
+
+        try {
+            historyService.submitCompanionReview(tripId, principal.getName(), request);
+            redirectAttributes.addFlashAttribute("successMessage", msg("history.review.success"));
+        } catch (BusinessException | AccessDeniedException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+
+        return "redirect:/trips/" + tripId + "/reviews";
+    }
+
+    /**
+     * REST endpoint for companion review (UC067).
+     */
+    @PostMapping(value = "/trips/{tripId}/reviews/api", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<?> submitReviewApi(@PathVariable Long tripId,
+            @Valid @RequestBody CreateReviewRequest request,
+            Principal principal) {
+        try {
+            CompanionReviewDto created = historyService.submitCompanionReview(tripId, principal.getName(), request);
+            return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        } catch (BusinessException | AccessDeniedException ex) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(java.util.Map.of("error", ex.getMessage()));
+        }
+    }
+
+    /**
+     * SCR-33: Displays community recommended trips (UC117, GBR-15, DR-48).
+     */
     @GetMapping("/recommended-trips")
-    public String recommendedTrips() {
-        return "redirect:/discover";
+    public String recommendedTrips(Model model) {
+        List<RecommendedTripDto> recommendedTrips = historyService.getRecommendedTrips();
+        model.addAttribute("recommendedTrips", recommendedTrips);
+        model.addAttribute("totalCount", recommendedTrips.size());
+        return "history/recommended-trips";
     }
 
-    /** SCR-34 Export and Share: PDF and share link are on the itinerary page. */
+    /**
+     * Trip Owner shares completed trip as recommended trip (UC117).
+     */
+    @PostMapping("/trips/{tripId}/recommend")
+    public String shareRecommendedTrip(@PathVariable Long tripId,
+            @Valid @ModelAttribute ShareRecommendedTripRequest request,
+            BindingResult bindingResult,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            String error = bindingResult.getAllErrors().get(0).getDefaultMessage();
+            redirectAttributes.addFlashAttribute("errorMessage", error);
+            return "redirect:/history?tripId=" + tripId;
+        }
+
+        try {
+            historyService.shareRecommendedTrip(tripId, principal.getName(), request);
+            redirectAttributes.addFlashAttribute("successMessage", msg("history.recommend.success"));
+        } catch (BusinessException | AccessDeniedException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+
+        return "redirect:/history?tripId=" + tripId;
+    }
+
+    /**
+     * Trip Owner unshares recommended trip (UC118).
+     */
+    @PostMapping("/trips/{tripId}/unrecommend")
+    public String unshareRecommendedTrip(@PathVariable Long tripId,
+                                         Principal principal,
+                                         RedirectAttributes redirectAttributes) {
+        try {
+            historyService.unshareRecommendedTrip(tripId, principal.getName());
+            redirectAttributes.addFlashAttribute("successMessage", msg("history.unrecommend.success"));
+        } catch (BusinessException | AccessDeniedException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        }
+
+        return "redirect:/history?tripId=" + tripId;
+    }
+
+
+    /**
+     * SCR-34 Export and Share: PDF and share link are on the itinerary page.
+     */
     @GetMapping("/trips/{tripId}/export")
     public String exportShare(@PathVariable Long tripId) {
         return "redirect:/itineraries/" + tripId;
-    }
-
-    /** SCR-35 Evaluate Trip Companions (iteration 3): the member list. */
-    @GetMapping("/trips/{tripId}/reviews")
-    public String evaluateCompanions(@PathVariable Long tripId) {
-        return "redirect:/trips/" + tripId + "/members";
     }
 }

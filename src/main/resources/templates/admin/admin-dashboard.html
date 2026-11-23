@@ -141,8 +141,9 @@
       </div>
       <div class="ov-todo">
         <a th:href="@{/admin/advertising/banners}" th:classappend="${adTodo.bannersToReview > 0} ? 'warn'"><b th:text="${adTodo.bannersToReview}">1</b> banner chờ duyệt</a>
-        <a th:href="@{/admin/advertising/payments}" th:classappend="${adTodo.paymentsToReview > 0} ? 'warn'"><b th:text="${adTodo.paymentsToReview}">0</b> thanh toán chờ duyệt</a>
-        <a th:href="@{/admin/revenue}" th:classappend="${adTodo.overdueStatements > 0} ? 'warn'"><b th:text="${adTodo.overdueStatements}">0</b> bảng kê quá hạn</a>
+        <a th:href="@{/admin/advertising/top-ups}" th:classappend="${adTodo.topUpsToReview > 0} ? 'warn'"><b th:text="${adTodo.topUpsToReview}">0</b> lần nạp tiền chờ duyệt</a>
+        <a th:href="@{/admin/advertising/partners}" th:classappend="${adTodo.partnersToReview > 0} ? 'warn'"><b th:text="${adTodo.partnersToReview}">0</b> hồ sơ đối tác chờ duyệt</a>
+        <a th:href="@{/admin/advertising/disputes}" th:classappend="${adTodo.disputesToReview > 0} ? 'warn'"><b th:text="${adTodo.disputesToReview}">0</b> khiếu nại phí click</a>
       </div>
     </section>
 

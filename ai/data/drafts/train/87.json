@@ -1,0 +1,121 @@
+{
+ "scenario_id": 87,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 15.3,
+ "itinerary": {
+  "title": "Hành trình khám phá Điện Biên - Yên bình và Tâm linh",
+  "summary": "Chuyến đi 3 ngày 2 đêm tại Điện Biên dành cho 4 người bạn, tập trung vào các điểm tham quan yên tĩnh, nghỉ dưỡng, làng nghề, chùa chiền và tâm linh. Lịch trình vừa phải, khám phá vẻ đẹp thiên nhiên và giá trị lịch sử của vùng đất này.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá lịch sử và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-23",
+      "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu về lịch sử hào hùng của chiến thắng Điện Biên Phủ. Giá vé 20.000/người x 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-894",
+      "place_name": "Khu di tích hầm Đờ Cát",
+      "estimated_cost": 80000,
+      "reason": "Tham quan hầm chỉ huy của tướng Đờ Cát, một phần quan trọng của tập đoàn cứ điểm. Giá vé 20.000/người x 4 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1955",
+      "place_name": "Nhà hàng trong khách sạn Mường Thanh",
+      "estimated_cost": 1000000,
+      "reason": "Thưởng thức bữa tối với các món ăn đặc sản và quốc tế trong không gian sang trọng. Ước tính chi phí bữa tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-943",
+      "place_name": "Suối Khoáng Nóng Hua Pe",
+      "estimated_cost": 600000,
+      "reason": "Thư giãn và phục hồi năng lượng tại suối khoáng nóng. Ước tính chi phí vé vào cổng và dịch vụ cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-944",
+      "place_name": "Thành Bản Phủ",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử Thành Bản Phủ, tìm hiểu về kiến trúc và lịch sử. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1968",
+      "place_name": "Nhà hàng Điện Biên Phủ",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức món lẩu cá sông đặc sản và các món ăn địa phương. Ước tính chi phí bữa tối."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Cảnh quan và trải nghiệm văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-898",
+      "place_name": "Cánh đồng Mường Thanh",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn vẻ đẹp bao la của cánh đồng lớn nhất Tây Bắc, tận hưởng không khí trong lành. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "15:00",
+      "place_id": "VNT-REST-1960",
+      "place_name": "Quán Iris – Quán ăn ngon tại Điện Biên",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa trưa với các món cơm chiên và cơm trắng đa dạng, giá cả phải chăng. Ước tính chi phí bữa trưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-976",
+      "place_name": "Tây Bắc Bách Hoa Viên",
+      "estimated_cost": 400000,
+      "reason": "Tham quan và chụp ảnh tại vườn hoa, tận hưởng không gian yên bình trước khi kết thúc chuyến đi. Ước tính chi phí vé vào cổng cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3760000,
+  "notes": [
+   "Lịch trình có thể điều chỉnh tùy theo sở thích và tình hình thực tế. Nên chuẩn bị trang phục thoải mái, giày đi bộ tốt. Nên đặt trước nhà hàng nếu đi vào dịp lễ hoặc cuối tuần. Chi phí chưa bao gồm vé máy bay, khách sạn và các chi phí cá nhân khác."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

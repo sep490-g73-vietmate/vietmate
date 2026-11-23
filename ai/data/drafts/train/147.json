@@ -1,0 +1,130 @@
+{
+ "scenario_id": 147,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.4,
+ "itinerary": {
+  "title": "Lịch trình du lịch Phú Thọ 3 ngày 2 đêm cho gia đình",
+  "summary": "Chuyến đi 3 ngày 2 đêm khám phá Phú Thọ, tập trung vào các hoạt động vui chơi cho trẻ em, tham quan bảo tàng và trải nghiệm văn hóa địa phương, đảm bảo sự thoải mái và không quá mệt mỏi cho gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và thiên nhiên Hòa Bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-674",
+      "place_name": "Bảo tàng không gian văn hóa Mường",
+      "estimated_cost": 200000,
+      "reason": "Tham quan bảo tàng giúp trẻ nhỏ hiểu hơn về văn hóa Mường, có không gian rộng rãi để khám phá. Ước tính vé cho 4 người (50.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2360",
+      "place_name": "Quán Quê",
+      "estimated_cost": 500000,
+      "reason": "Bữa trưa với các món ăn dân dã, truyền thống tại Hòa Bình, phù hợp cho gia đình. Ước tính chi phí dựa trên price_range."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-359",
+      "place_name": "Thủy điện Hòa Bình",
+      "estimated_cost": 0,
+      "reason": "Tham quan công trình thủy điện lớn, có không gian mở, phù hợp cho gia đình đi dạo, ngắm cảnh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2365",
+      "place_name": "Quán Quen",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối với không gian thoáng đãng, thực đơn đa dạng phù hợp cho cả gia đình. Ước tính chi phí dựa trên price_range."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm Mai Châu yên bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp yên bình của thung lũng Mai Châu, đi dạo, chụp ảnh. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2371",
+      "place_name": "Lẩu nướng Hải Cẩm",
+      "estimated_cost": 700000,
+      "reason": "Bữa trưa với các món lẩu nướng hấp dẫn, phù hợp cho khẩu vị gia đình, đặc biệt là trẻ em. Ước tính chi phí dựa trên price_range."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-702",
+      "place_name": "Bản Pom Coọng",
+      "estimated_cost": 0,
+      "reason": "Tham quan bản làng văn hóa, trải nghiệm cuộc sống địa phương, trẻ em có thể vui chơi trong không gian thoáng đãng. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2371",
+      "place_name": "Lẩu nướng Hải Cẩm",
+      "estimated_cost": 700000,
+      "reason": "Tiếp tục bữa tối tại nhà hàng với các món ăn địa phương. Ước tính chi phí dựa trên price_range."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá hang động và trở về",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-319",
+      "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
+      "estimated_cost": 80000,
+      "reason": "Khám phá hang động tự nhiên, mang lại trải nghiệm thú vị cho trẻ em. Ước tính vé vào cửa cho 4 người (20.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2377",
+      "place_name": "CHANH - Tiệm Trà Phố Hoà Bình",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa nhẹ nhàng với đồ uống và món ăn vặt, phù hợp để nghỉ ngơi trước khi về. Ước tính chi phí dựa trên price_range."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3080000,
+  "notes": [
+   "Lịch trình này đã cân nhắc sở thích của gia đình về vui chơi cho trẻ em và bảo tàng, đồng thời đảm bảo không quá mệt mỏi. Các bữa ăn được sắp xếp tại nhà hàng địa phương. Tổng chi phí ước tính nằm trong ngân sách."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "scenario_id": 22,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 5.7,
+ "itinerary": {
+  "title": "Lịch trình khám phá văn hóa Hưng Yên 1 ngày",
+  "summary": "Chuyến đi khám phá các di tích lịch sử, văn hóa và ẩm thực đặc trưng của Hưng Yên, tập trung vào khu vực Thành phố Hưng Yên và Huyện Văn Lâm.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản và ẩm thực Hưng Yên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:30",
+      "place_id": "VNT-DEST-721",
+      "place_name": "Văn Miếu Hưng Yên",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, tìm hiểu về truyền thống hiếu học của Hưng Yên. (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "estimated_cost": 0,
+      "reason": "Khám phá quần thể kiến trúc cổ và không gian văn hóa lịch sử của thương cảng Phố Hiến xưa. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1060",
+      "place_name": "Bún Thang Hưng Yên",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức đặc sản Bún Thang trứ danh của Hưng Yên. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-708",
+      "place_name": "Chùa Chuông",
+      "estimated_cost": 0,
+      "reason": "Tham quan và chiêm bái ngôi chùa cổ kính với kiến trúc độc đáo. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-713",
+      "place_name": "Đền Thiên Hậu",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về kiến trúc và văn hóa Trung Hoa tại ngôi đền lịch sử này. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-728",
+      "place_name": "Hồ Bán Nguyệt",
+      "estimated_cost": 0,
+      "reason": "Tản bộ và ngắm cảnh tại thắng cảnh Hồ Bán Nguyệt. (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-298",
+      "place_name": "Nhà hàng Linh Beer",
+      "estimated_cost": 600000,
+      "reason": "Ăn tối tại nhà hàng với các món ăn đa dạng và hấp dẫn. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 800000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa, lịch sử tại Thành phố Hưng Yên để tối ưu thời gian di chuyển. Chi phí ước tính cho bữa trưa và bữa tối cho 4 người. Các địa điểm văn hóa thường không có phí vào cửa."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

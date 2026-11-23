@@ -1,350 +1,206 @@
 package com.vietmate.advertising.service;
 
-import com.vietmate.advertising.dto.AdPriceForm;
-import com.vietmate.advertising.dto.AdViews;
 import com.vietmate.advertising.entity.AdBanner;
+import com.vietmate.advertising.entity.AdCampaign;
+import com.vietmate.advertising.entity.AdClickDispute;
+import com.vietmate.advertising.entity.AdEnums;
 import com.vietmate.advertising.entity.AdEnums.BannerStatus;
-import com.vietmate.advertising.entity.AdEnums.PartnerStatus;
-import com.vietmate.advertising.entity.AdEnums.PaymentStatus;
-import com.vietmate.advertising.entity.AdEnums.Placement;
-import com.vietmate.advertising.entity.AdEnums.StatementStatus;
-import com.vietmate.advertising.entity.AdPayment;
-import com.vietmate.advertising.entity.AdPrice;
-import com.vietmate.advertising.entity.AdStatement;
+import com.vietmate.advertising.entity.AdEnums.CampaignStatus;
+import com.vietmate.advertising.entity.AdTopUp;
 import com.vietmate.advertising.entity.Partner;
-import com.vietmate.advertising.repository.AdBannerRepository;
-import com.vietmate.advertising.repository.AdPaymentRepository;
-import com.vietmate.advertising.repository.AdPriceRepository;
-import com.vietmate.advertising.repository.AdReportQuery;
-import com.vietmate.advertising.repository.AdStatementRepository;
-import com.vietmate.advertising.repository.PartnerRepository;
+import com.vietmate.advertising.repository.*;
+import com.vietmate.advertising.service.impl.AdSelector;
 import com.vietmate.advertising.service.impl.AdvertisingAdminServiceImpl;
+import com.vietmate.advertising.service.impl.WalletLedger;
 import com.vietmate.common.storage.FileStorageService;
-import com.vietmate.notification.entity.NotificationType;
+import com.vietmate.member.service.CurrentUserService;
 import com.vietmate.notification.service.NotificationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
+import static com.vietmate.advertising.service.AdTestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
-/** UC144 – UC150: what the Admin does with prices, banners, payments and the revenue report. */
+/** UC145 – UC149, UC152, UC154 – UC156 (BR-26 – BR-28, BR-32, BR-34). */
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class AdvertisingAdminServiceImplTest {
 
     private static final Long ADMIN = 1L;
-    private static final Long PARTNER_USER = 5L;
 
-    private final PartnerRepository partners = mock(PartnerRepository.class);
-    private final AdPriceRepository prices = mock(AdPriceRepository.class);
-    private final AdBannerRepository banners = mock(AdBannerRepository.class);
-    private final AdStatementRepository statements = mock(AdStatementRepository.class);
-    private final AdPaymentRepository payments = mock(AdPaymentRepository.class);
-    private final AdReportQuery reports = mock(AdReportQuery.class);
-    private final NotificationService notifications = mock(NotificationService.class);
-    private final AdvertisingAdminServiceImpl service = new AdvertisingAdminServiceImpl(partners, prices, banners,
-            statements, payments, reports, notifications, mock(FileStorageService.class));
+    @Mock PartnerRepository partners;
+    @Mock AdPriceRepository prices;
+    @Mock AdCampaignRepository campaigns;
+    @Mock AdBannerRepository banners;
+    @Mock AdTopUpRepository topUps;
+    @Mock AdClickRepository clicks;
+    @Mock AdClickDisputeRepository disputes;
+    @Mock AdWalletTransactionRepository transactions;
+    @Mock AdStatsQuery stats;
+    @Mock AdSelector selector;
+    @Mock WalletLedger ledger;
+    @Mock NotificationService notifications;
+    @Mock FileStorageService files;
+    @Mock CurrentUserService users;
 
+    private AdvertisingAdminServiceImpl service;
     private Partner partner;
-    private AdBanner banner;
+    private AdCampaign campaign;
 
     @BeforeEach
     void setUp() {
-        partner = new Partner();
-        partner.setId(2L);
-        partner.setUserId(PARTNER_USER);
-        when(partners.findById(2L)).thenReturn(Optional.of(partner));
-        banner = new AdBanner();
-        banner.setId(10L);
-        banner.setPartnerId(2L);
-        banner.setPlacement(Placement.LEFT);
-        banner.setTitle("Homestay");
-        banner.setTargetUrl("https://a.example.com");
-        banner.setImagePath("a.jpg");
-        when(banners.findById(10L)).thenReturn(Optional.of(banner));
-    }
-
-    private void priceInForce() {
-        when(prices.findFirstByPlacementAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(eq(Placement.LEFT), any()))
-                .thenReturn(Optional.of(new AdPrice(Placement.LEFT, new BigDecimal("300000"), new BigDecimal("2000"), LocalDate.now(), null)));
-    }
-
-    private AdPriceForm priceForm(LocalDate from) {
-        AdPriceForm form = new AdPriceForm();
-        form.setPlacement(Placement.RIGHT);
-        form.setFixedFee(new BigDecimal("350000"));
-        form.setCpcPrice(new BigDecimal("2500"));
-        form.setEffectiveFrom(from);
-        return form;
+        service = new AdvertisingAdminServiceImpl(partners, prices, campaigns, banners, topUps, clicks, disputes, transactions, stats,
+                selector, ledger, notifications, files, users, clock());
+        partner = partner(1, 3, 10_000);
+        campaign = campaign(5, 1, CampaignStatus.PENDING);
+        campaign.setActivatedAt(null);
+        when(partners.findById(1L)).thenReturn(Optional.of(partner));
+        when(ledger.lock(1L)).thenReturn(partner);
+        when(campaigns.findById(5L)).thenReturn(Optional.of(campaign));
     }
 
     @Test
-    void addPriceKeepsOldRowsAndRecordsTheAdmin() {
-        service.addPrice(ADMIN, priceForm(LocalDate.now()));
-        ArgumentCaptor<AdPrice> saved = ArgumentCaptor.forClass(AdPrice.class);
-        verify(prices).save(saved.capture());
-        assertThat(saved.getValue().getCreatedBy()).isEqualTo(ADMIN);
-        assertThat(saved.getValue().getFixedFeePerCycle()).isEqualByComparingTo("350000");
+    void approvingAPartnerOpensTopUpsAndCampaigns() {
+        partner.setVerificationStatus(AdEnums.PartnerVerification.PENDING);
+        service.approvePartner(ADMIN, 1L);
+        assertThat(partner.isApproved()).isTrue();
+        assertThat(partner.getReviewedBy()).isEqualTo(ADMIN);
+        assertThat(partner.getReviewedAt()).isNotNull();
+        verify(notifications).notify(eq(3L), any(), anyString(), anyString(), eq("/wallet"));
+        assertThatThrownBy(() -> service.approvePartner(ADMIN, 1L)).isInstanceOf(AdRuleException.class);
     }
 
     @Test
-    void addPriceRefusesAPastDateAndADuplicateDate() {
-        assertThatThrownBy(() -> service.addPrice(ADMIN, priceForm(LocalDate.now().minusDays(1)))).isInstanceOf(AdRuleException.class);
-        LocalDate next = LocalDate.now().plusDays(3);
-        when(prices.existsByPlacementAndEffectiveFrom(Placement.RIGHT, next)).thenReturn(true);
-        assertThatThrownBy(() -> service.addPrice(ADMIN, priceForm(next))).isInstanceOf(AdRuleException.class);
-        verify(prices, never()).save(any());
+    void rejectingAPartnerNeedsAReason() {
+        partner.setVerificationStatus(AdEnums.PartnerVerification.PENDING);
+        assertThatThrownBy(() -> service.rejectPartner(ADMIN, 1L, " ")).isInstanceOf(AdRuleException.class);
+        service.rejectPartner(ADMIN, 1L, "Giấy phép không khớp tên doanh nghiệp");
+        assertThat(partner.getVerificationStatus()).isEqualTo(AdEnums.PartnerVerification.REJECTED);
+        assertThat(partner.getRejectReason()).isEqualTo("Giấy phép không khớp tên doanh nghiệp");
+        verify(notifications).notify(eq(3L), any(), anyString(), anyString(), eq("/partner-profile"));
+        assertThatThrownBy(() -> service.rejectPartner(ADMIN, 1L, "x")).isInstanceOf(AdRuleException.class);
     }
 
     @Test
-    void approvingANewBannerCopiesThePriceAndOpensCycleOne() {
-        priceInForce();
-        service.approveBanner(ADMIN, 10L);
-
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.RUNNING);
-        assertThat(banner.getFixedFee()).isEqualByComparingTo("300000");
-        assertThat(banner.getCpcPrice()).isEqualByComparingTo("2000");
-        assertThat(banner.getApprovedAt()).isNotNull();
-        assertThat(banner.getReviewedBy()).isEqualTo(ADMIN);
-        ArgumentCaptor<AdStatement> cycle = ArgumentCaptor.forClass(AdStatement.class);
-        verify(statements).save(cycle.capture());
-        assertThat(cycle.getValue().getCycleNo()).isEqualTo(1);
-        assertThat(cycle.getValue().getStatus()).isEqualTo(StatementStatus.OPEN);
-        assertThat(cycle.getValue().getTotalAmount()).isEqualByComparingTo("300000");
-        assertThat(cycle.getValue().getCycleEnd()).isEqualTo(cycle.getValue().getCycleStart().plusDays(30));
-        verify(notifications).notify(eq(PARTNER_USER), eq(NotificationType.BANNER), anyString(), anyString(), any());
+    void approvingTheFirstBannerStartsTheCampaign() {
+        AdBanner b = banner(7, 5, BannerStatus.PENDING);
+        when(banners.findById(7L)).thenReturn(Optional.of(b));
+        service.approveBanner(ADMIN, 7L);
+        assertThat(b.getStatus()).isEqualTo(BannerStatus.APPROVED);
+        assertThat(campaign.getStatus()).isEqualTo(CampaignStatus.ACTIVE);
+        assertThat(campaign.getActivatedAt()).isEqualTo(NOW);
+        verify(notifications).notify(eq(3L), any(), anyString(), anyString(), eq("/campaigns/5"));
     }
 
     @Test
-    void approvalIsRefusedWhenTheSideIsFullThePartnerIsBlockedOrThereIsNoPrice() {
-        when(prices.findFirstByPlacementAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(any(), any())).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> service.approveBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("bảng giá");
-
-        when(banners.countByPlacementAndStatus(Placement.LEFT, BannerStatus.RUNNING)).thenReturn(5L);
-        assertThatThrownBy(() -> service.approveBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("đủ 5");
-
-        partner.setStatus(PartnerStatus.BLOCKED);
-        assertThatThrownBy(() -> service.approveBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("quá hạn");
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.PENDING);
-        verify(statements, never()).save(any());
+    void approvingAnEditReplacesTheRunningContent() {
+        AdBanner b = banner(7, 5, BannerStatus.APPROVED);
+        b.setHasPendingChange(true);
+        b.setPendingTitle("Tiêu đề mới");
+        b.setPendingImagePath("banners/new.jpg");
+        when(banners.findById(7L)).thenReturn(Optional.of(b));
+        service.approveBanner(ADMIN, 7L);
+        assertThat(b.getTitle()).isEqualTo("Tiêu đề mới");
+        assertThat(b.getImagePath()).isEqualTo("banners/new.jpg");
+        assertThat(b.isHasPendingChange()).isFalse();
+        verify(files).delete("banners/7.jpg");
     }
 
     @Test
-    void approvingAnEditReplacesTheContentWithoutANewCycle() {
-        banner.setStatus(BannerStatus.RUNNING);
-        banner.setHasPendingChange(true);
-        banner.setPendingTitle("Mới");
-        banner.setPendingTargetUrl("https://b.example.com");
+    void rejectingTheLastBannerRejectsTheCampaignAndNeedsAReason() {
+        AdBanner b = banner(7, 5, BannerStatus.PENDING);
+        when(banners.findById(7L)).thenReturn(Optional.of(b));
+        assertThatThrownBy(() -> service.rejectBanner(ADMIN, 7L, " ")).isInstanceOf(AdRuleException.class);
+        when(banners.countByCampaignIdAndStatusIn(eq(5L), any())).thenReturn(0L);
+        service.rejectBanner(ADMIN, 7L, "Nội dung sai sự thật");
+        assertThat(b.getStatus()).isEqualTo(BannerStatus.REJECTED);
+        assertThat(campaign.getStatus()).isEqualTo(CampaignStatus.REJECTED);
+    }
 
-        service.approveBanner(ADMIN, 10L);
-
-        assertThat(banner.getTitle()).isEqualTo("Mới");
-        assertThat(banner.getTargetUrl()).isEqualTo("https://b.example.com");
-        assertThat(banner.getImagePath()).isEqualTo("a.jpg");
-        assertThat(banner.isHasPendingChange()).isFalse();
-        verify(statements, never()).save(any());
+    private AdTopUp reportedTopUp() {
+        AdTopUp t = new AdTopUp();
+        t.setId(6L);
+        t.setPartnerId(1L);
+        t.setAmount(BigDecimal.valueOf(300_000));
+        t.setTransferCode("VM NAP 000006");
+        t.setBankReference("VCB-1");
+        t.setReportedAt(NOW);
+        when(topUps.findById(6L)).thenReturn(Optional.of(t));
+        return t;
     }
 
     @Test
-    void rejectingNeedsAReason() {
-        assertThatThrownBy(() -> service.rejectBanner(ADMIN, 10L, "  ")).isInstanceOf(AdRuleException.class);
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.PENDING);
+    void approvingATopUpCreditsTheAmountReceived() {
+        AdTopUp t = reportedTopUp();
+        service.approveTopUp(ADMIN, 6L, BigDecimal.valueOf(250_000));
+        assertThat(t.getStatus()).isEqualTo(AdEnums.TopUpStatus.APPROVED);
+        assertThat(t.getApprovedReference()).isEqualTo("VCB-1");
+        verify(ledger).post(eq(partner), eq(AdEnums.TransactionType.TOP_UP), eq(BigDecimal.valueOf(250_000)), eq(NOW), any());
     }
 
     @Test
-    void rejectingANewBannerAndAnEdit() {
-        service.rejectBanner(ADMIN, 10L, "Ảnh mờ");
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.REJECTED);
-        assertThat(banner.getRejectReason()).isEqualTo("Ảnh mờ");
-
-        banner.setStatus(BannerStatus.RUNNING);
-        banner.setHasPendingChange(true);
-        banner.setPendingTitle("Mới");
-        service.rejectBanner(ADMIN, 10L, "Sai link");
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.RUNNING);
-        assertThat(banner.getTitle()).isEqualTo("Homestay");
-        assertThat(banner.isHasPendingChange()).isFalse();
+    void aBankCodeIsApprovedOnlyOnce() {
+        reportedTopUp();
+        when(topUps.existsByApprovedReference("VCB-1")).thenReturn(true);
+        assertThatThrownBy(() -> service.approveTopUp(ADMIN, 6L, null)).hasMessage(AdRules.MSG107);
+        verify(ledger, never()).post(any(), any(), any(), any(), any());
     }
 
     @Test
-    void aBannerNoLongerWaitingCannotBeReviewed() {
-        banner.setStatus(BannerStatus.REJECTED);
-        assertThatThrownBy(() -> service.approveBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class);
-        assertThatThrownBy(() -> service.rejectBanner(ADMIN, 10L, "x")).isInstanceOf(AdRuleException.class);
-    }
-
-    private AdStatement statementDue(String total) {
-        AdStatement s = AdStatement.open(10L, 1, LocalDateTime.now().minusDays(40), new BigDecimal(total));
-        s.setId(20L);
-        s.close(LocalDateTime.now().minusDays(10), BigDecimal.ZERO, null);
-        when(statements.findById(20L)).thenReturn(Optional.of(s));
-        return s;
-    }
-
-    private AdPayment pendingPayment(String amount) {
-        AdPayment p = new AdPayment();
-        p.setId(30L);
-        p.setStatementId(20L);
-        p.setAmount(new BigDecimal(amount));
-        when(payments.findById(30L)).thenReturn(Optional.of(p));
-        return p;
+    void lockingSuspendsAndUnlockingRestoresTheCampaigns() {
+        AdCampaign active = campaign(8, 1, CampaignStatus.ACTIVE);
+        when(campaigns.findByPartnerIdAndStatusIn(eq(1L), any())).thenReturn(List.of(active));
+        service.lockPartner(ADMIN, 1L, "Quảng cáo sai sự thật");
+        assertThat(partner.getStatus()).isEqualTo(AdEnums.PartnerStatus.LOCKED);
+        assertThat(active.getStatus()).isEqualTo(CampaignStatus.SUSPENDED);
+        service.unlockPartner(ADMIN, 1L);
+        assertThat(partner.isActive()).isTrue();
+        assertThat(active.getStatus()).isEqualTo(CampaignStatus.ACTIVE);
     }
 
     @Test
-    void approvingAPaymentPaysTheStatementAndUnblocksAPartnerWithNoOtherDebt() {
-        AdStatement s = statementDue("390000");
-        s.setStatus(StatementStatus.OVERDUE);
-        AdPayment p = pendingPayment("390000");
-        partner.setStatus(PartnerStatus.BLOCKED);
-        when(statements.countOfPartner(eq(2L), any())).thenReturn(0L);
-
-        service.approvePayment(ADMIN, 30L);
-
-        assertThat(p.getStatus()).isEqualTo(PaymentStatus.APPROVED);
-        assertThat(p.getReviewedBy()).isEqualTo(ADMIN);
-        assertThat(s.getStatus()).isEqualTo(StatementStatus.PAID);
-        assertThat(s.getPaidAt()).isNotNull();
-        assertThat(partner.getStatus()).isEqualTo(PartnerStatus.ACTIVE);
+    void anAdminSuspensionIsNotUndoneByUnlocking() {
+        AdCampaign c = campaign(8, 1, CampaignStatus.SUSPENDED);
+        c.setSuspendedReason("Kiểm tra nội dung");
+        partner.setStatus(AdEnums.PartnerStatus.LOCKED);
+        when(campaigns.findByPartnerIdAndStatusIn(eq(1L), any())).thenReturn(List.of(c));
+        service.unlockPartner(ADMIN, 1L);
+        assertThat(c.getStatus()).isEqualTo(CampaignStatus.SUSPENDED);
     }
 
     @Test
-    void aPartnerWithOtherDebtStaysBlocked() {
-        statementDue("390000");
-        pendingPayment("390000");
-        partner.setStatus(PartnerStatus.BLOCKED);
-        when(statements.countOfPartner(eq(2L), any())).thenReturn(1L);
-
-        service.approvePayment(ADMIN, 30L);
-
-        assertThat(partner.getStatus()).isEqualTo(PartnerStatus.BLOCKED);
+    void refundCannotExceedTheDisputedCharges() {
+        AdClickDispute d = new AdClickDispute();
+        d.setId(1L);
+        d.setPartnerId(1L);
+        d.setCampaignId(5L);
+        d.setChargedAmount(BigDecimal.valueOf(3000));
+        when(disputes.findById(1L)).thenReturn(Optional.of(d));
+        assertThatThrownBy(() -> service.acceptDispute(ADMIN, 1L, BigDecimal.valueOf(5000), "Hoàn")).hasMessageContaining("BR-32");
+        service.acceptDispute(ADMIN, 1L, BigDecimal.valueOf(1500), "Hoàn 1 lượt");
+        assertThat(d.getStatus()).isEqualTo(AdEnums.DisputeStatus.ACCEPTED);
+        verify(ledger).post(eq(partner), eq(AdEnums.TransactionType.ADJUSTMENT), eq(BigDecimal.valueOf(1500)), eq(NOW), any());
     }
 
     @Test
-    void paymentApprovalIsRefusedForAWrongAmountAnOpenCycleOrAPaidStatement() {
-        AdStatement s = statementDue("390000");
-        AdPayment p = pendingPayment("100000");
-        assertThatThrownBy(() -> service.approvePayment(ADMIN, 30L)).isInstanceOf(AdRuleException.class).hasMessageContaining("không khớp");
-        assertThat(p.getStatus()).isEqualTo(PaymentStatus.PENDING);
-
-        s.setStatus(StatementStatus.OPEN);
-        assertThatThrownBy(() -> service.approvePayment(ADMIN, 30L)).isInstanceOf(AdRuleException.class).hasMessageContaining("chưa kết thúc");
-
-        s.setStatus(StatementStatus.PAID);
-        assertThatThrownBy(() -> service.approvePayment(ADMIN, 30L)).isInstanceOf(AdRuleException.class).hasMessageContaining("đã được thanh toán");
-    }
-
-    @Test
-    void rejectingAPaymentKeepsTheStatementUnpaid() {
-        AdStatement s = statementDue("390000");
-        AdPayment p = pendingPayment("390000");
-
-        service.rejectPayment(ADMIN, 30L, "Không thấy trong sao kê");
-
-        assertThat(p.getStatus()).isEqualTo(PaymentStatus.REJECTED);
-        assertThat(p.getRejectReason()).isEqualTo("Không thấy trong sao kê");
-        assertThat(s.getStatus()).isEqualTo(StatementStatus.UNPAID);
-        verify(notifications).notify(eq(PARTNER_USER), eq(NotificationType.AD_PAYMENT), anyString(), anyString(), any());
-    }
-
-    @Test
-    void aReviewedPaymentCannotBeReviewedAgain() {
-        pendingPayment("390000").setStatus(PaymentStatus.APPROVED);
-        assertThatThrownBy(() -> service.rejectPayment(ADMIN, 30L, "x")).isInstanceOf(AdRuleException.class);
-    }
-
-    @Test
-    void pauseAndResume() {
-        banner.setStatus(BannerStatus.RUNNING);
-        service.pauseBanner(ADMIN, 10L);
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.PAUSED);
-        assertThatThrownBy(() -> service.pauseBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class);
-
-        service.resumeBanner(ADMIN, 10L);
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.RUNNING);
-        assertThatThrownBy(() -> service.resumeBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class);
-    }
-
-    @Test
-    void resumeIsRefusedForABlockedPartnerOrAFullSide() {
-        banner.setStatus(BannerStatus.PAUSED);
-        when(banners.countByPlacementAndStatus(Placement.LEFT, BannerStatus.RUNNING)).thenReturn(5L);
-        assertThatThrownBy(() -> service.resumeBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("đủ 5");
-        partner.setStatus(PartnerStatus.BLOCKED);
-        assertThatThrownBy(() -> service.resumeBanner(ADMIN, 10L)).isInstanceOf(AdRuleException.class).hasMessageContaining("quá hạn");
-        assertThat(banner.getStatus()).isEqualTo(BannerStatus.PAUSED);
-    }
-
-    private AdReportQuery.MonthRow month(String key, String fixed, String cpc, String total) {
-        AdReportQuery.MonthRow row = mock(AdReportQuery.MonthRow.class);
-        when(row.getMonth()).thenReturn(key);
-        when(row.getFixedFee()).thenReturn(new BigDecimal(fixed));
-        when(row.getCpc()).thenReturn(new BigDecimal(cpc));
-        when(row.getTotal()).thenReturn(new BigDecimal(total));
-        return row;
-    }
-
-    private AdReportQuery.DebtRow debt(String total, String status) {
-        AdReportQuery.DebtRow row = mock(AdReportQuery.DebtRow.class);
-        when(row.getTotal()).thenReturn(new BigDecimal(total));
-        when(row.getStatus()).thenReturn(status);
-        return row;
-    }
-
-    private String stubReportThisAndLastMonth() {
-        String thisMonth = YearMonth.now().toString();
-        List<AdReportQuery.MonthRow> issued = List.of(month(thisMonth, "300000", "90000", "390000"));
-        List<AdReportQuery.MonthRow> collected = List.of(month(thisMonth, "300000", "90000", "390000"));
-        when(reports.issuedByMonth(any())).thenReturn(issued);
-        when(reports.collectedByMonth(any())).thenReturn(collected);
-        when(reports.runningEstimate()).thenReturn(new BigDecimal("324000"));
-        return thisMonth;
-    }
-
-    @Test
-    void revenueKeepsIssuedAndCollectedApartAndFillsEmptyMonths() {
-        String thisMonth = stubReportThisAndLastMonth();
-        List<AdReportQuery.DebtRow> debts = List.of(debt("100000", "UNPAID"), debt("50000", "OVERDUE"));
-        when(reports.debts()).thenReturn(debts);
-
-        AdViews.RevenueReport report = service.revenue(3);
-
-        assertThat(report.rows()).hasSize(3);
-        assertThat(report.rows().get(0).month()).isEqualTo(thisMonth);
-        assertThat(report.rows().get(0).issuedCpc()).isEqualByComparingTo("90000");
-        assertThat(report.rows().get(1).issuedTotal()).isEqualByComparingTo("0");
-        assertThat(report.issuedTotal()).isEqualByComparingTo("390000");
-        assertThat(report.collectedTotal()).isEqualByComparingTo("390000");
-        assertThat(report.unpaid()).isEqualByComparingTo("100000");
-        assertThat(report.overdue()).isEqualByComparingTo("50000");
-        assertThat(report.runningEstimate()).isEqualByComparingTo("324000");
-    }
-
-    @Test
-    void anUnknownPeriodFallsBackToSixMonths() {
-        stubReportThisAndLastMonth();
-        assertThat(service.revenue(999).months()).isEqualTo(6);
-    }
-
-    @Test
-    void csvHasAHeaderAndOneLinePerMonth() {
-        String thisMonth = stubReportThisAndLastMonth();
-        String[] lines = service.revenueCsv(3).split("\r\n");
-        assertThat(lines).hasSize(4);
-        assertThat(lines[0]).startsWith("Tháng,");
-        assertThat(lines[1]).isEqualTo(thisMonth + ",300000,90000,390000,300000,90000,390000");
+    void suspendAndReinstate() {
+        campaign.setStatus(CampaignStatus.ACTIVE);
+        service.suspendCampaign(ADMIN, 5L, "Vi phạm");
+        assertThat(campaign.getStatus()).isEqualTo(CampaignStatus.SUSPENDED);
+        service.reinstateCampaign(ADMIN, 5L);
+        assertThat(campaign.getStatus()).isEqualTo(CampaignStatus.ACTIVE);
+        assertThatThrownBy(() -> service.reinstateCampaign(ADMIN, 5L)).isInstanceOf(AdRuleException.class);
     }
 }

@@ -1,0 +1,106 @@
+{
+ "scenario_id": 108,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.0,
+ "itinerary": {
+  "title": "Lịch trình du lịch Lào Cai 2 ngày 1 đêm cho cặp đôi",
+  "summary": "Chuyến đi khám phá Lào Cai trong 2 ngày 1 đêm dành cho cặp đôi, tập trung vào các điểm đến lịch sử và văn hóa độc đáo của vùng đất này, kết hợp với trải nghiệm ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá lịch sử và văn hóa Bắc Hà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-138",
+      "place_name": "Dinh Hoàng A Tưởng (Lâu đài Hoàng Yến Chao)",
+      "estimated_cost": 40000,
+      "reason": "Vé vào cửa cho 2 người (ước tính 20.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-215",
+      "place_name": "Nhà hàng Quang Dũng",
+      "estimated_cost": 300000,
+      "reason": "Bữa trưa cho 2 người, tầm trung."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-141",
+      "place_name": "Chợ phiên Bắc Hà",
+      "estimated_cost": 100000,
+      "reason": "Chi phí mua sắm quà lưu niệm nhỏ hoặc đồ ăn vặt (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-995",
+      "place_name": "Quán Quân",
+      "estimated_cost": 500000,
+      "reason": "Bữa tối lẩu cá hồi/cá tầm cho 2 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm văn hóa và thiên nhiên Sa Pa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-249",
+      "place_name": "Làng Cát Cát ở Sa Pa",
+      "estimated_cost": 100000,
+      "reason": "Vé vào cửa và chi phí tham quan cho 2 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-997",
+      "place_name": "Mì xào rau Sapa",
+      "estimated_cost": 200000,
+      "reason": "Bữa trưa với món ăn đặc trưng địa phương cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-167",
+      "place_name": "Núi Hàm Rồng",
+      "estimated_cost": 140000,
+      "reason": "Vé vào cửa cho 2 người (70.000 VND/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-868",
+      "place_name": "Quán Thắng cố A Quỳnh",
+      "estimated_cost": 400000,
+      "reason": "Bữa tối trải nghiệm món Thắng cố đặc sản Sapa cho 2 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1780000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm lịch sử và văn hóa, đồng thời cho phép trải nghiệm ẩm thực địa phương. Chi phí ước tính chưa bao gồm di chuyển giữa các địa điểm. Cần kiểm tra lại giờ mở cửa và giá vé thực tế trước khi đi. Các địa điểm được sắp xếp theo khu vực để tối ưu thời gian di chuyển."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

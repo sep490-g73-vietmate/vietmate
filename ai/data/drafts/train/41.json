@@ -1,0 +1,148 @@
+{
+ "scenario_id": 41,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 17.4,
+ "itinerary": {
+  "title": "Chuyến khám phá Phú Thọ 3 ngày: Leo núi, bảo tàng và nghỉ dưỡng",
+  "summary": "Hành trình 3 ngày khám phá vẻ đẹp tự nhiên và văn hóa Phú Thọ, tập trung vào các hoạt động leo núi, thăm bảo tàng và trải nghiệm nghỉ dưỡng yên bình. Tổng chi phí ước tính: 17,900,000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp tâm linh và thiên nhiên Tam Đảo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-533",
+      "place_name": "Khu danh thắng Tây Thiên",
+      "estimated_cost": 400000,
+      "reason": "Leo núi, trekking và tham quan khu danh thắng tâm linh. Vé vào cửa ước tính 100,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-834",
+      "place_name": "Nhà hàng Phúc Hương Viên",
+      "estimated_cost": 1000000,
+      "reason": "Bữa trưa với các món ăn địa phương. Giá ước tính 250,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-244",
+      "place_name": "Thiền viện Trúc Lâm Tây Thiên",
+      "estimated_cost": 0,
+      "reason": "Tham quan thiền viện, tìm kiếm sự yên bình, tĩnh tâm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-833",
+      "place_name": "Nhà hàng Phố Núi",
+      "estimated_cost": 1200000,
+      "reason": "Bữa tối với đặc sản gà Tam Đảo. Giá ước tính 300,000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm văn hóa và thiên nhiên Mai Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 200000,
+      "reason": "Đi dạo, đạp xe khám phá thung lũng, ngắm cảnh. Chi phí thuê xe đạp (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2344",
+      "place_name": "Nhà hàng Thúy Nga",
+      "estimated_cost": 800000,
+      "reason": "Bữa trưa với các món ăn bình dân, đặc sản Mai Châu. Giá ước tính 200,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-703",
+      "place_name": "Bản Văn Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan bản làng, tìm hiểu văn hóa địa phương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2370",
+      "place_name": "Nhà hàng Hợp Thủy",
+      "estimated_cost": 1000000,
+      "reason": "Bữa tối tại nhà hàng với không gian sang trọng. Giá ước tính 250,000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá hang động và vẻ đẹp lòng hồ Hòa Bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-319",
+      "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
+      "estimated_cost": 200000,
+      "reason": "Khám phá hang động. Vé vào cửa ước tính 50,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2345",
+      "place_name": "Quán 3 chị em",
+      "estimated_cost": 800000,
+      "reason": "Bữa trưa với các món ăn dân dã, đặc sản Hòa Bình. Giá ước tính 200,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-673",
+      "place_name": "Ba Khan",
+      "estimated_cost": 400000,
+      "reason": "Tham quan và ngắm cảnh Ba Khan, một điểm đến yên bình dưới chân núi. Chi phí ước tính cho đồ uống/snack."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2352",
+      "place_name": "Cá nướng đồ",
+      "estimated_cost": 1500000,
+      "reason": "Bữa tối với món cá nướng đặc sản. Giá ước tính 375,000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 7500000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan thiên nhiên và văn hóa, phù hợp với yêu cầu leo núi, trekking, bảo tàng, yên tĩnh và nghỉ dưỡng. Chi phí có thể thay đổi tùy thuộc vào lựa chọn dịch vụ và thời điểm du lịch. Nên đặt trước các dịch vụ ăn uống để đảm bảo trải nghiệm tốt nhất. Ngày 3 đã được điều chỉnh để chỉ di chuyển trong khu vực Mai Châu và Tân Lạc."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

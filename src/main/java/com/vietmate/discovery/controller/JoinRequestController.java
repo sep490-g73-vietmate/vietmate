@@ -1,5 +1,6 @@
 package com.vietmate.discovery.controller;
 
+import com.vietmate.discovery.service.DiscoveryMessages;
 import com.vietmate.discovery.service.DiscoveryRuleException;
 import com.vietmate.discovery.service.JoinRequestService;
 import com.vietmate.member.service.CurrentUserService;
@@ -31,7 +32,7 @@ public class JoinRequestController {
     public String cancel(@PathVariable Long requestId, Authentication auth, RedirectAttributes ra) {
         try {
             joinRequestService.cancel(requestId, currentUserService.requireUserId(auth.getName()));
-            ra.addFlashAttribute("successMessage", "Đã hủy yêu cầu tham gia.");
+            ra.addFlashAttribute("successMessage", DiscoveryMessages.MSG89_CANCELLED);
         } catch (DiscoveryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
@@ -47,14 +48,18 @@ public class JoinRequestController {
     @PostMapping("/trips/{tripId}/join-requests/{requestId}/accept")
     public String accept(@PathVariable Long tripId, @PathVariable Long requestId, Authentication auth, RedirectAttributes ra) {
         Long ownerId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã chấp nhận. Người này đã trở thành thành viên của chuyến đi.",
-                () -> joinRequestService.accept(tripId, requestId, ownerId));
+        try {
+            ra.addFlashAttribute("successMessage", DiscoveryMessages.msg90Accepted(joinRequestService.accept(tripId, requestId, ownerId)));
+        } catch (DiscoveryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());   // MSG87, MSG91 or MSG92
+        }
+        return "redirect:/trips/" + tripId + "/join-requests";
     }
 
     @PostMapping("/trips/{tripId}/join-requests/{requestId}/reject")
     public String reject(@PathVariable Long tripId, @PathVariable Long requestId, Authentication auth, RedirectAttributes ra) {
         Long ownerId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã từ chối yêu cầu.", () -> joinRequestService.reject(tripId, requestId, ownerId));
+        return run(tripId, ra, DiscoveryMessages.MSG05_SAVED, () -> joinRequestService.reject(tripId, requestId, ownerId));
     }
 
     private static String run(Long tripId, RedirectAttributes ra, String success, Runnable action) {

@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface AdPriceRepository extends JpaRepository<AdPrice, Long> {
 
-    /** The price valid on a date: the newest row that is already in force. */
+    /** The price in force on a date: the newest row already effective (BR-31). */
     Optional<AdPrice> findFirstByPlacementAndEffectiveFromLessThanEqualOrderByEffectiveFromDesc(
             AdEnums.Placement placement, LocalDate date);
 

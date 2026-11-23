@@ -1,0 +1,115 @@
+{
+ "scenario_id": 111,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 17.7,
+ "itinerary": {
+  "title": "Lịch trình khám phá văn hóa, tâm linh và ẩm thực Nghệ An (2 ngày)",
+  "summary": "Lịch trình 2 ngày tại Nghệ An tập trung vào các di tích lịch sử, tâm linh và ẩm thực địa phương, phù hợp với ngân sách thấp và lịch trình vừa phải cho một người.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình về nguồn và tâm linh tại Nam Đàn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê hương Chủ tịch Hồ Chí Minh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-1002",
+      "place_name": "Cụm di tích Hoàng Trù",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê ngoại của Chủ tịch Hồ Chí Minh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-1004",
+      "place_name": "Di tích Mộ bà Hoàng Thị Loan",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích tâm linh, nơi an nghỉ của mẹ Chủ tịch Hồ Chí Minh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-2578",
+      "place_name": "Nhà hàng Quán Xưa 102",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa tại nhà hàng địa phương gần khu vực Nam Đàn. (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-2576",
+      "place_name": "Nhà hàng Chung Còi",
+      "estimated_cost": 100000,
+      "reason": "Bữa tối với ẩm thực địa phương tại khu vực Đô Lương, gần Nam Đàn. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá di tích và tín ngưỡng tại Thành Vinh và Diễn Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-153",
+      "place_name": "Đền Cuông",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi đền thiêng thờ Thục An Dương Vương tại Diễn Châu. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2664",
+      "place_name": "Ngon 3 Miền",
+      "estimated_cost": 100000,
+      "reason": "Bữa trưa tại nhà hàng địa phương ở Thành Vinh. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1272",
+      "place_name": "Đền Hồng Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền linh thiêng với kiến trúc cổ kính tại Thành Vinh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-2665",
+      "place_name": "Nhà hàng Suối Mơ Nghệ An",
+      "estimated_cost": 100000,
+      "reason": "Bữa tối trước khi kết thúc chuyến đi tại Thành Vinh. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 400000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan miễn phí hoặc chi phí thấp để phù hợp với ngân sách. Chi phí di chuyển giữa các địa điểm không được tính trong ngân sách này. Các bữa ăn được ước tính ở mức tiết kiệm cho một người. Ngày 1 tập trung vào Huyện Nam Đàn và Huyện Đô Lương. Ngày 2 tập trung vào Huyện Diễn Châu và Thành Vinh."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

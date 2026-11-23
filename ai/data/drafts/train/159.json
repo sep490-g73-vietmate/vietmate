@@ -1,0 +1,64 @@
+{
+ "scenario_id": 159,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 4.6,
+ "itinerary": {
+  "title": "Lịch trình khám phá thiên nhiên Quảng Trị 1 ngày",
+  "summary": "Lịch trình 1 ngày khám phá vẻ đẹp thiên nhiên hoang sơ của Quảng Trị, tập trung vào khu vực Hướng Lập với các thác nước và hang động, cùng thưởng thức ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Hướng Lập - Thiên nhiên hoang sơ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-969",
+      "place_name": "Thác Tà Puồng",
+      "estimated_cost": 50000,
+      "reason": "Khám phá vẻ đẹp thiên nhiên hoang sơ của thác nước, chi phí ước tính cho vé vào cửa hoặc phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-69",
+      "place_name": "Lúa Mới Quán",
+      "estimated_cost": 150000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, chi phí ước tính dựa trên giá cả trung bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-965",
+      "place_name": "Hang động Brai",
+      "estimated_cost": 50000,
+      "reason": "Khám phá hang động với vẻ đẹp hoang sơ, chi phí ước tính cho vé vào cửa hoặc phí hướng dẫn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-71",
+      "place_name": "Nhà Hàng Lộc Hương",
+      "estimated_cost": 150000,
+      "reason": "Bữa tối với các món ăn đặc trưng Việt Nam và hải sản tươi sống, chi phí ước tính dựa trên giá cả trung bình."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 400000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm thiên nhiên ở khu vực Hướng Lập để tối ưu thời gian di chuyển. Ngân sách còn dư để phòng các chi phí phát sinh hoặc mua sắm quà lưu niệm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -68,6 +68,9 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    @Transient
+    private boolean verificationEmailSent = true;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private TravelProfile travelProfile;
 
@@ -262,6 +265,14 @@ public class User {
 
     public void setLockedAt(LocalDateTime lockedAt) {
         this.lockedAt = lockedAt;
+    }
+
+    public boolean isVerificationEmailSent() {
+        return verificationEmailSent;
+    }
+
+    public void setVerificationEmailSent(boolean verificationEmailSent) {
+        this.verificationEmailSent = verificationEmailSent;
     }
 
 }

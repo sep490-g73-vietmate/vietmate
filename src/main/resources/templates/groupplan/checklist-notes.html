@@ -7,9 +7,6 @@
 <style>
   .cn-head h1 { margin: 8px 0 0; font-size: 28px; line-height: 36px; }
   .cn-sub { color: var(--vm-text-3); margin: 4px 0 16px; }
-  .cn-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-  .cn-tabs a { padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--vm-text-2); background: var(--vm-surface); border: 1px solid var(--vm-border); text-decoration: none; }
-  .cn-tabs a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; font-weight: 600; }
   .cn-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   @media (max-width: 860px) { .cn-grid { grid-template-columns: 1fr; } }
   .cn-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
@@ -52,13 +49,6 @@
     <div class="cn-head"><h1>Checklist &amp; ghi chú nhóm</h1></div>
     <p class="cn-sub">Cùng chuẩn bị đồ mang theo và lưu thông tin chung của chuyến đi.</p>
 
-    <nav class="cn-tabs">
-      <a th:href="@{/trips/{id}/chat(id=${tripId})}">Trò chuyện</a>
-      <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}">Đề xuất hoạt động</a>
-      <a th:href="@{/trips/{id}/group/polls(id=${tripId})}">Bình chọn</a>
-      <a class="on" th:href="@{/trips/{id}/group/checklist(id=${tripId})}">Checklist</a>
-      <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}">Chi tiêu</a>
-    </nav>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
@@ -86,18 +76,27 @@
             <div class="cn-name" th:text="${i.name}">Áo khoác</div>
             <div class="cn-meta">
               <span class="cn-tag" th:if="${i.assigneeName != null}" th:text="'Phụ trách: ' + ${i.assigneeName}">Phụ trách: An</span>
-              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa giao</span>
+              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa ai nhận</span>
               <span th:text="' · thêm bởi ' + ${i.creatorName}"> · thêm bởi Bình</span>
             </div>
-            <!-- UC093, UC094, UC096: creator or Trip Owner (also checked in ChecklistService) -->
-            <div class="cn-tools" th:if="${i.canManage}">
-              <form th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
-                <select name="assigneeId" aria-label="Người phụ trách">
-                  <option value="" th:selected="${i.assigneeId == null}">Chưa giao</option>
-                  <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}" th:selected="${m.id == i.assigneeId}">An</option>
-                </select>
-                <button class="cn-link" type="submit">Giao</button>
+            <!-- UC094 (17/11): members take an item first; the Trip Owner names someone only for an item nobody took -->
+            <div class="cn-tools" th:if="${i.canClaim or i.canRelease or i.canDesignate}">
+              <form th:if="${i.canClaim}" th:action="@{/trips/{t}/group/checklist/{id}/claim(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">🙋 Nhận mang</button>
               </form>
+              <form th:if="${i.canRelease}" th:action="@{/trips/{t}/group/checklist/{id}/release(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">Bỏ nhận</button>
+              </form>
+              <form th:if="${i.canDesignate}" th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
+                <select name="assigneeId" aria-label="Chỉ định người mang" required>
+                  <option value="">Chỉ định người mang…</option>
+                  <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}">An</option>
+                </select>
+                <button class="cn-link" type="submit">Chỉ định</button>
+              </form>
+            </div>
+            <!-- UC093, UC096: creator or Trip Owner (also checked in ChecklistService) -->
+            <div class="cn-tools" th:if="${i.canManage}">
               <details>
                 <summary class="cn-link">Đổi tên</summary>
                 <form th:action="@{/trips/{t}/group/checklist/{id}/rename(t=${tripId},id=${i.id})}" method="post" style="margin-top: 6px;">

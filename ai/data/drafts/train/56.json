@@ -1,0 +1,142 @@
+{
+ "scenario_id": 56,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.4,
+ "itinerary": {
+  "title": "Lịch trình du lịch Hải Phòng 2 ngày 1 đêm: Hành trình tâm linh và văn hóa",
+  "summary": "Hành trình 2 ngày khám phá Hải Phòng dành cho gia đình 2 người lớn và 2 trẻ nhỏ, tập trung vào các điểm đến tâm linh, văn hóa và làng nghề. Lịch trình vừa phải, đảm bảo sự thoải mái và phù hợp với ngân sách 1.800.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá tâm linh và di tích cổ kính tại Lê Chân và Kiến Thụy",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-340",
+      "place_name": "Đình Hàng Kênh",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-305",
+      "place_name": "Đền Nghè",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2241",
+      "place_name": "Nhà hàng Lão Ngư",
+      "estimated_cost": 400000,
+      "reason": "Bữa trưa cho 4 người, giá trung bình (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-2262",
+      "place_name": "Lẩu dê Nhất Ly",
+      "estimated_cost": 450000,
+      "reason": "Bữa tối cho 4 người, giá trung bình (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-634",
+      "place_name": "Khu tưởng niệm Vương triều Mạc",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:15",
+      "end_time": "21:00",
+      "place_id": "VNT-DEST-658",
+      "place_name": "Linh Sơn Viên Giác Tự",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình về Đồ Sơn: Chùa, đền và di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-615",
+      "place_name": "Chùa Tháp Tường Long",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-633",
+      "place_name": "Đền Bà Đế",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2299",
+      "place_name": "Nhà Hàng Tằng Hậu",
+      "estimated_cost": 400000,
+      "reason": "Bữa trưa hải sản cho 4 người, giá trung bình (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-271",
+      "place_name": "Biệt thự Bảo Đại",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-609",
+      "place_name": "Bến nghiêng - Bến tàu không số",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2290",
+      "place_name": "Nhà Hàng Gió Biển",
+      "estimated_cost": 350000,
+      "reason": "Bữa tối cho 4 người, giá trung bình (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1600000,
+  "notes": [
+   "Lịch trình được thiết kế để phù hợp với gia đình có trẻ nhỏ, các điểm đến không quá xa nhau trong mỗi ngày để tiết kiệm thời gian di chuyển. Chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn món ăn và dịch vụ tại nhà hàng. Nên đặt bàn trước tại các nhà hàng nếu đi vào cuối tuần hoặc mùa cao điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

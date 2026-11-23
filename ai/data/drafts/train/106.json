@@ -1,0 +1,121 @@
+{
+ "scenario_id": 106,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 8.9,
+ "itinerary": {
+  "title": "Tour Thiên Nhiên Bắc Ninh Thư Giãn 3 Ngày",
+  "summary": "Chuyến đi 3 ngày khám phá vẻ đẹp thiên nhiên và văn hóa Bắc Ninh, tập trung vào các khu vực có cảnh quan tươi đẹp và không khí trong lành, di chuyển thong thả, phù hợp cho một người yêu thiên nhiên và muốn thư giãn. Ngân sách 2,100,000 VND cho 1 người.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp Sơn Động",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-777",
+      "place_name": "Khu bảo tồn thiên nhiên Tây Yên Tử",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí cho khu bảo tồn thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-714",
+      "place_name": "Đồng Cao Bắc Giang",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí. Chi phí di chuyển và ăn uống tự túc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-356",
+      "place_name": "Nông Dân Quán",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối với các món ăn địa phương đặc sắc. Ước tính chi phí cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hòa mình vào thiên nhiên Lục Nam",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-425",
+      "place_name": "Khu du lịch Suối Mỡ",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí cho khu du lịch. Chi phí di chuyển và ăn uống tự túc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-711",
+      "place_name": "Bản Đá Húc",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí. Chi phí di chuyển và ăn uống tự túc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-361",
+      "place_name": "Nhà hàng Vua Lẩu Rùa Vàng",
+      "estimated_cost": 350000,
+      "reason": "Bữa tối đa dạng món ăn. Ước tính chi phí cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thưởng ngoạn cảnh quan và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-779",
+      "place_name": "Cánh Đồng Hoa Hướng Dương",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí. Chi phí di chuyển và ăn uống tự túc. Mùa hoa có thể thay đổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-774",
+      "place_name": "Thành cổ Xương Giang",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí. Chi phí di chuyển và ăn uống tự túc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-REST-347",
+      "place_name": "Lẩu nấm Thiên Thái",
+      "estimated_cost": 300000,
+      "reason": "Bữa tối với món lẩu nấm đặc trưng. Ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 950000,
+  "notes": [
+   "Lịch trình này tập trung vào thiên nhiên và các điểm tham quan miễn phí vé vào cửa để tối ưu chi phí. Chi phí ước tính cho bữa ăn là 300,000 - 350,000 VND/ngày. Tổng chi phí ước tính là 950,000 VND, nằm trong ngân sách 2,100,000 VND. Cần tính thêm chi phí di chuyển giữa các điểm và chi phí cá nhân khác. Nên kiểm tra giờ mở cửa và tình trạng hoạt động của các địa điểm trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

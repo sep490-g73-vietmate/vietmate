@@ -23,8 +23,8 @@
 
     <section class="ex-hero">
       <div>
-        <p class="ex-hero__kicker">Chi tiêu nhóm</p>
-        <h1 th:text="${book.tripTitle}">Đà Lạt</h1>
+        <p class="ex-hero__kicker">💸 Ví chung của nhóm</p>
+        <h1>Chi tiêu nhóm</h1>
         <p class="ex-hero__meta" th:text="${#lists.size(book.expenses)} + ' khoản chi · ' + ${#lists.size(book.balances)} + ' thành viên'">5 khoản chi · 4 thành viên</p>
       </div>
       <div class="ex-hero__right">
@@ -50,10 +50,12 @@
         <div class="ex-todo__text"><b th:text="${p.payerName}">An</b> báo đã chuyển cho bạn
           <b th:text="${#numbers.formatInteger(p.amount, 1, 'POINT')} + ' đ'">100.000 đ</b></div>
         <div class="ex-tools">
+          <!--/* UC100: only the creditor answers; "Chưa nhận được" asks MSG09 first */-->
           <form th:action="@{/trips/{t}/group/expenses/payments/{id}/confirm(t=${book.tripId},id=${p.id})}" method="post">
-            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Xác nhận đã nhận</button>
+            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Đã nhận</button>
           </form>
-          <form th:action="@{/trips/{t}/group/expenses/payments/{id}/cancel(t=${book.tripId},id=${p.id})}" method="post">
+          <form th:action="@{/trips/{t}/group/expenses/payments/{id}/not-received(t=${book.tripId},id=${p.id})}" method="post"
+                onsubmit="return confirm('Bạn có chắc chắn chưa nhận được khoản này? Người chuyển sẽ được báo để kiểm tra lại.');">
             <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit">Chưa nhận được</button>
           </form>
         </div>
@@ -62,30 +64,27 @@
         <span class="ex-dot ex-dot--bad"></span>
         <div class="ex-todo__text">Bạn cần chuyển cho <b th:text="${s.toName}">Bình</b>
           <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b></div>
-        <form th:action="@{/trips/{t}/group/expenses/payments(t=${book.tripId})}" method="post">
+        <!--/* UC099: only the debtor; MSG09 with the creditor's name and the amount */-->
+        <form th:action="@{/trips/{t}/group/expenses/payments(t=${book.tripId})}" method="post"
+              th:data-confirm="'Bạn có chắc chắn đã chuyển ' + ${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ cho ' + ${s.toName} + '?'"
+              onsubmit="return confirm(this.dataset.confirm);">
           <input type="hidden" name="payeeId" th:value="${s.toId}">
           <input type="hidden" name="amount" th:value="${s.amount}">
-          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Tôi đã trả</button>
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Đã chuyển</button>
         </form>
       </div>
       <div class="ex-todo__row" th:each="s : ${myGets}">
         <span class="ex-dot ex-dot--ok"></span>
         <div class="ex-todo__text"><b th:text="${s.fromName}">An</b> cần chuyển cho bạn
           <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b></div>
-        <form th:action="@{/trips/{t}/group/expenses/payments/received(t=${book.tripId})}" method="post"
-              onsubmit="return confirm('Xác nhận bạn đã nhận đủ số tiền này?');">
-          <input type="hidden" name="payerId" th:value="${s.fromId}">
-          <input type="hidden" name="amount" th:value="${s.amount}">
-          <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit">Tôi đã nhận</button>
-        </form>
+        <!--/* UC100: the creditor confirms after the debtor reports the transfer (UC099) */-->
+        <span class="ex-parts">Chờ người này báo đã chuyển</span>
       </div>
       <div class="ex-todo__row" th:each="p : ${waiting}">
         <span class="ex-dot"></span>
         <div class="ex-todo__text">Đang chờ <b th:text="${p.payeeName}">Bình</b> xác nhận khoản
           <b th:text="${#numbers.formatInteger(p.amount, 1, 'POINT')} + ' đ'">100.000 đ</b></div>
-        <form th:action="@{/trips/{t}/group/expenses/payments/{id}/cancel(t=${book.tripId},id=${p.id})}" method="post">
-          <button class="ex-link ex-link--danger" type="submit">Hủy</button>
-        </form>
+        <span class="ex-tag ex-tag--wait">Chờ xác nhận</span>
       </div>
       <details th:if="${book.myBalance < 0}" class="ex-partial">
         <summary>Trả một phần số tiền</summary>
@@ -150,7 +149,7 @@
                 <div class="ex-tools" th:if="${book.canManage and !e.locked}">
                   <a class="ex-link" th:href="@{/trips/{t}/group/expenses/{id}/edit(t=${book.tripId},id=${e.id})}">Sửa</a>
                   <form th:action="@{/trips/{t}/group/expenses/{id}/delete(t=${book.tripId},id=${e.id})}" method="post"
-                        onsubmit="return confirm('Xóa khoản chi này?');">
+                        onsubmit="return confirm('Bạn có chắc chắn muốn xóa khoản chi này?');">
                     <button class="ex-link ex-link--danger" type="submit">Xóa</button>
                   </form>
                 </div>
@@ -172,9 +171,19 @@
           </div>
         </section>
 
+
+        <section class="ex-box" th:unless="${#lists.isEmpty(book.suggestions)}">
+          <h2>Ai nợ ai 🤝</h2>
+          <p class="ex-sub" style="margin: 0 0 8px;">Chuyển theo các dòng này là cả nhóm hết nợ, ít lần chuyển nhất.</p>
+          <div class="ex-transfer" th:each="s : ${book.suggestions}">
+            <span class="ex-transfer__who"><span class="ex-avatar" th:text="${#strings.substring(s.fromName, 0, 1)}">A</span><b th:text="${s.fromName}">An</b>
+              <span class="ex-transfer__arrow">→</span><span class="ex-avatar" th:text="${#strings.substring(s.toName, 0, 1)}">B</span><b th:text="${s.toName}">Bình</b></span>
+            <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
+          </div>
+        </section>
         <section class="ex-box">
           <h2>Số dư thành viên</h2>
-          <p class="ex-sub" th:if="${book.settled}" style="margin: 0 0 8px;">Mọi người đã cân bằng, không ai nợ ai.</p>
+          <p class="ex-sub" th:if="${book.settled}" style="margin: 0 0 8px;">Mọi khoản nợ đã được tất toán.</p>
           <div class="ex-member" th:each="b : ${book.balances}">
             <span class="ex-avatar" th:text="${#strings.substring(b.name, 0, 1)}">A</span>
             <div class="ex-member__main">
@@ -184,15 +193,6 @@
             </div>
             <b class="ex-member__bal" th:classappend="${b.balance > 0} ? 'ex-pos' : (${b.balance < 0} ? 'ex-neg' : '')"
                th:text="(${b.balance > 0} ? '+' : '') + ${#numbers.formatInteger(b.balance, 1, 'POINT')} + ' đ'">0 đ</b>
-          </div>
-        </section>
-
-        <section class="ex-box" th:unless="${#lists.isEmpty(book.suggestions)}">
-          <h2>Ai chuyển cho ai</h2>
-          <p class="ex-sub" style="margin: 0 0 8px;">Số lần chuyển ít nhất để cả nhóm cân bằng.</p>
-          <div class="ex-transfer" th:each="s : ${book.suggestions}">
-            <span><b th:text="${s.fromName}">An</b> → <b th:text="${s.toName}">Bình</b></span>
-            <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
           </div>
         </section>
 
@@ -213,6 +213,7 @@
       </div>
     </div>
   </div>
+  <a class="ex-fab" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
 </main>
 
 <script>
