@@ -292,18 +292,28 @@ INSERT INTO posts (id, trip_id, author_id, content, status, created_at) VALUES
   (1, 1, 2, 'Hoàng hôn ở Mỹ Khê đẹp không tả nổi 🌅', 'VISIBLE', @today - INTERVAL 40 DAY + INTERVAL 18 HOUR),
   (2, 1, 3, 'Cao lầu Hội An ngon nhất từng ăn!',      'VISIBLE', @today - INTERVAL 38 DAY + INTERVAL 13 HOUR),
   (3, 2, 7, 'Săn mây Cầu Đất thành công ☁️',           'VISIBLE', @today + INTERVAL 7 HOUR),
-  (4, 1, 6, 'Bán tour giá rẻ, inbox ngay!!!',         'HIDDEN',  @today - INTERVAL 37 DAY);
+  (4, 1, 6, 'Bán tour giá rẻ, inbox ngay!!!',         'HIDDEN',  @today - INTERVAL 37 DAY),
+  (5, 3, 4, 'Ảnh mùa hoa tam giác mạch năm ngoái mình chụp ở Lũng Cú, năm nay cả nhóm cùng đi nhé 🌸', 'VISIBLE', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (6, 3, 8, 'Mình đã hỏi chỗ thuê xe máy ở Hà Giang: 150.000 đ / ngày, có mũ và áo mưa. Ai cần thêm gì thì bình luận nhé!', 'VISIBLE', @today - INTERVAL 1 DAY + INTERVAL 9 HOUR);
 
 INSERT INTO photos (trip_id, uploaded_by, post_id, file_path, caption) VALUES
   (1, 2, 1,    'uploads/posts/sample-my-khe.jpg',  'Hoàng hôn Mỹ Khê'),
   (2, 7, 3,    'uploads/posts/sample-cau-dat.jpg', 'Biển mây Cầu Đất'),
-  (1, 3, NULL, 'uploads/posts/sample-hoi-an.jpg',  'Phố cổ về đêm');
+  (1, 3, NULL, 'uploads/posts/sample-hoi-an.jpg',  'Phố cổ về đêm'),
+  (3, 4, 5,    'uploads/posts/sample-tam-giac-mach.jpg', 'Hoa tam giác mạch'),
+  (3, 4, 5,    'uploads/posts/sample-lung-cu.jpg',  'Cột cờ Lũng Cú'),
+  (3, 8, 6,    'uploads/posts/sample-xe-may.jpg',   'Xe máy cho thuê'),
+  (3, 2, NULL, 'uploads/posts/sample-ma-pi-leng.jpg', 'Đèo Mã Pí Lèng');
 
 INSERT INTO comments (post_id, author_id, content, status) VALUES
   (1, 3, 'Ảnh đẹp quá anh ơi!', 'VISIBLE'),
   (1, 5, 'Lần sau đi tiếp nhé.', 'VISIBLE'),
   (2, 2, 'Chuẩn luôn!',          'VISIBLE'),
-  (3, 2, 'Sáng nay lạnh ghê.',   'VISIBLE');
+  (3, 2, 'Sáng nay lạnh ghê.',   'VISIBLE'),
+  (5, 2, 'Đẹp quá, năm nay nhất định phải chụp lại chỗ này!', 'VISIBLE'),
+  (5, 8, 'Hôm đó mình mang máy ảnh nhé.', 'VISIBLE'),
+  (6, 2, 'Ok, mình đăng ký 1 xe.', 'VISIBLE'),
+  (6, 4, 'Cho mình thêm 1 cái áo mưa.', 'VISIBLE');
 
 INSERT INTO messages (trip_id, sender_id, content, created_at) VALUES
   (2, 3, 'Mọi người nhớ dậy lúc 4h45 nhé!',   @today - INTERVAL 1 DAY + INTERVAL 21 HOUR),
