@@ -89,6 +89,33 @@ class TripPublishServiceImplTest {
     }
 
     @Test
+    void anUndatedItineraryNeedsAStartDateAndGetsItsDatesWhenPublished() {
+        Trip t = new Trip();
+        t.setId(TRIP);
+        t.setOwnerId(OWNER);
+        t.setDayCount((byte) 3);
+        t.addDay(new ItineraryDay(1, null));
+        t.addDay(new ItineraryDay(2, null));
+        t.addDay(new ItineraryDay(3, null));
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
+        verified(true);
+
+        assertThatThrownBy(() -> service.publish(TRIP, OWNER, form())).isInstanceOf(ItineraryRuleException.class)
+                .hasMessageContaining("ngày đi");
+
+        when(criteriaService.findOrNew(TRIP)).thenReturn(new TripCriteria(TRIP));
+        PublishForm f = form();
+        LocalDate start = LocalDate.now().plusDays(10);
+        f.setStartDate(start);
+        service.publish(TRIP, OWNER, f);
+
+        assertThat(t.getStartDate()).isEqualTo(start);
+        assertThat(t.getEndDate()).isEqualTo(start.plusDays(2));
+        assertThat(t.getDays()).extracting(ItineraryDay::getDate).containsExactly(start, start.plusDays(1), start.plusDays(2));
+        assertThat(t.isPublished()).isTrue();
+    }
+
+    @Test
     void unverifiedAccountCannotPublish() {
         Trip t = trip(LocalDate.now().plusDays(5));
         when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
@@ -186,8 +213,11 @@ class TripPublishServiceImplTest {
         assertThat(c.getOwnerId()).isEqualTo(OTHER);
         assertThat(c.getStatus()).isEqualTo(TripStatus.DRAFT);
         assertThat(c.getCopiedFromTripId()).isEqualTo(TRIP);
-        assertThat(c.getStartDate()).isEqualTo(LocalDate.now().plusDays(1));
-        assertThat(c.getEndDate()).isEqualTo(LocalDate.now().plusDays(2));
+        // UC050: the copy keeps the number of days but has no travel dates until it is published (UC046)
+        assertThat(c.getStartDate()).isNull();
+        assertThat(c.getEndDate()).isNull();
+        assertThat(c.getDays().get(0).getDate()).isNull();
+        assertThat(c.getDayCount()).isEqualTo(source.getDayCount());
         Activity copied = c.getDays().get(0).getActivities().get(0);
         assertThat(copied.getPlaceName()).isEqualTo("Hồ Xuân Hương");
         assertThat(copied.isLocked()).isFalse();

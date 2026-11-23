@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- SCR-56 Partners: UC151 View Partners, UC155 Review Partner Profile (BR-34). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Đối tác quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box" id="cho-duyet">
+      <h2 th:text="'Hồ sơ chờ duyệt giấy tờ (' + ${#lists.size(toReview)} + ')'">Hồ sơ chờ duyệt</h2>
+      <p class="ad-empty" th:if="${#lists.isEmpty(toReview)}">Không có hồ sơ nào chờ duyệt.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(toReview)}">
+        <tr><th>Đối tác</th><th>Mã số thuế</th><th>Gửi lúc</th><th></th></tr>
+        <tr th:each="p : ${toReview}">
+          <td><b th:text="${p.businessName}">Đối tác</b><br><small th:text="#{${'advertising.type.' + p.businessType.name()}}">Lưu trú</small></td>
+          <td th:text="${p.taxCode}">0123456789</td>
+          <td th:text="${p.createdAt != null} ? ${#temporals.format(p.createdAt, 'HH:mm dd/MM/yyyy')} : ''">10:00</td>
+          <td><a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/admin/advertising/partners/{id}(id=${p.id})}">Xem giấy tờ</a></td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="ad-box">
+      <h2>Đối tác quảng cáo</h2>
+      <p class="ad-empty" th:if="${#lists.isEmpty(partners)}">Chưa có đối tác nào.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(partners)}">
+        <tr><th>Đối tác</th><th>Loại hình</th><th>Số dư ví</th><th>Đã chi</th><th>Chiến dịch</th><th>Giấy tờ</th><th>Trạng thái</th></tr>
+        <tr th:each="r : ${partners}" th:with="p=${r.partner}">
+          <td><a th:href="@{/admin/advertising/partners/{id}(id=${p.id})}"><b th:text="${p.businessName}">Đối tác</b></a><br>
+              <small th:text="${p.contactEmail} + ' · ' + ${p.phoneNumber}">email</small></td>
+          <td th:text="#{${'advertising.type.' + p.businessType.name()}}">Lưu trú</td>
+          <td class="ads-money" th:text="${#numbers.formatInteger(p.walletBalance, 1, 'POINT')} + ' đ'">0 đ</td>
+          <td class="ads-money" th:text="${#numbers.formatInteger(r.spent, 1, 'POINT')} + ' đ'">0 đ</td>
+          <td th:text="${r.activeCampaigns} + ' hoạt động / ' + ${r.campaigns}">1 / 2</td>
+          <td><span class="ad-tag" th:classappend="${p.approved} ? 'ad-tag--ok' : (${p.verificationStatus.name() == 'REJECTED'} ? 'ad-tag--bad' : 'ad-tag--warn')"
+                    th:text="#{${'advertising.verification.' + p.verificationStatus.name()}}">Đã duyệt</span></td>
+          <td><span class="ad-tag" th:classappend="${p.status.name() == 'ACTIVE'} ? 'ad-tag--ok' : 'ad-tag--bad'"
+                    th:text="#{${'advertising.partner.' + p.status.name()}}">Đang hoạt động</span></td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

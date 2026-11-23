@@ -70,7 +70,7 @@ class DashboardControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("upcomingCount", 1))
                 .andExpect(model().attribute("completedCount", 1L))
-                .andExpect(content().string(containsString("Xin chào, Trần Bình")))
+                .andExpect(content().string(containsString("Trần Bình</em> 👋")))
                 .andExpect(content().string(containsString("Đà Lạt sắp tới")))
                 .andExpect(content().string(not(containsString("Huế đã xong"))))
                 .andExpect(content().string(containsString("/itineraries/10")))

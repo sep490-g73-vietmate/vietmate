@@ -38,6 +38,9 @@ final class ItineraryViews {
         }
         return new ItineraryView(t.getId(), t.getTitle(), t.getDescription(), t.getDestination(), t.getStartDate(), t.getEndDate(),
                 t.getBudget(), t.getPartySize(), t.getTravelStyle(), t.getInterests(), t.getStatus(), t.isPublished(),
-                canEdit, total, days);
+                canEdit, total, days,
+                t.getDayCount() == null ? Math.max(1, days.size()) : t.getDayCount(),
+                t.getNightCount() == null ? Math.max(0, days.size() - 1) : t.getNightCount(),
+                t.getBudgetMin(), t.getBudgetMax());
     }
 }

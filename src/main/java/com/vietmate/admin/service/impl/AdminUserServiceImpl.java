@@ -41,14 +41,17 @@ public class AdminUserServiceImpl implements AdminUserService {
     private static final int DEFAULT_PERIOD = 30;
 
     private final AdminUserQuery userQuery;
+    private final AccountLockMailer mailer;
     private final AdminStatsQuery statsQuery;
     private final ViolationReportRepository reportRepository;
 
     public AdminUserServiceImpl(AdminUserQuery userQuery, AdminStatsQuery statsQuery,
-                                ViolationReportRepository reportRepository) {
+                                ViolationReportRepository reportRepository,
+                                AccountLockMailer mailer) {
         this.userQuery = userQuery;
         this.statsQuery = statsQuery;
         this.reportRepository = reportRepository;
+        this.mailer = mailer;
     }
 
     @Override
@@ -157,6 +160,9 @@ public class AdminUserServiceImpl implements AdminUserService {
     @Transactional
     public void lock(Long adminId, Long userId, String reason) {
         String r = reason == null ? "" : reason.trim();
+        if (r.isEmpty()) {
+            throw new AdminRuleException("Vui lòng nhập lý do khóa tài khoản.");   // MSG02: the reason is required
+        }
         if (r.length() < 5 || r.length() > 500) {
             throw new AdminRuleException("Lý do khóa phải dài từ 5 đến 500 ký tự.");
         }
@@ -171,6 +177,7 @@ public class AdminUserServiceImpl implements AdminUserService {
             throw new AdminRuleException("Tài khoản này đã bị khóa.");
         }
         userQuery.lock(userId, r);
+        mailer.locked(user, r);   // GBR-06: from now on the login is refused with MSG20
         log.info("Admin {} locked user {}: {}", adminId, userId, r);
     }
 
@@ -182,6 +189,7 @@ public class AdminUserServiceImpl implements AdminUserService {
             throw new AdminRuleException("Tài khoản này không bị khóa.");
         }
         userQuery.unlock(userId);
+        mailer.unlocked(user);
         log.info("Admin {} unlocked user {}", adminId, userId);
     }
 

@@ -23,8 +23,12 @@ public interface TripMemberService {
     /** UC064: the owner rejects a suggestion; the member who suggested is told. */
     void rejectSuggestion(Long tripId, Long suggestionId, Long ownerId);
 
-    /** UC065: a member leaves the trip; the Trip Owner leaves only through the new-owner vote (GBR-11, UC066). */
-    void leave(Long tripId, Long userId);
+    /**
+     * UC065: a member leaves the trip. The Trip Owner does not leave directly: a new-owner vote opens instead (BR-11, UC066).
+     *
+     * @return true when the user has left, false when a new-owner vote was opened
+     */
+    boolean leave(Long tripId, Long userId);
 
     /** UC111: the Trip Owner removes a member. */
     void remove(Long tripId, Long memberUserId, Long ownerId);

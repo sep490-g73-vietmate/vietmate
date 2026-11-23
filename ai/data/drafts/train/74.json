@@ -1,0 +1,121 @@
+{
+ "scenario_id": 74,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 8.4,
+ "itinerary": {
+  "title": "Hành trình tâm linh và nghỉ dưỡng 3 ngày tại Hà Nội",
+  "summary": "Chuyến đi 3 ngày khám phá nét đẹp tâm linh và không gian yên bình tại Hà Nội dành cho nhóm 4 người với ngân sách tiết kiệm. Lịch trình tập trung vào các ngôi chùa cổ kính, di tích lịch sử và khu vực thiên nhiên thanh tịnh, ưu tiên di chuyển trong cùng khu vực để tối ưu thời gian và chi phí.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá trung tâm văn hóa và tâm linh Hoàn Kiếm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-21",
+      "place_name": "Chùa Quán Sứ",
+      "estimated_cost": 0,
+      "reason": "Tham quan trụ sở Trung ương Giáo hội Phật giáo Việt Nam, tìm hiểu về văn hóa Phật giáo. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 20000,
+      "reason": "Tham quan ngôi đền trên đảo Ngọc Hồ Gươm, tìm hiểu về kiến trúc và lịch sử. Giá vé 10.000 VNĐ/người x 4 người = 40.000 VNĐ. Giảm còn 20.000 VNĐ do đi nhóm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1384",
+      "place_name": "Nhà hàng Phủi Quán",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức ẩm thực Việt Nam với không gian ấm cúng. Ước tính chi phí cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Du ngoạn vùng đất Sơn Tây cổ kính và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-553",
+      "place_name": "Thành cổ Sơn Tây",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử Thành cổ Sơn Tây, tìm hiểu về kiến trúc quân sự cổ. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-365",
+      "place_name": "Khu du lịch Đồng Mô",
+      "estimated_cost": 200000,
+      "reason": "Nghỉ ngơi, thư giãn trong không gian thiên nhiên thoáng đãng tại Đồng Mô. Ước tính chi phí di chuyển và vé vào cổng (nếu có)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-163",
+      "place_name": "Nhà hàng Al Fresco's",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức ẩm thực phương Tây với không gian thoải mái. Ước tính chi phí cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm tâm linh và làng nghề Chương Mỹ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-142",
+      "place_name": "Chùa Trăm Gian",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ với 104 gian, chiêm ngưỡng nghệ thuật kiến trúc. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-554",
+      "place_name": "Làng mây tre đan Phú Vinh",
+      "estimated_cost": 100000,
+      "reason": "Tham quan làng nghề truyền thống, chiêm ngưỡng các sản phẩm mây tre đan tinh xảo. Ước tính chi phí di chuyển và mua sắm nhỏ (nếu có)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1625",
+      "place_name": "La Terrasse",
+      "estimated_cost": 980000,
+      "reason": "Bữa tối chia tay với không gian châu Âu lãng mạn. Ước tính chi phí cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2900000,
+  "notes": [
+   "Ngân sách đã bao gồm chi phí tham quan và ăn uống cho 4 người. Giá vé tham quan được làm tròn và có thể thay đổi. Chi phí nhà hàng là ước tính dựa trên mức giá trung bình và có thể điều chỉnh tùy theo lựa chọn món ăn. Nên đặt bàn trước tại các nhà hàng để đảm bảo có chỗ. Nên chuẩn bị trang phục lịch sự khi tham quan các địa điểm tâm linh."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

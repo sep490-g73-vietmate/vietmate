@@ -1,0 +1,115 @@
+{
+ "scenario_id": 98,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.0,
+ "itinerary": {
+  "title": "Lịch trình du lịch Hà Nội 2 ngày: Thiên nhiên, Lịch sử và Nghỉ dưỡng",
+  "summary": "Lịch trình được thiết kế cho gia đình 2 người lớn và 2 trẻ nhỏ, tập trung vào trải nghiệm thiên nhiên, khám phá lịch sử và thư giãn tại Hà Nội. Các hoạt động được sắp xếp thong thả, tránh di chuyển nhiều giữa các khu vực để đảm bảo sức khỏe và sự thoải mái cho cả gia đình. Tổng chi phí ước tính nằm trong ngân sách 9 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Ba Vì: Thiên nhiên và Thư giãn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 240000,
+      "reason": "Giá vé vào cửa (60.000 VND/người lớn, 20.000 VND/trẻ em). Gia đình có thể đi dạo, hít thở không khí trong lành, ngắm cảnh thiên nhiên hùng vĩ. Phù hợp cho hoạt động nhẹ nhàng, thư giãn."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-284",
+      "place_name": "Khu du lịch sinh thái Thác Đa",
+      "estimated_cost": 200000,
+      "reason": "Giá vé vào cửa (50.000 VND/người lớn, trẻ em có thể miễn phí hoặc giảm giá). Thăm quan thác nước, tận hưởng không gian yên tĩnh, hòa mình vào thiên nhiên. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1401",
+      "place_name": "Nhà hàng Hải Cảng",
+      "estimated_cost": 1500000,
+      "reason": "Nhà hàng sang trọng, thích hợp cho bữa trưa gia đình sau khi tham quan Ba Vì. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-1629",
+      "place_name": "Nhà hàng Jade Moon",
+      "estimated_cost": 1800000,
+      "reason": "Nhà hàng có view đẹp, không gian sang trọng, thích hợp cho bữa tối gia đình. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản và Văn hóa Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí. Địa điểm lịch sử quan trọng, không gian rộng rãi, thoáng đãng."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 100000,
+      "reason": "Giá vé vào cửa (25.000 VND/người lớn, trẻ em thường miễn phí). Tìm hiểu về cuộc đời và sự nghiệp của Chủ tịch Hồ Chí Minh. Đã điều chỉnh thời gian kết thúc để phù hợp với buổi sáng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1435",
+      "place_name": "Nhà hàng Botanica",
+      "estimated_cost": 1200000,
+      "reason": "Nhà hàng phong cách Á – Âu, phù hợp cho bữa trưa gia đình. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 100000,
+      "reason": "Giá vé vào cửa (25.000 VND/người lớn, trẻ em thường miễn phí). Khám phá kho tàng di sản văn hóa nghệ thuật Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-1639",
+      "place_name": "Bò King Beefsteak",
+      "estimated_cost": 1500000,
+      "reason": "Thưởng thức bít tết, món ăn được nhiều trẻ em yêu thích. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6640000,
+  "notes": [
+   "Lịch trình được thiết kế để di chuyển thong thả, tập trung vào trải nghiệm chất lượng thay vì số lượng địa điểm. Chi phí ước tính cho các nhà hàng có thể thay đổi tùy thuộc vào lựa chọn món ăn. Vui lòng kiểm tra giờ mở cửa chính xác của các địa điểm trước khi đến. Nên đặt bàn trước tại các nhà hàng để tránh chờ đợi."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

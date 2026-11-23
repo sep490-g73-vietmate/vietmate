@@ -17,6 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.client.ExpectedCount.once;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
@@ -156,5 +157,67 @@ class AiModelClientTest {
         assertThat(ranked).hasSize(1);
         assertThat(ranked.get(0).placeId()).isEqualTo("dl_02");
         assertThat(ranked.get(0).reason()).contains("Đang mở cửa");
+    }
+
+    @Test
+    void generateItineraryCallsOpenRouterFirstWhenOpenRouterKeyIsConfigured() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String planJson = """
+                {"title":"Đà Lạt OpenRouter","summary":"Lịch trình qua OpenRouter","days":[{"day":1,"theme":"Ngày 1","activities":[{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mở đầu"}]}],"total_estimated_cost":0,"notes":[]}
+                """;
+        String openRouterResponse = "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":"
+                + new ObjectMapper().valueToTree(planJson) + "}}]}";
+
+        server.expect(once(), requestTo(AiModelClient.OPENROUTER_CHAT_URL))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Bearer test-or-key"))
+                .andRespond(withSuccess(openRouterResponse, MediaType.APPLICATION_JSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "test-or-key", "google/gemini-2.5-flash",
+                "test-gemini-key", "gemini-3.8-flash", "", "", "", "vietmate-itinerary", 60);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        assertThat(plan.title()).isEqualTo("Đà Lạt OpenRouter");
+        assertThat(plan.days()).hasSize(1);
+        assertThat(plan.days().get(0).activities().get(0).placeId()).isEqualTo("dl_01");
+        server.verify();
+    }
+
+    @Test
+    void chatWithRetryFallsBackToGeminiWhenOpenRouterFails() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String planJson = """
+                {"title":"Đà Lạt Fallback","summary":"Fallback Gemini","days":[{"day":1,"theme":"Ngày 1","activities":[{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mở đầu"}]}],"total_estimated_cost":0,"notes":[]}
+                """;
+        String geminiResponse = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
+                + new ObjectMapper().valueToTree(planJson) + "}]}}]}";
+
+        // OpenRouter primary & fallback models both fail with 503
+        server.expect(once(), requestTo(AiModelClient.OPENROUTER_CHAT_URL))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(once(), requestTo(AiModelClient.OPENROUTER_CHAT_URL))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+
+        // Falls back to Gemini direct API
+        server.expect(once(), requestTo(startsWith(AiModelClient.GEMINI_BASE_URL + "/models/gemini-3.8-flash:generateContent")))
+                .andExpect(header("x-goog-api-key", "test-gemini-key"))
+                .andRespond(withSuccess(geminiResponse, MediaType.APPLICATION_JSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "test-or-key", "google/gemini-2.5-flash",
+                "test-gemini-key", "gemini-3.8-flash", "", "", "", "vietmate-itinerary", 60);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        assertThat(plan.title()).isEqualTo("Đà Lạt Fallback");
+        server.verify();
     }
 }

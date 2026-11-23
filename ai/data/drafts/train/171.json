@@ -1,0 +1,88 @@
+{
+ "scenario_id": 171,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 13.1,
+ "itinerary": {
+  "title": "Khám phá Đồng Tháp: Làng nghề và Văn hóa",
+  "summary": "Hành trình 2 ngày khám phá vẻ đẹp văn hóa và làng nghề truyền thống của Đồng Tháp, phù hợp cho gia đình có người lớn tuổi. Lịch trình được thiết kế thong thả, kết hợp tham quan các điểm di tích lịch sử, làng hoa và thưởng thức ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn Làng hoa Sa Đéc và Kiến trúc Cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-688",
+      "place_name": "Làng hoa Sa Đéc",
+      "estimated_cost": 300000,
+      "reason": "Vé tham quan làng hoa cho 3 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1040",
+      "place_name": "Nhà cổ Huỳnh Thủy Lê",
+      "estimated_cost": 150000,
+      "reason": "Vé tham quan nhà cổ cho 3 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-744",
+      "place_name": "Quán Tin Tin",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối cho 3 người với các món lẩu nướng theo mức giá trung bình của quán."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản Văn hóa và Thiên nhiên Xứ sen",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1045",
+      "place_name": "Khu du lịch Văn hóa Phương Nam - Nam Phương Linh Từ",
+      "estimated_cost": 450000,
+      "reason": "Vé tham quan và trải nghiệm văn hóa cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-146",
+      "place_name": "Khu di tích cụ Phó bảng Nguyễn Sinh Sắc",
+      "estimated_cost": 150000,
+      "reason": "Vé tham quan khu di tích cho 3 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-742",
+      "place_name": "Nhà Hàng Hoàng Thành Sân Vườn",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối hải sản cho 3 người theo mức giá trung bình của quán."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2850000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan gần nhau để tiết kiệm thời gian di chuyển. Nên thuê xe riêng để tiện di chuyển giữa các điểm, đặc biệt khi đi cùng người lớn tuổi. Các chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn của du khách."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": null
+ }
+}

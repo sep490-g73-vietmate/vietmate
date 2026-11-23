@@ -1,0 +1,97 @@
+{
+ "scenario_id": 163,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.7,
+ "itinerary": {
+  "title": "Khám phá Đắk Lắk cho gia đình 2 ngày",
+  "summary": "Hành trình 2 ngày khám phá vẻ đẹp thiên nhiên và văn hóa của Đắk Lắk, tập trung vào các điểm tham quan tại Buôn Đôn và Buôn Ma Thuột, với chi phí hợp lý cho gia đình 2 người lớn và 2 trẻ nhỏ.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và thiên nhiên Buôn Đôn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-60",
+      "place_name": "Buôn Đôn",
+      "estimated_cost": 200000,
+      "reason": "Vé tham quan cho 4 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-11",
+      "place_name": "Vườn quốc gia Yok Đôn",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan và các hoạt động nhẹ nhàng cho 4 người (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1997",
+      "place_name": "Quán hải sản tươi sống Khánh Hà",
+      "estimated_cost": 1500000,
+      "reason": "Bữa tối hải sản cho 4 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tìm hiểu văn hóa Buôn Ma Thuột",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1060",
+      "place_name": "Bảo tàng Đắk Lắk",
+      "estimated_cost": 200000,
+      "reason": "Vé tham quan cho 4 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:30",
+      "place_id": "VNT-REST-1999",
+      "place_name": "Phố Mì cay SEOUL",
+      "estimated_cost": 800000,
+      "reason": "Bữa trưa cho 4 người theo price_range."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-356",
+      "place_name": "Buôn Ako Dhong",
+      "estimated_cost": 200000,
+      "reason": "Tham quan buôn làng, chi phí giao lưu (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2008",
+      "place_name": "Nhà hàng Hoàng Nam",
+      "estimated_cost": 2000000,
+      "reason": "Bữa tối cho 4 người theo price_range."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 5300000,
+  "notes": [
+   "Lưu ý: Lịch trình này tập trung vào các điểm tham quan chính. Có thể điều chỉnh thời gian linh hoạt tùy theo tình hình thực tế và sở thích của gia đình. Chi phí ước tính có thể thay đổi."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": null
+ }
+}

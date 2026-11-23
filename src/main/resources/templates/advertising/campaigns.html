@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- SCR-48 My Campaigns: UC137 View My Campaigns, UC139 Pause, Resume or Cancel Campaign (BR-30). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Chiến dịch quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('ads')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style th:replace="~{advertising/fragments/partner :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav th:replace="~{advertising/fragments/partner :: nav('campaigns')}"></nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="it-head"><div><h1>Chiến dịch quảng cáo</h1><p class="it-sub" th:text="${partner.businessName}">Đối tác</p></div>
+      <a class="vm-btn vm-btn--primary" th:if="${partner.active}" th:href="@{/campaigns/new}">+ Tạo chiến dịch</a></div>
+
+    <div class="pa-stats">
+      <div class="pa-stat pa-stat--hero"><span>Số dư ví</span><b th:text="${#numbers.formatInteger(partner.walletBalance, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="pa-stat" th:each="p : ${prices}"><span th:text="#{${'advertising.placement.' + p.placement}}">Vị trí</span>
+        <b th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</b><span>mỗi lượt nhấp hợp lệ</span></div>
+    </div>
+    <div class="vm-alert vm-alert--error" th:unless="${partner.active}" style="margin-bottom: 16px;"><span>Tài khoản đối tác đang bị khóa: các chiến dịch bị tạm ngưng, bạn chưa tạo hoặc chạy lại được chiến dịch. Số dư ví vẫn được giữ.</span></div>
+
+    <section class="it-box">
+      <p class="it-sub" th:if="${#lists.isEmpty(rows)}">Bạn chưa có chiến dịch nào. Nạp tiền vào ví rồi tạo chiến dịch đầu tiên.</p>
+      <table class="pa-table" th:unless="${#lists.isEmpty(rows)}">
+        <tr><th>Chiến dịch</th><th>Vị trí</th><th class="num">Ngân sách ngày</th><th class="num">Đã chi</th><th>Trạng thái</th><th></th></tr>
+        <tr th:each="r : ${rows}" th:with="c=${r.campaign}">
+          <td><a th:href="@{/campaigns/{id}(id=${c.id})}"><b th:text="${c.name}">Tên</b></a>
+              <span class="pa-reason" th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' – ' + (${c.endDate != null} ? ${#temporals.format(c.endDate, 'dd/MM/yyyy')} : 'không giới hạn')
+                       + ' · ' + ${r.approvedBanners} + '/' + ${r.banners} + ' banner đã duyệt'">ngày</span></td>
+          <td><span th:text="#{${'advertising.placement.' + c.placement}}">Vị trí</span>
+              <span class="pa-reason" th:text="${c.targetProvince != null} ? ${c.targetProvince} : 'Toàn quốc'">Toàn quốc</span></td>
+          <td class="num" th:text="${#numbers.formatInteger(c.dailyBudget, 1, 'POINT')} + ' đ'">50.000 đ</td>
+          <td class="num"><span th:text="${#numbers.formatInteger(c.spentTotal, 1, 'POINT')} + ' đ'">0 đ</span>
+              <span class="pa-reason" th:if="${c.totalBudget != null}" th:text="'/ ' + ${#numbers.formatInteger(c.totalBudget, 1, 'POINT')} + ' đ'">/ tổng</span></td>
+          <td><span class="pa-st" th:classappend="'pa-st--' + ${c.status.name()}" th:text="#{${'advertising.campaign.' + c.status.name()}}">Đang hoạt động</span>
+              <span class="pa-reason" th:if="${c.status.name() == 'ACTIVE'}" th:text="${r.state.label()}">Đang chạy</span>
+              <span class="pa-reason" th:if="${c.suspendedReason != null}" th:text="${c.suspendedReason}">Lý do</span>
+              <span class="pa-reason" th:if="${r.pendingBanners > 0}" th:text="${r.pendingBanners} + ' banner chờ duyệt'">chờ duyệt</span></td>
+          <td><div class="pa-actions">
+            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/campaigns/{id}(id=${c.id})}">Thống kê</a>
+            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${c.status.name() != 'CANCELLED'}" th:href="@{/campaigns/{id}/edit(id=${c.id})}">Sửa</a>
+            <form th:if="${c.status.name() == 'ACTIVE'}" th:action="@{/campaigns/{id}/pause(id=${c.id})}" method="post"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tạm dừng</button></form>
+            <form th:if="${c.status.name() == 'PAUSED'}" th:action="@{/campaigns/{id}/resume(id=${c.id})}" method="post"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chạy lại</button></form>
+            <form th:if="${c.status.name() != 'CANCELLED'}" th:action="@{/campaigns/{id}/cancel(id=${c.id})}" method="post"
+                  onsubmit="return confirm('Hủy chiến dịch này? Tiền còn lại vẫn ở trong ví để dùng cho chiến dịch khác.');">
+              <button class="vm-btn vm-btn--danger vm-btn--sm" type="submit">Hủy</button></form>
+          </div></td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

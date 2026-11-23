@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- SCR-01 Landing Page (UC006). Redone W10-3.16 (supervisor 08/11: livelier home page; Bắc 12/11: intro first,
      then "create your own trip", then the other parts). Owner: Bắc. -->
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/main :: head('Lập kế hoạch du lịch cùng nhóm')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('home')}"></header>
@@ -146,7 +146,7 @@
           <a class="ld-btn-main" th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng của bạn</a>
           <a class="ld-btn-ghost" th:href="@{/discover}">Khám phá chuyến đi →</a>
         </div>
-        <p class="ld-hero__note">Miễn phí. Chưa có tài khoản? Bạn đăng ký nhanh rồi quay lại đúng trang tạo chuyến đi.</p>
+        <p class="ld-hero__note" sec:authorize="!isAuthenticated()">Miễn phí. Chưa có tài khoản? Bạn đăng ký nhanh rồi quay lại đúng trang tạo chuyến đi.</p>
         <form class="ld-search" th:action="@{/discover}" method="get" role="search">
           <input name="q" placeholder="Bạn muốn đi đâu? Đà Lạt, Hội An, Hà Giang…" aria-label="Điểm đến">
           <button type="submit">Tìm chuyến</button>
@@ -258,6 +258,9 @@
       </div>
     </div>
   </section>
+
+  <!-- Advertising (BR-30): nationwide home-page campaigns, labelled as advertising -->
+  <th:block th:replace="~{advertising/fragments/slot :: home}"></th:block>
 
   <!-- 5. Destinations -->
   <section th:unless="${#lists.isEmpty(stats.topProvinces)}">

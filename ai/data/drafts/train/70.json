@@ -1,0 +1,121 @@
+{
+ "scenario_id": 70,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.8,
+ "itinerary": {
+  "title": "Hành trình khám phá Quảng Trị 3 ngày cho gia đình",
+  "summary": "Chuyến đi 3 ngày khám phá các di tích lịch sử, bảo tàng và cảnh quan thiên nhiên tại Quảng Trị, kết hợp thưởng thức ẩm thực địa phương. Lịch trình được thiết kế để gia đình có trẻ nhỏ có thể đi lại thong thả, tránh mệt mỏi, phù hợp với ngân sách cao và sở thích bảo tàng của gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tìm hiểu lịch sử và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-984",
+      "place_name": "Nhà lưu niệm Đại tướng Võ Nguyên Giáp",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-78",
+      "place_name": "Nghĩa trang liệt sĩ Trường Sơn",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí. Đây là nghĩa trang liệt sĩ quốc gia lớn nhất."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2556",
+      "place_name": "Nhà hàng Tân Châu",
+      "estimated_cost": 800000,
+      "reason": "Ước tính chi phí cho bữa tối gia đình 4 người tại nhà hàng có tiếng tại Quảng Trị."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá thiên nhiên kỳ vĩ và di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-426",
+      "place_name": "Động Thiên Đường",
+      "estimated_cost": 1200000,
+      "reason": "Vé vào cửa cho 2 người lớn (2 x 250.000) + vé cho 2 trẻ em (2 x 125.000) + chi phí xe điện (ước tính 400.000)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-272",
+      "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan Cầu Hiền Lương, Bến Hải cho 4 người (ước tính 100.000/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-661",
+      "place_name": "Nhà hàng Như Ý",
+      "estimated_cost": 900000,
+      "reason": "Ước tính chi phí cho bữa tối gia đình 4 người tại nhà hàng có không gian yên tĩnh, đồ ăn ngon."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm biển và thư giãn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-136",
+      "place_name": "Bãi biển Cửa Tùng",
+      "estimated_cost": 0,
+      "reason": "Vé vào cửa miễn phí. Tận hưởng không khí biển trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-443",
+      "place_name": "Địa đạo Vịnh Mốc",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan Địa đạo Vịnh Mốc cho 4 người (ước tính 100.000/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-665",
+      "place_name": "Nhà hàng Đại Dương",
+      "estimated_cost": 1000000,
+      "reason": "Ước tính chi phí cho bữa tối chia tay gia đình 4 người, thưởng thức hải sản bên sông Nhật Lệ."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4700000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan lịch sử, bảo tàng và thiên nhiên. Các nhà hàng được chọn có đánh giá tốt và không gian phù hợp cho gia đình. Chi phí ước tính đã bao gồm vé tham quan và bữa ăn, chưa bao gồm chi phí di chuyển giữa các địa điểm. Gia đình có thể điều chỉnh thời gian linh hoạt tùy theo sức khỏe và sở thích của trẻ nhỏ. Nên đặt vé và nhà hàng trước, đặc biệt vào mùa cao điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

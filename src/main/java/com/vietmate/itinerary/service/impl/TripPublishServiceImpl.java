@@ -48,6 +48,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         permissionService.requireOwner(tripId, userId);
         Trip trip = load(tripId);
         PublishForm f = new PublishForm();
+        f.setStartDate(trip.getStartDate());
         TripCriteria c = criteriaService.find(tripId).orElse(null);
         if (c == null) {
             f.setTravelStyle(trip.getTravelStyle());
@@ -75,8 +76,16 @@ public class TripPublishServiceImpl implements TripPublishService {
         if (!currentUserService.brief(userId).verified()) {
             throw new ItineraryRuleException("Chỉ tài khoản đã xác minh danh tính mới được công khai chuyến đi.");
         }
-        if (trip.getStatus() == TripStatus.COMPLETED || !trip.getStartDate().isAfter(LocalDate.now())) {
+        if (trip.getStatus() == TripStatus.COMPLETED || trip.getStatus() == TripStatus.ONGOING) {
             throw new ItineraryRuleException("Chỉ công khai được chuyến đi chưa bắt đầu.");
+        }
+        // UC046 steps 2, 4, 5: the travel dates are fixed here; a start date is required and must be in the future
+        LocalDate start = f.getStartDate() != null ? f.getStartDate() : trip.getStartDate();
+        if (start == null) {
+            throw new ItineraryRuleException("Vui lòng chọn ngày đi để công khai chuyến đi.");
+        }
+        if (!start.isAfter(LocalDate.now())) {
+            throw new ItineraryRuleException("Ngày đi phải sau hôm nay; chỉ công khai được chuyến đi chưa bắt đầu.");
         }
         if (f.getMinAge() != null && f.getMaxAge() != null && f.getMaxAge() < f.getMinAge()) {
             throw new ItineraryRuleException("Tuổi tối đa phải lớn hơn hoặc bằng tuổi tối thiểu.");
@@ -94,6 +103,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         c.setInterests(f.getInterests() == null || f.getInterests().isBlank() ? null : f.getInterests().trim());
         c.setTravelStyle(f.getTravelStyle() == null ? null : f.getTravelStyle().name());
         criteriaService.save(c);
+        fixDates(trip, start);
         if (trip.getStatus() == TripStatus.DRAFT) {
             trip.setStatus(TripStatus.UPCOMING);   // DR-52: published itineraries are trips and never return to DRAFT
         }
@@ -132,23 +142,23 @@ public class TripPublishServiceImpl implements TripPublishService {
         if (!source.isPublished() && !permissionService.isActiveMember(tripId, userId)) {
             throw new AccessDeniedException("Trip " + tripId + " cannot be copied by user " + userId);
         }
-        LocalDate tomorrow = LocalDate.now().plusDays(1);
-        LocalDate start = source.getStartDate().isBefore(tomorrow) ? tomorrow : source.getStartDate();
-        long shift = start.toEpochDay() - source.getStartDate().toEpochDay();
+        // UC050: the copy is a new itinerary without travel dates (fixed later when it is published, UC046)
         Trip copy = new Trip();
         copy.setOwnerId(userId);
         copy.setTitle(limit(source.getTitle() + " (bản sao)", 150));
         copy.setDescription(source.getDescription());
         copy.setDestination(source.getDestination());
-        copy.setStartDate(start);
-        copy.setEndDate(source.getEndDate().plusDays(shift));
+        copy.setDayCount(source.getDayCount() == null ? (byte) Math.max(1, source.getDays().size()) : source.getDayCount());
+        copy.setNightCount(source.getNightCount());
+        copy.setBudgetMin(source.getBudgetMin());
+        copy.setBudgetMax(source.getBudgetMax());
         copy.setBudget(source.getBudget());
         copy.setPartySize(source.getPartySize());
         copy.setInterests(source.getInterests());
         copy.setTravelStyle(source.getTravelStyle());
         copy.setCopiedFromTripId(source.getId());
         for (ItineraryDay d : source.getDays()) {
-            ItineraryDay day = new ItineraryDay(d.getDayNumber(), d.getDate().plusDays(shift));
+            ItineraryDay day = new ItineraryDay(d.getDayNumber(), null);
             day.setNote(d.getNote());
             copy.addDay(day);
             for (Activity a : d.getActivities()) {
@@ -175,6 +185,16 @@ public class TripPublishServiceImpl implements TripPublishService {
         c.setDetails(a.getDetails());
         c.setReason(a.getReason());
         return c;
+    }
+
+    /** The trip gets its travel dates: end = start + days - 1 and day n = start + n - 1 (DR-08). */
+    private static void fixDates(Trip trip, LocalDate start) {
+        int days = trip.getDayCount() == null ? Math.max(1, trip.getDays().size()) : trip.getDayCount();
+        trip.setStartDate(start);
+        trip.setEndDate(start.plusDays(days - 1L));
+        for (ItineraryDay d : trip.getDays()) {
+            d.setDate(start.plusDays(d.getDayNumber() - 1L));
+        }
     }
 
     private static String limit(String s, int max) {

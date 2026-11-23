@@ -1,54 +1,78 @@
 <!DOCTYPE html>
-<!-- UC12 Manage My Itineraries – list and manual creation. Owner: Bắc. -->
+<!-- UC012 Manage My Itineraries – list of own itineraries and trips the user takes part in. Owner: Bắc.
+     W10-3.19 (Bắc 13/11): gradient hero, status tabs filtered in the browser, trip cards (itinerary/fragments/cards). -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Lịch trình của tôi')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('itineraries')}"></header>
-<style th:replace="~{itinerary/fragments/style :: style}"></style>
 
-<main class="vm-main" style="padding: 24px 0 48px;">
-  <div class="vm-container">
-    <nav class="vm-breadcrumb">
-      <a th:href="@{/dashboard}">Bảng điều khiển</a>
-      <span class="vm-breadcrumb__sep">/</span>
-      <span class="vm-breadcrumb__curr">Lịch trình của tôi</span>
-    </nav>
-
-    <div class="it-head">
+<main class="vm-main pg" th:with="today=${T(java.time.LocalDate).now()}">
+  <section class="pg-hero pg-hero--violet">
+    <div class="vm-container pg-hero__row">
       <div>
-        <h1>Lịch trình của tôi</h1>
-        <p class="it-sub">Lịch trình bạn tạo và các chuyến đi bạn đang tham gia.</p>
+        <span class="pg-pill" th:text="'🗂️ ' + ${#lists.size(itineraries)} + ' lịch trình'">🗂️ 6 lịch trình</span>
+        <h1>Lịch trình <em>của tôi</em></h1>
+        <p>Những chuyến bạn tự lên kế hoạch và các chuyến bạn đang tham gia cùng mọi người.</p>
       </div>
-      <div class="it-tools">
-        <a class="vm-btn vm-btn--secondary" th:href="@{/invitations}">Lời mời của tôi</a>
-        <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
+      <div class="pg-actions">
+        <a class="pg-btn" th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
+        <a class="pg-btn pg-btn--ghost" th:href="@{/invitations}">💌 Lời mời của tôi</a>
       </div>
     </div>
+    <div th:replace="~{common/fragments/page :: wave}"></div>
+  </section>
 
+  <div class="vm-container pg-body">
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-
-    <p class="it-empty" th:if="${#lists.isEmpty(itineraries)}">Bạn chưa có lịch trình nào. Hãy tạo lịch trình đầu tiên.</p>
-    <div class="it-grid">
-      <a class="it-card it-card--trip" th:each="i : ${itineraries}" th:href="@{/itineraries/{id}(id=${i.id})}">
-        <span class="it-card__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(i.destination.hashCode(), 6)}"><b th:text="${i.destination}">Đà Lạt</b></span>
-        <span class="it-tag" th:classappend="${i.status.name() == 'DRAFT'} ? 'it-tag--muted'" th:text="#{${'itinerary.status.' + i.status}}">Nháp</span>
-        <span class="it-tag" th:if="${i.published}">Công khai</span>
-        <span class="it-tag it-tag--muted" th:unless="${i.owner}">Thành viên</span>
-        <h3 th:text="${i.title}">Đà Lạt</h3>
-        <div class="it-meta">
-          <span th:text="${#temporals.format(i.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</span>
-          <span th:text="${i.dayCount()} + ' ngày'">3 ngày</span>
-        </div>
-        <div class="vm-price" th:if="${i.budget != null}">
-          <b th:text="${#numbers.formatInteger(i.perPerson(), 1, 'POINT')} + ' đ'">2.400.000 đ</b><span>/ người</span>
-          <small th:text="'Cả nhóm ' + ${i.partySize} + ' người: ' + ${#numbers.formatInteger(i.budget, 1, 'POINT')} + ' đ'">Cả nhóm 5 người: 12.000.000 đ</small>
-        </div>
-      </a>
+    <div class="pg-empty" th:if="${#lists.isEmpty(itineraries)}" style="margin-top: 20px;">
+      <div class="pg-empty__ico">🧳</div>
+      <h3>Bạn chưa có lịch trình nào</h3>
+      <p>Bắt đầu bằng một điểm đến, VietMate giúp bạn xếp từng ngày và kiểm tra tính khả thi.</p>
+      <div class="pg-actions">
+        <a class="pg-btn pg-btn--blue" th:href="@{/itineraries/new}">✈ Tạo lịch trình đầu tiên</a>
+        <a class="vm-btn vm-btn--ghost" th:href="@{/discover}">Tham gia chuyến công khai</a>
+      </div>
     </div>
+
+    <th:block th:unless="${#lists.isEmpty(itineraries)}">
+      <div class="pg-sec">
+        <div class="pg-tabs" id="itTabs" role="tablist">
+          <button type="button" class="on" data-f="all">Tất cả <small th:text="${#lists.size(itineraries)}">6</small></button>
+          <button type="button" data-f="active">Sắp đi &amp; đang đi <small th:text="${#lists.size(itineraries.?[status.name() == 'UPCOMING' or status.name() == 'ONGOING'])}">2</small></button>
+          <button type="button" data-f="DRAFT">Bản nháp <small th:text="${#lists.size(itineraries.?[status.name() == 'DRAFT'])}">3</small></button>
+          <button type="button" data-f="COMPLETED">Đã đi <small th:text="${#lists.size(itineraries.?[status.name() == 'COMPLETED'])}">1</small></button>
+          <button type="button" data-f="member">Tôi tham gia <small th:text="${#lists.size(itineraries.?[!owner])}">1</small></button>
+        </div>
+      </div>
+      <div class="pg-grid" id="itGrid">
+        <th:block th:each="i : ${itineraries}"><a th:replace="~{itinerary/fragments/cards :: trip(${i}, ${today})}"></a></th:block>
+      </div>
+      <p class="pg-empty" id="itNone" style="padding: 20px; display: none;">Không có lịch trình nào trong mục này.</p>
+    </th:block>
   </div>
 </main>
+
+<script>
+  (function () {
+    var tabs = document.getElementById('itTabs');
+    if (!tabs) return;
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      tabs.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      var f = b.getAttribute('data-f'), shown = 0;
+      document.querySelectorAll('#itGrid .tc').forEach(function (c) {
+        var s = c.getAttribute('data-status'), owner = c.getAttribute('data-owner') === 'true';
+        var ok = f === 'all' || (f === 'active' && (s === 'UPCOMING' || s === 'ONGOING')) || f === s || (f === 'member' && !owner);
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      document.getElementById('itNone').style.display = shown ? 'none' : '';
+    });
+  })();
+</script>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 </body>

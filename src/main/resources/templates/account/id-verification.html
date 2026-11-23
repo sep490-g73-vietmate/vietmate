@@ -1,105 +1,140 @@
 <!DOCTYPE html>
-<!-- SCR-44 Submit ID Verification – UC017 (GBR-17). Coded by Bắc (Week08 task 2.4); layout follows the iteration 1 mockup "Xác Minh Danh Tính" (4 states). -->
+<!-- SCR-44 Submit ID Verification – UC017 (BR-17). Coded by Bắc; 19/11 youth refresh: 3 steps with photo preview and a status timeline. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Xác minh danh tính')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('account')}"></header>
 <style>
-  .idv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-  .idv-head h1 { margin: 0; font-size: 24px; }
-  .idv-head p { margin: 4px 0 0; color: var(--vm-text-2); font-size: 14px; }
-  .idv-state { padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--vm-surface-alt); color: var(--vm-text-2); white-space: nowrap; }
-  .idv-state--pending { background: #fef3c7; color: #92400e; }
-  .idv-state--approved { background: #dcfce7; color: #166534; }
-  .idv-state--rejected { background: #fee2e2; color: #991b1b; }
-  .idv-note { margin: 20px 0; padding: 12px 16px; border-radius: 10px; background: var(--vm-surface-alt); font-size: 14px; color: var(--vm-text-2); }
-  .idv-note b { color: var(--vm-primary); }
-  .idv-box { padding: 16px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
-  .idv-box--pending { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
-  .idv-box--approved { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
-  .idv-box--rejected { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+  .idv { padding: 26px; border-radius: 22px; background: #fff; box-shadow: 0 10px 30px rgba(15,23,42,.06); }
+  .idv-hero { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 22px; border-radius: 18px; color: #fff;
+              background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 60%, #a855f7 100%); }
+  .idv-hero h1 { margin: 0; font-size: 24px; }
+  .idv-hero p { margin: 6px 0 0; opacity: .92; font-size: 14px; max-width: 520px; }
+  .idv-shield { font-size: 42px; line-height: 1; }
+  .idv-state { padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.22); white-space: nowrap; }
+  .idv-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .idv-perk { padding: 14px; border-radius: 14px; background: #f6f7fb; font-size: 13px; color: var(--vm-text-2); }
+  .idv-perk b { display: block; font-size: 14px; color: var(--vm-text); margin: 4px 0 2px; }
+  .idv-line { display: flex; gap: 0; margin: 22px 0 8px; list-style: none; padding: 0; }
+  .idv-line li { flex: 1; text-align: center; position: relative; font-size: 13px; color: var(--vm-text-3); }
+  .idv-line li::before { content: ""; position: absolute; top: 15px; left: -50%; width: 100%; height: 3px; background: #e5e7eb; z-index: 0; }
+  .idv-line li:first-child::before { display: none; }
+  .idv-line li i { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e5e7eb; color: #6b7280; font-style: normal; font-weight: 700; margin-bottom: 6px; }
+  .idv-line li.is-done i { background: #22c55e; color: #fff; }
+  .idv-line li.is-done::before, .idv-line li.is-now::before { background: #22c55e; }
+  .idv-line li.is-now i { background: var(--vm-accent, #ff7a59); color: #fff; box-shadow: 0 0 0 5px rgba(255,122,89,.18); }
+  .idv-line li.is-bad i { background: #ef4444; color: #fff; }
+  .idv-line li.is-now, .idv-line li.is-done, .idv-line li.is-bad { color: var(--vm-text); font-weight: 600; }
+  .idv-box { padding: 16px 18px; border-radius: 16px; margin: 16px 0; font-size: 14px; }
+  .idv-box--pending { background: #fffbeb; color: #92400e; }
+  .idv-box--approved { background: #f0fdf4; color: #166534; }
+  .idv-box--rejected { background: #fef2f2; color: #991b1b; }
   .idv-box p { margin: 4px 0 0; }
-  .idv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 720px) { .idv-grid { grid-template-columns: 1fr; } }
-  .idv-card { border: 1px solid var(--vm-border); border-radius: 12px; padding: 16px; background: var(--vm-bg); }
-  .idv-card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; }
-  .idv-card h3 small { font-weight: 500; color: var(--vm-text-3); font-size: 12px; }
-  .idv-card .idv-hint { margin: 4px 0 12px; font-size: 13px; color: var(--vm-text-3); }
-  .idv-drop { border: 1px dashed var(--vm-border); border-radius: 10px; background: var(--vm-surface); padding: 24px 12px; text-align: center; }
-  .idv-drop input { max-width: 100%; }
-  .idv-tip { margin: 10px 0 0; font-size: 12px; color: var(--vm-text-3); }
-  .idv-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+  .idv-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .idv-step { border-radius: 18px; padding: 16px; background: #f6f7fb; }
+  .idv-step h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
+  .idv-step h3 span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--vm-accent, #ff7a59); color: #fff; font-size: 12px; }
+  .idv-step p { margin: 0 0 10px; font-size: 13px; color: var(--vm-text-3); }
+  .idv-pick { position: relative; display: grid; place-items: center; text-align: center; min-height: 170px; border-radius: 14px; border: 2px dashed #cbd5e1;
+              background: #fff; cursor: pointer; overflow: hidden; transition: border-color .2s; }
+  .idv-pick:hover { border-color: var(--vm-accent, #ff7a59); }
+  .idv-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .idv-pick img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  .idv-pick.has-img img { display: block; }
+  .idv-pick.has-img .idv-pick__ph { display: none; }
+  .idv-pick__ph { font-size: 13px; color: var(--vm-text-3); padding: 12px; }
+  .idv-pick__ph b { display: block; font-size: 30px; margin-bottom: 6px; }
+  .idv-ok { margin-top: 8px; font-size: 12px; color: #16a34a; min-height: 16px; }
+  .idv-tips { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: var(--vm-text-3); }
+  .idv-safe { margin-top: 16px; padding: 12px 16px; border-radius: 14px; background: #eef2ff; color: #3730a3; font-size: 13px; }
+  .idv-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  @media (max-width: 720px) {
+    .idv { padding: 16px; } .idv-steps, .idv-perks { grid-template-columns: 1fr; }
+    .idv-actions .vm-btn { flex: 1; justify-content: center; }
+  }
 </style>
 
-<main class="vm-main" style="padding: 24px 0 48px; background:var(--vm-bg);">
+<main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
     <div class="vm-account-layout">
       <div th:replace="~{layout/main :: accountNav('verification')}"></div>
 
       <div class="vm-account-content">
-        <nav class="vm-breadcrumb">
-          <a th:href="@{/account/profile}">Cài đặt tài khoản</a>
-          <span class="vm-breadcrumb__sep">/</span>
-          <span class="vm-breadcrumb__curr">Xác minh danh tính</span>
-        </nav>
-
-        <div class="vm-card" style="padding: 24px; max-width: none;">
-          <div class="idv-head">
-            <div>
-              <h1>Xác minh danh tính</h1>
-              <p>Tài khoản đã xác minh mới được công khai chuyến đi để tìm bạn đồng hành.</p>
+        <div class="idv"
+             th:with="pending=${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'PENDING'},
+                      rejected=${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'REJECTED'}">
+          <div class="idv-hero">
+            <div style="display:flex; gap:14px; align-items:center;">
+              <div class="idv-shield" aria-hidden="true">🛡️</div>
+              <div>
+                <h1>Xác minh danh tính</h1>
+                <p>Chỉ mất 1 phút. Có tích xanh, bạn công khai chuyến đi và rủ bạn đồng hành dễ hơn nhiều.</p>
+              </div>
             </div>
-            <span class="idv-state idv-state--approved" th:if="${status.verified}">Trạng thái: Đã duyệt</span>
-            <span class="idv-state idv-state--pending"
-                  th:if="${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'PENDING'}">Trạng thái: Đang chờ duyệt</span>
-            <span class="idv-state idv-state--rejected"
-                  th:if="${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'REJECTED'}">Trạng thái: Bị từ chối</span>
+            <span class="idv-state" th:if="${status.verified}">Trạng thái: Đã duyệt ✓</span>
+            <span class="idv-state" th:if="${pending}">Trạng thái: Đang chờ duyệt</span>
+            <span class="idv-state" th:if="${rejected}">Trạng thái: Bị từ chối</span>
             <span class="idv-state" th:if="${!status.verified and status.latestStatus == null}">Trạng thái: Chưa gửi</span>
           </div>
 
-          <div class="idv-note"><b>Bảo mật thông tin:</b> ảnh chỉ dùng để quản trị viên kiểm tra và sẽ bị xóa sau khi duyệt.</div>
+          <ol class="idv-line" aria-label="Tiến trình xác minh">
+            <li th:class="${status.latestStatus == null and !status.verified} ? 'is-now' : 'is-done'"><i>1</i><br>Gửi ảnh</li>
+            <li th:class="${pending} ? 'is-now' : (${status.verified or rejected} ? 'is-done' : '')"><i>2</i><br>Quản trị viên xem</li>
+            <li th:class="${status.verified} ? 'is-done' : (${rejected} ? 'is-bad' : '')"><i th:text="${rejected} ? '!' : '3'">3</i><br>
+              <span th:text="${rejected} ? 'Cần gửi lại' : 'Có tích xanh'">Có tích xanh</span></li>
+          </ol>
 
-          <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
-          <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+          <div class="vm-alert vm-alert--success" th:if="${successMessage != null}"><span th:text="${successMessage}">OK</span></div>
+          <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-top: 12px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
           <div class="idv-box idv-box--approved" th:if="${status.verified}">
-            <strong>Tài khoản của bạn đã được xác minh.</strong>
-            <p>Hồ sơ hiển thị huy hiệu đã xác minh và bạn được công khai chuyến đi.</p>
+            <strong>🎉 Tài khoản của bạn đã được xác minh.</strong>
+            <p>Hồ sơ có huy hiệu đã xác minh, giờ bạn có thể công khai chuyến đi để tìm bạn đồng hành.</p>
           </div>
-          <div class="idv-box idv-box--pending"
-               th:if="${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'PENDING'}">
-            <strong>Yêu cầu đang chờ quản trị viên xem xét.</strong>
-            <p th:text="'Đã gửi lúc ' + ${#temporals.format(status.submittedAt, 'HH:mm dd/MM/yyyy')} + '.'">Đã gửi lúc 10:00 29/10/2026.</p>
+          <div class="idv-box idv-box--pending" th:if="${pending}">
+            <strong>⏳ Ảnh đã tới tay quản trị viên.</strong>
+            <p th:text="'Gửi lúc ' + ${#temporals.format(status.submittedAt, 'HH:mm dd/MM/yyyy')} + '. Có kết quả, VietMate sẽ báo cho bạn ngay.'">Gửi lúc 10:00 29/10/2026.</p>
           </div>
-          <div class="idv-box idv-box--rejected"
-               th:if="${!status.verified and status.latestStatus != null and status.latestStatus.name() == 'REJECTED'}">
-            <strong>Yêu cầu trước chưa được duyệt.</strong>
+          <div class="idv-box idv-box--rejected" th:if="${rejected}">
+            <strong>Ảnh lần trước chưa đạt.</strong>
             <p th:text="'Lý do: ' + ${status.rejectReason}">Lý do: ảnh mờ.</p>
-            <p>Bạn có thể gửi lại ảnh mới bên dưới.</p>
+            <p>Chụp lại theo mẹo bên dưới rồi gửi lại nhé.</p>
+          </div>
+
+          <div class="idv-perks" th:if="${!status.verified and !pending}">
+            <div class="idv-perk">✅<b>Tích xanh trên hồ sơ</b>Mọi người tin bạn hơn khi xin vào chuyến.</div>
+            <div class="idv-perk">🌏<b>Công khai chuyến đi</b>Mở chuyến để tìm bạn đồng hành.</div>
+            <div class="idv-perk">🔒<b>Ảnh được xóa</b>Ảnh chỉ để duyệt, xóa ngay sau khi xong.</div>
           </div>
 
           <form th:if="${status.canSubmit()}" th:action="@{/id-verifications}" method="post" enctype="multipart/form-data">
-            <div class="idv-grid">
-              <div class="idv-card">
-                <h3>Ảnh căn cước công dân <small>Mặt trước</small></h3>
-                <p class="idv-hint">JPG hoặc PNG, tối đa 5 MB</p>
-                <div class="idv-drop">
+            <div class="idv-steps">
+              <div class="idv-step">
+                <h3><span>1</span> Mặt trước căn cước</h3>
+                <p>JPG hoặc PNG, tối đa 5 MB</p>
+                <label class="idv-pick">
                   <input id="idCard" type="file" name="idCard" accept=".jpg,.jpeg,.png" required aria-label="Ảnh mặt trước căn cước công dân">
-                </div>
-                <p class="idv-tip">Chụp góc chính diện, thông tin rõ nét, không bị lóa sáng.</p>
+                  <img alt="Xem trước ảnh căn cước">
+                  <span class="idv-pick__ph"><b>🪪</b>Bấm để chụp hoặc chọn ảnh</span>
+                </label>
+                <div class="idv-ok" aria-live="polite"></div>
+                <ul class="idv-tips"><li>Đặt thẻ nằm gọn trong khung, chụp thẳng</li><li>Chữ rõ, không lóa đèn</li></ul>
               </div>
-              <div class="idv-card">
-                <h3>Ảnh chân dung của bạn <small>Chính diện</small></h3>
-                <p class="idv-hint">JPG hoặc PNG, tối đa 5 MB</p>
-                <div class="idv-drop">
+              <div class="idv-step">
+                <h3><span>2</span> Ảnh chân dung</h3>
+                <p>JPG hoặc PNG, tối đa 5 MB</p>
+                <label class="idv-pick">
                   <input id="portrait" type="file" name="portrait" accept=".jpg,.jpeg,.png" required aria-label="Ảnh chân dung">
-                </div>
-                <p class="idv-tip">Chụp rõ mặt, không đeo kính râm hoặc khẩu trang, đủ ánh sáng.</p>
+                  <img alt="Xem trước ảnh chân dung">
+                  <span class="idv-pick__ph"><b>🤳</b>Bấm để chụp selfie hoặc chọn ảnh</span>
+                </label>
+                <div class="idv-ok" aria-live="polite"></div>
+                <ul class="idv-tips"><li>Nhìn thẳng, đủ sáng</li><li>Không đeo kính râm, khẩu trang</li></ul>
               </div>
             </div>
             <div class="idv-actions">
-              <a class="vm-btn vm-btn--secondary" th:href="@{/account/profile}">Hủy bỏ</a>
-              <button class="vm-btn vm-btn--primary" type="submit">Gửi xác minh</button>
+              <a class="vm-btn vm-btn--secondary" th:href="@{/account/profile}">Để sau</a>
+              <button class="vm-btn vm-btn--accent" type="submit">🚀 Gửi xác minh</button>
             </div>
           </form>
         </div>
@@ -109,5 +144,17 @@
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+  document.querySelectorAll('.idv-pick input[type=file]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var box = inp.closest('.idv-pick'), ok = box.parentNode.querySelector('.idv-ok'), f = inp.files && inp.files[0];
+      if (!f) { box.classList.remove('has-img'); ok.textContent = ''; return; }
+      if (f.size > 5 * 1024 * 1024) { ok.style.color = '#dc2626'; ok.textContent = 'Ảnh lớn hơn 5 MB, chọn ảnh khác nhé.'; return; }
+      box.querySelector('img').src = URL.createObjectURL(f);
+      box.classList.add('has-img');
+      ok.style.color = ''; ok.textContent = '✓ ' + f.name;
+    });
+  });
+</script>
 </body>
 </html>

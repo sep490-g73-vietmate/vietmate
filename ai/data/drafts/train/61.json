@@ -1,0 +1,139 @@
+{
+ "scenario_id": 61,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 8.3,
+ "itinerary": {
+  "title": "Hành trình khám phá ẩm thực và văn hóa Thanh Hóa",
+  "summary": "Chuyến đi 3 ngày 1 người khám phá các điểm đến văn hóa và ẩm thực đặc sắc tại Thanh Hóa, tập trung chủ yếu tại Sầm Sơn và Pù Luông, với ngân sách 900.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá biển Sầm Sơn và ẩm thực địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-22",
+      "place_name": "Bãi biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan, ngắm cảnh biển Sầm Sơn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-86",
+      "place_name": "Hòn Trống Mái",
+      "estimated_cost": 0,
+      "reason": "Tham quan danh thắng Hòn Trống Mái, tìm hiểu truyền thuyết."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức hải sản tươi ngon tại nhà hàng nổi tiếng (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình về Pù Luông - Thiên nhiên và văn hóa Thái",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1211",
+      "place_name": "BẢN KHO MƯỜNG",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp nguyên sơ và văn hóa dân tộc Thái tại Bản Kho Mường."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1234",
+      "place_name": "ĐIỂM DU LỊCH CỘNG ĐỒNG BẢN BÁNG",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm văn hóa cộng đồng, ngắm cảnh thiên nhiên Pù Luông."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-801",
+      "place_name": "Nhà hàng Quy Sơn",
+      "estimated_cost": 350000,
+      "reason": "Thưởng thức ẩm thực địa phương và các món ăn đặc sản biển (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Tìm hiểu lịch sử và văn hóa tâm linh Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1245",
+      "place_name": "ĐỀN ĐỘC CƯỚC",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa tâm linh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1248",
+      "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-1247",
+      "place_name": "ĐỀN BÀ TRIỀU",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1253",
+      "place_name": "KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử Đảng bộ Sầm Sơn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-950",
+      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức hải sản và các món ăn đặc trưng của biển Sầm Sơn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Chi phí ước tính cho bữa ăn có thể thay đổi tùy thuộc vào lựa chọn món ăn và nhà hàng. Nên kiểm tra giá trước khi gọi món. Lịch trình có thể điều chỉnh tùy theo sở thích và tình hình thực tế."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

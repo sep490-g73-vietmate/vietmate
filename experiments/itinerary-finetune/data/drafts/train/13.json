@@ -1,0 +1,114 @@
+{
+ "scenario_id": 13,
+ "model": "gemini-3.5-flash",
+ "seconds": 36.3,
+ "itinerary": {
+  "title": "Hành trình nghỉ dưỡng thong thả Vĩnh Long - Bến Tre 2 ngày 1 đêm",
+  "summary": "Chuyến du lịch 2 ngày 1 đêm dành cho cặp đôi muốn tìm kiếm sự yên bình, thư thái với nhịp sống sông nước miền Tây. Hành trình kết hợp tham quan các cù lao, khu sinh thái hoài cổ và thưởng thức ẩm thực đặc sản trong không gian xanh mát.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá sông nước cù lao và không gian sinh thái yên bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-515",
+      "place_name": "Cù Lao An Bình và Bình Hòa Phước",
+      "estimated_cost": "200000 VND",
+      "reason": "Không gian sông nước trong lành, thích hợp cho cặp đôi đi dạo thong thả, tận hưởng cảnh quan thiên nhiên bình yên (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1588",
+      "place_name": "Nhà hàng Sông Nước Miền Tây",
+      "estimated_cost": "400000 VND",
+      "reason": "Dùng bữa trưa tại nhà hàng ven sông lợp mái lá thoáng mát, không khí thư thái (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1079",
+      "place_name": "Khu du lịch Làng bè",
+      "estimated_cost": "150000 VND",
+      "reason": "Khu sinh thái rợp bóng dừa mát mẻ, thích hợp nghỉ ngơi nhẹ nhàng, chụp ảnh kỉ niệm (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1584",
+      "place_name": "Nhà hàng Làng bè",
+      "estimated_cost": "450000 VND",
+      "reason": "Thưởng thức bữa tối không gian miệt vườn rợp bóng dừa ấm cúng và lãng mạn cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nét đẹp hoài cổ và thiên nhiên miệt vườn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1074",
+      "place_name": "Khu Sinh thái Nhà Xưa",
+      "estimated_cost": "100000 VND",
+      "reason": "Đến thăm căn nhà cổ nhuốm màu thời gian hòa cùng vườn cây cảnh yên tĩnh, tĩnh lặng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-1598",
+      "place_name": "Nhà hàng Mai Vàng",
+      "estimated_cost": "400000 VND",
+      "reason": "Nhà hàng phong cách sân vườn rộng rãi, tránh xa ồn ào phố thị để ăn trưa thư giãn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1078",
+      "place_name": "Khu du lịch Lan Vương",
+      "estimated_cost": "200000 VND",
+      "reason": "Dạo quanh không gian xanh mát, tận hưởng không khí trong lành miền quê trước khi kết thúc chuyến đi (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1609",
+      "place_name": "Nhà hàng ẩm thực Nắng Biển",
+      "estimated_cost": "500000 VND",
+      "reason": "Thưởng thức hải sản và đặc sản miền Tây nhẹ nhàng trong không gian thoáng đãng trước khi trở về (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": "2400000 VND",
+  "notes": "Lịch trình được thiết kế giãn khoảng cách giữa các điểm đến để di chuyển thong thả, không tốn sức. Chi phí ước tính đã bao gồm vé tham quan và ăn uống cho 2 người."
+ },
+ "errors": [
+  "day 1 VNT-DEST-515: estimated_cost 200000 VND",
+  "day 1 VNT-REST-1588: estimated_cost 400000 VND",
+  "day 1 VNT-DEST-1079: estimated_cost 150000 VND",
+  "day 1 VNT-REST-1584: estimated_cost 450000 VND",
+  "day 2 VNT-DEST-1074: estimated_cost 100000 VND",
+  "day 2 VNT-REST-1598: estimated_cost 400000 VND",
+  "day 2 VNT-DEST-1078: estimated_cost 200000 VND",
+  "day 2 VNT-REST-1609: estimated_cost 500000 VND",
+  "total_estimated_cost 2400000 VND"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

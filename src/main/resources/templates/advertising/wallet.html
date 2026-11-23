@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<!-- SCR-50 Wallet: UC141 Top Up Wallet, UC142 Report Bank Transfer, UC143 View Wallet Transactions (BR-27, BR-28, MSG106, MSG107). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Ví quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('ads')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style th:replace="~{advertising/fragments/partner :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav th:replace="~{advertising/fragments/partner :: nav('wallet')}"></nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <th:block th:with="p=${w.partner}">
+    <div class="it-head"><div><h1>Ví quảng cáo</h1><p class="it-sub" th:text="${p.businessName}">Đối tác</p></div>
+      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/wallet/transactions.csv}">Xuất giao dịch 30 ngày (CSV)</a></div>
+
+    <div class="pa-stats">
+      <div class="pa-stat pa-stat--hero"><span>Số dư</span><b th:text="${#numbers.formatInteger(p.walletBalance, 1, 'POINT')} + ' đ'">0 đ</b>
+        <span th:if="${w.cheapestPrice != null}" th:text="'Đủ khoảng ' + ${w.clicksLeft} + ' lượt nhấp'">clicks</span></div>
+    </div>
+    <p class="pa-note">Tiền trong ví chỉ dùng để trả phí lượt nhấp hợp lệ; không rút ra tiền mặt. Hủy chiến dịch thì tiền vẫn ở trong ví.</p>
+
+    <div class="it-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <section class="it-box">
+        <h2>Nạp tiền</h2>
+        <form class="it-form" th:if="${p.active}" th:action="@{/wallet/top-ups}" method="post">
+          <div class="it-wide"><label for="amount">Số tiền (tối thiểu 200.000 đ)</label>
+            <input id="amount" name="amount" type="number" min="200000" step="1000" value="500000" required list="amounts">
+            <datalist id="amounts"><option value="500000"><option value="1000000"><option value="2000000"></datalist></div>
+          <div class="it-wide"><button class="vm-btn vm-btn--primary" type="submit">Tạo yêu cầu nạp tiền</button></div>
+        </form>
+        <p th:unless="${p.active}" class="vm-alert vm-alert--error">Tài khoản đối tác đang bị khóa nên chưa nạp thêm được.</p>
+        <div class="pa-bank" style="margin-top: 12px;">
+          <div>Chuyển khoản tới: <b th:text="${w.bank.name}">Ngân hàng</b> · STK <b th:text="${w.bank.accountNumber}">0123</b> · <b th:text="${w.bank.accountName}">Tên</b></div>
+          <div class="pa-note" style="margin: 6px 0 0;">Nội dung chuyển khoản phải có đúng mã nạp (ví dụ <b>VM NAP 000123</b>) để Admin đối chiếu sao kê. Ví được cộng số tiền thực nhận sau khi Admin duyệt.</div>
+        </div>
+      </section>
+
+      <section class="it-box">
+        <h2>Các lần nạp</h2>
+        <p class="it-sub" th:if="${#lists.isEmpty(w.topUps)}">Chưa có lần nạp nào.</p>
+        <div th:each="t : ${w.topUps}" style="border-top: 1px solid var(--vm-border); padding: 10px 0;">
+          <div class="pa-actions" style="justify-content: space-between;">
+            <div><b class="code" th:text="${t.transferCode}">VM NAP 000001</b> ·
+              <span th:text="${#numbers.formatInteger(t.receivedAmount != null ? t.receivedAmount : t.amount, 1, 'POINT')} + ' đ'">500.000 đ</span></div>
+            <span class="pa-st" th:classappend="${t.status.name() == 'APPROVED'} ? 'pa-st--ok' : (${t.status.name() == 'REJECTED'} ? 'pa-st--bad' : (${t.status.name() == 'PENDING'} ? 'pa-st--warn' : ''))"
+                  th:text="${t.status.name() == 'PENDING' and t.reported} ? #{advertising.topup.REPORTED} : #{${'advertising.topup.' + t.status.name()}}">Chờ</span>
+          </div>
+          <span class="pa-reason" th:if="${t.rejectReason != null}" th:text="'Lý do: ' + ${t.rejectReason}">Lý do</span>
+          <span class="pa-reason" th:if="${t.reported}" th:text="'Mã giao dịch ' + ${t.bankReference} + ' · ' + ${#temporals.format(t.transferredAt, 'HH:mm dd/MM/yyyy')}">đã báo</span>
+          <th:block th:if="${t.status.name() == 'PENDING'}">
+            <form class="it-form" th:action="@{/wallet/top-ups/{id}/transfer(id=${t.id})}" method="post" enctype="multipart/form-data" style="margin-top: 8px;">
+              <div><label>Mã giao dịch ngân hàng</label><input name="bankReference" maxlength="50" required th:value="${t.bankReference}"></div>
+              <div><label>Thời điểm chuyển</label><input name="transferredAt" type="datetime-local" required
+                   th:value="${t.transferredAt != null} ? ${#temporals.format(t.transferredAt, 'yyyy-MM-dd''T''HH:mm')} : ''"></div>
+              <div><label>Ảnh biên lai (không bắt buộc)</label><input name="receipt" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="pa-actions it-wide"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit" th:text="${t.reported} ? 'Cập nhật thông tin chuyển khoản' : 'Báo đã chuyển khoản'">Báo</button></div>
+            </form>
+            <form th:action="@{/wallet/top-ups/{id}/cancel(id=${t.id})}" method="post"><button class="it-link" type="submit">Hủy yêu cầu</button></form>
+          </th:block>
+        </div>
+      </section>
+    </div>
+
+    <section class="it-box">
+      <h2>Giao dịch ví gần nhất</h2>
+      <p class="it-sub" th:if="${#lists.isEmpty(w.transactions)}">Chưa có giao dịch.</p>
+      <table class="pa-table" th:unless="${#lists.isEmpty(w.transactions)}">
+        <tr><th>Thời điểm</th><th>Loại</th><th class="num">Số tiền</th><th class="num">Số dư sau</th><th>Ghi chú</th></tr>
+        <tr th:each="t : ${w.transactions}">
+          <td th:text="${#temporals.format(t.createdAt, 'HH:mm dd/MM/yyyy')}">10:00</td>
+          <td th:text="#{${'advertising.tx.' + t.type.name()}}">Nạp tiền</td>
+          <td class="num" th:style="${t.amount.signum() > 0} ? 'color:#166534' : 'color:#991b1b'" th:text="(${t.amount.signum() > 0} ? '+' : '') + ${#numbers.formatInteger(t.amount, 1, 'POINT')} + ' đ'">+0 đ</td>
+          <td class="num" th:text="${#numbers.formatInteger(t.balanceAfter, 1, 'POINT')} + ' đ'">0 đ</td>
+          <td th:text="${t.note}">—</td>
+        </tr>
+      </table>
+    </section>
+    </th:block>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

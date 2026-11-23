@@ -1,0 +1,106 @@
+{
+ "scenario_id": 44,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 6.9,
+ "itinerary": {
+  "title": "Lịch trình 2 ngày khám phá Đồng Tháp: Làng nghề, Yên tĩnh và Ẩm thực địa phương",
+  "summary": "Lịch trình 2 ngày 1 đêm tại Đồng Tháp, tập trung vào trải nghiệm làng nghề truyền thống, không gian yên bình và ẩm thực địa phương đặc sắc, phù hợp cho du khách muốn đi thong thả và thư giãn. Tổng chi phí ước tính trong ngân sách 1.400.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Văn hóa và Sinh thái Đồng Tháp Mười",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-186",
+      "place_name": "Xẻo Quýt - khu di tích lịch sử - sinh thái rừng tràm",
+      "estimated_cost": 20000,
+      "reason": "Giá vé tham quan (ước tính) cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-744",
+      "place_name": "Quán Tin Tin",
+      "estimated_cost": 100000,
+      "reason": "Quán ăn địa phương, giá cả phải chăng (ước tính) cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1042",
+      "place_name": "Khu du lịch sinh thái Gáo Giồng",
+      "estimated_cost": 30000,
+      "reason": "Giá vé tham quan (ước tính) cho 1 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-740",
+      "place_name": "Lẩu & Nướng 1992 Chilli Queen",
+      "estimated_cost": 250000,
+      "reason": "Nhà hàng có không gian đẹp, đồ ăn ngon, phù hợp cho bữa tối (ước tính) cho 1 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thưởng ngoạn Hoa và Di tích Lịch sử Sa Đéc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-688",
+      "place_name": "Làng hoa Sa Đéc",
+      "estimated_cost": 30000,
+      "reason": "Giá vé tham quan (ước tính) cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-741",
+      "place_name": "Ngõ Vàng Anh",
+      "estimated_cost": 100000,
+      "reason": "Quán ăn vặt địa phương, giá cả phải chăng (ước tính) cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1040",
+      "place_name": "Nhà cổ Huỳnh Thủy Lê",
+      "estimated_cost": 20000,
+      "reason": "Giá vé tham quan (ước tính) cho 1 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-1043",
+      "place_name": "Chùa Phước Kiển (Chùa Lá Sen)",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa không mất phí."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 550000,
+  "notes": [
+   "Lịch trình này đã được thiết kế để đảm bảo không di chuyển quá nhiều giữa các khu vực trong một ngày, giúp du khách có trải nghiệm thong thả và thoải mái. Các chi phí nhà hàng chỉ là ước tính dựa trên mức giá trung bình cho 1 người. Du khách nên kiểm tra giờ mở cửa và giá vé chính xác trước khi khởi hành."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

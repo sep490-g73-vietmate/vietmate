@@ -39,9 +39,9 @@ class CustomAuthenticationSuccessHandlerTest {
     }
 
     @Test
-    void travelerLandsOnExploreTrips() throws Exception {
+    void travelerLandsOnTheHomePage() throws Exception {
         signIn("ROLE_TRAVELER");
-        assertThat(response.getRedirectedUrl()).isEqualTo("/discover");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/");
     }
 
     @Test
@@ -62,7 +62,7 @@ class CustomAuthenticationSuccessHandlerTest {
 
         response = new MockHttpServletResponse();
         signIn("ROLE_TRAVELER");
-        assertThat(response.getRedirectedUrl()).isEqualTo("/discover");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/");
     }
 
     @Test

@@ -1,0 +1,97 @@
+{
+ "scenario_id": 97,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Nghệ An 2 ngày",
+  "summary": "Chuyến đi 2 ngày 1 đêm tại Nghệ An dành cho gia đình 2 người lớn và 2 trẻ nhỏ, tập trung vào văn hóa và thiên nhiên, với ngân sách thấp, đi lại thong thả. Lịch trình bao gồm thăm các di tích lịch sử gắn liền với Chủ tịch Hồ Chí Minh và khám phá cảnh quan thiên nhiên tươi đẹp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn Làng Sen và Bãi biển Cửa Lò",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê nội Chủ tịch Hồ Chí Minh, tìm hiểu lịch sử. Giá vé miễn phí cho khách tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1351",
+      "place_name": "Nhà hàng Lam Giang",
+      "estimated_cost": 600000,
+      "reason": "Ăn trưa tại nhà hàng ven sông Lam, không gian thoáng đãng, phù hợp cho gia đình. Ước tính chi phí cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-509",
+      "place_name": "Bãi biển Cửa Lò",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, vui chơi tại bãi biển Cửa Lò, một trong những bãi biển đẹp nhất Nghệ An. Miễn phí vé vào."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-1345",
+      "place_name": "Lẩu BangKok 6",
+      "estimated_cost": 500000,
+      "reason": "Ăn tối với lẩu Thái, không gian ấm cúng, phù hợp cho gia đình. Ước tính chi phí cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá di tích lịch sử và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-387",
+      "place_name": "Khu di tích lịch sử Truông Bồn",
+      "estimated_cost": 0,
+      "reason": "Tham quan khu di tích lịch sử Truông Bồn, tìm hiểu về những chiến công và sự hy sinh của quân dân ta. Giá vé miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-453",
+      "place_name": "Nhà hàng Đất Sét",
+      "estimated_cost": 500000,
+      "reason": "Ăn trưa tại nhà hàng Đất Sét với thực đơn phong phú, giá cả hợp lý. Ước tính chi phí cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-297",
+      "place_name": "Khu du lịch núi Quyết",
+      "estimated_cost": 0,
+      "reason": "Tham quan Khu du lịch núi Quyết, ngắm cảnh thành phố Vinh từ trên cao và hít thở không khí trong lành. Giá vé miễn phí."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1600000,
+  "notes": [
+   "Lịch trình tập trung vào các địa điểm văn hóa và thiên nhiên, phù hợp với gia đình có trẻ nhỏ và ngân sách thấp. Các địa điểm được chọn nằm ở các khu vực gần nhau để tiết kiệm thời gian di chuyển. Chi phí ước tính cho bữa ăn có thể thay đổi tùy thuộc vào lựa chọn thực tế. Nên kiểm tra giờ mở cửa cụ thể của từng địa điểm trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "scenario_id": 73,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.0,
+ "itinerary": {
+  "title": "Chuyến đi 1 ngày khám phá văn hóa và ẩm thực Tây Ninh",
+  "summary": "Chuyến đi một ngày tại Tây Ninh dành cho nhóm bạn 4 người, tập trung vào trải nghiệm văn hóa, làng nghề, và không gian yên tĩnh. Lịch trình được thiết kế thong thả, không quá mệt mỏi, với ngân sách hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và ẩm thực Tây Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1000000,
+      "reason": "Thưởng thức hải sản tươi ngon với đa dạng món ăn. Ước tính 250,000 VND/người."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1000000,
+      "reason": "Quay lại thưởng thức hải sản tươi ngon hoặc thử các món khác tại đây. Ước tính 250,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-1082",
+      "place_name": "Khu du lịch Long Điền Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan khu du lịch với không gian thoáng đãng, non nước hữu tình, phù hợp để nghỉ dưỡng. Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo và tìm hiểu về đạo Cao Đài. Miễn phí vé vào cửa."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2000000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa và ẩm thực đặc trưng của Tây Ninh, đảm bảo sự thư thái và không quá mệt mỏi cho cả nhóm. Chi phí ước tính chưa bao gồm chi phí di chuyển giữa các địa điểm. Khu du lịch Long Điền Sơn được chọn thay thế để giữ các điểm trong cùng khu vực."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

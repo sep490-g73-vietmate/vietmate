@@ -18,6 +18,9 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
     Optional<Notification> findByIdAndUserId(Long id, Long userId);
 
+    /** JOB-03: the user already got this reminder (same type and link = same trip and same 3-day / 1-day mark). */
+    boolean existsByUserIdAndTypeAndLink(Long userId, com.vietmate.notification.entity.NotificationType type, String link);
+
     @Modifying
     @Query("update Notification n set n.read = true where n.userId = :userId and n.read = false")
     int markAllRead(@Param("userId") Long userId);

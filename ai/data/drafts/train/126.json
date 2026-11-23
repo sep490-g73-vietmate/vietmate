@@ -1,0 +1,142 @@
+{
+ "scenario_id": 126,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 7.3,
+ "itinerary": {
+  "title": "Lịch trình Thanh Hóa 2 ngày 1 đêm: Khám phá văn hóa Sầm Sơn",
+  "summary": "Lịch trình 2 ngày 1 đêm tại Thanh Hóa dành cho cặp đôi, tập trung vào khám phá các di tích văn hóa tâm linh tại khu vực Sầm Sơn và thưởng thức ẩm thực địa phương, với ngân sách 1.200.000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa tâm linh Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1245",
+      "place_name": "ĐỀN ĐỘC CƯỚC",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích Quốc gia, tìm hiểu văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức hải sản tươi ngon, nhà hàng nổi tiếng tại Sầm Sơn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1247",
+      "place_name": "ĐỀN BÀ TRIỀU",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích cấp tỉnh, tìm hiểu lịch sử và văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1253",
+      "place_name": "KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
+      "estimated_cost": 0,
+      "reason": "Tham quan khu lưu niệm, tìm hiểu lịch sử địa phương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-1246",
+      "place_name": "HÒN TRỐNG MÁI",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hoàng hôn tại Hòn Trống Mái, di tích Quốc gia."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-780",
+      "place_name": "Diệp Anh Restaurant",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức bữa tối tại nhà hàng đẹp và sang trọng tại Sầm Sơn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá văn hóa Quang Trung và Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1225",
+      "place_name": "ĐỀN SÒNG SƠN",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa cấp Quốc gia, tìm hiểu văn hóa tâm linh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1195",
+      "place_name": "ĐỀN CHÍN GIẾNG",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa cấp Quốc gia."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2598",
+      "place_name": "Nhà hàng Mái Lá Làng Chài",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa trưa tại nhà hàng hải sản với không gian rộng rãi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-22",
+      "place_name": "Bãi biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Tự do đi dạo, ngắm cảnh biển Sầm Sơn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1248",
+      "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích cấp tỉnh, tìm hiểu văn hóa tâm linh trước khi ra về."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-801",
+      "place_name": "Nhà hàng Quy Sơn",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức bữa tối cuối cùng với các món đặc sản biển (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1200000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa tâm linh và danh lam thắng cảnh tại Sầm Sơn và khu vực lân cận. Các chi phí nhà hàng được ước tính. Vui lòng kiểm tra giờ mở cửa và giá vé (nếu có) của các địa điểm trước khi khởi hành."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

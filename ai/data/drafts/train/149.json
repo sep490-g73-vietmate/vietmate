@@ -1,0 +1,73 @@
+{
+ "scenario_id": 149,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.3,
+ "itinerary": {
+  "title": "Chuyến đi 1 ngày khám phá làng nghề Hà Nội",
+  "summary": "Chuyến đi một ngày tập trung vào các làng nghề truyền thống của Hà Nội, kết hợp với ẩm thực địa phương, phù hợp cho gia đình 2 người lớn và 2 trẻ em với ngân sách 900,000 VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá làng nghề truyền thống và ẩm thực Hà Nội",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-577",
+      "place_name": "Điểm du lịch làng nghề khảm trai - sơn mài Chuyên Mỹ",
+      "estimated_cost": 200000,
+      "reason": "Khám phá làng nghề truyền thống, phù hợp cho gia đình có trẻ nhỏ. Ước tính chi phí di chuyển và trải nghiệm nhỏ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-159",
+      "place_name": "Nhà Hàng Nét Huế",
+      "estimated_cost": 250000,
+      "reason": "Nhà hàng ẩm thực Việt, phù hợp cho gia đình. Ước tính chi phí bữa trưa cho 4 người. Di chuyển về Quận Hoàn Kiếm để ăn trưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-53",
+      "place_name": "Hồ Hoàn Kiếm",
+      "estimated_cost": 0,
+      "reason": "Tham quan Hồ Hoàn Kiếm, không mất phí vé vào cửa. Giữ các hoạt động trong khu vực Quận Hoàn Kiếm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan Đền Ngọc Sơn, nằm trong khu vực Hồ Hoàn Kiếm. Ước tính chi phí vé vào cửa (nếu có) đã được bao gồm trong tổng chi phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1404",
+      "place_name": "Rice Bistro - Ẩm Thực Việt",
+      "estimated_cost": 250000,
+      "reason": "Nhà hàng ẩm thực Việt, vị trí thuận tiện gần Hồ Hoàn Kiếm. Ước tính chi phí bữa tối cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 700000,
+  "notes": [
+   "Lịch trình đã được điều chỉnh để chỉ di chuyển giữa hai khu vực chính là Huyện Phú Xuyên và Quận Hoàn Kiếm, với một lần thay đổi khu vực. Buổi sáng tập trung vào làng nghề, buổi chiều và tối khám phá khu vực trung tâm Hà Nội. Chi phí di chuyển giữa các khu vực cần được tính toán thêm. Đây là ước tính chi phí cho các hoạt động và bữa ăn."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

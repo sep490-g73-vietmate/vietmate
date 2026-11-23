@@ -61,11 +61,13 @@
       </div>
       <div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <strong style="font-size: 16px;">Kiểm tra khả thi lịch trình (GBR-01)</strong>
+          <strong style="font-size: 16px;">Sức khỏe lịch trình</strong>
           <span class="it-tag" th:text="${feasibility.statusLabel()}">Khả thi tốt</span>
         </div>
         <p class="it-sub" style="margin: 3px 0 0; font-size: 13px;">
-          <span th:text="${feasibility.errorCount} + ' lỗi (-15đ/lỗi) · ' + ${feasibility.warningCount} + ' cảnh báo (-5đ/cảnh báo)'">0 lỗi · 1 cảnh báo</span>
+          <span th:text="${feasibility.errorCount == 0 and feasibility.warningCount == 0} ? 'Ổn áp – không trùng giờ, kịp di chuyển, đúng giờ mở cửa'
+                         : (${feasibility.errorCount > 0} ? ${feasibility.errorCount} + ' chỗ cần sửa' : '') + (${feasibility.errorCount > 0 and feasibility.warningCount > 0} ? ' · ' : '')
+                           + (${feasibility.warningCount > 0} ? ${feasibility.warningCount} + ' điều nên xem lại' : '')">Ổn áp</span>
           <span th:if="${feasibility.checkedAt != null}"
                 th:text="' · Cập nhật ' + ${#temporals.format(feasibility.checkedAt, 'dd/MM HH:mm')}"></span>
         </p>
@@ -119,7 +121,7 @@
   <!-- UC044 & UC045: AI Fix Suggestions and 3-5 Nearby Alternative Places (GBR-19) -->
   <div class="it-feas__sugs" th:if="${feasibility.fixSuggestions != null and !#lists.isEmpty(feasibility.fixSuggestions)}">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-      <strong style="font-size: 14px;">✨ Gợi ý chỉnh sửa &amp; địa điểm thay thế từ VietMate AI (UC044 / GBR-19)</strong>
+      <strong style="font-size: 14px;">✨ VietMate AI gợi ý cách sửa và chỗ thay thế</strong>
       <small style="color: var(--vm-text-3);">Khi đổi địa điểm, khung giờ của hoạt động được giữ nguyên.</small>
     </div>
     <div class="it-feas__suggrid">

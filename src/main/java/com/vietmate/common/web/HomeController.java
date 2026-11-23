@@ -37,8 +37,7 @@ public class HomeController {
         List<DiscoveryViews.TripCard> openTrips;
         long openTripCount;
         try {
-            Page<DiscoveryViews.TripCard> page = publicTripService.search(
-                    new DiscoveryViews.Filter(null, null, null, null, null, "soon"), 0, null);
+            Page<DiscoveryViews.TripCard> page = publicTripService.search(DiscoveryViews.Filter.none(), 0, null);
             openTrips = page.getContent().stream().limit(OPEN_TRIP_LIMIT).toList();
             openTripCount = page.getTotalElements();
         } catch (RuntimeException e) {

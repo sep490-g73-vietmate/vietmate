@@ -116,7 +116,7 @@ class LayoutNavigationTest {
                 .andExpect(content().string(containsString("Vô hiệu hóa tài khoản")))
                 .andExpect(content().string(containsString("An Nguyen")))
                 .andExpect(content().string(containsString("function toggleUserDropdown")))
-                .andExpect(content().string(containsString("class=\"vm-brand\" href=\"/dashboard\"")))
+                .andExpect(content().string(containsString("class=\"vm-brand\" href=\"/\"")))
                 .andExpect(content().string(containsString("© 2026 VietMate")));
     }
 

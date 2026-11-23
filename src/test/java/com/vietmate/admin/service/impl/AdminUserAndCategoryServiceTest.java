@@ -30,7 +30,7 @@ class AdminUserAndCategoryServiceTest {
     @Mock ReportCategoryRepository categoryRepository;
 
     private AdminUserServiceImpl users() {
-        return new AdminUserServiceImpl(userQuery, statsQuery, reportRepository);
+        return new AdminUserServiceImpl(userQuery, statsQuery, reportRepository, mock(AccountLockMailer.class));
     }
 
     private static UserRow row(Long id, String role, String status) {

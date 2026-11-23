@@ -1,0 +1,139 @@
+{
+ "scenario_id": 80,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.8,
+ "itinerary": {
+  "title": "Chuyến khám phá văn hóa Đà Nẵng - Hội An 3 ngày 2 đêm",
+  "summary": "Hành trình 3 ngày khám phá những di sản văn hóa, lịch sử và ẩm thực đặc sắc của Đà Nẵng và Hội An, với tổng chi phí ước tính trong ngân sách đề ra.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và văn hóa Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 240000,
+      "reason": "Vé vào cửa 60.000 VND/người x 4 người."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:30",
+      "place_id": "VNT-REST-671",
+      "place_name": "Nhà hàng Rau Muống Xanh",
+      "estimated_cost": 400000,
+      "reason": "Ước tính chi phí bữa trưa cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản thế giới Hội An cổ kính",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 320000,
+      "reason": "Vé tham quan phố cổ 80.000 VND/người x 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "14:00",
+      "place_id": "VNT-REST-50",
+      "place_name": "Nhà hàng Nam Long",
+      "estimated_cost": 400000,
+      "reason": "Ước tính chi phí bữa trưa cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1288",
+      "place_name": "Bảo tàng văn hóa Sa Huỳnh",
+      "estimated_cost": 0,
+      "reason": "Bao gồm trong vé tham quan phố cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-2189",
+      "place_name": "Red Dragon restaurant Hoi An332 Cửa Đại",
+      "estimated_cost": 500000,
+      "reason": "Ước tính chi phí bữa tối cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá nét văn hóa truyền thống và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1287",
+      "place_name": "Nhà cổ Phùng Hưng",
+      "estimated_cost": 0,
+      "reason": "Bao gồm trong vé tham quan phố cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-54",
+      "place_name": "Nhà hàng Vườn Hoàng",
+      "estimated_cost": 400000,
+      "reason": "Ước tính chi phí bữa trưa cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 120000,
+      "reason": "Ước tính chi phí thuê thuyền thúng cho 4 người (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2380000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa, lịch sử. Các bữa ăn được ước tính dựa trên mức giá trung bình. Chi phí di chuyển giữa các địa điểm trong ngày không được tính vào tổng chi phí này."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -31,12 +31,27 @@ public class Trip {
     @Column(name = "destination", nullable = false, length = 150)
     private String destination;
 
-    @Column(name = "start_date", nullable = false)
+    /** Optional until the trip is published (UC027, UC046); then end = start + days - 1 (DR-08). */
+    @Column(name = "start_date")
     private LocalDate startDate;
 
-    @Column(name = "end_date", nullable = false)
+    @Column(name = "end_date")
     private LocalDate endDate;
 
+    @Column(name = "day_count", nullable = false)
+    private Byte dayCount = 1;
+
+    @Column(name = "night_count", nullable = false)
+    private Byte nightCount = 0;
+
+    /** Budget range of one person (UC027, DR-11). */
+    @Column(name = "budget_min", precision = 12, scale = 0)
+    private BigDecimal budgetMin;
+
+    @Column(name = "budget_max", precision = 12, scale = 0)
+    private BigDecimal budgetMax;
+
+    /** Group budget = upper value per person x party size. */
     @Column(name = "budget", precision = 12, scale = 0)
     private BigDecimal budget;
 
@@ -90,11 +105,40 @@ public class Trip {
             createdAt = now;
         }
         updatedAt = now;
+        syncDerived();
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        syncDerived();
+    }
+
+    /**
+     * Keeps the number of days / nights in line with fixed dates and fills the upper budget per person from the
+     * group budget when another module (e.g. the AI itinerary) only sets dates and the total.
+     */
+    private void syncDerived() {
+        if (startDate != null && endDate != null) {
+            byte days = (byte) (endDate.toEpochDay() - startDate.toEpochDay() + 1);
+            if (dayCount == null || dayCount != days) {
+                dayCount = days;
+            }
+        }
+        if (dayCount == null || dayCount < 1) {
+            dayCount = 1;
+        }
+        if (nightCount == null || (nightCount.intValue() != dayCount.intValue() && nightCount.intValue() != dayCount.intValue() - 1)) {
+            nightCount = (byte) (dayCount - 1);
+        }
+        if (budgetMax == null && budget != null && partySize != null && partySize > 0) {
+            budgetMax = budget.divide(BigDecimal.valueOf(partySize), 0, java.math.RoundingMode.HALF_UP);
+        }
+    }
+
+    /** The travel dates are fixed (at publishing or when the owner entered them). */
+    public boolean hasDates() {
+        return startDate != null && endDate != null;
     }
 
     public void addDay(ItineraryDay day) {
@@ -116,6 +160,14 @@ public class Trip {
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public LocalDate getEndDate() { return endDate; }
     public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+    public Byte getDayCount() { return dayCount; }
+    public void setDayCount(Byte dayCount) { this.dayCount = dayCount; }
+    public Byte getNightCount() { return nightCount; }
+    public void setNightCount(Byte nightCount) { this.nightCount = nightCount; }
+    public BigDecimal getBudgetMin() { return budgetMin; }
+    public void setBudgetMin(BigDecimal budgetMin) { this.budgetMin = budgetMin; }
+    public BigDecimal getBudgetMax() { return budgetMax; }
+    public void setBudgetMax(BigDecimal budgetMax) { this.budgetMax = budgetMax; }
     public BigDecimal getBudget() { return budget; }
     public void setBudget(BigDecimal budget) { this.budget = budget; }
     public Byte getPartySize() { return partySize; }

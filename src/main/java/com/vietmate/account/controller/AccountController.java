@@ -414,7 +414,7 @@ public class AccountController {
                 Collections.singletonList(new SimpleGrantedAuthority(activeRole)));
         SecurityContextHolder.getContext().setAuthentication(newAuth);
 
-        return "redirect:/discover";
+        return "redirect:/";
     }
 
     /**

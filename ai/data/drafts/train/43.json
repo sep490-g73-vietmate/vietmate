@@ -1,0 +1,88 @@
+{
+ "scenario_id": 43,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.9,
+ "itinerary": {
+  "title": "Hành Trình Khám Phá Tây Ninh 2 Ngày 1 Đêm",
+  "summary": "Chuyến đi 2 ngày 1 đêm khám phá văn hóa, lịch sử và thiên nhiên Tây Ninh dành cho nhóm 4 người với ngân sách 12 triệu đồng. Lịch trình tập trung vào các điểm di tích lịch sử và cảnh quan thiên nhiên, kết hợp ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tìm về cội nguồn và khám phá văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc tôn giáo độc đáo, chi phí tham quan miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1085",
+      "place_name": "Tham quan căn cứ trung ương cục miền Nam",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích lịch sử quan trọng, chi phí tham quan miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức hải sản tươi ngon, chi phí ước tính cho 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên hùng vĩ và di tích cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 400000,
+      "reason": "Chinh phục ngọn núi cao nhất Đông Nam Bộ, chi phí bao gồm vé cáp treo (ước tính) cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1101",
+      "place_name": "Tháp cổ Bình Thạnh",
+      "estimated_cost": 200000,
+      "reason": "Tìm hiểu về văn hóa Óc Eo, chi phí vé tham quan (ước tính) cho 4 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-414",
+      "place_name": "Nhà hàng Nhật Nguyệt",
+      "estimated_cost": 1500000,
+      "reason": "Thưởng thức các món ăn đặc sản dân dã, chi phí ước tính cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3300000,
+  "notes": [
+   "Chi phí ước tính, có thể thay đổi tùy theo lựa chọn nhà hàng và hoạt động thực tế. Nên đặt vé cáp treo Núi Bà Đen trước nếu có thể. Mang theo trang phục lịch sự khi tham quan các địa điểm tâm linh. Nên mang theo kem chống nắng, mũ nón và nước uống khi tham quan Núi Bà Đen."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

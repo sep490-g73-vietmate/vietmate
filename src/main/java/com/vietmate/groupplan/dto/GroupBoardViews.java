@@ -18,8 +18,15 @@ public final class GroupBoardViews {
      * @param assigneeId   null when not assigned or the assignee is no longer an ACTIVE member ("Chưa giao")
      * @param canManage    the viewer added the item or is the Trip Owner: may rename, assign and delete (GBR-02)
      */
+    /**
+     * @param canManage   creator or Trip Owner: rename and delete (BR-02)
+     * @param canClaim    nobody is in charge: the viewer may take it ("Nhận", UC094)
+     * @param canRelease  the viewer is in charge: may give it back ("Bỏ nhận")
+     * @param canDesignate Trip Owner and nobody is in charge: may name a member (UC094)
+     */
     public record Item(Long id, String name, boolean completed, Long assigneeId, String assigneeName,
-                       Long creatorId, String creatorName, boolean canManage) {
+                       Long creatorId, String creatorName, boolean canManage, boolean canClaim, boolean canRelease,
+                       boolean canDesignate) {
     }
 
     public record Member(Long id, String name) {

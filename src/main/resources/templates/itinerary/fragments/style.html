@@ -377,6 +377,38 @@
   .it-row__main small { display: block; color: var(--vm-text-3); }
   .it-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--vm-primary-tint); color: var(--vm-primary-dark); display: flex; align-items: center; justify-content: center; font-weight: 700; flex: 0 0 auto; object-fit: cover; }
   .it-note { color: var(--vm-text-3); font-size: 13px; margin: 6px 0 0; }
+  /* Youth refresh 19/11 (Bắc): summary under the trip header, softer stop cards, one visible action per stop */
+  .it-quick { background: #fff; border-radius: 22px; padding: 18px 20px; box-shadow: 0 6px 24px rgba(15, 23, 42, .06); margin-bottom: 18px; }
+  .it-quick__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .it-fact { padding: 12px 14px; border-radius: 16px; background: #f8fafc; }
+  .it-fact small { display: block; color: #64748b; font-size: 12.5px; font-weight: 600; }
+  .it-fact b { display: block; font-size: 20px; color: #0f172a; margin: 2px 0; }
+  .it-fact > span { color: #64748b; font-size: 12.5px; }
+  .it-fact--money { background: linear-gradient(135deg, #eff6ff, #ecfeff); }
+  .it-fact--money b { color: #1d4ed8; }
+  .it-quick__desc { margin: 14px 0 0; color: #334155; font-size: 15px; }
+  .it-quick__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .it-quick__actions form { margin: 0; }
+  .it-pop { position: relative; }
+  .it-pop > summary.vm-btn, .it-pop > summary.it-chipbtn { margin-top: 0; border-style: solid; list-style: none; }
+  .it-pop > summary::-webkit-details-marker { display: none; }
+  .it-pop .it-more__menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; min-width: 240px; background: #fff; border-radius: 14px;
+                           box-shadow: 0 18px 40px rgba(15, 23, 42, .18); padding: 6px; display: grid; gap: 2px; }
+  .it-pop .it-more__menu a, .it-pop .it-more__menu button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 10px;
+                           background: none; font: inherit; font-size: 14px; color: #0f172a; text-decoration: none; cursor: pointer; }
+  .it-pop .it-more__menu a:hover, .it-pop .it-more__menu button:hover { background: #f1f5f9; }
+  .it-pop .it-more__menu .it-danger { color: #e11d48; }
+  .it-pop .it-more__menu form { margin: 0; }
+  .it-chipbtn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff;
+                color: #334155; font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; list-style: none; }
+  .it-chipbtn:hover { border-color: #93c5fd; color: #1d4ed8; }
+  .it-tools--act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .it-act { border: 0 !important; border-radius: 20px !important; box-shadow: 0 6px 22px rgba(15, 23, 42, .07) !important; }
+  .it-act[data-locked="true"] { box-shadow: 0 0 0 2px #fcd34d, 0 6px 22px rgba(15, 23, 42, .07) !important; }
+  .it-step { background: linear-gradient(135deg, #ff7a59, #f43f5e) !important; box-shadow: 0 4px 10px rgba(244, 63, 94, .3) !important; }
+  .it-coords > summary { cursor: pointer; color: #64748b; font-size: 13px; }
+  .it-box { border-radius: 22px; }
+  @media (max-width: 640px) { .it-quick { padding: 14px; border-radius: 18px; } .it-fact b { font-size: 17px; } .it-quick__facts { grid-template-columns: 1fr 1fr; gap: 8px; } .it-fact { padding: 10px 12px; } .it-fact:last-child:nth-child(odd) { grid-column: 1 / -1; } .it-quick__actions .vm-btn { flex: 1 1 auto; justify-content: center; } }
 </style>
 </body>
 </html>

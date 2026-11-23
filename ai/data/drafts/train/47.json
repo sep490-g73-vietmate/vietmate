@@ -1,0 +1,130 @@
+{
+ "scenario_id": 47,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.8,
+ "itinerary": {
+  "title": "Hành trình khám phá Cao Bằng 3 ngày 2 đêm",
+  "summary": "Chuyến đi 3 ngày 2 đêm tại Cao Bằng, khám phá các di tích lịch sử, văn hóa và thưởng thức ẩm thực địa phương, với ngân sách 2,100,000 VND cho 1 người.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá lịch sử và văn hóa Thành phố Cao Bằng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-866",
+      "place_name": "Chùa Đà Quận",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ, tìm hiểu lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-887",
+      "place_name": "Chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc và lịch sử ngôi chùa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2088",
+      "place_name": "Nhà Hàng 34 Nga Lượng",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức ẩm thực địa phương đặc sắc."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình về cội nguồn cách mạng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-565",
+      "place_name": "Di tích Pắc Bó",
+      "estimated_cost": 0,
+      "reason": "Tham quan khu di tích lịch sử quan trọng của Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-870",
+      "place_name": "Khu di tích anh hùng liệt sỹ Kim Đồng",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm nơi ghi nhớ công lao của anh hùng Kim Đồng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2561",
+      "place_name": "Nhà hàng Phố Mới",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức các món ăn đặc sản Cao Bằng."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm làng nghề và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-868",
+      "place_name": "Làng rèn Phúc Sen",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về nghề rèn truyền thống và văn hóa dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:30",
+      "place_id": "VNT-REST-2091",
+      "place_name": "Xu Coffee Cao Bằng",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức đồ ăn vặt và cà phê địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-871",
+      "place_name": "Di tích Hoàng Đình Giong",
+      "estimated_cost": 0,
+      "reason": "Tham quan nơi sinh của đồng chí Hoàng Đình Giong."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 600000,
+  "notes": [
+   "Lịch trình có thể điều chỉnh tùy thuộc vào thời gian và sở thích cá nhân. Nên kiểm tra giờ mở cửa và các sự kiện đặc biệt trước khi đến."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

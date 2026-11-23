@@ -1,0 +1,106 @@
+{
+ "scenario_id": 58,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 7.6,
+ "itinerary": {
+  "title": "Lịch trình khám phá biển Quảng Ngãi 2 ngày cho gia đình",
+  "summary": "Chuyến đi 2 ngày tập trung khám phá các bãi biển đẹp và ẩm thực đặc trưng của Quảng Ngãi, phù hợp cho gia đình có trẻ nhỏ. Lịch trình di chuyển chủ yếu quanh TP Quảng Ngãi và khu vực Đức Phổ, Bình Sơn để tối ưu thời gian.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp biển Quảng Ngãi và ẩm thực địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-919",
+      "place_name": "Bãi biển Mỹ Khê",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-610",
+      "place_name": "Hồng Sinh Quán",
+      "estimated_cost": 700000,
+      "reason": "Nhà hàng hải sản gần Bãi biển Mỹ Khê, phù hợp cho bữa trưa gia đình (ước tính 175.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-923",
+      "place_name": "Thạch Ky điếu tẩu",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-617",
+      "place_name": "Nhà hàng Tuấn Mập Sài Gòn",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng với ẩm thực đa dạng, phù hợp cho bữa tối gia đình (ước tính 150.000 VND/người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Du ngoạn Gành Yến và Bãi biển Sa Huỳnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-921",
+      "place_name": "Gành Yến",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-607",
+      "place_name": "Cơm Gà Năm Trúc",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức đặc sản cơm gà Quảng Ngãi cho bữa trưa (ước tính 100.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-331",
+      "place_name": "Bãi biển Sa Huỳnh",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-600",
+      "place_name": "Ẩm Thực Xứ Quảng",
+      "estimated_cost": 500000,
+      "reason": "Nhà hàng địa phương với các món ăn xứ Quảng, phù hợp bữa tối gia đình (ước tính 125.000 VND/người)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2200000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm đến biển và ẩm thực địa phương, phù hợp cho gia đình có trẻ nhỏ. Chi phí ước tính chưa bao gồm chi phí di chuyển giữa các điểm, chi phí cá nhân và mua sắm. Nên kiểm tra giờ mở cửa và đặt bàn trước tại các nhà hàng nếu đi vào mùa cao điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

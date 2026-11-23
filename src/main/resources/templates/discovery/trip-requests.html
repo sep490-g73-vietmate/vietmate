@@ -23,21 +23,33 @@
 
     <div class="dc-box">
       <h2 th:text="'Đang chờ (' + ${#lists.size(r.pending)} + ')'">Đang chờ</h2>
-      <p class="dc-empty" th:if="${#lists.isEmpty(r.pending)}">Không có yêu cầu nào đang chờ.</p>
+      <p class="dc-empty" th:if="${#lists.isEmpty(r.pending)}">Không tìm thấy kết quả phù hợp.</p>
       <table class="dc-table" th:unless="${#lists.isEmpty(r.pending)}">
         <thead><tr><th>Người gửi</th><th>Lời nhắn</th><th>Phù hợp</th><th>Hết hạn</th><th></th></tr></thead>
         <tbody>
         <tr th:each="q : ${r.pending}">
-          <td><a th:href="@{/users/{id}(id=${q.userId})}" th:text="${q.userName}">Bình</a></td>
+          <td>
+            <a th:href="@{/users/{id}(id=${q.userId})}" th:text="${q.userName}">Bình</a>
+            <div th:if="${q.suggestion()}" style="font-size: 12px; color: var(--vm-text-3);"
+                 th:text="'Được đề xuất bởi ' + ${q.suggestedByName != null ? q.suggestedByName : 'một thành viên'}">Được đề xuất bởi An</div>
+          </td>
           <td th:text="${q.message != null ? q.message : '–'}">Xin chào</td>
-          <td th:text="${q.matchScore != null} ? ${q.matchScore} + '%' : '–'">80%</td>
+          <td>
+            <b th:text="${q.currentScore() != null} ? ${q.currentScore()} + '%' : '–'">80%</b>
+            <!-- UC108 step 3: criteria matched / not matched, with the trip's current criteria (GBR-21) -->
+            <ul th:if="${q.match != null}" style="margin: 4px 0 0; padding-left: 16px; font-size: 12px; color: var(--vm-text-3);">
+              <li th:each="c : ${q.match.criteria}" th:unless="${c.outcome.name() == 'SKIPPED'}"
+                  th:text="(${c.outcome.name() == 'MATCH'} ? '✓ ' : (${c.outcome.name() == 'PARTIAL'} ? '~ ' : '✗ ')) + ${c.detail}">✓ Cùng phong cách</li>
+            </ul>
+          </td>
           <td th:text="${#temporals.format(q.expiresAt, 'HH:mm dd/MM')}">10:00 03/10</td>
           <td>
             <div class="dc-tools">
               <form th:action="@{/trips/{t}/join-requests/{id}/accept(t=${r.tripId},id=${q.id})}" method="post">
                 <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit" th:disabled="${r.openSlots <= 0}">Chấp nhận</button>
               </form>
-              <form th:action="@{/trips/{t}/join-requests/{id}/reject(t=${r.tripId},id=${q.id})}" method="post">
+              <form th:action="@{/trips/{t}/join-requests/{id}/reject(t=${r.tripId},id=${q.id})}" method="post"
+                    onsubmit="return confirm('Bạn có chắc chắn muốn từ chối yêu cầu này?');">
                 <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit">Từ chối</button>
               </form>
             </div>

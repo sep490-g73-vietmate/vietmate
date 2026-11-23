@@ -1,0 +1,112 @@
+{
+ "scenario_id": 81,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.9,
+ "itinerary": {
+  "title": "Tour Quảng Trị 3 Ngày 2 Đêm Cho Nhóm Bạn Yêu Thích Chụp Ảnh",
+  "summary": "Khám phá vẻ đẹp thiên nhiên hoang sơ và các di tích lịch sử ý nghĩa tại Quảng Trị. Lịch trình được thiết kế vừa phải, phù hợp cho nhóm bạn yêu thích chụp ảnh và mong muốn trải nghiệm văn hóa địa phương với ngân sách cao.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản lịch sử Quảng Trị",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-272",
+      "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, chụp ảnh kỷ niệm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-136",
+      "place_name": "Bãi biển Cửa Tùng",
+      "estimated_cost": 0,
+      "reason": "Tắm biển, thư giãn và chụp ảnh với cảnh biển đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-71",
+      "place_name": "Nhà Hàng Lộc Hương",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức ẩm thực địa phương, hải sản tươi sống. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hòa mình vào thiên nhiên hùng vĩ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-426",
+      "place_name": "Động Thiên Đường",
+      "estimated_cost": 1200000,
+      "reason": "Khám phá vẻ đẹp kỳ ảo của hang động, chụp ảnh. Giá vé: 250.000/người x 4 người = 1.000.000. Chi phí di chuyển và vé xe điện ước tính thêm 200.000."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-632",
+      "place_name": "Bãi Đá Nhảy",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan độc đáo của bãi đá và biển, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-2169",
+      "place_name": "Nhà hàng Lá Cọ",
+      "estimated_cost": 1600000,
+      "reason": "Thưởng thức bữa tối lãng mạn bên bờ biển. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Viếng thăm Vũng Chùa - Đảo Yến và trải nghiệm văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-260",
+      "place_name": "Khu mộ Đại tướng Võ Nguyên Giáp",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm và tỏ lòng thành kính, chụp ảnh lưu niệm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-REST-660",
+      "place_name": "Nhà hàng Kim Tuyến",
+      "estimated_cost": 1400000,
+      "reason": "Dùng bữa trưa, thư giãn trước khi kết thúc hành trình. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 5400000,
+  "notes": [
+   "Lịch trình có thể điều chỉnh tùy theo sở thích và tình hình thực tế. Nên đặt vé tham quan các điểm du lịch trước, đặc biệt là Động Thiên Đường. Nên mang theo đồ dùng cá nhân, kem chống nắng, mũ nón và máy ảnh để ghi lại những khoảnh khắc đẹp."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

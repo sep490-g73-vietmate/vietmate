@@ -1,0 +1,121 @@
+{
+ "scenario_id": 36,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.7,
+ "itinerary": {
+  "title": "Hành trình khám phá Thái Nguyên 3 ngày",
+  "summary": "Chuyến đi 3 ngày 2 đêm tại Thái Nguyên dành cho nhóm bạn yêu thích leo núi, trekking và chụp ảnh, với ngân sách khoảng 3.600.000 VNĐ. Lịch trình kết hợp khám phá thiên nhiên hùng vĩ và trải nghiệm văn hóa địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp thiên nhiên Đại Từ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-539",
+      "place_name": "Thắng cảnh hồ Núi Cốc",
+      "estimated_cost": 160000,
+      "reason": "Vé vào cổng 2 người lớn x 2 lần x 40.000 VNĐ (ước tính). Chi phí đi lại và chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1030",
+      "place_name": "Hồ Vai Miếu",
+      "estimated_cost": 0,
+      "reason": "Điểm tham quan thiên nhiên, không có phí vào cửa. Phù hợp cho trekking và chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-REST-959",
+      "place_name": "Quán Cá Việt Trì",
+      "estimated_cost": 800000,
+      "reason": "Bữa tối cho 4 người với món ăn đặc sản, giá trung bình 200.000 VNĐ/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục Thác Nậm Rứt và Hang Phượng Hoàng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1024",
+      "place_name": "Thác Nậm Rứt (Mưa Rơi)",
+      "estimated_cost": 40000,
+      "reason": "Vé vào cổng (ước tính). Chi phí di chuyển và khám phá thác."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-190",
+      "place_name": "Hang Phượng Hoàng, Suối Mỏ Gà",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan hang động và suối (ước tính cho cả nhóm). Phù hợp cho trekking và khám phá."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-REST-845",
+      "place_name": "Bánh Mỳ Tràng An",
+      "estimated_cost": 400000,
+      "reason": "Bữa tối nhẹ nhàng hoặc món ăn thay thế, chi phí ước tính 100.000 VNĐ/người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm thiên nhiên Sông Công và kết thúc hành trình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1031",
+      "place_name": "Trại ngựa Bá Vân",
+      "estimated_cost": 600000,
+      "reason": "Chi phí tham quan, cưỡi ngựa (ước tính cho cả nhóm). Phù hợp cho chụp ảnh và trải nghiệm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:30",
+      "place_id": "VNT-REST-932",
+      "place_name": "Garlic BBQ Buffet",
+      "estimated_cost": 1000000,
+      "reason": "Bữa trưa buffet cho 4 người, giá trung bình 250.000 VNĐ/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1028",
+      "place_name": "Hồ Ghềnh Chè",
+      "estimated_cost": 0,
+      "reason": "Điểm tham quan thiên nhiên, không có phí vào cửa. Thích hợp để thư giãn và chụp ảnh trước khi kết thúc chuyến đi."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3400000,
+  "notes": [
+   "Ngân sách 3.600.000 VNĐ, tổng chi phí ước tính là 3.400.000 VNĐ, còn dư 200.000 VNĐ cho các chi phí phát sinh. Lịch trình tập trung vào các điểm có thể di chuyển trong ngày và phù hợp với sở thích trekking, leo núi, chụp ảnh. Các bữa ăn và chi phí vé vào cổng đã được ước tính sát với ngân sách. Nên chuẩn bị trang phục phù hợp cho trekking và thời tiết."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

@@ -39,15 +39,18 @@ public class ViolationReportServiceImpl implements ViolationReportService {
     private final ModerationTargets targets;
     private final AdminUserQuery userQuery;
     private final NotificationService notificationService;
+    private final AccountLockMailer mailer;
 
     public ViolationReportServiceImpl(ViolationReportRepository reportRepository, ReportCategoryRepository categoryRepository,
                                       ModerationTargets targets, AdminUserQuery userQuery,
-                                      NotificationService notificationService) {
+                                      NotificationService notificationService,
+                                      AccountLockMailer mailer) {
         this.reportRepository = reportRepository;
         this.categoryRepository = categoryRepository;
         this.targets = targets;
         this.userQuery = userQuery;
         this.notificationService = notificationService;
+        this.mailer = mailer;
     }
 
     /** Actions that make sense for each kind of target; NONE dismisses the report. */
@@ -172,7 +175,12 @@ public class ViolationReportServiceImpl implements ViolationReportService {
         if ("ADMIN".equals(user.getRole())) {
             throw new AdminRuleException("Không thể khóa tài khoản quản trị viên.");
         }
-        userQuery.lock(userId, reason.length() > 500 ? reason.substring(0, 500) : reason);
+        if ("LOCKED".equals(user.getStatus())) {
+            return;   // already locked: the report is closed, no second email
+        }
+        String r = reason.length() > 500 ? reason.substring(0, 500) : reason;
+        userQuery.lock(userId, r);
+        mailer.locked(user, r);
     }
 
     private List<AdminViews.Report> views(List<ViolationReport> reports, boolean withTarget) {

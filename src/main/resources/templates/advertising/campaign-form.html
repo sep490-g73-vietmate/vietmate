@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!-- SCR-55 Campaign Form: UC135 prices, UC136 Create Campaign, UC138 Edit Campaign (BR-29, MSG108). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Chiến dịch quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('ads')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style th:replace="~{advertising/fragments/partner :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav th:replace="~{advertising/fragments/partner :: nav('campaigns')}"></nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="it-head"><div><h1 th:text="${campaignId == null} ? 'Tạo chiến dịch' : 'Sửa chiến dịch'">Tạo chiến dịch</h1>
+      <p class="it-sub">Ngân sách, ngày chạy và tạm dừng áp dụng ngay; banner mới hoặc bị sửa phải chờ Admin duyệt.</p></div>
+      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="${campaignId == null} ? @{/campaigns} : @{/campaigns/{id}(id=${campaignId})}">← Quay lại</a></div>
+
+    <form th:action="${campaignId == null} ? @{/campaigns} : @{/campaigns/{id}(id=${campaignId})}" th:object="${form}" method="post"
+          enctype="multipart/form-data">
+      <section class="it-box">
+        <h2>1. Nhắm đối tượng</h2>
+        <div class="it-form">
+          <div class="it-wide"><label for="name">Tên chiến dịch</label><input id="name" th:field="*{name}" maxlength="100" required>
+            <div class="it-err" th:errors="*{name}"></div></div>
+          <div><label for="placement">Vị trí hiển thị</label>
+            <select id="placement" th:field="*{placement}" required onchange="vmPlace()">
+              <option value="PROVINCE" th:text="#{advertising.placement.PROVINCE}">Theo tỉnh</option>
+              <option value="HOME" th:text="#{advertising.placement.HOME}">Trang chủ</option>
+            </select></div>
+          <div id="provinceBox"><label for="targetProvince">Tỉnh / thành</label>
+            <select id="targetProvince" th:field="*{targetProvince}">
+              <option value="">Toàn quốc</option>
+              <option th:each="p : ${provinces}" th:value="${p}" th:text="${p}">Lâm Đồng</option>
+            </select></div>
+          <div class="it-wide pa-note">
+            <span th:each="p, st : ${prices}" th:text="#{${'advertising.placement.' + p.placement}} + ': ' + ${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ / lượt nhấp hợp lệ' + (${st.last} ? '' : ' · ')">giá</span>.
+            Trang chủ chỉ chạy toàn quốc; trang theo tỉnh hiện trên trang chuyến đi và lịch trình của tỉnh / thành đã chọn. Mỗi vị trí trong một tỉnh / thành có 5 chỗ.
+          </div>
+        </div>
+      </section>
+      <section class="it-box">
+        <h2>2. Ngân sách và lịch chạy</h2>
+        <div class="it-form">
+          <div><label for="dailyBudget">Ngân sách ngày (đồng)</label><input id="dailyBudget" type="number" min="20000" step="1000" th:field="*{dailyBudget}" required>
+            <div class="it-err" th:errors="*{dailyBudget}"></div></div>
+          <div><label for="totalBudget">Ngân sách tổng (để trống = không giới hạn)</label><input id="totalBudget" type="number" min="20000" step="1000" th:field="*{totalBudget}">
+            <div class="it-err" th:errors="*{totalBudget}"></div></div>
+          <div><label for="startDate">Ngày bắt đầu</label><input id="startDate" type="date" th:field="*{startDate}" required>
+            <div class="it-err" th:errors="*{startDate}"></div></div>
+          <div><label for="endDate">Ngày kết thúc (không bắt buộc)</label><input id="endDate" type="date" th:field="*{endDate}">
+            <div class="it-err" th:errors="*{endDate}"></div></div>
+          <div class="it-wide pa-note">Ngân sách ngày tối thiểu 20.000 đ; ngân sách tổng không nhỏ hơn ngân sách ngày. Banner chỉ hiện khi ví còn đủ tiền cho một lượt nhấp; hết ví hoặc đủ ngân sách ngày thì tạm ẩn và tự hiện lại khi nạp thêm hoặc sang ngày mới.</div>
+        </div>
+      </section>
+      <section class="it-box" th:if="${campaignId == null}">
+        <h2>3. Banner (1 – 3 mẫu)</h2>
+        <p class="pa-note">Tiêu đề tối đa 60 ký tự, ảnh JPG / PNG / WebP tối đa 2 MB, liên kết http / https tới trang của bạn (không trỏ vào VietMate). Các mẫu được xoay vòng để bạn so sánh mẫu nào hiệu quả hơn.</p>
+        <div class="it-form" th:each="i : ${#numbers.sequence(0, 2)}" style="border-top: 1px solid var(--vm-border); padding-top: 12px; margin-top: 12px;">
+          <div><label th:for="${'t' + i}" th:text="'Tiêu đề mẫu ' + ${i + 1} + (${i == 0} ? '' : ' (không bắt buộc)')">Tiêu đề</label>
+            <input th:id="${'t' + i}" th:name="${'bannerTitles[' + i + ']'}" th:value="${form.bannerTitles.size() > i} ? ${form.bannerTitles[i]} : ''" maxlength="60" th:required="${i == 0}"></div>
+          <div><label th:for="${'u' + i}">Liên kết</label>
+            <input th:id="${'u' + i}" type="url" th:name="${'bannerUrls[' + i + ']'}" th:value="${form.bannerUrls.size() > i} ? ${form.bannerUrls[i]} : ''" maxlength="500" placeholder="https://" th:required="${i == 0}"></div>
+          <div><label th:for="${'i' + i}">Ảnh</label><input th:id="${'i' + i}" type="file" name="images" accept="image/jpeg,image/png,image/webp" th:required="${i == 0}"></div>
+        </div>
+      </section>
+      <button class="vm-btn vm-btn--primary" type="submit" th:text="${campaignId == null} ? 'Gửi chiến dịch để duyệt' : 'Lưu thay đổi'">Lưu</button>
+    </form>
+
+    <section class="it-box" th:if="${campaignId != null}" style="margin-top: 20px;">
+      <h2>Banner của chiến dịch</h2>
+      <p class="pa-note">Sửa banner đang chạy: nội dung cũ vẫn chạy cho đến khi Admin duyệt bản sửa.</p>
+      <div class="pa-banner" th:each="b : ${detail.banners}" th:if="${b.live}">
+        <img th:src="@{/campaigns/banners/{id}/image(id=${b.id},pending=${b.hasPendingChange})}" alt="Ảnh banner">
+        <div>
+          <span class="pa-st" th:classappend="'pa-st--' + ${b.status.name()}" th:text="#{${'advertising.banner.' + b.status.name()}}">Đã duyệt</span>
+          <span class="pa-st pa-st--warn" th:if="${b.hasPendingChange}">Bản sửa chờ duyệt</span>
+          <span class="pa-reason" th:if="${b.rejectReason != null}" th:text="'Lý do từ chối: ' + ${b.rejectReason}">Lý do</span>
+          <form class="it-form" th:action="@{/campaigns/{c}/banners/{id}(c=${campaignId},id=${b.id})}" method="post" enctype="multipart/form-data" style="margin-top: 8px;">
+            <div><label>Tiêu đề</label><input name="title" maxlength="60" required th:value="${b.hasPendingChange and b.pendingTitle != null} ? ${b.pendingTitle} : ${b.title}"></div>
+            <div><label>Liên kết</label><input name="targetUrl" type="url" maxlength="500" required th:value="${b.hasPendingChange and b.pendingTargetUrl != null} ? ${b.pendingTargetUrl} : ${b.targetUrl}"></div>
+            <div><label>Ảnh mới (không bắt buộc)</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+            <div class="pa-actions it-wide"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Lưu banner</button></div>
+          </form>
+          <form th:action="@{/campaigns/{c}/banners/{id}/remove(c=${campaignId},id=${b.id})}" method="post" onsubmit="return confirm('Gỡ banner này?');">
+            <button class="it-link" type="submit">Gỡ banner</button></form>
+        </div>
+      </div>
+      <form class="it-form" th:if="${#lists.size(detail.banners.?[live]) < 3}" th:action="@{/campaigns/{c}/banners(c=${campaignId})}" method="post"
+            enctype="multipart/form-data" style="border-top: 1px solid var(--vm-border); padding-top: 14px;">
+        <div class="it-wide"><b>Thêm banner</b></div>
+        <div><label>Tiêu đề</label><input name="title" maxlength="60" required></div>
+        <div><label>Liên kết</label><input name="targetUrl" type="url" maxlength="500" required placeholder="https://"></div>
+        <div><label>Ảnh</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp" required></div>
+        <div class="it-wide"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Thêm banner</button></div>
+      </form>
+    </section>
+
+    <script>
+      function vmPlace() {
+        var home = document.getElementById('placement').value === 'HOME';
+        var box = document.getElementById('provinceBox');
+        box.style.display = home ? 'none' : '';
+        if (home) { document.getElementById('targetProvince').value = ''; }
+      }
+      vmPlace();
+    </script>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

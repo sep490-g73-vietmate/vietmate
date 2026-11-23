@@ -132,8 +132,94 @@ class ItineraryServiceImplTest {
                 .isInstanceOf(ItineraryRuleException.class);
     }
 
+    @Test
+    void createAcceptsExactly30Days() {
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP);
+            return t;
+        });
+        LocalDate start = LocalDate.of(2026, 11, 1);
+
+        service.create(OWNER, form(start, start.plusDays(maxDays() - 1)));
+
+        ArgumentCaptor<Trip> saved = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(saved.capture());
+        assertThat(saved.getValue().getDays()).hasSize(30);
+    }
+
     private static int maxDays() {
         return 30;
+    }
+
+    // ------------------------------------------------------------------ W11-3.1, 3.2: days / nights and budget range (UC027, UC029)
+
+    private static ItineraryForm undated(int days, int nights) {
+        ItineraryForm f = new ItineraryForm();
+        f.setTitle("Hà Giang");
+        f.setDestination("Hà Giang");
+        f.setDayCount(days);
+        f.setNightCount(nights);
+        f.setPartySize(4);
+        f.setBudgetMinPerPerson(new BigDecimal("1500000"));
+        f.setBudgetPerPerson(new BigDecimal("2000000"));
+        return f;
+    }
+
+    @Test
+    void createWithoutDatesMakesNumberedDaysAndStoresTheBudgetRange() {
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        service.create(OWNER, undated(3, 2));
+
+        ArgumentCaptor<Trip> saved = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(saved.capture());
+        Trip t = saved.getValue();
+        assertThat(t.getStartDate()).isNull();
+        assertThat(t.getEndDate()).isNull();
+        assertThat(t.getDays()).hasSize(3).allMatch(d -> d.getDate() == null);
+        assertThat(t.getDays()).extracting(d -> (int) d.getDayNumber()).containsExactly(1, 2, 3);
+        assertThat(t.getDayCount()).isEqualTo((byte) 3);
+        assertThat(t.getNightCount()).isEqualTo((byte) 2);
+        assertThat(t.getBudgetMin()).isEqualByComparingTo("1500000");
+        assertThat(t.getBudgetMax()).isEqualByComparingTo("2000000");
+        assertThat(t.getBudget()).isEqualByComparingTo("8000000");   // upper value x party size
+    }
+
+    @Test
+    void aStartDateGivesTheEndDateFromTheNumberOfDays() {
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> inv.getArgument(0));
+        ItineraryForm f = undated(4, 3);
+        f.setStartDate(LocalDate.of(2026, 12, 20));
+
+        service.create(OWNER, f);
+
+        ArgumentCaptor<Trip> saved = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(saved.capture());
+        assertThat(saved.getValue().getEndDate()).isEqualTo(LocalDate.of(2026, 12, 23));
+        assertThat(saved.getValue().getDays().get(3).getDate()).isEqualTo(LocalDate.of(2026, 12, 23));
+    }
+
+    @Test
+    void nightsMustEqualTheDaysOrOneLessAndTheRangeMustNotBeReversed() {
+        assertThatThrownBy(() -> service.create(OWNER, undated(3, 1))).isInstanceOf(ItineraryRuleException.class).hasMessageContaining("Số đêm");
+        assertThatThrownBy(() -> service.create(OWNER, undated(31, 30))).isInstanceOf(ItineraryRuleException.class).hasMessageContaining("Số ngày");
+        ItineraryForm reversed = undated(2, 1);
+        reversed.setBudgetMinPerPerson(new BigDecimal("3000000"));
+        assertThatThrownBy(() -> service.create(OWNER, reversed)).isInstanceOf(ItineraryRuleException.class).hasMessageContaining("Ngân sách");
+        verify(tripRepository, never()).save(any());
+    }
+
+    @Test
+    void updateCanRemoveTheDatesOfAnUnpublishedItineraryButNotOfAPublishedTrip() {
+        Trip t = trip(3);
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
+        service.update(TRIP, OWNER, undated(3, 2));
+        assertThat(t.getStartDate()).isNull();
+        assertThat(t.getDays()).allMatch(d -> d.getDate() == null);
+
+        t.setPublished(true);
+        assertThatThrownBy(() -> service.update(TRIP, OWNER, undated(3, 2))).isInstanceOf(ItineraryRuleException.class);
     }
 
     @Test
@@ -303,6 +389,20 @@ class ItineraryServiceImplTest {
         assertThat(c.getEndTime()).isEqualTo(LocalTime.of(8, 30));
         assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 30));
         assertThat(b.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+    }
+
+    @Test
+    void reorderOfADayWithOneActivityKeepsItsPlaceAndTimes() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "08:00", "09:30");
+        ownerOf(t);
+
+        service.reorderActivities(TRIP, 100L, OWNER, List.of(1L));
+
+        assertThat(a.getSequence()).isEqualTo((short) 1);
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(9, 30));
     }
 
     @Test

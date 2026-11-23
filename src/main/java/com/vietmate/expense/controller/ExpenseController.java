@@ -3,7 +3,9 @@ package com.vietmate.expense.controller;
 import com.vietmate.expense.dto.ExpenseForm;
 import com.vietmate.expense.entity.ExpenseCategory;
 import com.vietmate.expense.service.ExpenseRuleException;
+import com.vietmate.expense.service.ExpenseMessages;
 import com.vietmate.expense.service.ExpenseService;
+import com.vietmate.expense.service.SettlementService;
 import com.vietmate.member.service.CurrentUserService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
@@ -17,7 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * SCR-31 Expenses & Debts (FE-06). Owner: Tỉnh.
+ * SCR-31 Expenses & Debts: UC097, UC114 – UC116 (expenses) and UC098 – UC100 (settling up). Owner: Tỉnh.
  * Members see the book and settle their debts; only the Trip Owner records expenses (GBR-02, GBR-23).
  */
 @Controller
@@ -25,10 +27,13 @@ import java.time.LocalDate;
 public class ExpenseController {
 
     private final ExpenseService expenseService;
+    private final SettlementService settlementService;
     private final CurrentUserService currentUserService;
 
-    public ExpenseController(ExpenseService expenseService, CurrentUserService currentUserService) {
+    public ExpenseController(ExpenseService expenseService, SettlementService settlementService,
+                             CurrentUserService currentUserService) {
         this.expenseService = expenseService;
+        this.settlementService = settlementService;
         this.currentUserService = currentUserService;
     }
 
@@ -51,7 +56,7 @@ public class ExpenseController {
         if (!result.hasErrors()) {
             try {
                 expenseService.add(tripId, userId, form);
-                ra.addFlashAttribute("successMessage", "Đã thêm khoản chi.");
+                ra.addFlashAttribute("successMessage", ExpenseMessages.MSG05_SAVED);
                 return redirect(tripId);
             } catch (ExpenseRuleException e) {
                 model.addAttribute("errorMessage", e.getMessage());
@@ -82,7 +87,7 @@ public class ExpenseController {
         if (!result.hasErrors()) {
             try {
                 expenseService.update(tripId, expenseId, userId, form);
-                ra.addFlashAttribute("successMessage", "Đã lưu khoản chi.");
+                ra.addFlashAttribute("successMessage", ExpenseMessages.MSG05_SAVED);
                 return redirect(tripId);
             } catch (ExpenseRuleException e) {
                 model.addAttribute("errorMessage", e.getMessage());
@@ -94,35 +99,41 @@ public class ExpenseController {
     @PostMapping("/{expenseId}/delete")
     public String delete(@PathVariable Long tripId, @PathVariable Long expenseId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã xóa khoản chi.", () -> expenseService.delete(tripId, expenseId, userId));
+        return run(tripId, ra, ExpenseMessages.MSG06_DELETED, () -> expenseService.delete(tripId, expenseId, userId));
     }
 
+    /** UC099: the debtor says they sent the money (MSG09 asked on the page, MSG104 after). */
     @PostMapping("/payments")
-    public String pay(@PathVariable Long tripId, @RequestParam Long payeeId, @RequestParam BigDecimal amount,
-                      Authentication auth, RedirectAttributes ra) {
+    public String sent(@PathVariable Long tripId, @RequestParam Long payeeId, @RequestParam BigDecimal amount,
+                       Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã ghi nhận thanh toán. Khoản này được tính sau khi người nhận xác nhận.",
-                () -> expenseService.recordPayment(tripId, userId, payeeId, amount));
+        try {
+            String creditor = settlementService.markSent(tripId, userId, payeeId, amount);
+            ra.addFlashAttribute("successMessage", ExpenseMessages.msg104Sent(creditor, amount.longValue()));
+        } catch (ExpenseRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());   // MSG92
+        }
+        return redirect(tripId);
     }
 
-    @PostMapping("/payments/received")
-    public String received(@PathVariable Long tripId, @RequestParam Long payerId, @RequestParam BigDecimal amount,
-                           Authentication auth, RedirectAttributes ra) {
-        Long userId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã xác nhận bạn nhận được tiền.",
-                () -> expenseService.recordReceived(tripId, userId, payerId, amount));
-    }
-
+    /** UC100: the creditor confirms (MSG105, or MSG103 when nobody owes anything any more). */
     @PostMapping("/payments/{paymentId}/confirm")
     public String confirm(@PathVariable Long tripId, @PathVariable Long paymentId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã xác nhận nhận tiền.", () -> expenseService.confirmPayment(tripId, paymentId, userId));
+        try {
+            boolean settled = settlementService.confirmReceived(tripId, paymentId, userId);
+            ra.addFlashAttribute("successMessage", settled ? ExpenseMessages.MSG103_SETTLED : ExpenseMessages.MSG105_CONFIRMED);
+        } catch (ExpenseRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return redirect(tripId);
     }
 
-    @PostMapping("/payments/{paymentId}/cancel")
-    public String cancel(@PathVariable Long tripId, @PathVariable Long paymentId, Authentication auth, RedirectAttributes ra) {
+    /** UC100 alternative flow "Chưa nhận được": the PENDING settlement is deleted and the debtor told. */
+    @PostMapping("/payments/{paymentId}/not-received")
+    public String notReceived(@PathVariable Long tripId, @PathVariable Long paymentId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(tripId, ra, "Đã hủy khoản thanh toán.", () -> expenseService.cancelPayment(tripId, paymentId, userId));
+        return run(tripId, ra, ExpenseMessages.NOT_RECEIVED, () -> settlementService.notReceived(tripId, paymentId, userId));
     }
 
     private String page(Long tripId, Long userId, Model model) {

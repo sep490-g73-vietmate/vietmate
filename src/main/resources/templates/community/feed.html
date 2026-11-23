@@ -5,6 +5,7 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer th:src="@{/js/nav.js}"></script>
   <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
   <title th:text="#{feed.page.title}">Không gian nhóm chuyến đi – VietMate</title>
 </head>
 <!-- SCR-25 Travel Group Space – Tab Bài viết | module: community | owner: Long | UC081–UC087 -->
@@ -134,7 +135,7 @@
               <span th:text="#{feed.tab.checklist}">Checklist &amp; Ghi chú</span>
             </a>
             <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
-               th:href="@{/trips/{id}/map(id=${tripId})}">
+               th:href="@{/trips/{id}/group/map(id=${tripId})}">
               <span class="material-symbols-outlined text-lg">map</span>
               <span th:text="#{feed.tab.map}">Bản đồ</span>
             </a>

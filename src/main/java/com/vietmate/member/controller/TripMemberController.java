@@ -4,6 +4,7 @@ import com.vietmate.itinerary.service.ItineraryService;
 import com.vietmate.member.service.CurrentUserService;
 import com.vietmate.member.service.InvitationService;
 import com.vietmate.member.service.MemberRuleException;
+import com.vietmate.member.service.OwnerElectionService;
 import com.vietmate.member.service.TripMemberService;
 import com.vietmate.member.service.TripPermissionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,10 +31,12 @@ public class TripMemberController {
     private final TripPermissionService permissionService;
     private final ItineraryService itineraryService;
     private final CurrentUserService currentUserService;
+    private final OwnerElectionService electionService;
 
     public TripMemberController(TripMemberService memberService, InvitationService invitationService,
                                 TripPermissionService permissionService, ItineraryService itineraryService,
-                                CurrentUserService currentUserService) {
+                                CurrentUserService currentUserService, OwnerElectionService electionService) {
+        this.electionService = electionService;
         this.memberService = memberService;
         this.invitationService = invitationService;
         this.permissionService = permissionService;
@@ -52,6 +55,7 @@ public class TripMemberController {
             model.addAttribute("invitations", invitationService.pendingOfTrip(tripId, userId));
             model.addAttribute("suggestions", memberService.pendingSuggestions(tripId, userId));
         }
+        model.addAttribute("election", electionService.current(tripId, userId).orElse(null));
         model.addAttribute("currentUserId", userId);
         return "member/members";
     }
@@ -88,13 +92,50 @@ public class TripMemberController {
         });
     }
 
-    /** UC065: leave the trip. */
+    /** UC065: leave the trip; for the Trip Owner this opens the new-owner vote (BR-11). */
     @PostMapping("/trips/{tripId}/leave")
     public String leave(@PathVariable Long tripId, Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
-            memberService.leave(tripId, userId);
-            ra.addFlashAttribute("successMessage", "Bạn đã rời chuyến đi.");
+            if (memberService.leave(tripId, userId)) {
+                ra.addFlashAttribute("successMessage", "Bạn đã rời chuyến đi.");
+                return "redirect:/itineraries";
+            }
+            ra.addFlashAttribute("successMessage",
+                    "Đã mở cuộc bầu chủ chuyến mới trong 48 giờ. Bạn rời chuyến khi nhóm có chủ chuyến mới.");
+        } catch (MemberRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/trips/" + tripId + "/members";
+    }
+
+    /** The Trip Owner stays: the open new-owner vote is cancelled. */
+    @PostMapping("/trips/{tripId}/owner-election/cancel")
+    public String cancelElection(@PathVariable Long tripId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/trips/" + tripId + "/members", "Đã hủy cuộc bầu, bạn vẫn là chủ chuyến.", () -> {
+            electionService.cancel(tripId, userId);
+            return null;
+        });
+    }
+
+    /** UC066: vote for the next Trip Owner (BR-11). */
+    @PostMapping("/trips/{tripId}/owner-election/votes")
+    public String voteOwner(@PathVariable Long tripId, @RequestParam Long candidateId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return run(ra, "/trips/" + tripId + "/members", "Đã ghi nhận phiếu bầu của bạn.", () -> {
+            electionService.vote(tripId, userId, candidateId);
+            return null;
+        });
+    }
+
+    /** BR-11: on a tie the former owner picks the new owner within 24 hours. */
+    @PostMapping("/trips/{tripId}/owner-election/pick")
+    public String pickOwner(@PathVariable Long tripId, @RequestParam Long candidateId, Authentication auth, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            electionService.pickOnTie(tripId, userId, candidateId);
+            ra.addFlashAttribute("successMessage", "Đã chọn chủ chuyến mới, bạn đã rời chuyến.");
             return "redirect:/itineraries";
         } catch (MemberRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());

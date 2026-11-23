@@ -16,6 +16,7 @@ import com.vietmate.member.repository.TripMemberRepository;
 import com.vietmate.member.service.CurrentUserService;
 import com.vietmate.member.service.InvitationService;
 import com.vietmate.member.service.MemberRuleException;
+import com.vietmate.member.service.OwnerElectionService;
 import com.vietmate.member.service.TripMemberService;
 import com.vietmate.member.service.TripPermissionService;
 import com.vietmate.notification.entity.NotificationType;
@@ -45,13 +46,15 @@ public class TripMemberServiceImpl implements TripMemberService {
     private final ItineraryService itineraryService;
     private final InvitationService invitationService;
     private final NotificationService notificationService;
+    private final OwnerElectionService electionService;
     private final Clock clock;
 
     public TripMemberServiceImpl(TripMemberRepository memberRepository, MemberSuggestionRepository suggestionRepository,
                                  TripPermissionService permissionService, CurrentUserService currentUserService,
                                  CompanionReviewRepository reviewRepository, ItineraryService itineraryService,
                                  InvitationService invitationService, NotificationService notificationService,
-                                 Optional<Clock> clock) {
+                                 OwnerElectionService electionService, Optional<Clock> clock) {
+        this.electionService = electionService;
         this.memberRepository = memberRepository;
         this.suggestionRepository = suggestionRepository;
         this.permissionService = permissionService;
@@ -153,10 +156,11 @@ public class TripMemberServiceImpl implements TripMemberService {
 
     @Override
     @Transactional
-    public void leave(Long tripId, Long userId) {
+    public boolean leave(Long tripId, Long userId) {
         permissionService.requireMember(tripId, userId);
         if (permissionService.isOwner(tripId, userId)) {
-            throw new MemberRuleException("Chủ chuyến muốn rời chuyến phải để nhóm bầu chủ chuyến mới (GBR-11).");
+            electionService.start(tripId, userId);
+            return false;
         }
         TripBrief trip = itineraryService.brief(tripId);
         if (trip.status() == TripStatus.COMPLETED) {
@@ -169,6 +173,7 @@ public class TripMemberServiceImpl implements TripMemberService {
         notificationService.notify(trip.ownerId(), NotificationType.SYSTEM, "Thành viên rời chuyến",
                 currentUserService.brief(userId).fullName() + " đã rời chuyến \"" + trip.title() + "\".",
                 "/trips/" + tripId + "/members");
+        return true;
     }
 
     @Override

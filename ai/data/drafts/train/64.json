@@ -1,0 +1,82 @@
+{
+ "scenario_id": 64,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.3,
+ "itinerary": {
+  "title": "Lịch trình 1 ngày khám phá Ninh Thuận cho gia đình lớn tuổi",
+  "summary": "Lịch trình 1 ngày khám phá Ninh Thuận tập trung vào thiên nhiên, chùa chiền và tâm linh, phù hợp cho gia đình có người lớn tuổi, di chuyển nhẹ nhàng, tối ưu thời gian và chi phí.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và tâm linh ven biển",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Chùa Trùng Sơn Cổ Tự là điểm đến tâm linh yên bình, phù hợp cho người lớn tuổi. Miễn phí tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-641",
+      "place_name": "Hang Rái",
+      "estimated_cost": 90000,
+      "reason": "Khám phá vẻ đẹp thiên nhiên hoang sơ của Hang Rái. Giá vé 30.000 VND/người x 3 người = 90.000 VND (ước tính). Đã điều chỉnh thời gian để phù hợp với giờ mở cửa buổi sáng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-237",
+      "place_name": "Quán Quý Cang",
+      "estimated_cost": 750000,
+      "reason": "Bữa trưa với hải sản tươi sống tại Quán Quý Cang, gần khu vực Hang Rái. Mức giá trung bình cho 3 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 90000,
+      "reason": "Tham quan và chụp ảnh tại Đồng Cừu An Hòa, trải nghiệm không gian nông thôn yên bình. Giá vé 30.000 VND/người x 3 người = 90.000 VND (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Tham quan cụm tháp Chăm cổ kính, tìm hiểu văn hóa lịch sử. Miễn phí tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2474",
+      "place_name": "Nhà hàng Phú Việt",
+      "estimated_cost": 800000,
+      "reason": "Bữa tối ấm cúng tại Nhà hàng Phú Việt, nằm ở trung tâm Thành phố Phan Rang-Tháp Chàm. Mức giá trung bình cho 3 người (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1730000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm có cảnh quan đẹp, không quá dốc hoặc cần đi bộ nhiều, phù hợp cho người lớn tuổi. Các điểm trong ngày được sắp xếp gần nhau để giảm thời gian di chuyển. Ngân sách còn dư để linh hoạt chi tiêu hoặc mua sắm quà lưu niệm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

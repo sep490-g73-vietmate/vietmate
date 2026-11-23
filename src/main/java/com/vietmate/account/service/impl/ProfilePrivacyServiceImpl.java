@@ -7,7 +7,6 @@ import com.vietmate.account.repository.ProfileFactsQuery;
 import com.vietmate.account.repository.ProfileFactsQuery.Facts;
 import com.vietmate.account.service.ProfilePrivacyService;
 import com.vietmate.account.service.UserSettingsService;
-import com.vietmate.common.exception.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,17 +32,18 @@ public class ProfilePrivacyServiceImpl implements ProfilePrivacyService {
     @Override
     @Transactional
     public ProfilePrivacyView view(Long profileUserId, Long viewerId, boolean viewerIsAdmin) {
-        Facts f = factsQuery.facts(profileUserId).orElseThrow(() -> new NotFoundException("User " + profileUserId));
+        Optional<Facts> found = factsQuery.facts(profileUserId);
+        if (found.isEmpty()) {
+            return ProfilePrivacyView.unavailable();   // MSG27, the same as a locked account (DR-54)
+        }
+        Facts f = found.get();
         boolean self = profileUserId.equals(viewerId);
         if (self || viewerIsAdmin) {
             return new ProfilePrivacyView(Access.FULL, null, f.getPhoneNumber(), f.getDateOfBirth(), age(f),
                     factsQuery.pastTrips(profileUserId));
         }
-        if ("DEACTIVATED".equals(f.getStatus())) {
-            throw new NotFoundException("User " + profileUserId + " is deactivated");
-        }
-        if ("LOCKED".equals(f.getStatus())) {
-            return new ProfilePrivacyView(Access.LOCKED, "Tài khoản này đang bị khóa.", null, null, null, null);
+        if ("DEACTIVATED".equals(f.getStatus()) || "LOCKED".equals(f.getStatus())) {
+            return ProfilePrivacyView.unavailable();   // MSG27 without name or avatar (UC019, DR-54)
         }
         UserSettings s = settingsService.settingsOf(profileUserId);
         String refusal = switch (s.getProfileVisibility()) {

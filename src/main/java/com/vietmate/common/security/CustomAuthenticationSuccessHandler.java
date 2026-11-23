@@ -47,14 +47,14 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
             return;
         }
 
-        // W09-3.1: TRAVELER -> Explore Trips, ADMIN -> /admin
+        // W10-3.16: TRAVELER -> home page (/), ADMIN -> /admin
         boolean isAdmin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
         if (isAdmin) {
             response.sendRedirect(request.getContextPath() + "/admin");
         } else {
-            response.sendRedirect(request.getContextPath() + "/discover");
+            response.sendRedirect(request.getContextPath() + "/");
         }
     }
 }

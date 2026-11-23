@@ -1,0 +1,139 @@
+{
+ "scenario_id": 109,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.4,
+ "itinerary": {
+  "title": "Lịch trình nghỉ dưỡng và khám phá ẩm thực Phú Thọ 3 ngày 2 đêm",
+  "summary": "Lịch trình 3 ngày dành cho một người, tập trung vào trải nghiệm yên tĩnh, chụp ảnh và ẩm thực địa phương. Các hoạt động được sắp xếp hợp lý, di chuyển thuận tiện giữa các khu vực và tổng chi phí nằm trong ngân sách 2,1 triệu VND.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp thiên nhiên và văn hóa Mai Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian yên bình, chụp ảnh phong cảnh tuyệt đẹp. Giờ mở cửa 05:30-11:30."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2370",
+      "place_name": "Nhà hàng Hợp Thủy",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức ẩm thực địa phương, giá khoảng 150.000 VND/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-703",
+      "place_name": "Bản Văn Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Đi dạo, tìm hiểu văn hóa bản địa, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2345",
+      "place_name": "Quán 3 chị em",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức đặc sản Hòa Bình, giá khoảng 150.000 VND/người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tham quan hang động và cảnh đẹp đèo núi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-706",
+      "place_name": "Hang Chiều",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp huyền bí của hang động, chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2344",
+      "place_name": "Nhà hàng Thúy Nga",
+      "estimated_cost": 150000,
+      "reason": "Bữa trưa với các món ăn bình dân, giá khoảng 150.000 VND/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-675",
+      "place_name": "Đèo Đá Trắng",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đèo núi, chụp ảnh check-in."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2352",
+      "place_name": "Cá nướng đồ",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức món cá nướng đặc trưng của vùng, giá khoảng 200.000 VND/người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm văn hóa Mường và thư giãn bên hồ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-682",
+      "place_name": "Lũng Vân",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa Mường, ngắm cảnh 'nóc nhà xứ Mường'."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2352",
+      "place_name": "Cá nướng đồ",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức lại món cá nướng yêu thích hoặc thử các món khác của quán, giá khoảng 200.000 VND/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-673",
+      "place_name": "Ba Khan",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ, chụp ảnh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 850000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm đến yên tĩnh, phù hợp cho việc nghỉ dưỡng và chụp ảnh. Chi phí ẩm thực được ước tính dựa trên mức trung bình cho 1 người tại các nhà hàng địa phương. Tổng chi phí dự kiến nằm trong ngân sách 2,1 triệu VND. Khách có thể di chuyển bằng xe máy hoặc taxi giữa các điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

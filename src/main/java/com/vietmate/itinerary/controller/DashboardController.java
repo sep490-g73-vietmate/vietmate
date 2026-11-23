@@ -56,8 +56,8 @@ public class DashboardController {
         LocalDate today = LocalDate.now();
         List<ItinerarySummary> upcoming = mine.stream()
                 .filter(i -> i.status() == TripStatus.UPCOMING || i.status() == TripStatus.ONGOING)
-                .filter(i -> !i.endDate().isBefore(today))
-                .sorted(Comparator.comparing(ItinerarySummary::startDate))
+                .filter(i -> !i.hasDates() || !i.endDate().isBefore(today))
+                .sorted(Comparator.comparing(ItinerarySummary::startDate, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
         List<ItinerarySummary> drafts = mine.stream().filter(i -> i.status() == TripStatus.DRAFT).toList();
 

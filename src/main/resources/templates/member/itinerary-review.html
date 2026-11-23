@@ -14,6 +14,14 @@
   .rv-count { display: flex; gap: 24px; margin: 12px 0; }
   .rv-count b { font-size: 24px; display: block; }
   .rv-reason { width: 100%; min-height: 80px; }
+  /* 19/11 youth refresh (W11-4.10): progress towards "more than half", big vote buttons, answers as faces. */
+  .rv-bar { height: 12px; border-radius: 999px; background: #eef2f7; overflow: hidden; margin: 14px 0 6px; }
+  .rv-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #10b981); transition: width .6s; }
+  .rv-need { font-size: 13px; color: var(--vm-text-2); }
+  .rv-vote { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .rv-vote .vm-btn { font-size: 16px; padding: 12px 22px; }
+  .rv-ans { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: #f6f7fb; margin-top: 8px; }
+  .rv-ans__ic { font-size: 22px; line-height: 1; }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
@@ -51,10 +59,14 @@
                   th:text="${page.round.status.name() == 'OPEN'} ? 'Đang duyệt' : (${page.round.status.name() == 'CONFIRMED'} ? 'Đã chốt' : (${page.round.status.name() == 'CHANGES_REQUESTED'} ? 'Cần sửa' : 'Đã thay bằng phiên bản mới'))">Đang duyệt</span>
           </p>
           <p class="it-sub" th:text="'Gửi lúc ' + ${#temporals.format(page.round.submittedAt, 'dd/MM/yyyy HH:mm')} + ' · hạn ' + ${#temporals.format(page.round.deadlineAt, 'dd/MM/yyyy HH:mm')}">Gửi lúc</p>
+          <div class="rv-bar" th:with="pct=${page.voters > 0 ? page.round.approvals * 100 / page.voters : 0}">
+            <span th:style="'width:' + ${pct} + '%'"></span>
+          </div>
+          <p class="rv-need" th:text="${page.round.approvals} + ' / ' + ${page.voters} + ' người đồng ý · cần hơn ' + ${page.voters / 2} + ' người để chốt'">1 / 3 người đồng ý</p>
           <div class="rv-count">
-            <div><b th:text="${page.round.approvals}">1</b><small>đồng ý</small></div>
-            <div><b th:text="${page.round.changeRequests}">0</b><small>yêu cầu sửa</small></div>
-            <div><b th:text="${page.voters}">3</b><small>thành viên cần duyệt</small></div>
+            <div><b th:text="'👍 ' + ${page.round.approvals}">1</b><small>đồng ý</small></div>
+            <div><b th:text="'✋ ' + ${page.round.changeRequests}">0</b><small>yêu cầu sửa</small></div>
+            <div><b th:text="'👥 ' + ${page.voters}">3</b><small>thành viên cần duyệt</small></div>
           </div>
         </div>
 
@@ -70,8 +82,9 @@
         <div th:if="${page.canVote()}" style="margin-top: 16px;">
           <p th:if="${page.myDecision != null}" class="it-sub"
              th:text="'Bạn đã ' + (${page.myDecision.name() == 'APPROVE'} ? 'đồng ý' : 'yêu cầu sửa') + '; bạn có thể đổi ý đến khi lượt duyệt kết thúc.'">Bạn đã đồng ý</p>
-          <form th:action="@{/trips/{id}/review/approve(id=${page.tripId})}" method="post" style="margin-bottom: 12px;">
-            <button class="vm-btn vm-btn--primary" type="submit">Đồng ý lịch trình</button>
+          <form class="rv-vote" th:action="@{/trips/{id}/review/approve(id=${page.tripId})}" method="post">
+            <button class="vm-btn vm-btn--accent" type="submit">👍 Đồng ý lịch trình</button>
+            <a class="vm-btn vm-btn--secondary" href="#reason" onclick="document.getElementById('reason').focus();">✋ Cần sửa</a>
           </form>
           <form class="it-form" th:action="@{/trips/{id}/review/request-changes(id=${page.tripId})}" method="post">
             <div class="it-wide">
@@ -86,7 +99,8 @@
       <section class="it-box">
         <h2>Ý kiến của thành viên</h2>
         <p class="it-sub" th:if="${#lists.isEmpty(page.answers)}">Chưa có ý kiến nào.</p>
-        <div class="it-row" th:each="a : ${page.answers}">
+        <div class="rv-ans" th:each="a : ${page.answers}">
+          <span class="rv-ans__ic" th:text="${a.decision.name() == 'APPROVE'} ? '👍' : '✋'">👍</span>
           <div class="it-row__main">
             <b th:text="${a.fullName}">Trần Bình</b>
             <small th:text="${a.decision.name() == 'APPROVE'} ? 'Đồng ý' : 'Yêu cầu sửa: ' + ${a.reason}">Đồng ý</small>
