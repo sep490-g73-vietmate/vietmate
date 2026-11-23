@@ -447,7 +447,7 @@ INSERT INTO partners (id, user_id, business_name, business_type, tax_code, licen
 
 INSERT INTO ad_campaigns (id, partner_id, name, placement, target_province, start_date, end_date, daily_budget, total_budget, spent_today, spent_date, spent_total, status, activated_at) VALUES
   (1, 1, 'Mùa săn mây Đà Lạt',      'PROVINCE', 'Lâm Đồng', @today - INTERVAL 10 DAY, @today + INTERVAL 20 DAY, 30000, 600000, 0,    NULL,   4500, 'ACTIVE', @today - INTERVAL 10 DAY),
-  (2, 1, 'Homestay cho nhóm bạn',    'HOME',     NULL,       @today - INTERVAL 10 DAY, NULL,                     40000, NULL,   0,    NULL,   0,    'PAUSED', @today - INTERVAL 9 DAY),
+  (2, 1, 'Homestay cho nhóm bạn',    'HOME',     NULL,       @today - INTERVAL 10 DAY, NULL,                     40000, NULL,   0,    NULL,   0,    'ACTIVE', @today - INTERVAL 9 DAY),
   (3, 2, 'Thuê xe máy Hà Giang',     'PROVINCE', 'Hà Giang', @today - INTERVAL 3 DAY,  @today + INTERVAL 27 DAY, 20000, 200000, 3000, @today, 3000, 'ACTIVE', @today - INTERVAL 3 DAY),
   (4, 2, 'Tour Hà Giang 3 ngày',     'HOME',     NULL,       @today,                   @today + INTERVAL 30 DAY, 50000, 500000, 0,    NULL,   0,    'PENDING', NULL);
 
