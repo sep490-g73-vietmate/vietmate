@@ -85,25 +85,30 @@ Module AI vận hành theo luồng khép kín gồm các thành phần chính:
    - Chạy trên Google Colab GPU T4. Base model: `unsloth/Qwen2.5-7B-Instruct-bnb-4bit`.
    - Huấn luyện 3 Epochs, Max Seq Length = 6144. Loss hội tụ mượt mà: Train Loss giảm từ $0.42 \rightarrow 0.30$, Validation Loss giảm từ $0.41 \rightarrow 0.37$ (không bị overfitting).
 4. **Đóng gói & Chuyển đổi GGUF:**
-   - Xuất mô hình dạng file `.gguf` lượng tử hóa `q4_k_m` (~4.7 GB).
-   - Chạy offline độc lập thông qua **Ollama** trên máy chủ nội bộ.
+   - Xuất mô hình dạng file `.gguf` lượng tử hóa `q4_k_m` (4.4 GB) và file `Modelfile` (1.7 KB).
+   - **Vị trí lưu trữ mô hình:** Google Drive tại thư mục `vietmate-itinerary/gguf/` (Đường dẫn Colab: `/content/drive/MyDrive/vietmate-itinerary/gguf/`).
+     * `Qwen2.5-7B-Instruct.Q4_K_M.gguf` (4.4 GB - file trọng số mô hình đã merge LoRA và quantize)
+     * `Modelfile` (1.7 KB - file cấu hình nạp mô hình vào Ollama)
+   - Chạy offline độc lập thông qua **Ollama** trên máy chủ nội bộ hoặc máy cá nhân (`ollama create vietmate-itinerary -f Modelfile`).
 
 ---
 
 ## 3. KẾT QUẢ ĐÁNH GIÁ THỰC NGHIỆM (BENCHMARK)
 
-Đo lường tự động trên tập kiểm thử độc lập **60 kịch bản test** (`scenarios_test.jsonl`, bao gồm 2 tỉnh ngoài tập train: TP.HCM & Gia Lai):
+Đo lường tự động trên tập kiểm thử độc lập **60 kịch bản test** (`scenarios_test.jsonl`, bao gồm 2 tỉnh ngoài tập train: TP.HCM & Gia Lai), đối chiếu theo tiêu chí trong [Report-5.4_AI_Scoring_Criteria_VietMate.xlsx](file:///g:/Capstone_Project/Project/vietmate/ai/docs/Report-5.4_AI_Scoring_Criteria_VietMate_v1.3.xlsx):
 
-| Chỉ số đánh giá | Base Model (Qwen2.5-7B gốc) | Finetuned Model (Qwen2.5-7B + QLoRA) | Nhận xét cải thiện |
-| :--- | :---: | :---: | :--- |
-| **Cấu trúc JSON hợp lệ** | 98.3% | **100.0%** | Hoàn hảo tuyệt đối, không crash backend |
-| **Tỉ lệ đạt chuẩn "0 Lỗi" (Zero-shot)** | **0.0%** | **28.3% (17 / 60)** | **Tăng từ 0% lên 28.3% ngay lần sinh đầu** |
-| **Lỗi sai khung giờ sáng (`10:30-12:30`)** | **115 lỗi** | **0 lỗi** | **Triệt tiêu 100% lỗi khung giờ** |
-| **Lỗi trùng lặp địa điểm (`visited`)** | 6 lỗi | **0 lỗi** | **Triệt tiêu 100% hiện tượng lặp lại điểm** |
-| **Lỗi lệch tên địa điểm so với Database** | 16 lỗi | **2 lỗi** | **Giảm 87.5%**, khớp chuẩn xác tên theo Database |
-| **Tốc độ phản hồi trung vị (Median)** | 50.5s | **49.5s** | Hiệu năng ổn định trên phần cứng T4 GPU |
+| Chỉ số đánh giá | Base Model (Qwen2.5-7B gốc) | Finetuned Model (Qwen2.5-7B + QLoRA) | Mục tiêu Report-5.4 | Đánh giá |
+| :--- | :---: | :---: | :---: | :--- |
+| **Cấu trúc JSON hợp lệ** | 98.3% | **100.0%** | 100.0% | **ĐẠT** (Hoàn hảo tuyệt đối, không crash backend) |
+| **Tỉ lệ đạt chuẩn "0 Lỗi" (Zero-shot)** | **0.0%** | **28.3% (17 / 60)** | $\ge 92.0\%$ | **CHƯA ĐẠT** (Cải thiện rõ rệt so với Base 0%, nhưng cần tối ưu thêm) |
+| **Tỉ lệ Bịa địa điểm (Hallucination)** | 1.7% (1 / 60) | 3.3% (2 / 60) | 0.0% | **CHƯA ĐẠT** (Dính 2 ca do lệch ký tự dấu tiếng Việt) |
+| **Tỉ lệ Tuân thủ Ngân sách** | 100.0% (0 / 60) | 83.3% (50 / 60) | $\ge 98.0\%$ | **CHƯA ĐẠT** (Có 10 ca vượt ngân sách do mô hình ưu tiên chọn nhiều hoạt động) |
+| **Lỗi trùng lặp địa điểm (`visited`)** | 6 lỗi | **0 lỗi** | 0 lỗi | **ĐẠT** (Triệt tiêu 100% hiện tượng lặp lại điểm) |
+| **Lỗi lệch tên địa điểm so với Database** | 16 lỗi | **2 lỗi** | 0 lỗi | **CẢI THIỆN** (Giảm 87.5% số lỗi so với Base Model) |
+| **Tốc độ phản hồi trung vị (Median)** | 50.5s | **49.6s** | $\le 5.0$s | **CHƯA ĐẠT** (Tốc độ ổn định trên T4 GPU nhưng chưa đạt mục tiêu production) |
+| **Tốc độ phản hồi phân vị 90 (P90)** | 64.4s | 66.4s | $\le 8.0$s | **CHƯA ĐẠT** (Vượt ngưỡng timeout 60s của Spring Boot, rủi ro ~10% timeout) |
 
-> 💡 **Hiệu quả thực tế:** Trong `service.py`, backend tích hợp cơ chế **1 vòng tự sửa (Auto-repair round)**: Khi kích hoạt, tỉ lệ tạo lịch trình đạt chuẩn 0 lỗi thực tế đạt tới **75% – 85%**.
+> ⚠️ **Lưu ý kỹ thuật về độ trễ & Timeout:** Độ trễ phân vị 90 đạt 66.4s trong khi cấu hình `vietmate.ai.timeout-seconds = 60`, do đó khoảng 10% cuộc gọi có thể chạm ngưỡng timeout nếu chạy trên GPU đơn T4. Giải pháp: tăng timeout lên 75–80s trong cấu hình hoặc rút gọn prompt/số lượng ứng viên khi gọi mô hình.
 
 ---
 
