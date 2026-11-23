@@ -23,6 +23,11 @@ public class AlbumPageViewDto {
     private boolean currentUserOwner;
     private List<ChatMemberViewDto> members = new ArrayList<>();
     private List<PhotoViewDto> photos = new ArrayList<>();
+    private List<AlbumFolderViewDto> folders = new ArrayList<>();
+    private Long selectedFolderId;
+    private String selectedFolderName;
+    private boolean isViewingAll;
+    private long totalPhotoCount;
 
     public AlbumPageViewDto() {
     }
@@ -169,6 +174,46 @@ public class AlbumPageViewDto {
 
     public void setPhotos(List<PhotoViewDto> photos) {
         this.photos = photos != null ? photos : new ArrayList<>();
+    }
+
+    public List<AlbumFolderViewDto> getFolders() {
+        return folders;
+    }
+
+    public void setFolders(List<AlbumFolderViewDto> folders) {
+        this.folders = folders != null ? folders : new ArrayList<>();
+    }
+
+    public Long getSelectedFolderId() {
+        return selectedFolderId;
+    }
+
+    public void setSelectedFolderId(Long selectedFolderId) {
+        this.selectedFolderId = selectedFolderId;
+    }
+
+    public String getSelectedFolderName() {
+        return selectedFolderName;
+    }
+
+    public void setSelectedFolderName(String selectedFolderName) {
+        this.selectedFolderName = selectedFolderName;
+    }
+
+    public boolean isViewingAll() {
+        return isViewingAll;
+    }
+
+    public void setViewingAll(boolean viewingAll) {
+        isViewingAll = viewingAll;
+    }
+
+    public long getTotalPhotoCount() {
+        return totalPhotoCount;
+    }
+
+    public void setTotalPhotoCount(long totalPhotoCount) {
+        this.totalPhotoCount = totalPhotoCount;
     }
 }
 

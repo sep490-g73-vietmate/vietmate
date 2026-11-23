@@ -72,6 +72,7 @@ DROP TABLE IF EXISTS review_votes;
 DROP TABLE IF EXISTS join_requests;
 DROP TABLE IF EXISTS favorite_trips;
 DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS album_folders;
 DROP TABLE IF EXISTS photos;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS messages;
@@ -610,11 +611,27 @@ CREATE TABLE posts (
   CONSTRAINT chk_posts_status CHECK (status IN ('VISIBLE', 'HIDDEN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE album_folders (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  trip_id     BIGINT       NOT NULL COMMENT 'The trip this folder belongs to (UC157)',
+  name        VARCHAR(100) NOT NULL COMMENT 'Folder name, e.g. Chung, Ngày 1, v.v.',
+  created_by  BIGINT       NOT NULL COMMENT 'The user who created this folder',
+  is_default  BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'TRUE for default folder Chung, cannot be renamed or deleted',
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_album_folders_trip_name (trip_id, name),
+  KEY idx_album_folders_trip (trip_id),
+  CONSTRAINT fk_album_folders_trips FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_album_folders_users FOREIGN KEY (created_by) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE photos (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   trip_id     BIGINT       NOT NULL COMMENT 'Every photo belongs to the group album of its trip (UC088 – UC090)',
   uploaded_by BIGINT       NOT NULL,
   post_id     BIGINT       NULL COMMENT 'Set when the photo was attached to a post (UC082)',
+  folder_id   BIGINT       NULL COMMENT 'The album folder this photo belongs to (album_folders.id)',
   file_path   VARCHAR(255) NOT NULL,
   caption     VARCHAR(300) NULL,
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -622,9 +639,11 @@ CREATE TABLE photos (
   PRIMARY KEY (id),
   KEY idx_photos_trip_time (trip_id, created_at),
   KEY idx_photos_post (post_id),
-  CONSTRAINT fk_photos_trips FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
-  CONSTRAINT fk_photos_users FOREIGN KEY (uploaded_by) REFERENCES users (id),
-  CONSTRAINT fk_photos_posts FOREIGN KEY (post_id)     REFERENCES posts (id) ON DELETE CASCADE
+  KEY idx_photos_folder (folder_id),
+  CONSTRAINT fk_photos_trips   FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_photos_users   FOREIGN KEY (uploaded_by) REFERENCES users (id),
+  CONSTRAINT fk_photos_posts   FOREIGN KEY (post_id)     REFERENCES posts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_photos_folders FOREIGN KEY (folder_id)   REFERENCES album_folders (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE comments (
