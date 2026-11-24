@@ -8,12 +8,12 @@
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá Cù Lao và trải nghiệm văn hóa miệt vườn",
+    "theme": "Hành trình tham quan Khu du lich sinh thái Hoàng Hảo – Khu Sinh thái Nhà Xưa",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "12:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-1072",
       "place_name": "Khu du lich sinh thái Hoàng Hảo",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1089",
       "place_name": "Lẩu bò Bảy Mập",
       "estimated_cost": 300000,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "17:00",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-1073",
       "place_name": "Khu du lịch Vinh Sang",
       "estimated_cost": 200000,
       "reason": "Trải nghiệm các hoạt động vui chơi, giải trí tại khu du lịch sinh thái, có nhiều góc chụp ảnh đẹp. Vé vào cổng ước tính 100.000 VND/người."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
       "place_id": "VNT-DEST-1074",
       "place_name": "Khu Sinh thái Nhà Xưa",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1084",
       "place_name": "Hải sản Hùng Biển",
       "estimated_cost": 400000,
@@ -63,7 +63,7 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:00",
+      "start_time": "07:45",
       "end_time": "09:00",
       "place_id": "VNT-DEST-1070",
       "place_name": "Chợ nổi Trà Ôn",
@@ -72,8 +72,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "09:30",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-1071",
       "place_name": "Chùa cổ Long An",
       "estimated_cost": 0,
@@ -81,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "12:05",
+      "end_time": "13:05",
       "place_id": "VNT-REST-1089",
       "place_name": "Lẩu bò Bảy Mập",
       "estimated_cost": 300000,
@@ -91,7 +91,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-515",
       "place_name": "Cù Lao An Bình và Bình Hòa Phước",
       "estimated_cost": 0,
@@ -99,8 +99,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1084",
       "place_name": "Hải sản Hùng Biển",
       "estimated_cost": 400000,

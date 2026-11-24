@@ -4,7 +4,7 @@
  "seconds": 15.7,
  "itinerary": {
   "title": "Hành trình khám phá cố đô Huế 2 ngày 1 đêm",
-  "summary": "Chuyến đi 2 ngày 1 đêm tại Huế dành cho gia đình có bố mẹ lớn tuổi, tập trung vào văn hóa, lịch sử và những cảnh đẹp mang tính biểu tượng. Lịch trình được thiết kế hợp lý, di chuyển giữa các khu vực gần nhau để tối ưu thời gian và đảm bảo sự thoải mái cho người lớn tuổi. Ngân sách 1.800.000 VNĐ được phân bổ hợp lý cho các hoạt động và bữa ăn.",
+  "summary": "Lịch trình 2 ngày khám phá Huế (Thành phố Huế, Thị xã Hương Thủy) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm văn hóa, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,87 +13,96 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-402",
       "place_name": "Văn Miếu Huế",
       "estimated_cost": 30000,
-      "reason": "Tham quan Văn Miếu, tìm hiểu về Nho giáo và các bậc thánh hiền. Giá vé 10.000 VNĐ/người x 3 người."
+      "reason": "Tham quan Văn Miếu, tìm hiểu về Nho giáo và các bậc thánh hiền. Giá vé 10.000 VNĐ/người x 3 người (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "14:30",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1067",
       "place_name": "Gốc Bánh Bèo Bà Cư",
-      "estimated_cost": 300000,
+      "estimated_cost": 350000,
       "reason": "Thưởng thức đặc sản bánh bèo, bánh nậm Huế. Ước tính chi phí cho 3 người."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:00",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-217",
       "place_name": "Lăng Đồng Khánh",
       "estimated_cost": 30000,
-      "reason": "Tham quan Lăng Đồng Khánh, tìm hiểu về kiến trúc và lịch sử. Giá vé 10.000 VNĐ/người x 3 người. Cùng khu vực với Văn Miếu và nhà hàng."
+      "reason": "Tham quan Lăng Đồng Khánh, tìm hiểu về kiến trúc và lịch sử. Giá vé 10.000 VNĐ/người x 3 người. Cùng khu vực với Văn Miếu và nhà hàng (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-980",
       "place_name": "Cuckoo Restaurant & BBQ",
-      "estimated_cost": 600000,
+      "estimated_cost": 350000,
       "reason": "Ăn tối tại nhà hàng với không gian thoáng mát, thưởng thức các món nướng và đặc sản Huế. Ước tính chi phí cho 3 người."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Di sản Hoàng gia và Cảnh quan Thiên nhiên",
+    "theme": "Hành trình tham quan Cầu Ngói Thanh Toàn – Trung tâm văn hóa Huyền Trân",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-62",
-      "place_name": "Lăng Khải Định (Ứng Lăng)",
-      "estimated_cost": 150000,
-      "reason": "Tham quan Lăng Khải Định, một công trình kiến trúc độc đáo và lộng lẫy. Giá vé 50.000 VNĐ/người x 3 người. Khu vực Thị xã Hương Thủy."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:45",
-      "end_time": "12:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-582",
       "place_name": "Cầu Ngói Thanh Toàn",
       "estimated_cost": 90000,
-      "reason": "Tham quan Cầu Ngói Thanh Toàn, một di tích lịch sử và kiến trúc độc đáo. Giá vé 30.000 VNĐ/người x 3 người. Gần khu vực Lăng Khải Định và nhà hàng."
+      "reason": "Tham quan Cầu Ngói Thanh Toàn, một di tích lịch sử và kiến trúc độc đáo. Giá vé 30.000 VNĐ/người x 3 người. Gần khu vực Lăng Khải Định và nhà hàng (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-62",
+      "place_name": "Lăng Khải Định (Ứng Lăng)",
+      "estimated_cost": 150000,
+      "reason": "Tham quan Lăng Khải Định, một công trình kiến trúc độc đáo và lộng lẫy. Giá vé 50.000 VNĐ/người x 3 người. Khu vực Thị xã Hương Thủy (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1072",
       "place_name": "Nhà hàng Vườn nhiệt đới",
-      "estimated_cost": 400000,
+      "estimated_cost": 350000,
       "reason": "Ăn trưa tại nhà hàng có không gian xanh mát, yên tĩnh, phù hợp cho người lớn tuổi. Ước tính chi phí cho 3 người. Cùng khu vực với Lăng Khải Định."
      },
      {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-111",
+      "place_name": "Trung tâm văn hóa Huyền Trân",
+      "estimated_cost": 90000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Trung tâm văn hóa Huyền Trân, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
+     },
+     {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1052",
       "place_name": "Mợ BBQ - Các Món Nướng",
-      "estimated_cost": 200000,
+      "estimated_cost": 350000,
       "reason": "Ăn tối nhẹ nhàng với các món nướng và bánh Huế. Ước tính chi phí cho 3 người. Quay về khu vực Thành phố Huế."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1800000,
+  "total_estimated_cost": 1790000,
   "notes": [
-   "Lịch trình có thể điều chỉnh tùy theo sức khỏe và sở thích của bố mẹ. Nên đặt trước các nhà hàng nếu đi vào cuối tuần hoặc dịp lễ. Chuẩn bị trang phục lịch sự khi tham quan các di tích. Mang theo mũ, nón, kem chống nắng và nước uống."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-162",
       "place_name": "Lăng Tự Ðức (Khiêm Lăng)",
       "estimated_cost": 360000,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1071",
       "place_name": "Nhà hàng Tịnh Gia Viên",
       "estimated_cost": 600000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:00",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-959",
       "place_name": "Chùa Từ Đàm",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:15",
-      "end_time": "17:30",
+      "start_time": "15:05",
+      "end_time": "16:35",
       "place_id": "VNT-DEST-962",
       "place_name": "Nhà thờ Phủ Cam",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1053",
       "place_name": "Nam Châu Hội Quán",
       "estimated_cost": 750000,
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-487",
       "place_name": "Khu nghỉ dưỡng suối nước khoáng nóng Thanh Tân",
       "estimated_cost": 900000,
@@ -72,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
+      "start_time": "12:00",
+      "end_time": "13:15",
       "place_id": "VNT-REST-972",
       "place_name": "2 Long Beer",
       "estimated_cost": 750000,
@@ -81,7 +81,7 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
+      "start_time": "14:00",
       "end_time": "16:30",
       "place_id": "VNT-DEST-958",
       "place_name": "Bảo tàng Hồ Chí Minh Thừa Thiên Huế",
@@ -90,8 +90,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1039",
       "place_name": "Kyodai Japanese Restaurant – Sushi & BBQ",
       "estimated_cost": 750000,

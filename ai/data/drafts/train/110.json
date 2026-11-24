@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "09:30",
+      "start_time": "07:45",
+      "end_time": "09:15",
       "place_id": "VNT-DEST-30",
       "place_name": "Chùa Linh Sơn",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "09:45",
-      "end_time": "11:30",
+      "start_time": "09:40",
+      "end_time": "11:10",
       "place_id": "VNT-DEST-46",
       "place_name": "Chùa Linh Phong (Chùa sư nữ)",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:35",
+      "end_time": "12:50",
       "place_id": "VNT-REST-876",
       "place_name": "Nhà hàng chay Hoa Sen",
       "estimated_cost": 150000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-1019",
       "place_name": "Chùa Linh Phước",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-913",
       "place_name": "Quán cơm Ngày 3 bữa",
       "estimated_cost": 150000,

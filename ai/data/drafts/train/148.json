@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-1245",
       "place_name": "ĐỀN ĐỘC CƯỚC",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2675",
       "place_name": "Nhà hàng Dũng Quých",
       "estimated_cost": 250000,
@@ -31,7 +31,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-1246",
       "place_name": "HÒN TRỐNG MÁI",
       "estimated_cost": 0,
@@ -40,7 +40,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-803",
       "place_name": "Nhà hàng Tuấn Năm",
       "estimated_cost": 250000,
@@ -54,8 +54,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:00",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-1249",
       "place_name": "ĐỀN CÔ TIÊN",
       "estimated_cost": 0,
@@ -63,8 +63,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-950",
       "place_name": "Nhà Hàng Hải Sản Tý Tâm",
       "estimated_cost": 250000,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-22",
       "place_name": "Bãi biển Sầm Sơn",
       "estimated_cost": 0,
@@ -82,7 +82,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2598",
       "place_name": "Nhà hàng Mái Lá Làng Chài",
       "estimated_cost": 250000,

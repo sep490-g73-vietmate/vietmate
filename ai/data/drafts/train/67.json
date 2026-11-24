@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-1110",
       "place_name": "Thác Lựng Xanh",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-634",
       "place_name": "Nhà hàng Góc Việt Quán",
       "estimated_cost": 750000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-AREA-20",
       "place_name": "Khu du lịch Hồ Yên Trung",
       "estimated_cost": 0,
@@ -40,7 +40,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-640",
       "place_name": "Nhà hàng Thu Hà",
       "estimated_cost": 750000,
@@ -55,7 +55,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-1127",
       "place_name": "Quần thể danh lam thắng cảnh Núi Mằn",
       "estimated_cost": 0,
@@ -63,8 +63,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-596",
       "place_name": "Nhà hàng Hoàng Quân",
       "estimated_cost": 900000,
@@ -72,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-1125",
       "place_name": "Thiên đường hoa Quảng La",
       "estimated_cost": 150000,
@@ -82,7 +82,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-649",
       "place_name": "Thang Long Star Restaurant",
       "estimated_cost": 1200000,

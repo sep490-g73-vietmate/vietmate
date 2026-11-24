@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-249",
       "place_name": "Làng Cát Cát ở Sa Pa",
       "estimated_cost": 0,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-167",
       "place_name": "Núi Hàm Rồng",
       "estimated_cost": 0,
       "reason": "Ngắm toàn cảnh Sa Pa, nhiều hoa đẹp, phù hợp gia đình. Miễn phí vé vào cửa (ước tính)"
      },
      {
-      "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "18:00",
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-64",
       "place_name": "Vườn Quốc gia Hoàng Liên",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-864",
       "place_name": "Sapa Lotus Restaurant",
       "estimated_cost": 700000,

@@ -4,7 +4,7 @@
  "seconds": 17.9,
  "itinerary": {
   "title": "Hành trình tâm linh Hưng Yên 3 ngày 2 đêm",
-  "summary": "Khám phá các ngôi chùa cổ kính và đền thờ linh thiêng tại Hưng Yên, kết hợp thưởng thức ẩm thực địa phương, phù hợp cho nhóm bạn muốn đi thong thả, thư giãn.",
+  "summary": "Lịch trình 3 ngày khám phá Hưng Yên (Huyện Văn Lâm, Huyện Văn Giang, Thành phố Hưng Yên) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm chùa chiền, tâm linh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:15",
       "place_id": "VNT-DEST-722",
       "place_name": "Chùa Hương Lãng",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "12:00",
+      "start_time": "09:35",
+      "end_time": "11:05",
       "place_id": "VNT-DEST-341",
       "place_name": "Đền Ghênh",
       "estimated_cost": 0,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
+      "start_time": "11:35",
+      "end_time": "12:50",
       "place_id": "VNT-REST-1201",
       "place_name": "Buffet Chay Tâm Phúc",
-      "estimated_cost": 800000,
+      "estimated_cost": 600000,
       "reason": "Thưởng thức ẩm thực chay đa dạng, phù hợp với không khí tâm linh. (ước tính)"
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-727",
       "place_name": "Đình Đa Ngưu - Đình trăm cột",
       "estimated_cost": 0,
@@ -49,10 +49,10 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1197",
       "place_name": "Ban Mai Xanh - Thủy cung cá",
-      "estimated_cost": 1000000,
+      "estimated_cost": 600000,
       "reason": "Bữa tối thư giãn với không gian độc đáo. (ước tính)"
      }
     ]
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:30",
+      "start_time": "07:45",
+      "end_time": "09:15",
       "place_id": "VNT-DEST-708",
       "place_name": "Chùa Chuông",
       "estimated_cost": 0,
@@ -72,8 +72,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:45",
-      "end_time": "12:00",
+      "start_time": "09:35",
+      "end_time": "11:05",
       "place_id": "VNT-DEST-492",
       "place_name": "Đền Mẫu",
       "estimated_cost": 0,
@@ -81,17 +81,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-552",
       "place_name": "Nhà hàng Gà tươi Mạnh Hoạch 155",
-      "estimated_cost": 800000,
+      "estimated_cost": 600000,
       "reason": "Thưởng thức món gà đặc sản Hưng Yên. (ước tính)"
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-385",
       "place_name": "Chùa Hiến",
       "estimated_cost": 0,
@@ -100,60 +100,60 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-298",
       "place_name": "Nhà hàng Linh Beer",
-      "estimated_cost": 800000,
+      "estimated_cost": 600000,
       "reason": "Bữa tối với các món ăn đa dạng, hấp dẫn. (ước tính)"
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Khám phá tâm linh và lịch sử",
+    "theme": "Hành trình tham quan Đền Quốc Mẫu Âu Cơ – Chùa Phú Thị",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-712",
       "place_name": "Đền Quốc Mẫu Âu Cơ",
       "estimated_cost": 0,
       "reason": "Viếng đền thờ Quốc Mẫu Âu Cơ bên bờ sông Hồng."
      },
      {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-442",
-      "place_name": "Chùa Nễ Châu",
-      "estimated_cost": 0,
-      "reason": "Tham quan chùa gắn liền với bà Nguyễn Thị Ngọc Thanh."
-     },
-     {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-298",
-      "place_name": "Nhà hàng Linh Beer",
-      "estimated_cost": 0,
-      "reason": "Bữa trưa tại nhà hàng đã ghé ngày hôm trước để tiện di chuyển. Đã tính chi phí vào ngày trước."
+      "end_time": "13:15",
+      "place_id": "VNT-REST-1186",
+      "place_name": "AB Sushi",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Văn Giang, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "15:30",
-      "place_id": "VNT-DEST-713",
-      "place_name": "Đền Thiên Hậu",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-723",
+      "place_name": "Chùa Phú Thị",
       "estimated_cost": 0,
-      "reason": "Khám phá kiến trúc độc đáo của ngôi đền do người Hoa xây dựng."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Phú Thị, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1211",
+      "place_name": "Liên Dương 99",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Văn Giang, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 3400000,
+  "total_estimated_cost": 3600000,
   "notes": [
-   "Lịch trình tập trung vào các địa điểm tâm linh và di tích lịch sử. Các bữa ăn được sắp xếp tại nhà hàng địa phương. Chi phí ước tính cho các bữa ăn có thể thay đổi tùy thuộc vào lựa chọn món ăn."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

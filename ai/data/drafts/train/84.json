@@ -4,63 +4,54 @@
  "seconds": 12.7,
  "itinerary": {
   "title": "Chuyến Du Lịch Đồng Tháp: Khám Phá Làng Hoa, Di Tích Lịch Sử và Ẩm Thực Miền Tây",
-  "summary": "Chuyến đi Đồng Tháp 1 ngày dành cho gia đình 2 người lớn và 2 trẻ em, tập trung vào trải nghiệm chụp ảnh đẹp, khám phá làng nghề truyền thống và các di tích lịch sử, đồng thời thưởng thức ẩm thực địa phương. Lịch trình được thiết kế thong thả, không quá mệt mỏi và trong giới hạn ngân sách.",
+  "summary": "Lịch trình 1 ngày khám phá Đồng Tháp (Thành phố Mỹ Tho) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm chụp ảnh, leo núi, trekking, làng nghề kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Sắc màu Làng hoa và Di tích Sa Đéc",
+    "theme": "Hành trình tham quan Trại nuôi rắn Đồng Tâm – Chùa Vĩnh Tràng",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-688",
-      "place_name": "Làng hoa Sa Đéc",
-      "estimated_cost": 200000,
-      "reason": "Chi phí ước tính cho vé vào cổng và gửi xe cho cả gia đình (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1040",
-      "place_name": "Nhà cổ Huỳnh Thủy Lê",
-      "estimated_cost": 100000,
-      "reason": "Chi phí vé tham quan cho cả gia đình (ước tính)."
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-529",
+      "place_name": "Trại nuôi rắn Đồng Tâm",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trại nuôi rắn Đồng Tâm (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-743",
-      "place_name": "Quán Cơm Chí Thành",
-      "estimated_cost": 500000,
-      "reason": "Bữa trưa với các món cơm địa phương cho cả gia đình (ước tính dựa trên price_range/price_level)."
+      "end_time": "12:45",
+      "place_id": "VNT-REST-738",
+      "place_name": "Jollibee",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho gia đình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:30",
-      "place_id": "VNT-DEST-146",
-      "place_name": "Khu di tích cụ Phó bảng Nguyễn Sinh Sắc",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-120",
+      "place_name": "Chùa Vĩnh Tràng",
       "estimated_cost": 0,
-      "reason": "Địa điểm tham quan miễn phí."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Vĩnh Tràng, điểm dừng chân thư thái cho gia đình."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-740",
-      "place_name": "Lẩu & Nướng 1992 Chilli Queen",
-      "estimated_cost": 800000,
-      "reason": "Bữa tối lẩu nướng cho cả gia đình (ước tính dựa trên price_range/price_level)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-736",
+      "place_name": "Buffet Làng Nướng 2222",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho gia đình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1600000,
+  "total_estimated_cost": 2250000,
   "notes": [
-   "Lịch trình tập trung vào các điểm có giá trị lịch sử, văn hóa và cảnh quan đẹp để chụp ảnh. Các bữa ăn được sắp xếp tại nhà hàng địa phương. Chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn thực đơn và hoạt động cụ thể. Gia đình có thể linh hoạt điều chỉnh thời gian và địa điểm theo sở thích."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

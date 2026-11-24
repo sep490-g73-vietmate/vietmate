@@ -12,17 +12,17 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-23",
       "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
       "estimated_cost": 50000,
       "reason": "Vé vào cửa 1 người (ước tính)"
      },
      {
-      "session": "AFTERNOON",
-      "start_time": "11:00",
-      "end_time": "12:00",
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
       "place_id": "VNT-DEST-276",
       "place_name": "Đồi A1",
       "estimated_cost": 20000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1960",
       "place_name": "Quán Iris – Quán ăn ngon tại Điện Biên",
       "estimated_cost": 50000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:00",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-975",
       "place_name": "Nghĩa trang liệt sỹ A1",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:30",
-      "end_time": "17:00",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-972",
       "place_name": "Cầu Mường Thanh",
       "estimated_cost": 0,
@@ -57,8 +57,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:00",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1959",
       "place_name": "Dân tộc quán",
       "estimated_cost": 70000,
@@ -73,7 +73,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-900",
       "place_name": "Sở chỉ huy chiến dịch Điện Biên Phủ",
       "estimated_cost": 0,
@@ -90,7 +90,7 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
+      "start_time": "14:00",
       "end_time": "16:00",
       "place_id": "VNT-DEST-460",
       "place_name": "Hồ Pá Khoang",
@@ -99,8 +99,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:00",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1968",
       "place_name": "Nhà hàng Điện Biên Phủ",
       "estimated_cost": 80000,

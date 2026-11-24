@@ -4,7 +4,7 @@
  "seconds": 16.3,
  "itinerary": {
   "title": "Khám phá Điện Biên 3 ngày: Lịch sử, Thiên nhiên và Ẩm thực",
-  "summary": "Chuyến đi 3 ngày khám phá Điện Biên Phủ với điểm nhấn là các di tích lịch sử hào hùng, cảnh quan thiên nhiên tươi đẹp và trải nghiệm ẩm thực địa phương đặc sắc, phù hợp cho người yêu thích chụp ảnh và ngân sách tiết kiệm.",
+  "summary": "Lịch trình 3 ngày khám phá Điện Biên (Thành phố Điện Biên Phủ, Huyện Điện Biên) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm ẩm thực địa phương, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-276",
       "place_name": "Đồi A1",
       "estimated_cost": 15000,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "12:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1954",
       "place_name": "Nhà Hàng Hương Đồng Nội",
       "estimated_cost": 150000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-894",
       "place_name": "Khu di tích hầm Đờ Cát",
       "estimated_cost": 15000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1988",
       "place_name": "Quán Thực Phẩm Đặc Biệt",
       "estimated_cost": 200000,
@@ -54,8 +54,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-460",
       "place_name": "Hồ Pá Khoang",
       "estimated_cost": 0,
@@ -63,8 +63,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1955",
       "place_name": "Nhà hàng trong khách sạn Mường Thanh",
       "estimated_cost": 150000,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:30",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-898",
       "place_name": "Cánh đồng Mường Thanh",
       "estimated_cost": 0,
@@ -82,7 +82,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1982",
       "place_name": "Hà Nội Quán",
       "estimated_cost": 80000,
@@ -92,12 +92,12 @@
    },
    {
     "day": 3,
-    "theme": "Khám phá Văn hóa và Thư giãn",
+    "theme": "Hành trình tham quan Động Pa Thơm – Di tích đồi Him Lam",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-938",
       "place_name": "Động Pa Thơm",
       "estimated_cost": 0,
@@ -105,7 +105,7 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:15",
+      "start_time": "10:45",
       "end_time": "11:45",
       "place_id": "VNT-DEST-899",
       "place_name": "Suối nước nóng U Va",
@@ -114,8 +114,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "12:20",
+      "end_time": "13:35",
       "place_id": "VNT-REST-1972",
       "place_name": "Tý Đài – quán ăn ngon Điện Biên",
       "estimated_cost": 50000,
@@ -123,8 +123,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
+      "start_time": "14:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-895",
+      "place_name": "Di tích đồi Him Lam",
+      "estimated_cost": 30000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Di tích đồi Him Lam, phù hợp với hành trình của du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1984",
       "place_name": "Bánh xèo sông Hương",
       "estimated_cost": 30000,
@@ -133,9 +142,9 @@
     ]
    }
   ],
-  "total_estimated_cost": 740000,
+  "total_estimated_cost": 770000,
   "notes": [
-   "Lịch trình tập trung vào các điểm di tích lịch sử và thiên nhiên ở khu vực Thành phố Điện Biên Phủ và Huyện Điện Biên để tối ưu thời gian di chuyển. Các chi phí ăn uống được ước tính dựa trên mức giá trung bình cho một người. Du khách nên chuẩn bị thêm chi phí cho đồ uống, quà lưu niệm và phương tiện di chuyển."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

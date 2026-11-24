@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-1245",
       "place_name": "ĐỀN ĐỘC CƯỚC",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2675",
       "place_name": "Nhà hàng Dũng Quých",
       "estimated_cost": 1000000,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "17:00",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-86",
       "place_name": "Hòn Trống Mái",
       "estimated_cost": 0,
       "reason": "Tham quan danh thắng thiên nhiên nổi tiếng với truyền thuyết tình yêu. Miễn phí vé vào cửa."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "19:00",
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:35",
       "place_id": "VNT-DEST-22",
       "place_name": "Bãi biển Sầm Sơn",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2599",
       "place_name": "Nhà hàng Minh Hạnh",
       "estimated_cost": 1200000,
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-1249",
       "place_name": "ĐỀN CÔ TIÊN",
       "estimated_cost": 0,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-950",
       "place_name": "Nhà Hàng Hải Sản Tý Tâm",
       "estimated_cost": 1100000,
@@ -81,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-AREA-36",
       "place_name": "Biển Sầm Sơn",
       "estimated_cost": 0,
@@ -90,8 +90,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-780",
       "place_name": "Diệp Anh Restaurant",
       "estimated_cost": 1300000,

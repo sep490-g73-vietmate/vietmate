@@ -12,8 +12,26 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-187",
+      "place_name": "Di tích lịch sử Sơn Mỹ",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về một phần lịch sử đau thương của Việt Nam. Thường không có phí vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "10:45",
+      "place_id": "VNT-DEST-1275",
+      "place_name": "Núi Thiên Ấn",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh và khám phá núi Thiên Ấn. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-618",
       "place_name": "Nhung Cơm Gà",
       "estimated_cost": 50000,
@@ -21,17 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:30",
-      "place_id": "VNT-REST-608",
-      "place_name": "Cơm gà Quảng Châu 2",
-      "estimated_cost": 50000,
-      "reason": "Thưởng thức đặc sản cơm gà Quảng Ngãi. Ước tính chi phí cho 1 người với ngân sách thấp."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-918",
       "place_name": "Bảo tàng Tổng hợp tỉnh Quảng Ngãi",
       "estimated_cost": 0,
@@ -39,21 +48,12 @@
      },
      {
       "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "18:00",
-      "place_id": "VNT-DEST-1275",
-      "place_name": "Núi Thiên Ấn",
-      "estimated_cost": 0,
-      "reason": "Ngắm cảnh và khám phá núi Thiên Ấn. Miễn phí."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:00",
-      "place_id": "VNT-DEST-187",
-      "place_name": "Di tích lịch sử Sơn Mỹ",
-      "estimated_cost": 0,
-      "reason": "Tìm hiểu về một phần lịch sử đau thương của Việt Nam. Thường không có phí vào cửa."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-608",
+      "place_name": "Cơm gà Quảng Châu 2",
+      "estimated_cost": 50000,
+      "reason": "Thưởng thức đặc sản cơm gà Quảng Ngãi. Ước tính chi phí cho 1 người với ngân sách thấp."
      }
     ]
    },
@@ -64,7 +64,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-919",
       "place_name": "Bãi biển Mỹ Khê",
       "estimated_cost": 0,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "12:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-617",
       "place_name": "Nhà hàng Tuấn Mập Sài Gòn",
       "estimated_cost": 60000,
@@ -81,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-923",
       "place_name": "Thạch Ky điếu tẩu",
       "estimated_cost": 0,
@@ -91,7 +91,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-608",
       "place_name": "Cơm gà Quảng Châu 2",
       "estimated_cost": 50000,

@@ -4,7 +4,7 @@
  "seconds": 84.1,
  "itinerary": {
   "title": "Hành trình nghỉ dưỡng và khám phá di sản Đà Nẵng - Hội An 3 ngày 2 đêm",
-  "summary": "Lịch trình thiết kế nhẹ nhàng, yên tĩnh dành cho gia đình có người lớn tuổi, kết hợp tham quan di tích lịch sử, không gian văn hóa cổ kính, du lịch sinh thái gần gũi thiên nhiên và thưởng thức ẩm thực đặc sắc.",
+  "summary": "Lịch trình 3 ngày khám phá Đà Nẵng (Quận Hải Châu, Huyện Hòa Vang, Thành phố Hội An) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-956",
       "place_name": "Đình làng Hải Châu",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-333",
       "place_name": "Đình Nại Nam",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-2018",
       "place_name": "Steakstone LOUIS - Restaurant & Coffee",
       "estimated_cost": 600000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:00",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-325",
       "place_name": "Cảng cá - Chợ cá Thuận Phước",
       "estimated_cost": 0,
@@ -48,7 +48,7 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-2037",
       "place_name": "Hotpot Story",
@@ -59,12 +59,21 @@
    },
    {
     "day": 2,
-    "theme": "Về miền quê yên bình & sinh thái Hòa Vang",
+    "theme": "Hành trình tham quan Khu du lịch Sinh thái Lái Thiêu – Du lịch sinh thái Thuận Tình",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:30",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-957",
+      "place_name": "Khu du lịch Sinh thái Lái Thiêu",
+      "estimated_cost": 450000,
+      "reason": "Khu du lịch sinh thái trong lành, xanh mát, giúp gia đình thư giãn nghỉ dưỡng (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-315",
       "place_name": "Làng cổ Tuý Loan",
       "estimated_cost": 0,
@@ -72,21 +81,30 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:00",
-      "end_time": "15:30",
-      "place_id": "VNT-DEST-957",
-      "place_name": "Khu du lịch Sinh thái Lái Thiêu",
-      "estimated_cost": 450000,
-      "reason": "Khu du lịch sinh thái trong lành, xanh mát, giúp gia đình thư giãn nghỉ dưỡng (ước tính)."
+      "start_time": "12:05",
+      "end_time": "13:05",
+      "place_id": "VNT-REST-669",
+      "place_name": "Ngọc Tuyết Restaurant",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng lâu đời tại phố cổ, không gian ấm cúng phục vụ đặc sản Hội An (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-290",
+      "place_name": "Du lịch sinh thái Thuận Tình",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Du lịch sinh thái Thuận Tình (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2030",
-      "place_name": "Nhà hàng tiệc cưới King’s Palace- Queen Palace",
-      "estimated_cost": 600000,
-      "reason": "Dùng bữa tối tại nhà hàng sang trọng với thực đơn phong phú (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2189",
+      "place_name": "Red Dragon restaurant Hoi An332 Cửa Đại",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    },
@@ -96,8 +114,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "09:45",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-83",
       "place_name": "Làng rau Trà Quế",
       "estimated_cost": 105000,
@@ -105,8 +123,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-446",
       "place_name": "Cẩm Nam - Khu du lịch miệt vườn",
       "estimated_cost": 0,
@@ -114,8 +132,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:15",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-2181",
       "place_name": "Cơm Gà Bà Minh Hội An",
       "estimated_cost": 200000,
@@ -123,8 +141,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "15:15",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-1287",
       "place_name": "Nhà cổ Phùng Hưng",
       "estimated_cost": 240000,
@@ -132,8 +150,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:30",
-      "end_time": "17:00",
+      "start_time": "14:35",
+      "end_time": "15:50",
       "place_id": "VNT-DEST-1286",
       "place_name": "Hội Quán Phước Kiến",
       "estimated_cost": 0,
@@ -141,7 +159,7 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-669",
       "place_name": "Ngọc Tuyết Restaurant",
@@ -151,9 +169,9 @@
     ]
    }
   ],
-  "total_estimated_cost": 3545000,
+  "total_estimated_cost": 4425000,
   "notes": [
-   "Lịch trình di chuyển nhẹ nhàng bằng taxi hoặc xe riêng. Chuẩn bị trang phục lịch sự khi tham quan di tích tâm linh và giày bệt cho bố mẹ."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

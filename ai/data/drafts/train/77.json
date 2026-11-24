@@ -4,49 +4,58 @@
  "seconds": 7.3,
  "itinerary": {
   "title": "Hành trình khám phá Đắk Lắk và vẻ đẹp biển đảo Phú Yên",
-  "summary": "Chuyến đi 2 ngày 1 đêm dành cho bố mẹ lớn tuổi, kết hợp tham quan bảo tàng và trải nghiệm biển đảo, với lịch trình thong thả, không quá mệt mỏi và nằm trong ngân sách cho phép.",
+  "summary": "Lịch trình 2 ngày khám phá Đắk Lắk (Huyện Tuy An, Thành phố Tuy Hoà) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá văn hóa và lịch sử Buôn Ma Thuột",
+    "theme": "Hành trình tham quan Ghềnh Đá Đĩa – Bảo tàng Phú Yên",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1060",
-      "place_name": "Bảo tàng Đắk Lắk",
-      "estimated_cost": 90000,
-      "reason": "Tham quan bảo tàng theo yêu cầu, giá vé 30.000/người (ước tính)."
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-134",
+      "place_name": "Ghềnh Đá Đĩa",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên độc đáo, không mất phí tham quan."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-32",
-      "place_name": "Nhà đày Buôn Ma Thuột",
-      "estimated_cost": 0,
-      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1759",
+      "place_name": "Nhà Hàng Thiên Trường",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-908",
+      "place_name": "Bảo tàng Phú Yên",
+      "estimated_cost": 150000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Phú Yên, thuận tiện trên lộ trình trong ngày (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2000",
-      "place_name": "Nhà hàng Hoàng Gia BBQ",
-      "estimated_cost": 1500000,
-      "reason": "Bữa tối với ẩm thực đa dạng, giá trung bình 500.000/người (ước tính)."
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2485",
+      "place_name": "Nhà hàng Phú Anh",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Trải nghiệm vẻ đẹp biển đảo Phú Yên",
+    "theme": "Hành trình tham quan Bãi Xép – Hòn Chùa",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-614",
       "place_name": "Bãi Xép",
       "estimated_cost": 0,
@@ -54,28 +63,37 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-134",
-      "place_name": "Ghềnh Đá Đĩa",
-      "estimated_cost": 0,
-      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên độc đáo, không mất phí tham quan."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1740",
       "place_name": "Nhà hàng Chúc Xíu",
       "estimated_cost": 1500000,
       "reason": "Thưởng thức hải sản tươi ngon và các món đặc sản địa phương, giá trung bình 500.000/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-909",
+      "place_name": "Hòn Chùa",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Chùa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1739",
+      "place_name": "Đại Dương Restaurant",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 3090000,
+  "total_estimated_cost": 4070000,
   "notes": [
-   "Lịch trình này tập trung vào việc di chuyển giữa các địa điểm trong cùng một khu vực để tiết kiệm thời gian và công sức. Các bữa ăn được lựa chọn tại các nhà hàng có không gian thoải mái và ẩm thực đa dạng, phù hợp với người lớn tuổi. Chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn thực tế."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

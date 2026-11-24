@@ -4,87 +4,96 @@
  "seconds": 12.6,
  "itinerary": {
   "title": "Lịch trình du lịch Lào Cai 2 ngày 1 đêm cho gia đình",
-  "summary": "Lịch trình 2 ngày 1 đêm khám phá vẻ đẹp thiên nhiên và văn hóa đặc sắc của Lào Cai, tập trung vào các điểm đến phù hợp với bố mẹ lớn tuổi, không quá mất sức và có thời gian nghỉ ngơi hợp lý. Đặc biệt, có các địa điểm có sông/hồ để đáp ứng sở thích 'biển' của khách hàng.",
+  "summary": "Lịch trình 2 ngày khám phá Lào Cai (Lào Cai) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá văn hóa và thiên nhiên Bắc Hà",
+    "theme": "Hành trình tham quan Bản Dền – Vườn Quốc gia Hoàng Liên",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-141",
-      "place_name": "Chợ phiên Bắc Hà",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-403",
+      "place_name": "Bản Dền",
       "estimated_cost": 0,
-      "reason": "Tham quan, tìm hiểu văn hóa địa phương (miễn phí vé vào cửa)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-138",
-      "place_name": "Dinh Hoàng A Tưởng (Lâu đài Hoàng Yến Chao)",
-      "estimated_cost": 0,
-      "reason": "Tham quan di tích lịch sử, kiến trúc độc đáo, không quá mất sức. (miễn phí vé vào cửa)"
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản Dền."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-754",
-      "place_name": "Nhà hàng PUBU",
-      "estimated_cost": 600000,
-      "reason": "Nhà hàng có không gian rộng, phù hợp cho gia đình, các món ăn địa phương. (ước tính)"
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-865",
+      "place_name": "Moment Romantic",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-REST-759",
-      "place_name": "O Thanh Quán",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Hoàng Liên (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-215",
+      "place_name": "Nhà hàng Quang Dũng",
       "estimated_cost": 600000,
-      "reason": "Thưởng thức ẩm thực địa phương, có các món ăn đa dạng. (ước tính)"
+      "reason": "Nhà hàng trung tâm, không gian đẹp, ấm cúng. (ước tính)"
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Thư giãn bên Hồ Thác Bà và khám phá di tích",
+    "theme": "Hành trình tham quan Làng Cát Cát ở Sa Pa – Núi Hàm Rồng",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-103",
-      "place_name": "Hồ Thác Bà",
-      "estimated_cost": 300000,
-      "reason": "Đi thuyền ngắm cảnh hồ, thư giãn, phù hợp với người lớn tuổi. (ước tính)"
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-249",
+      "place_name": "Làng Cát Cát ở Sa Pa",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Làng Cát Cát ở Sa Pa."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-215",
-      "place_name": "Nhà hàng Quang Dũng",
-      "estimated_cost": 600000,
-      "reason": "Nhà hàng trung tâm, không gian đẹp, ấm cúng. (ước tính)"
+      "end_time": "12:45",
+      "place_id": "VNT-REST-997",
+      "place_name": "Mì xào rau Sapa",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-457",
-      "place_name": "Đền Đại Cại - núi Hắc Y",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-167",
+      "place_name": "Núi Hàm Rồng",
       "estimated_cost": 0,
-      "reason": "Tham quan cụm di tích lịch sử, tâm linh, dễ dàng di chuyển. (miễn phí vé vào cửa)"
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Núi Hàm Rồng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-996",
+      "place_name": "Chef Sumo",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2100000,
+  "total_estimated_cost": 3790000,
   "notes": [
-   "Lịch trình tập trung vào các điểm tham quan nhẹ nhàng, phù hợp với bố mẹ lớn tuổi. Các địa điểm được sắp xếp theo khu vực để giảm thời gian di chuyển. Chi phí nhà hàng là ước tính cho cả nhóm 3 người. Khách hàng có thể điều chỉnh thời gian và các bữa ăn tùy theo sở thích cá nhân."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

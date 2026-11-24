@@ -4,16 +4,25 @@
  "seconds": 16.8,
  "itinerary": {
   "title": "Lịch trình 2 ngày khám phá văn hóa Tây Ninh",
-  "summary": "Lịch trình 2 ngày dành cho cặp đôi yêu thích văn hóa, khám phá các điểm đến tâm linh và lịch sử nổi bật của Tây Ninh, kết hợp thưởng thức ẩm thực địa phương, với tổng chi phí ước tính trong ngân sách 6 triệu VND.",
+  "summary": "Lịch trình 2 ngày khám phá Tây Ninh (Tân Ninh, Trưng Nữ Vương, Bình Minh) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá các biểu tượng tâm linh và lịch sử của Tây Ninh",
+    "theme": "Hành trình tham quan Di tích lịch sử văn hóa chiến thắng Tua Hai – Núi Bà Đen",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1081",
+      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:45",
+      "end_time": "11:00",
       "place_id": "VNT-DEST-526",
       "place_name": "Toà thánh Cao Đài Tây Ninh",
       "estimated_cost": 0,
@@ -22,16 +31,16 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-701",
-      "place_name": "Hải sản Bờ Kè",
-      "estimated_cost": 500000,
-      "reason": "Nhà hàng hải sản với menu phong phú, ước tính cho 2 người."
+      "end_time": "12:30",
+      "place_id": "VNT-REST-705",
+      "place_name": "Nhà hàng Kubo",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-99",
       "place_name": "Núi Bà Đen",
       "estimated_cost": 200000,
@@ -40,60 +49,69 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-701",
       "place_name": "Hải sản Bờ Kè",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức bữa tối hải sản ngon miệng, ước tính cho 2 người."
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng hải sản với menu phong phú, ước tính cho 2 người."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hành trình về miền di tích và văn hóa",
+    "theme": "Hành trình tham quan Khu vui chơi giải trí Sala – Khu du lịch Ma Thiên Lãnh",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1081",
-      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1084",
+      "place_name": "Khu vui chơi giải trí Sala",
       "estimated_cost": 0,
-      "reason": "Miễn phí vé tham quan."
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Khu vui chơi giải trí Sala."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-1082",
+      "place_name": "Khu du lịch Long Điền Sơn",
+      "estimated_cost": 100000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Khu du lịch Long Điền Sơn (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-701",
-      "place_name": "Hải sản Bờ Kè",
-      "estimated_cost": 400000,
-      "reason": "Thưởng thức bữa trưa tại nhà hàng ở Thành phố Tây Ninh để tiện di chuyển, ước tính cho 2 người."
+      "end_time": "12:30",
+      "place_id": "VNT-REST-692",
+      "place_name": "Ẩm thực Đăng Garden",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-29",
-      "place_name": "Cụm di tích Bình Tả",
-      "estimated_cost": 0,
-      "reason": "Miễn phí vé tham quan. Di chuyển đến khu vực Huyện Đức Hòa."
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1083",
+      "place_name": "Khu du lịch Ma Thiên Lãnh",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Ma Thiên Lãnh (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-414",
-      "place_name": "Nhà hàng Nhật Nguyệt",
-      "estimated_cost": 400000,
-      "reason": "Thưởng thức bữa tối tại nhà hàng ở Huyện Đức Hòa, ước tính cho 2 người."
+      "end_time": "19:30",
+      "place_id": "VNT-REST-703",
+      "place_name": "Hải sản Lưới Biển",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2000000,
+  "total_estimated_cost": 2830000,
   "notes": [
-   "Lịch trình tập trung vào các điểm văn hóa, tâm linh và lịch sử. Chi phí ăn uống được ước tính dựa trên mức giá trung bình cho 2 người. Nên đi lại bằng phương tiện cá nhân hoặc thuê xe máy để tiện di chuyển giữa các địa điểm. Ngày 2 đã được điều chỉnh để giảm thiểu việc di chuyển giữa các khu vực, tập trung vào Thành phố Tây Ninh và Huyện Đức Hòa."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

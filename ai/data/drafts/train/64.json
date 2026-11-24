@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-902",
       "place_name": "Trùng Sơn Cổ Tự",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-641",
       "place_name": "Hang Rái",
       "estimated_cost": 90000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-237",
       "place_name": "Quán Quý Cang",
       "estimated_cost": 750000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:30",
+      "start_time": "13:15",
+      "end_time": "14:30",
       "place_id": "VNT-DEST-906",
       "place_name": "Đồng Cừu An Hòa",
       "estimated_cost": 90000,
@@ -48,8 +48,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:30",
-      "end_time": "17:00",
+      "start_time": "14:50",
+      "end_time": "16:05",
       "place_id": "VNT-DEST-375",
       "place_name": "Tháp Hòa Lai",
       "estimated_cost": 0,
@@ -57,8 +57,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2474",
       "place_name": "Nhà hàng Phú Việt",
       "estimated_cost": 800000,

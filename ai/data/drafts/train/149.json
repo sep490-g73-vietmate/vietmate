@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-577",
       "place_name": "Điểm du lịch làng nghề khảm trai - sơn mài Chuyên Mỹ",
       "estimated_cost": 200000,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:00",
+      "end_time": "13:15",
       "place_id": "VNT-REST-159",
       "place_name": "Nhà Hàng Nét Huế",
       "estimated_cost": 250000,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "13:45",
+      "end_time": "15:15",
       "place_id": "VNT-DEST-53",
       "place_name": "Hồ Hoàn Kiếm",
       "estimated_cost": 0,
       "reason": "Tham quan Hồ Hoàn Kiếm, không mất phí vé vào cửa. Giữ các hoạt động trong khu vực Quận Hoàn Kiếm."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "18:00",
+      "session": "AFTERNOON",
+      "start_time": "15:35",
+      "end_time": "17:05",
       "place_id": "VNT-DEST-26",
       "place_name": "Đền Ngọc Sơn",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1404",
       "place_name": "Rice Bistro - Ẩm Thực Việt",
       "estimated_cost": 250000,

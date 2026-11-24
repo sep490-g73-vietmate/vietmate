@@ -12,26 +12,26 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-340",
-      "place_name": "Đình Hàng Kênh",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-634",
+      "place_name": "Khu tưởng niệm Vương triều Mạc",
       "estimated_cost": 0,
       "reason": "Miễn phí vé tham quan (ước tính)"
      },
      {
       "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-305",
-      "place_name": "Đền Nghè",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-658",
+      "place_name": "Linh Sơn Viên Giác Tự",
       "estimated_cost": 0,
       "reason": "Miễn phí vé tham quan (ước tính)"
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2241",
       "place_name": "Nhà hàng Lão Ngư",
       "estimated_cost": 400000,
@@ -39,30 +39,30 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-340",
+      "place_name": "Đình Hàng Kênh",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-305",
+      "place_name": "Đền Nghè",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2262",
       "place_name": "Lẩu dê Nhất Ly",
       "estimated_cost": 450000,
       "reason": "Bữa tối cho 4 người, giá trung bình (ước tính)"
-     },
-     {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-DEST-634",
-      "place_name": "Khu tưởng niệm Vương triều Mạc",
-      "estimated_cost": 0,
-      "reason": "Miễn phí vé tham quan (ước tính)"
-     },
-     {
-      "session": "EVENING",
-      "start_time": "19:15",
-      "end_time": "21:00",
-      "place_id": "VNT-DEST-658",
-      "place_name": "Linh Sơn Viên Giác Tự",
-      "estimated_cost": 0,
-      "reason": "Miễn phí vé tham quan (ước tính)"
      }
     ]
    },
@@ -72,8 +72,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-615",
       "place_name": "Chùa Tháp Tường Long",
       "estimated_cost": 0,
@@ -81,8 +81,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-633",
       "place_name": "Đền Bà Đế",
       "estimated_cost": 0,
@@ -90,8 +90,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2299",
       "place_name": "Nhà Hàng Tằng Hậu",
       "estimated_cost": 400000,
@@ -99,8 +99,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:00",
+      "start_time": "13:15",
+      "end_time": "14:30",
       "place_id": "VNT-DEST-271",
       "place_name": "Biệt thự Bảo Đại",
       "estimated_cost": 0,
@@ -108,8 +108,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "17:30",
+      "start_time": "14:50",
+      "end_time": "16:05",
       "place_id": "VNT-DEST-609",
       "place_name": "Bến nghiêng - Bến tàu không số",
       "estimated_cost": 0,
@@ -117,8 +117,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2290",
       "place_name": "Nhà Hàng Gió Biển",
       "estimated_cost": 350000,

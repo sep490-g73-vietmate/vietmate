@@ -4,7 +4,7 @@
  "seconds": 159.7,
  "itinerary": {
   "title": "Hành trình khám phá Thanh Hóa 4 ngày 3 đêm cho gia đình",
-  "summary": "Lịch trình 4 ngày thiết kế riêng cho gia đình 4 người (2 người lớn, 2 trẻ em) kết hợp tham quan các di tích lịch sử văn hóa, trải nghiệm thiên nhiên độc đáo và thưởng thức hải sản phong phú tại Thanh Hóa.",
+  "summary": "Lịch trình 4 ngày khám phá Thanh Hóa (Phường Hàm Rồng, Thành phố Sầm Sơn, Sầm Sơn) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm bảo tàng, vui chơi cho trẻ em kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-AREA-35",
       "place_name": "Di tích lịch sử văn hóa Hàm Rồng",
       "estimated_cost": 200000,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-801",
       "place_name": "Nhà hàng Quy Sơn",
       "estimated_cost": 600000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:30",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-22",
       "place_name": "Bãi biển Sầm Sơn",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-790",
       "place_name": "Nhà hàng hải sản Chinh Thuỷ",
       "estimated_cost": 700000,
@@ -50,30 +50,39 @@
    },
    {
     "day": 2,
-    "theme": "Di tích Danh nhân & Văn hóa Tâm linh Sầm Sơn",
+    "theme": "Hành trình tham quan Hòn Trống Mái – ĐỀN THỜ HOÀNG MINH TỰ",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-1237",
-      "place_name": "DI TÍCH ĐỀN ĐÀO DUY TỪ",
-      "estimated_cost": 0,
-      "reason": "Di tích lịch sử văn hóa tưởng niệm danh nhân kiệt xuất Đào Duy Từ, mang lại giá trị giáo dục cho trẻ (ước tính)."
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-86",
+      "place_name": "Hòn Trống Mái",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hòn Trống Mái (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-2675",
-      "place_name": "Nhà hàng Dũng Quých",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-803",
+      "place_name": "Nhà hàng Tuấn Năm",
       "estimated_cost": 600000,
-      "reason": "Bữa trưa hải sản tại điểm đến ẩm thực quen thuộc của khách du lịch tại Sầm Sơn (ước tính)."
+      "reason": "bữa trưa hải sản ngon miệng trong không gian hiện đại và sang trọng (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-AREA-36",
+      "place_name": "Biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Gia đình dạo chơi ngắm cảnh biển Sầm Sơn rực rỡ về đêm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
       "place_id": "VNT-DEST-1248",
       "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
       "estimated_cost": 0,
@@ -81,85 +90,121 @@
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "20:00",
-      "place_id": "VNT-AREA-36",
-      "place_name": "Biển Sầm Sơn",
-      "estimated_cost": 0,
-      "reason": "Gia đình dạo chơi ngắm cảnh biển Sầm Sơn rực rỡ về đêm."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2599",
+      "place_name": "Nhà hàng Minh Hạnh",
+      "estimated_cost": 600000,
+      "reason": "Dùng bữa tối tại nhà hàng rộng rãi, thoáng mát hướng mặt biển (ước tính)."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Trải nghiệm Thiên nhiên & Bản làng Pù Luông",
+    "theme": "Hành trình tham quan ĐIỂM DU LỊCH THAM QUAN TRẢI NGHIỆM TẠI CƠ SỞ SẢN XUẤT THỰC PHẨM ĐÓNG HỘP TỪ THỦY SẢN LÊ GIA – KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "09:45",
-      "place_id": "VNT-DEST-1212",
-      "place_name": "BẢN ĐÔN",
-      "estimated_cost": 100000,
-      "reason": "Tham quan bản làng hoang sơ thanh bình, trải nghiệm nét văn hóa bản địa độc đáo (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1234",
-      "place_name": "ĐIỂM DU LỊCH CỘNG ĐỒNG BẢN BÁNG",
-      "estimated_cost": 500000,
-      "reason": "Gia đình trải nghiệm du lịch cộng đồng, ngắm những nếp nhà sàn truyền thống Thái (ước tính)."
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1238",
+      "place_name": "ĐIỂM DU LỊCH THAM QUAN TRẢI NGHIỆM TẠI CƠ SỞ SẢN XUẤT THỰC PHẨM ĐÓNG HỘP TỪ THỦY SẢN LÊ GIA",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại ĐIỂM DU LỊCH THAM QUAN TRẢI NGHIỆM TẠI CƠ SỞ SẢN XUẤT THỰC PHẨM ĐÓNG HỘP TỪ THỦY SẢN LÊ GIA (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
-      "place_id": "VNT-REST-2599",
-      "place_name": "Nhà hàng Minh Hạnh",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
       "estimated_cost": 600000,
-      "reason": "Dùng bữa trưa tại nhà hàng rộng rãi, thoáng mát hướng mặt biển (ước tính)."
+      "reason": "Bữa trưa hải sản tại điểm đến ẩm thực quen thuộc của khách du lịch tại Sầm Sơn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-1247",
+      "place_name": "ĐỀN BÀ TRIỀU",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại ĐỀN BÀ TRIỀU."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-1253",
+      "place_name": "KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-803",
-      "place_name": "Nhà hàng Tuấn Năm",
-      "estimated_cost": 600000,
-      "reason": "Bữa tối hải sản ngon miệng trong không gian hiện đại và sang trọng (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-950",
+      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "estimated_cost": 700000,
+      "reason": "Dùng bữa tối hải sản chất lượng cao trước khi kết thúc chuyến đi (ước tính)."
      }
     ]
    },
    {
     "day": 4,
-    "theme": "Kỳ quan Thiên nhiên Hang cá Cẩm Lương",
+    "theme": "Hành trình tham quan CHÙA TIÊN – ĐỀN ĐỘC CƯỚC",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-164",
-      "place_name": "Hang cá Cẩm Lương",
-      "estimated_cost": 100000,
-      "reason": "Trẻ em thích thú ngắm nhìn hàng ngàn con cá bơi lội dưới lòng suối tự nhiên (ước tính)."
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1220",
+      "place_name": "CHÙA TIÊN",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại CHÙA TIÊN."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
-      "place_id": "VNT-REST-950",
-      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-790",
+      "place_name": "Nhà hàng hải sản Chinh Thuỷ",
       "estimated_cost": 700000,
-      "reason": "Dùng bữa trưa hải sản chất lượng cao trước khi kết thúc chuyến đi (ước tính)."
+      "reason": "Thưởng thức hải sản tươi ngon cho bữa trưa ngay đường bờ biển (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-1249",
+      "place_name": "ĐỀN CÔ TIÊN",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại ĐỀN CÔ TIÊN."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-1245",
+      "place_name": "ĐỀN ĐỘC CƯỚC",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại ĐỀN ĐỘC CƯỚC."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-803",
+      "place_name": "Nhà hàng Tuấn Năm",
+      "estimated_cost": 600000,
+      "reason": "bữa tối hải sản ngon miệng trong không gian hiện đại và sang trọng (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 4700000,
+  "total_estimated_cost": 5750000,
   "notes": [
-   "Chi phí ước tính 4.700.000 VND nằm trong ngân sách 8.400.000 VND của gia đình. Mỗi ngày đều được thu xếp ăn trưa và ăn tối tại các nhà hàng chất lượng trong danh sách ứng viên."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

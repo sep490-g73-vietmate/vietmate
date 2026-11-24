@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-510",
       "place_name": "Tháp Bà Ponagar",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-566",
       "place_name": "Nhà Hàng Ganesh",
       "estimated_cost": 1000000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:00",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-416",
       "place_name": "Nhà thờ Đá Nha Trang",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:30",
-      "end_time": "18:00",
+      "start_time": "15:05",
+      "end_time": "16:35",
       "place_id": "VNT-DEST-327",
       "place_name": "Bia Võ Cạnh",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2520",
       "place_name": "Lữ quán Thiên Phước",
       "estimated_cost": 1200000,
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-295",
       "place_name": "Viện Hải Dương Học",
       "estimated_cost": 240000,
@@ -72,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-569",
       "place_name": "Nhà hàng Pita GR",
       "estimated_cost": 800000,
@@ -81,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:30",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-313",
       "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
       "estimated_cost": 1600000,
@@ -90,8 +90,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2520",
       "place_name": "Lữ quán Thiên Phước",
       "estimated_cost": 1200000,

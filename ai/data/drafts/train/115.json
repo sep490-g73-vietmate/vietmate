@@ -4,82 +4,16 @@
  "seconds": 5.5,
  "itinerary": {
   "title": "Hành trình tâm linh và ẩm thực Cao Bằng",
-  "summary": "Chuyến đi 3 ngày khám phá Cao Bằng tập trung vào các điểm chùa chiền, tâm linh, thưởng thức ẩm thực địa phương, phù hợp cho người lớn tuổi và nằm trong ngân sách 2,7 triệu VND.",
+  "summary": "Lịch trình 3 ngày khám phá Cao Bằng (Huyện Hoà An, Thành phố Cao Bằng) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Thành phố Cao Bằng - Dấu ấn lịch sử và tâm linh",
+    "theme": "Hành trình tham quan Đền Vua Lê – Chùa Đà Quận",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-869",
-      "place_name": "Đền Kỳ Sầm",
-      "estimated_cost": 0,
-      "reason": "Tham quan đền thờ danh nhân lịch sử Nùng Trí Cao. Không có vé vào cửa."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-866",
-      "place_name": "Chùa Đà Quận",
-      "estimated_cost": 0,
-      "reason": "Thăm viếng ngôi chùa cổ, tìm hiểu lịch sử. Không có vé vào cửa."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-2110",
-      "place_name": "Bún hải sản Quảng Ninh",
-      "estimated_cost": 450000,
-      "reason": "Thưởng thức đặc sản địa phương. Ước tính chi phí cho 3 người."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Huyện Trùng Khánh - Kỳ quan thiên nhiên và tâm linh biên cương",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-235",
-      "place_name": "Thác Bản Giốc",
-      "estimated_cost": 750000,
-      "reason": "Vé vào cửa 3 người (250.000/người) để chiêm ngưỡng thác nước hùng vĩ."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-880",
-      "place_name": "Chùa Phật tích Trúc Lâm Bản Giốc",
-      "estimated_cost": 0,
-      "reason": "Tham quan ngôi chùa đầu tiên trên biên cương phía Bắc. Không có vé vào cửa."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2084",
-      "place_name": "Hùng Trinh BBQ",
-      "estimated_cost": 600000,
-      "reason": "Trải nghiệm ẩm thực nướng đặc sắc. Ước tính chi phí cho 3 người."
-     }
-    ]
-   },
-   {
-    "day": 3,
-    "theme": "Huyện Hoà An - Lịch sử và văn hóa",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-877",
       "place_name": "Đền Vua Lê",
       "estimated_cost": 0,
@@ -87,16 +21,34 @@
      },
      {
       "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2084",
+      "place_name": "Hùng Trinh BBQ",
+      "estimated_cost": 600000,
+      "reason": "Trải nghiệm ẩm thực nướng đặc sắc. Ước tính chi phí cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
       "start_time": "13:00",
-      "end_time": "15:00",
-      "place_id": "VNT-DEST-867",
-      "place_name": "Đền Dẻ Đoóng",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
       "estimated_cost": 0,
-      "reason": "Khám phá ngôi đền cổ gắn liền với địa chất và văn hóa địa phương. Không có vé vào cửa."
+      "reason": "Tham quan đền thờ danh nhân lịch sử Nùng Trí Cao. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-866",
+      "place_name": "Chùa Đà Quận",
+      "estimated_cost": 0,
+      "reason": "Thăm viếng ngôi chùa cổ, tìm hiểu lịch sử. Không có vé vào cửa."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-2561",
       "place_name": "Nhà hàng Phố Mới",
@@ -104,11 +56,113 @@
       "reason": "Thưởng thức bữa tối cuối hành trình. Ước tính chi phí cho 3 người."
      }
     ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Đền Dẻ Đoóng – Chùa Đống Lân",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-867",
+      "place_name": "Đền Dẻ Đoóng",
+      "estimated_cost": 0,
+      "reason": "Khám phá ngôi đền cổ gắn liền với địa chất và văn hóa địa phương. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2110",
+      "place_name": "Bún hải sản Quảng Ninh",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức đặc sản địa phương. Ước tính chi phí cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-888",
+      "place_name": "Lễ hội chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội chùa Đống Lân."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-887",
+      "place_name": "Chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Đống Lân, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2095",
+      "place_name": "Nhà Hàng Lá Cọ Xanh",
+      "estimated_cost": 390000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Lễ hội đền Dẻ Đoóng – Lễ hội Đền Kỳ Sầm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-881",
+      "place_name": "Lễ hội đền Dẻ Đoóng",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội đền Dẻ Đoóng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2560",
+      "place_name": "Nhà hàng Hiền Tú",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-871",
+      "place_name": "Di tích Hoàng Đình Giong",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Di tích Hoàng Đình Giong, phù hợp với hành trình của gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-882",
+      "place_name": "Lễ hội Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội Đền Kỳ Sầm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2103",
+      "place_name": "Nhà hàng Đại Hỷ Cao Bằng",
+      "estimated_cost": 390000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
    }
   ],
-  "total_estimated_cost": 2300000,
+  "total_estimated_cost": 2650000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm tâm linh, văn hóa và thiên nhiên phù hợp cho người lớn tuổi. Chi phí ước tính đã bao gồm vé tham quan và các bữa ăn chính. Nên kiểm tra giờ mở cửa cụ thể của các địa điểm trước khi đi. Nên thuê xe có tài xế để tiện di chuyển giữa các khu vực."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

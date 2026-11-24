@@ -4,16 +4,16 @@
  "seconds": 8.8,
  "itinerary": {
   "title": "Hành trình về nguồn và nghỉ dưỡng tại Điện Biên",
-  "summary": "Chuyến đi 2 ngày 1 đêm khám phá các di tích lịch sử, tâm linh tại Điện Biên Phủ, kết hợp nghỉ dưỡng và thưởng thức ẩm thực địa phương, phù hợp cho gia đình có người lớn tuổi. Lịch trình tập trung vào khu vực Thành phố Điện Biên Phủ để tối ưu thời gian di chuyển.",
+  "summary": "Lịch trình 2 ngày khám phá Điện Biên (Thành phố Điện Biên Phủ) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm chùa chiền, tâm linh, biển, yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Dấu ấn lịch sử và tâm linh",
+    "theme": "Hành trình tham quan Nghĩa trang liệt sỹ A1 – Khu di tích hầm Đờ Cát",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-975",
       "place_name": "Nghĩa trang liệt sỹ A1",
       "estimated_cost": 0,
@@ -21,8 +21,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1978",
+      "place_name": "Quán Công Hoan",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Điện Biên Phủ, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-276",
       "place_name": "Đồi A1",
       "estimated_cost": 0,
@@ -30,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:30",
-      "end_time": "17:30",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-894",
       "place_name": "Khu di tích hầm Đờ Cát",
       "estimated_cost": 0,
@@ -39,11 +48,11 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1974",
       "place_name": "Nhà hàng Song Hỷ",
-      "estimated_cost": 500000,
+      "estimated_cost": 450000,
       "reason": "Bữa tối thưởng thức ẩm thực địa phương. Ước tính chi phí cho 3 người."
      }
     ]
@@ -54,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-900",
       "place_name": "Sở chỉ huy chiến dịch Điện Biên Phủ",
       "estimated_cost": 0,
@@ -67,13 +76,13 @@
       "end_time": "12:30",
       "place_id": "VNT-REST-1954",
       "place_name": "Nhà Hàng Hương Đồng Nội",
-      "estimated_cost": 550000,
+      "estimated_cost": 450000,
       "reason": "Bữa trưa thưởng thức đặc sản núi rừng. Ước tính chi phí cho 3 người."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:30",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-460",
       "place_name": "Hồ Pá Khoang",
       "estimated_cost": 0,
@@ -81,8 +90,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:30",
-      "end_time": "17:00",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-972",
       "place_name": "Cầu Mường Thanh",
       "estimated_cost": 0,
@@ -91,18 +100,18 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1963",
       "place_name": "Nhà hàng A1 – Ẩm thực Việt",
-      "estimated_cost": 600000,
+      "estimated_cost": 450000,
       "reason": "Bữa tối chia tay, thưởng thức các món ăn Việt Nam tươi ngon. Ước tính chi phí cho 3 người."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1650000,
+  "total_estimated_cost": 1800000,
   "notes": [
-   "Lịch trình này tập trung vào khu vực Thành phố Điện Biên Phủ để giảm thiểu thời gian di chuyển, phù hợp với người lớn tuổi. Chi phí ước tính đã bao gồm các bữa ăn tại nhà hàng theo yêu cầu và không bao gồm vé máy bay/xe, khách sạn. Cần kiểm tra lại giờ mở cửa của các điểm tham quan nếu có thay đổi."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

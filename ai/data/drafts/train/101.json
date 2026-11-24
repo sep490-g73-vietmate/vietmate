@@ -4,7 +4,7 @@
  "seconds": 16.6,
  "itinerary": {
   "title": "Chuyến đi tâm linh và ẩm thực địa phương tại Khánh Hòa 3 ngày 2 đêm",
-  "summary": "Chuyến đi khám phá văn hóa Chăm pa, chùa chiền tâm linh và thưởng thức ẩm thực đặc sắc của Khánh Hòa trong 3 ngày 2 đêm, phù hợp cho một người du lịch với ngân sách tiết kiệm.",
+  "summary": "Lịch trình 3 ngày khám phá Khánh Hòa (Thành phố Phan Rang-Tháp Chàm, Thành phố Nha Trang) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,11 +13,11 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-901",
       "place_name": "Tháp Pô Klông Garai",
       "estimated_cost": 20000,
-      "reason": "Giá vé tham quan 1 người."
+      "reason": "Giá vé tham quan 1 người (ước tính)."
      },
      {
       "session": "AFTERNOON",
@@ -25,7 +25,7 @@
       "end_time": "12:30",
       "place_id": "VNT-REST-488",
       "place_name": "Nhà Hàng Phong Ký",
-      "estimated_cost": 150000,
+      "estimated_cost": 120000,
       "reason": "Bữa trưa tại nhà hàng địa phương, ước tính cho 1 người."
      },
      {
@@ -39,11 +39,11 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-475",
       "place_name": "Cuban Bar and Grill",
-      "estimated_cost": 200000,
+      "estimated_cost": 120000,
       "reason": "Bữa tối tại nhà hàng với các món ăn đa dạng, ước tính cho 1 người."
      }
     ]
@@ -54,17 +54,17 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:30",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-510",
       "place_name": "Tháp Bà Ponagar",
       "estimated_cost": 30000,
-      "reason": "Giá vé tham quan 1 người."
+      "reason": "Giá vé tham quan 1 người (ước tính)."
      },
      {
       "session": "MORNING",
-      "start_time": "10:45",
-      "end_time": "12:00",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-416",
       "place_name": "Nhà thờ Đá Nha Trang",
       "estimated_cost": 0,
@@ -72,17 +72,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1036",
       "place_name": "Quán nhậu 126",
-      "estimated_cost": 100000,
+      "estimated_cost": 120000,
       "reason": "Bữa trưa với ẩm thực địa phương bình dân, ước tính cho 1 người."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-313",
       "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
       "estimated_cost": 100000,
@@ -90,61 +90,61 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-1030",
       "place_name": "Hải sản bình dân 9999",
-      "estimated_cost": 150000,
+      "estimated_cost": 120000,
       "reason": "Bữa tối hải sản tươi ngon, ước tính cho 1 người."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Khám phá thiên nhiên và làng nghề truyền thống",
+    "theme": "Hành trình tham quan Khu du lịch Hồ cá Trí Nguyên – Vịnh Nha Trang",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
+      "start_time": "08:00",
       "end_time": "10:00",
-      "place_id": "VNT-DEST-902",
-      "place_name": "Trùng Sơn Cổ Tự",
+      "place_id": "VNT-DEST-88",
+      "place_name": "Khu du lịch Hồ cá Trí Nguyên",
       "estimated_cost": 0,
-      "reason": "Tham quan chùa, miễn phí vào cửa."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-906",
-      "place_name": "Đồng Cừu An Hòa",
-      "estimated_cost": 50000,
-      "reason": "Vé vào cổng và trải nghiệm cho 1 người (ước tính)."
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Hồ cá Trí Nguyên."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-AREA-10",
-      "place_name": "Vườn quốc gia Núi Chúa",
-      "estimated_cost": 0,
-      "reason": "Tham quan cảnh quan thiên nhiên, miễn phí vào cửa (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1045",
       "place_name": "Nhà Hàng Cây Dừa",
-      "estimated_cost": 100000,
+      "estimated_cost": 120000,
       "reason": "Bữa trưa với các món ăn gia đình, ước tính cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-393",
+      "place_name": "Vịnh Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Vịnh Nha Trang."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-563",
+      "place_name": "Feast Restaurant",
+      "estimated_cost": 120000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 900000,
+  "total_estimated_cost": 870000,
   "notes": [
-   "Lịch trình tập trung vào các điểm tâm linh, văn hóa và ẩm thực địa phương. Chi phí di chuyển giữa các địa điểm trong ngày không được tính trong ngân sách này. Nên ưu tiên di chuyển bằng xe máy hoặc taxi để tiết kiệm thời gian và chi phí. Các chi phí ước tính có thể thay đổi tùy thuộc vào thời điểm và lựa chọn cá nhân."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:30",
+      "start_time": "07:45",
+      "end_time": "09:15",
       "place_id": "VNT-DEST-728",
       "place_name": "Hồ Bán Nguyệt",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:30",
-      "end_time": "12:00",
+      "start_time": "09:35",
+      "end_time": "11:05",
       "place_id": "VNT-DEST-100",
       "place_name": "Phố Hiến",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-302",
       "place_name": "Ruby Coffee & Restaurant",
       "estimated_cost": 1000000,
@@ -39,7 +39,7 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
+      "start_time": "14:00",
       "end_time": "16:30",
       "place_id": "VNT-DEST-708",
       "place_name": "Chùa Chuông",
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-547",
       "place_name": "Nhà hàng Phố Cũ",
       "estimated_cost": 1200000,

@@ -4,129 +4,165 @@
  "seconds": 16.3,
  "itinerary": {
   "title": "Lịch trình khám phá Đà Lạt - Lâm Đồng 3 ngày 2 đêm",
-  "summary": "Cặp đôi khám phá vẻ đẹp tự nhiên, văn hóa và ẩm thực Đà Lạt trong 3 ngày, ưu tiên các hoạt động chụp ảnh, leo núi, trekking với tổng chi phí ước tính khoảng 1,8 triệu VND.",
+  "summary": "Lịch trình 3 ngày khám phá Lâm Đồng (Huyện Hàm Thuận Nam, Thành phố Phan Thiết, Huyện Lạc Dương) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm chụp ảnh, leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá vẻ đẹp thiên nhiên và văn hóa Đà Lạt",
+    "theme": "Hành trình tham quan Khu du lịch sinh thái Đồi Sứ – Mũi Né",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-193",
-      "place_name": "Núi Lang Bian",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-294",
+      "place_name": "Khu du lịch sinh thái Đồi Sứ",
       "estimated_cost": 60000,
-      "reason": "Leo núi, trekking và chụp ảnh tại đỉnh núi Lang Biang hùng vĩ. Chi phí vé vào cổng (30.000 VND/người)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-1021",
-      "place_name": "Làng Cù Lần",
-      "estimated_cost": 120000,
-      "reason": "Tham quan, chụp ảnh tại ngôi làng nhỏ xinh đẹp dưới chân núi Langbiang. Chi phí vé vào cổng (60.000 VND/người)."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái Đồi Sứ (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-913",
-      "place_name": "Quán cơm Ngày 3 bữa",
-      "estimated_cost": 200000,
-      "reason": "Thưởng thức bữa trưa với các món ăn Việt Nam truyền thống, gần khu vực trung tâm Đà Lạt. (ước tính)"
+      "end_time": "13:15",
+      "place_id": "VNT-REST-1829",
+      "place_name": "Wow Buffet - BBQ &Beer",
+      "estimated_cost": 130000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-REST-872",
-      "place_name": "Le Chalet Dalat",
-      "estimated_cost": 300000,
-      "reason": "Bữa tối lãng mạn tại nhà hàng phong cách Pháp với không gian yên tĩnh. (ước tính)"
+      "start_time": "13:45",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-206",
+      "place_name": "Bãi biển Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Mũi Né."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:25",
+      "end_time": "16:40",
+      "place_id": "VNT-DEST-397",
+      "place_name": "Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Mũi Né."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1885",
+      "place_name": "Nhà hàng Vietnam Home Mũi Né",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Khám phá các điểm tham quan nổi bật của Đà Lạt",
+    "theme": "Hành trình tham quan Làng Cù Lần – Khu du lịch sinh thái Núi Voi",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-36",
-      "place_name": "Vườn hoa Đà Lạt",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1021",
+      "place_name": "Làng Cù Lần",
       "estimated_cost": 120000,
-      "reason": "Chụp ảnh với hàng ngàn loài hoa khoe sắc. Chi phí vé vào cổng (60.000 VND/người)."
+      "reason": "Tham quan, chụp ảnh tại ngôi làng nhỏ xinh đẹp dưới chân núi Langbiang. Chi phí vé vào cổng (60.000 VND/người) (ước tính)."
      },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-909",
-      "place_name": "Quán cơm gà Hải Phan Rang",
-      "estimated_cost": 150000,
-      "reason": "Thưởng thức cơm gà đặc trưng của Đà Lạt. (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-1019",
-      "place_name": "Chùa Linh Phước",
-      "estimated_cost": 0,
-      "reason": "Tham quan kiến trúc độc đáo của Chùa Linh Phước (chùa Ve Chai). Miễn phí vé vào cổng."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-DEST-444",
-      "place_name": "Nhà thờ Đà Lạt",
-      "estimated_cost": 0,
-      "reason": "Tham quan kiến trúc cổ kính của Nhà thờ Đà Lạt. Miễn phí vé vào cổng."
-     }
-    ]
-   },
-   {
-    "day": 3,
-    "theme": "Thiên nhiên hùng vĩ và trekking",
-    "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-193",
+      "place_name": "Núi Lang Bian",
+      "estimated_cost": 60000,
+      "reason": "Leo núi, trekking và chụp ảnh tại đỉnh núi Lang Biang hùng vĩ. Chi phí vé vào cổng (30.000 VND/người) (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-872",
+      "place_name": "Le Chalet Dalat",
+      "estimated_cost": 300000,
+      "reason": "bữa trưa lãng mạn tại nhà hàng phong cách Pháp với không gian yên tĩnh. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-289",
       "place_name": "Khu du lịch sinh thái Núi Voi",
       "estimated_cost": 100000,
       "reason": "Trekking và khám phá cảnh quan hoang dã của Núi Voi. (ước tính chi phí vào cổng/phí tham quan)"
      },
      {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:30",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-913",
       "place_name": "Quán cơm Ngày 3 bữa",
       "estimated_cost": 200000,
-      "reason": "Bữa trưa tại quán cơm bình dân, tiện lợi. (ước tính)"
-     },
+      "reason": "Thưởng thức bữa tối với các món ăn Việt Nam truyền thống, gần khu vực trung tâm Đà Lạt. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Thác Prenn – Vườn hoa Đà Lạt",
+    "activities": [
      {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-1023",
       "place_name": "Thác Prenn",
       "estimated_cost": 80000,
-      "reason": "Chụp ảnh tại thác Prenn hùng vĩ. Chi phí vé vào cổng (40.000 VND/người)."
+      "reason": "Chụp ảnh tại thác Prenn hùng vĩ. Chi phí vé vào cổng (40.000 VND/người) (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-872",
+      "place_name": "Le Chalet Dalat",
+      "estimated_cost": 300000,
+      "reason": "bữa trưa lãng mạn tại nhà hàng phong cách Pháp với không gian yên tĩnh. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo của Chùa Linh Phước (chùa Ve Chai). Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 120000,
+      "reason": "Chụp ảnh với hàng ngàn loài hoa khoe sắc. Chi phí vé vào cổng (60.000 VND/người) (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-909",
+      "place_name": "Quán cơm gà Hải Phan Rang",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức cơm gà đặc trưng của Đà Lạt. (ước tính)"
      }
     ]
    }
   ],
-  "total_estimated_cost": 1330000,
+  "total_estimated_cost": 1770000,
   "notes": [
-   "Lịch trình tập trung vào các địa điểm có cảnh quan đẹp phù hợp để chụp ảnh và các hoạt động thiên nhiên như leo núi, trekking. Tổng chi phí ước tính nằm trong ngân sách cho phép. Các bữa ăn được sắp xếp tại các nhà hàng có mức giá phải chăng hoặc ước tính phù hợp với ngân sách."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

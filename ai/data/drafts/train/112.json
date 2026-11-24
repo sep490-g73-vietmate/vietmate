@@ -4,7 +4,7 @@
  "seconds": 13.7,
  "itinerary": {
   "title": "Lịch trình khám phá Hà Tĩnh 2 ngày - Gia đình 2 người lớn, 2 trẻ em",
-  "summary": "Lịch trình tập trung vào các hoạt động leo núi, trekking, tham quan bảo tàng và di tích lịch sử tại Hà Tĩnh, đảm bảo các bữa ăn ngon và phù hợp với ngân sách 4.2 triệu VND cho gia đình 4 người.",
+  "summary": "Lịch trình 2 ngày khám phá Hà Tĩnh (Huyện Can Lộc, Thành Sen, Huyện Nghi Xuân) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm leo núi, trekking, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-163",
       "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2573",
       "place_name": "Nhà hàng Thành Công",
       "estimated_cost": 600000,
@@ -31,7 +31,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-94",
       "place_name": "Núi Hồng Lĩnh",
       "estimated_cost": 0,
@@ -40,7 +40,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2683",
       "place_name": "Nhà hàng Nhà Bên Suối",
       "estimated_cost": 800000,
@@ -50,50 +50,50 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá danh thắng và di tích văn hóa tại Cẩm Xuyên - Thành Sen",
+    "theme": "Hành trình tham quan Khu lưu niệm cụ Nguyễn Du – Bãi biển Xuân Thành",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-309",
-      "place_name": "Núi Thiên Cầm",
-      "estimated_cost": 0,
-      "reason": "Leo núi, ngắm cảnh biển từ trên cao, không mất phí vào cửa (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-480",
-      "place_name": "Hồ Kẻ Gỗ",
-      "estimated_cost": 0,
-      "reason": "Tham quan hồ nhân tạo, ngắm cảnh thiên nhiên (ước tính)."
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-121",
+      "place_name": "Khu lưu niệm cụ Nguyễn Du",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu lưu niệm cụ Nguyễn Du, phù hợp với hành trình của gia đình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-2684",
-      "place_name": "Nhà hàng Nhất Nướng Hà Tĩnh",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2567",
+      "place_name": "Nhà hàng Biển Quê",
       "estimated_cost": 700000,
-      "reason": "Bữa trưa tại nhà hàng với không gian hiện đại, món nướng (ước tính)."
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Nghi Xuân, thuận tiện di chuyển cho gia đình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
+      "start_time": "14:00",
       "end_time": "16:30",
-      "place_id": "VNT-REST-2682",
-      "place_name": "Nhà hàng Cơm Việt",
-      "estimated_cost": 600000,
-      "reason": "Bữa tối với các món ăn đậm chất quê nhà (ước tính)."
+      "place_id": "VNT-DEST-458",
+      "place_name": "Bãi biển Xuân Thành",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Xuân Thành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2143",
+      "place_name": "Nhà Hàng Cánh Buồm",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Lộc Hà, thuận tiện di chuyển cho gia đình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2700000,
+  "total_estimated_cost": 3110000,
   "notes": [
-   "Lịch trình tập trung vào các hoạt động vận động và khám phá văn hóa. Các chi phí nhà hàng là ước tính và có thể điều chỉnh theo thực tế. Nên đặt bàn trước tại các nhà hàng nếu đi vào cuối tuần hoặc mùa cao điểm. Di chuyển giữa các địa điểm có thể bằng taxi hoặc xe cá nhân để tiết kiệm thời gian và thuận tiện cho gia đình có trẻ nhỏ."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

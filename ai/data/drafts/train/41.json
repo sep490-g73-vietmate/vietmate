@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-533",
       "place_name": "Khu danh thắng Tây Thiên",
       "estimated_cost": 400000,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-834",
       "place_name": "Nhà hàng Phúc Hương Viên",
       "estimated_cost": 1000000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-244",
       "place_name": "Thiền viện Trúc Lâm Tây Thiên",
       "estimated_cost": 0,
@@ -40,7 +40,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-833",
       "place_name": "Nhà hàng Phố Núi",
       "estimated_cost": 1200000,
@@ -55,7 +55,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-685",
       "place_name": "Thung lũng Mai Châu",
       "estimated_cost": 200000,
@@ -64,7 +64,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2344",
       "place_name": "Nhà hàng Thúy Nga",
       "estimated_cost": 800000,
@@ -72,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-703",
       "place_name": "Bản Văn Mai Châu",
       "estimated_cost": 0,
@@ -82,7 +82,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2370",
       "place_name": "Nhà hàng Hợp Thủy",
       "estimated_cost": 1000000,
@@ -97,7 +97,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-319",
       "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
       "estimated_cost": 200000,
@@ -106,7 +106,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2345",
       "place_name": "Quán 3 chị em",
       "estimated_cost": 800000,
@@ -114,8 +114,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-673",
       "place_name": "Ba Khan",
       "estimated_cost": 400000,
@@ -124,7 +124,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2352",
       "place_name": "Cá nướng đồ",
       "estimated_cost": 1500000,

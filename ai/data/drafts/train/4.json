@@ -4,42 +4,33 @@
  "seconds": 43.1,
  "itinerary": {
   "title": "Hành trình 2 ngày nghỉ dưỡng thong thả tại Cao Bằng",
-  "summary": "Lịch trình 2 ngày nhẹ nhàng cho nhóm 4 người tại Cao Bằng, hòa mình vào thiên nhiên tươi đẹp với Thác Bản Giốc, Vườn quốc gia Phja Oắc - Phja Đén và thưởng thức ẩm thực đặc sắc.",
+  "summary": "Lịch trình 2 ngày khám phá Cao Bằng (Huyện Nguyên Bình, Thành phố Cao Bằng) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, biển kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá danh thắng Bản Giốc và không gian thanh tịnh",
+    "theme": "Hành trình tham quan Vườn Quốc gia Phja Oắc - Phja Đén – Chùa Đà Quận",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "09:45",
-      "place_id": "VNT-DEST-235",
-      "place_name": "Thác Bản Giốc",
-      "estimated_cost": 180000,
-      "reason": "Tham quan thác nước tự nhiên hùng vĩ và đẹp bậc nhất Việt Nam với không gian mát mẻ (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:15",
-      "place_id": "VNT-DEST-880",
-      "place_name": "Chùa Phật tích Trúc Lâm Bản Giốc",
-      "estimated_cost": 0,
-      "reason": "Vãn cảnh chùa yên tĩnh tựa lưng vào núi Phia Nhằm, ngắm toàn cảnh thung lũng (ước tính)."
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-370",
+      "place_name": "Vườn Quốc gia Phja Oắc - Phja Đén",
+      "estimated_cost": 100000,
+      "reason": "Tận hưởng không khí trong lành, mát mẻ và cảnh quan thiên nhiên nguyên sơ (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
-      "place_id": "VNT-REST-2101",
-      "place_name": "Nhà hàng Nga Lượng Cao Bằng",
-      "estimated_cost": 800000,
-      "reason": "Dùng bữa trưa trễ với không gian rộng rãi và các món ăn phong phú cho 4 người (ước tính)."
+      "start_time": "12:15",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2091",
+      "place_name": "Xu Coffee Cao Bằng",
+      "estimated_cost": 240000,
+      "reason": "Nghỉ chân thưởng thức đồ uống và đồ ăn nhẹ chiều cho cả nhóm (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
+      "start_time": "14:00",
       "end_time": "16:30",
       "place_id": "VNT-DEST-866",
       "place_name": "Chùa Đà Quận",
@@ -48,32 +39,23 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2104",
-      "place_name": "Nhà hàng Phú Sơn Cao Bằng",
-      "estimated_cost": 1000000,
-      "reason": "Dùng bữa tối ấm cúng với các món đặc sản mang đậm hương vị miền núi Cao Bằng (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2099",
+      "place_name": "Quán bia lu",
+      "estimated_cost": 800000,
+      "reason": "Dùng bữa tối nhậu nhẹt thong thả với các món nướng đa dạng tại trung tâm thành phố (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hòa mình vào thiên nhiên xanh mát Phja Oắc và ẩm thực phố núi",
+    "theme": "Hành trình tham quan Vườn hoa cẩm tú – Lễ hội chùa Đống Lân",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-370",
-      "place_name": "Vườn Quốc gia Phja Oắc - Phja Đén",
-      "estimated_cost": 100000,
-      "reason": "Tận hưởng không khí trong lành, mát mẻ và cảnh quan thiên nhiên nguyên sơ (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-886",
       "place_name": "Vườn hoa cẩm tú",
       "estimated_cost": 120000,
@@ -81,8 +63,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
+      "start_time": "12:15",
+      "end_time": "13:30",
       "place_id": "VNT-REST-2082",
       "place_name": "Hạt Dẻ Quán",
       "estimated_cost": 800000,
@@ -90,30 +72,28 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:00",
+      "start_time": "14:00",
       "end_time": "16:30",
-      "place_id": "VNT-REST-2091",
-      "place_name": "Xu Coffee Cao Bằng",
-      "estimated_cost": 240000,
-      "reason": "Nghỉ chân thưởng thức đồ uống và đồ ăn nhẹ chiều cho cả nhóm (ước tính)."
+      "place_id": "VNT-DEST-888",
+      "place_name": "Lễ hội chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội chùa Đống Lân."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2099",
-      "place_name": "Quán bia lu",
-      "estimated_cost": 800000,
-      "reason": "Dùng bữa tối nhậu nhẹt thong thả với các món nướng đa dạng tại trung tâm thành phố (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2103",
+      "place_name": "Nhà hàng Đại Hỷ Cao Bằng",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 4040000,
+  "total_estimated_cost": 3600000,
   "notes": [
-   "Lịch trình sắp xếp tối đa 2 khu vực mỗi ngày giúp nhóm di chuyển thong thả, không mệt mỏi.",
-   "Khung giờ các hoạt động buổi sáng đã được điều chỉnh kết thúc trước 11:30 đúng quy định.",
-   "Chi phí thực tế có thể thay đổi tùy thuộc vào nhu cầu gọi món tại nhà hàng và phương tiện di chuyển cá nhân."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

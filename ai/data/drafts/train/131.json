@@ -4,55 +4,46 @@
  "seconds": 16.4,
  "itinerary": {
   "title": "Lịch trình du lịch Cần Thơ - Bảo tàng và Di tích",
-  "summary": "Chuyến đi 2 ngày khám phá Cần Thơ, tập trung vào các bảo tàng và di tích lịch sử, văn hóa với ngân sách vừa phải. Lịch trình sẽ đưa bạn đến các điểm nổi bật ở Quận Bình Thủy, Cần Thơ.",
+  "summary": "Lịch trình 2 ngày khám phá Cần Thơ (Huyện Phụng Hiệp, Thành phố Sóc Trăng) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá di tích lịch sử và văn hóa Cần Thơ",
+    "theme": "Hành trình tham quan Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng – Chùa Dơi",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
+      "start_time": "08:00",
       "end_time": "10:00",
-      "place_id": "VNT-DEST-145",
-      "place_name": "Nhà cổ Bình Thủy",
-      "estimated_cost": 10000,
-      "reason": "Giá vé ước tính (ước tính)"
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-358",
-      "place_name": "Chùa Nam Nhã",
-      "estimated_cost": 0,
-      "reason": "Miễn phí vé vào cửa"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-DEST-391",
-      "place_name": "Đình Bình Thủy",
-      "estimated_cost": 0,
-      "reason": "Miễn phí vé vào cửa"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-REST-677",
-      "place_name": "Hủ tiếu Nam Vang Ngọc Trinh",
+      "place_id": "VNT-DEST-667",
+      "place_name": "Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng",
       "estimated_cost": 50000,
-      "reason": "Ước tính giá món ăn (ước tính)"
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-680",
+      "place_name": "Vườn Bia K36",
+      "estimated_cost": 220000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Sóc Trăng, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-166",
+      "place_name": "Chùa Dơi",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Dơi, điểm dừng chân thư thái cho du khách đi một mình."
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-REST-678",
-      "place_name": "Lẩu mắm Cây Dừa",
-      "estimated_cost": 150000,
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-677",
+      "place_name": "Hủ tiếu Nam Vang Ngọc Trinh",
+      "estimated_cost": 50000,
       "reason": "Ước tính giá món ăn (ước tính)"
      }
     ]
@@ -64,7 +55,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-332",
       "place_name": "Bảo tàng Khmer Sóc Trăng",
       "estimated_cost": 10000,
@@ -72,8 +63,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:00",
-      "end_time": "12:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-676",
       "place_name": "Bún nước lèo Cây Nhãn",
       "estimated_cost": 40000,
@@ -81,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:00",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-210",
       "place_name": "Chùa Kh'leang",
       "estimated_cost": 0,
@@ -90,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:30",
-      "end_time": "17:00",
+      "start_time": "14:35",
+      "end_time": "15:50",
       "place_id": "VNT-DEST-248",
       "place_name": "Chùa Đất Sét",
       "estimated_cost": 0,
@@ -99,8 +90,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "18:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-679",
       "place_name": "Nem nướng Bảy Gành",
       "estimated_cost": 60000,
@@ -109,9 +100,9 @@
     ]
    }
   ],
-  "total_estimated_cost": 320000,
+  "total_estimated_cost": 430000,
   "notes": [
-   "Lịch trình tập trung vào các điểm văn hóa, lịch sử và ẩm thực đặc trưng của Cần Thơ và Sóc Trăng. Chi phí di chuyển giữa các khu vực được tính riêng."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

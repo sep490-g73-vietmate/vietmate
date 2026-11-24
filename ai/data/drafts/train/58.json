@@ -4,7 +4,7 @@
  "seconds": 7.6,
  "itinerary": {
   "title": "Lịch trình khám phá biển Quảng Ngãi 2 ngày cho gia đình",
-  "summary": "Chuyến đi 2 ngày tập trung khám phá các bãi biển đẹp và ẩm thực đặc trưng của Quảng Ngãi, phù hợp cho gia đình có trẻ nhỏ. Lịch trình di chuyển chủ yếu quanh TP Quảng Ngãi và khu vực Đức Phổ, Bình Sơn để tối ưu thời gian.",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Ngãi (Thành phố Quảng Ngãi, Thành phố Kon Tum) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm biển kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-919",
       "place_name": "Bãi biển Mỹ Khê",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:30",
       "place_id": "VNT-REST-610",
       "place_name": "Hồng Sinh Quán",
       "estimated_cost": 700000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-923",
       "place_name": "Thạch Ky điếu tẩu",
       "estimated_cost": 0,
@@ -39,7 +39,7 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-617",
       "place_name": "Nhà hàng Tuấn Mập Sài Gòn",
@@ -50,50 +50,59 @@
    },
    {
     "day": 2,
-    "theme": "Du ngoạn Gành Yến và Bãi biển Sa Huỳnh",
+    "theme": "Hành trình tham quan Núi Chư Hreng – Bảo tàng Kon Tum",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-921",
-      "place_name": "Gành Yến",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1052",
+      "place_name": "Núi Chư Hreng",
       "estimated_cost": 0,
-      "reason": "Miễn phí vé vào cửa."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Núi Chư Hreng."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-607",
-      "place_name": "Cơm Gà Năm Trúc",
-      "estimated_cost": 400000,
-      "reason": "Thưởng thức đặc sản cơm gà Quảng Ngãi cho bữa trưa (ước tính 100.000 VND/người)."
+      "end_time": "12:30",
+      "place_id": "VNT-REST-324",
+      "place_name": "Kon Tum Foods and Drinks",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho gia đình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-331",
-      "place_name": "Bãi biển Sa Huỳnh",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-1049",
+      "place_name": "Cầu treo Kon Klor",
       "estimated_cost": 0,
-      "reason": "Miễn phí vé vào cửa."
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Cầu treo Kon Klor, phù hợp với hành trình của gia đình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-1048",
+      "place_name": "Bảo tàng Kon Tum",
+      "estimated_cost": 150000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Kon Tum, thuận tiện trên lộ trình trong ngày (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
-      "place_id": "VNT-REST-600",
-      "place_name": "Ẩm Thực Xứ Quảng",
-      "estimated_cost": 500000,
-      "reason": "Nhà hàng địa phương với các món ăn xứ Quảng, phù hợp bữa tối gia đình (ước tính 125.000 VND/người)."
+      "place_id": "VNT-REST-332",
+      "place_name": "Mé Phố Quán",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho gia đình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2200000,
+  "total_estimated_cost": 3010000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm đến biển và ẩm thực địa phương, phù hợp cho gia đình có trẻ nhỏ. Chi phí ước tính chưa bao gồm chi phí di chuyển giữa các điểm, chi phí cá nhân và mua sắm. Nên kiểm tra giờ mở cửa và đặt bàn trước tại các nhà hàng nếu đi vào mùa cao điểm."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

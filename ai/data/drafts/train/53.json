@@ -4,16 +4,67 @@
  "seconds": 17.9,
  "itinerary": {
   "title": "Hành trình khám phá Tuyên Quang cùng gia đình",
-  "summary": "Chuyến đi 2 ngày khám phá Tuyên Quang dành cho gia đình có bố mẹ lớn tuổi, ưu tiên các điểm văn hóa, thiên nhiên hùng vĩ, kết hợp ẩm thực địa phương với ngân sách 1.800.000 VND.",
+  "summary": "Lịch trình 2 ngày khám phá Tuyên Quang (Huyện Đồng Văn, Thành phố Tuyên Quang) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm bảo tàng, leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá di sản văn hóa và thiên nhiên Tuyên Quang",
+    "theme": "Hành trình tham quan Đèo Mã Pì Lèng – Dinh thự họ Vương",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-594",
+      "place_name": "Đèo Mã Pì Lèng",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đèo Mã Pì Lèng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1870",
+      "place_name": "Nhà Hàng Mã Gia Quán",
+      "estimated_cost": 260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Đồng Văn, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-459",
+      "place_name": "Cột cờ Lũng Cú",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Cột cờ Lũng Cú, phù hợp với hành trình của gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-184",
+      "place_name": "Dinh thự họ Vương",
+      "estimated_cost": 90000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Dinh thự họ Vương, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1861",
+      "place_name": "Nhà hàng Tiến Nhị",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Đồng Văn, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Bảo tàng tỉnh Tuyên Quang – Thành cổ Tuyên Quang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-986",
       "place_name": "Bảo tàng tỉnh Tuyên Quang",
       "estimated_cost": 0,
@@ -21,61 +72,46 @@
      },
      {
       "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2151",
+      "place_name": "Nhà hàng Biển Rừng Tuyên Quang",
+      "estimated_cost": 600000,
+      "reason": "bữa trưa thưởng thức đặc sản địa phương. Giá tham khảo cho 3 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
       "start_time": "13:00",
-      "end_time": "16:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-1012",
       "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
       "estimated_cost": 150000,
       "reason": "Chi phí di chuyển và vé vào cổng (ước tính) cho cả nhóm. Địa điểm có không khí trong lành, cảnh quan đẹp, phù hợp với người lớn tuổi."
      },
      {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2151",
-      "place_name": "Nhà hàng Biển Rừng Tuyên Quang",
-      "estimated_cost": 600000,
-      "reason": "Bữa tối thưởng thức đặc sản địa phương. Giá tham khảo cho 3 người."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Trải nghiệm tâm linh và cảnh quan hùng vĩ",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-988",
       "place_name": "Thành cổ Tuyên Quang",
       "estimated_cost": 0,
       "reason": "Tham quan di tích lịch sử quan trọng của tỉnh. Miễn phí vé vào cửa."
      },
      {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-REST-2155",
-      "place_name": "Hẻm Quán - Tuyên Quang",
-      "estimated_cost": 600000,
-      "reason": "Bữa tối chia tay, thưởng thức ẩm thực tại nhà hàng có không gian độc đáo. Giá tham khảo cho 3 người."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-DEST-1007",
-      "place_name": "Khám phá động Song Long",
-      "estimated_cost": 200000,
-      "reason": "Chi phí di chuyển và vé tham quan (ước tính) cho cả nhóm. Động Song Long thuộc khu vực Huyện Lâm Bình, gần với các điểm tham quan khác trong khu vực này, giúp giảm thiểu thời gian di chuyển."
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2157",
+      "place_name": "MỘC Restaurant",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuyên Quang, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1550000,
+  "total_estimated_cost": 1740000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm tham quan văn hóa và thiên nhiên phù hợp với người lớn tuổi, đồng thời tối ưu hóa việc di chuyển giữa các khu vực. Chi phí di chuyển giữa các điểm không bao gồm trong ước tính này. Nên đặt nhà hàng trước để đảm bảo có chỗ, đặc biệt vào cuối tuần. Cần chuẩn bị trang phục thoải mái, phù hợp cho việc đi bộ nhẹ nhàng và kính râm, mũ nón nếu đi vào ngày nắng."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],
