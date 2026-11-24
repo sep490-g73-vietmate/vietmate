@@ -62,6 +62,7 @@ TRUNCATE TABLE activity_suggestions;
 TRUNCATE TABLE messages;
 TRUNCATE TABLE comments;
 TRUNCATE TABLE photos;
+TRUNCATE TABLE album_folders;
 TRUNCATE TABLE posts;
 TRUNCATE TABLE favorite_trips;
 TRUNCATE TABLE join_requests;
@@ -304,6 +305,13 @@ INSERT INTO photos (trip_id, uploaded_by, post_id, file_path, caption) VALUES
   (3, 4, 5,    'uploads/posts/sample-lung-cu.jpg',  'Cột cờ Lũng Cú'),
   (3, 8, 6,    'uploads/posts/sample-xe-may.jpg',   'Xe máy cho thuê'),
   (3, 2, NULL, 'uploads/posts/sample-ma-pi-leng.jpg', 'Đèo Mã Pí Lèng');
+
+-- Album folders of the demo trip 3 (UC157 – UC159, BR-35): the default folder Chung and one folder made by Chi
+INSERT INTO album_folders (id, trip_id, name, created_by, is_default) VALUES
+  (1, 3, 'Chung', 2, TRUE),
+  (2, 3, 'Ngày 1 – Đồng Văn', 4, FALSE);
+UPDATE photos SET folder_id = 2 WHERE trip_id = 3 AND file_path IN ('uploads/posts/sample-tam-giac-mach.jpg', 'uploads/posts/sample-lung-cu.jpg');
+UPDATE photos SET folder_id = 1 WHERE trip_id = 3 AND folder_id IS NULL;
 
 INSERT INTO comments (post_id, author_id, content, status) VALUES
   (1, 3, 'Ảnh đẹp quá anh ơi!', 'VISIBLE'),
