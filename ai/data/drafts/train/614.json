@@ -1,0 +1,109 @@
+{
+ "scenario_id": 614,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 29,
+ "source_url": "https://mia.vn/cam-nang-du-lich/lich-trinh-nha-trang-2n1d-tu-tuc-day-hap-dan-ma-ban-khong-the-bo-qua-1631",
+ "itinerary": {
+  "title": "Lịch trình Nha Trang 2N1Đ tự túc đầy hấp dẫn (VinWonders & Suối khoáng Tháp Bà) (Khánh Hòa)",
+  "summary": "Lịch trình 2 ngày khám phá Khánh Hòa (Thành phố Nha Trang, Thị xã Ninh Hòa, Nha Trang) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang – Viện Hải Dương Học",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-185",
+      "place_name": "Thuận Phát – Nhà Hàng Hải Sản",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-295",
+      "place_name": "Viện Hải Dương Học",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Viện Hải Dương Học."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1030",
+      "place_name": "Hải sản bình dân 9999",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Suối Ba Hồ – Khu du lịch Hồ cá Trí Nguyên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-931",
+      "place_name": "Suối Ba Hồ",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Suối Ba Hồ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-2687",
+      "place_name": "Nhà hàng Xóm Mới Garden",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Nha Trang, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-88",
+      "place_name": "Khu du lịch Hồ cá Trí Nguyên",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Hồ cá Trí Nguyên."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1029",
+      "place_name": "Cường Đỏ – Hải sản quán",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4200000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/lich-trinh-nha-trang-2n1d-tu-tuc-day-hap-dan-ma-ban-khong-the-bo-qua-1631"
+ }
+}

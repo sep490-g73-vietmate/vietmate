@@ -1,0 +1,109 @@
+{
+ "scenario_id": 628,
+ "model": "ground-truth/Vinpearl",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 50,
+ "source_url": "https://vinpearl.com/vi/du-lich-cua-lo-2-ngay-1-dem-kinh-nghiem-di-lai-an-o-vui-choi-moi-nhat",
+ "itinerary": {
+  "title": "Du lịch Cửa Lò 2 ngày 1 đêm: Kinh nghiệm đi lại, ăn ở, vui chơi (Nghệ An)",
+  "summary": "Lịch trình 2 ngày khám phá Nghệ An (Thành phố Vinh, Thị xã Cửa Lò, Cửa Lò) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu du lịch núi Quyết – Bãi biển Cửa Lò",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-297",
+      "place_name": "Khu du lịch núi Quyết",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch núi Quyết."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-142",
+      "place_name": "Nhà hàng Hoa Biển Của Lò",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thị xã Cửa Lò, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-509",
+      "place_name": "Bãi biển Cửa Lò",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Cửa Lò."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2666",
+      "place_name": "Ẩm thực 3 miền Cửa Lò",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Cửa Lò, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Khu du lịch sinh thái biển Bãi Lữ – Đền Hồng Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-292",
+      "place_name": "Khu du lịch sinh thái biển Bãi Lữ",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái biển Bãi Lữ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1363",
+      "place_name": "Hải sản Đại Dương",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Vinh, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1272",
+      "place_name": "Đền Hồng Sơn",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Hồng Sơn, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-456",
+      "place_name": "Nhà hàng khách sạn Hữu Nghị",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Vinh, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3240000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Vinpearl): https://vinpearl.com/vi/du-lich-cua-lo-2-ngay-1-dem-kinh-nghiem-di-lai-an-o-vui-choi-moi-nhat"
+ }
+}

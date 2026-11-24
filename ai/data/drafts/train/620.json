@@ -1,0 +1,109 @@
+{
+ "scenario_id": 620,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 37,
+ "source_url": "https://mia.vn/cam-nang-du-lich/vui-choi-het-minh-voi-lich-trinh-hoi-an-2-ngay-1-dem-526",
+ "itinerary": {
+  "title": "Vui chơi hết mình với lịch trình Hội An 2 ngày 1 đêm (Đà Nẵng)",
+  "summary": "Lịch trình 2 ngày khám phá Đà Nẵng (Thành phố Hội An, Quận Hải Châu) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Rừng dừa Bảy Mẫu – Khu phố cổ Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Rừng dừa Bảy Mẫu."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2188",
+      "place_name": "Com Linh - Vietnamese Restaurant In Hoi An",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu phố cổ Hội An, phù hợp với hành trình của gia đình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2529",
+      "place_name": "Nhà hàng Vĩnh Hưng",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Cung Thể thao Tiên Sơn – Cảng cá - Chợ cá Thuận Phước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-410",
+      "place_name": "Cung Thể thao Tiên Sơn",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cung Thể thao Tiên Sơn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2536",
+      "place_name": "Nhà hàng Nam Hoa Viên",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cảng cá - Chợ cá Thuận Phước."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2534",
+      "place_name": "Mỳ Quảng Ếch Bếp Trang",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3270000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/vui-choi-het-minh-voi-lich-trinh-hoi-an-2-ngay-1-dem-526"
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "scenario_id": 641,
+ "model": "ground-truth/Vietnam Booking (tour trong ngày khởi hành từ Cần Thơ)",
+ "seconds": 0.0,
+ "source_region": "NAM",
+ "source_tour_no": 15,
+ "source_url": "https://www.vietnambooking.com/du-lich/tour-can-tho-soc-trang-bac-lieu-1-ngay.html",
+ "itinerary": {
+  "title": "Cần Thơ – Sóc Trăng – Bạc Liêu 1 ngày: chùa Dơi, Nhà Công tử, điện gió",
+  "summary": "Lịch trình 1 ngày khám phá Cần Thơ (Thành phố Sóc Trăng) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Chùa Dơi – Chùa Đất Sét",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-166",
+      "place_name": "Chùa Dơi",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Dơi, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-678",
+      "place_name": "Lẩu mắm Cây Dừa",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Sóc Trăng, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-248",
+      "place_name": "Chùa Đất Sét",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Đất Sét, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-677",
+      "place_name": "Hủ tiếu Nam Vang Ngọc Trinh",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Sóc Trăng, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1620000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Vietnam Booking (tour trong ngày khởi hành từ Cần Thơ)): https://www.vietnambooking.com/du-lich/tour-can-tho-soc-trang-bac-lieu-1-ngay.html"
+ }
+}

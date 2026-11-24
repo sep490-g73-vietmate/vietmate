@@ -1,0 +1,127 @@
+{
+ "scenario_id": 615,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 31,
+ "source_url": "https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-buon-ma-thuot-2n1d-sieu-thu-vi-cung-hoi-ban-than-5618",
+ "itinerary": {
+  "title": "Gợi ý lịch trình Buôn Ma Thuột 2N1Đ siêu thú vị cùng hội bạn thân (Đắk Lắk)",
+  "summary": "Lịch trình 2 ngày khám phá Đắk Lắk (Huyện Krông A Na, Thành phố Buôn Ma Thuột, Huyện Buôn Đôn) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Thác Dray Nur – Chùa Khải Đoan",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1062",
+      "place_name": "Thác Dray Nur",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Dray Nur."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2642",
+      "place_name": "Nhà hàng Biệt Điện",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Buôn Ma Thuột, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-32",
+      "place_name": "Nhà đày Buôn Ma Thuột",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nhà đày Buôn Ma Thuột, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-80",
+      "place_name": "Chùa Khải Đoan",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Khải Đoan, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2643",
+      "place_name": "Điền Trang Hoa Mai 3",
+      "estimated_cost": 1140000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Buôn Ma Thuột, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Buôn Đôn – Buôn Ako Dhong",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-60",
+      "place_name": "Buôn Đôn",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Buôn Đôn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2007",
+      "place_name": "Nhà hàng Buôn Ma Thuột Gogi House",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Đắk Lắk, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-1060",
+      "place_name": "Bảo tàng Đắk Lắk",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Đắk Lắk, thuận tiện trên lộ trình trong ngày."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-356",
+      "place_name": "Buôn Ako Dhong",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Buôn Ako Dhong (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2008",
+      "place_name": "Nhà hàng Hoàng Nam",
+      "estimated_cost": 1140000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Buôn Ma Thuột, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4360000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-buon-ma-thuot-2n1d-sieu-thu-vi-cung-hoi-ban-than-5618"
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "scenario_id": 564,
+ "model": "ground-truth/MIA.vn",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 4,
+ "source_url": "https://mia.vn/cam-nang-du-lich/bo-tui-lich-trinh-du-lich-ba-vi-1-ngay-tu-a-den-z-2872",
+ "itinerary": {
+  "title": "Khám phá Ba Vì 1 ngày (Hà Nội)",
+  "summary": "Lịch trình 1 ngày khám phá Hà Nội (Quận Hoàn Kiếm, Quận Ba Đình) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Điểm du lịch Bảo tàng Lịch sử quốc gia – Vườn thú Hà Nội",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Điểm du lịch Bảo tàng Lịch sử quốc gia, thuận tiện trên lộ trình trong ngày."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-40",
+      "place_name": "Thành phố Hà Nội",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Thành phố Hà Nội, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1644",
+      "place_name": "Thái Pattaya - BBQ & Hotpot",
+      "estimated_cost": 980000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ba Đình, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-357",
+      "place_name": "Vườn thú Hà Nội",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn thú Hà Nội."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1639",
+      "place_name": "Bò King Beefsteak",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ba Đình, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2180000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/bo-tui-lich-trinh-du-lich-ba-vi-1-ngay-tu-a-den-z-2872"
+ }
+}
