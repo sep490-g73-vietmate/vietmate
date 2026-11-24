@@ -45,7 +45,8 @@
           <td th:text="${#temporals.format(q.expiresAt, 'HH:mm dd/MM')}">10:00 03/10</td>
           <td>
             <div class="dc-tools">
-              <form th:action="@{/trips/{t}/join-requests/{id}/accept(t=${r.tripId},id=${q.id})}" method="post">
+              <form th:action="@{/trips/{t}/join-requests/{id}/accept(t=${r.tripId},id=${q.id})}" method="post"
+                    th:attr="onsubmit=|return confirm('Bạn có chắc chắn muốn chấp nhận ' + ${#strings.escapeJavaScript(q.userName)} + ' vào chuyến đi?');|">
                 <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit" th:disabled="${r.openSlots <= 0}">Chấp nhận</button>
               </form>
               <form th:action="@{/trips/{t}/join-requests/{id}/reject(t=${r.tripId},id=${q.id})}" method="post"
