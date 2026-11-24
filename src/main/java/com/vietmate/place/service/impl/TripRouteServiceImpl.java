@@ -58,17 +58,21 @@ public class TripRouteServiceImpl implements TripRouteService {
         LocalDate selectedDate = chosenDay == null ? trip.getStartDate() : chosenDay.getDate();
 
         List<TripRouteView.Stop> stops = new ArrayList<>();
+        List<Activity> dayActivities = new ArrayList<>();
         int missingPoints = 0;
         if (chosenDay != null) {
-            List<Activity> activities = new ArrayList<>(chosenDay.getActivities());
-            activities.sort(Comparator.comparingInt(Activity::getSequence));
+            dayActivities.addAll(chosenDay.getActivities());
+            dayActivities.sort(Comparator.comparingInt(a -> a.getSequence() == null ? 0 : a.getSequence()));
             int order = 1;
-            for (Activity a : activities) {
+            int fallbackSeq = 1;
+            for (Activity a : dayActivities) {
+                int seq = a.getSequence() != null ? a.getSequence() : fallbackSeq;
+                fallbackSeq++;
                 LatLng resolved = resolveActivityCoords(a, trip.getDestination());
                 if (resolved != null) {
                     stops.add(new TripRouteView.Stop(
                             order++,
-                            a.getSequence(),
+                            seq,
                             a.getPlaceName(),
                             a.getAddress(),
                             resolved.latitude(),
@@ -164,6 +168,27 @@ public class TripRouteServiceImpl implements TripRouteService {
             }
         }
 
+        // Build 1-to-1 timelineItems matching the outer itinerary sequence (1..N) without dropping unpinned stops
+        List<TripRouteView.TimelineItem> timelineItems = new ArrayList<>(dayActivities.size());
+        int stopCursor = 0;
+        int fbSeq = 1;
+        for (Activity a : dayActivities) {
+            int seq = a.getSequence() != null ? a.getSequence() : fbSeq;
+            fbSeq++;
+            boolean pinned = stopCursor < stops.size() && stops.get(stopCursor).sequence() == seq;
+            if (pinned) {
+                TripRouteView.Leg outLeg = stopCursor < legs.size() ? legs.get(stopCursor) : null;
+                timelineItems.add(new TripRouteView.TimelineItem(
+                        seq, stopCursor, a.getPlaceName(), a.getAddress(), true,
+                        a.getStartTime(), a.getEndTime(), outLeg));
+                stopCursor++;
+            } else {
+                timelineItems.add(new TripRouteView.TimelineItem(
+                        seq, null, a.getPlaceName(), a.getAddress(), false,
+                        a.getStartTime(), a.getEndTime(), null));
+            }
+        }
+
         return new TripRouteView(
                 trip.getId(),
                 trip.getTitle(),
@@ -178,21 +203,22 @@ public class TripRouteServiceImpl implements TripRouteService {
                 totalDistance,
                 totalDuration,
                 warnings,
-                mapsError
+                mapsError,
+                timelineItems
         );
     }
 
     private LatLng resolveActivityCoords(Activity a, String destination) {
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
         // DEF-28: a stop whose own address is outside the destination (e.g. the departure coach station in
-        // Hà Nội of a Hà Giang trip) stays where it is; only stops of the destination are held to 70 km.
+        // Hà Nội of a Hà Giang trip) stays where it is; only stops of the destination are held to 110 km.
         boolean elsewhere = addressOutside(a.getAddress(), destination);
         if (elsewhere) {
             destCenter = null;
         }
         if (a.getLatitude() != null && a.getLongitude() != null) {
             LatLng cur = new LatLng(a.getLatitude().doubleValue(), a.getLongitude().doubleValue());
-            if (destCenter == null || cur.haversineKm(destCenter) <= 70.0) {
+            if (destCenter == null || cur.haversineKm(destCenter) <= 110.0) {
                 return cur;
             }
             // Out-of-province coordinates (e.g. matched Hanoi when destination is Nha Trang)
@@ -203,22 +229,34 @@ public class TripRouteServiceImpl implements TripRouteService {
         boolean hasPlaceContext = (a.getPlaceId() != null && !a.getPlaceId().isBlank())
                 || (a.getReason() != null && !a.getReason().isBlank())
                 || (a.getAddress() != null && !a.getAddress().isBlank());
-        if (hasPlaceContext && a.getPlaceName() != null && !a.getPlaceName().isBlank() && placeService.available()) {
-            try {
-                String query = elsewhere ? a.getPlaceName() + ", " + a.getAddress()
-                        : a.getPlaceName() + (destination != null && !destination.isBlank() ? ", " + destination : "");
-                List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, null, null));
-                for (PlaceSummary m : matches) {
-                    if (m.location() != null) {
-                        if (destCenter == null || m.location().haversineKm(destCenter) <= 70.0) {
-                            a.setLatitude(BigDecimal.valueOf(m.location().latitude()).setScale(7, RoundingMode.HALF_UP));
-                            a.setLongitude(BigDecimal.valueOf(m.location().longitude()).setScale(7, RoundingMode.HALF_UP));
-                            return m.location();
+        if (hasPlaceContext && placeService.available()) {
+            List<String> queries = new ArrayList<>(2);
+            if (a.getPlaceName() != null && !a.getPlaceName().isBlank()) {
+                queries.add(elsewhere && a.getAddress() != null && !a.getAddress().isBlank()
+                        ? a.getPlaceName() + ", " + a.getAddress()
+                        : a.getPlaceName() + (destination != null && !destination.isBlank() ? ", " + destination : ""));
+            }
+            if (a.getAddress() != null && !a.getAddress().isBlank()) {
+                String cleanAddr = a.getAddress().replaceAll("^[,\\s]+", "").trim();
+                if (!cleanAddr.isEmpty()) {
+                    queries.add(cleanAddr);
+                }
+            }
+            for (String query : queries) {
+                try {
+                    List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, null, null));
+                    for (PlaceSummary m : matches) {
+                        if (m.location() != null) {
+                            if (destCenter == null || m.location().haversineKm(destCenter) <= 110.0) {
+                                a.setLatitude(BigDecimal.valueOf(m.location().latitude()).setScale(7, RoundingMode.HALF_UP));
+                                a.setLongitude(BigDecimal.valueOf(m.location().longitude()).setScale(7, RoundingMode.HALF_UP));
+                                return m.location();
+                            }
                         }
                     }
+                } catch (Exception ignored) {
+                    // Try next fallback query or keep as missing point
                 }
-            } catch (Exception ignored) {
-                // Keep as missing point if geocoding fails
             }
         }
         // No real location found: the stop stays without coordinates and is listed as a warning (UC058)

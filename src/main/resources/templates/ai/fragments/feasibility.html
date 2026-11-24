@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <section th:fragment="panel(it, feasibility)" id="feasibility-panel" class="it-feas"
-         th:if="${feasibility != null}"
+         th:if="${feasibility != null and feasibility.showPanel()}"
          style="background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;">
   <style>
     .it-feas__top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -159,7 +159,7 @@
 
 <!-- Issues of one activity, shown inside its card on the itinerary (GBR-01, MSG72). -->
 <ul th:fragment="activityIssues(feasibility, activityId)" class="it-act-feas"
-    th:if="${feasibility != null and !#lists.isEmpty(feasibility.issuesForActivity(activityId))}">
+    th:if="${feasibility != null and feasibility.showPanel() and !#lists.isEmpty(feasibility.issuesForActivity(activityId))}">
   <li th:each="iss : ${feasibility.issuesForActivity(activityId)}"
       th:classappend="${iss.isError()} ? 'it-act-feas-err' : (${iss.isWarning()} ? 'it-act-feas-warn' : 'it-act-feas-info')"
       th:text="(${iss.isError()} ? '⛔ ' : (${iss.isWarning()} ? '⚠ ' : 'ℹ ')) + ${iss.message}">Lỗi</li>

@@ -225,7 +225,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                         : null);
 
         LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
-        if (actLoc != null && destCenter != null && actLoc.haversineKm(destCenter) > 70.0) {
+        if (actLoc != null && destCenter != null && actLoc.haversineKm(destCenter) > 110.0) {
             // Out-of-province coordinates (e.g. matched Hanoi when destination is Nha Trang)
             actLoc = null;
             act.setLatitude(null);
@@ -349,7 +349,8 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                 check.getCreatedAt() != null ? check.getCreatedAt() : LocalDateTime.now(),
                 FeasibilityRules.summary(errCount, warnCount, mapsFailedTwice),
                 issues,
-                suggestions
+                suggestions,
+                check.getTriggerType()
         );
     }
 

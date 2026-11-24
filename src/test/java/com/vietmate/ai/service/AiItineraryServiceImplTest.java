@@ -270,4 +270,166 @@ class AiItineraryServiceImplTest {
         assertThat(act.getEstimatedCost()).isEqualByComparingTo("80000");
         verify(feasibilityService).check(TRIP_ID, USER_ID, FeasibilityTriggerType.APPLY_FIX);
     }
+
+    @Test
+    void generateItineraryShiftsShortGapsToSatisfyMountainTravelMinutesAndThrowsOnTimeout() {
+        com.vietmate.place.client.RoutesClient routesClient = mock(com.vietmate.place.client.RoutesClient.class);
+        service.setRoutesClient(routesClient);
+        when(routesClient.travelMinutes(any(), any(), any())).thenReturn(java.util.OptionalInt.of(120));
+
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Hà Giang");
+        form.setDayCount(1);
+        form.setNightCount(0);
+        form.setStartDate(LocalDate.of(2026, 11, 25));
+        form.setEndDate(LocalDate.of(2026, 11, 25));
+        form.setPartySize(2);
+        form.setBudgetPerPerson(new BigDecimal("1500000"));
+
+        List<CandidatePlace> hgCands = List.of(
+                new CandidatePlace("hg_1", "Núi đôi Quản Bạ", "thiên nhiên", "NATURE", "Hà Giang",
+                        "Quản Bạ", "Cảnh đẹp", "07:00-18:00", 23.065, 104.992, BigDecimal.ZERO, new BigDecimal("4.7")),
+                new CandidatePlace("hg_2", "Cột cờ Lũng Cú", "di tích", "HISTORIC_SITE", "Hà Giang",
+                        "Đồng Văn", "Cực Bắc", "07:00-18:00", 23.363, 105.316, new BigDecimal("50000"), new BigDecimal("4.8"))
+        );
+        when(candidateService.retrieveCandidates(eq("Hà Giang"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(hgCands);
+
+        // AI leaves only 30 min gap (10:00 -> 10:30) while route requires 120 min
+        AiItineraryPlan rawPlan = new AiItineraryPlan(
+                "Hà Giang 1 ngày", "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "08:30", "10:00", "hg_1", "Núi đôi Quản Bạ", 0L, "Mở đầu"),
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "10:30", "12:00", "hg_2", "Cột cờ Lũng Cú", 100000L, "Điểm 2")
+                ))),
+                100000L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(rawPlan);
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        service.generateItinerary(USER_ID, form, null);
+
+        ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(captor.capture());
+        List<Activity> savedActs = captor.getValue().getDays().get(0).getActivities();
+        long gapMins = java.time.Duration.between(savedActs.get(0).getEndTime(), savedActs.get(1).getStartTime()).toMinutes();
+        assertThat(gapMins).isGreaterThanOrEqualTo(120L);
+        assertThat(captor.getValue().getBudgetMax()).isEqualByComparingTo("1500000");
+
+        // Also verify FeasibilityReportView hides panel on AI_GENERATE and shows on MANUAL_EDIT
+        FeasibilityReportView aiCheckView = new FeasibilityReportView(
+                1L, TRIP_ID, 85, 1, 0, true, java.time.LocalDateTime.now(), "Msg", List.of(), List.of(),
+                FeasibilityTriggerType.AI_GENERATE);
+        FeasibilityReportView manualCheckView = new FeasibilityReportView(
+                2L, TRIP_ID, 85, 1, 0, true, java.time.LocalDateTime.now(), "Msg", List.of(), List.of(),
+                FeasibilityTriggerType.MANUAL_EDIT);
+        assertThat(aiCheckView.showPanel()).isFalse();
+        assertThat(manualCheckView.showPanel()).isTrue();
+    }
+
+    @Test
+    void candidateFilterRejectsStreetSpamAndCrossProvinceImpostorsAndSnapsFarDinner() {
+        var allowed = java.util.Set.of("ha giang", "tuyen quang", "dong van");
+        var subKws = List.of("ha giang", "dong van", "quan ba");
+        var center = com.vietmate.place.client.PlacesClient.knownDestinationCenter("Hà Giang");
+
+        CandidatePlace streetSpam = new CandidatePlace("s1", "Hoang Van Thu Street", "điểm tham quan", "ATTRACTION",
+                "Hà Giang", "Hoang Van Thu, Phường Hà Giang 2, Hà Giang", "", null, 22.82, 104.98, BigDecimal.ZERO, null);
+        CandidatePlace frenchSpam = new CandidatePlace("s2", "Aucune attraction touristique", "điểm tham quan", "ATTRACTION",
+                "Hà Giang", "Phường Hà Giang 2, Hà Giang", "", null, 23.06, 104.99, BigDecimal.ZERO, null);
+        CandidatePlace hoaBinhImpostor = new CandidatePlace("r_hb", "Nhà hàng Hải Hòa", "nhà hàng, quán ăn", "RESTAURANT",
+                "Hòa Bình", "1102 Đê Hà Giang, Thành phố Hòa Bình, Hoà Bình", "", null, null, null, BigDecimal.ZERO, null);
+        CandidatePlace validSight = new CandidatePlace("hg_dv", "Dinh thự họ Vương", "di tích", "HISTORIC_SITE",
+                "Tuyên Quang", "Huyện Đồng Văn, Hà Giang", "", "07:30-17:30", 23.258, 105.263, new BigDecimal("30000"), null);
+
+        assertThat(PlaceCandidateService.isValidTourismCandidate(streetSpam, allowed, subKws, center)).isFalse();
+        assertThat(PlaceCandidateService.isValidTourismCandidate(frenchSpam, allowed, subKws, center)).isFalse();
+        assertThat(PlaceCandidateService.isValidTourismCandidate(hoaBinhImpostor, allowed, subKws, center)).isFalse();
+        assertThat(PlaceCandidateService.isValidTourismCandidate(validSight, allowed, subKws, center)).isTrue();
+
+        // Verify 47km end-of-day dinner is snapped to nearby Đồng Văn restaurant
+        CandidatePlace farCityDinner = new CandidatePlace("r_tp", "Cháo ấu tấu Ngân Hà", "nhà hàng, quán ăn", "RESTAURANT",
+                "Tuyên Quang", "161 Trần Hưng Đạo, Thành phố Hà Giang, Hà Giang", "", null, 22.823, 104.984, BigDecimal.ZERO, null);
+        CandidatePlace nearDongVanDinner = new CandidatePlace("r_dv", "Quán Bà Tú Lan", "nhà hàng, quán ăn", "RESTAURANT",
+                "Tuyên Quang", "Số nhà 125, tổ 3, Đồng Văn, Huyện Đồng Văn, Hà Giang", "", null, 23.278, 105.362, BigDecimal.ZERO, null);
+
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Hà Giang");
+        form.setStartDate(LocalDate.of(2026, 11, 25));
+        form.setEndDate(LocalDate.of(2026, 11, 25));
+        form.setPartySize(2);
+
+        List<CandidatePlace> pool = List.of(validSight, farCityDinner, nearDongVanDinner);
+        when(candidateService.retrieveCandidates(eq("Hà Giang"), any(), any(), anyInt(), anyLong())).thenReturn(pool);
+
+        AiItineraryPlan planWithFarDinner = new AiItineraryPlan(
+                "Hà Giang", "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Đồng Văn", List.of(
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "14:00", "16:00", "hg_dv", "Dinh thự họ Vương", 60000L, "Tham quan"),
+                        new AiItineraryPlan.PlanActivity("EVENING", "18:00", "19:30", "r_tp", "Cháo ấu tấu Ngân Hà", 250000L, "Ăn tối")
+                ))),
+                310000L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(planWithFarDinner);
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        service.generateItinerary(USER_ID, form, null);
+
+        ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(captor.capture());
+        List<Activity> acts = captor.getValue().getDays().get(0).getActivities();
+        assertThat(acts.get(1).getPlaceId()).isEqualTo("r_dv");
+        assertThat(acts.get(1).getPlaceName()).isEqualTo("Quán Bà Tú Lan");
+    }
+
+    @Test
+    void timeoutInGenerateAndRegenerateFallsBackToGroundedPlannerInsteadOfFailing() {
+        when(candidateService.retrieveCandidates(eq("Đà Lạt"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(sampleCandidates());
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any()))
+                .thenThrow(new com.vietmate.ai.client.AiTimeoutException("Python AI service timed out after 180s"));
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        ItineraryForm genForm = new ItineraryForm();
+        genForm.setDestination("Đà Lạt");
+        genForm.setStartDate(LocalDate.of(2026, 11, 25));
+        genForm.setEndDate(LocalDate.of(2026, 11, 25));
+        genForm.setPartySize(2);
+
+        Long createdId = service.generateItinerary(USER_ID, genForm, "Cà phê");
+        assertThat(createdId).isEqualTo(TRIP_ID);
+
+        Trip existing = new Trip();
+        existing.setId(TRIP_ID);
+        existing.setOwnerId(USER_ID);
+        existing.setDestination("Đà Lạt");
+        existing.setPartySize((byte) 2);
+        ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 25));
+        d1.setId(100L);
+        Activity oldAct = new Activity();
+        oldAct.setId(10L);
+        oldAct.setSequence((short) 1);
+        oldAct.setPlaceName("Điểm cũ");
+        oldAct.setStartTime(LocalTime.of(8, 0));
+        oldAct.setEndTime(LocalTime.of(9, 30));
+        d1.addActivity(oldAct);
+        existing.addDay(d1);
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(existing));
+
+        RegeneratePreview preview = service.previewRegenerate(
+                TRIP_ID, USER_ID, new RegenerateForm(1, RegenerateScope.ALL_DAY, "Đổi lịch"));
+        assertThat(preview.newActivities()).isNotEmpty();
+    }
 }

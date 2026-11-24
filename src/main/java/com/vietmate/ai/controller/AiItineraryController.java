@@ -72,7 +72,7 @@ public class AiItineraryController {
             } else {
                 try {
                     Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt);
-                    ra.addFlashAttribute("successMessage", "Đã tạo lịch trình bằng AI và kiểm tra tính khả thi.");
+                    ra.addFlashAttribute("successMessage", "✨ Đã tạo lịch trình bằng AI thành công! Bạn có thể tùy chỉnh thêm các điểm dừng bên dưới.");
                     return "redirect:/itineraries/" + tripId;
                 } catch (AiRuleException | ItineraryRuleException e) {
                     model.addAttribute("errorMessage", e.getMessage());

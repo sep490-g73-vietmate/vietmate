@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vietmate.ai.client.AiModelClient;
 import com.vietmate.ai.client.AiServiceException;
+import com.vietmate.ai.client.AiTimeoutException;
 import com.vietmate.ai.dto.AiItineraryPlan;
 import com.vietmate.ai.dto.CandidatePlace;
 import com.vietmate.ai.dto.FeasibilityIssue;
@@ -29,12 +30,17 @@ import com.vietmate.itinerary.repository.ActivityRepository;
 import com.vietmate.itinerary.repository.FeasibilityCheckRepository;
 import com.vietmate.itinerary.repository.TripRepository;
 import com.vietmate.member.service.TripPermissionService;
+import com.vietmate.place.client.PlacesClient;
+import com.vietmate.place.client.RoutesClient;
 import com.vietmate.place.dto.LatLng;
+import com.vietmate.place.dto.PlaceInfo;
+import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.entity.Place;
 import com.vietmate.place.entity.PlaceSource;
 import com.vietmate.place.repository.PlaceRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -87,6 +93,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     private final AiModelClient aiModelClient;
     private final FeasibilityService feasibilityService;
     private final JdbcTemplate jdbc;
+    private RoutesClient routesClient;
+    private PlacesClient placesClient;
 
     public AiItineraryServiceImpl(
             TripRepository tripRepository,
@@ -107,6 +115,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         this.aiModelClient = aiModelClient;
         this.feasibilityService = feasibilityService;
         this.jdbc = jdbc;
+    }
+
+    @Autowired(required = false)
+    public void setRoutesClient(RoutesClient routesClient) {
+        this.routesClient = routesClient;
+    }
+
+    @Autowired(required = false)
+    public void setPlacesClient(PlacesClient placesClient) {
+        this.placesClient = placesClient;
     }
 
     @Override
@@ -146,14 +164,14 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         try {
             plan = aiModelClient.generateItinerary(requestText, destination, dayCount, budgetVnd, pace, candidates);
         } catch (AiServiceException e) {
-            log.warn("AI model endpoint unavailable or quota exceeded for '{}', falling back to grounded candidate planner: {}",
-                    destination, e.getMessage());
+            log.warn("AI model timed out, unavailable, or quota exceeded for '{}' ({} days), falling back to grounded candidate planner: {}",
+                    destination, dayCount, e.getMessage());
             try {
                 plan = AiPromptBuilder.buildGroundedFallbackPlan(
                         requestText, destination, dayCount, budgetVnd, pace, candidates);
             } catch (Exception fallbackEx) {
                 throw new AiRuleException("MSG78",
-                        "AI không phản hồi trong 60 giây hoặc đang quá tải. Vui lòng thử lại hoặc tạo lịch trình trống.");
+                        "AI không phản hồi kịp thời hoặc đang quá tải. Vui lòng thử lại hoặc tạo lịch trình trống.");
             }
         }
 
@@ -173,6 +191,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         trip.setDestination(destination);
         trip.setStartDate(start);
         trip.setEndDate(end);
+        trip.setDayCount((byte) dayCount);
+        trip.setNightCount((byte) form.nights());
+        trip.setBudgetMin(form.getBudgetMinPerPerson());
+        trip.setBudgetMax(form.getBudgetPerPerson());
         trip.setBudget(form.getBudget());
         trip.setPartySize(form.getPartySize() == null ? (byte) 1 : form.getPartySize().byteValue());
         trip.setTravelStyle(form.getTravelStyle());
@@ -194,6 +216,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     day.addActivity(a);
                 }
             }
+            ensureActivityCoordinates(day, destination);
+            alignDayActivitiesForTravelTime(day, destination, candidates, candidateById);
             trip.addDay(day);
         }
 
@@ -260,11 +284,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
         String query = (trip.getInterests() == null ? "" : trip.getInterests())
                 + (StringUtils.hasText(form.getNote()) ? " " + form.getNote() : "");
+        int regenCandidateLimit = scope == RegenerateScope.ALL_DAY ? 12 : 10;
         List<CandidatePlace> candidates = candidateService.retrieveCandidates(
                 trip.getDestination(),
                 query,
                 excludePlaceIds,
-                PlaceCandidateService.DEFAULT_CANDIDATE_COUNT,
+                regenCandidateLimit,
                 System.nanoTime());
 
         if (candidates.isEmpty()) {
@@ -276,7 +301,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         try {
             plan = aiModelClient.generateItinerary(regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates);
         } catch (AiServiceException e) {
-            log.warn("AI model regenerate unavailable or quota exceeded for trip {} day {} {}, using grounded candidate planner: {}",
+            log.warn("AI model regenerate timed out or unavailable for trip {} day {} {}, using grounded candidate planner: {}",
                     tripId, dayNumber, scope, e.getMessage());
             try {
                 plan = AiPromptBuilder.buildGroundedFallbackPlan(
@@ -371,6 +396,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             a.setSequence(seq++);
         }
 
+        tripRepository.save(trip);
+        ensureActivityCoordinates(targetDay, trip.getDestination());
+        alignDayActivitiesForTravelTime(targetDay, trip.getDestination(), List.of(), Map.of());
         tripRepository.save(trip);
         // UC042 Postcondition: Re-run UC043 Check Itinerary Feasibility
         feasibilityService.check(tripId, userId, FeasibilityTriggerType.AI_REGENERATE);
@@ -1064,6 +1092,345 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /**
+     * Resolves missing coordinates on AI-generated activities using DB cache or Geoapify Places API (by name, then
+     * falling back to address) so both the itinerary page and the route detail page show identical stops and pins.
+     */
+    private void ensureActivityCoordinates(ItineraryDay day, String destination) {
+        LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
+        for (Activity a : day.getActivities()) {
+            LatLng cur = locOf(a);
+            if (cur != null && (destCenter == null || cur.haversineKm(destCenter) <= 110.0)) {
+                continue;
+            }
+            if (cur != null) {
+                a.setLatitude(null);
+                a.setLongitude(null);
+            }
+            LatLng resolved = lookupCoordinates(a.getPlaceId(), a.getPlaceName(), a.getAddress(), destination, destCenter);
+            if (resolved != null) {
+                a.setLatitude(BigDecimal.valueOf(resolved.latitude()).setScale(7, RoundingMode.HALF_UP));
+                a.setLongitude(BigDecimal.valueOf(resolved.longitude()).setScale(7, RoundingMode.HALF_UP));
+            }
+        }
+    }
+
+    private LatLng lookupCoordinates(
+            String placeId, String placeName, String address, String destination, LatLng destCenter) {
+        Place cached = null;
+        if (StringUtils.hasText(placeId)) {
+            try {
+                cached = placeRepository.findByGooglePlaceId(placeId).orElse(null);
+                if (cached != null && cached.getLatitude() != null && cached.getLongitude() != null) {
+                    LatLng cLoc = new LatLng(cached.getLatitude().doubleValue(), cached.getLongitude().doubleValue());
+                    if (destCenter == null || cLoc.haversineKm(destCenter) <= 110.0) {
+                        return cLoc;
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
+        if (placesClient == null) {
+            return null;
+        }
+        List<String> queries = new ArrayList<>(2);
+        if (StringUtils.hasText(placeName)) {
+            queries.add(placeName.trim());
+        }
+        if (StringUtils.hasText(address)) {
+            String cleanAddr = address.replaceAll("^[,\\s]+", "").trim();
+            if (!cleanAddr.isEmpty() && !queries.contains(cleanAddr)) {
+                queries.add(cleanAddr);
+            }
+        }
+        for (String q : queries) {
+            try {
+                Optional<PlaceInfo> info = placesClient.searchPlace(q, destination);
+                if (info.isPresent() && info.get().location() != null) {
+                    LatLng loc = info.get().location();
+                    if (destCenter == null || loc.haversineKm(destCenter) <= 110.0) {
+                        if (cached != null && (cached.getLatitude() == null || cached.getLongitude() == null)) {
+                            cached.setLatitude(BigDecimal.valueOf(loc.latitude()).setScale(7, RoundingMode.HALF_UP));
+                            cached.setLongitude(BigDecimal.valueOf(loc.longitude()).setScale(7, RoundingMode.HALF_UP));
+                            placeRepository.save(cached);
+                        }
+                        return loc;
+                    }
+                }
+            } catch (Exception ignored) { }
+        }
+        return null;
+    }
+
+    /**
+     * Aligns stop ordering (snapping far restaurants — especially the end-of-day dinner — to nearby restaurants within
+     * <= 10 km or the same district) and shifts unlocked activity start/end times so every consecutive leg satisfies
+     * real Geoapify driving duration, eliminating long detours for meals and TRAVEL_TIME errors.
+     */
+    private void alignDayActivitiesForTravelTime(
+            ItineraryDay day,
+            String destination,
+            List<CandidatePlace> allCandidates,
+            Map<String, CandidatePlace> candidateById) {
+
+        List<Activity> acts = new ArrayList<>(day.getActivities());
+        if (acts.size() < 2) {
+            return;
+        }
+        acts.sort(Comparator
+                .comparing((Activity a) -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence())
+                .thenComparing(a -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime()));
+
+        // 1. Eliminate geographic ping-pong FIRST so sights stay grouped before snapping meals
+        if (acts.size() >= 3 && acts.stream().noneMatch(Activity::isLocked)) {
+            for (int i = 0; i + 2 < acts.size(); i++) {
+                LatLng a = locOf(acts.get(i));
+                LatLng b = locOf(acts.get(i + 1));
+                LatLng c = locOf(acts.get(i + 2));
+                if (a != null && b != null && c != null) {
+                    double directAC = a.haversineKm(c);
+                    double viaB = a.haversineKm(b) + b.haversineKm(c);
+                    if (directAC <= 25.0 && viaB - directAC > 30.0) {
+                        Activity mid = acts.get(i + 1);
+                        Activity nxt = acts.get(i + 2);
+                        LocalTime t1s = mid.getStartTime(), t1e = mid.getEndTime();
+                        LocalTime t2s = nxt.getStartTime(), t2e = nxt.getEndTime();
+                        acts.set(i + 1, nxt);
+                        acts.set(i + 2, mid);
+                        nxt.setStartTime(t1s);
+                        nxt.setEndTime(t1e);
+                        mid.setStartTime(t2s);
+                        mid.setEndTime(t2e);
+                    }
+                }
+            }
+        }
+
+        // 2. Snap any unlocked meal stop > 10 km (or different district) from its preceding stop to a nearby restaurant
+        LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
+        List<CandidatePlace> allFoodCands = allCandidates == null ? List.of()
+                : allCandidates.stream().filter(CandidatePlace::isRestaurant).toList();
+        Set<String> usedFoodIds = new HashSet<>();
+        for (Activity a : acts) {
+            if (StringUtils.hasText(a.getPlaceId())) {
+                usedFoodIds.add(a.getPlaceId());
+            }
+        }
+
+        for (int i = 0; i < acts.size(); i++) {
+            Activity cur = acts.get(i);
+            if (cur.isLocked()) {
+                continue;
+            }
+            CandidatePlace cp = cur.getPlaceId() != null ? candidateById.get(cur.getPlaceId()) : null;
+            boolean isMeal = (cp != null && cp.isRestaurant())
+                    || FeasibilityServiceImpl.isMealActivity(cur, null);
+            if (!isMeal) {
+                continue;
+            }
+            Activity anchorAct = i > 0 ? acts.get(i - 1) : (i + 1 < acts.size() ? acts.get(i + 1) : null);
+            if (anchorAct == null) {
+                continue;
+            }
+            LatLng anchorLoc = locOf(anchorAct);
+            LatLng curLoc = locOf(cur);
+            String anchorArea = CandidatePlace.areaOf(anchorAct.getAddress());
+            String curArea = CandidatePlace.areaOf(cur.getAddress());
+
+            double curDistKm = (anchorLoc != null && curLoc != null) ? anchorLoc.haversineKm(curLoc) : -1.0;
+            boolean tooFarByCoords = curDistKm > 10.0;
+            boolean differentArea = curDistKm < 0 && !anchorArea.isEmpty() && !curArea.isEmpty()
+                    && !anchorArea.equalsIgnoreCase(curArea);
+
+            if (!tooFarByCoords && !differentArea) {
+                continue;
+            }
+
+            CandidatePlace bestFood = null;
+            LatLng bestFoodLoc = null;
+            double bestDist = curDistKm > 0 ? curDistKm : 999.0;
+
+            // 2a. Check candidate restaurants (prefer same district or closest coordinates)
+            for (CandidatePlace fc : allFoodCands) {
+                if (usedFoodIds.contains(fc.placeId()) && !fc.placeId().equals(cur.getPlaceId())) {
+                    continue;
+                }
+                LatLng fLoc = (fc.latitude() != null && fc.longitude() != null)
+                        ? new LatLng(fc.latitude(), fc.longitude())
+                        : null;
+                String fArea = CandidatePlace.areaOf(fc.address());
+                if (fLoc == null && !anchorArea.isEmpty() && anchorArea.equalsIgnoreCase(fArea)) {
+                    fLoc = lookupCoordinates(fc.placeId(), fc.name(), fc.address(), destination, destCenter);
+                }
+                if (anchorLoc != null && fLoc != null) {
+                    double d = anchorLoc.haversineKm(fLoc);
+                    if (d + 4.0 < bestDist) {
+                        bestDist = d;
+                        bestFood = fc;
+                        bestFoodLoc = fLoc;
+                    }
+                } else if (anchorLoc == null && !anchorArea.isEmpty() && anchorArea.equalsIgnoreCase(fArea)) {
+                    bestFood = fc;
+                    bestFoodLoc = lookupCoordinates(fc.placeId(), fc.name(), fc.address(), destination, destCenter);
+                    break;
+                }
+            }
+
+            // 2b. If still > 12 km from preceding stop and anchorLoc is known, query nearby restaurants within 5-10 km
+            if ((bestFood == null || bestDist > 12.0) && anchorLoc != null && StringUtils.hasText(destination)) {
+                try {
+                    List<CandidatePlace> nearby = candidateService.findNearbyAlternatives(
+                            destination, cur.getPlaceName(), "RESTAURANT", anchorLoc, usedFoodIds, 5);
+                    for (CandidatePlace nb : nearby) {
+                        if (nb.latitude() != null && nb.longitude() != null) {
+                            LatLng nbLoc = new LatLng(nb.latitude(), nb.longitude());
+                            double d = anchorLoc.haversineKm(nbLoc);
+                            if (d <= 12.0 && d + 4.0 < bestDist) {
+                                bestDist = d;
+                                bestFood = nb;
+                                bestFoodLoc = nbLoc;
+                            }
+                        }
+                    }
+                } catch (Exception ignored) { }
+            }
+
+            if (bestFood != null) {
+                ensureCandidatePlacesInDb(List.of(bestFood));
+                cur.setPlaceId(bestFood.placeId());
+                cur.setPlaceName(limit(bestFood.name(), 200));
+                cur.setAddress(limit(bestFood.address(), 300));
+                if (bestFoodLoc != null) {
+                    cur.setLatitude(BigDecimal.valueOf(bestFoodLoc.latitude()).setScale(7, RoundingMode.HALF_UP));
+                    cur.setLongitude(BigDecimal.valueOf(bestFoodLoc.longitude()).setScale(7, RoundingMode.HALF_UP));
+                }
+                usedFoodIds.add(bestFood.placeId());
+            }
+        }
+
+        day.getActivities().clear();
+        short seq = 1;
+        for (Activity a : acts) {
+            a.setSequence(seq++);
+            day.addActivity(a);
+        }
+
+        // 3. Query exact travel minutes per leg (same RoutesClient as FeasibilityServiceImpl + safe road fallback)
+        int n = acts.size();
+        int[] reqGap = new int[n];
+        int[] visitDur = new int[n];
+        int[] startMin = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            Activity cur = acts.get(i);
+            LocalTime st = cur.getStartTime() != null ? cur.getStartTime() : LocalTime.of(8, 0);
+            LocalTime et = cur.getEndTime() != null && cur.getEndTime().isAfter(st) ? cur.getEndTime() : st.plusMinutes(75);
+            startMin[i] = st.getHour() * 60 + st.getMinute();
+            visitDur[i] = (int) Math.max(40, Math.min(150, Duration.between(st, et).toMinutes()));
+            if (i > 0) {
+                reqGap[i] = computeRequiredTravelGapMinutes(acts.get(i - 1), cur);
+            }
+        }
+
+        // Check if required travel gaps already fit as-is
+        boolean anyShortGap = false;
+        for (int i = 1; i < n; i++) {
+            int prevEnd = startMin[i - 1] + visitDur[i - 1];
+            if (startMin[i] - prevEnd < reqGap[i]) {
+                anyShortGap = true;
+                break;
+            }
+        }
+        if (!anyShortGap) {
+            return;
+        }
+
+        // Simulate shifted end of day; if > 22:15, compact long visit durations down toward 45-60m and start earlier
+        int simEnd = startMin[0] + visitDur[0];
+        for (int i = 1; i < n; i++) {
+            int ns = Math.max(startMin[i], roundUp5(simEnd + reqGap[i] + 5));
+            simEnd = ns + visitDur[i];
+        }
+        if (simEnd > 22 * 60 + 15 && !acts.get(0).isLocked()) {
+            startMin[0] = Math.min(startMin[0], 7 * 60 + 30);
+            for (int i = 0; i < n; i++) {
+                if (!acts.get(i).isLocked()) {
+                    visitDur[i] = Math.min(visitDur[i], 55);
+                }
+            }
+        }
+        // Re-simulate; if still > 22:45 on an extreme multi-stop mountain day, compact to 40m
+        simEnd = startMin[0] + visitDur[0];
+        for (int i = 1; i < n; i++) {
+            int ns = Math.max(startMin[i], roundUp5(simEnd + reqGap[i] + 5));
+            simEnd = ns + visitDur[i];
+        }
+        if (simEnd > 22 * 60 + 45 && !acts.get(0).isLocked()) {
+            startMin[0] = Math.min(startMin[0], 7 * 60);
+            for (int i = 0; i < n; i++) {
+                if (!acts.get(i).isLocked()) {
+                    visitDur[i] = Math.min(visitDur[i], 40);
+                }
+            }
+        }
+
+        int prevEndMin = -1;
+        for (int i = 0; i < n; i++) {
+            Activity cur = acts.get(i);
+            if (cur.isLocked() && cur.getStartTime() != null && cur.getEndTime() != null) {
+                prevEndMin = cur.getEndTime().getHour() * 60 + cur.getEndTime().getMinute();
+                continue;
+            }
+            int sm = startMin[i];
+            if (prevEndMin >= 0 && sm < prevEndMin + reqGap[i]) {
+                sm = roundUp5(prevEndMin + reqGap[i] + 5);
+            }
+            int em = sm + visitDur[i];
+            if (em > 23 * 60 + 30) {
+                em = 23 * 60 + 30;
+                sm = Math.min(sm, em - 30);
+            }
+            if (sm >= 0 && sm < 24 * 60 && em > sm && em < 24 * 60) {
+                cur.setStartTime(LocalTime.of(sm / 60, sm % 60));
+                cur.setEndTime(LocalTime.of(em / 60, em % 60));
+                prevEndMin = em;
+            }
+        }
+    }
+
+    private int computeRequiredTravelGapMinutes(Activity fromAct, Activity toAct) {
+        LatLng from = locOf(fromAct);
+        LatLng to = locOf(toAct);
+        if (from == null || to == null || from.equals(to)) {
+            return 15;
+        }
+        if (routesClient != null) {
+            try {
+                var mins = routesClient.travelMinutes(from, to, TravelMode.DRIVE);
+                if (mins.isPresent()) {
+                    return Math.max(10, mins.getAsInt());
+                }
+            } catch (Exception ignored) {
+                // Fall back to road Haversine estimate when Geoapify is unconfigured or unreachable
+            }
+        }
+        double dKm = from.haversineKm(to);
+        if (dKm < 0.3) {
+            return 10;
+        }
+        return Math.max(20, roundUp5((int) Math.ceil(dKm * 1.65 / 32.0 * 60.0) + 10));
+    }
+
+    private static LatLng locOf(Activity a) {
+        if (a == null || a.getLatitude() == null || a.getLongitude() == null) {
+            return null;
+        }
+        return new LatLng(a.getLatitude().doubleValue(), a.getLongitude().doubleValue());
+    }
+
+    private static int roundUp5(int minutes) {
+        return ((minutes + 4) / 5) * 5;
     }
 
     private static String limit(String s, int max) {

@@ -1,5 +1,7 @@
 package com.vietmate.ai.dto;
 
+import com.vietmate.itinerary.entity.FeasibilityTriggerType;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -16,12 +18,39 @@ public record FeasibilityReportView(
         LocalDateTime checkedAt,
         String summaryMessage,
         List<FeasibilityIssue> issues,
-        List<FixSuggestion> fixSuggestions
+        List<FixSuggestion> fixSuggestions,
+        FeasibilityTriggerType triggerType
 ) {
+
+    public FeasibilityReportView(
+            Long checkId,
+            Long tripId,
+            int score,
+            int errorCount,
+            int warningCount,
+            boolean checkedWithMaps,
+            LocalDateTime checkedAt,
+            String summaryMessage,
+            List<FeasibilityIssue> issues,
+            List<FixSuggestion> fixSuggestions) {
+        this(checkId, tripId, score, errorCount, warningCount, checkedWithMaps, checkedAt,
+                summaryMessage, issues, fixSuggestions, FeasibilityTriggerType.RECHECK);
+    }
 
     public FeasibilityReportView {
         issues = issues == null ? List.of() : List.copyOf(issues);
         fixSuggestions = fixSuggestions == null ? List.of() : List.copyOf(fixSuggestions);
+    }
+
+    /**
+     * Only display the feasibility warning panel once the user has manually modified the itinerary
+     * (MANUAL_EDIT) or explicitly interacted with feasibility check / fix tools (RECHECK, SUGGESTION, APPLY_FIX).
+     * Freshly AI-generated itineraries (AI_GENERATE, AI_REGENERATE) hide the warning box initially.
+     */
+    public boolean showPanel() {
+        return triggerType == null
+                || (triggerType != FeasibilityTriggerType.AI_GENERATE
+                    && triggerType != FeasibilityTriggerType.AI_REGENERATE);
     }
 
     public boolean feasible() {
