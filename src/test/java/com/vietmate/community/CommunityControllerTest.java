@@ -304,7 +304,7 @@ class CommunityControllerTest {
         album.setCurrentUserRoleLabel("Thành viên");
         album.setPhotos(List.of(photo3, photo1));
 
-        when(groupPostService.getAlbumPage(eq(tripId), eq("binh.tran@gmail.com"))).thenReturn(album);
+        when(groupPostService.getAlbumPage(eq(tripId), any(), eq("binh.tran@gmail.com"))).thenReturn(album);
 
         mockMvc.perform(get("/trips/{tripId}/album", tripId)
                         .with(user("binh.tran@gmail.com").roles("TRAVELER")))
@@ -326,7 +326,7 @@ class CommunityControllerTest {
         emptyAlbum.setCurrentUserName("An Nguyễn");
         emptyAlbum.setCurrentUserEmail("an.nguyen@gmail.com");
         emptyAlbum.setPhotos(List.of());
-        when(groupPostService.getAlbumPage(eq(3L), eq("an.nguyen@gmail.com"))).thenReturn(emptyAlbum);
+        when(groupPostService.getAlbumPage(eq(3L), any(), eq("an.nguyen@gmail.com"))).thenReturn(emptyAlbum);
 
         mockMvc.perform(get("/trips/{tripId}/album", 3L)
                         .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
@@ -338,7 +338,7 @@ class CommunityControllerTest {
     @DisplayName("GET & POST /trips/{tripId}/album: Returns 403 Forbidden with MSG07 when user is not an active member (chi.le / LEFT dung.pham)")
     void shouldReturn403WithMsg07OnAlbumEndpointsWhenUserIsNotActiveMember() throws Exception {
         Long tripId = 1L;
-        when(groupPostService.getAlbumPage(eq(tripId), eq("chi.le@gmail.com")))
+        when(groupPostService.getAlbumPage(eq(tripId), any(), eq("chi.le@gmail.com")))
                 .thenThrow(new AccessDeniedException("Bạn không có quyền thực hiện thao tác này."));
 
         mockMvc.perform(get("/trips/{tripId}/album", tripId)
@@ -346,7 +346,7 @@ class CommunityControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Bạn không có quyền thực hiện thao tác này.")));
 
-        when(groupPostService.uploadAlbumPhotos(eq(3L), eq("dung.pham@gmail.com"), any()))
+        when(groupPostService.uploadAlbumPhotos(eq(3L), any(), eq("dung.pham@gmail.com"), any()))
                 .thenThrow(new AccessDeniedException("Bạn không có quyền thực hiện thao tác này."));
 
         mockMvc.perform(multipart("/trips/{tripId}/album/photos", 3L)
@@ -370,7 +370,7 @@ class CommunityControllerTest {
                 .andExpect(status().isForbidden());
 
         // Valid upload -> MSG05
-        when(groupPostService.uploadAlbumPhotos(eq(tripId), eq("binh.tran@gmail.com"), anyList()))
+        when(groupPostService.uploadAlbumPhotos(eq(tripId), any(), eq("binh.tran@gmail.com"), anyList()))
                 .thenReturn(List.of(new PhotoViewDto()));
 
         mockMvc.perform(multipart("/trips/{tripId}/album/photos", tripId)
@@ -382,7 +382,7 @@ class CommunityControllerTest {
                 .andExpect(flash().attribute("albumSuccess", "Đã lưu thành công."));
 
         // Invalid upload (.gif or > 5 MB) -> MSG04
-        when(groupPostService.uploadAlbumPhotos(eq(tripId), eq("binh.tran@gmail.com"), any()))
+        when(groupPostService.uploadAlbumPhotos(eq(tripId), any(), eq("binh.tran@gmail.com"), any()))
                 .thenThrow(new BusinessException("Tệp ảnh không hợp lệ (chỉ chấp nhận JPG hoặc PNG, tối đa 5 MB mỗi ảnh)."));
 
         mockMvc.perform(multipart("/trips/{tripId}/album/photos", tripId)
