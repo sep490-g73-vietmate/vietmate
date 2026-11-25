@@ -548,6 +548,289 @@ class AiItineraryServiceImplTest {
         assertThat(d2.getActivities()).extracting(Activity::getPlaceName)
                 .contains("Quảng trường Lâm Viên")
                 .doesNotContain("Điểm cũ Ngày 2");
+        // Verify Day 1 ends at a hotel/lodging and Day 2 starts from that exact overnight stop!
+        Activity day1Last = d1.getActivities().get(d1.getActivities().size() - 1);
+        Activity day2First = d2.getActivities().get(0);
+        assertThat(day1Last.getPlaceName()).containsIgnoringCase("Khách sạn");
+        assertThat(day2First.getPlaceId()).isEqualTo(day1Last.getPlaceId());
+        assertThat(day2First.getPlaceName()).isEqualTo(day1Last.getPlaceName());
         verify(feasibilityService).check(TRIP_ID, USER_ID, FeasibilityTriggerType.AI_REGENERATE);
+    }
+
+    @Test
+    void multiDayGenerateItineraryEndsDay1AtHotelAndStartsDay2FromYesterdayHotel() {
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Hà Giang");
+        form.setStartDate(LocalDate.of(2026, 11, 25));
+        form.setEndDate(LocalDate.of(2026, 11, 26)); // 2 days 1 night
+        form.setPartySize(2);
+        form.setBudgetPerPerson(new BigDecimal("2500000"));
+
+        List<CandidatePlace> hgCands = List.of(
+                new CandidatePlace("hg_dv", "Phố cổ Đồng Văn", "điểm tham quan", "HISTORIC_SITE", "Hà Giang",
+                        "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang", "", "07:00-22:00", 23.278, 105.362, BigDecimal.ZERO, new BigDecimal("4.7")),
+                new CandidatePlace("hg_eat", "Quán Bà Tú Lan", "nhà hàng, quán ăn", "RESTAURANT", "Hà Giang",
+                        "Số 125, Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang", "", "10:00-22:00", 23.279, 105.363, new BigDecimal("150000"), new BigDecimal("4.6")),
+                new CandidatePlace("hg_mp", "Đèo Mã Pí Lèng", "thiên nhiên", "NATURE", "Hà Giang",
+                        "Pả Vi, Huyện Mèo Vạc, Hà Giang", "", "06:00-18:00", 23.241, 105.412, BigDecimal.ZERO, new BigDecimal("4.9"))
+        );
+        when(candidateService.retrieveCandidates(eq("Hà Giang"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(hgCands);
+        when(candidateService.findNearbyLodging(eq("Hà Giang"), any(), any(), eq(1), any()))
+                .thenReturn(new CandidatePlace(
+                        "hotel_dong_van", "Khách sạn Hoa Cương Đồng Văn", "khách sạn, nhà nghỉ", "HOTEL",
+                        "Hà Giang", "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang",
+                        "Khách sạn trung tâm phố cổ", "00:00-23:59",
+                        23.2785, 105.3625, BigDecimal.ZERO, new BigDecimal("4.5")));
+
+        AiItineraryPlan plan = new AiItineraryPlan(
+                "Hà Giang 2N1Đ", "Tóm tắt",
+                List.of(
+                        new AiItineraryPlan.PlanDay(1, "Ngày 1: Đồng Văn", List.of(
+                                new AiItineraryPlan.PlanActivity("AFTERNOON", "15:00", "17:00", "hg_dv", "Phố cổ Đồng Văn", 0L, "Tham quan"),
+                                new AiItineraryPlan.PlanActivity("EVENING", "18:30", "20:00", "hg_eat", "Quán Bà Tú Lan", 300000L, "Ăn tối")
+                        )),
+                        new AiItineraryPlan.PlanDay(2, "Ngày 2: Mã Pí Lèng", List.of(
+                                new AiItineraryPlan.PlanActivity("MORNING", "09:00", "11:00", "hg_mp", "Đèo Mã Pí Lèng", 0L, "Ngắm đèo")
+                        ))
+                ),
+                300000L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(plan);
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        service.generateItinerary(USER_ID, form, null);
+
+        ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(captor.capture());
+        Trip saved = captor.getValue();
+
+        List<Activity> day1Acts = saved.getDays().get(0).getActivities();
+        List<Activity> day2Acts = saved.getDays().get(1).getActivities();
+
+        Activity day1Final = day1Acts.get(day1Acts.size() - 1);
+        Activity day2Start = day2Acts.get(0);
+
+        assertThat(day1Final.getPlaceId()).isEqualTo("hotel_dong_van");
+        assertThat(day1Final.getPlaceName()).isEqualTo("Khách sạn Hoa Cương Đồng Văn");
+        assertThat(day1Final.getStartTime()).isAfterOrEqualTo(LocalTime.of(20, 30));
+
+        assertThat(day2Start.getPlaceId()).isEqualTo("hotel_dong_van");
+        assertThat(day2Start.getPlaceName()).isEqualTo("Khách sạn Hoa Cương Đồng Văn");
+        assertThat(day2Start.getEndTime()).isBeforeOrEqualTo(day2Acts.get(1).getStartTime());
+    }
+
+    @Test
+    void generateItineraryValidatesDatesMaxDaysAndEmptyCandidates() {
+        // 1. Abnormal: endDate before startDate
+        ItineraryForm invalidDates = new ItineraryForm();
+        invalidDates.setDestination("Đà Lạt");
+        invalidDates.setStartDate(LocalDate.of(2026, 11, 10));
+        invalidDates.setEndDate(LocalDate.of(2026, 11, 8));
+        assertThatThrownBy(() -> service.generateItinerary(USER_ID, invalidDates, null))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("Ngày kết thúc không được trước ngày bắt đầu");
+
+        // 2. Boundary: > 10 days rejected
+        ItineraryForm elevenDays = new ItineraryForm();
+        elevenDays.setDestination("Đà Lạt");
+        elevenDays.setStartDate(LocalDate.of(2026, 11, 1));
+        elevenDays.setEndDate(LocalDate.of(2026, 11, 11)); // 11 days > MAX_AI_DAYS (10)
+        assertThatThrownBy(() -> service.generateItinerary(USER_ID, elevenDays, null))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("tối đa 10 ngày");
+
+        // 3. Abnormal: empty candidate pool throws MSG01
+        ItineraryForm emptyDest = new ItineraryForm();
+        emptyDest.setDestination("Đảo Xa Lạ");
+        emptyDest.setStartDate(LocalDate.of(2026, 11, 1));
+        emptyDest.setEndDate(LocalDate.of(2026, 11, 2));
+        when(candidateService.retrieveCandidates(eq("Đảo Xa Lạ"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(List.of());
+        assertThatThrownBy(() -> service.generateItinerary(USER_ID, emptyDest, null))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("Không tìm thấy địa điểm ứng viên");
+    }
+
+    @Test
+    void applyRegenerateRejectsMalformedOrEmptyProposalJsonAndPreservesOutOfScopeSessions() {
+        Trip trip = new Trip();
+        trip.setId(TRIP_ID);
+        trip.setOwnerId(USER_ID);
+        trip.setDestination("Đà Lạt");
+        ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 5));
+        d1.setId(100L);
+
+        Activity morningUnlocked = new Activity();
+        morningUnlocked.setId(1L);
+        morningUnlocked.setSequence((short) 1);
+        morningUnlocked.setPlaceName("Điểm sáng cũ");
+        morningUnlocked.setStartTime(LocalTime.of(8, 30));
+        morningUnlocked.setEndTime(LocalTime.of(10, 0));
+        morningUnlocked.setLocked(false);
+        d1.addActivity(morningUnlocked);
+
+        Activity eveningOutOfScope = new Activity();
+        eveningOutOfScope.setId(2L);
+        eveningOutOfScope.setSequence((short) 2);
+        eveningOutOfScope.setPlaceName("Chợ đêm Đà Lạt");
+        eveningOutOfScope.setStartTime(LocalTime.of(19, 0));
+        eveningOutOfScope.setEndTime(LocalTime.of(21, 0));
+        eveningOutOfScope.setLocked(false);
+        d1.addActivity(eveningOutOfScope);
+        trip.addDay(d1);
+
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+
+        // Abnormal: broken JSON
+        assertThatThrownBy(() -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "{broken"))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("không hợp lệ");
+
+        // Boundary: empty JSON array "[]"
+        assertThatThrownBy(() -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "[]"))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("Không có hoạt động mới");
+
+        // Boundary: MORNING scope replaces morning unlocked stop while keeping EVENING stop intact
+        String validMorningJson = """
+                [{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mới"}]
+                """;
+        service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, validMorningJson);
+        assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
+                .containsExactly("Quảng trường Lâm Viên", "Chợ đêm Đà Lạt");
+    }
+
+    @Test
+    void generateFixSuggestionsBuildsRankedPlaceTimeAndBudgetFixesAndCharges3Coins() {
+        AiCoinService coinService = mock(AiCoinService.class);
+        service.setAiCoinService(coinService);
+
+        Trip trip = new Trip();
+        trip.setId(TRIP_ID);
+        trip.setOwnerId(USER_ID);
+        trip.setDestination("Đà Lạt");
+        trip.setPartySize((byte) 2);
+        ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 5));
+        d1.setId(100L);
+
+        Activity act1 = new Activity();
+        act1.setId(51L);
+        act1.setSequence((short) 1);
+        act1.setPlaceId("dl_01");
+        act1.setPlaceName("Quảng trường Lâm Viên");
+        act1.setStartTime(LocalTime.of(8, 0));
+        act1.setEndTime(LocalTime.of(10, 0));
+        act1.setLatitude(new BigDecimal("11.9404"));
+        act1.setLongitude(new BigDecimal("108.4368"));
+        act1.setEstimatedCost(new BigDecimal("800000"));
+        d1.addActivity(act1);
+
+        Activity act2 = new Activity();
+        act2.setId(52L);
+        act2.setSequence((short) 2);
+        act2.setPlaceId("dl_closed");
+        act2.setPlaceName("Bảo tàng đóng cửa");
+        act2.setStartTime(LocalTime.of(9, 30));
+        act2.setEndTime(LocalTime.of(11, 0));
+        act2.setEstimatedCost(new BigDecimal("500000"));
+        d1.addActivity(act2);
+        trip.addDay(d1);
+
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+
+        FeasibilityReportView report = new FeasibilityReportView(
+                901L, TRIP_ID, 55, 3, 0, true, java.time.LocalDateTime.now(), "Có 3 lỗi",
+                List.of(
+                        new FeasibilityIssue("ERROR", "TIME_OVERLAP", 1, 52L, "Bảo tàng đóng cửa", "Trùng giờ"),
+                        new FeasibilityIssue("ERROR", "PLACE_CLOSED", 1, 52L, "Bảo tàng đóng cửa", "Đang đóng cửa"),
+                        new FeasibilityIssue("ERROR", "OVER_BUDGET", null, null, null, "Vượt ngân sách")
+                ),
+                List.of());
+        when(feasibilityService.latestOrCheck(TRIP_ID, USER_ID)).thenReturn(Optional.of(report));
+
+        FeasibilityCheck latestCheck = new FeasibilityCheck();
+        latestCheck.setId(901L);
+        latestCheck.setTripId(TRIP_ID);
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID)).thenReturn(Optional.of(latestCheck));
+
+        CandidatePlace alt1 = new CandidatePlace("dl_alt1", "Dinh Bảo Đại III", "di tích", "HISTORIC_SITE",
+                "Lâm Đồng", "Phường 4, Đà Lạt", "", "07:00-17:30", 11.9302, 108.4295, new BigDecimal("40000"), new BigDecimal("4.5"));
+        CandidatePlace alt2 = new CandidatePlace("dl_alt2", "Biệt điện Trần Lệ Xuân", "di tích", "HISTORIC_SITE",
+                "Lâm Đồng", "Phường 4, Đà Lạt", "", "07:30-17:00", 11.9355, 108.4250, new BigDecimal("30000"), new BigDecimal("4.6"));
+        when(candidateService.findNearbyAlternatives(eq("Đà Lạt"), eq("Bảo tàng đóng cửa"), anyString(), any(), any(), anyInt()))
+                .thenReturn(List.of(alt1, alt2));
+        when(aiModelClient.isConfigured()).thenReturn(true);
+        when(aiModelClient.rankAlternatives(eq("Đà Lạt"), eq("Bảo tàng đóng cửa"), anyString(), any(), anyInt()))
+                .thenReturn(List.of(new AiModelClient.RankedAlternative("dl_alt1", "Dinh Bảo Đại III", 80000L, "Mở cửa cả ngày và gần trung tâm")));
+
+        List<FixSuggestion> fixes = service.generateFixSuggestions(TRIP_ID, USER_ID, null);
+
+        assertThat(fixes).extracting(FixSuggestion::actionType)
+                .contains("ADJUST_TIME", "REPLACE_PLACE", "ADJUST_COST");
+        assertThat(fixes).extracting(FixSuggestion::suggestedPlaceName)
+                .contains("Dinh Bảo Đại III", "Biệt điện Trần Lệ Xuân");
+        verify(coinService).requireBalance(USER_ID, 3);
+        verify(coinService).spend(eq(USER_ID), eq(3), eq(com.vietmate.ai.entity.AiCoinTxType.AI_FIX_SUGGEST),
+                eq(TRIP_ID), anyString(), anyString());
+    }
+
+    @Test
+    void generateFixSuggestionsRejectsLockedTargetAndThrowsMsg80WhenNoNearbyCandidates() {
+        AiCoinService coinService = mock(AiCoinService.class);
+        service.setAiCoinService(coinService);
+
+        Trip trip = new Trip();
+        trip.setId(TRIP_ID);
+        trip.setOwnerId(USER_ID);
+        trip.setDestination("Điện Biên");
+        ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 5));
+        d1.setId(100L);
+
+        Activity lockedAct = new Activity();
+        lockedAct.setId(61L);
+        lockedAct.setSequence((short) 1);
+        lockedAct.setPlaceName("Đồi A1");
+        lockedAct.setLocked(true);
+        d1.addActivity(lockedAct);
+
+        Activity unlockedAct = new Activity();
+        unlockedAct.setId(62L);
+        unlockedAct.setSequence((short) 2);
+        unlockedAct.setPlaceName("Điểm vùng sâu");
+        unlockedAct.setLocked(false);
+        d1.addActivity(unlockedAct);
+        trip.addDay(d1);
+
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+        FeasibilityReportView okReport = new FeasibilityReportView(
+                902L, TRIP_ID, 100, 0, 0, true, java.time.LocalDateTime.now(), "OK", List.of(), List.of());
+        when(feasibilityService.latestOrCheck(TRIP_ID, USER_ID)).thenReturn(Optional.of(okReport));
+
+        // 1. Abnormal: target activity is locked -> throws AiRuleException without charging coins
+        assertThatThrownBy(() -> service.generateFixSuggestions(TRIP_ID, USER_ID, 61L))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("đang khóa");
+
+        // 2. Abnormal: no nearby alternatives -> throws MSG80 without charging coins
+        when(candidateService.findNearbyAlternatives(eq("Điện Biên"), eq("Điểm vùng sâu"), anyString(), any(), any(), anyInt()))
+                .thenReturn(List.of());
+        assertThatThrownBy(() -> service.generateFixSuggestions(TRIP_ID, USER_ID, 62L))
+                .isInstanceOf(AiRuleException.class)
+                .hasMessageContaining("Không tìm được địa điểm thay thế");
+
+        FeasibilityCheck latestOk = new FeasibilityCheck();
+        latestOk.setId(902L);
+        latestOk.setTripId(TRIP_ID);
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID)).thenReturn(Optional.of(latestOk));
+
+        // 3. Boundary: targetActivityId == null and report has 0 issues -> returns empty list, 0 Xu spent
+        List<FixSuggestion> empty = service.generateFixSuggestions(TRIP_ID, USER_ID, null);
+        assertThat(empty).isEmpty();
+        verify(coinService, never()).spend(anyLong(), anyInt(), any(), any(), anyString(), anyString());
     }
 }
