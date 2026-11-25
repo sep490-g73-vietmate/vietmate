@@ -74,10 +74,7 @@
       </div>
     </div>
 
-    <div class="it-feas__actions" th:if="${it.canEdit}">
-      <form th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin:0;">
-        <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">🔍 Kiểm tra lại</button>
-      </form>
+    <div class="it-feas__actions" th:if="${it.canEdit and !feasibility.feasible()}">
       <form th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post" style="margin:0;" th:unless="${feasibility.feasible()}">
         <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">💡 AI gợi ý sửa (3 Xu)</button>
       </form>

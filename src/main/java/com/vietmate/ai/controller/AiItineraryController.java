@@ -78,7 +78,8 @@ public class AiItineraryController {
                 } catch (AiRuleException | ItineraryRuleException e) {
                     model.addAttribute("errorMessage", e.getMessage());
                 } catch (Exception e) {
-                    model.addAttribute("errorMessage", "Không thể tạo lịch trình bằng AI lúc này: " + e.getMessage());
+                    org.slf4j.LoggerFactory.getLogger(AiItineraryController.class).warn("AI itinerary failed", e);
+                    model.addAttribute("errorMessage", "Chưa tạo được lịch trình bằng AI lúc này. Vui lòng thử lại sau ít phút, Xu AI của bạn chưa bị trừ.");
                 }
             }
         }

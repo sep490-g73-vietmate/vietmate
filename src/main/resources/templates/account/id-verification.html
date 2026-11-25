@@ -30,7 +30,7 @@
   .idv-box--approved { background: #f0fdf4; color: #166534; }
   .idv-box--rejected { background: #fef2f2; color: #991b1b; }
   .idv-box p { margin: 4px 0 0; }
-  .idv-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .idv-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
   .idv-step { border-radius: 18px; padding: 16px; background: #f6f7fb; }
   .idv-step h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: center; }
   .idv-step h3 span { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--vm-accent, #ff7a59); color: #fff; font-size: 12px; }
@@ -68,7 +68,7 @@
               <div class="idv-shield" aria-hidden="true">🛡️</div>
               <div>
                 <h1>Xác minh danh tính</h1>
-                <p>Chỉ mất 1 phút. Có tích xanh, bạn công khai chuyến đi và rủ bạn đồng hành dễ hơn nhiều.</p>
+                <p>Chỉ mất 1 phút: mặt trước, mặt sau căn cước và một ảnh chân dung. Có tích xanh, bạn công khai chuyến đi và rủ bạn đồng hành dễ hơn nhiều.</p>
               </div>
             </div>
             <span class="idv-state" th:if="${status.verified}">Trạng thái: Đã duyệt ✓</span>
@@ -121,7 +121,18 @@
                 <ul class="idv-tips"><li>Đặt thẻ nằm gọn trong khung, chụp thẳng</li><li>Chữ rõ, không lóa đèn</li></ul>
               </div>
               <div class="idv-step">
-                <h3><span>2</span> Ảnh chân dung</h3>
+                <h3><span>2</span> Mặt sau căn cước</h3>
+                <p>JPG hoặc PNG, tối đa 5 MB</p>
+                <label class="idv-pick">
+                  <input id="idCardBack" type="file" name="idCardBack" accept=".jpg,.jpeg,.png" required aria-label="Ảnh mặt sau căn cước công dân">
+                  <img alt="Xem trước ảnh mặt sau căn cước">
+                  <span class="idv-pick__ph"><b>🔄</b>Lật thẻ lại, chụp mặt có mã QR</span>
+                </label>
+                <div class="idv-ok" aria-live="polite"></div>
+                <ul class="idv-tips"><li>Thấy rõ ngày cấp và nơi cấp</li><li>Không che góc thẻ</li></ul>
+              </div>
+              <div class="idv-step">
+                <h3><span>3</span> Ảnh chân dung</h3>
                 <p>JPG hoặc PNG, tối đa 5 MB</p>
                 <label class="idv-pick">
                   <input id="portrait" type="file" name="portrait" accept=".jpg,.jpeg,.png" required aria-label="Ảnh chân dung">

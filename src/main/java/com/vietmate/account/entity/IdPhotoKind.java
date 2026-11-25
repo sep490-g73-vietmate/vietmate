@@ -2,9 +2,10 @@ package com.vietmate.account.entity;
 
 import java.util.Arrays;
 
-/** The two photos of an ID verification request (UC017, GBR-17). */
+/** The three photos of an ID verification request (UC017, GBR-17). */
 public enum IdPhotoKind {
     ID_CARD("id-card"),
+    ID_CARD_BACK("id-card-back"),
     PORTRAIT("portrait");
 
     private final String slug;

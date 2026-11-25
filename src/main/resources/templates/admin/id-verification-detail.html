@@ -27,10 +27,14 @@
     </div>
 
     <div th:if="${request.status.name() == 'PENDING' and request.hasPhotos}"
-         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px;">
+         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px;">
       <div class="vm-card" style="padding: 12px;">
-        <p><strong>Ảnh CCCD</strong></p>
-        <img th:src="@{/admin/id-verifications/{id}/photos/id-card(id=${request.id})}" alt="Ảnh CCCD" style="width: 100%; border-radius: 8px;">
+        <p><strong>Mặt trước CCCD</strong></p>
+        <img th:src="@{/admin/id-verifications/{id}/photos/id-card(id=${request.id})}" alt="Mặt trước CCCD" style="width: 100%; border-radius: 8px;">
+      </div>
+      <div class="vm-card" style="padding: 12px;">
+        <p><strong>Mặt sau CCCD</strong></p>
+        <img th:src="@{/admin/id-verifications/{id}/photos/id-card-back(id=${request.id})}" alt="Mặt sau CCCD" style="width: 100%; border-radius: 8px;">
       </div>
       <div class="vm-card" style="padding: 12px;">
         <p><strong>Ảnh chân dung</strong></p>

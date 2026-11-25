@@ -226,7 +226,8 @@ CREATE TABLE user_settings (
 CREATE TABLE id_verifications (
   id                  BIGINT       NOT NULL AUTO_INCREMENT,
   user_id             BIGINT       NOT NULL,
-  id_card_image_path  VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_image_path  VARCHAR(255) NULL COMMENT 'Front side of the ID card; private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_back_image_path VARCHAR(255) NULL COMMENT 'Back side of the ID card (UC017); private folder; set to NULL after the photo is deleted (BR-17)',
   portrait_image_path VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
   status              VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'Submitted in UC017; decided in UC124 / UC125',
   reviewed_by         BIGINT       NULL COMMENT 'Admin who decided',

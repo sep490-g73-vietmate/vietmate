@@ -9,13 +9,32 @@
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
-    <nav th:replace="~{advertising/fragments/partner :: nav('profile')}"></nav>
+    <th:block th:if="${partner != null}"><nav th:replace="~{advertising/fragments/partner :: nav('profile')}"></nav></th:block>
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-    <div class="it-head"><div><h1 th:text="${partner == null} ? 'Đăng ký làm đối tác quảng cáo' : 'Hồ sơ đối tác'">Hồ sơ đối tác</h1>
-      <p class="it-sub" th:if="${partner == null}">Doanh nghiệp du lịch (lưu trú, ăn uống, tour, vận chuyển, cửa hàng) chạy quảng cáo banner trả bằng ví trả trước.</p>
-      <p class="it-sub" th:if="${partner != null}"><span class="pa-st" th:classappend="'pa-st--' + (${partner.active} ? 'ok' : 'bad')" th:text="#{${'advertising.partner.' + partner.status.name()}}">Đang hoạt động</span>
+    <th:block th:if="${partner == null}">
+      <section class="pa-join">
+        <div>
+          <span class="pa-join__kicker">📣 Dành cho doanh nghiệp du lịch</span>
+          <h1>Đăng ký làm đối tác quảng cáo</h1>
+          <p>Khách sạn, homestay, quán ăn, nhà xe, tour và cửa hàng đặc sản: đặt banner ngay cạnh lịch trình của những nhóm đang lên kế hoạch tới tỉnh / thành của bạn.</p>
+        </div>
+        <div class="pa-join__perks">
+          <div class="pa-join__perk"><i>🎯</i><div><b>Đúng người, đúng nơi</b>Banner hiện trên trang chuyến đi và lịch trình của tỉnh / thành bạn chọn.</div></div>
+          <div class="pa-join__perk"><i>💸</i><div><b>Chỉ trả khi có người bấm</b>Nạp ví trước, mỗi lượt bấm hợp lệ mới bị trừ tiền.</div></div>
+          <div class="pa-join__perk"><i>📊</i><div><b>Theo dõi hằng ngày</b>Xem lượt hiển thị, lượt bấm và chi phí của từng chiến dịch.</div></div>
+        </div>
+      </section>
+      <div class="pa-how">
+        <div><span>1</span><b>Gửi hồ sơ</b>Tên doanh nghiệp, mã số thuế và giấy phép kinh doanh.</div>
+        <div><span>2</span><b>Chờ duyệt</b>Quản trị viên kiểm tra giấy tờ, thường trong 1 ngày làm việc.</div>
+        <div><span>3</span><b>Nạp ví và chạy</b>Tạo chiến dịch, tải ảnh banner và bắt đầu nhận khách.</div>
+      </div>
+    </th:block>
+
+    <div class="it-head" th:if="${partner != null}"><div><h1>Hồ sơ đối tác</h1>
+      <p class="it-sub"><span class="pa-st" th:classappend="'pa-st--' + (${partner.active} ? 'ok' : 'bad')" th:text="#{${'advertising.partner.' + partner.status.name()}}">Đang hoạt động</span>
         <span th:if="${partner.lockedReason != null}" th:text="' ' + ${partner.lockedReason}"></span>
         <span class="pa-st" th:classappend="'pa-st--' + ${partner.verificationStatus.name()}" th:text="#{${'advertising.verification.' + partner.verificationStatus.name()}}">Chờ duyệt</span></p></div></div>
 

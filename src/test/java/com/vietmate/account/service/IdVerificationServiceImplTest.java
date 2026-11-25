@@ -60,23 +60,25 @@ class IdVerificationServiceImplTest {
         v.setId(9L);
         v.setUserId(USER);
         v.setIdCardImagePath("card.jpg");
+        v.setIdCardBackImagePath("back.jpg");
         v.setPortraitImagePath("face.png");
         when(verificationRepository.findById(9L)).thenReturn(Optional.of(v));
         return v;
     }
 
     @Test
-    void submitStoresBothPhotosAsAPendingRequest() {
+    void submitStoresTheThreePhotosAsAPendingRequest() {
         when(userRepository.findById(USER)).thenReturn(Optional.of(user));
-        when(photoStore.save(any())).thenReturn("card.jpg", "face.jpg");
+        when(photoStore.save(any())).thenReturn("card.jpg", "back.jpg", "face.jpg");
 
-        service.submit(USER, jpg("idCard"), jpg("portrait"));
+        service.submit(USER, jpg("idCard"), jpg("idCardBack"), jpg("portrait"));
 
         ArgumentCaptor<IdVerification> saved = ArgumentCaptor.forClass(IdVerification.class);
         verify(verificationRepository).save(saved.capture());
         assertThat(saved.getValue().getStatus()).isEqualTo(VerificationStatus.PENDING);
         assertThat(saved.getValue().getUserId()).isEqualTo(USER);
         assertThat(saved.getValue().getIdCardImagePath()).isEqualTo("card.jpg");
+        assertThat(saved.getValue().getIdCardBackImagePath()).isEqualTo("back.jpg");
         assertThat(saved.getValue().getPortraitImagePath()).isEqualTo("face.jpg");
     }
 
@@ -84,26 +86,26 @@ class IdVerificationServiceImplTest {
     void submitIsRefusedWhenVerifiedOrAlreadyWaiting() {
         when(userRepository.findById(USER)).thenReturn(Optional.of(user));
         user.setVerified(true);
-        assertThatThrownBy(() -> service.submit(USER, jpg("a"), jpg("b"))).isInstanceOf(VerificationRuleException.class);
+        assertThatThrownBy(() -> service.submit(USER, jpg("a"), jpg("a2"), jpg("b"))).isInstanceOf(VerificationRuleException.class);
 
         user.setVerified(false);
         when(verificationRepository.existsByUserIdAndStatus(USER, VerificationStatus.PENDING)).thenReturn(true);
-        assertThatThrownBy(() -> service.submit(USER, jpg("a"), jpg("b"))).isInstanceOf(VerificationRuleException.class);
+        assertThatThrownBy(() -> service.submit(USER, jpg("a"), jpg("a2"), jpg("b"))).isInstanceOf(VerificationRuleException.class);
         verifyNoInteractions(photoStore);
     }
 
     @Test
-    void submitNeedsTwoJpgOrPngPhotosOfAtMostFiveMegabytes() {
+    void submitNeedsThreeJpgOrPngPhotosOfAtMostFiveMegabytes() {
         when(userRepository.findById(USER)).thenReturn(Optional.of(user));
         MockMultipartFile pdf = new MockMultipartFile("idCard", "cccd.pdf", "application/pdf", new byte[]{1});
         MockMultipartFile big = new MockMultipartFile("portrait", "face.png", "image/png",
                 new byte[(int) IdVerificationServiceImpl.MAX_PHOTO_BYTES + 1]);
         MockMultipartFile empty = new MockMultipartFile("portrait", "", "image/png", new byte[0]);
 
-        assertThatThrownBy(() -> service.submit(USER, pdf, jpg("p"))).isInstanceOf(VerificationRuleException.class);
-        assertThatThrownBy(() -> service.submit(USER, jpg("c"), big)).isInstanceOf(VerificationRuleException.class);
-        assertThatThrownBy(() -> service.submit(USER, jpg("c"), empty)).isInstanceOf(VerificationRuleException.class);
-        assertThatThrownBy(() -> service.submit(USER, jpg("c"), null)).isInstanceOf(VerificationRuleException.class);
+        assertThatThrownBy(() -> service.submit(USER, pdf, jpg("b"), jpg("p"))).isInstanceOf(VerificationRuleException.class);
+        assertThatThrownBy(() -> service.submit(USER, jpg("c"), jpg("b"), big)).isInstanceOf(VerificationRuleException.class);
+        assertThatThrownBy(() -> service.submit(USER, jpg("c"), empty, jpg("p"))).isInstanceOf(VerificationRuleException.class);
+        assertThatThrownBy(() -> service.submit(USER, jpg("c"), null, jpg("p"))).isInstanceOf(VerificationRuleException.class);
         verify(verificationRepository, never()).save(any());
     }
 
@@ -136,6 +138,7 @@ class IdVerificationServiceImplTest {
         assertThat(v.getPortraitImagePath()).isNull();
         assertThat(user.isVerified()).isTrue();
         verify(photoStore).delete("card.jpg");
+        verify(photoStore).delete("back.jpg");
         verify(photoStore).delete("face.png");
         verify(notifier).approved(user);
     }

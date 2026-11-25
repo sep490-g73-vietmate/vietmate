@@ -42,8 +42,9 @@
       }
     </style>
 
-    <section class="pt-cover" th:with="h=${@tripSpace.header(c.id)}"
+    <section class="pt-cover vm-cover" th:with="h=${@tripSpace.header(c.id)}"
              th:classappend="'vm-cover-' + (${h != null} ? ${h.cover()} : 0)">
+      <img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${c.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
       <div class="pt-cover__map" th:if="${h != null and h.tileUrl() != null}" th:style="'background-image:url(' + ${h.tileUrl()} + ')'"></div>
       <div class="pt-cover__top">
         <a th:href="@{/discover}">← Khám phá chuyến đi</a>

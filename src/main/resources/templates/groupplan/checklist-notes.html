@@ -159,7 +159,7 @@
         <div class="cn-box">
           <h2>Ghi chú nhóm</h2>
           <details th:open="${openNoteForm != null}" th:if="${editNoteId == null}">
-            <summary style="cursor: pointer; font-weight: 600; margin-top: 8px;">+ Thêm ghi chú</summary>
+            <summary class="vm-add" style="margin-top: 8px;">Thêm ghi chú</summary>
             <form class="cn-form" th:action="@{/trips/{t}/group/notes(t=${tripId})}" method="post" th:object="${noteForm}">
               <label for="title">Tiêu đề</label>
               <input id="title" type="text" th:field="*{title}" maxlength="150" required placeholder="Ví dụ: Mật khẩu Wi-Fi homestay">

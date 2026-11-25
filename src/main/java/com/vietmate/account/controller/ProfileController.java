@@ -124,7 +124,7 @@ public class ProfileController {
             addReferenceAttributes(model);
             return "account/profile-edit";
         } catch (IOException e) {
-            model.addAttribute("errorMessage", "Không thể lưu tệp ảnh tải lên: " + e.getMessage());
+            model.addAttribute("errorMessage", "Không lưu được ảnh vừa tải lên. Vui lòng thử lại với ảnh khác.");
             form.setCurrentAvatarUrl(user != null ? user.getAvatarUrl() : null);
             if (user != null) {
                 form.setUsername(user.getUsername());

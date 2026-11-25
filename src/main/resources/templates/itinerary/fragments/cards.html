@@ -6,6 +6,7 @@
 <a th:fragment="trip(i, today)" class="tc" th:href="@{/itineraries/{id}(id=${i.id})}"
    th:attr="data-status=${i.status.name()},data-owner=${i.owner}">
   <div class="tc__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(i.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${i.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
     <div class="tc__top">
       <span class="tc__chip" th:if="${i.status.name() == 'UPCOMING' and i.hasDates() and i.startDate.isAfter(today)}"
             th:text="'⏳ Còn ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(today, i.startDate)} + ' ngày'">⏳ Còn 5 ngày</span>

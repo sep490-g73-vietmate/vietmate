@@ -35,7 +35,6 @@
         </div>
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
               th:text="${book.myBalance == 0} ? 'Bạn không nợ ai' : ((${book.myBalance > 0} ? 'Bạn được nhận ' : 'Bạn cần trả ') + ${#numbers.formatInteger(T(java.lang.Math).abs(book.myBalance), 1, 'POINT')} + ' đ')">Bạn đã cân bằng</span>
-        <a class="vm-btn vm-btn--primary" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;">+ Thêm khoản chi</a>
       </div>
     </section>
 
@@ -107,7 +106,7 @@
     <div class="ex-grid">
       <div>
         <details id="add" class="ex-box ex-add" th:if="${book.canManage}" th:open="${openForm != null}">
-          <summary>+ Thêm khoản chi</summary>
+          <summary class="vm-add">Thêm khoản chi</summary>
           <div style="margin-top: 16px;">
             <th:block th:replace="~{expense/fragments/style :: form(@{/trips/{id}/group/expenses(id=${book.tripId})}, 'Thêm khoản chi')}"></th:block>
           </div>

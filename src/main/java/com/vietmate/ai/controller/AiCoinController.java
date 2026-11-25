@@ -85,7 +85,7 @@ public class AiCoinController {
                         "🌟 Đã ghi nhận đánh giá lịch trình AI của bạn (đã đạt trần nhận thưởng đánh giá lịch trình hôm nay).");
             }
         } catch (AiRuleException | NoSuchElementException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
+            ra.addFlashAttribute("errorMessage", e instanceof AiRuleException ? e.getMessage() : "Không tìm thấy chuyến đi hoặc địa điểm này.");
         }
         return "redirect:/itineraries/" + tripId;
     }
@@ -105,7 +105,7 @@ public class AiCoinController {
                         "Đã lưu review thực tế của bạn (đã đạt trần 25 Xu/chuyến đi).");
             }
         } catch (AiRuleException | NoSuchElementException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
+            ra.addFlashAttribute("errorMessage", e instanceof AiRuleException ? e.getMessage() : "Không tìm thấy chuyến đi hoặc địa điểm này.");
         }
         return "redirect:/ai/coins";
     }

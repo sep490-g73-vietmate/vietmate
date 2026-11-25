@@ -103,6 +103,7 @@
         <p class="pv-label">Xem trước thẻ trên trang Khám phá</p>
         <div class="pv-card">
           <div class="pv-cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(trip.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${trip.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
             <span class="pv-dest" th:text="'📍 ' + ${trip.destination}">📍 Đà Lạt</span>
             <span class="pv-slots" id="pvSlots">2 chỗ trống</span>
           </div>

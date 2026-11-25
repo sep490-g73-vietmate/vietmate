@@ -203,7 +203,7 @@
               </a>
 
               <!-- Specific Folder Chips -->
-              <div th:each="folder : ${folders}" class="inline-flex items-center rounded-full overflow-hidden border border-surface-container-low shadow-2xs"
+              <div th:each="folder : ${folders}" class="relative inline-flex items-center rounded-full border border-surface-container-low shadow-2xs"
                    th:classappend="${selectedFolderId != null and selectedFolderId == folder.id ? 'bg-primary text-on-primary border-primary' : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container-low'}">
                 <a th:href="@{/trips/{id}/album(id=${tripId},folderId=${folder.id})}"
                    class="pl-3.5 pr-2 py-1.5 font-label-md text-label-md flex items-center gap-1.5">

@@ -65,7 +65,10 @@
   function toasts() {
     document.querySelectorAll('.vm-alert--success').forEach(function (a) {
       if (a.dataset.vmToasted || a.closest('form')) return;
-      var text = (a.textContent || '').replace(/\s+/g, ' ').trim();
+      // Icon fonts (Material Symbols) write the icon as a word, e.g. "check_circle": leave them out of the toast.
+      var copy = a.cloneNode(true);
+      copy.querySelectorAll('.material-symbols-outlined, .material-icons, [aria-hidden="true"]').forEach(function (i) { i.remove(); });
+      var text = (copy.textContent || '').replace(/\s+/g, ' ').trim();
       if (!text || text.length > 220) return;
       a.dataset.vmToasted = '1'; a.style.display = 'none'; toast(text);
     });
