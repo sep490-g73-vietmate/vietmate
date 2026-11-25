@@ -235,6 +235,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             alignDayActivitiesForTravelTime(day, destination, candidates, candidateById);
             trip.addDay(day);
         }
+        applyOvernightLodgingContinuity(trip);
 
         Trip saved = tripRepository.save(trip);
         permissionService.addOwner(saved.getId(), userId);
@@ -572,6 +573,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 ensureActivityCoordinates(d, trip.getDestination());
                 alignDayActivitiesForTravelTime(d, trip.getDestination(), List.of(), Map.of());
             }
+            applyOvernightLodgingContinuity(trip);
             tripRepository.save(trip);
             feasibilityService.check(tripId, userId, FeasibilityTriggerType.AI_REGENERATE);
             return;
@@ -617,6 +619,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         tripRepository.save(trip);
         ensureActivityCoordinates(targetDay, trip.getDestination());
         alignDayActivitiesForTravelTime(targetDay, trip.getDestination(), List.of(), Map.of());
+        applyOvernightLodgingContinuity(trip);
         tripRepository.save(trip);
         // UC042 Postcondition: Re-run UC043 Check Itinerary Feasibility
         feasibilityService.check(tripId, userId, FeasibilityTriggerType.AI_REGENERATE);
@@ -1141,6 +1144,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     if (cp.rating() != null) {
                         p.setRating(cp.rating());
                     }
+                    if (StringUtils.hasText(cp.openHours())) {
+                        p.refreshHours(cp.openHours(), "OPERATIONAL");
+                    }
                     placeRepository.save(p);
                 }
             } catch (Exception e) {
@@ -1622,6 +1628,211 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 cur.setEndTime(LocalTime.of(em / 60, em % 60));
                 prevEndMin = em;
             }
+        }
+    }
+
+    /**
+     * Ensures every multi-day itinerary ends Day d (1 <= d < totalDays) at a nearby hotel / guest-house
+     * ("nhà nghỉ / khách sạn") and starts Day d+1 from that exact overnight stop, without needing to
+     * retrain the QLoRA model. Reuses the previous night's hotel when the traveler stays in the same area
+     * (<= 6 km), or switches to a hotel in the new area when moving across districts/towns.
+     */
+    private void applyOvernightLodgingContinuity(Trip trip) {
+        if (trip == null || trip.getDays() == null || trip.getDays().size() < 2) {
+            return;
+        }
+        String destination = trip.getDestination() == null ? "" : trip.getDestination().trim();
+        List<ItineraryDay> days = new ArrayList<>(trip.getDays());
+        days.sort(Comparator.comparingInt(d -> d.getDayNumber() == null ? 1 : d.getDayNumber()));
+
+        Activity prevNightStay = null;
+
+        for (int i = 0; i < days.size() - 1; i++) {
+            ItineraryDay currDay = days.get(i);
+            ItineraryDay nextDay = days.get(i + 1);
+            int dNum = currDay.getDayNumber() == null ? (i + 1) : currDay.getDayNumber();
+
+            List<Activity> currActs = new ArrayList<>(currDay.getActivities());
+            currActs.sort(Comparator
+                    .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
+                    .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+            if (currActs.isEmpty()) {
+                continue;
+            }
+
+            Activity lastAct = currActs.get(currActs.size() - 1);
+            Activity stayAct = null;
+
+            // If Day d already ends with a lodging/rest stop: keep if locked or still near the preceding stop
+            if (FeasibilityServiceImpl.isRestActivity(lastAct, null)) {
+                if (lastAct.isLocked() || currActs.size() == 1) {
+                    stayAct = lastAct;
+                } else {
+                    Activity beforeStay = currActs.get(currActs.size() - 2);
+                    LatLng bLoc = locOf(beforeStay);
+                    LatLng sLoc = locOf(lastAct);
+                    if (bLoc == null || sLoc == null || bLoc.haversineKm(sLoc) <= 10.0) {
+                        stayAct = lastAct;
+                    } else {
+                        currDay.getActivities().remove(lastAct);
+                        currActs.remove(currActs.size() - 1);
+                        lastAct = beforeStay;
+                    }
+                }
+            }
+
+            if (stayAct == null) {
+                LatLng anchorLoc = locOf(lastAct);
+                String areaHint = CandidatePlace.areaOf(lastAct.getAddress());
+
+                CandidatePlace chosenStay = null;
+                if (prevNightStay != null) {
+                    LatLng prevStayLoc = locOf(prevNightStay);
+                    if (anchorLoc != null && prevStayLoc != null && anchorLoc.haversineKm(prevStayLoc) <= 6.0) {
+                        chosenStay = new CandidatePlace(
+                                prevNightStay.getPlaceId(),
+                                prevNightStay.getPlaceName(),
+                                "khách sạn, nhà nghỉ",
+                                "HOTEL",
+                                destination,
+                                prevNightStay.getAddress(),
+                                null,
+                                "00:00-23:59",
+                                prevStayLoc.latitude(),
+                                prevStayLoc.longitude(),
+                                BigDecimal.ZERO,
+                                new BigDecimal("4.5")
+                        );
+                    }
+                }
+                if (chosenStay == null && candidateService != null) {
+                    chosenStay = candidateService.findNearbyLodging(destination, anchorLoc, areaHint, dNum, Set.of());
+                }
+                if (chosenStay == null) {
+                    chosenStay = buildFallbackLodgingCandidate(destination, anchorLoc, areaHint);
+                }
+                ensureCandidatePlacesInDb(List.of(chosenStay));
+
+                Activity checkIn = new Activity();
+                checkIn.setPlaceId(chosenStay.placeId());
+                checkIn.setPlaceName(limit(chosenStay.name(), 200));
+                checkIn.setAddress(limit(chosenStay.address(), 300));
+                if (chosenStay.latitude() != null && chosenStay.longitude() != null) {
+                    checkIn.setLatitude(BigDecimal.valueOf(chosenStay.latitude()).setScale(7, RoundingMode.HALF_UP));
+                    checkIn.setLongitude(BigDecimal.valueOf(chosenStay.longitude()).setScale(7, RoundingMode.HALF_UP));
+                }
+                int travelGap = computeRequiredTravelGapMinutes(lastAct, checkIn);
+                LocalTime prevEnd = lastAct.getEndTime() != null ? lastAct.getEndTime()
+                        : (lastAct.getStartTime() != null ? lastAct.getStartTime().plusMinutes(60) : LocalTime.of(20, 0));
+                int prevEndMin = prevEnd.getHour() * 60 + prevEnd.getMinute();
+                int startMin = Math.max(20 * 60 + 30, roundUp5(prevEndMin + travelGap));
+                if (startMin > 23 * 60 + 20) {
+                    startMin = Math.min(23 * 60 + 25, Math.max(prevEndMin + 5, 22 * 60 + 30));
+                }
+                int endMin = Math.min(23 * 60 + 50, startMin + 30);
+                if (endMin <= startMin) {
+                    endMin = Math.min(23 * 60 + 55, startMin + 15);
+                }
+                checkIn.setStartTime(LocalTime.of(startMin / 60, startMin % 60));
+                checkIn.setEndTime(LocalTime.of(endMin / 60, endMin % 60));
+                checkIn.setEstimatedCost(BigDecimal.ZERO);
+                checkIn.setReason("Nhận phòng & nghỉ đêm cuối Ngày " + dNum + " (điểm dừng chân cuối ngày)");
+                checkIn.setSequence((short) (currActs.size() + 1));
+                currDay.addActivity(checkIn);
+                renumberDaySequences(currDay);
+                stayAct = checkIn;
+            }
+            prevNightStay = stayAct;
+
+            // Link start of Day (d + 1) to depart from stayAct (yesterday's final overnight stop)
+            List<Activity> nextActs = new ArrayList<>(nextDay.getActivities());
+            nextActs.sort(Comparator
+                    .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
+                    .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+
+            // Remove stale unlocked auto-departure stop at the very start of nextDay before re-anchoring
+            if (!nextActs.isEmpty()) {
+                Activity firstNext = nextActs.get(0);
+                boolean isMorningRest = !firstNext.isLocked()
+                        && FeasibilityServiceImpl.isRestActivity(firstNext, null)
+                        && (firstNext.getStartTime() == null || firstNext.getStartTime().isBefore(LocalTime.of(9, 0)));
+                if (isMorningRest) {
+                    nextDay.getActivities().remove(firstNext);
+                    nextActs.remove(0);
+                }
+            }
+
+            boolean alreadyStartsAtSameStay = !nextActs.isEmpty()
+                    && ((StringUtils.hasText(stayAct.getPlaceId()) && stayAct.getPlaceId().equals(nextActs.get(0).getPlaceId()))
+                        || (StringUtils.hasText(stayAct.getPlaceName()) && stayAct.getPlaceName().equalsIgnoreCase(nextActs.get(0).getPlaceName())));
+
+            if (!alreadyStartsAtSameStay) {
+                Activity depart = new Activity();
+                depart.setPlaceId(stayAct.getPlaceId());
+                depart.setPlaceName(stayAct.getPlaceName());
+                depart.setAddress(stayAct.getAddress());
+                depart.setLatitude(stayAct.getLatitude());
+                depart.setLongitude(stayAct.getLongitude());
+                depart.setEstimatedCost(BigDecimal.ZERO);
+                depart.setReason("Trả phòng / Khởi hành ngày mới từ điểm nghỉ đêm cuối Ngày " + dNum);
+
+                LocalTime depStart = LocalTime.of(7, 30);
+                LocalTime depEnd = LocalTime.of(8, 0);
+                if (!nextActs.isEmpty() && nextActs.get(0).getStartTime() != null) {
+                    int reqToFirst = computeRequiredTravelGapMinutes(depart, nextActs.get(0));
+                    int firstStartMin = nextActs.get(0).getStartTime().getHour() * 60 + nextActs.get(0).getStartTime().getMinute();
+                    if (nextActs.get(0).isLocked() && firstStartMin - reqToFirst < 8 * 60) {
+                        int latestDepEnd = Math.max(6 * 60 + 30, firstStartMin - reqToFirst);
+                        depEnd = LocalTime.of(latestDepEnd / 60, latestDepEnd % 60);
+                        int depStMin = Math.max(6 * 60, latestDepEnd - 25);
+                        depStart = LocalTime.of(depStMin / 60, depStMin % 60);
+                    }
+                }
+                depart.setStartTime(depStart);
+                depart.setEndTime(depEnd);
+                depart.setSequence((short) 0);
+                nextDay.addActivity(depart);
+                renumberDaySequences(nextDay);
+                alignDayActivitiesForTravelTime(nextDay, destination, List.of(), Map.of());
+            }
+        }
+    }
+
+    private static CandidatePlace buildFallbackLodgingCandidate(String destination, LatLng anchor, String areaHint) {
+        LatLng base = anchor != null ? anchor : PlacesClient.knownDestinationCenter(destination);
+        Double lat = base != null ? Math.round((base.latitude() + 0.0012) * 1_000_000d) / 1_000_000d : null;
+        Double lng = base != null ? Math.round((base.longitude() + 0.0012) * 1_000_000d) / 1_000_000d : null;
+        String cleanArea = StringUtils.hasText(areaHint) ? areaHint.trim() : destination;
+        String rawSlug = (destination + "_" + cleanArea).toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+", "_");
+        if (rawSlug.length() > 55) {
+            rawSlug = rawSlug.substring(0, 55);
+        }
+        String addr = (StringUtils.hasText(areaHint) && !areaHint.trim().equalsIgnoreCase(destination))
+                ? areaHint.trim() + ", " + destination
+                : destination;
+        return new CandidatePlace(
+                "stay_" + rawSlug,
+                "Khách sạn / Nhà nghỉ khu vực " + cleanArea,
+                "khách sạn, nhà nghỉ",
+                "HOTEL",
+                destination,
+                addr,
+                "Điểm dừng chân nghỉ đêm tại " + cleanArea,
+                "00:00-23:59",
+                lat,
+                lng,
+                BigDecimal.ZERO,
+                new BigDecimal("4.5")
+        );
+    }
+
+    private static void renumberDaySequences(ItineraryDay day) {
+        day.getActivities().sort(Comparator
+                .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
+                .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+        short seq = 1;
+        for (Activity a : day.getActivities()) {
+            a.setSequence(seq++);
         }
     }
 
