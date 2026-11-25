@@ -20,6 +20,8 @@ public interface AiCoinService {
 
     int claimDailyCheckin(Long userId);
 
+    int grantVerificationBonusIfEligible(Long userId);
+
     int rateAiItinerary(Long userId, Long tripId, AiItineraryRatingForm form);
 
     int reviewCompletedTripPlace(Long userId, AiPlaceReviewForm form);

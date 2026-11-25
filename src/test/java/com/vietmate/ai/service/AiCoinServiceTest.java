@@ -70,7 +70,7 @@ class AiCoinServiceTest {
     }
 
     @Test
-    void initialWalletGrants30CoinsSignupBonusAndSpendDeductsAccurateBalance() {
+    void initialWalletGrants15CoinsFirstLoginAnd30CoinsUponAccountVerification() {
         AtomicReference<AiWallet> stored = new AtomicReference<>();
         when(walletRepository.findByUserId(USER_ID)).thenAnswer(inv -> Optional.ofNullable(stored.get()));
         when(walletRepository.findByUserIdForUpdate(USER_ID)).thenAnswer(inv -> Optional.ofNullable(stored.get()));
@@ -86,25 +86,34 @@ class AiCoinServiceTest {
             return w;
         });
 
+        // 1. Unverified new user gets +15 Xu SIGNUP_BONUS
         int initial = coinService.getBalance(USER_ID);
-        assertThat(initial).isEqualTo(AiCoinPricing.SIGNUP_BONUS);
-        assertThat(stored.get().getLifetimeEarned()).isEqualTo(30);
+        assertThat(initial).isEqualTo(15);
+        assertThat(stored.get().getLifetimeEarned()).isEqualTo(15);
 
-        // Spend 10 Xu for 3-day AI itinerary
+        // 2. Spend 10 Xu for 3-day AI itinerary -> balance becomes 5 Xu
         coinService.requireBalance(USER_ID, 10);
         coinService.spend(USER_ID, 10, AiCoinTxType.AI_GENERATE, TRIP_ID, "GEN:88", "Tạo lịch trình AI 3 ngày");
-
-        assertThat(stored.get().getBalance()).isEqualTo(20);
+        assertThat(stored.get().getBalance()).isEqualTo(5);
         assertThat(stored.get().getLifetimeSpent()).isEqualTo(10);
 
+        // 3. Account identity verification succeeds -> automatically credits +30 Xu (REWARD_ID_VERIFY) once!
+        when(rewardQuery.isAccountVerified(USER_ID)).thenReturn(true);
+        int afterVerified = coinService.getBalance(USER_ID);
+        assertThat(afterVerified).isEqualTo(35);
+        assertThat(stored.get().getLifetimeEarned()).isEqualTo(45);
+
         ArgumentCaptor<AiCoinTransaction> txCaptor = ArgumentCaptor.forClass(AiCoinTransaction.class);
-        verify(txRepository, times(2)).save(txCaptor.capture());
+        verify(txRepository, times(3)).save(txCaptor.capture());
         List<AiCoinTransaction> txs = txCaptor.getAllValues();
         assertThat(txs.get(0).getType()).isEqualTo(AiCoinTxType.SIGNUP_BONUS);
-        assertThat(txs.get(0).getAmount()).isEqualTo(30);
+        assertThat(txs.get(0).getAmount()).isEqualTo(15);
         assertThat(txs.get(1).getType()).isEqualTo(AiCoinTxType.AI_GENERATE);
         assertThat(txs.get(1).getAmount()).isEqualTo(-10);
-        assertThat(txs.get(1).getBalanceAfter()).isEqualTo(20);
+        assertThat(txs.get(1).getBalanceAfter()).isEqualTo(5);
+        assertThat(txs.get(2).getType()).isEqualTo(AiCoinTxType.REWARD_ID_VERIFY);
+        assertThat(txs.get(2).getAmount()).isEqualTo(30);
+        assertThat(txs.get(2).getBalanceAfter()).isEqualTo(35);
     }
 
     @Test

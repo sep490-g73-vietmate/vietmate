@@ -4,7 +4,8 @@ package com.vietmate.ai.entity;
  * Transaction categories in the append-only {@code ai_coin_transactions} ledger.
  */
 public enum AiCoinTxType {
-    SIGNUP_BONUS("Quà tặng mở ví lần đầu"),
+    SIGNUP_BONUS("Quà tặng đăng nhập lần đầu"),
+    REWARD_ID_VERIFY("Thưởng xác minh tài khoản thành công"),
     DAILY_CHECKIN("Điểm danh hằng ngày"),
     AI_GENERATE("Tạo lịch trình bằng AI"),
     AI_REGENERATE("Làm lại lịch trình bằng AI"),

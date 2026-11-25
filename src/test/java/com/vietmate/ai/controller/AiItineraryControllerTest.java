@@ -456,7 +456,7 @@ class AiItineraryControllerTest {
                     List.of(new AiWalletSummaryView.ReviewablePlace(10L, "Đà Lạt cuối tuần", 5L, "gp_hxh", "Hồ Xuân Hương", "Đà Lạt")),
                     5, 1,
                     List.of(new AiWalletSummaryView.TxItem(1L, com.vietmate.ai.entity.AiCoinTxType.SIGNUP_BONUS,
-                            30, 30, null, "Tặng 30 Xu AI khởi tạo", LocalDateTime.of(2026, 11, 25, 8, 0)))
+                            15, 15, null, "Tặng 15 Xu AI đăng nhập lần đầu", LocalDateTime.of(2026, 11, 25, 8, 0)))
             );
             var coinsCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
             coinsCtx.setVariable("wallet", walletSummary);
@@ -465,11 +465,14 @@ class AiItineraryControllerTest {
             assertThat(coinsHtml)
                     .contains("Ví Xu AI")
                     .contains("27")
+                    .contains("/id-verifications")
+                    .contains("+15 Xu")
+                    .contains("+30 Xu")
                     .contains("/ai/coins/checkin")
                     .contains("/ai/coins/claim-community")
                     .contains("/ai/coins/place-review")
                     .contains("Hồ Xuân Hương")
-                    .contains("Tặng 30 Xu AI khởi tạo");
+                    .contains("Tặng 15 Xu AI đăng nhập lần đầu");
         } finally {
             org.springframework.security.core.context.SecurityContextHolder.clearContext();
         }

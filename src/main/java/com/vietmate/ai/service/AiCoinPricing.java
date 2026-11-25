@@ -7,7 +7,8 @@ import com.vietmate.ai.dto.RegenerateScope;
  */
 public final class AiCoinPricing {
 
-    public static final int SIGNUP_BONUS = 30;
+    public static final int SIGNUP_BONUS = 15;
+    public static final int REWARD_ID_VERIFY = 30;
     public static final int DAILY_CHECKIN = 2;
 
     /** Longest trip the AI plans in one go (UC041); manual itineraries allow up to 30 days. */

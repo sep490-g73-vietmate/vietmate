@@ -62,7 +62,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             "nhà hàng|quán ăn|ẩm thực|ăn sáng|ăn trưa|ăn tối|bữa sáng|bữa trưa|bữa tối|bún|phở|cơm|lẩu|nướng|bánh mì|hải sản|đặc sản|quán nhậu",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern REST_KEYWORDS = Pattern.compile(
-            "nghỉ ngơi|khách sạn|homestay|resort|check-in khách sạn|nhận phòng|trả phòng",
+            "nghỉ ngơi|nghỉ đêm|nhà nghỉ|khách sạn|homestay|resort|lưu trú|check-in khách sạn|nhận phòng|trả phòng|khởi hành ngày mới",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
