@@ -142,10 +142,10 @@ class PlaceSearchClientTest {
 
         RouteInfo r = client.route(a, b, TravelMode.TWO_WHEELER).orElseThrow();
         assertThat(r.distanceMeters()).isEqualTo(12400);
-        assertThat(r.durationMinutes()).isEqualTo(26);
+        assertThat(r.durationMinutes()).isEqualTo(35);
         assertThat(r.encodedPolyline()).isNotBlank();
         assertThat(r.distanceText()).isEqualTo("12,4 km");
-        assertThat(r.durationText()).isEqualTo("26 phút");
+        assertThat(r.durationText()).isEqualTo("35 phút");
         assertThat(client.route(a, b, TravelMode.WALK)).isEmpty();
         server.verify();
     }

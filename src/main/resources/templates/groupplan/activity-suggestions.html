@@ -680,6 +680,31 @@
   document.addEventListener('DOMContentLoaded', () => {
     const desc = document.getElementById('descriptionInput');
     if (desc) updateDescCount(desc);
+
+    document.querySelectorAll('[id^="approvePanel-"] form').forEach(form => {
+      const st = form.querySelector('input[name="startTime"]');
+      const et = form.querySelector('input[name="endTime"]');
+      const btn = form.querySelector('button[type="submit"]');
+      if (!st || !et || !btn) return;
+      const warn = document.createElement('p');
+      warn.style.cssText = 'color:#dc2626;font-size:12.5px;font-weight:600;display:none;margin:4px 0 0;';
+      warn.textContent = '⚠️ Giờ kết thúc phải sau giờ bắt đầu trước khi xác nhận.';
+      et.parentElement.parentElement.insertAdjacentElement('afterend', warn);
+      function check() {
+        const bad = st.value && et.value && et.value <= st.value;
+        warn.style.display = bad ? 'block' : 'none';
+        st.style.borderColor = bad ? '#dc2626' : '';
+        et.style.borderColor = bad ? '#dc2626' : '';
+        btn.disabled = !!bad;
+        btn.style.opacity = bad ? '0.55' : '';
+        return !bad;
+      }
+      st.addEventListener('input', check);
+      st.addEventListener('change', check);
+      et.addEventListener('input', check);
+      et.addEventListener('change', check);
+      form.addEventListener('submit', e => { if (!check()) e.preventDefault(); });
+    });
   });
 </script>
 </body>

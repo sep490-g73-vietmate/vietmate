@@ -137,6 +137,15 @@ public record ItineraryView(Long id, String title, String description, String de
             String q = (placeName != null && !placeName.isBlank()) ? mapQuery() : routePoint();
             return "https://www.google.com/maps/search/?api=1&query=" + encodeParam(q);
         }
+
+        /** Minutes from the previous activity's endTime to this activity's startTime (>= 0), or null when unavailable. */
+        public Long scheduledGapMinutesFrom(Item prev) {
+            if (prev == null || prev.endTime == null || this.startTime == null) {
+                return null;
+            }
+            long mins = java.time.Duration.between(prev.endTime, this.startTime).toMinutes();
+            return mins >= 0 ? mins : null;
+        }
     }
 
     public record TransportInfo(VehicleType vehicleType, LocalDateTime departureTime, LocalDateTime arrivalTime,

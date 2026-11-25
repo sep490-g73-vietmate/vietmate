@@ -13,10 +13,10 @@ TYPE_LABEL = {
     "MUSEUM": "bảo tàng", "PARK": "công viên", "RELIGIOUS_SITE": "chùa, đền, nhà thờ",
     "HISTORIC_SITE": "di tích lịch sử", "BEACH": "biển", "NATURE": "thiên nhiên", "SPORTS": "thể thao",
     "CULTURE": "văn hóa", "TOURIST_AREA": "khu du lịch", "ATTRACTION": "điểm tham quan",
-    "RESTAURANT": "nhà hàng, quán ăn",
+    "RESTAURANT": "nhà hàng, quán ăn", "HOTEL": "khách sạn, nhà nghỉ",
 }
 # session -> allowed [start, end] of an activity
-SESSIONS = {"MORNING": ("05:30", "12:00"), "AFTERNOON": ("11:00", "18:00"), "EVENING": ("17:00", "23:00")}
+SESSIONS = {"MORNING": ("05:30", "12:00"), "AFTERNOON": ("11:00", "18:00"), "EVENING": ("17:00", "23:55")}
 EVENING_ONLY = re.compile(r"chợ đêm|phố đi bộ|bar\b|pub\b|night", re.I)
 MAX_HOP_KM = 25   # two activities in a row further apart than this (straight line) make the day unrealistic
 PRICE_LEVEL = {"PRICE_LEVEL_FREE": "miễn phí", "PRICE_LEVEL_INEXPENSIVE": "rẻ", "PRICE_LEVEL_MODERATE": "vừa phải",
@@ -25,7 +25,9 @@ PRICE_LEVEL = {"PRICE_LEVEL_FREE": "miễn phí", "PRICE_LEVEL_INEXPENSIVE": "r�
 SYSTEM_PROMPT = (
     "Bạn là trợ lý lập lịch trình du lịch của VietMate. Chỉ dùng các địa điểm trong danh sách ứng viên, "
     "ghi đúng place_id và place_name của địa điểm đó. Chia mỗi ngày thành buổi MORNING, AFTERNOON, EVENING; "
-    "mỗi ngày có bữa trưa và bữa tối ở địa điểm loại nhà hàng nếu danh sách có. Không xếp một địa điểm hai lần. "
+    "mỗi ngày có bữa trưa và bữa tối ở địa điểm loại nhà hàng nếu danh sách có. Không xếp một địa điểm tham quan hai lần "
+    "(riêng khách sạn/nhà nghỉ được lặp lại qua các đêm). Nếu chuyến đi có đêm lưu trú thì mọi ngày có đêm nghỉ "
+    "phải kết thúc ở khách sạn/nhà nghỉ trong danh sách (nếu có); chỉ ngày cuối không có đêm nghỉ mới kết thúc ở nơi khác. "
     "Tôn trọng giờ mở cửa nếu có. Mỗi ngày chỉ di chuyển giữa tối đa 2 khu vực (trường area), "
     "các điểm liên tiếp nên cùng area để không mất nhiều thời gian đi lại. "
     "estimated_cost là chi phí bằng VND cho cả nhóm: địa điểm có ticket_price_vnd (giá vé một người) thì lấy đúng "
@@ -73,26 +75,23 @@ def area_key(p):
 
 
 def candidate_view(p):
-    """What the model sees about a candidate place (keep it short: 20 of them go into one prompt)."""
-    desc = re.sub(r"\s+", " ", p.get("summary") or p.get("content") or "")[:220]
-    v = {"place_id": p["google_place_id"], "name": p["name"], "type": TYPE_LABEL.get(p["place_type"], ""),
-         "address": (p.get("address") or "")[:120]}
+    """What the model sees about a candidate place (compact view so 12-18 candidates prefill fast on GPU)."""
+    desc = re.sub(r"\s+", " ", p.get("summary") or p.get("content") or "")[:65]
+    v = {"place_id": p["google_place_id"], "name": p["name"], "type": TYPE_LABEL.get(p["place_type"], "")}
     if area_of(p):
         v["area"] = area_of(p)
-    v["description"] = desc
+    elif p.get("address"):
+        v["address"] = (p.get("address") or "")[:55]
+    if desc:
+        v["description"] = desc
     if p.get("open_time") and p.get("close_time"):
         v["open_hours"] = f"{p['open_time']}-{p['close_time']}"
-    # filled by apply_place_data.py (Google Places + ticket prices checked by the team); absent = unknown
-    if p.get("ticket_price") is not None:
+    if p.get("ticket_price") is not None and p["ticket_price"] > 0:
         v["ticket_price_vnd"] = p["ticket_price"]
     if p.get("price_range") and any(p["price_range"]):
         v["price_range"] = p["price_range"]
     elif p.get("price_level") in PRICE_LEVEL:
         v["price_level"] = PRICE_LEVEL[p["price_level"]]
-    if p.get("latitude") is not None:
-        v["lat"], v["lng"] = round(p["latitude"], 4), round(p["longitude"], 4)
-    if p.get("rating"):
-        v["rating"] = p["rating"]
     return v
 
 
@@ -308,8 +307,8 @@ def validate(output, scenario, candidates):
         if len(acts) > {"RELAXED": 5, "NORMAL": 6, "PACKED": 8}.get(scenario.get("pace"), 7):
             errors.append(f"day {d_i}: {len(acts)} activities is too dense for pace {scenario.get('pace')}")
     for pid, n in used.items():
-        # restaurants may come back for another meal, sights may not
-        if n > 1 and by_id[pid]["place_type"] != "RESTAURANT":
+        # restaurants and hotels/lodging may come back across meals or nights, sights may not
+        if n > 1 and by_id[pid]["place_type"] not in ("RESTAURANT", "HOTEL"):
             errors.append(f"{pid}: visited {n} times")
     if isinstance(it.get("notes"), str):
         it["notes"] = [it["notes"]]

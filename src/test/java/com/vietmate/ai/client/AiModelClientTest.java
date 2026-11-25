@@ -242,4 +242,71 @@ class AiModelClientTest {
         assertThat(plan.title()).isEqualTo("Đà Nẵng 1 ngày");
         server.verify();
     }
+
+    @Test
+    void generateItineraryStreamsNdjsonChunksFromOllamaAndSkipsRedundantRepairOnCosmeticCostMismatch() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        // Simulate multi-chunk NDJSON stream from Ollama (stream=true) where declared total_estimated_cost (999)
+        // differs from activity sum (150000) — enrichWithCandidates fixes total automatically without a 2nd LLM call!
+        String ndjsonStream = String.join("\n",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"Đà Lạt Stream\\\",\\\"summary\\\":\\\"Nhanh\\\",\"},\"done\":false}",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"\\\"days\\\":[{\\\"day\\\":1,\\\"theme\\\":\\\"Ẩm thực\\\",\\\"activities\\\":[{\\\"session\\\":\\\"AFTERNOON\\\",\\\"start_time\\\":\\\"12:00\\\",\\\"end_time\\\":\\\"13:15\\\",\"},\"done\":false}",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"\\\"place_id\\\":\\\"dl_02\\\",\\\"place_name\\\":\\\"Nhà hàng Cơm Niêu\\\",\\\"estimated_cost\\\":150000,\\\"reason\\\":\\\"Ăn trưa\\\"}]}],\"},\"done\":false}",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"\\\"total_estimated_cost\\\":999,\\\"notes\\\":[]}\"},\"done\":true}"
+        );
+
+        // Expect ONLY 1 HTTP call (no wasted self-repair pass!)
+        server.expect(once(), requestTo("http://localhost:11434/api/chat"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(ndjsonStream, MediaType.APPLICATION_NDJSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Chuyến Đà Lạt 1 ngày", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        assertThat(plan.title()).isEqualTo("Đà Lạt Stream");
+        assertThat(plan.days()).hasSize(1);
+        assertThat(plan.days().get(0).activities().get(0).placeId()).isEqualTo("dl_02");
+        assertThat(plan.totalEstimatedCost()).isEqualTo(150000L);
+        server.verify();
+    }
+
+    @Test
+    void autoNormalizeRepairsInvertedAndOverlappingTimesInJavaWithoutSecondLlmCall() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        // Model emits inverted end_time ("10:00" -> "09:00") AND overlapping second stop ("09:15" -> "10:30")
+        String quirkyJson = """
+                {"title":"Đà Lạt AutoFix","summary":"Tự sửa nhanh","days":[{"day":1,"theme":"Trung tâm","activities":[{"session":"MORNING","start_time":"10:00","end_time":"09:00","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Điểm 1"},{"session":"MORNING","start_time":"09:15","end_time":"10:30","place_id":"dl_02","place_name":"Nhà hàng Cơm Niêu","estimated_cost":150000,"reason":"Điểm 2"}]}],"total_estimated_cost":0,"notes":[]}
+                """;
+        String ndjson = "{\"message\":{\"role\":\"assistant\",\"content\":"
+                + new ObjectMapper().valueToTree(quirkyJson) + "},\"done\":true}";
+
+        // Must make ONLY 1 HTTP call — autoNormalizePlan fixes time order & overlap in <1ms!
+        server.expect(once(), requestTo("http://localhost:11434/api/chat"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(ndjson, MediaType.APPLICATION_NDJSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 65);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        List<AiItineraryPlan.PlanActivity> acts = plan.days().get(0).activities();
+        assertThat(acts).hasSize(2);
+        java.time.LocalTime st0 = java.time.LocalTime.parse(acts.get(0).startTime());
+        java.time.LocalTime et0 = java.time.LocalTime.parse(acts.get(0).endTime());
+        java.time.LocalTime st1 = java.time.LocalTime.parse(acts.get(1).startTime());
+        java.time.LocalTime et1 = java.time.LocalTime.parse(acts.get(1).endTime());
+        assertThat(et0).isAfter(st0);
+        assertThat(st1).isAfterOrEqualTo(et0);
+        assertThat(et1).isAfter(st1);
+        server.verify();
+    }
 }

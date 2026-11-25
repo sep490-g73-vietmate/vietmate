@@ -320,13 +320,20 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         return MEAL_KEYWORDS.matcher(text).find();
     }
 
-    static boolean isRestActivity(Activity a, Place cachedPlace) {
+    public static boolean isRestActivity(Activity a, Place cachedPlace) {
+        if (a == null) {
+            return false;
+        }
         if (cachedPlace != null && ("HOTEL".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "LODGING".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
         }
+        if (StringUtils.hasText(a.getPlaceId()) && a.getPlaceId().startsWith("stay_")) {
+            return true;
+        }
         String text = ((a.getPlaceName() == null ? "" : a.getPlaceName()) + " "
-                + (a.getDetails() == null ? "" : a.getDetails()));
+                + (a.getDetails() == null ? "" : a.getDetails()) + " "
+                + (a.getReason() == null ? "" : a.getReason()));
         return REST_KEYWORDS.matcher(text).find();
     }
 

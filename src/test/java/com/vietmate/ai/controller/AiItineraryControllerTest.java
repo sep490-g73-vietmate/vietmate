@@ -201,8 +201,8 @@ class AiItineraryControllerTest {
         ctx.setVariable("feasibility", report);
         String html = engine.process(
                 "<div th:replace=\"~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}\"></div>", ctx);
-        // UI round 4: the panel no longer repeats the page button "Kiểm tra &amp; chấm điểm"
-        assertThat(html).contains("feasibility-panel").contains("95").doesNotContain("/itineraries/10/feasibility/check");
+        // The page button is hidden while the panel is shown, so the panel carries its own re-check button
+        assertThat(html).contains("feasibility-panel").contains("95").contains("/itineraries/10/feasibility/check");
     }
 
     @Test
@@ -329,6 +329,8 @@ class AiItineraryControllerTest {
                     .contains("Tạo lại toàn bộ các ngày")
                     .contains("/itineraries/10/feasibility/check")
                     .contains("ai-rate-card")
+                    .doesNotContain("Bản đồ &amp; Lộ trình")
+                    .doesNotContain("Làm lại ngày")
                     .doesNotContain("Tóm tắt các điểm dừng");
 
             var memberCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
@@ -366,7 +368,8 @@ class AiItineraryControllerTest {
                     .contains("Mở lộ trình trong Google Maps")
                     .contains("/itineraries/10/feasibility/check")
                     .contains("google.com/maps/dir")
-                    .contains("google.com/maps/search");
+                    .contains("google.com/maps/search")
+                    .doesNotContain("← Xem lịch trình");
 
             // 3. Render /itineraries/{id}/edit
             ItineraryForm editForm = new ItineraryForm();

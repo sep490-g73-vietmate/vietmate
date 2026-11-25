@@ -52,7 +52,7 @@ class GeminiError(RuntimeError):
     pass
 
 
-def post_json(url, body, headers, timeout=180):
+def post_json(url, body, headers, timeout=65):
     req_headers = {
         "Content-Type": "application/json",
         "User-Agent": "VietMate-AI/1.0",
@@ -65,7 +65,7 @@ def post_json(url, body, headers, timeout=180):
 
 
 class Gemini:
-    def __init__(self, model, rpm=8, use_schema=True, tries=6, timeout=60):
+    def __init__(self, model, rpm=8, use_schema=False, tries=4, timeout=55):
         """tries / timeout: batch scripts wait out overloads; the HTTP service gives up sooner.
         Prefers OpenRouter when OPEN_ROUTER_KEY / OPENROUTER_API_KEY is set, and falls back to Gemini Direct."""
         self.model, self.gap, self.last, self.use_schema = model, 60.0 / rpm, 0.0, use_schema

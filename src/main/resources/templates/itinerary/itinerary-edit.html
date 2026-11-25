@@ -35,12 +35,12 @@
         </div>
 
         <div class="it-quick__actions">
-          <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin: 0;">
+          <form th:if="${it.canEdit and (feasibility == null or !feasibility.showPanel())}"
+                th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin: 0;">
             <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit" title="Kiểm tra xung đột giờ, quãng đường di chuyển &amp; chấm điểm sức khỏe lịch trình (Miễn phí)">
               🩺 Kiểm tra &amp; chấm điểm
             </button>
           </form>
-          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id},scope='ALL_TRIP')}">🔄 Tạo lại toàn bộ các ngày</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">✏️ Sửa thông tin</a>
           <details class="it-more it-pop">
             <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
@@ -70,6 +70,30 @@
 
     <section th:replace="~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}"></section>
 
+    <!-- Single Unified AI Re-plan Bar (replaces duplicate AI regenerate buttons across header/feasibility/daybars) -->
+    <section th:if="${it.canEdit}"
+             style="background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;">
+      <form th:action="@{/trips/{id}/regenerate(id=${it.id})}" method="post"
+            style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0;">
+        <span style="font-size: 13px; font-weight: 700; color: #1d4ed8; white-space: nowrap;">🤖 Tạo lại bằng AI:</span>
+        <select name="scope" id="itQuickRegenScope" style="height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px;">
+          <option value="ALL_TRIP">Tạo lại toàn bộ các ngày</option>
+          <option value="ALL_DAY">Cả ngày đang chọn</option>
+          <option value="MORNING">Buổi sáng ngày đang chọn</option>
+          <option value="AFTERNOON">Buổi chiều ngày đang chọn</option>
+          <option value="EVENING">Buổi tối ngày đang chọn</option>
+        </select>
+        <input type="hidden" name="dayNumber" id="itQuickRegenDay" value="1">
+        <input type="text" name="note" maxlength="300"
+               style="flex: 1; min-width: 220px; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; background: #fff; font: inherit; font-size: 13px;"
+               placeholder="Mô tả thêm (tùy chọn): VD bắt đầu lúc 11h, không đi chùa, về trước 16h30...">
+        <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">✨ Tạo phương án mới</button>
+        <a id="itQuickRegenAdv" th:href="@{/trips/{id}/regenerate(id=${it.id})}"
+           th:data-base="@{/trips/{id}/regenerate(id=${it.id})}"
+           style="font-size: 12.5px; font-weight: 600; color: #2563eb; text-decoration: none; white-space: nowrap;">Tùy chọn chi tiết →</a>
+      </form>
+    </section>
+
     <div class="it-schedule">
       <nav class="it-tabs" id="day-tabs" th:data-trip="${it.id}" aria-label="Các ngày của lịch trình">
         <a class="it-tab" th:each="d : ${it.days}" th:href="'#day-' + ${d.id}" th:data-day="${d.id}">
@@ -95,10 +119,12 @@
                title="Mở toàn bộ lộ trình ngày này trong Google Maps">
               📍 Mở trong Google Maps ↗
             </a>
-            <a class="it-daybar__btn it-daybar__btn--ghost" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id},dayNumber=${d.dayNumber})}">
-              🤖 Làm lại ngày <span th:text="${d.dayNumber}">1</span>
-            </a>
           </div>
+        </div>
+        <div th:unless="${#lists.isEmpty(d.activities)}"
+             style="font-size: 12px; color: #64748b; margin: -4px 0 10px 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span>ℹ️ Khoảng cách &amp; thời gian di chuyển giữa các điểm chỉ mang tính tham khảo (thực tế thay đổi tùy giao thông và phương tiện).</span>
+          <span th:if="${it.canEdit}" style="color: #0369a1; font-weight: 600;">· Nhấn vào khung giờ của bất kỳ điểm nào để đổi giờ nhanh &amp; cập nhật các điểm bên dưới.</span>
         </div>
 
         <div class="it-emptyday" th:if="${#lists.isEmpty(d.activities)}">
@@ -115,7 +141,8 @@
             <div class="it-leg it-leg--compact" th:unless="${st.first}"
                  th:with="prev=${d.activities[st.index - 1]}"
                  th:data-from-lat="${prev.latitude}" th:data-from-lng="${prev.longitude}"
-                 th:data-to-lat="${a.latitude}" th:data-to-lng="${a.longitude}">
+                 th:data-to-lat="${a.latitude}" th:data-to-lng="${a.longitude}"
+                 th:data-gap-mins="${a.scheduledGapMinutesFrom(prev)}">
               <span class="it-leg__arrow" aria-hidden="true">↓</span>
               <span class="it-leg__text">Di chuyển</span>
               <span th:if="${a.transport != null}" th:text="'· ' + #{${'itinerary.vehicle.' + a.transport.vehicleType}}">· Xe khách</span>
@@ -132,16 +159,91 @@
                 <div class="it-act__rail-top">
                   <span class="it-step" th:text="${st.count}">1</span>
                   <span class="it-act__clock" th:if="${a.startTime != null}"
+                        th:style="${it.canEdit} ? 'cursor: pointer; border-bottom: 1px dashed #94a3b8;' : null"
+                        th:title="${it.canEdit} ? 'Nhấn để sửa nhanh khung giờ' : null"
+                        th:onclick="${it.canEdit} ? 'toggleQuickTime(' + ${a.id} + ')' : null"
                         th:text="${#temporals.format(a.startTime, 'HH:mm')} + (${a.endTime != null} ? ' – ' + ${#temporals.format(a.endTime, 'HH:mm')} : '')">08:00 – 09:30</span>
-                  <span class="it-act__clock it-act__clock--empty" th:if="${a.startTime == null}">Chưa đặt giờ</span>
+                  <span class="it-act__clock it-act__clock--empty" th:if="${a.startTime == null}"
+                        th:style="${it.canEdit} ? 'cursor: pointer; border-bottom: 1px dashed #94a3b8;' : null"
+                        th:onclick="${it.canEdit} ? 'toggleQuickTime(' + ${a.id} + ')' : null">Chưa đặt giờ</span>
                   <span class="it-grip" th:if="${it.canEdit and !a.locked}" title="Kéo để đổi thứ tự" aria-hidden="true">⠿</span>
                 </div>
                 <span class="it-tag it-tag--session" th:if="${a.startTime != null}"
                       th:text="${a.startTime.hour < 11} ? '🌅 Buổi sáng' : (${a.startTime.hour < 14} ? '☀️ Buổi trưa' : (${a.startTime.hour < 18} ? '🌇 Buổi chiều' : '🌙 Buổi tối'))">🌅 Buổi sáng</span>
+                <button type="button" th:if="${it.canEdit}"
+                        th:onclick="'toggleQuickTime(' + ${a.id} + ')'"
+                        style="margin-top: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 6px; padding: 2px 7px; font-size: 11.5px; cursor: pointer; width: fit-content;">
+                  ⏱️ Sửa giờ
+                </button>
               </div>
 
               <!-- Right Activity Content -->
               <div class="it-act__body">
+                <!-- Inline Quick-Time Editor + Cascade Below Button -->
+                <form th:if="${it.canEdit}" th:id="'qtime-box-' + ${a.id}"
+                      th:hidden="${overflowActivityId == null or overflowActivityId != a.id}"
+                      th:action="@{/itineraries/{id}/activities/{aid}/quick-time(id=${it.id},aid=${a.id})}" method="post"
+                      class="js-time-order-form"
+                      style="background: #f0f9ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;">
+                  <input type="hidden" name="dayId" th:value="${d.id}">
+                  <div style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
+                    <div>
+                      <label style="display:block;font-size:11.5px;font-weight:700;color:#1e3a8a;margin-bottom:3px;">Bắt đầu</label>
+                      <input type="time" name="startTime" class="js-qtime-input" th:data-aid="${a.id}"
+                             th:data-orig="${a.startTime != null ? #temporals.format(a.startTime, 'HH:mm') : ''}"
+                             th:value="${(overflowActivityId != null and overflowActivityId == a.id and overflowStartTime != null) ? overflowStartTime : (a.startTime != null ? #temporals.format(a.startTime, 'HH:mm') : '08:00')}"
+                             style="height: 34px; border: 1px solid #93c5fd; border-radius: 7px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px;">
+                    </div>
+                    <div>
+                      <label style="display:block;font-size:11.5px;font-weight:700;color:#1e3a8a;margin-bottom:3px;">Kết thúc</label>
+                      <input type="time" name="endTime" class="js-qtime-input" th:data-aid="${a.id}"
+                             th:data-orig="${a.endTime != null ? #temporals.format(a.endTime, 'HH:mm') : ''}"
+                             th:value="${(overflowActivityId != null and overflowActivityId == a.id and overflowEndTime != null) ? overflowEndTime : (a.endTime != null ? #temporals.format(a.endTime, 'HH:mm') : '09:30')}"
+                             style="height: 34px; border: 1px solid #93c5fd; border-radius: 7px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px;">
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+                      <button type="submit" name="cascadeBelow" value="false" class="vm-btn vm-btn--secondary vm-btn--sm">Chỉ lưu điểm này</button>
+                      <button type="submit" name="cascadeBelow" value="true" th:unless="${st.last}"
+                              th:id="'qtime-cascade-' + ${a.id}"
+                              class="vm-btn vm-btn--primary vm-btn--sm"
+                              title="Tự động đẩy/cập nhật giờ tất cả các địa điểm chưa khóa phía dưới cho khớp">
+                        ⏱️ Lưu &amp; cập nhật các điểm bên dưới
+                      </button>
+                      <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:onclick="'toggleQuickTime(' + ${a.id} + ')'">Đóng</button>
+                    </div>
+                  </div>
+                  <div class="js-time-order-msg" hidden style="margin-top: 6px; font-size: 12px; font-weight: 600; color: #dc2626;">
+                    ⚠️ Giờ kết thúc phải sau giờ bắt đầu.
+                  </div>
+                  <!-- Explicit Overflow Resolution Choices when cascading pushes subsequent activities past 23:55 -->
+                  <div th:if="${overflowActivityId != null and overflowActivityId == a.id}"
+                       style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e;">
+                    <strong style="display: block; font-size: 12.5px; margin-bottom: 4px;">⚠️ Các hoạt động phía dưới không còn vừa trong ngày (vượt quá 23:55)</strong>
+                    <p style="margin: 0 0 8px; font-size: 12px; color: #78350f;">Hệ thống không tự ghim giờ vào 23:55 để tránh chồng lịch. Hãy chọn 1 cách xử lý rõ ràng bên dưới:</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                      <input type="hidden" name="cascadeBelow" value="true" disabled class="js-overflow-cascade-flag">
+                      <button type="submit" name="overflowPolicy" value="SHORTEN_DURATION"
+                              onclick="this.form.querySelector('.js-overflow-cascade-flag').disabled=false"
+                              class="vm-btn vm-btn--primary vm-btn--sm">
+                        ⏱️ Rút ngắn thời lượng để vừa trong ngày
+                      </button>
+                      <button type="submit" name="overflowPolicy" value="MOVE_NEXT_DAY"
+                              th:if="${overflowHasNextDay == true}"
+                              onclick="this.form.querySelector('.js-overflow-cascade-flag').disabled=false"
+                              class="vm-btn vm-btn--secondary vm-btn--sm">
+                        📅 Chuyển hoạt động tràn sang ngày sau
+                      </button>
+                      <button type="submit" name="overflowPolicy" value="DROP_OVERFLOW"
+                              onclick="this.form.querySelector('.js-overflow-cascade-flag').disabled=false"
+                              class="vm-btn vm-btn--secondary vm-btn--sm" style="color: #b91c1c; border-color: #fca5a5;">
+                        🗑️ Bỏ hoạt động không vừa
+                      </button>
+                    </div>
+                  </div>
+                  <small th:unless="${st.last}" style="display: block; margin-top: 6px; font-size: 11.5px; color: #0369a1;">
+                    Gợi ý: Chọn <b>Lưu &amp; cập nhật các điểm bên dưới</b> để tự động tính lại khung giờ cho các địa điểm tiếp theo trong ngày (giữ nguyên các điểm đã khóa 🔒).
+                  </small>
+                </form>
                 <div class="it-act__head">
                   <div class="it-act__title-group">
                     <strong th:text="${a.placeName}">Hồ Xuân Hương</strong>
@@ -213,7 +315,7 @@
 
                   <details class="it-more" style="margin: 0;" th:if="${it.canEdit}">
                     <summary style="margin-top: 0; font-size: 12px; padding: 4px 10px;" th:text="${a.transport == null} ? '🚍 Phương tiện' : '🚍 Sửa phương tiện'">Phương tiện</summary>
-                    <form class="it-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post" enctype="multipart/form-data">
+                    <form class="it-form js-time-order-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post" enctype="multipart/form-data">
                       <div>
                         <label>Phương tiện *</label>
                         <select name="vehicleType" required>
@@ -228,6 +330,9 @@
                       <div>
                         <label>Đến nơi</label>
                         <input type="datetime-local" name="arrivalTime" th:value="${a.transport != null and a.transport.arrivalTime != null} ? ${a.transport.arrivalTime.toString().substring(0, 16)} : ''">
+                      </div>
+                      <div class="it-wide js-time-order-msg" hidden style="margin-top: -4px; font-size: 12px; font-weight: 600; color: #dc2626;">
+                        ⚠️ Giờ đến nơi phải sau giờ khởi hành.
                       </div>
                       <div class="it-wide">
                         <label>Ghi chú (số hiệu chuyến, ghế…)</label>
@@ -271,7 +376,7 @@
             <small style="color: #64748b;">Nhập nhanh bên dưới hoặc tìm tự động kèm tọa độ trên trang Bản đồ.</small>
             <a class="it-link" style="text-decoration: none; font-weight: 600;" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">🗺️ Tìm &amp; ghim trên bản đồ →</a>
           </div>
-          <form class="it-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/days/{dayId}/activities(id=${it.id},dayId=${d.id})}" method="post">
+          <form class="it-form js-time-order-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/days/{dayId}/activities(id=${it.id},dayId=${d.id})}" method="post">
             <div>
               <label>Tên địa điểm *</label>
               <input name="placeName" maxlength="200" required placeholder="Ví dụ: Chợ Đà Lạt" th:value="${f != null} ? ${f.placeName} : ''">
@@ -282,6 +387,7 @@
             </div>
             <div><label>Bắt đầu</label><input type="time" name="startTime" th:value="${f != null} ? ${f.startTime} : ''"></div>
             <div><label>Kết thúc</label><input type="time" name="endTime" th:value="${f != null} ? ${f.endTime} : ''"></div>
+            <div class="it-wide js-time-order-msg" hidden style="margin-top: -6px; font-size: 12px; font-weight: 600; color: #dc2626;">⚠️ Giờ kết thúc phải sau giờ bắt đầu.</div>
             <div class="it-wide it-err" th:if="${f != null}" th:text="${activityError}" style="margin-top: -6px;">Giờ kết thúc phải sau giờ bắt đầu.</div>
             <div><label>Chi phí dự kiến (đồng)</label><input type="number" name="estimatedCost" min="0" step="1000" placeholder="0" th:value="${f != null} ? ${f.estimatedCost} : ''"></div>
             <div><label>Ghi chú ngắn</label><input name="details" maxlength="500" placeholder="Tham quan, ăn tối..." th:value="${f != null} ? ${f.details} : ''"></div>
@@ -453,18 +559,83 @@
       });
     });
 
-    // Distance and travel time on the arrows, only when both stops have coordinates and the Routes API answers
+    // Distance and travel time on the arrows (clearly marked as approximate / reference-only + explicit buffer if any)
     document.querySelectorAll('.it-leg[data-from-lat][data-to-lat]').forEach(function (leg) {
       var d = leg.dataset;
       var url = '/places/route?fromLat=' + d.fromLat + '&fromLng=' + d.fromLng + '&toLat=' + d.toLat + '&toLng=' + d.toLng;
       fetch(url, { headers: { Accept: 'application/json' } })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (r) {
-          if (r && r.ok) { leg.querySelector('.it-leg__text').textContent = r.distanceText + ' · ' + r.durationText; }
+          if (r && r.ok) {
+            var txtEl = leg.querySelector('.it-leg__text');
+            var gapMins = d.gapMins ? parseInt(d.gapMins, 10) : NaN;
+            var routeMins = typeof r.durationMinutes === 'number' ? r.durationMinutes : NaN;
+            if (!isNaN(gapMins) && !isNaN(routeMins) && gapMins > routeMins) {
+              var bufMins = gapMins - routeMins;
+              txtEl.textContent = r.distanceText + ' · ' + r.durationText + ' di chuyển + ' + bufMins + ' phút nghỉ/đệm (tham khảo)';
+            } else {
+              txtEl.textContent = r.distanceText + ' · ' + r.durationText + ' (tham khảo)';
+            }
+            txtEl.title = 'Khoảng cách và thời gian di chuyển ước tính tham khảo, thực tế phụ thuộc tình hình giao thông.';
+          }
         })
         .catch(function () { /* the arrow stays without the distance */ });
     });
+
+    // Live start/end time validation: warn immediately & block submit button when endTime <= startTime
+    document.querySelectorAll('form.js-time-order-form').forEach(function (form) {
+      var stInp = form.querySelector('input[name="startTime"], input[name="departureTime"]');
+      var etInp = form.querySelector('input[name="endTime"], input[name="arrivalTime"]');
+      var msgEl = form.querySelector('.js-time-order-msg');
+      var submitBtns = Array.prototype.slice.call(form.querySelectorAll('button[type="submit"]'));
+      if (!stInp || !etInp) return;
+
+      function validateTimePair() {
+        var sv = (stInp.value || '').trim();
+        var ev = (etInp.value || '').trim();
+        var invalid = sv.length > 0 && ev.length > 0 && ev <= sv;
+        if (msgEl) msgEl.hidden = !invalid;
+        stInp.style.borderColor = invalid ? '#dc2626' : '';
+        etInp.style.borderColor = invalid ? '#dc2626' : '';
+        submitBtns.forEach(function (btn) { btn.disabled = invalid; });
+        return !invalid;
+      }
+
+      stInp.addEventListener('input', validateTimePair);
+      stInp.addEventListener('change', validateTimePair);
+      etInp.addEventListener('input', validateTimePair);
+      etInp.addEventListener('change', validateTimePair);
+      form.addEventListener('submit', function (e) {
+        if (!validateTimePair()) e.preventDefault();
+      });
+      validateTimePair();
+    });
+
+    // Sync selected dayNumber into the Quick AI Re-plan bar whenever day tab switches
+    var quickRegenDayInp = document.getElementById('itQuickRegenDay');
+    var quickRegenAdvLink = document.getElementById('itQuickRegenAdv');
+    if (quickRegenDayInp) {
+      links.forEach(function (l, idx) {
+        l.addEventListener('click', function () {
+          var dNum = String(idx + 1);
+          quickRegenDayInp.value = dNum;
+          if (quickRegenAdvLink && quickRegenAdvLink.dataset.base) {
+            quickRegenAdvLink.href = quickRegenAdvLink.dataset.base + '?dayNumber=' + dNum;
+          }
+        });
+      });
+    }
   })();
+
+  function toggleQuickTime(aid) {
+    var box = document.getElementById('qtime-box-' + aid);
+    if (!box) return;
+    box.hidden = !box.hidden;
+    if (!box.hidden) {
+      var firstInp = box.querySelector('input[type="time"]');
+      if (firstInp) firstInp.focus();
+    }
+  }
 </script>
 </body>
 </html>

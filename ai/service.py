@@ -219,41 +219,64 @@ def _from_request_candidates(raw_list, province, by_id):
 class Ollama:
     """The fine-tuned model exported to GGUF (last cell of the notebook) and served by Ollama."""
 
-    def __init__(self, url, model, timeout=180):
+    def __init__(self, url, model, timeout=65):
         self.url, self.model, self.timeout = url.rstrip("/"), model, timeout
 
-    def chat(self, messages, temperature=0.2, num_predict=1800):
+    def chat(self, messages, temperature=0.2, num_predict=1100, num_ctx=2560):
         msgs = [{"role": "system", "content": SYSTEM_PROMPT}] + \
                [{"role": "assistant" if r == "model" else r, "content": t} for r, t in messages]
-        # Plain "json" mode avoids heavy nested regex GBNF grammar compilation in llama.cpp (2x-3x faster decoding),
-        # while keep_alive="30m" + num_ctx=4096 prevents cold reloads and KV-cache VRAM spillover onto slow CPU RAM.
+        # Stream NDJSON frames so Cloudflare tunnels never hit 524 idle read timeout, while keeping
+        # num_ctx & num_predict right-sized for fast decoding on Tesla T4.
         payload = {
             "model": self.model,
             "messages": msgs,
-            "stream": False,
+            "stream": True,
             "format": "json",
-            "keep_alive": "30m",
+            "keep_alive": "24h",
             "options": {
                 "temperature": temperature,
-                "num_ctx": 4096,
+                "num_ctx": num_ctx,
                 "num_predict": num_predict,
             },
         }
+        req_headers = {
+            "Content-Type": "application/json",
+            "Accept": "application/x-ndjson, application/json",
+            "User-Agent": "VietMate-AI/1.0",
+            "ngrok-skip-browser-warning": "true",
+        }
+        import urllib.request
+        req = urllib.request.Request(f"{self.url}/api/chat", json.dumps(payload).encode("utf-8"), req_headers)
+        chunks = []
         try:
-            res = post_json(f"{self.url}/api/chat", payload, {}, timeout=self.timeout)
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                for raw_line in resp:
+                    line = raw_line.decode("utf-8", errors="replace").strip()
+                    if not line:
+                        continue
+                    frame = json.loads(line)
+                    if frame.get("error"):
+                        raise GeminiError(f"ollama: {frame['error']}")
+                    msg = frame.get("message")
+                    if isinstance(msg, dict) and msg.get("content") is not None:
+                        chunks.append(msg["content"])
+                    elif frame.get("response") is not None:
+                        chunks.append(frame["response"])
+                    if frame.get("done") is True:
+                        break
         except (TimeoutError, socket.timeout) as e:
             raise TimeoutError(f"ollama timed out after {self.timeout}s: {e}")
         except OSError as e:   # URLError and HTTPError are OSErrors
             if "timed out" in str(e).lower():
                 raise TimeoutError(f"ollama timed out after {self.timeout}s: {e}")
             raise GeminiError(f"ollama: {e}")
-        return res["message"]["content"]
+        return "".join(chunks)
 
 
 class Engine:
     def __init__(self, name, model=None):
         self.name = name
-        timeout_s = int(setting("AI_TIMEOUT_SECONDS") or 180)
+        timeout_s = int(setting("AI_TIMEOUT_SECONDS") or 65)
         if name == "ollama":
             self.model = model or setting("OLLAMA_MODEL", "vietmate-itinerary")
             raw_url = setting("OLLAMA_URL", "http://localhost:11434") or ""
@@ -261,7 +284,7 @@ class Engine:
             self.llm = Ollama(ollama_url, self.model, timeout=timeout_s)
         else:
             self.model = model or setting("GEMINI_MODEL", "gemini-3.8-flash")
-            self.llm = Gemini(self.model, rpm=60, tries=2, timeout=min(90, timeout_s))
+            self.llm = Gemini(self.model, rpm=60, use_schema=False, tries=2, timeout=min(55, timeout_s))
         self.retriever = Retriever()
 
     def itinerary(self, req):
@@ -277,31 +300,31 @@ class Engine:
             cands, method = self.retriever.candidates(sc["province"], req.get("interests") or req["request"], seed=0)
         if not cands:
             return 400, {"error": f"no places for province '{sc['province']}'"}
-        # Align candidate province label with scenario['province'] so sub-region aliases (e.g. Hà Giang -> Tuyên Quang,
-        # Đà Lạt -> Lâm Đồng, Hội An -> Đà Nẵng) never trigger false HARD-01 mismatches in common.validate()
-        # Trim candidate pool proportionally for short 1-2 day / partial-regenerate requests to speed up prompt prefill
-        max_cands = 12 if sc["days"] == 1 else (16 if sc["days"] == 2 else 20)
+        # Trim candidate pool proportionally so prompt prefill stays fast
+        max_cands = min(len(cands), max(10, sc["days"] * 4 + 3))
         if len(cands) > max_cands:
             sights = [p for p in cands if p.get("place_type") != "RESTAURANT"]
             foods = [p for p in cands if p.get("place_type") == "RESTAURANT"]
-            food_quota = min(len(foods), max(4, max_cands // 3))
+            food_quota = min(len(foods), max(3, max_cands // 3))
             sight_quota = max(4, max_cands - food_quota)
             cands = sights[:sight_quota] + foods[:food_quota]
         cands = [{**p, "province": sc["province"]} for p in cands]
         t_rag = time.time() - t
         prompt = user_prompt(sc, cands)
-        max_out_tokens = min(2200, max(750, 550 * sc["days"] + 250))
-        first = self.llm.chat([("user", prompt)], num_predict=max_out_tokens) if self.name == "ollama" else self.llm.chat([("user", prompt)])
+        max_out_tokens = min(1350, max(480, 260 + 220 * sc["days"]))
+        num_ctx = 2048 if sc["days"] <= 1 else (2560 if sc["days"] <= 3 else 3584)
+        first = self.llm.chat([("user", prompt)], num_predict=max_out_tokens, num_ctx=num_ctx) if self.name == "ollama" else self.llm.chat([("user", prompt)])
         it, errors = validate(first, sc, cands)
         if it is not None:
             it = _auto_fix_itinerary(it, sc, cands)
             it, errors = validate(it, sc, cands)
         repaired = False
-        # Only run a slow 2nd LLM repair round when hard structural/grounding errors remain (skip soft 'moves')
-        hard_errors = [e for e in errors if "moves between too many areas" not in e]
-        if hard_errors and (time.time() - t) < 75:
-            fix = "Lịch trình trên có lỗi sau, hãy sửa và trả lại toàn bộ JSON:\n- " + "\n- ".join(hard_errors[:12])
-            second = self.llm.chat([("user", prompt), ("model", json.dumps(it, ensure_ascii=False) if it else first), ("user", fix)])
+        # Only run a 2nd LLM repair round when ungrounded/invented places or missing days remain (time/cost/area are fixed by code)
+        critical_errors = [e for e in errors if (e.startswith("json:") or e.startswith("days:") or "not a candidate" in e)]
+        if critical_errors and (time.time() - t) < 40:
+            fix = "Lịch trình trên có lỗi sau, hãy sửa và trả lại toàn bộ JSON:\n- " + "\n- ".join(critical_errors[:10])
+            second = self.llm.chat([("user", prompt), ("model", json.dumps(it, ensure_ascii=False) if it else first), ("user", fix)],
+                                   num_predict=max_out_tokens, num_ctx=max(num_ctx, 3072)) if self.name == "ollama" else self.llm.chat([("user", prompt), ("model", json.dumps(it, ensure_ascii=False) if it else first), ("user", fix)])
             it2, _ = validate(second, sc, cands)
             if it2 is not None:
                 it2 = _auto_fix_itinerary(it2, sc, cands)
@@ -318,7 +341,7 @@ class Engine:
         body = {"itinerary": it, "errors": errors, "repaired": repaired, "engine": self.name, "model": self.model,
                 "retrieval": method, "candidates": [candidate_view(p) for p in cands],
                 "timing": {"retrieval_s": round(t_rag, 2), "total_s": round(time.time() - t, 2)}}
-        return (200 if it is not None and not hard_errors else 422), body
+        return (200 if it is not None and not critical_errors else 422), body
 
 
 def check_itinerary_request(b):

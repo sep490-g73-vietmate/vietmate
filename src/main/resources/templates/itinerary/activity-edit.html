@@ -39,21 +39,110 @@
         <input id="longitude" type="number" step="0.0000001" min="-180" max="180" th:field="*{longitude}" placeholder="Ví dụ: 108.4383">
         <div class="it-err" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></div>
       </div>
-      <div><label for="startTime">Bắt đầu</label><input id="startTime" type="time" th:field="*{startTime}"></div>
-      <div><label for="endTime">Kết thúc</label><input id="endTime" type="time" th:field="*{endTime}"></div>
+      <div><label for="startTime">Bắt đầu</label><input id="startTime" type="time" th:field="*{startTime}" th:data-orig="${activityForm.startTime}"></div>
+      <div><label for="endTime">Kết thúc</label><input id="endTime" type="time" th:field="*{endTime}" th:data-orig="${activityForm.endTime}"></div>
+      <div class="it-wide" id="timeOrderError" hidden style="margin-top: -6px; font-size: 13px; font-weight: 600; color: #dc2626;">
+        ⚠️ Giờ kết thúc phải sau giờ bắt đầu. Vui lòng chỉnh lại trước khi lưu.
+      </div>
       <div>
         <label for="estimatedCost">Chi phí dự kiến (đồng)</label>
         <input id="estimatedCost" type="number" min="0" step="1000" th:field="*{estimatedCost}">
         <div class="it-err" th:if="${#fields.hasErrors('estimatedCost')}" th:errors="*{estimatedCost}"></div>
       </div>
       <div class="it-wide"><label for="details">Ghi chú</label><input id="details" th:field="*{details}" maxlength="500"></div>
-      <div class="it-wide it-tools">
-        <button class="vm-btn vm-btn--primary" type="submit">Lưu</button>
+
+      <div class="it-wide" id="cascadeNoticeBox" th:if="${subsequentUnlockedCount != null and subsequentUnlockedCount > 0}"
+           style="display: none; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #1e3a8a;">
+        <strong>⏱️ Bạn vừa thay đổi khung giờ hoạt động này</strong>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #1e40af;">
+          Phía dưới trong ngày còn <b th:text="${subsequentUnlockedCount}">2</b> địa điểm chưa khóa. Bạn có thể bấm nút
+          <b>Lưu &amp; cập nhật các điểm bên dưới</b> để tự động dời giờ toàn bộ các địa điểm sau cho khớp thời gian di chuyển (các điểm đã khóa 🔒 vẫn được giữ nguyên).
+        </p>
+      </div>
+
+      <div class="it-wide" th:if="${overflowNeedsChoice == true}"
+           style="background: #fffbeb; border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 14px; color: #92400e;">
+        <strong style="display: block; font-size: 13.5px; margin-bottom: 4px;">⚠️ Các hoạt động phía dưới không còn vừa trong ngày (vượt quá 23:55)</strong>
+        <p style="margin: 0 0 10px; font-size: 13px; color: #78350f;">Hệ thống không tự ghim giờ vào 23:55 để tránh chồng lịch. Hãy chọn cách xử lý rõ ràng bên dưới:</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="hidden" name="cascadeBelow" value="true" disabled id="overflowCascadeFlag">
+          <button type="submit" name="overflowPolicy" value="SHORTEN_DURATION"
+                  onclick="document.getElementById('overflowCascadeFlag').disabled=false"
+                  class="vm-btn vm-btn--primary vm-btn--sm">
+            ⏱️ Rút ngắn thời lượng để vừa trong ngày
+          </button>
+          <button type="submit" name="overflowPolicy" value="MOVE_NEXT_DAY"
+                  th:if="${overflowHasNextDay == true}"
+                  onclick="document.getElementById('overflowCascadeFlag').disabled=false"
+                  class="vm-btn vm-btn--secondary vm-btn--sm">
+            📅 Chuyển hoạt động tràn sang ngày sau
+          </button>
+          <button type="submit" name="overflowPolicy" value="DROP_OVERFLOW"
+                  onclick="document.getElementById('overflowCascadeFlag').disabled=false"
+                  class="vm-btn vm-btn--secondary vm-btn--sm" style="color: #b91c1c; border-color: #fca5a5;">
+            🗑️ Bỏ hoạt động không vừa
+          </button>
+        </div>
+      </div>
+
+      <div class="it-wide it-tools" style="flex-wrap: wrap; gap: 10px;">
+        <button class="vm-btn vm-btn--primary" type="submit" name="cascadeBelow" value="false" id="saveSingleBtn">Lưu điểm này</button>
+        <button class="vm-btn" type="submit" name="cascadeBelow" value="true" id="saveCascadeBtn"
+                th:if="${subsequentUnlockedCount != null and subsequentUnlockedCount > 0}"
+                style="display: none; background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 700;"
+                th:text="'⏱️ Lưu &amp; cập nhật ' + ${subsequentUnlockedCount} + ' địa điểm bên dưới'">
+          ⏱️ Lưu &amp; cập nhật các điểm bên dưới
+        </button>
         <a class="vm-btn vm-btn--ghost" th:href="@{/itineraries/{id}(id=${tripId})}">Hủy</a>
       </div>
     </form>
   </div>
 </main>
+
+<script>
+  (function () {
+    var st = document.getElementById('startTime');
+    var et = document.getElementById('endTime');
+    var errBox = document.getElementById('timeOrderError');
+    var singleBtn = document.getElementById('saveSingleBtn');
+    var cascadeBtn = document.getElementById('saveCascadeBtn');
+    var noticeBox = document.getElementById('cascadeNoticeBox');
+    if (!st || !et) return;
+    var form = st.closest('form');
+    var origSt = st.getAttribute('data-orig') || st.defaultValue || '';
+    var origEt = et.getAttribute('data-orig') || et.defaultValue || '';
+    function norm(v) { return (v || '').substring(0, 5); }
+    function checkTimeState() {
+      var sv = norm(st.value);
+      var ev = norm(et.value);
+      var invalid = sv.length > 0 && ev.length > 0 && ev <= sv;
+      if (errBox) errBox.hidden = !invalid;
+      st.style.borderColor = invalid ? '#dc2626' : '';
+      et.style.borderColor = invalid ? '#dc2626' : '';
+      if (singleBtn) singleBtn.disabled = invalid;
+      if (cascadeBtn) {
+        cascadeBtn.disabled = invalid;
+        var changed = sv !== norm(origSt) || ev !== norm(origEt);
+        cascadeBtn.style.display = changed ? 'inline-flex' : 'none';
+        if (noticeBox) noticeBox.style.display = changed ? 'block' : 'none';
+      }
+      if (form) {
+        form.querySelectorAll('button[name="overflowPolicy"]').forEach(function (b) { b.disabled = invalid; });
+      }
+      return !invalid;
+    }
+    st.addEventListener('input', checkTimeState);
+    st.addEventListener('change', checkTimeState);
+    et.addEventListener('input', checkTimeState);
+    et.addEventListener('change', checkTimeState);
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        if (!checkTimeState()) e.preventDefault();
+      });
+    }
+    checkTimeState();
+  })();
+</script>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 </body>
