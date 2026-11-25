@@ -4,96 +4,96 @@
  "seconds": 15.5,
  "itinerary": {
   "title": "Chuyến đi Vĩnh Long 2 ngày 1 đêm: Khám phá Văn hóa & Thiên nhiên Miền Tây",
-  "summary": "Chuyến đi 2 ngày 1 đêm khám phá văn hóa, thiên nhiên Vĩnh Long, với các hoạt động tham quan bảo tàng, chùa cổ và trải nghiệm cuộc sống sông nước miền Tây. Lịch trình vừa phải, phù hợp cho 1 người, tổng chi phí dự kiến trong ngân sách 1.400.000 VND.",
+  "summary": "Lịch trình 2 ngày khám phá Vĩnh Long (Thành phố Bến Tre, Huyện Châu Thành, Huyện Mỏ Cày Nam) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm bảo tàng, leo núi, trekking, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Văn hóa và Cuộc sống sông nước",
+    "theme": "Hành trình tham quan Khu du lịch Lan Vương – Cồn Phụng (Cồn Đạo Dừa)",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-1070",
-      "place_name": "Chợ nổi Trà Ôn",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1078",
+      "place_name": "Khu du lịch Lan Vương",
       "estimated_cost": 50000,
-      "reason": "Khám phá văn hóa chợ nổi đặc trưng miền Tây. Chi phí ước tính cho trải nghiệm và mua sắm nhỏ."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-1071",
-      "place_name": "Chùa cổ Long An",
-      "estimated_cost": 0,
-      "reason": "Tham quan ngôi chùa cổ kính, tìm hiểu kiến trúc và lịch sử."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Lan Vương (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-1084",
-      "place_name": "Hải sản Hùng Biển",
-      "estimated_cost": 200000,
-      "reason": "Thưởng thức hải sản tươi ngon, đặc trưng của vùng sông nước. Ước tính cho 1 người. Nhà hàng này có chi nhánh ở Vĩnh Long."
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1609",
+      "place_name": "Nhà hàng ẩm thực Nắng Biển",
+      "estimated_cost": 220000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Bến Tre, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-515",
-      "place_name": "Cù Lao An Bình và Bình Hòa Phước",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-15",
+      "place_name": "Cồn Phụng (Cồn Đạo Dừa)",
       "estimated_cost": 50000,
-      "reason": "Tham quan, ngắm cảnh hoàng hôn trên cù lao. Chi phí ước tính cho di chuyển."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cồn Phụng (Cồn Đạo Dừa) (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-REST-1084",
-      "place_name": "Hải sản Hùng Biển",
-      "estimated_cost": 200000,
-      "reason": "Ăn tối tại nhà hàng địa phương, thưởng thức đặc sản."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1588",
+      "place_name": "Nhà hàng Sông Nước Miền Tây",
+      "estimated_cost": 260000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Trải nghiệm miệt vườn và văn hóa nhà xưa",
+    "theme": "Hành trình tham quan Chùa Tuyên Linh – Khu du lịch Làng bè",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1073",
-      "place_name": "Khu du lịch Vinh Sang",
-      "estimated_cost": 100000,
-      "reason": "Tham gia các hoạt động vui chơi, trải nghiệm miệt vườn tại khu du lịch sinh thái. Chi phí ước tính cho vé vào cửa/một số hoạt động."
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-376",
+      "place_name": "Chùa Tuyên Linh",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Tuyên Linh, điểm dừng chân thư thái cho du khách đi một mình."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "12:30",
-      "place_id": "VNT-REST-1084",
-      "place_name": "Hải sản Hùng Biển",
-      "estimated_cost": 200000,
-      "reason": "Ăn trưa tại nhà hàng địa phương trước khi tiếp tục hành trình."
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1584",
+      "place_name": "Nhà hàng Làng bè",
+      "estimated_cost": 220000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-1074",
-      "place_name": "Khu Sinh thái Nhà Xưa",
-      "estimated_cost": 50000,
-      "reason": "Tham quan nhà cổ, tìm hiểu kiến trúc và lối sống xưa. Chi phí ước tính cho vé vào cửa."
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1079",
+      "place_name": "Khu du lịch Làng bè",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Làng bè."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1606",
+      "place_name": "Làng nướng Duy Phương",
+      "estimated_cost": 260000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 850000,
+  "total_estimated_cost": 1060000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm tham quan văn hóa và thiên nhiên tại Vĩnh Long, phù hợp với sở thích của khách. Các bữa ăn được sắp xếp tại nhà hàng địa phương để thưởng thức đặc sản. Chi phí ước tính cho các bữa ăn có thể thay đổi tùy thuộc vào lựa chọn món ăn. Vĩnh Long không có địa điểm leo núi/trekking trong danh sách ứng viên."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

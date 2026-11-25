@@ -4,29 +4,29 @@
  "seconds": 36.3,
  "itinerary": {
   "title": "Hành trình nghỉ dưỡng thong thả Vĩnh Long - Bến Tre 2 ngày 1 đêm",
-  "summary": "Chuyến du lịch 2 ngày 1 đêm dành cho cặp đôi muốn tìm kiếm sự yên bình, thư thái với nhịp sống sông nước miền Tây. Hành trình kết hợp tham quan các cù lao, khu sinh thái hoài cổ và thưởng thức ẩm thực đặc sản trong không gian xanh mát.",
+  "summary": "Lịch trình 2 ngày khám phá Vĩnh Long (Thành phố Bến Tre, Huyện Châu Thành, Huyện Ba Tri) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá sông nước cù lao và không gian sinh thái yên bình",
+    "theme": "Hành trình tham quan Khu du lịch Lan Vương – Khu du lịch Làng bè",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-515",
-      "place_name": "Cù Lao An Bình và Bình Hòa Phước",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1078",
+      "place_name": "Khu du lịch Lan Vương",
       "estimated_cost": 200000,
-      "reason": "Không gian sông nước trong lành, thích hợp cho cặp đôi đi dạo thong thả, tận hưởng cảnh quan thiên nhiên bình yên (ước tính)."
+      "reason": "Dạo quanh không gian xanh mát, tận hưởng không khí trong lành miền quê trước khi kết thúc chuyến đi (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-1588",
-      "place_name": "Nhà hàng Sông Nước Miền Tây",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1598",
+      "place_name": "Nhà hàng Mai Vàng",
       "estimated_cost": 400000,
-      "reason": "Dùng bữa trưa tại nhà hàng ven sông lợp mái lá thoáng mát, không khí thư thái (ước tính)."
+      "reason": "Nhà hàng phong cách sân vườn rộng rãi, tránh xa ồn ào phố thị để ăn trưa thư giãn (ước tính)."
      },
      {
       "session": "AFTERNOON",
@@ -39,61 +39,61 @@
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1584",
-      "place_name": "Nhà hàng Làng bè",
-      "estimated_cost": 450000,
-      "reason": "Thưởng thức bữa tối không gian miệt vườn rợp bóng dừa ấm cúng và lãng mạn cho cặp đôi (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1588",
+      "place_name": "Nhà hàng Sông Nước Miền Tây",
+      "estimated_cost": 400000,
+      "reason": "Dùng bữa tối tại nhà hàng ven sông lợp mái lá thoáng mát, không khí thư thái (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Nét đẹp hoài cổ và thiên nhiên miệt vườn",
+    "theme": "Hành trình tham quan Mộ Nguyễn Đình Chiểu – Cồn Phụng (Cồn Đạo Dừa)",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-1074",
-      "place_name": "Khu Sinh thái Nhà Xưa",
-      "estimated_cost": 100000,
-      "reason": "Đến thăm căn nhà cổ nhuốm màu thời gian hòa cùng vườn cây cảnh yên tĩnh, tĩnh lặng (ước tính)."
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-380",
+      "place_name": "Mộ Nguyễn Đình Chiểu",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Mộ Nguyễn Đình Chiểu, điểm dừng chân thư thái cho cặp đôi."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-1598",
-      "place_name": "Nhà hàng Mai Vàng",
-      "estimated_cost": 400000,
-      "reason": "Nhà hàng phong cách sân vườn rộng rãi, tránh xa ồn ào phố thị để ăn trưa thư giãn (ước tính)."
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-1584",
+      "place_name": "Nhà hàng Làng bè",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa trưa không gian miệt vườn rợp bóng dừa ấm cúng và lãng mạn cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
       "end_time": "16:30",
-      "place_id": "VNT-DEST-1078",
-      "place_name": "Khu du lịch Lan Vương",
-      "estimated_cost": 200000,
-      "reason": "Dạo quanh không gian xanh mát, tận hưởng không khí trong lành miền quê trước khi kết thúc chuyến đi (ước tính)."
+      "place_id": "VNT-DEST-15",
+      "place_name": "Cồn Phụng (Cồn Đạo Dừa)",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cồn Phụng (Cồn Đạo Dừa) (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1609",
-      "place_name": "Nhà hàng ẩm thực Nắng Biển",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức hải sản và đặc sản miền Tây nhẹ nhàng trong không gian thoáng đãng trước khi trở về (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1483",
+      "place_name": "Nhà hàng sinh thái Việt Nhật",
+      "estimated_cost": 470000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2400000,
+  "total_estimated_cost": 2170000,
   "notes": [
-   "Lịch trình được thiết kế giãn khoảng cách giữa các điểm đến để di chuyển thong thả, không tốn sức. Chi phí ước tính đã bao gồm vé tham quan và ăn uống cho 2 người."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

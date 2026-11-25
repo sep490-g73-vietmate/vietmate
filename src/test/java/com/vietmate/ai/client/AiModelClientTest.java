@@ -220,4 +220,26 @@ class AiModelClientTest {
         assertThat(plan.title()).isEqualTo("Đà Lạt Fallback");
         server.verify();
     }
+
+    @Test
+    void generateItineraryHandlesOctetStreamContentTypeFromTunnelWithoutExtractionError() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String serviceResponse = """
+                {"engine":"ollama","model":"vietmate-itinerary","itinerary":{"title":"Đà Nẵng 1 ngày","summary":"Tóm tắt","days":[{"day":1,"theme":"Biển","activities":[{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mở đầu"}]}],"total_estimated_cost":0,"notes":[]}}
+                """;
+
+        server.expect(once(), requestTo("http://localhost:8001/itineraries"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(serviceResponse, MediaType.APPLICATION_OCTET_STREAM));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-3.8-flash", "http://localhost:8001", "", "", "vietmate-itinerary", 180);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Đi Đà Nẵng", "Đà Nẵng", 1, 2000000L, "NORMAL", sampleCandidates());
+        assertThat(plan.title()).isEqualTo("Đà Nẵng 1 ngày");
+        server.verify();
+    }
 }

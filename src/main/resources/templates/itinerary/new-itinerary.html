@@ -455,9 +455,191 @@
     }
 
     .nw-ai-timer {
-      font-size: 12px;
-      color: #64748b;
+      font-size: 12.5px;
+      color: #475569;
       margin: 0;
+    }
+
+    /* Synchronized Days/Nights stepper & Budget Range Slider */
+    .nw-stepper {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--vm-border);
+      border-radius: 10px;
+      background: #fff;
+      height: 44px;
+      overflow: hidden;
+    }
+
+    .nw-stepper__btn {
+      width: 44px;
+      height: 100%;
+      border: none;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .12s;
+      flex-shrink: 0;
+    }
+
+    .nw-stepper__btn:hover {
+      background: #e2e8f0;
+    }
+
+    .nw-stepper input[type=number] {
+      border: none !important;
+      border-left: 1px solid var(--vm-border) !important;
+      border-right: 1px solid var(--vm-border) !important;
+      border-radius: 0 !important;
+      text-align: center;
+      font-weight: 700;
+      font-size: 15px;
+      height: 100% !important;
+      -moz-appearance: textfield;
+    }
+
+    .nw-stepper input[type=number]::-webkit-outer-spin-button,
+    .nw-stepper input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .nw-night-opts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      height: 44px;
+    }
+
+    .nw-night-btn {
+      border: 1px solid var(--vm-border);
+      border-radius: 10px;
+      background: #fff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: all .14s;
+      padding: 4px 8px;
+    }
+
+    .nw-night-btn small {
+      font-size: 11px;
+      font-weight: 400;
+      color: #64748b;
+    }
+
+    .nw-night-btn.is-active {
+      border: 2px solid var(--vm-primary);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .nw-night-btn.is-active small {
+      color: #2563eb;
+    }
+
+    .nw-budget-box {
+      border: 1px solid var(--vm-border);
+      border-radius: 12px;
+      background: #fff;
+      padding: 14px 16px;
+    }
+
+    .nw-budget-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .nw-budget-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .nw-budget-slider {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb 0%, #2563eb var(--pct, 20%), #e2e8f0 var(--pct, 20%), #e2e8f0 100%);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+      margin: 6px 0 8px;
+    }
+
+    .nw-budget-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: grab;
+    }
+
+    .nw-budget-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: grab;
+    }
+
+    .nw-budget-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .nw-ai-est {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+    }
+
+    .nw-ai-prog {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .nw-ai-prog__bar {
+      height: 100%;
+      width: 6%;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      border-radius: 999px;
+      transition: width .6s ease;
+    }
+
+    .nw-ai-cancel {
+      margin-top: 12px;
+      display: none;
     }
   </style>
 
@@ -538,67 +720,123 @@
           </div>
         </div>
 
-        <!-- UC027: số ngày / số đêm; ngày đi không bắt buộc, chốt khi công khai chuyến (UC046) -->
+        <!-- UC027: số ngày & số đêm đồng bộ chặt chẽ (chỉ N-1 hoặc N đêm); ngày đi không bắt buộc khi tự tạo -->
         <div class="nw-row">
           <div>
-            <label class="l" for="dayCount">Số ngày *</label>
-            <input type="number" id="dayCount" th:field="*{dayCount}" min="1" max="30" required>
+            <label class="l" for="dayCount">
+              <span>Thời lượng chuyến đi (Số ngày) *</span>
+              <span class="nw-chip-tag" id="nwDurationBadge">3 ngày 2 đêm</span>
+            </label>
+            <div class="nw-stepper">
+              <button type="button" class="nw-stepper__btn" id="dayDecBtn" aria-label="Giảm số ngày">−</button>
+              <input type="number" id="dayCount" th:field="*{dayCount}" min="1" max="30" required>
+              <button type="button" class="nw-stepper__btn" id="dayIncBtn" aria-label="Tăng số ngày">+</button>
+            </div>
             <div class="it-err" th:if="${#fields.hasErrors('dayCount')}" th:errors="*{dayCount}"></div>
             <div class="nw-quickbar" id="aiDaysQuick">
-              <button type="button" class="nw-qbtn" data-days="2">⚡ 2 ngày 1 đêm</button>
-              <button type="button" class="nw-qbtn" data-days="3">⚡ 3 ngày 2 đêm</button>
-              <button type="button" class="nw-qbtn" data-days="4">⚡ 4 ngày 3 đêm</button>
+              <button type="button" class="nw-qbtn" data-days="1">⚡ Đi trong ngày</button>
+              <button type="button" class="nw-qbtn" data-days="2">⚡ 2N1Đ</button>
+              <button type="button" class="nw-qbtn" data-days="3">⚡ 3N2Đ</button>
+              <button type="button" class="nw-qbtn" data-days="4">⚡ 4N3Đ</button>
+              <button type="button" class="nw-qbtn" data-days="5">⚡ 5N4Đ</button>
             </div>
           </div>
           <div>
-            <label class="l" for="nightCount">Số đêm *</label>
-            <input type="number" id="nightCount" th:field="*{nightCount}" min="0" max="30" required>
+            <label class="l">
+              <span>Số đêm lưu trú *</span>
+              <small style="font-weight: 400; color: var(--vm-text-3);">Tự khớp theo số ngày</small>
+            </label>
+            <input type="hidden" id="nightCount" th:field="*{nightCount}">
+            <div class="nw-night-opts">
+              <button type="button" class="nw-night-btn is-active" id="nightOptStd">
+                <span id="nightOptStdText">2 đêm</span>
+                <small id="nightOptStdSub">Tiêu chuẩn</small>
+              </button>
+              <button type="button" class="nw-night-btn" id="nightOptExtra">
+                <span id="nightOptExtraText">3 đêm</span>
+                <small>Thêm 1 đêm nghỉ</small>
+              </button>
+            </div>
             <div class="it-err" th:if="${#fields.hasErrors('nightCount')}" th:errors="*{nightCount}"></div>
           </div>
         </div>
         <div class="nw-row">
           <div>
             <label class="l" for="startDate">
-              <span id="nwStartLabel" th:text="${aiMode == true} ? 'Ngày đi (để trống = bắt đầu từ ngày mai)' : 'Ngày đi (không bắt buộc)'">Ngày đi (không bắt buộc)</span>
+              <span id="nwStartLabel" th:text="${aiMode == true} ? 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)' : 'Ngày đi (không bắt buộc)'">Ngày đi (không bắt buộc)</span>
               <span class="nw-chip-tag" id="nwNights" hidden></span>
             </label>
             <input type="date" id="startDate" th:field="*{startDate}">
             <input type="hidden" id="endDate" th:field="*{endDate}">
-            <small class="nw-sub" style="display:block;margin:4px 0 0;">Để trống nếu chưa chốt ngày; ngày đi bắt buộc khi công khai chuyến, ngày về tự tính theo số ngày.</small>
+            <small class="nw-sub" style="display:block;margin:4px 0 0;">Để trống nếu chưa chốt ngày; ngày về được tính tự động theo số ngày.</small>
             <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
             <div class="it-err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
           </div>
-          <div></div>
-        </div>
-
-        <!-- Ngân sách & Số người -->
-        <div class="nw-row">
           <div>
             <label class="l" for="partySize">Số người đi *</label>
-            <input type="number" id="partySize" th:field="*{partySize}" min="1" max="50">
+            <div class="nw-stepper">
+              <button type="button" class="nw-stepper__btn" id="partyDecBtn" aria-label="Giảm số người">−</button>
+              <input type="number" id="partySize" th:field="*{partySize}" min="1" max="50">
+              <button type="button" class="nw-stepper__btn" id="partyIncBtn" aria-label="Tăng số người">+</button>
+            </div>
             <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
           </div>
-          <div></div>
         </div>
-        <div class="nw-row">
-          <div>
-            <label class="l" for="budgetMin">Ngân sách mỗi người, từ (đồng)</label>
-            <input type="number" id="budgetMin" th:field="*{budgetMinPerPerson}" min="0" step="1000" placeholder="Ví dụ 1.500.000">
-            <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}"></div>
-          </div>
-          <div>
-            <label class="l" for="budget">đến (đồng)</label>
-            <input type="number" id="budget" th:field="*{budgetPerPerson}" min="0" step="1000"
-              th:placeholder="${aiMode == true} ? 'Để trống thì AI tự ước tính' : 'Ví dụ 3.000.000'">
-            <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
-            <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
-            <small class="nw-sub" id="nwPerPerson" style="display:block;margin:4px 0 0;"></small>
-            <div class="nw-quickbar" id="aiBudgetQuick" th:hidden="${aiMode != true}">
+
+        <!-- Ngân sách dạng thanh kéo (Range Slider) trực quan -->
+        <div>
+          <label class="l" for="budgetSlider">
+            <span>Ngân sách dự kiến mỗi người</span>
+            <small style="font-weight: 400; color: var(--vm-text-3);">Chưa gồm vé máy bay &amp; khách sạn</small>
+          </label>
+          <div class="nw-budget-box">
+            <div class="nw-budget-head">
+              <span class="nw-budget-val" id="budgetSliderLabel">Tự do (AI tự cân đối)</span>
+              <small class="nw-sub" id="nwPerPerson" style="margin: 0; font-weight: 600; color: #334155;"></small>
+            </div>
+            <input type="range" class="nw-budget-slider" id="budgetSlider" min="0" max="15000000" step="250000" value="0">
+            <div class="nw-budget-ticks">
+              <span>Tự do</span>
+              <span>3 triệu</span>
+              <span>6 triệu</span>
+              <span>9 triệu</span>
+              <span>12 triệu</span>
+              <span>15 triệu</span>
+            </div>
+            <input type="hidden" id="budgetMin" th:field="*{budgetMinPerPerson}">
+            <input type="hidden" id="budget" th:field="*{budgetPerPerson}">
+            <div class="nw-quickbar" id="aiBudgetQuick">
+              <button type="button" class="nw-qbtn" data-budget="0">✨ Tự cân đối</button>
               <button type="button" class="nw-qbtn" data-budget="1000000">1 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="2000000">2 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="3000000">3 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="5000000">5 triệu</button>
+              <button type="button" class="nw-qbtn" data-budget="8000000">8 triệu</button>
+              <button type="button" class="nw-qbtn" data-budget="10000000">10 triệu</button>
+              <button type="button" class="nw-qbtn" data-budget="15000000">15 triệu</button>
+              <button type="button" class="nw-qbtn" id="nwCustomBudgetBtn" style="font-weight: 700; color: #1d4ed8; border-color: #93c5fd; background: #eff6ff;">✏️ Tự nhập số tiền</button>
             </div>
+            <div id="nwCustomBudgetBox" hidden style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
+              <div class="nw-row" style="gap: 12px;">
+                <div>
+                  <label class="l" for="nwCustomBudgetMax" style="margin: 0 0 4px; font-size: 12.5px;">Ngân sách tối đa / người (VNĐ — không giới hạn 15 triệu)</label>
+                  <input type="number" id="nwCustomBudgetMax" min="0" step="100000" placeholder="VD: 20000000, 35000000..." style="height: 40px;">
+                </div>
+                <div>
+                  <label class="l" for="nwCustomBudgetMin" style="margin: 0 0 4px; font-size: 12.5px;">Mức tối thiểu / người (tùy chọn)</label>
+                  <input type="number" id="nwCustomBudgetMin" min="0" step="100000" placeholder="Để trống nếu không cần" style="height: 40px;">
+                </div>
+              </div>
+              <div class="nw-quickbar" style="margin-top: 8px;">
+                <span style="font-size: 12px; color: #64748b; align-self: center;">Mức cao:</span>
+                <button type="button" class="nw-qbtn" data-budget="20000000">20 triệu</button>
+                <button type="button" class="nw-qbtn" data-budget="30000000">30 triệu</button>
+                <button type="button" class="nw-qbtn" data-budget="50000000">50 triệu</button>
+              </div>
+            </div>
+            <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}"></div>
+            <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
+            <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
           </div>
         </div>
 
@@ -641,7 +879,15 @@
 
         <!-- Simplified AI Box: 1 ô duy nhất nhập mong muốn tự nhiên -->
         <div class="nw-aibox" id="nwAiExtra" th:hidden="${aiMode != true}">
-          <div class="nw-aibox__badge">🤖 VietMate AI</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+            <div class="nw-aibox__badge" style="margin-bottom: 0;">🤖 VietMate AI</div>
+            <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;">
+              <span style="padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 700;" id="nwAiCoinCostBadge">🪙 Chi phí: 10 Xu</span>
+              <a th:href="@{/ai/coins}" style="padding: 3px 10px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; text-decoration: none;">
+                Số dư: <span th:text="${aiCoinBalance != null ? aiCoinBalance : 30}">30</span> Xu · Kiếm thêm →
+              </a>
+            </div>
+          </div>
           <label class="l" for="aiPrompt" style="margin-top: 0;">Mong muốn của bạn cho chuyến đi (không bắt
             buộc)</label>
           <textarea id="aiPrompt" name="aiPrompt" maxlength="300"
@@ -677,27 +923,44 @@
   <!-- Full-screen blocking modal shown while AI is generating the itinerary -->
   <div class="nw-ai-overlay" id="aiLoadingOverlay" role="dialog" aria-modal="true" aria-labelledby="aiLoadingTitle">
     <div class="nw-ai-modal">
-      <div class="nw-ai-spinner-wrap">
-        <div class="nw-ai-spinner"></div>
-        <span class="nw-ai-spinner-ico">🤖</span>
+      <div class="nw-ai-spinner-wrap" id="aiSpinnerWrap">
+        <div class="nw-ai-spinner" id="aiSpinnerRing"></div>
+        <span class="nw-ai-spinner-ico" id="aiSpinnerIco">🤖</span>
       </div>
       <h3 id="aiLoadingTitle">VietMate AI đang thiết kế lịch trình</h3>
       <div class="nw-ai-modal__meta" id="aiLoadingMeta">Đang xử lý yêu cầu...</div>
+      <div class="nw-ai-est" id="aiEstimateBox">
+        ⏳ Ước tính thời gian tạo: <strong id="aiEstimateText">khoảng 35 – 60 giây</strong>
+      </div>
+      <div class="nw-ai-prog" aria-hidden="true">
+        <div class="nw-ai-prog__bar" id="aiProgBar"></div>
+      </div>
       <div class="nw-ai-steps">
         <div class="nw-ai-step is-current" id="aiStep1">
           <span class="nw-ai-step__dot">1</span>
-          <span>Tìm kiếm địa điểm tham quan &amp; ẩm thực đặc sắc</span>
+          <span>Phân tích yêu cầu &amp; chọn lọc địa điểm theo sở thích (RAG)</span>
         </div>
         <div class="nw-ai-step" id="aiStep2">
           <span class="nw-ai-step__dot">2</span>
-          <span>Sắp xếp lịch trình Sáng / Chiều / Tối theo ngân sách</span>
+          <span>Mô hình AI lên lịch Sáng – Chiều – Tối, bữa ăn &amp; ngân sách</span>
         </div>
         <div class="nw-ai-step" id="aiStep3">
           <span class="nw-ai-step__dot">3</span>
-          <span>Kiểm tra tính khả thi, giờ mở cửa &amp; quãng đường</span>
+          <span>Gom cụm địa lý &amp; tính khoảng đệm thời gian di chuyển thực tế</span>
+        </div>
+        <div class="nw-ai-step" id="aiStep4">
+          <span class="nw-ai-step__dot">4</span>
+          <span>Rà soát giờ mở cửa, tổng hợp chi phí &amp; lưu lịch trình</span>
         </div>
       </div>
-      <p class="nw-ai-timer">⏱ Đã xử lý: <strong id="aiElapsedSec">0s</strong> · Vui lòng không đóng hoặc tải lại trang</p>
+      <p class="nw-ai-timer" id="aiTimerLine">⏱ Đã xử lý: <strong id="aiElapsedSec">0s</strong> · Vui lòng giữ trang mở trong lúc AI hoàn tất</p>
+      <div id="aiOvertimeNotice" style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.5px; line-height: 1.45; text-align: left;">
+        <strong id="aiOvertimeTitle" style="display: block; color: #b45309; margin-bottom: 2px;">⏳ Đã vượt thời gian ước tính ban đầu</strong>
+        <span id="aiOvertimeDesc">Mô hình AI đang kiểm tra kỹ khoảng cách di chuyển và lọc nhà hàng lân cận. Vui lòng đợi thêm giây lát...</span>
+      </div>
+      <div class="nw-ai-cancel" id="aiTimeoutActions">
+        <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="aiCancelWaitBtn">✕ Hủy chờ &amp; Thử lại</button>
+      </div>
     </div>
   </div>
 
@@ -747,11 +1010,14 @@
           if (aiDestQuick) aiDestQuick.hidden = false;
           if (aiDaysQuick) aiDaysQuick.hidden = false;
           const startLabelAi = document.getElementById('nwStartLabel');
-          if (startLabelAi) startLabelAi.textContent = 'Ngày đi (để trống = bắt đầu từ ngày mai)';
+          if (startLabelAi) startLabelAi.textContent = 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)';
           if (aiBudgetQuick) aiBudgetQuick.hidden = false;
-          document.getElementById('budget').placeholder = 'Để trống thì AI tự ước tính';
           if (aiExtra) aiExtra.hidden = false;
           if (submitBtn) submitBtn.textContent = '✨ Tạo lịch trình bằng AI';
+          if (dayCount && Number(dayCount.value) > 10) {
+            dayCount.value = 10;
+            syncNightsAndRefresh();
+          }
         } else {
           modeManual.classList.add('nw-mode--on');
           modeAi.classList.remove('nw-mode--on');
@@ -768,8 +1034,6 @@
           if (aiDestQuick) aiDestQuick.hidden = true;
           const startLabel = document.getElementById('nwStartLabel');
           if (startLabel) startLabel.textContent = 'Ngày đi (không bắt buộc)';
-          if (aiBudgetQuick) aiBudgetQuick.hidden = true;
-          document.getElementById('budget').placeholder = 'Ví dụ 3.000.000';
           if (aiExtra) aiExtra.hidden = true;
           if (submitBtn) submitBtn.textContent = 'Tạo lịch trình';
         }
@@ -777,33 +1041,204 @@
       if (modeManual) modeManual.addEventListener('click', function () { setMode(false); });
       if (modeAi) modeAi.addEventListener('click', function () { setMode(true); });
 
+      const destInput = document.getElementById('destination');
+      const start = document.getElementById('startDate'), end = document.getElementById('endDate');
+      const dayCount = document.getElementById('dayCount'), nightCount = document.getElementById('nightCount');
+      const dayDecBtn = document.getElementById('dayDecBtn'), dayIncBtn = document.getElementById('dayIncBtn');
+      const partyDecBtn = document.getElementById('partyDecBtn'), partyIncBtn = document.getElementById('partyIncBtn');
+      const nightOptStd = document.getElementById('nightOptStd'), nightOptExtra = document.getElementById('nightOptExtra');
+      const nightOptStdText = document.getElementById('nightOptStdText'), nightOptStdSub = document.getElementById('nightOptStdSub');
+      const nightOptExtraText = document.getElementById('nightOptExtraText');
+      const durationBadge = document.getElementById('nwDurationBadge');
+      const nights = document.getElementById('nwNights');
+      const budget = document.getElementById('budget'), budgetMin = document.getElementById('budgetMin'), size = document.getElementById('partySize');
+      const budgetSlider = document.getElementById('budgetSlider'), budgetSliderLabel = document.getElementById('budgetSliderLabel');
+      const perPerson = document.getElementById('nwPerPerson');
+      const aiPrompt = document.getElementById('aiPrompt');
+      const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+      // Night offset: false = standard (days - 1), true = extra night (days)
+      let extraNight = false;
+      if (dayCount.value && nightCount.value !== '') {
+        extraNight = Number(nightCount.value) === Number(dayCount.value);
+      }
+
+      function clampDays(raw) {
+        const maxD = isAiMode ? 10 : 30;
+        return Math.max(1, Math.min(maxD, Math.round(Number(raw) || 1)));
+      }
+
+      const customBudgetBtn = document.getElementById('nwCustomBudgetBtn');
+      const customBudgetBox = document.getElementById('nwCustomBudgetBox');
+      const customBudgetMax = document.getElementById('nwCustomBudgetMax');
+      const customBudgetMin = document.getElementById('nwCustomBudgetMin');
+
+      function updateSliderVisual(val) {
+        if (!budgetSlider) return;
+        if (val > 15000000) {
+          budgetSlider.max = String(Math.ceil(val / 5000000) * 5000000);
+        } else {
+          budgetSlider.max = '15000000';
+        }
+        const max = Number(budgetSlider.max) || 15000000;
+        const clamped = Math.max(0, Math.min(max, val));
+        budgetSlider.value = clamped;
+        const pct = Math.round((clamped / max) * 100);
+        budgetSlider.style.setProperty('--pct', pct + '%');
+        const minVal = budgetMin ? (Number(budgetMin.value) || 0) : 0;
+        if (budgetSliderLabel) {
+          budgetSliderLabel.textContent = val > 0
+            ? ((minVal > 0 && minVal < val ? minVal.toLocaleString('vi-VN') + ' – ' : '') + val.toLocaleString('vi-VN') + ' đ / người')
+            : (isAiMode ? 'Tự do (AI tự cân đối)' : 'Chưa giới hạn ngân sách');
+        }
+        document.querySelectorAll('[data-budget]').forEach(btn => {
+          btn.style.borderColor = Number(btn.dataset.budget) === val ? 'var(--vm-primary)' : '';
+          btn.style.background = Number(btn.dataset.budget) === val ? '#eff6ff' : '';
+          btn.style.color = Number(btn.dataset.budget) === val ? '#1d4ed8' : '';
+        });
+      }
+
+      function syncNightsAndRefresh() {
+        const d = clampDays(dayCount.value || 3);
+        dayCount.value = d;
+        const stdN = Math.max(0, d - 1);
+        const extN = d;
+        const chosenNights = extraNight ? extN : stdN;
+        nightCount.value = chosenNights;
+
+        if (nightOptStdText) nightOptStdText.textContent = stdN + ' đêm';
+        if (nightOptStdSub) nightOptStdSub.textContent = stdN === 0 ? 'Đi về trong ngày' : 'Tiêu chuẩn (' + d + 'N' + stdN + 'Đ)';
+        if (nightOptExtraText) nightOptExtraText.textContent = extN + ' đêm';
+        if (nightOptStd) nightOptStd.classList.toggle('is-active', !extraNight);
+        if (nightOptExtra) nightOptExtra.classList.toggle('is-active', extraNight);
+        if (durationBadge) {
+          durationBadge.textContent = chosenNights > 0 ? (d + ' ngày ' + chosenNights + ' đêm') : 'Đi trong ngày';
+        }
+
+        if (start.value && d > 0) {
+          const e = new Date(start.value + 'T00:00:00');
+          e.setDate(e.getDate() + d - 1);
+          end.value = isoDay(e);
+          nights.textContent = 'về ' + e.toLocaleDateString('vi-VN');
+          nights.hidden = false;
+        } else {
+          end.value = '';
+          nights.hidden = true;
+        }
+
+        const b = Number(budget.value) || 0;
+        const n = Math.max(1, Math.min(50, Number(size.value) || 1));
+        updateSliderVisual(b);
+        perPerson.textContent = b > 0
+          ? 'Tổng nhóm ' + n + ' người: ' + (b * n).toLocaleString('vi-VN') + ' đ'
+          : ('Nhóm ' + n + ' người');
+
+        const coinCost = d >= 4 ? 15 : 10;
+        const costBadge = document.getElementById('nwAiCoinCostBadge');
+        if (costBadge) costBadge.textContent = '🪙 Chi phí: ' + coinCost + ' Xu (' + d + ' ngày)';
+        if (isAiMode && submitBtn && !submitBtn.disabled) {
+          submitBtn.textContent = '✨ Tạo lịch trình bằng AI (' + coinCost + ' Xu)';
+        }
+      }
+
+      if (!dayCount.value) {
+        dayCount.value = 3;
+        extraNight = false;
+      }
+      if (!size.value) {
+        size.value = 2;
+      }
+      if (budget.value && Number(budget.value) > 0) {
+        const initB = Number(budget.value);
+        if (customBudgetMax) customBudgetMax.value = String(initB);
+        if (customBudgetMin && budgetMin && budgetMin.value) customBudgetMin.value = budgetMin.value;
+        if (initB > 15000000 && customBudgetBox) customBudgetBox.hidden = false;
+        updateSliderVisual(initB);
+      }
+      if (customBudgetBtn && customBudgetBox) {
+        customBudgetBtn.addEventListener('click', () => {
+          customBudgetBox.hidden = !customBudgetBox.hidden;
+          if (!customBudgetBox.hidden && customBudgetMax) {
+            if (!customBudgetMax.value && budget.value) customBudgetMax.value = budget.value;
+            customBudgetMax.focus();
+          }
+        });
+      }
+      if (customBudgetMax) {
+        customBudgetMax.addEventListener('input', () => {
+          const v = Math.max(0, Number(customBudgetMax.value) || 0);
+          budget.value = v > 0 ? String(v) : '';
+          syncNightsAndRefresh();
+        });
+      }
+      if (customBudgetMin) {
+        customBudgetMin.addEventListener('input', () => {
+          const lo = Math.max(0, Number(customBudgetMin.value) || 0);
+          if (budgetMin) budgetMin.value = lo > 0 ? String(lo) : '';
+          syncNightsAndRefresh();
+        });
+      }
+      syncNightsAndRefresh();
+
+      if (dayDecBtn) dayDecBtn.addEventListener('click', () => { dayCount.value = clampDays(Number(dayCount.value) - 1); syncNightsAndRefresh(); });
+      if (dayIncBtn) dayIncBtn.addEventListener('click', () => { dayCount.value = clampDays(Number(dayCount.value) + 1); syncNightsAndRefresh(); });
+      if (partyDecBtn) partyDecBtn.addEventListener('click', () => { size.value = Math.max(1, (Number(size.value) || 1) - 1); syncNightsAndRefresh(); });
+      if (partyIncBtn) partyIncBtn.addEventListener('click', () => { size.value = Math.min(50, (Number(size.value) || 1) + 1); syncNightsAndRefresh(); });
+      if (nightOptStd) nightOptStd.addEventListener('click', () => { extraNight = false; syncNightsAndRefresh(); });
+      if (nightOptExtra) nightOptExtra.addEventListener('click', () => { extraNight = true; syncNightsAndRefresh(); });
+      dayCount.addEventListener('change', syncNightsAndRefresh);
+      dayCount.addEventListener('input', () => {
+        if (dayCount.value !== '') syncNightsAndRefresh();
+      });
+      start.addEventListener('input', syncNightsAndRefresh);
+      size.addEventListener('input', syncNightsAndRefresh);
+
+      if (budgetSlider) {
+        budgetSlider.addEventListener('input', () => {
+          const v = Number(budgetSlider.value) || 0;
+          budget.value = v > 0 ? String(v) : '';
+          if (budgetMin) budgetMin.value = '';
+          syncNightsAndRefresh();
+        });
+      }
+
       let isSubmittingAi = false;
+      let aiTimerId = null;
+      const cancelWaitBtn = document.getElementById('aiCancelWaitBtn');
+      if (cancelWaitBtn) {
+        cancelWaitBtn.addEventListener('click', function () {
+          if (aiTimerId) clearInterval(aiTimerId);
+          isSubmittingAi = false;
+          const overlay = document.getElementById('aiLoadingOverlay');
+          if (overlay) overlay.classList.remove('is-active');
+          document.body.style.overflow = '';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = '✨ Tạo lịch trình bằng AI';
+          }
+          window.stop();
+        });
+      }
+
       form.addEventListener('submit', function (e) {
         if (isSubmittingAi) {
           e.preventDefault();
           return;
         }
+        syncNightsAndRefresh();
         if (!isAiMode && hidden && other) {
           const list = chips.filter(c => c.checked).map(c => c.value)
             .concat(other.value.split(',').map(s => s.trim()).filter(Boolean));
           hidden.value = list.join(', ');
         }
-        if (isAiMode) {
+        if (isAiMode || form.action.indexOf('ai-generate') >= 0) {
           if (!destInput.value.trim()) {
             destInput.focus();
             e.preventDefault();
             return;
           }
-          if (!start.value) {
-            start.focus();
-            e.preventDefault();
-            return;
-          }
-          if (!end.value) {
-            end.focus();
-            e.preventDefault();
-            return;
-          }
+          // No start date: the draft keeps Ngày 1, Ngày 2… and the dates are fixed when the trip is published (DR-08).
+          syncNightsAndRefresh();
           const titleInput = document.getElementById('title');
           if (titleInput && !titleInput.value.trim()) {
             const d = destInput && destInput.value.trim() ? destInput.value.trim() : 'Việt Nam';
@@ -814,87 +1249,102 @@
             submitBtn.disabled = true;
             submitBtn.textContent = '⏳ AI đang tạo lịch trình...';
           }
+
+          const daysVal = clampDays(dayCount.value || 3);
+          const estMin = daysVal <= 2 ? 25 : (daysVal === 3 ? 35 : 45);
+          const estMax = daysVal <= 2 ? 45 : (daysVal === 3 ? 65 : 85);
+          const estTarget = Math.round((estMin + estMax) / 2);
+
           const overlay = document.getElementById('aiLoadingOverlay');
           const metaEl = document.getElementById('aiLoadingMeta');
+          const estTextEl = document.getElementById('aiEstimateText');
+          const progBar = document.getElementById('aiProgBar');
           const elapsedEl = document.getElementById('aiElapsedSec');
-          const step1 = document.getElementById('aiStep1');
-          const step2 = document.getElementById('aiStep2');
-          const step3 = document.getElementById('aiStep3');
+          const timerLine = document.getElementById('aiTimerLine');
+          const timeoutActions = document.getElementById('aiTimeoutActions');
+          const steps = [
+            document.getElementById('aiStep1'),
+            document.getElementById('aiStep2'),
+            document.getElementById('aiStep3'),
+            document.getElementById('aiStep4')
+          ];
+
           if (metaEl) {
             const destLabel = destInput.value.trim();
-            const durLabel = (nights && !nights.hidden && nights.textContent) ? (' · ' + nights.textContent) : '';
-            metaEl.textContent = '📍 ' + destLabel + durLabel;
+            const durText = durationBadge ? durationBadge.textContent : (daysVal + ' ngày');
+            metaEl.textContent = '📍 ' + destLabel + ' · ' + durText;
+          }
+          if (estTextEl) {
+            estTextEl.textContent = 'khoảng ' + estMin + ' – ' + estMax + ' giây';
           }
           if (overlay) {
             overlay.classList.add('is-active');
             document.body.style.overflow = 'hidden';
           }
+
+          function activateStep(activeIdx) {
+            steps.forEach((stEl, idx) => {
+              if (!stEl) return;
+              const dot = stEl.querySelector('.nw-ai-step__dot');
+              stEl.classList.remove('is-current', 'is-done');
+              if (idx < activeIdx) {
+                stEl.classList.add('is-done');
+                if (dot) dot.textContent = '✓';
+              } else if (idx === activeIdx) {
+                stEl.classList.add('is-current');
+                if (dot) dot.textContent = String(idx + 1);
+              } else {
+                if (dot) dot.textContent = String(idx + 1);
+              }
+            });
+          }
+          activateStep(0);
+
           let sec = 0;
-          setInterval(function () {
+          const t1 = Math.max(4, Math.round(estTarget * 0.14));
+          const t2 = Math.max(16, Math.round(estTarget * 0.55));
+          const t3 = Math.max(30, Math.round(estTarget * 0.84));
+
+          aiTimerId = setInterval(function () {
             sec++;
             if (elapsedEl) elapsedEl.textContent = sec + 's';
-            if (sec === 2 && step1 && step2) {
-              step1.classList.remove('is-current');
-              step1.classList.add('is-done');
-              step1.querySelector('.nw-ai-step__dot').textContent = '✓';
-              step2.classList.add('is-current');
+            if (progBar) {
+              const pct = sec <= estMax
+                ? Math.min(92, Math.round(6 + (sec / estMax) * 86))
+                : Math.min(97, 92 + Math.floor((sec - estMax) / 12));
+              progBar.style.width = pct + '%';
             }
-            if (sec === 5 && step2 && step3) {
-              step2.classList.remove('is-current');
-              step2.classList.add('is-done');
-              step2.querySelector('.nw-ai-step__dot').textContent = '✓';
-              step3.classList.add('is-current');
+            if (sec === t1) activateStep(1);
+            if (sec === t2) activateStep(2);
+            if (sec === t3) activateStep(3);
+
+            const overtimeBox = document.getElementById('aiOvertimeNotice');
+            const overtimeTitle = document.getElementById('aiOvertimeTitle');
+            const overtimeDesc = document.getElementById('aiOvertimeDesc');
+
+            if (sec > estMax) {
+              const extra = sec - estMax;
+              if (overtimeBox) overtimeBox.style.display = 'block';
+              if (progBar) progBar.style.background = 'linear-gradient(90deg, #2563eb, #f59e0b)';
+              if (sec < 180) {
+                if (overtimeTitle) overtimeTitle.textContent = '⏳ Đã vượt thời gian ước tính ' + extra + ' giây — AI vẫn đang xử lý';
+                if (overtimeDesc) {
+                  overtimeDesc.textContent = extra <= 35
+                    ? 'Mô hình đang rà soát kỹ khoảng cách thực tế giữa các điểm dừng và chọn quán ăn gần điểm tham quan. Vui lòng đợi thêm giây lát...'
+                    : 'Máy chủ AI phản hồi chậm hơn bình thường (tối đa 180 giây sẽ tự chuyển sang bộ lập lịch dự phòng an toàn).';
+                }
+                if (timeoutActions && extra >= 15) timeoutActions.style.display = 'block';
+              } else {
+                if (overtimeTitle) overtimeTitle.textContent = '⚠️ Đã quá thời gian chờ dự kiến (' + sec + 's)';
+                if (overtimeDesc) overtimeDesc.textContent = 'Máy chủ AI có thể đang quá tải — bạn có thể đóng hộp thoại để thử lại.';
+                if (timeoutActions) timeoutActions.style.display = 'block';
+              }
             }
           }, 1000);
         }
       });
 
-      const destInput = document.getElementById('destination');
-      const start = document.getElementById('startDate'), end = document.getElementById('endDate');
-      const dayCount = document.getElementById('dayCount'), nightCount = document.getElementById('nightCount');
-      const nights = document.getElementById('nwNights');
-      const budget = document.getElementById('budget'), budgetMin = document.getElementById('budgetMin'), size = document.getElementById('partySize');
-      const perPerson = document.getElementById('nwPerPerson');
-      const aiPrompt = document.getElementById('aiPrompt');
-      const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-      // UC027: the end date follows the number of days (DR-08); the group budget is the range x party size
-      function refresh() {
-        const days = Number(dayCount.value) || 0;
-        if (start.value && days > 0) {
-          const e = new Date(start.value + 'T00:00:00');
-          e.setDate(e.getDate() + days - 1);
-          end.value = isoDay(e);
-          nights.textContent = 'về ' + e.toLocaleDateString('vi-VN');
-          nights.hidden = false;
-        } else {
-          end.value = '';
-          nights.hidden = true;
-        }
-        const lo = Number(budgetMin.value), b = Number(budget.value), n = Number(size.value);
-        perPerson.textContent = b > 0 && n > 0
-          ? 'Cả nhóm ' + n + ' người: ' + (lo > 0 ? (lo * n).toLocaleString('vi-VN') + ' – ' : '') + (b * n).toLocaleString('vi-VN') + ' đ'
-          : '';
-      }
-      dayCount.addEventListener('input', () => {
-        const d = Number(dayCount.value);
-        if (d > 0 && (nightCount.value === '' || (Number(nightCount.value) !== d && Number(nightCount.value) !== d - 1))) {
-          nightCount.value = d - 1;
-        }
-        refresh();
-      });
-      [start, nightCount, budget, budgetMin, size].forEach(e => e.addEventListener('input', refresh));
-      if (!dayCount.value) { dayCount.value = 3; nightCount.value = 2; }
-      refresh();
-      // The AI planner still needs travel dates: when none is chosen, it plans from tomorrow
-      form.addEventListener('submit', () => {
-        if (form.action.indexOf('ai-generate') >= 0 && !start.value) {
-          const t = new Date(); t.setDate(t.getDate() + 1); start.value = isoDay(t);
-        }
-        refresh();
-      });
-
-      // Quick-pick handlers for AI mode
+      // Quick-pick handlers
       document.querySelectorAll('[data-dest]').forEach(btn => {
         btn.addEventListener('click', function () {
           destInput.value = btn.dataset.dest;
@@ -905,14 +1355,18 @@
         btn.addEventListener('click', function () {
           const days = Number(btn.dataset.days);
           dayCount.value = days;
-          nightCount.value = days - 1;
-          refresh();
+          extraNight = false;
+          syncNightsAndRefresh();
         });
       });
       document.querySelectorAll('[data-budget]').forEach(btn => {
         btn.addEventListener('click', function () {
-          budget.value = btn.dataset.budget;
-          refresh();
+          const v = Number(btn.dataset.budget) || 0;
+          budget.value = v > 0 ? String(v) : '';
+          if (budgetMin) budgetMin.value = '';
+          if (customBudgetMax) customBudgetMax.value = v > 0 ? String(v) : '';
+          if (customBudgetMin) customBudgetMin.value = '';
+          syncNightsAndRefresh();
         });
       });
       document.querySelectorAll('[data-prompt]').forEach(btn => {

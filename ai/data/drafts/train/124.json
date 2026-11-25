@@ -4,78 +4,96 @@
  "seconds": 8.2,
  "itinerary": {
   "title": "Hành trình khám phá Đồng Tháp - Tâm linh và Thiên nhiên",
-  "summary": "Chuyến đi 2 ngày 1 đêm khám phá vẻ đẹp tâm linh và thiên nhiên yên bình của Đồng Tháp, phù hợp cho du khách lớn tuổi. Lịch trình tập trung vào các ngôi chùa cổ kính, di tích lịch sử và cảnh quan thiên nhiên thanh tịnh, với chi phí hợp lý.",
+  "summary": "Lịch trình 2 ngày khám phá Đồng Tháp (Huyện Châu Thành, Thành phố Mỹ Tho, Huyện Cái Bè) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm chùa chiền, tâm linh, yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Dấu ấn tâm linh và lịch sử Sa Đéc",
+    "theme": "Hành trình tham quan Cù lao Thới Sơn – Chùa Vĩnh Tràng",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1040",
-      "place_name": "Nhà cổ Huỳnh Thủy Lê",
-      "estimated_cost": 90000,
-      "reason": "Tham quan tìm hiểu kiến trúc và câu chuyện lịch sử. Giá vé 30.000/người x 3 người."
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-528",
+      "place_name": "Cù lao Thới Sơn",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cù lao Thới Sơn (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-738",
+      "place_name": "Jollibee",
+      "estimated_cost": 670000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
       "end_time": "16:00",
-      "place_id": "VNT-DEST-688",
-      "place_name": "Làng hoa Sa Đéc",
-      "estimated_cost": 90000,
-      "reason": "Tản bộ, ngắm nhìn các loài hoa, chụp ảnh. Giá vé tham khảo 30.000/người x 3 người."
+      "place_id": "VNT-DEST-120",
+      "place_name": "Chùa Vĩnh Tràng",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Vĩnh Tràng, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
-      "place_id": "VNT-REST-743",
-      "place_name": "Quán Cơm Chí Thành",
-      "estimated_cost": 450000,
-      "reason": "Bữa tối thưởng thức các món ăn địa phương. Ước tính 150.000/người x 3 người."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Hành trình về miền Tây sông nước",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1043",
-      "place_name": "Chùa Phước Kiển (Chùa Lá Sen)",
-      "estimated_cost": 0,
-      "reason": "Tham quan kiến trúc độc đáo và không gian thanh tịnh của chùa. Miễn phí vé vào cổng."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-1042",
-      "place_name": "Khu du lịch sinh thái Gáo Giồng",
-      "estimated_cost": 300000,
-      "reason": "Trải nghiệm không gian sinh thái, đi thuyền len lỏi trong rừng tràm. Ước tính chi phí đi thuyền và vé tham quan cho 3 người."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "17:00",
       "place_id": "VNT-REST-735",
       "place_name": "Aka House Mỹ Tho",
       "estimated_cost": 750000,
       "reason": "Thưởng thức bữa tối buffet lẩu nướng kiểu Nhật. Ước tính 250.000/người x 3 người."
      }
     ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Chợ nổi Cái Bè – Trại nuôi rắn Đồng Tâm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-527",
+      "place_name": "Chợ nổi Cái Bè",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Chợ nổi Cái Bè."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-740",
+      "place_name": "Lẩu & Nướng 1992 Chilli Queen",
+      "estimated_cost": 670000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-529",
+      "place_name": "Trại nuôi rắn Đồng Tâm",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trại nuôi rắn Đồng Tâm (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-737",
+      "place_name": "Hotpot Story",
+      "estimated_cost": 810000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
    }
   ],
-  "total_estimated_cost": 1680000,
+  "total_estimated_cost": 3200000,
   "notes": [
-   "Lịch trình có thể điều chỉnh tùy theo sức khỏe và sở thích của bố mẹ. Nên đặt xe di chuyển giữa các điểm để thuận tiện. Mang theo nón, mũ, kem chống nắng và thuốc men cá nhân."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

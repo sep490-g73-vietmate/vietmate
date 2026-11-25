@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "09:30",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-1253",
       "place_name": "KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "09:30",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-1247",
       "place_name": "ĐỀN BÀ TRIỀU",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-2675",
       "place_name": "Nhà hàng Dũng Quých",
       "estimated_cost": 250000,
@@ -40,7 +40,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "13:00",
-      "end_time": "15:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-1246",
       "place_name": "HÒN TRỐNG MÁI",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:00",
-      "end_time": "17:00",
+      "start_time": "14:35",
+      "end_time": "15:50",
       "place_id": "VNT-DEST-1248",
       "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
       "estimated_cost": 0,
@@ -57,8 +57,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:00",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-801",
       "place_name": "Nhà hàng Quy Sơn",
       "estimated_cost": 250000,

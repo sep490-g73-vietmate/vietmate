@@ -4,54 +4,63 @@
  "seconds": 4.6,
  "itinerary": {
   "title": "Lịch trình khám phá thiên nhiên Quảng Trị 1 ngày",
-  "summary": "Lịch trình 1 ngày khám phá vẻ đẹp thiên nhiên hoang sơ của Quảng Trị, tập trung vào khu vực Hướng Lập với các thác nước và hang động, cùng thưởng thức ẩm thực địa phương.",
+  "summary": "Lịch trình 1 ngày khám phá Quảng Trị (Huyện Bố Trạch, Bố Trạch, Thành Phố Đồng Hới) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá Hướng Lập - Thiên nhiên hoang sơ",
+    "theme": "Hành trình tham quan Hang Én – Bãi biển Nhật Lệ",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "12:00",
-      "place_id": "VNT-DEST-969",
-      "place_name": "Thác Tà Puồng",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-108",
+      "place_name": "Hang Én",
       "estimated_cost": 50000,
-      "reason": "Khám phá vẻ đẹp thiên nhiên hoang sơ của thác nước, chi phí ước tính cho vé vào cửa hoặc phí tham quan."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hang Én (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-1277",
+      "place_name": "Thác Gió",
+      "estimated_cost": 50000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Gió (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-69",
-      "place_name": "Lúa Mới Quán",
-      "estimated_cost": 150000,
-      "reason": "Bữa trưa tại nhà hàng địa phương, chi phí ước tính dựa trên giá cả trung bình."
+      "start_time": "12:05",
+      "end_time": "13:20",
+      "place_id": "VNT-REST-2171",
+      "place_name": "Nhà hàng nổi Biển Đông",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành Phố Đồng Hới, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-965",
-      "place_name": "Hang động Brai",
-      "estimated_cost": 50000,
-      "reason": "Khám phá hang động với vẻ đẹp hoang sơ, chi phí ước tính cho vé vào cửa hoặc phí hướng dẫn."
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-980",
+      "place_name": "Bãi biển Nhật Lệ",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Nhật Lệ."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-71",
-      "place_name": "Nhà Hàng Lộc Hương",
-      "estimated_cost": 150000,
-      "reason": "Bữa tối với các món ăn đặc trưng Việt Nam và hải sản tươi sống, chi phí ước tính dựa trên giá cả trung bình."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2672",
+      "place_name": "Nhà hàng Luxe Palace",
+      "estimated_cost": 240000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Đồng Hới, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 400000,
+  "total_estimated_cost": 540000,
   "notes": [
-   "Lịch trình tập trung vào các điểm thiên nhiên ở khu vực Hướng Lập để tối ưu thời gian di chuyển. Ngân sách còn dư để phòng các chi phí phát sinh hoặc mua sắm quà lưu niệm."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-163",
       "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2573",
       "place_name": "Nhà hàng Thành Công",
       "estimated_cost": 300000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-990",
       "place_name": "Chùa Hương Tích",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "17:30",
+      "start_time": "15:30",
+      "end_time": "17:00",
       "place_id": "VNT-DEST-94",
       "place_name": "Núi Hồng Lĩnh",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2144",
       "place_name": "Nhà hàng Đại hương Biển",
       "estimated_cost": 500000,

@@ -4,7 +4,7 @@
  "seconds": 14.8,
  "itinerary": {
   "title": "Lịch trình du lịch Lào Cai 2 ngày cho gia đình có trẻ nhỏ",
-  "summary": "Lịch trình 2 ngày khám phá Lào Cai, tập trung vào các điểm vui chơi, văn hóa và thiên nhiên phù hợp cho gia đình có trẻ nhỏ, với ngân sách vừa phải.",
+  "summary": "Lịch trình 2 ngày khám phá Lào Cai (Lào Cai) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm vui chơi cho trẻ em kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-249",
       "place_name": "Làng Cát Cát ở Sa Pa",
       "estimated_cost": 200000,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-997",
       "place_name": "Mì xào rau Sapa",
       "estimated_cost": 300000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-167",
       "place_name": "Núi Hàm Rồng",
       "estimated_cost": 140000,
@@ -40,7 +40,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-215",
       "place_name": "Nhà hàng Quang Dũng",
       "estimated_cost": 500000,
@@ -50,39 +50,39 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá chợ phiên và nét văn hóa Bắc Hà",
+    "theme": "Hành trình tham quan Vườn Quốc gia Hoàng Liên – Bản Dền",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-141",
-      "place_name": "Chợ phiên Bắc Hà",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Hoàng Liên (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-391",
+      "place_name": "Nhà hàng Anise Sapa",
+      "estimated_cost": 620000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-403",
+      "place_name": "Bản Dền",
       "estimated_cost": 0,
-      "reason": "Tham quan chợ phiên không mất phí vào cửa."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-211",
-      "place_name": "Phở sạch Bắc Hà",
-      "estimated_cost": 250000,
-      "reason": "Bữa trưa với món phở gà đặc trưng của Bắc Hà (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-138",
-      "place_name": "Dinh Hoàng A Tưởng (Lâu đài Hoàng Yến Chao)",
-      "estimated_cost": 80000,
-      "reason": "Vé vào cửa cho 2 người lớn (20.000 VND/người lớn), trẻ em có thể miễn phí hoặc giá ưu đãi (ước tính)."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản Dền."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-996",
       "place_name": "Chef Sumo",
       "estimated_cost": 600000,
@@ -91,9 +91,9 @@
     ]
    }
   ],
-  "total_estimated_cost": 2070000,
+  "total_estimated_cost": 2510000,
   "notes": [
-   "Lịch trình tập trung vào các điểm ở Sa Pa và Bắc Hà để giảm thời gian di chuyển. Các chi phí ước tính có thể thay đổi tùy theo thời điểm và chính sách giá của từng địa điểm. Nên kiểm tra giờ mở cửa và giá vé trước khi đi. Chợ phiên Bắc Hà thường họp vào Chủ Nhật hàng tuần, cần điều chỉnh lịch nếu chuyến đi không trùng ngày."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

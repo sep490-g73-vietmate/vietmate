@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-77",
       "place_name": "Hồ Tuyền Lâm",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-911",
       "place_name": "Quán cơm tấm MEI",
       "estimated_cost": 240000,
@@ -30,30 +30,30 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-289",
       "place_name": "Khu du lịch sinh thái Núi Voi",
       "estimated_cost": 200000,
       "reason": "Hòa mình vào thiên nhiên hoang sơ, trải nghiệm không gian sinh thái mát mẻ (ước tính)."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-REST-378",
-      "place_name": "Nhà hàng Song Mây",
-      "estimated_cost": 800000,
-      "reason": "Dùng bữa tối tại nhà hàng thiết kế cổ điển mộc mạc và sang trọng (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "19:30",
-      "end_time": "20:30",
+      "session": "AFTERNOON",
+      "start_time": "15:10",
+      "end_time": "16:40",
       "place_id": "VNT-DEST-30",
       "place_name": "Chùa Linh Sơn",
       "estimated_cost": 0,
       "reason": "Ghé thăm không gian chùa kiến trúc Á Đông thanh tịnh giữa trung tâm thành phố (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-378",
+      "place_name": "Nhà hàng Song Mây",
+      "estimated_cost": 800000,
+      "reason": "Dùng bữa tối tại nhà hàng thiết kế cổ điển mộc mạc và sang trọng (ước tính)."
      }
     ]
    },
@@ -64,7 +64,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-679",
       "place_name": "Cánh đồng Cẩm Tú Cầu",
       "estimated_cost": 200000,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-908",
       "place_name": "Nhà hàng cơm niêu Việt Nam",
       "estimated_cost": 600000,
@@ -82,7 +82,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-46",
       "place_name": "Chùa Linh Phong (Chùa sư nữ)",
       "estimated_cost": 0,
@@ -90,8 +90,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-872",
       "place_name": "Le Chalet Dalat",
       "estimated_cost": 800000,
@@ -106,7 +106,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-206",
       "place_name": "Bãi biển Mũi Né",
       "estimated_cost": 0,
@@ -115,7 +115,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1827",
       "place_name": "Cham Garden Restaurant",
       "estimated_cost": 1000000,
@@ -123,30 +123,30 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-926",
       "place_name": "Đồi cát bay Mũi Né",
       "estimated_cost": 0,
       "reason": "Khám phá bãi cát trải dài mênh mông và trải nghiệm trượt cát thú vị (ước tính)."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1841",
-      "place_name": "Bulgogi BBQ",
-      "estimated_cost": 1200000,
-      "reason": "Thưởng thức tiệc buffet lẩu nướng thơm ngon mừng chuyến đi thành công (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "20:00",
-      "end_time": "21:00",
+      "session": "AFTERNOON",
+      "start_time": "15:10",
+      "end_time": "16:40",
       "place_id": "VNT-DEST-144",
       "place_name": "Hòn Rơm",
       "estimated_cost": 0,
       "reason": "Hóng gió biển đêm tại Hòn Rơm nhẹ nhàng trước khi kết thúc hành trình (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1841",
+      "place_name": "Bulgogi BBQ",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức tiệc buffet lẩu nướng thơm ngon mừng chuyến đi thành công (ước tính)."
      }
     ]
    }

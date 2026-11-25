@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-960",
       "place_name": "Đồi Vọng Cảnh",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-451",
       "place_name": "Sông Hương",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-1065",
       "place_name": "Nhà Hàng Chay Tịnh Lâm Nhi",
       "estimated_cost": 200000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:30",
+      "start_time": "13:15",
+      "end_time": "14:30",
       "place_id": "VNT-DEST-581",
       "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:30",
-      "end_time": "17:30",
+      "start_time": "15:15",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-961",
       "place_name": "Hồ Tịnh Tâm",
       "estimated_cost": 0,

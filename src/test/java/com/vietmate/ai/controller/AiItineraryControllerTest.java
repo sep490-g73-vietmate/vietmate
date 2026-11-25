@@ -48,7 +48,7 @@ class AiItineraryControllerTest {
     void setUp() {
         controller = new AiItineraryController(aiItineraryService, feasibilityService, itineraryService, currentUserService);
         auth = new UsernamePasswordAuthenticationToken("tung@vietmate.vn", "pw");
-        when(currentUserService.requireUserId("tung@vietmate.vn")).thenReturn(1L);
+        org.mockito.Mockito.lenient().when(currentUserService.requireUserId("tung@vietmate.vn")).thenReturn(1L);
     }
 
     private ItineraryView sampleView(boolean canEdit) {
@@ -202,5 +202,276 @@ class AiItineraryControllerTest {
         String html = engine.process(
                 "<div th:replace=\"~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}\"></div>", ctx);
         assertThat(html).contains("feasibility-panel").contains("95").contains("/itineraries/10/feasibility/check");
+    }
+
+    @Test
+    void redesignedItineraryRouteEditAndRegenerateTemplatesRenderCleanly() {
+        var layoutStub = new org.thymeleaf.templateresolver.AbstractTemplateResolver() {
+            @Override
+            protected org.thymeleaf.templateresource.ITemplateResource computeTemplateResource(
+                    org.thymeleaf.IEngineConfiguration configuration, String ownerTemplate, String template,
+                    java.util.Map<String, Object> templateResolutionAttributes) {
+                return switch (template) {
+                    case "layout/main" -> new org.thymeleaf.templateresource.StringTemplateResource(
+                            "<html xmlns:th=\"http://www.thymeleaf.org\">"
+                            + "<head th:fragment=\"head(title)\"><title th:text=\"${title}\"></title></head>"
+                            + "<body><header th:fragment=\"header(active)\"></header>"
+                            + "<footer th:fragment=\"footer\"></footer></body></html>");
+                    case "itinerary/fragments/trip-nav" -> new org.thymeleaf.templateresource.StringTemplateResource(
+                            "<html xmlns:th=\"http://www.thymeleaf.org\"><body>"
+                            + "<aside th:fragment=\"nav(tripId, active, draft)\"></aside></body></html>");
+                    case "advertising/fragments/slot" -> new org.thymeleaf.templateresource.StringTemplateResource(
+                            "<html xmlns:th=\"http://www.thymeleaf.org\"><body>"
+                            + "<th:block th:fragment=\"trip(destination, page)\"></th:block></body></html>");
+                    default -> null;
+                };
+            }
+
+            @Override
+            protected org.thymeleaf.templatemode.TemplateMode computeTemplateMode(
+                    org.thymeleaf.IEngineConfiguration configuration, String ownerTemplate, String template,
+                    java.util.Map<String, Object> templateResolutionAttributes) {
+                return org.thymeleaf.templatemode.TemplateMode.HTML;
+            }
+
+            @Override
+            protected org.thymeleaf.cache.ICacheEntryValidity computeValidity(
+                    org.thymeleaf.IEngineConfiguration configuration, String ownerTemplate, String template,
+                    java.util.Map<String, Object> templateResolutionAttributes) {
+                return org.thymeleaf.cache.NonCacheableCacheEntryValidity.INSTANCE;
+            }
+        };
+        layoutStub.setOrder(1);
+        layoutStub.setResolvablePatterns(java.util.Set.of(
+                "layout/main", "itinerary/fragments/trip-nav", "advertising/fragments/slot"));
+
+        var files = new org.thymeleaf.templateresolver.ClassLoaderTemplateResolver();
+        files.setOrder(2);
+        files.setPrefix("templates/");
+        files.setSuffix(".html");
+        files.setTemplateMode(org.thymeleaf.templatemode.TemplateMode.HTML);
+        files.setCharacterEncoding("UTF-8");
+        files.setCheckExistence(true);
+
+        var msgSource = new org.springframework.context.support.ResourceBundleMessageSource();
+        msgSource.setBasenames("messages/common", "messages/itinerary", "messages/ai", "messages/place");
+        msgSource.setDefaultEncoding("UTF-8");
+
+        var engine = new org.thymeleaf.spring6.SpringTemplateEngine();
+        engine.addTemplateResolver(layoutStub);
+        engine.addTemplateResolver(files);
+        engine.setTemplateEngineMessageSource(msgSource);
+
+        var servletContext = new org.springframework.mock.web.MockServletContext();
+        var appCtx = new org.springframework.web.context.support.StaticWebApplicationContext();
+        appCtx.setServletContext(servletContext);
+        appCtx.getBeanFactory().registerSingleton("adSlots", new Object() {
+            @SuppressWarnings("unused")
+            public List<Object> trip(String destination, String page) { return List.of(); }
+        });
+        appCtx.refresh();
+        servletContext.setAttribute(org.springframework.web.context.WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, appCtx);
+
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("owner@vietmate.vn", "pw",
+                        List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_USER"))));
+
+        try {
+            var req = new org.springframework.mock.web.MockHttpServletRequest(servletContext);
+            var res = new org.springframework.mock.web.MockHttpServletResponse();
+            var exchange = org.thymeleaf.web.servlet.JakartaServletWebApplication.buildApplication(servletContext).buildExchange(req, res);
+
+            // 1. Render /itineraries/{id} (owner & member)
+            var transport = new ItineraryView.TransportInfo(com.vietmate.itinerary.entity.VehicleType.COACH,
+                    LocalDateTime.of(2026, 11, 1, 6, 0), LocalDateTime.of(2026, 11, 1, 12, 0), "Ghế 12", false, false);
+            var stop1 = new ItineraryView.Item(5L, 1, "Hồ Xuân Hương", "Đà Lạt",
+                    new BigDecimal("11.9416"), new BigDecimal("108.4383"),
+                    java.time.LocalTime.of(8, 0), java.time.LocalTime.of(10, 0),
+                    new BigDecimal("50000"), null, "Gần khách sạn", true, false, transport);
+            var stop2 = new ItineraryView.Item(6L, 2, "Chợ Đà Lạt", "Nguyễn Thị Minh Khai, Đà Lạt",
+                    new BigDecimal("11.9428"), new BigDecimal("108.4369"),
+                    java.time.LocalTime.of(18, 0), java.time.LocalTime.of(19, 30),
+                    BigDecimal.ZERO, null, null, false, false, null);
+            var day1 = new ItineraryView.Day(100L, 1, LocalDate.of(2026, 11, 1), null, new BigDecimal("50000"), List.of(stop1, stop2));
+            var ownerView = new ItineraryView(10L, "Đà Lạt cuối tuần", "Cuối tuần cùng gia đình", "Đà Lạt",
+                    LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2),
+                    new BigDecimal("6000000"), 4, TripTravelStyle.BALANCED, "Cà phê", TripStatus.DRAFT, false, true,
+                    new BigDecimal("50000"), List.of(day1));
+            var memberView = new ItineraryView(10L, "Đà Lạt cuối tuần", "Cuối tuần cùng gia đình", "Đà Lạt",
+                    LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2),
+                    new BigDecimal("6000000"), 4, TripTravelStyle.BALANCED, "Cà phê", TripStatus.DRAFT, false, false,
+                    new BigDecimal("50000"), List.of(day1));
+
+            java.util.Map<String, Object> baseVars = new java.util.HashMap<>();
+            baseVars.put(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,
+                    new org.thymeleaf.spring6.context.webmvc.SpringWebMvcThymeleafRequestContext(
+                            new org.springframework.web.servlet.support.RequestContext(req, res, servletContext, baseVars), req));
+
+            var ownerCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
+            ownerCtx.setVariable("it", ownerView);
+            ownerCtx.setVariable("vehicles", com.vietmate.itinerary.entity.VehicleType.values());
+            ownerCtx.setVariable("canRateAiTrip", true);
+            ownerCtx.setVariable("aiRatingForm", new AiItineraryRatingForm());
+            ownerCtx.setVariable("aiCoinBalance", 30);
+            String ownerHtml = engine.process("itinerary/itinerary-edit", ownerCtx);
+            assertThat(ownerHtml)
+                    .contains("it-tab")
+                    .contains("it-leg")
+                    .contains("/itineraries/10/days/100/reorder")
+                    .contains("google.com/maps/dir")
+                    .contains("google.com/maps/search")
+                    .contains("Mở trong Google Maps")
+                    .contains("Hồ Xuân Hương")
+                    .contains("Xe khách")
+                    .contains("+ Thêm địa điểm")
+                    .contains("Mở khóa")
+                    .contains("Tạo lại toàn bộ các ngày")
+                    .contains("/itineraries/10/feasibility/check")
+                    .contains("ai-rate-card")
+                    .doesNotContain("Tóm tắt các điểm dừng");
+
+            var memberCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
+            memberCtx.setVariable("it", memberView);
+            memberCtx.setVariable("vehicles", com.vietmate.itinerary.entity.VehicleType.values());
+            String memberHtml = engine.process("itinerary/itinerary-edit", memberCtx);
+            assertThat(memberHtml)
+                    .contains("Chỉ chủ chuyến được sửa lịch trình")
+                    .contains("Mở trong Google Maps")
+                    .doesNotContain("+ Thêm địa điểm");
+
+            // 2. Render /itineraries/{id}/route
+            var rStop1 = new com.vietmate.place.dto.TripRouteView.Stop(1, 1, "Hồ Xuân Hương", "Đà Lạt", 11.9416, 108.4383,
+                    java.time.LocalTime.of(8, 0), java.time.LocalTime.of(10, 0));
+            var rStop2 = new com.vietmate.place.dto.TripRouteView.Stop(2, 2, "Chợ Đà Lạt", "Đà Lạt", 11.9428, 108.4369,
+                    java.time.LocalTime.of(18, 0), java.time.LocalTime.of(19, 30));
+            var leg = new com.vietmate.place.dto.TripRouteView.Leg(1, rStop1, rStop2, 1200, 5, null, false, null);
+            var tl1 = new com.vietmate.place.dto.TripRouteView.TimelineItem(1, 0, "Hồ Xuân Hương", "Đà Lạt", true,
+                    java.time.LocalTime.of(8, 0), java.time.LocalTime.of(10, 0), leg);
+            var tl2 = new com.vietmate.place.dto.TripRouteView.TimelineItem(2, 1, "Chợ Đà Lạt", "Đà Lạt", true,
+                    java.time.LocalTime.of(18, 0), java.time.LocalTime.of(19, 30), null);
+            var routeView = new com.vietmate.place.dto.TripRouteView(10L, "Đà Lạt cuối tuần", "Đà Lạt", 1,
+                    LocalDate.of(2026, 11, 1), com.vietmate.place.dto.TravelMode.DRIVE,
+                    List.of(new com.vietmate.place.dto.TripRouteView.DayTab(100L, 1, LocalDate.of(2026, 11, 1), 2, 2)),
+                    List.of(rStop1, rStop2), 0, List.of(leg), 1200, 5, List.of(), null, List.of(tl1, tl2));
+
+            var routeCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
+            routeCtx.setVariable("routeView", routeView);
+            routeCtx.setVariable("modes", com.vietmate.place.dto.TravelMode.values());
+            routeCtx.setVariable("selectedDayId", 100L);
+            routeCtx.setVariable("types", List.of("tourist_attraction", "restaurant"));
+            routeCtx.setVariable("browserKey", "");
+            String routeHtml = engine.process("place/trip-route", routeCtx);
+            assertThat(routeHtml)
+                    .contains("Mở lộ trình trong Google Maps")
+                    .contains("/itineraries/10/feasibility/check")
+                    .contains("google.com/maps/dir")
+                    .contains("google.com/maps/search");
+
+            // 3. Render /itineraries/{id}/edit
+            ItineraryForm editForm = new ItineraryForm();
+            editForm.setTitle("Đà Lạt cuối tuần");
+            editForm.setDestination("Đà Lạt");
+            editForm.setDayCount(3);
+            editForm.setNightCount(2);
+            editForm.setPartySize(4);
+            editForm.setBudgetPerPerson(new BigDecimal("2500000"));
+            editForm.setTravelStyle(TripTravelStyle.BALANCED);
+            java.util.Map<String, Object> editModel = new java.util.HashMap<>();
+            editModel.put("tripId", 10L);
+            editModel.put("form", editForm);
+            editModel.put("styles", TripTravelStyle.values());
+            editModel.put(BindingResult.MODEL_KEY_PREFIX + "form", new BeanPropertyBindingResult(editForm, "form"));
+            req.setAttribute(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_FIELD_BIND_STATUS, null);
+            var editReqCtx = new org.springframework.web.servlet.support.RequestContext(req, res, servletContext, editModel);
+            editModel.put(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,
+                    new org.thymeleaf.spring6.context.webmvc.SpringWebMvcThymeleafRequestContext(editReqCtx, req));
+            var editCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), editModel);
+            String editHtml = engine.process("itinerary/itinerary-info", editCtx);
+            assertThat(editHtml)
+                    .contains("budgetSlider")
+                    .contains("eiCustomBudgetBtn")
+                    .contains("nightStdBtn")
+                    .contains(".ei-field > label")
+                    .doesNotContain("ei-wrap")
+                    .contains("Lưu thay đổi");
+
+            // 4. Render /trips/{id}/regenerate (with preview)
+            RegenerateForm rgForm = new RegenerateForm(1, RegenerateScope.EVENING, "Quán ăn gần hơn");
+            RegeneratePreview preview = new RegeneratePreview(
+                    10L, 1, RegenerateScope.EVENING, "Quán ăn gần hơn",
+                    List.of(new RegeneratePreview.ExistingItem(6L, 2, "Chợ Đà Lạt", "Đà Lạt",
+                            java.time.LocalTime.of(18, 0), java.time.LocalTime.of(19, 30), BigDecimal.ZERO, false)),
+                    List.of(new AiItineraryPlan.PlanActivity("EVENING", "18:00", "19:30", "p-1",
+                            "Lẩu gà lá é Tao Ngộ", 200000L, "Gần trung tâm")),
+                    "[]");
+            java.util.Map<String, Object> rgModel = new java.util.HashMap<>();
+            rgModel.put("it", ownerView);
+            rgModel.put("form", rgForm);
+            rgModel.put("scopes", RegenerateScope.values());
+            rgModel.put("preview", preview);
+            rgModel.put(BindingResult.MODEL_KEY_PREFIX + "form", new BeanPropertyBindingResult(rgForm, "form"));
+            var rgReqCtx = new org.springframework.web.servlet.support.RequestContext(req, res, servletContext, rgModel);
+            rgModel.put(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,
+                    new org.thymeleaf.spring6.context.webmvc.SpringWebMvcThymeleafRequestContext(rgReqCtx, req));
+            var rgCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), rgModel);
+            String rgHtml = engine.process("ai/regenerate-section", rgCtx);
+            assertThat(rgHtml)
+                    .contains("rgDayPills")
+                    .contains("rgOvertimeNotice")
+                    .contains("rgToggleConfigBtn")
+                    .doesNotContain("<details")
+                    .contains("Lẩu gà lá é Tao Ngộ")
+                    .contains("Áp dụng phương án này");
+
+            // 4b. Render /trips/{id}/regenerate with ALL_TRIP day-by-day preview
+            RegenerateForm fullRgForm = new RegenerateForm(1, RegenerateScope.ALL_TRIP, "Đổi mới toàn bộ");
+            RegeneratePreview fullPreview = new RegeneratePreview(
+                    10L, 1, RegenerateScope.ALL_TRIP, "Đổi mới toàn bộ",
+                    List.of(), List.of(), "{}",
+                    List.of(new RegeneratePreview.DayComparison(
+                            1, "Khám phá trung tâm Đà Lạt",
+                            List.of(new RegeneratePreview.ExistingItem(5L, 1, "Hồ Xuân Hương", "Đà Lạt",
+                                    java.time.LocalTime.of(8, 0), java.time.LocalTime.of(10, 0), BigDecimal.ZERO, true)),
+                            List.of(new AiItineraryPlan.PlanActivity("AFTERNOON", "14:00", "16:00", "p-2",
+                                    "Thung lũng Tình Yêu", 250000L, "Cảnh đẹp"))
+                    )));
+            java.util.Map<String, Object> fullRgModel = new java.util.HashMap<>(rgModel);
+            fullRgModel.put("form", fullRgForm);
+            fullRgModel.put("preview", fullPreview);
+            fullRgModel.put(BindingResult.MODEL_KEY_PREFIX + "form", new BeanPropertyBindingResult(fullRgForm, "form"));
+            var fullRgReqCtx = new org.springframework.web.servlet.support.RequestContext(req, res, servletContext, fullRgModel);
+            fullRgModel.put(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,
+                    new org.thymeleaf.spring6.context.webmvc.SpringWebMvcThymeleafRequestContext(fullRgReqCtx, req));
+            var fullRgCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), fullRgModel);
+            String fullRgHtml = engine.process("ai/regenerate-section", fullRgCtx);
+            assertThat(fullRgHtml)
+                    .contains("Tất cả các ngày")
+                    .contains("Thung lũng Tình Yêu")
+                    .contains("Giữ nguyên");
+
+            // 5. Render /ai/coins (AI Coin Wallet, Tasks & Ledger)
+            AiWalletSummaryView walletSummary = new AiWalletSummaryView(
+                    27, 42, 15, false,
+                    List.of(new AiWalletSummaryView.UnratedAiTrip(10L, "Đà Lạt cuối tuần", "Đà Lạt", 2)),
+                    List.of(new AiWalletSummaryView.ReviewablePlace(10L, "Đà Lạt cuối tuần", 5L, "gp_hxh", "Hồ Xuân Hương", "Đà Lạt")),
+                    5, 1,
+                    List.of(new AiWalletSummaryView.TxItem(1L, com.vietmate.ai.entity.AiCoinTxType.SIGNUP_BONUS,
+                            30, 30, null, "Tặng 30 Xu AI khởi tạo", LocalDateTime.of(2026, 11, 25, 8, 0)))
+            );
+            var coinsCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
+            coinsCtx.setVariable("wallet", walletSummary);
+            coinsCtx.setVariable("placeReviewForm", new AiPlaceReviewForm());
+            String coinsHtml = engine.process("ai/coins", coinsCtx);
+            assertThat(coinsHtml)
+                    .contains("Ví Xu AI")
+                    .contains("27")
+                    .contains("/ai/coins/checkin")
+                    .contains("/ai/coins/claim-community")
+                    .contains("/ai/coins/place-review")
+                    .contains("Hồ Xuân Hương")
+                    .contains("Tặng 30 Xu AI khởi tạo");
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+        }
     }
 }

@@ -4,16 +4,34 @@
  "seconds": 92.8,
  "itinerary": {
   "title": "Hành trình khám phá văn hóa và thiên nhiên Thái Nguyên 3 ngày 2 đêm dành cho cặp đôi",
-  "summary": "Lịch trình 3 ngày thư thái tại Thành phố Thái Nguyên dành cho 2 người với tiêu chí tiết kiệm chi phí, tập trung vào các điểm di tích, bảo tàng văn hóa, đồi chè và thưởng thức ẩm thực địa phương.",
+  "summary": "Lịch trình 3 ngày khám phá Thái Nguyên (Thành phố Thái Nguyên, Huyện Võ Nhai, Thành phố Sông Công) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Tìm hiểu văn hóa các dân tộc và thưởng thức ẩm thực thanh tịnh",
+    "theme": "Hành trình tham quan Làng nhà sàn Thái Hải – Đồi chè Tân Cương",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1032",
+      "place_name": "Làng nhà sàn Thái Hải",
+      "estimated_cost": 100000,
+      "reason": "Khu bảo tàng sinh thái lưu giữ nét văn hóa nhà sàn độc đáo, không gian yên bình và mát mẻ (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-944",
+      "place_name": "LẨU SAO",
+      "estimated_cost": 250000,
+      "reason": "Địa điểm ăn lẩu ấm cúng, không gian rộng rãi thích hợp cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
       "place_id": "VNT-DEST-540",
       "place_name": "Bảo tàng Văn hoá các Dân tộc Việt Nam",
       "estimated_cost": 60000,
@@ -21,17 +39,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-923",
-      "place_name": "Cơm chay Chân Tâm",
-      "estimated_cost": 100000,
-      "reason": "Nhà hàng cơm chay ngon, không gian thanh tịnh và giá cả rất phải chăng (ước tính)."
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-1026",
+      "place_name": "Đồi chè Tân Cương",
+      "estimated_cost": 40000,
+      "reason": "Ngắm cảnh đồi chè xanh bạt ngàn, chụp ảnh kỷ niệm và thưởng thức trà đặc sản (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-957",
       "place_name": "Ốc Cao Quán",
       "estimated_cost": 150000,
@@ -41,74 +59,110 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá không gian sinh thái bảo tàng Làng nhà sàn Thái Hải",
+    "theme": "Hành trình tham quan Hang Phượng Hoàng, Suối Mỏ Gà – Hồ Ghềnh Chè",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1032",
-      "place_name": "Làng nhà sàn Thái Hải",
-      "estimated_cost": 100000,
-      "reason": "Khu bảo tàng sinh thái lưu giữ nét văn hóa nhà sàn độc đáo, không gian yên bình và mát mẻ (ước tính)."
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-190",
+      "place_name": "Hang Phượng Hoàng, Suối Mỏ Gà",
+      "estimated_cost": 60000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hang Phượng Hoàng, Suối Mỏ Gà (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-1024",
+      "place_name": "Thác Nậm Rứt (Mưa Rơi)",
+      "estimated_cost": 60000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Nậm Rứt (Mưa Rơi) (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-967",
-      "place_name": "Viên Tâm quán - Nhà hàng buffet & Thực dưỡng Thuần chay",
-      "estimated_cost": 120000,
-      "reason": "Thưởng thức buffet chay thực dưỡng thanh sạch với mức chi phí hợp lý (ước tính)."
+      "start_time": "12:25",
+      "end_time": "13:40",
+      "place_id": "VNT-REST-952",
+      "place_name": "Nhà hàng Minh Hương",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Sông Công, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:10",
+      "end_time": "16:25",
+      "place_id": "VNT-DEST-1028",
+      "place_name": "Hồ Ghềnh Chè",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hồ Ghềnh Chè."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:30",
-      "place_id": "VNT-REST-944",
-      "place_name": "LẨU SAO",
-      "estimated_cost": 250000,
-      "reason": "Địa điểm ăn lẩu ấm cúng, không gian rộng rãi thích hợp cho cặp đôi (ước tính)."
+      "end_time": "19:45",
+      "place_id": "VNT-REST-959",
+      "place_name": "Quán Cá Việt Trì",
+      "estimated_cost": 190000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Sông Công, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Thưởng ngoạn đồi chè Tân Cương và trải nghiệm ẩm thực nướng",
+    "theme": "Hành trình tham quan Đát Đắng – Trại ngựa Bá Vân",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-1026",
-      "place_name": "Đồi chè Tân Cương",
-      "estimated_cost": 40000,
-      "reason": "Ngắm cảnh đồi chè xanh bạt ngàn, chụp ảnh kỷ niệm và thưởng thức trà đặc sản (ước tính)."
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1025",
+      "place_name": "Đát Đắng",
+      "estimated_cost": 60000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đát Đắng (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-1030",
+      "place_name": "Hồ Vai Miếu",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Hồ Vai Miếu."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-844",
-      "place_name": "1990 BBQ & Hotpot",
-      "estimated_cost": 300000,
-      "reason": "Bữa trưa lẩu nướng phong phú trong không gian trẻ trung (ước tính)."
+      "start_time": "12:25",
+      "end_time": "13:40",
+      "place_id": "VNT-REST-952",
+      "place_name": "Nhà hàng Minh Hương",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Sông Công, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:10",
+      "end_time": "16:25",
+      "place_id": "VNT-DEST-1031",
+      "place_name": "Trại ngựa Bá Vân",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Trại ngựa Bá Vân."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-934",
-      "place_name": "GoGi House Thái Nguyên",
-      "estimated_cost": 450000,
-      "reason": "Thưởng thức tiệc nướng Hàn Quốc đậm đà kết thúc chuyến đi (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-932",
+      "place_name": "Garlic BBQ Buffet",
+      "estimated_cost": 190000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Sông Công, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1570000,
+  "total_estimated_cost": 1460000,
   "notes": [
-   "Lịch trình tập trung trọn vẹn tại khu vực Thành phố Thái Nguyên giúp tối ưu thời gian di chuyển, chi phí nằm trong ngân sách 1.800.000 VND của quý khách."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

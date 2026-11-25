@@ -4,66 +4,15 @@
  "seconds": 13.7,
  "itinerary": {
   "title": "Lịch trình khám phá Hải Phòng 2 ngày: Thiên nhiên, chùa chiền, tâm linh",
-  "summary": "Chuyến đi 2 ngày khám phá Hải Phòng dành cho nhóm 4 người, ưu tiên các địa điểm thiên nhiên, chùa chiền, tâm linh. Tổng chi phí dự kiến khoảng 1.850.000 VND, phù hợp với ngân sách 2.400.000 VND.",
+  "summary": "Lịch trình 2 ngày khám phá Hải Phòng (Quận Lê Chân, Quận Đồ Sơn) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm thiên nhiên, chùa chiền, tâm linh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá vẻ đẹp Cát Bà và tâm linh Đồ Sơn",
+    "theme": "Hành trình tham quan Chùa Phổ Chiếu – Đền Nghè",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-639",
-      "place_name": "Vườn Quốc Gia Cát Bà",
-      "estimated_cost": 200000,
-      "reason": "Vé vào cửa 50.000 VND/người x 4 người. (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-2292",
-      "place_name": "Nhà Hàng Quang Tùng",
-      "estimated_cost": 400000,
-      "reason": "Nhà hàng hải sản, phù hợp cho bữa trưa nhóm 4 người. (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-636",
-      "place_name": "Quần đảo Cát Bà",
-      "estimated_cost": 200000,
-      "reason": "Khám phá cảnh quan quần đảo, chi phí di chuyển/tham quan trên đảo. (ước tính)"
-     },
-     {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-DEST-615",
-      "place_name": "Chùa Tháp Tường Long",
-      "estimated_cost": 0,
-      "reason": "Tham quan chùa, chi phí tự nguyện đóng góp."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
-      "place_id": "VNT-DEST-633",
-      "place_name": "Đền Bà Đế",
-      "estimated_cost": 250000,
-      "reason": "Ăn tối gần khu vực Đồ Sơn, chi phí bữa ăn. (ước tính)"
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Hành trình tâm linh và ẩm thực Hải Phòng",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
       "end_time": "10:30",
       "place_id": "VNT-DEST-611",
       "place_name": "Chùa Phổ Chiếu",
@@ -71,18 +20,9 @@
       "reason": "Tham quan chùa, chi phí tự nguyện đóng góp."
      },
      {
-      "session": "MORNING",
-      "start_time": "10:45",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-340",
-      "place_name": "Đình Hàng Kênh",
-      "estimated_cost": 0,
-      "reason": "Tham quan đình cổ, chi phí tự nguyện đóng góp."
-     },
-     {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2341",
       "place_name": "Bánh mì chảo Hải Phòng",
       "estimated_cost": 200000,
@@ -91,7 +31,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-305",
       "place_name": "Đền Nghè",
       "estimated_cost": 0,
@@ -99,19 +39,61 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2308",
       "place_name": "Nhà hàng Thái Nacha Hotpot",
       "estimated_cost": 600000,
       "reason": "Bữa tối tại nhà hàng Thái, chi phí cho 4 người. (ước tính)"
      }
     ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Đền Bà Đế – Đình Hàng Kênh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-633",
+      "place_name": "Đền Bà Đế",
+      "estimated_cost": 250000,
+      "reason": "Ăn tối gần khu vực Đồ Sơn, chi phí bữa ăn. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2247",
+      "place_name": "Kogi House BBQ",
+      "estimated_cost": 360000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Lê Chân, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-340",
+      "place_name": "Đình Hàng Kênh",
+      "estimated_cost": 0,
+      "reason": "Tham quan đình cổ, chi phí tự nguyện đóng góp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2322",
+      "place_name": "Nhà hàng Pepper’s Pizza",
+      "estimated_cost": 440000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Lê Chân, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
    }
   ],
   "total_estimated_cost": 1850000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm thiên nhiên, chùa chiền, tâm linh tại Cát Bà, Đồ Sơn và khu vực trung tâm Lê Chân. Chi phí di chuyển giữa các khu vực (Cát Bà - Đồ Sơn - Lê Chân) chưa được bao gồm trong tổng chi phí ước tính."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

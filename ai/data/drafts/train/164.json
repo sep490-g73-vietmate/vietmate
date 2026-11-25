@@ -4,25 +4,16 @@
  "seconds": 7.5,
  "itinerary": {
   "title": "Hành trình khám phá Nghệ An 2 ngày cho gia đình",
-  "summary": "Chuyến đi 2 ngày tại Nghệ An dành cho gia đình có bố mẹ lớn tuổi, kết hợp tham quan các di tích lịch sử, văn hóa và thưởng ngoạn thiên nhiên. Lịch trình được thiết kế thong thả, nhẹ nhàng, phù hợp với sức khỏe người lớn tuổi, với ngân sách tiết kiệm.",
+  "summary": "Lịch trình 2 ngày khám phá Nghệ An (Huyện Nam Đàn, Thành phố Vinh, Cửa Lò) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm leo núi, trekking, bảo tàng, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Về nguồn cội và khám phá Thành phố Vinh",
+    "theme": "Hành trình tham quan Cụm di tích Hoàng Trù – Khu du lịch núi Quyết",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1003",
-      "place_name": "Cụm di tích Làng Sen",
-      "estimated_cost": 0,
-      "reason": "Tham quan khu di tích quê Bác, tìm hiểu về tuổi thơ và gia đình Người. Chi phí vé vào cửa miễn phí."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-1002",
       "place_name": "Cụm di tích Hoàng Trù",
       "estimated_cost": 0,
@@ -30,8 +21,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "17:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1375",
+      "place_name": "Fuji",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Vinh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-297",
       "place_name": "Khu du lịch núi Quyết",
       "estimated_cost": 0,
@@ -40,10 +40,10 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1381",
       "place_name": "Nhà hàng Nemo Biển rạng",
-      "estimated_cost": 600000,
+      "estimated_cost": 450000,
       "reason": "Bữa tối thưởng thức hải sản tươi ngon tại thành phố Vinh. Ước tính chi phí cho 3 người dựa trên mức giá trung bình của nhà hàng."
      }
     ]
@@ -55,7 +55,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-1004",
       "place_name": "Di tích Mộ bà Hoàng Thị Loan",
       "estimated_cost": 0,
@@ -63,17 +63,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "14:30",
+      "start_time": "12:00",
+      "end_time": "13:15",
       "place_id": "VNT-REST-2666",
       "place_name": "Ẩm thực 3 miền Cửa Lò",
-      "estimated_cost": 700000,
+      "estimated_cost": 450000,
       "reason": "Bữa trưa với các món đặc sản vùng miền tại Cửa Lò. Ước tính chi phí cho 3 người dựa trên mức giá trung bình của nhà hàng."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-509",
       "place_name": "Bãi biển Cửa Lò",
       "estimated_cost": 0,
@@ -82,10 +82,10 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1353",
       "place_name": "Nhà hàng Hành Hiệp",
-      "estimated_cost": 500000,
+      "estimated_cost": 450000,
       "reason": "Bữa tối cuối cùng tại Cửa Lò, thưởng thức hải sản địa phương. Ước tính chi phí cho 3 người dựa trên mức giá trung bình của nhà hàng."
      }
     ]
@@ -93,7 +93,7 @@
   ],
   "total_estimated_cost": 1800000,
   "notes": [
-   "Lịch trình tập trung vào các điểm tham quan văn hóa, lịch sử và thiên nhiên nhẹ nhàng, phù hợp với người lớn tuổi. Các điểm tham quan đều có chi phí vào cửa miễn phí hoặc chi phí rất thấp. Các bữa ăn được lựa chọn nhà hàng có giá cả hợp lý và gần các điểm tham quan để tiết kiệm thời gian di chuyển. Nên chuẩn bị các vật dụng cá nhân cần thiết và kiểm tra lại giờ mở cửa của các điểm tham quan trước khi đi."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

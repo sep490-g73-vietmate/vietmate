@@ -68,6 +68,12 @@
     </div>
     <div class="vm-header__right">
       <div class="vm-header__actions">
+        <!-- AI Coin Wallet Pill -->
+        <a th:if="${aiCoinBalance != null}" th:href="@{/ai/coins}" title="Ví Xu AI &amp; Nhiệm vụ nhận thưởng"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap;">
+          <span>🪙</span>
+          <span th:text="${aiCoinBalance} + ' Xu'">30 Xu</span>
+        </a>
         <!-- Bell icon -->
         <a class="vm-icon-btn" th:href="@{/notifications}" title="Thông báo" id="vmNotificationBellLink">
           <img th:src="@{/images/bell.svg}" alt="Thông báo">
@@ -88,6 +94,10 @@
               <p class="vm-dropdown__user-email" th:text="${#authentication.name}">user@vietmate.vn</p>
             </div>
             <div class="vm-dropdown__divider"></div>
+            <a class="vm-dropdown__item" th:href="@{/ai/coins}">
+              <span style="width: 18px; text-align: center; font-size: 15px;">🪙</span>
+              <span>Ví Xu AI &amp; Nhiệm vụ</span>
+            </a>
             <a class="vm-dropdown__item" th:href="@{/account/profile}">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span>Hồ sơ</span>
@@ -126,6 +136,7 @@
       <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
       <div class="vm-dropdown__divider"></div>
+      <a th:href="@{/ai/coins}">🪙 Ví Xu AI &amp; Nhiệm vụ</a>
       <a th:href="@{/account/profile}">Hồ sơ</a>
       <a th:href="@{/settings(tab='privacy')}">Cài đặt</a>
       <a th:href="@{/campaigns}">Quảng cáo đối tác</a>

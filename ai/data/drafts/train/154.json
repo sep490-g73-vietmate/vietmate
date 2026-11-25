@@ -4,7 +4,7 @@
  "seconds": 13.1,
  "itinerary": {
   "title": "Lịch trình du lịch Nghệ An 2 ngày 1 đêm cho gia đình",
-  "summary": "Lịch trình 2 ngày 1 đêm tại Nghệ An, tập trung vào văn hóa, lịch sử và ẩm thực địa phương, phù hợp với bố mẹ lớn tuổi. Các điểm tham quan được chọn lọc kỹ lưỡng để đảm bảo lịch trình vừa phải, không quá sức và di chuyển thuận tiện.",
+  "summary": "Lịch trình 2 ngày khám phá Nghệ An (Huyện Nam Đàn, Thành phố Vinh, Huyện Diễn Châu) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm leo núi, trekking, văn hóa, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-1003",
       "place_name": "Cụm di tích Làng Sen",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "12:00",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-1002",
       "place_name": "Cụm di tích Hoàng Trù",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:35",
+      "end_time": "12:50",
       "place_id": "VNT-REST-447",
       "place_name": "Nhà hàng Làng Việt",
       "estimated_cost": 300000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-297",
       "place_name": "Khu du lịch núi Quyết",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-149",
       "place_name": "Nhà hàng Vườn Đá",
       "estimated_cost": 400000,
@@ -59,21 +59,21 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá di tích lịch sử và thư giãn bên biển",
+    "theme": "Hành trình tham quan Đền Cuông – Bãi biển Cửa Lò",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-387",
-      "place_name": "Khu di tích lịch sử Truông Bồn",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-153",
+      "place_name": "Đền Cuông",
       "estimated_cost": 0,
-      "reason": "Tham quan miễn phí"
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Cuông, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1353",
       "place_name": "Nhà hàng Hành Hiệp",
       "estimated_cost": 350000,
@@ -82,7 +82,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-509",
       "place_name": "Bãi biển Cửa Lò",
       "estimated_cost": 0,
@@ -90,8 +90,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1350",
       "place_name": "Nhà hàng Lan Châu",
       "estimated_cost": 450000,
@@ -102,7 +102,7 @@
   ],
   "total_estimated_cost": 1500000,
   "notes": [
-   "Lịch trình được thiết kế để phù hợp với người lớn tuổi, đảm bảo thời gian nghỉ ngơi hợp lý và di chuyển giữa các khu vực không quá xa. Các hoạt động leo núi/trekking được hạn chế để tránh quá sức cho bố mẹ. Ngân sách 1,8 triệu VND là đủ cho các bữa ăn và tham quan."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

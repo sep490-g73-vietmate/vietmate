@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-85",
       "place_name": "Thành phố Hội An",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2526",
       "place_name": "Cơm gà Phúc",
       "estimated_cost": 100000,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "13:15",
+      "end_time": "14:30",
       "place_id": "VNT-DEST-112",
       "place_name": "Làng gốm Thanh Hà",
       "estimated_cost": 0,
       "reason": "Tham quan và trải nghiệm làm gốm truyền thống, chụp ảnh."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
       "place_id": "VNT-DEST-1286",
       "place_name": "Hội Quán Phước Kiến",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:30",
-      "end_time": "21:00",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-668",
       "place_name": "Mango Mango",
       "estimated_cost": 400000,
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-404",
       "place_name": "Bà Nà - Núi Chúa",
       "estimated_cost": 0,
@@ -72,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2534",
       "place_name": "Mỳ Quảng Ếch Bếp Trang",
       "estimated_cost": 150000,
@@ -81,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-952",
       "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
       "estimated_cost": 0,
@@ -91,7 +91,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2047",
       "place_name": "Nhà Hàng The Rachel Restaurant & Bar Đà Nẵng",
       "estimated_cost": 600000,

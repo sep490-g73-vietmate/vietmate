@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:30",
+      "start_time": "07:45",
+      "end_time": "09:15",
       "place_id": "VNT-DEST-109",
       "place_name": "Khu phố cổ Hội An",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:30",
-      "end_time": "11:30",
+      "start_time": "09:35",
+      "end_time": "11:05",
       "place_id": "VNT-DEST-1286",
       "place_name": "Hội Quán Phước Kiến",
       "estimated_cost": 0,
@@ -31,7 +31,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-662",
       "place_name": "Brother’s cafe’",
       "estimated_cost": 750000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-1288",
       "place_name": "Bảo tàng văn hóa Sa Huỳnh",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2202",
       "place_name": "Nhan’s Kitchen",
       "estimated_cost": 600000,
@@ -63,17 +63,26 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-414",
       "place_name": "Mộ Ông Ích Khiêm",
       "estimated_cost": 0,
       "reason": "Tham quan di tích lịch sử Mộ Ông Ích Khiêm, một không gian yên tĩnh và mang ý nghĩa văn hóa. (địa điểm này ở Huyện Hòa Vang nhưng gần Quận Hải Châu hơn so với Khu du lịch Sinh thái Lái Thiêu, giúp giảm thời gian di chuyển giữa các khu vực)."
      },
      {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2532",
+      "place_name": "Nhà hàng Limoncello",
+      "estimated_cost": 900000,
+      "reason": "Bữa trưa với ẩm thực Ý, không gian sang trọng, thoải mái. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-208",
       "place_name": "Bảo tàng điêu khắc Chămpa",
       "estimated_cost": 0,
@@ -81,26 +90,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "15:05",
+      "end_time": "16:35",
       "place_id": "VNT-DEST-956",
       "place_name": "Đình làng Hải Châu",
       "estimated_cost": 0,
       "reason": "Tham quan đình làng cổ, tìm hiểu lịch sử địa phương."
      },
      {
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-REST-2532",
-      "place_name": "Nhà hàng Limoncello",
-      "estimated_cost": 900000,
-      "reason": "Bữa trưa với ẩm thực Ý, không gian sang trọng, thoải mái. (ước tính)"
-     },
-     {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2047",
       "place_name": "Nhà Hàng The Rachel Restaurant & Bar Đà Nẵng",
       "estimated_cost": 900000,

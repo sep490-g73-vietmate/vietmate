@@ -4,7 +4,7 @@
  "seconds": 14.2,
  "itinerary": {
   "title": "Lịch trình du lịch Tuyên Quang 2 ngày 1 đêm: Nghỉ dưỡng, chụp ảnh",
-  "summary": "Khám phá vẻ đẹp yên bình của Tuyên Quang với lịch trình 2 ngày 1 đêm, kết hợp các điểm tham quan lịch sử và thiên nhiên, phù hợp cho gia đình có trẻ nhỏ, chú trọng nghỉ dưỡng và chụp ảnh.",
+  "summary": "Lịch trình 2 ngày khám phá Tuyên Quang (Huyện Sơn Dương, Thành phố Tuyên Quang) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm chụp ảnh, yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-512",
       "place_name": "Khu di tích lịch sử Tân Trào",
       "estimated_cost": 0,
@@ -21,7 +21,7 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
+      "start_time": "11:45",
       "end_time": "13:00",
       "place_id": "VNT-REST-2155",
       "place_name": "Hẻm Quán - Tuyên Quang",
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:00",
+      "start_time": "13:30",
+      "end_time": "15:00",
       "place_id": "VNT-DEST-988",
       "place_name": "Thành cổ Tuyên Quang",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "17:30",
+      "start_time": "15:25",
+      "end_time": "16:55",
       "place_id": "VNT-DEST-1012",
       "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2151",
       "place_name": "Nhà hàng Biển Rừng Tuyên Quang",
       "estimated_cost": 800000,
@@ -59,50 +59,50 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá vẻ đẹp thiên nhiên và văn hóa địa phương",
+    "theme": "Hành trình tham quan Lán hang Bòng – Bảo tàng tỉnh Tuyên Quang",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-996",
-      "place_name": "Nhà máy Thủy điện Na Hang",
-      "estimated_cost": 0,
-      "reason": "Chiêm ngưỡng công trình thủy điện lớn, chụp ảnh khung cảnh hùng vĩ của lòng hồ. Miễn phí vé vào cửa."
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-534",
+      "place_name": "Lán hang Bòng",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Lán hang Bòng, phù hợp với hành trình của gia đình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
+      "start_time": "11:45",
       "end_time": "13:00",
-      "place_id": "VNT-DEST-1009",
-      "place_name": "Ruộng bậc thang Hồng Thái",
-      "estimated_cost": 0,
-      "reason": "Ngắm cảnh ruộng bậc thang tuyệt đẹp, chụp ảnh phong cảnh thiên nhiên hùng vĩ. Miễn phí vé vào cửa."
+      "place_id": "VNT-REST-2152",
+      "place_name": "Nhà hàng ẩm thực Việt",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa trưa với đa dạng món ăn Việt, phù hợp khẩu vị gia đình (ước tính 150k/người)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
       "end_time": "16:30",
-      "place_id": "VNT-REST-2153",
-      "place_name": "Lẩu Kin Kin",
-      "estimated_cost": 799000,
-      "reason": "Thưởng thức bữa tối với món lẩu ấm cúng, phù hợp cho gia đình (lẩu 3-4 người giá 399k, 2 suất cho 4 người)."
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Bảo tàng tỉnh Tuyên Quang (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-REST-2152",
-      "place_name": "Nhà hàng ẩm thực Việt",
-      "estimated_cost": 600000,
-      "reason": "Thưởng thức bữa trưa với đa dạng món ăn Việt, phù hợp khẩu vị gia đình (ước tính 150k/người)."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2156",
+      "place_name": "Chang's Restaurant",
+      "estimated_cost": 810000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuyên Quang, thuận tiện di chuyển cho gia đình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2799000,
+  "total_estimated_cost": 3110000,
   "notes": [
-   "Lịch trình này ưu tiên các địa điểm yên tĩnh, có cảnh quan đẹp để chụp ảnh và không quá tốn sức di chuyển. Các bữa ăn được chọn tại những nhà hàng có không gian thoải mái, phù hợp cho gia đình có trẻ nhỏ. Tổng chi phí ước tính nằm trong ngân sách cho phép. Nên kiểm tra giờ mở cửa và đặt bàn trước tại các nhà hàng nếu đi vào cuối tuần."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

@@ -4,49 +4,25 @@
  "seconds": 5.7,
  "itinerary": {
   "title": "Hành trình khám phá Thái Nguyên 3 ngày",
-  "summary": "Chuyến đi 3 ngày 2 đêm tại Thái Nguyên dành cho nhóm bạn yêu thích leo núi, trekking và chụp ảnh, với ngân sách khoảng 3.600.000 VNĐ. Lịch trình kết hợp khám phá thiên nhiên hùng vĩ và trải nghiệm văn hóa địa phương.",
+  "summary": "Lịch trình 3 ngày khám phá Thái Nguyên (Huyện Võ Nhai, Thành phố Sông Công, Huyện Đại Từ) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm leo núi, trekking, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá vẻ đẹp thiên nhiên Đại Từ",
+    "theme": "Hành trình tham quan Hang Phượng Hoàng, Suối Mỏ Gà – Trại ngựa Bá Vân",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "12:00",
-      "place_id": "VNT-DEST-539",
-      "place_name": "Thắng cảnh hồ Núi Cốc",
-      "estimated_cost": 160000,
-      "reason": "Vé vào cổng 2 người lớn x 2 lần x 40.000 VNĐ (ước tính). Chi phí đi lại và chụp ảnh."
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-190",
+      "place_name": "Hang Phượng Hoàng, Suối Mỏ Gà",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan hang động và suối (ước tính cho cả nhóm). Phù hợp cho trekking và khám phá."
      },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-1030",
-      "place_name": "Hồ Vai Miếu",
-      "estimated_cost": 0,
-      "reason": "Điểm tham quan thiên nhiên, không có phí vào cửa. Phù hợp cho trekking và chụp ảnh."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-959",
-      "place_name": "Quán Cá Việt Trì",
-      "estimated_cost": 800000,
-      "reason": "Bữa tối cho 4 người với món ăn đặc sản, giá trung bình 200.000 VNĐ/người."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Chinh phục Thác Nậm Rứt và Hang Phượng Hoàng",
-    "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "12:00",
+      "start_time": "09:25",
+      "end_time": "10:40",
       "place_id": "VNT-DEST-1024",
       "place_name": "Thác Nậm Rứt (Mưa Rơi)",
       "estimated_cost": 40000,
@@ -54,61 +30,139 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:30",
-      "place_id": "VNT-DEST-190",
-      "place_name": "Hang Phượng Hoàng, Suối Mỏ Gà",
-      "estimated_cost": 400000,
-      "reason": "Vé tham quan hang động và suối (ước tính cho cả nhóm). Phù hợp cho trekking và khám phá."
+      "start_time": "12:25",
+      "end_time": "13:25",
+      "place_id": "VNT-REST-959",
+      "place_name": "Quán Cá Việt Trì",
+      "estimated_cost": 360000,
+      "reason": "bữa trưa cho 4 người với món ăn đặc sản, giá trung bình 200.000 VNĐ/người (ước tính)."
      },
      {
-      "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
-      "place_id": "VNT-REST-845",
-      "place_name": "Bánh Mỳ Tràng An",
-      "estimated_cost": 400000,
-      "reason": "Bữa tối nhẹ nhàng hoặc món ăn thay thế, chi phí ước tính 100.000 VNĐ/người."
-     }
-    ]
-   },
-   {
-    "day": 3,
-    "theme": "Trải nghiệm thiên nhiên Sông Công và kết thúc hành trình",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "12:00",
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-1031",
       "place_name": "Trại ngựa Bá Vân",
       "estimated_cost": 600000,
       "reason": "Chi phí tham quan, cưỡi ngựa (ước tính cho cả nhóm). Phù hợp cho chụp ảnh và trải nghiệm."
      },
      {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "14:30",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-932",
       "place_name": "Garlic BBQ Buffet",
-      "estimated_cost": 1000000,
-      "reason": "Bữa trưa buffet cho 4 người, giá trung bình 250.000 VNĐ/người."
+      "estimated_cost": 360000,
+      "reason": "bữa tối buffet cho 4 người, giá trung bình 250.000 VNĐ/người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Thắng cảnh hồ Núi Cốc – Bảo tàng Văn hoá các Dân tộc Việt Nam",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-539",
+      "place_name": "Thắng cảnh hồ Núi Cốc",
+      "estimated_cost": 160000,
+      "reason": "Vé vào cổng 2 người lớn x 2 lần x 40.000 VNĐ (ước tính). Chi phí đi lại và chụp ảnh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-1030",
+      "place_name": "Hồ Vai Miếu",
+      "estimated_cost": 0,
+      "reason": "Điểm tham quan thiên nhiên, không có phí vào cửa. Phù hợp cho trekking và chụp ảnh."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:00",
-      "end_time": "17:00",
+      "start_time": "11:55",
+      "end_time": "12:55",
+      "place_id": "VNT-REST-845",
+      "place_name": "Bánh Mỳ Tràng An",
+      "estimated_cost": 360000,
+      "reason": "bữa trưa nhẹ nhàng hoặc món ăn thay thế, chi phí ước tính 100.000 VNĐ/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-540",
+      "place_name": "Bảo tàng Văn hoá các Dân tộc Việt Nam",
+      "estimated_cost": 120000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Bảo tàng Văn hoá các Dân tộc Việt Nam, phù hợp với hành trình của nhóm bạn (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-945",
+      "place_name": "Nhà Hàng 153 Chim Trời Lẩu Nấm",
+      "estimated_cost": 360000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Thái Nguyên, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Hồ Ghềnh Chè – Làng nhà sàn Thái Hải",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-1028",
       "place_name": "Hồ Ghềnh Chè",
       "estimated_cost": 0,
       "reason": "Điểm tham quan thiên nhiên, không có phí vào cửa. Thích hợp để thư giãn và chụp ảnh trước khi kết thúc chuyến đi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-952",
+      "place_name": "Nhà hàng Minh Hương",
+      "estimated_cost": 360000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Sông Công, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:20",
+      "end_time": "14:35",
+      "place_id": "VNT-DEST-1026",
+      "place_name": "Đồi chè Tân Cương",
+      "estimated_cost": 120000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Đồi chè Tân Cương (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1032",
+      "place_name": "Làng nhà sàn Thái Hải",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Làng nhà sàn Thái Hải, thuận tiện trên lộ trình trong ngày."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-971",
+      "place_name": "Nhà hàng MÓN NGON",
+      "estimated_cost": 360000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Thái Nguyên, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 3400000,
+  "total_estimated_cost": 3600000,
   "notes": [
-   "Ngân sách 3.600.000 VNĐ, tổng chi phí ước tính là 3.400.000 VNĐ, còn dư 200.000 VNĐ cho các chi phí phát sinh. Lịch trình tập trung vào các điểm có thể di chuyển trong ngày và phù hợp với sở thích trekking, leo núi, chụp ảnh. Các bữa ăn và chi phí vé vào cổng đã được ước tính sát với ngân sách. Nên chuẩn bị trang phục phù hợp cho trekking và thời tiết."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

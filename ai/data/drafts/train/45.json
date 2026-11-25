@@ -4,7 +4,7 @@
  "seconds": 15.9,
  "itinerary": {
   "title": "Lịch trình 3 ngày khám phá An Giang cho gia đình",
-  "summary": "Lịch trình 3 ngày 2 đêm tại An Giang, tập trung vào các điểm tham quan biển, chụp ảnh và bảo tàng, phù hợp cho gia đình có trẻ nhỏ với nhịp độ thong thả. Các hoạt động được sắp xếp hợp lý để giảm thiểu thời gian di chuyển và tối ưu hóa trải nghiệm.",
+  "summary": "Lịch trình 3 ngày khám phá An Giang (Thành phố Phú Quốc) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, chụp ảnh, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-694",
       "place_name": "Hòn Thơm",
       "estimated_cost": 1600000,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-883",
       "place_name": "Nhà hàng Cơm Bắc 123",
       "estimated_cost": 800000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-695",
       "place_name": "Hòn Mây Rút",
       "estimated_cost": 0,
@@ -40,7 +40,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-906",
       "place_name": "Nhà hàng Sunset",
       "estimated_cost": 1200000,
@@ -54,8 +54,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-51",
       "place_name": "Nhà tù Phú Quốc",
       "estimated_cost": 0,
@@ -63,8 +63,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-898",
       "place_name": "Nhà hàng Búp",
       "estimated_cost": 1000000,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-456",
       "place_name": "Làng chài Hàm Ninh",
       "estimated_cost": 0,
@@ -82,7 +82,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-896",
       "place_name": "Chuồn Chuồn Bistro & Skybar",
       "estimated_cost": 1200000,
@@ -92,21 +92,21 @@
    },
    {
     "day": 3,
-    "theme": "Văn hóa và thiên nhiên Long Xuyên - Châu Đốc",
+    "theme": "Hành trình tham quan Hòn Một – Vườn Quốc gia Phú Quốc",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-504",
-      "place_name": "Nhà bảo tàng tỉnh An Giang",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-697",
+      "place_name": "Hòn Một",
       "estimated_cost": 0,
-      "reason": "Khám phá lịch sử và văn hóa An Giang qua các hiện vật. Không có vé vào cửa."
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Một."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-904",
       "place_name": "Nhà hàng Thiên Thanh",
       "estimated_cost": 800000,
@@ -114,17 +114,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-233",
-      "place_name": "Cụm di tích núi Sam",
-      "estimated_cost": 0,
-      "reason": "Tham quan các di tích tâm linh và kiến trúc độc đáo. Không có vé vào cửa."
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-326",
+      "place_name": "Vườn Quốc gia Phú Quốc",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Phú Quốc (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-878",
       "place_name": "Nhà hàng Ra Khơi",
       "estimated_cost": 1000000,
@@ -133,9 +133,9 @@
     ]
    }
   ],
-  "total_estimated_cost": 7600000,
+  "total_estimated_cost": 7750000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm thuộc Thành phố Phú Quốc và Thành phố Long Xuyên/Châu Đốc. Ngày 3 sẽ có di chuyển từ Phú Quốc về Long Xuyên/Châu Đốc. Chi phí ước tính không bao gồm chi phí di chuyển giữa các khu vực (ví dụ: vé máy bay/tàu phà từ Phú Quốc về đất liền)."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

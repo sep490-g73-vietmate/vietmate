@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <!-- Trip space header shown above every page of one trip: cover with the destination gradient and a map of the first place,
-     countdown, members, and tabs (bottom bar on phones). Replaces the left menu (supervisor 19/11: the group space must not
-     look like management software). Used by the itinerary, route, members, review, publish, chat, posts, album, suggestions,
-     polls, checklist, expense and group map pages. Owner: Bắc. -->
+     countdown, members, and tabs (bottom bar on phones).
+     Derives draft status directly from @tripSpace.header(tripId) so every page of the same trip shows the exact same tabs,
+     displaying primary tabs upfront and grouping secondary features cleanly inside the non-clipped "⋯ Thêm" menu. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <section class="ts" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
-         more=${active == 'budget' or active == 'route' or active == 'map' or active == 'suggestions' or active == 'review' or active == 'publish'},
-         moments=${active == 'posts' or active == 'album'}">
+         isDraft=${h != null ? h.draft : draft},
+         moments=${active == 'posts' or active == 'album'},
+         more=${active == 'budget' or active == 'review' or active == 'publish' or moments or active == 'polls' or active == 'checklist' or active == 'suggestions' or active == 'map'}">
   <style>
-    .ts { margin: -8px 0 20px; }
+    .ts { margin: 0 0 20px; }
     main > .ts { width: 100%; max-width: 1264px; box-sizing: border-box; margin: 16px auto 4px; padding: 0 16px; align-self: center; }
     main > .ts ~ .vm-container { max-width: 1264px; padding-left: 16px; padding-right: 16px; }
     .vm-container:has(.ts) { max-width: 1264px; padding-left: 16px; padding-right: 16px; }
@@ -40,21 +41,22 @@
     .ts-invite { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px; background: #fff; color: #0f172a;
                  font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
     .ts-invite:hover { transform: translateY(-1px); }
-    .ts-tabs { display: flex; gap: 6px; align-items: center; margin-top: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px; position: sticky;
-               top: var(--vm-header-h); z-index: 30; background: var(--vm-bg, #f8fafc); }
-    .ts-tabs::-webkit-scrollbar { display: none; }
-    .ts-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; color: #334155; font-weight: 600;
-              font-size: 14px; text-decoration: none; white-space: nowrap; background: #fff; border: 1px solid #e2e8f0; }
+    /* IMPORTANT: overflow must stay visible so the "⋯ Thêm" dropdown menu is never clipped */
+    .ts-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; overflow: visible !important; padding: 4px 0; position: sticky;
+               top: var(--vm-header-h); z-index: 45; background: var(--vm-bg, #f8fafc); }
+    .ts-tab { display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; color: #334155; font-weight: 600;
+              font-size: 13.5px; text-decoration: none; white-space: nowrap; background: #fff; border: 1px solid #e2e8f0; transition: all .15s; }
     .ts-tab:hover { border-color: #93c5fd; color: #1d4ed8; }
     .ts-tab.on { background: #0f172a; border-color: #0f172a; color: #fff; }
     .ts-tab .vm-ic { width: 17px; height: 17px; }
     .ts-more { position: relative; }
-    .ts-more summary { list-style: none; cursor: pointer; }
+    .ts-more summary { list-style: none; cursor: pointer; user-select: none; }
     .ts-more summary::-webkit-details-marker { display: none; }
-    .ts-more__menu { position: absolute; right: 0; top: calc(100% + 8px); background: #fff; border-radius: 16px; padding: 8px; min-width: 220px;
-                     box-shadow: 0 18px 40px rgba(15,23,42,.18); z-index: 60; display: grid; gap: 2px; }
-    .ts-more__menu a { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; color: #0f172a; text-decoration: none; font-size: 14px; }
-    .ts-more__menu a:hover, .ts-more__menu a.on { background: #eff6ff; color: #1d4ed8; }
+    .ts-more[open] > summary.ts-tab:not(.on) { border-color: #2563eb; color: #1d4ed8; background: #eff6ff; }
+    .ts-more__menu { position: absolute; left: 0; right: auto; top: calc(100% + 8px); background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 8px; min-width: 245px;
+                     box-shadow: 0 18px 40px rgba(15,23,42,.18); z-index: 120; display: grid; gap: 2px; }
+    .ts-more__menu a { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; color: #0f172a; text-decoration: none; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+    .ts-more__menu a:hover, .ts-more__menu a.on { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
     .ts-sub { display: flex; gap: 4px; margin-top: 12px; background: #fff; border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px; width: fit-content; }
     .ts-sub a { padding: 7px 16px; border-radius: 999px; text-decoration: none; color: #475569; font-weight: 600; font-size: 13.5px; }
     .ts-sub a.on { background: #ff7a59; color: #fff; }
@@ -107,28 +109,29 @@
   </div>
   </th:block>
 
-  <!-- tabs (computer) -->
+  <!-- Primary tabs upfront + "⋯ Thêm" dropdown for secondary features (consistent across all trip pages) -->
   <nav class="ts-tabs" data-swap-nav aria-label="Không gian chuyến đi">
     <a class="ts-tab" th:href="@{/itineraries/{id}(id=${tripId})}" th:classappend="${active == 'itinerary'} ? 'on'"><span class="vm-ic vm-ic--calendar"></span>Lịch trình</a>
-    <th:block th:unless="${draft}">
+    <a class="ts-tab" th:href="@{/itineraries/{id}/route(id=${tripId})}" th:classappend="${active == 'route'} ? 'on'"><span class="vm-ic vm-ic--route"></span>Lộ trình &amp; Bản đồ</a>
+    <th:block th:unless="${isDraft}">
       <a class="ts-tab" th:href="@{/trips/{id}/group/chat(id=${tripId})}" th:classappend="${active == 'chat'} ? 'on'"><span class="vm-ic vm-ic--chat"></span>Chat nhóm</a>
-      <a class="ts-tab" th:href="@{/trips/{id}/posts(id=${tripId})}" th:classappend="${moments} ? 'on'"><span class="vm-ic vm-ic--image"></span>Khoảnh khắc</a>
       <a class="ts-tab" th:href="@{/trips/{id}/group/expenses(id=${tripId})}" th:classappend="${active == 'expenses'} ? 'on'"><span class="vm-ic vm-ic--wallet"></span>Chi tiêu</a>
-      <a class="ts-tab" th:href="@{/trips/{id}/group/polls(id=${tripId})}" th:classappend="${active == 'polls'} ? 'on'"><span class="vm-ic vm-ic--poll"></span>Bình chọn</a>
-      <a class="ts-tab" th:href="@{/trips/{id}/group/checklist(id=${tripId})}" th:classappend="${active == 'checklist'} ? 'on'"><span class="vm-ic vm-ic--list"></span>Đồ mang theo</a>
     </th:block>
     <a class="ts-tab" th:href="@{/trips/{id}/members(id=${tripId})}" th:classappend="${active == 'members'} ? 'on'"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
+
     <details class="ts-more">
-      <summary class="ts-tab" th:classappend="${more} ? 'on'">⋯ Thêm</summary>
+      <summary class="ts-tab" th:classappend="${more} ? 'on'">⋯ Thêm ▾</summary>
       <div class="ts-more__menu">
         <a th:href="@{/trips/{id}/budget(id=${tripId})}" th:classappend="${active == 'budget'} ? 'on'"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
-        <a th:href="@{/itineraries/{id}/route(id=${tripId})}" th:classappend="${active == 'route'} ? 'on'"><span class="vm-ic vm-ic--route"></span>Lộ trình</a>
         <a th:href="@{/trips/{id}/review(id=${tripId})}" th:classappend="${active == 'review'} ? 'on'"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
-        <th:block th:unless="${draft}">
-          <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}" th:classappend="${active == 'suggestions'} ? 'on'"><span class="vm-ic vm-ic--idea"></span>Gợi ý hoạt động</a>
-          <a th:href="@{/trips/{id}/group/map(id=${tripId})}" th:classappend="${active == 'map'} ? 'on'"><span class="vm-ic vm-ic--pin"></span>Bản đồ nhóm</a>
-        </th:block>
         <a th:href="@{/trips/{id}/publish(id=${tripId})}" th:classappend="${active == 'publish'} ? 'on'"><span class="vm-ic vm-ic--users"></span>Công khai tìm bạn đồng hành</a>
+        <th:block th:unless="${isDraft}">
+          <a th:href="@{/trips/{id}/posts(id=${tripId})}" th:classappend="${moments} ? 'on'"><span class="vm-ic vm-ic--image"></span>Khoảnh khắc &amp; Album</a>
+          <a th:href="@{/trips/{id}/group/polls(id=${tripId})}" th:classappend="${active == 'polls'} ? 'on'"><span class="vm-ic vm-ic--poll"></span>Bình chọn nhóm</a>
+          <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}" th:classappend="${active == 'checklist'} ? 'on'"><span class="vm-ic vm-ic--list"></span>Đồ mang theo &amp; ghi chú</a>
+          <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}" th:classappend="${active == 'suggestions'} ? 'on'"><span class="vm-ic vm-ic--idea"></span>Gợi ý hoạt động</a>
+          <a th:href="@{/trips/{id}/group/map(id=${tripId})}" th:classappend="${active == 'map'} ? 'on'"><span class="vm-ic vm-ic--pin"></span>Bản đồ nhóm trực tiếp</a>
+        </th:block>
       </div>
     </details>
   </nav>
@@ -142,29 +145,39 @@
   <!-- bottom bar (phones) -->
   <nav class="ts-bar" aria-label="Không gian chuyến đi">
     <a th:href="@{/itineraries/{id}(id=${tripId})}" th:classappend="${active == 'itinerary'} ? 'on'"><span class="vm-ic vm-ic--calendar"></span>Lịch trình</a>
-    <th:block th:unless="${draft}">
+    <a th:href="@{/itineraries/{id}/route(id=${tripId})}" th:classappend="${active == 'route'} ? 'on'"><span class="vm-ic vm-ic--route"></span>Lộ trình</a>
+    <th:block th:unless="${isDraft}">
       <a th:href="@{/trips/{id}/group/chat(id=${tripId})}" th:classappend="${active == 'chat'} ? 'on'"><span class="vm-ic vm-ic--chat"></span>Chat</a>
-      <a th:href="@{/trips/{id}/posts(id=${tripId})}" th:classappend="${moments} ? 'on'"><span class="vm-ic vm-ic--image"></span>Khoảnh khắc</a>
       <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}" th:classappend="${active == 'expenses'} ? 'on'"><span class="vm-ic vm-ic--wallet"></span>Chi tiêu</a>
     </th:block>
-    <a th:if="${draft}" th:href="@{/trips/{id}/members(id=${tripId})}" th:classappend="${active == 'members'} ? 'on'"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
-    <details class="ts-more" th:classappend="${more or active == 'polls' or active == 'checklist' or (active == 'members' and !draft)} ? 'on'">
+    <a th:if="${isDraft}" th:href="@{/trips/{id}/members(id=${tripId})}" th:classappend="${active == 'members'} ? 'on'"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
+    <details class="ts-more" th:classappend="${more or (active == 'members' and !isDraft)} ? 'on'">
       <summary><span class="vm-ic vm-ic--list"></span>Thêm</summary>
       <div class="ts-more__menu">
-        <th:block th:unless="${draft}">
+        <a th:unless="${isDraft}" th:href="@{/trips/{id}/members(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
+        <a th:href="@{/trips/{id}/budget(id=${tripId})}"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
+        <a th:href="@{/trips/{id}/review(id=${tripId})}"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
+        <a th:href="@{/trips/{id}/publish(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Công khai tìm bạn đồng hành</a>
+        <th:block th:unless="${isDraft}">
+          <a th:href="@{/trips/{id}/posts(id=${tripId})}"><span class="vm-ic vm-ic--image"></span>Khoảnh khắc &amp; Album</a>
           <a th:href="@{/trips/{id}/group/polls(id=${tripId})}"><span class="vm-ic vm-ic--poll"></span>Bình chọn</a>
           <a th:href="@{/trips/{id}/group/checklist(id=${tripId})}"><span class="vm-ic vm-ic--list"></span>Đồ mang theo &amp; ghi chú</a>
-          <a th:href="@{/trips/{id}/members(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
           <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}"><span class="vm-ic vm-ic--idea"></span>Gợi ý hoạt động</a>
           <a th:href="@{/trips/{id}/group/map(id=${tripId})}"><span class="vm-ic vm-ic--pin"></span>Bản đồ nhóm</a>
         </th:block>
-        <a th:href="@{/trips/{id}/budget(id=${tripId})}"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
-        <a th:href="@{/itineraries/{id}/route(id=${tripId})}"><span class="vm-ic vm-ic--route"></span>Lộ trình</a>
-        <a th:href="@{/trips/{id}/review(id=${tripId})}"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
-        <a th:href="@{/trips/{id}/publish(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Công khai tìm bạn đồng hành</a>
       </div>
     </details>
   </nav>
+
+  <script>
+    (function () {
+      document.addEventListener('click', function (e) {
+        document.querySelectorAll('.ts-more[open]').forEach(function (det) {
+          if (!det.contains(e.target)) { det.open = false; }
+        });
+      });
+    })();
+  </script>
 </section>
 </body>
 </html>

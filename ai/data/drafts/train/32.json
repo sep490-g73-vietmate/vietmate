@@ -4,16 +4,25 @@
  "seconds": 8.5,
  "itinerary": {
   "title": "Hành trình khám phá Quảng Trị 3 ngày: Lịch sử và làng nghề",
-  "summary": "Chuyến đi 3 ngày 2 đêm tại Quảng Trị, tập trung vào các di tích lịch sử hào hùng và trải nghiệm văn hóa làng nghề truyền thống, phù hợp cho bố mẹ lớn tuổi với lịch trình nhẹ nhàng, không di chuyển quá nhiều giữa các khu vực. Tổng chi phí ước tính dưới 13.5 triệu VND.",
+  "summary": "Lịch trình 3 ngày khám phá Quảng Trị (Quảng Trị, Triệu Phong, Nam Đông Hà) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm lịch sử, làng nghề kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Về nguồn: Dấu ấn lịch sử Vĩ tuyến 17",
+    "theme": "Hành trình tham quan Bãi biển Cửa Tùng – Thành cổ Quảng Trị",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-136",
+      "place_name": "Bãi biển Cửa Tùng",
+      "estimated_cost": 0,
+      "reason": "Tham quan, nghỉ ngơi tại bãi biển, không mất phí vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "10:45",
       "place_id": "VNT-DEST-272",
       "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
       "estimated_cost": 0,
@@ -21,26 +30,26 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-70",
-      "place_name": "Nhà hàng LỬA VIỆT",
-      "estimated_cost": 1000000,
-      "reason": "Bữa trưa với ẩm thực đồng quê, ước tính 300.000 - 400.000 VND/người."
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-71",
+      "place_name": "Nhà Hàng Lộc Hương",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-443",
-      "place_name": "Địa đạo Vịnh Mốc",
-      "estimated_cost": 0,
-      "reason": "Tham quan di tích lịch sử, không mất phí vào cửa."
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-177",
+      "place_name": "Thành cổ Quảng Trị",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Thành cổ Quảng Trị, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-59",
       "place_name": "Nhà hàng Đồng Nội",
       "estimated_cost": 900000,
@@ -55,7 +64,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-78",
       "place_name": "Nghĩa trang liệt sĩ Trường Sơn",
       "estimated_cost": 0,
@@ -63,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2558",
       "place_name": "Nhà hàng Ý Hằng",
       "estimated_cost": 900000,
@@ -72,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-966",
       "place_name": "Làng cổ Bích La",
       "estimated_cost": 0,
@@ -82,7 +91,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-70",
       "place_name": "Nhà hàng LỬA VIỆT",
       "estimated_cost": 1000000,
@@ -92,32 +101,59 @@
    },
    {
     "day": 3,
-    "theme": "Biển xanh và kết thúc hành trình",
+    "theme": "Hành trình tham quan Địa đạo Vịnh Mốc – Thánh địa La Vang",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-136",
-      "place_name": "Bãi biển Cửa Tùng",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-443",
+      "place_name": "Địa đạo Vịnh Mốc",
       "estimated_cost": 0,
-      "reason": "Tham quan, nghỉ ngơi tại bãi biển, không mất phí vào cửa."
+      "reason": "Tham quan di tích lịch sử, không mất phí vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:15",
+      "place_id": "VNT-DEST-963",
+      "place_name": "Bãi biển Cửa Việt",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Cửa Việt."
      },
      {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-82",
+      "place_name": "Sachi Japanese Restaurant",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-970",
+      "place_name": "Thánh địa La Vang",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Thánh địa La Vang, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-2558",
       "place_name": "Nhà hàng Ý Hằng",
       "estimated_cost": 900000,
-      "reason": "Bữa trưa trước khi khởi hành về, ước tính 300.000 VND/người."
+      "reason": "bữa tối với các món ăn địa phương, ước tính 300.000 VND/người."
      }
     ]
    }
   ],
-  "total_estimated_cost": 4700000,
+  "total_estimated_cost": 5950000,
   "notes": [
-   "Lịch trình này tập trung vào các di tích lịch sử và làng nghề, phù hợp với yêu cầu của khách hàng về việc đưa bố mẹ lớn tuổi đi cùng. Các địa điểm được sắp xếp theo khu vực địa lý để hạn chế di chuyển. Chi phí ước tính cho các bữa ăn có thể điều chỉnh tùy theo lựa chọn món ăn."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

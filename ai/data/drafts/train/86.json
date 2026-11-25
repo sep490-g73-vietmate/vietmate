@@ -4,78 +4,114 @@
  "seconds": 7.1,
  "itinerary": {
   "title": "Hành trình khám phá Đắk Lắk",
-  "summary": "Chuyến đi 2 ngày 1 đêm khám phá văn hóa và lịch sử Đắk Lắk, tập trung vào các bảo tàng và di tích lịch sử, với ngân sách khoảng 1.4 triệu đồng cho 1 người.",
+  "summary": "Lịch trình 2 ngày khám phá Đắk Lắk (Huyện Tuy An, Thành phố Tuy Hoà) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Dấu ấn lịch sử và văn hóa Buôn Ma Thuột",
+    "theme": "Hành trình tham quan Không gian trưng bày Quảng Đức Xưa – Bảo tàng Phú Yên",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1060",
-      "place_name": "Bảo tàng Đắk Lắk",
-      "estimated_cost": 40000,
-      "reason": "Vé tham quan bảo tàng (ước tính 40.000 VND/người)."
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-911",
+      "place_name": "Không gian trưng bày Quảng Đức Xưa",
+      "estimated_cost": 50000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Không gian trưng bày Quảng Đức Xưa, thuận tiện trên lộ trình trong ngày (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-617",
+      "place_name": "Hòn Yến",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Yến."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-32",
-      "place_name": "Nhà đày Buôn Ma Thuột",
-      "estimated_cost": 20000,
-      "reason": "Vé tham quan di tích lịch sử (ước tính 20.000 VND/người)."
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-1725",
+      "place_name": "Cơm gà Tuyết Nhung",
+      "estimated_cost": 150000,
+      "reason": "Chi phí bữa trưa tại nhà hàng (ước tính 150.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-908",
+      "place_name": "Bảo tàng Phú Yên",
+      "estimated_cost": 50000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Phú Yên, thuận tiện trên lộ trình trong ngày (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-1725",
-      "place_name": "Cơm gà Tuyết Nhung",
-      "estimated_cost": 150000,
-      "reason": "Chi phí bữa tối tại nhà hàng (ước tính 150.000 VND/người)."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Di sản văn hóa và kiến trúc tâm linh",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1061",
-      "place_name": "Đình Lạc Giao",
-      "estimated_cost": 0,
-      "reason": "Tham quan miễn phí di tích lịch sử."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-80",
-      "place_name": "Chùa Khải Đoan",
-      "estimated_cost": 0,
-      "reason": "Tham quan miễn phí chùa."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1722",
       "place_name": "MintYum BBQ",
       "estimated_cost": 200000,
       "reason": "Chi phí bữa tối tại nhà hàng (ước tính 200.000 VND/người)."
      }
     ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Đầm Ô Loan – Hòn Chùa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-468",
+      "place_name": "Đầm Ô Loan",
+      "estimated_cost": 50000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đầm Ô Loan (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-910",
+      "place_name": "Hòn lao Mái Nhà",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn lao Mái Nhà."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-1749",
+      "place_name": "Nhà Hàng Hoàng Gia",
+      "estimated_cost": 210000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-909",
+      "place_name": "Hòn Chùa",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Chùa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1762",
+      "place_name": "Diễm Huỳnh Restaurant",
+      "estimated_cost": 250000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
    }
   ],
-  "total_estimated_cost": 410000,
+  "total_estimated_cost": 960000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm tham quan văn hóa và lịch sử, ưu tiên các bảo tàng theo yêu cầu. Chi phí ước tính chưa bao gồm vé máy bay, khách sạn và các chi phí cá nhân khác. Các nhà hàng được chọn dựa trên các lựa chọn có sẵn gần khu vực tham quan và phù hợp với ngân sách. Cần kiểm tra lại giờ mở cửa của các địa điểm trước khi đến."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

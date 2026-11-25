@@ -1,0 +1,109 @@
+{
+ "scenario_id": 566,
+ "model": "ground-truth/MIA.vn",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 6,
+ "source_url": "https://mia.vn/cam-nang-du-lich/vinh-ha-long-tac-pham-nghe-thuat-cua-thien-nhien-3547",
+ "itinerary": {
+  "title": "Du lịch Vịnh Hạ Long (Quảng Ninh)",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Ninh (Thành phố Hạ Long, Thành phố Cẩm Phả) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, thiên nhiên, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Chợ Hạ Long 1 – Trung tâm Khoáng nóng Địa chất",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1116",
+      "place_name": "Chợ Hạ Long 1",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Chợ Hạ Long 1."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-653",
+      "place_name": "Nhà hàng Xưa và Nay",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cẩm Phả, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1154",
+      "place_name": "Trung tâm Khoáng nóng Địa chất",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trung tâm Khoáng nóng Địa chất (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-648",
+      "place_name": "Thai BBQ Buffet",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cẩm Phả, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Công viên Hạ Long – Thiên đường hoa Quảng La",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1114",
+      "place_name": "Công viên Hạ Long",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Công viên Hạ Long."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-592",
+      "place_name": "Nhà hàng Hạ Long Wonder",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hạ Long, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1125",
+      "place_name": "Thiên đường hoa Quảng La",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Thiên đường hoa Quảng La (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-645",
+      "place_name": "Nhà hàng Phù Đổng Hạ Long",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hạ Long, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4500000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/vinh-ha-long-tac-pham-nghe-thuat-cua-thien-nhien-3547"
+ }
+}

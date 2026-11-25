@@ -1,5 +1,7 @@
 package com.vietmate.itinerary.controller;
 
+import com.vietmate.ai.dto.AiItineraryRatingForm;
+import com.vietmate.ai.service.AiCoinService;
 import com.vietmate.ai.service.FeasibilityService;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
@@ -41,6 +43,7 @@ public class ItineraryController {
     private final ItineraryService itineraryService;
     private final CurrentUserService currentUserService;
     private FeasibilityService feasibilityService;
+    private AiCoinService aiCoinService;
 
     public ItineraryController(ItineraryService itineraryService, CurrentUserService currentUserService) {
         this.itineraryService = itineraryService;
@@ -50,6 +53,11 @@ public class ItineraryController {
     @Autowired(required = false)
     public void setFeasibilityService(FeasibilityService feasibilityService) {
         this.feasibilityService = feasibilityService;
+    }
+
+    @Autowired(required = false)
+    public void setAiCoinService(AiCoinService aiCoinService) {
+        this.aiCoinService = aiCoinService;
     }
 
     @GetMapping
@@ -98,6 +106,14 @@ public class ItineraryController {
                 model.addAttribute("feasibility", feasibilityService.latestOrCheck(id, userId).orElse(null));
             } catch (Exception ignored) {
                 // Keep itinerary view working even if trip isn't persisted in mock tests
+            }
+        }
+        if (aiCoinService != null) {
+            try {
+                model.addAttribute("canRateAiTrip", aiCoinService.canRateAiTrip(userId, id));
+                model.addAttribute("existingAiRating", aiCoinService.findItineraryRating(userId, id).orElse(null));
+                model.addAttribute("aiRatingForm", new AiItineraryRatingForm());
+            } catch (Exception ignored) {
             }
         }
         model.addAttribute("activityForm", new ActivityForm());

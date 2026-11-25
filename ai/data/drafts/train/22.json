@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "09:30",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-721",
       "place_name": "Văn Miếu Hưng Yên",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "09:30",
-      "end_time": "11:30",
+      "start_time": "09:20",
+      "end_time": "10:35",
       "place_id": "VNT-DEST-100",
       "place_name": "Phố Hiến",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:00",
+      "start_time": "12:50",
+      "end_time": "13:55",
       "place_id": "VNT-DEST-708",
       "place_name": "Chùa Chuông",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "15:00",
-      "end_time": "16:30",
+      "start_time": "14:15",
+      "end_time": "15:20",
       "place_id": "VNT-DEST-713",
       "place_name": "Đền Thiên Hậu",
       "estimated_cost": 0,
@@ -57,8 +57,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:30",
-      "end_time": "18:00",
+      "start_time": "15:40",
+      "end_time": "16:45",
       "place_id": "VNT-DEST-728",
       "place_name": "Hồ Bán Nguyệt",
       "estimated_cost": 0,
@@ -66,7 +66,7 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-298",
       "place_name": "Nhà hàng Linh Beer",

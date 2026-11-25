@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-706",
       "place_name": "Hang Chiều",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:30",
       "place_id": "VNT-REST-2345",
       "place_name": "Quán 3 chị em",
       "estimated_cost": 400000,
@@ -31,16 +31,16 @@
      {
       "session": "AFTERNOON",
       "start_time": "13:00",
-      "end_time": "17:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-319",
       "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
       "estimated_cost": 0,
       "reason": "Tiếp tục khám phá hang động và di tích lịch sử. Miễn phí vé vào cửa (ước tính)."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "19:00",
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-685",
       "place_name": "Thung lũng Mai Châu",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-2371",
       "place_name": "Lẩu nướng Hải Cẩm",
       "estimated_cost": 450000,
@@ -64,7 +64,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-704",
       "place_name": "Đền Bồng Lai",
       "estimated_cost": 0,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:30",
       "place_id": "VNT-REST-2349",
       "place_name": "Nhà hàng Thuấn Mơ",
       "estimated_cost": 400000,
@@ -82,7 +82,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "13:00",
-      "end_time": "16:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-336",
       "place_name": "Động Thác Bờ",
       "estimated_cost": 0,
@@ -90,8 +90,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "18:00",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-675",
       "place_name": "Đèo Đá Trắng",
       "estimated_cost": 0,
@@ -99,7 +99,7 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-2352",
       "place_name": "Cá nướng đồ",

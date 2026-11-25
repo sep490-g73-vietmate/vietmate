@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-556",
       "place_name": "Bảo tàng Mỹ thuật Việt Nam",
       "estimated_cost": 150000,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1630",
       "place_name": "Nhà hàng Salmonoid",
       "estimated_cost": 1500000,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "13:15",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-561",
       "place_name": "Bảo tàng Hồ Chí Minh",
       "estimated_cost": 90000,
       "reason": "Tham quan, tìm hiểu về cuộc đời và sự nghiệp của Chủ tịch Hồ Chí Minh. Giá vé 3 người x 30,000 VND/người."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "18:00",
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:35",
       "place_id": "VNT-DEST-54",
       "place_name": "Chùa Một Cột",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:45",
       "place_id": "VNT-REST-176",
       "place_name": "Nhà hàng GimBab Hàn Quốc",
       "estimated_cost": 900000,

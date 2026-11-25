@@ -4,78 +4,114 @@
  "seconds": 14.5,
  "itinerary": {
   "title": "Hành trình khám phá Tuyên Quang 2 ngày cho gia đình",
-  "summary": "Chuyến đi 2 ngày khám phá các di tích lịch sử và cảnh quan thiên nhiên Tuyên Quang, phù hợp với gia đình có người lớn tuổi, ngân sách tiết kiệm và lịch trình thoải mái.",
+  "summary": "Lịch trình 2 ngày khám phá Tuyên Quang (Huyện Sơn Dương, Thành phố Tuyên Quang) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm lịch sử, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Tìm về cội nguồn và khám phá thiên nhiên Na Hang",
+    "theme": "Hành trình tham quan Lán Nà Nưa – Bảo tàng tỉnh Tuyên Quang",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-985",
       "place_name": "Lán Nà Nưa",
       "estimated_cost": 0,
       "reason": "Tham quan di tích lịch sử gắn liền với Chủ tịch Hồ Chí Minh."
      },
      {
-      "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
       "place_id": "VNT-DEST-512",
       "place_name": "Khu di tích lịch sử Tân Trào",
       "estimated_cost": 0,
       "reason": "Tìm hiểu về lịch sử cách mạng Việt Nam tại một trong những cái nôi của cách mạng."
      },
      {
+      "session": "AFTERNOON",
+      "start_time": "11:55",
+      "end_time": "13:10",
+      "place_id": "VNT-REST-2152",
+      "place_name": "Nhà hàng ẩm thực Việt",
+      "estimated_cost": 230000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Tuyên Quang, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 90000,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Bảo tàng tỉnh Tuyên Quang (ước tính)."
+     },
+     {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1864",
-      "place_name": "Nhà hàng Hải Hiền",
-      "estimated_cost": 450000,
-      "reason": "Thưởng thức bữa tối với các món ăn địa phương, chi phí ước tính cho 3 người."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2155",
+      "place_name": "Hẻm Quán - Tuyên Quang",
+      "estimated_cost": 290000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuyên Quang, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Chiêm ngưỡng vẻ đẹp hồ Na Hang và các di tích tâm linh",
+    "theme": "Hành trình tham quan Lán hang Bòng – Thành cổ Tuyên Quang",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-999",
-      "place_name": "Đền Pác Tạ",
-      "estimated_cost": 0,
-      "reason": "Tham quan đền Pác Tạ, một điểm du lịch tâm linh trong khu vực hồ Na Hang."
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-534",
+      "place_name": "Lán hang Bòng",
+      "estimated_cost": 90000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Lán hang Bòng, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-535",
+      "place_name": "Cây đa Tân Trào",
+      "estimated_cost": 90000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Cây đa Tân Trào, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-123",
-      "place_name": "Thác Mơ",
-      "estimated_cost": 0,
-      "reason": "Chiêm ngưỡng vẻ đẹp hùng vĩ của Thác Mơ, nằm trong khu bảo tồn thiên nhiên Na Hang."
+      "start_time": "11:55",
+      "end_time": "13:10",
+      "place_id": "VNT-REST-2154",
+      "place_name": "Nhà hàng Tràng An",
+      "estimated_cost": 230000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Tuyên Quang, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 90000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Thành cổ Tuyên Quang, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1860",
-      "place_name": "Nhà hàng Lâm Tùng",
-      "estimated_cost": 450000,
-      "reason": "Thưởng thức bữa tối với các món ăn địa phương, chi phí ước tính cho 3 người."
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2156",
+      "place_name": "Chang's Restaurant",
+      "estimated_cost": 290000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuyên Quang, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 900000,
+  "total_estimated_cost": 1400000,
   "notes": [
-   "Lịch trình tập trung vào các điểm di tích lịch sử và cảnh quan thiên nhiên tại Tuyên Quang, chủ yếu ở khu vực Huyện Sơn Dương và Huyện Na Hang để giảm thiểu thời gian di chuyển. Nên di chuyển bằng phương tiện cá nhân hoặc thuê xe để thuận tiện. Các nhà hàng được chọn có mức giá hợp lý, phù hợp với ngân sách. Cần kiểm tra lại giờ mở cửa của các điểm tham quan trước khi đi."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

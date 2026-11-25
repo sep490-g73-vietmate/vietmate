@@ -4,7 +4,7 @@
  "seconds": 14.0,
  "itinerary": {
   "title": "Lịch trình du lịch Tây Ninh 2 ngày: Khám phá thiên nhiên và văn hóa",
-  "summary": "Chuyến đi 2 ngày tại Tây Ninh sẽ đưa gia đình bạn khám phá vẻ đẹp hùng vĩ của Núi Bà Đen, tìm hiểu làng nghề truyền thống và thưởng thức ẩm thực địa phương. Lịch trình được thiết kế thong thả, phù hợp cho gia đình có trẻ nhỏ và ngân sách cao.",
+  "summary": "Lịch trình 2 ngày khám phá Tây Ninh (Trưng Nữ Vương) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm làng nghề, leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-99",
       "place_name": "Núi Bà Đen",
       "estimated_cost": 2000000,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-264",
       "place_name": "Nhà hàng HOÀNG GIA",
       "estimated_cost": 1000000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-526",
       "place_name": "Toà thánh Cao Đài Tây Ninh",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-701",
       "place_name": "Hải sản Bờ Kè",
       "estimated_cost": 1200000,
@@ -50,50 +50,50 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá thiên nhiên và làng nghề truyền thống",
+    "theme": "Hành trình tham quan Di tích lịch sử văn hóa chiến thắng Tua Hai – Khu du lịch Ma Thiên Lãnh",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-1100",
-      "place_name": "Khu du lịch làng cổ Phước Lộc Thọ",
-      "estimated_cost": 800000,
-      "reason": "Tham quan các kiến trúc cổ, tìm hiểu văn hóa làng nghề. Chi phí vé vào cổng và các hoạt động tại làng cổ. Điều chỉnh giờ kết thúc để phù hợp với buổi sáng. Tập trung vào khu vực Huyện Đức Hòa."
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1081",
+      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Di tích lịch sử văn hóa chiến thắng Tua Hai (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-414",
-      "place_name": "Nhà hàng Nhật Nguyệt",
-      "estimated_cost": 800000,
-      "reason": "Nhà hàng sân vườn với không gian thư thái và món ăn đồng quê, nằm trong khu vực Huyện Đức Hòa. (ước tính)"
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-264",
+      "place_name": "Nhà hàng HOÀNG GIA",
+      "estimated_cost": 1000000,
+      "reason": "Nhà hàng với đa dạng món ăn, phù hợp cho gia đình. (ước tính)"
      },
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-29",
-      "place_name": "Cụm di tích Bình Tả",
-      "estimated_cost": 0,
-      "reason": "Tham quan cụm di tích lịch sử, nằm gần khu vực Huyện Đức Hòa. Miễn phí vé vào cổng."
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1083",
+      "place_name": "Khu du lịch Ma Thiên Lãnh",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Ma Thiên Lãnh (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-409",
-      "place_name": "Nhà hàng Hương Lúa",
-      "estimated_cost": 1000000,
-      "reason": "Thưởng thức ẩm thực sinh thái miền Tây. Lựa chọn nhà hàng trong khu vực gần Huyện Đức Hòa (Huyện Cần Đước) để giảm thời gian di chuyển. (ước tính)"
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức hải sản tươi ngon với không gian thoáng mát. (ước tính)"
      }
     ]
    }
   ],
-  "total_estimated_cost": 6800000,
+  "total_estimated_cost": 6700000,
   "notes": [
-   "Lịch trình được thiết kế thong thả, ưu tiên trải nghiệm và nghỉ ngơi cho gia đình có trẻ nhỏ. Chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn cá nhân và thời điểm du lịch. Nên đặt trước các dịch vụ ăn uống để đảm bảo chỗ. Ngày 2 đã được điều chỉnh để tập trung vào khu vực Huyện Đức Hòa và Huyện Cần Đước để giảm thiểu di chuyển."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

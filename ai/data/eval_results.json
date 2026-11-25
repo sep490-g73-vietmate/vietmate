@@ -70,5 +70,41 @@
     1
    ]
   ]
+ },
+ {
+  "file": "predictions_finetuned_v2.jsonl",
+  "n": 60,
+  "valid_json": 1.0,
+  "no_error": 0.23333333333333334,
+  "invented_place": 0.03333333333333333,
+  "over_budget": 0.18333333333333332,
+  "median_s": 67.4,
+  "p90_s": 90.6,
+  "top_errors": [
+   [
+    "moves",
+    66
+   ],
+   [
+    "total_estimated_cost",
+    13
+   ],
+   [
+    "visited",
+    9
+   ],
+   [
+    "'Phố",
+    3
+   ],
+   [
+    "not",
+    2
+   ],
+   [
+    "6300000",
+    2
+   ]
+  ]
  }
 ]

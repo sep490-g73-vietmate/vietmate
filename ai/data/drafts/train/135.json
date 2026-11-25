@@ -4,91 +4,43 @@
  "seconds": 24.1,
  "itinerary": {
   "title": "Hành trình Khám phá Đà Nẵng: Văn hóa, Thiên nhiên và Ẩm thực",
-  "summary": "Chuyến đi 3 ngày 2 đêm tại Đà Nẵng dành cho cặp đôi, kết hợp khám phá vẻ đẹp thiên nhiên, tìm hiểu văn hóa địa phương và thưởng thức ẩm thực đặc sắc. Lịch trình được thiết kế vừa phải, ưu tiên các địa điểm gần nhau để tiết kiệm thời gian di chuyển và tối ưu trải nghiệm. Ngân sách dự kiến 1.800.000 VND cho 2 người.",
+  "summary": "Lịch trình 3 ngày khám phá Đà Nẵng (Quận Ngũ Hành Sơn, Thành phố Hội An, Quận Hải Châu) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm chụp ảnh, văn hóa, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá Văn hóa và Lịch sử Chăm",
+    "theme": "Hành trình tham quan Làng đá mỹ nghệ Non Nước – Rừng dừa Bảy Mẫu",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-208",
-      "place_name": "Bảo tàng điêu khắc Chămpa",
-      "estimated_cost": 120000,
-      "reason": "Vé tham quan bảo tàng cho 2 người (60.000/người). Tìm hiểu về văn hóa Chăm."
-     },
-     {
-      "place_id": "VNT-DEST-325",
-      "place_name": "Cảng cá - Chợ cá Thuận Phước",
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "estimated_cost": 0,
-      "reason": "Tham quan cảng cá và ngắm cảnh nhộn nhịp ven sông Hàn (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2026",
-      "place_name": "Waterfront Danang Restaurant & Bar",
-      "estimated_cost": 400000,
-      "reason": "Bữa tối lãng mạn bên sông Hàn, chi phí ước tính cho 2 người dựa trên price_range, giảm chi phí để phù hợp ngân sách."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Thiên nhiên và Nghệ thuật Đá",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-16",
-      "place_name": "Ngũ Hành Sơn",
-      "estimated_cost": 160000,
-      "reason": "Vé tham quan Ngũ Hành Sơn cho 2 người (80.000/người). Khám phá cảnh quan thiên nhiên và hang động."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-101",
       "place_name": "Làng đá mỹ nghệ Non Nước",
       "estimated_cost": 0,
       "reason": "Tham quan miễn phí, chiêm ngưỡng các tác phẩm điêu khắc đá."
      },
      {
-      "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-2029",
-      "place_name": "Nhậu Zô - Cocobay Đà Nẵng",
-      "estimated_cost": 400000,
-      "reason": "Bữa tối với không gian hiện đại tại Cocobay, chi phí ước tính cho 2 người, giảm chi phí để phù hợp ngân sách."
-     }
-    ]
-   },
-   {
-    "day": 3,
-    "theme": "Hội An Cổ kính và Cảnh quan Sông nước",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-85",
-      "place_name": "Thành phố Hội An",
-      "estimated_cost": 240000,
-      "reason": "Vé tham quan Phố cổ Hội An cho 2 người (120.000/người). Khám phá kiến trúc cổ, Chùa Cầu."
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-55",
+      "place_name": "Nhà hàng Phố Trăng",
+      "estimated_cost": 160000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "15:30",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 240000,
+      "reason": "Vé tham quan Phố cổ Hội An cho 2 người (120.000/người). Khám phá kiến trúc cổ, Chùa Cầu (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
       "place_id": "VNT-DEST-950",
       "place_name": "Rừng dừa Bảy Mẫu",
       "estimated_cost": 100000,
@@ -96,19 +48,121 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-669",
+      "place_name": "Ngọc Tuyết Restaurant",
+      "estimated_cost": 160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Ngũ Hành Sơn – Cảng cá - Chợ cá Thuận Phước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 160000,
+      "reason": "Vé tham quan Ngũ Hành Sơn cho 2 người (80.000/người). Khám phá cảnh quan thiên nhiên và hang động (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2018",
+      "place_name": "Steakstone LOUIS - Restaurant & Coffee",
+      "estimated_cost": 160000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 120000,
+      "reason": "Vé tham quan bảo tàng cho 2 người (60.000/người). Tìm hiểu về văn hóa Chăm (ước tính)."
+     },
+     {
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "estimated_cost": 0,
+      "reason": "Tham quan cảng cá và ngắm cảnh nhộn nhịp ven sông Hàn (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2026",
+      "place_name": "Waterfront Danang Restaurant & Bar",
+      "estimated_cost": 160000,
+      "reason": "Bữa tối lãng mạn bên sông Hàn, chi phí ước tính cho 2 người dựa trên price_range, giảm chi phí để phù hợp ngân sách."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Du lịch sinh thái Thuận Tình – Bảo tàng văn hóa Phật giáo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-290",
+      "place_name": "Du lịch sinh thái Thuận Tình",
+      "estimated_cost": 60000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Du lịch sinh thái Thuận Tình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-666",
       "place_name": "Nhà hàng Faifo Xưa",
-      "estimated_cost": 300000,
-      "reason": "Bữa tối thưởng thức ẩm thực truyền thống Hội An, chi phí ước tính cho 2 người."
+      "estimated_cost": 160000,
+      "reason": "bữa trưa thưởng thức ẩm thực truyền thống Hội An, chi phí ước tính cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-1288",
+      "place_name": "Bảo tàng văn hóa Sa Huỳnh",
+      "estimated_cost": 60000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng văn hóa Sa Huỳnh, thuận tiện trên lộ trình trong ngày (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "16:45",
+      "place_id": "VNT-DEST-953",
+      "place_name": "Bảo tàng văn hóa Phật giáo",
+      "estimated_cost": 60000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng văn hóa Phật giáo, thuận tiện trên lộ trình trong ngày (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2029",
+      "place_name": "Nhậu Zô - Cocobay Đà Nẵng",
+      "estimated_cost": 160000,
+      "reason": "Bữa tối với không gian hiện đại tại Cocobay, chi phí ước tính cho 2 người, giảm chi phí để phù hợp ngân sách."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1720000,
+  "total_estimated_cost": 1760000,
   "notes": [
-   "Chi phí ước tính cho 2 người, chưa bao gồm vé máy bay và khách sạn. Lịch trình đã được điều chỉnh để phù hợp với ngân sách 1.800.000 VND và giới hạn di chuyển giữa các khu vực. Một số chi phí nhà hàng chỉ là ước tính, nên kiểm tra trước khi sử dụng dịch vụ."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

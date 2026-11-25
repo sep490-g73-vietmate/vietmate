@@ -1,0 +1,67 @@
+{
+ "scenario_id": 634,
+ "model": "ground-truth/iVIVU (tour trọn gói khởi hành từ TP.HCM)",
+ "seconds": 0.0,
+ "source_region": "NAM",
+ "source_tour_no": 8,
+ "source_url": "https://crm.ivivu.com/Tour/TourPrint.aspx?DocId=1500",
+ "itinerary": {
+  "title": "Nam Cát Tiên 2 ngày 1 đêm: Madagui, rừng nguyên sinh, xem thú đêm (Đồng Nai)",
+  "summary": "Lịch trình 1 ngày khám phá Đồng Nai (Thành phố Biên Hòa) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử, thiên nhiên, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu du lịch Bửu Long - hồ Long Ẩn – Chùa Bửu Phong",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-551",
+      "place_name": "Khu du lịch Bửu Long - hồ Long Ẩn",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Bửu Long - hồ Long Ẩn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2590",
+      "place_name": "Nhà hàng Kaiserin",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Biên Hòa, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-367",
+      "place_name": "Chùa Bửu Phong",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Bửu Phong, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2629",
+      "place_name": "Nhà hàng Cua 1 Càng",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Đồng Nai, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2100000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (iVIVU (tour trọn gói khởi hành từ TP.HCM)): https://crm.ivivu.com/Tour/TourPrint.aspx?DocId=1500"
+ }
+}

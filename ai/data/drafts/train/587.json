@@ -1,0 +1,76 @@
+{
+ "scenario_id": 587,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 2,
+ "source_url": "https://mia.vn/cam-nang-du-lich/lich-trinh-kham-pha-da-nang-tu-tuc-trong-1-ngay-vo-cung-thu-vi-2042",
+ "itinerary": {
+  "title": "Lịch trình khám phá Đà Nẵng tự túc trong 1 ngày vô cùng thú vị",
+  "summary": "Lịch trình 1 ngày khám phá Đà Nẵng (Quận Liên Chiểu, Thành phố Hội An, Hội An) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Bãi biển Nam Ô – Hội Quán Phước Kiến",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-461",
+      "place_name": "Bãi biển Nam Ô",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Nam Ô."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-670",
+      "place_name": "Nhà hàng Trống Cơm",
+      "estimated_cost": 240000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-110",
+      "place_name": "Cù lao Chàm",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Cù lao Chàm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Hội Quán Phước Kiến, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2526",
+      "place_name": "Cơm gà Phúc",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 540000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/lich-trinh-kham-pha-da-nang-tu-tuc-trong-1-ngay-vo-cung-thu-vi-2042"
+ }
+}

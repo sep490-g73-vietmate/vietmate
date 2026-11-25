@@ -4,16 +4,58 @@
  "seconds": 16.5,
  "itinerary": {
   "title": "Lịch trình du lịch Quảng Trị 3 ngày 2 đêm cho cặp đôi",
-  "summary": "Lịch trình khám phá Quảng Trị trong 3 ngày, tập trung vào các di tích lịch sử, cảnh quan thiên nhiên hùng vĩ và các điểm chụp ảnh đẹp, đảm bảo chi phí hợp lý cho cặp đôi.",
+  "summary": "Lịch trình 3 ngày khám phá Quảng Trị (Triệu Phong, Quảng Trị, Nam Đông Hà) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Quá khứ hào hùng và vẻ đẹp thiên nhiên miền duyên hải",
+    "theme": "Hành trình tham quan Nghĩa trang liệt sĩ Trường Sơn – Làng cổ Bích La",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-78",
+      "place_name": "Nghĩa trang liệt sĩ Trường Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nghĩa trang liệt sĩ Trường Sơn, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-71",
+      "place_name": "Nhà Hàng Lộc Hương",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-966",
+      "place_name": "Làng cổ Bích La",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Làng cổ Bích La, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-82",
+      "place_name": "Sachi Japanese Restaurant",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối ấm cúng với ẩm thực Nhật Bản (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải – Thành cổ Quảng Trị",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-272",
       "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
       "estimated_cost": 0,
@@ -21,121 +63,79 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-2566",
-      "place_name": "Nhà hàng Sóng Thần",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2557",
+      "place_name": "Nhà hàng Tân Phúc",
       "estimated_cost": 500000,
-      "reason": "Bữa trưa với hải sản tươi ngon, gần khu vực."
+      "reason": "bữa trưa chia tay tại Quảng Trị (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-443",
-      "place_name": "Địa đạo Vịnh Mốc",
-      "estimated_cost": 0,
-      "reason": "Khám phá địa đạo lịch sử, tìm hiểu văn hóa."
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-177",
+      "place_name": "Thành cổ Quảng Trị",
+      "estimated_cost": 100000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Thành cổ Quảng Trị, phù hợp với hành trình của cặp đôi (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-82",
-      "place_name": "Sachi Japanese Restaurant",
-      "estimated_cost": 600000,
-      "reason": "Bữa tối ấm cúng với ẩm thực Nhật Bản."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Khám phá vẻ đẹp hoang sơ của Phong Nha",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-426",
-      "place_name": "Động Thiên Đường",
-      "estimated_cost": 0,
-      "reason": "Tham quan hang động kỳ vĩ, chụp ảnh."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-475",
-      "place_name": "Suối Nước Moọc",
-      "estimated_cost": 0,
-      "reason": "Tắm suối, thư giãn và chụp ảnh thiên nhiên."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-655",
-      "place_name": "Nhà hàng Chang Chang",
-      "estimated_cost": 450000,
-      "reason": "Bữa trưa với ẩm thực Việt Nam truyền thống, gần khu vực Bố Trạch."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-REST-2562",
-      "place_name": "Nhà hàng nổi Bình Minh",
-      "estimated_cost": 550000,
-      "reason": "Bữa tối với các món ăn địa phương, trải nghiệm nhà hàng nổi."
+      "end_time": "19:45",
+      "place_id": "VNT-REST-59",
+      "place_name": "Nhà hàng Đồng Nội",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Hành trình về nguồn và cảnh quan hùng vĩ",
+    "theme": "Hành trình tham quan Bãi biển Cửa Tùng – Thánh địa La Vang",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-260",
-      "place_name": "Khu mộ Đại tướng Võ Nguyên Giáp",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-136",
+      "place_name": "Bãi biển Cửa Tùng",
       "estimated_cost": 0,
-      "reason": "Viếng mộ Đại tướng, tìm hiểu lịch sử."
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Cửa Tùng."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-2554",
-      "place_name": "Nhà hàng Nhất Nướng BBQ",
-      "estimated_cost": 600000,
-      "reason": "Thưởng thức bữa trưa với đồ nướng."
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-70",
+      "place_name": "Nhà hàng LỬA VIỆT",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Nam Đông Hà, thuận tiện di chuyển cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-983",
-      "place_name": "Làng Bích Họa Cảnh Dương",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-970",
+      "place_name": "Thánh địa La Vang",
       "estimated_cost": 0,
-      "reason": "Tham quan và chụp ảnh tại làng bích họa."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Thánh địa La Vang, điểm dừng chân thư thái cho cặp đôi."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-2557",
-      "place_name": "Nhà hàng Tân Phúc",
-      "estimated_cost": 500000,
-      "reason": "Bữa tối chia tay tại Quảng Trị."
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2554",
+      "place_name": "Nhà hàng Nhất Nướng BBQ",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa tối với đồ nướng (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 3200000,
+  "total_estimated_cost": 3690000,
   "notes": [
-   "Lịch trình được thiết kế để cân bằng giữa khám phá lịch sử, thiên nhiên và trải nghiệm ẩm thực, phù hợp với sở thích chụp ảnh của cặp đôi. Các chi phí nhà hàng được ước tính dựa trên mức giá trung bình cho 2 người. Nên đặt trước các nhà hàng để đảm bảo có chỗ."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

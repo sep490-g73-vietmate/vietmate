@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-126",
       "place_name": "Chợ Đà Lạt",
       "estimated_cost": 200000,
@@ -21,7 +21,7 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:00",
+      "start_time": "11:30",
       "end_time": "12:30",
       "place_id": "VNT-REST-921",
       "place_name": "Phở Uyên Đà Lạt",
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:00",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-30",
       "place_name": "Chùa Linh Sơn",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:00",
-      "end_time": "17:30",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-46",
       "place_name": "Chùa Linh Phong (Chùa sư nữ)",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-915",
       "place_name": "Lẩu bò Quán Gỗ",
       "estimated_cost": 400000,
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:00",
+      "start_time": "08:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-36",
       "place_name": "Vườn hoa Đà Lạt",
       "estimated_cost": 100000,
@@ -73,7 +73,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:30",
       "place_id": "VNT-REST-876",
       "place_name": "Nhà hàng chay Hoa Sen",
       "estimated_cost": 300000,
@@ -81,8 +81,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
+      "start_time": "13:00",
+      "end_time": "14:15",
       "place_id": "VNT-DEST-159",
       "place_name": "Thung lũng Tình yêu",
       "estimated_cost": 300000,
@@ -90,8 +90,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "16:30",
-      "end_time": "18:00",
+      "start_time": "14:40",
+      "end_time": "15:55",
       "place_id": "VNT-DEST-679",
       "place_name": "Cánh đồng Cẩm Tú Cầu",
       "estimated_cost": 200000,
@@ -99,8 +99,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-986",
       "place_name": "Tiệm cơm Singapore",
       "estimated_cost": 450000,
@@ -114,8 +114,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:00",
+      "start_time": "08:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-1023",
       "place_name": "Thác Prenn",
       "estimated_cost": 100000,
@@ -124,7 +124,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:30",
       "place_id": "VNT-REST-911",
       "place_name": "Quán cơm tấm MEI",
       "estimated_cost": 200000,
@@ -133,7 +133,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-213",
       "place_name": "Thành phố Đà Lạt",
       "estimated_cost": 0,
@@ -142,7 +142,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-921",
       "place_name": "Phở Uyên Đà Lạt",
       "estimated_cost": 250000,

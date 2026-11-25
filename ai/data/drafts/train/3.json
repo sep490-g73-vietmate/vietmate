@@ -4,43 +4,52 @@
  "seconds": 66.8,
  "itinerary": {
   "title": "Hành trình khám phá thiên nhiên Bắc Ninh - Bắc Giang 2 ngày cho gia đình",
-  "summary": "Chương trình du lịch 2 ngày 1 đêm nhẹ nhàng, hòa mình vào thiên nhiên tươi đẹp tại Lục Nam và Sơn Động, phù hợp cho người lớn tuổi thưởng ngoạn và thư giãn.",
+  "summary": "Lịch trình 2 ngày khám phá Bắc Ninh (Bắc Ninh) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá danh thắng Lục Nam và ẩm thực đặc sản",
+    "theme": "Hành trình tham quan Lễ hội đền Bà Chúa Kho – Đình Đẩu Hàn",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-425",
-      "place_name": "Khu du lịch Suối Mỡ",
-      "estimated_cost": 60000,
-      "reason": "Vãn cảnh suối rừng xanh mát, đường đi bằng phẳng phù hợp cho người lớn tuổi tản bộ. Giá vé ước tính 20.000 VND/người (ước tính)."
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-837",
+      "place_name": "Lễ hội đền Bà Chúa Kho",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội đền Bà Chúa Kho."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-2477",
-      "place_name": "Nhà hàng Abo 's Grill",
-      "estimated_cost": 600000,
-      "reason": "Thưởng thức bữa trưa phong cách ẩm thực Nhật Bản trong không gian thoáng mát tại Đồi Ngô (ước tính)."
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1277",
+      "place_name": "Nhà hàng cơm Tuấn Thủy",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Bắc Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-711",
-      "place_name": "Bản Đá Húc",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-828",
+      "place_name": "Đền Bà Chúa Kho",
       "estimated_cost": 0,
-      "reason": "Tham quan rừng lim xanh nguyên sinh và ngắm nhìn cảnh quan thanh bình của bản làng (ước tính)."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Bà Chúa Kho, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-831",
+      "place_name": "Đình Đẩu Hàn",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đình Đẩu Hàn, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-2542",
       "place_name": "Nhà hàng Tùng Xẻo",
       "estimated_cost": 750000,
@@ -50,61 +59,59 @@
    },
    {
     "day": 2,
-    "theme": "Trải nghiệm núi rừng đại ngàn Sơn Động",
+    "theme": "Hành trình tham quan Nhà thờ Chính tòa Bắc Ninh – Đền Vua Bà",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:30",
-      "end_time": "09:00",
-      "place_id": "VNT-DEST-777",
-      "place_name": "Khu bảo tồn thiên nhiên Tây Yên Tử",
-      "estimated_cost": 750000,
-      "reason": "Khám phá không khí trong lành của khu bảo tồn thiên nhiên và cảnh quan núi rừng hùng vĩ (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:15",
-      "end_time": "10:15",
-      "place_id": "VNT-DEST-784",
-      "place_name": "Hồ Khe Chão",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-839",
+      "place_name": "Nhà thờ Chính tòa Bắc Ninh",
       "estimated_cost": 0,
-      "reason": "Thư giãn, ngắm cảnh hồ nước yên bình rợp bóng mát dưới chân đèo (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-328",
-      "place_name": "Rừng nguyên sinh Khe Rỗ",
-      "estimated_cost": 90000,
-      "reason": "Tản bộ dưới vòm cây rừng nguyên sinh mát mẻ, khí hậu dễ chịu thích hợp nghỉ dưỡng (ước tính)."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ Chính tòa Bắc Ninh, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:30",
-      "end_time": "14:00",
-      "place_id": "VNT-REST-361",
-      "place_name": "Nhà hàng Vua Lẩu Rùa Vàng",
-      "estimated_cost": 750000,
-      "reason": "Bữa trưa đa dạng với các món lẩu và ẩm thực phong phú cho cả gia đình (ước tính)."
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1290",
+      "place_name": "An Khang Quán – Phở gan cháy Đáp Cầu, Bắc Ninh",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Bắc Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-825",
+      "place_name": "Đình - Chùa Khúc Toại",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Đình - Chùa Khúc Toại."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-830",
+      "place_name": "Đền Vua Bà",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Vua Bà, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-354",
-      "place_name": "Lẩu Bò Đệ Nhất Quán",
-      "estimated_cost": 650000,
-      "reason": "Dùng bữa tối lẩu bò ấm cúng trước khi kết thúc chuyến đi (ước tính)."
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1368",
+      "place_name": "Nhà hàng Quang Thơm",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Bắc Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 3650000,
+  "total_estimated_cost": 3790000,
   "notes": [
-   "Lịch trình được thiết kế với nhịp độ vừa phải, thích hợp cho người lớn tuổi đi lại thong thả.",
-   "Giờ giấc của các buổi đã được điều chỉnh hoàn toàn phù hợp với khung giờ quy định (MORNING: 05:30-11:30, AFTERNOON: 11:30-17:30, EVENING: 17:30-22:30).",
-   "Tổng chi phí ước tính đã bao gồm vé tham quan và các bữa ăn cho 3 người lớn, nằm trong ngân sách 9 triệu."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],
