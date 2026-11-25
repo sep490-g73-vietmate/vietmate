@@ -133,4 +133,27 @@ class MapsClientsTest {
                 assertThat(leg01.durationMinutes()).isEqualTo(10);
                 server.verify();
         }
+
+        @Test
+        @DisplayName("Places & RouteDetails: rejects coarse city centroid for specific POI and calibrates realistic Vietnam duration")
+        void rejectsCoarseCityCentroidAndCalibratesVietnamRouteDuration() {
+                RestClient.Builder builder = RestClient.builder();
+                MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+                server.expect(once(), requestTo(startsWith(PlacesClient.SEARCH_URL)))
+                                .andRespond(withSuccess(
+                                                """
+                                                {"results":[{"place_id":"city-1","result_type":"city","name":"Hà Giang","formatted":"Hà Giang, Việt Nam",
+                                                 "lat":22.8233,"lon":104.9839,"businessStatus":"OPERATIONAL"}]}""",
+                                                MediaType.APPLICATION_JSON));
+
+                Optional<PlaceInfo> coarse = new PlacesClient(builder.build(), props)
+                                .searchPlace("Quán thắng cố Đồng Văn", "Hà Giang");
+                assertThat(coarse).isPresent();
+                assertThat(coarse.get().location()).isNull(); // Prevents collapsing unfound POIs onto city centroid
+                server.verify();
+
+                // Realistic calibration: 8.5 km OSRM raw 10 min is buffered to realistic Vietnam road time (> 10 min)
+                int calibrated = RouteDetailsClient.calibrateVietnamDurationMinutes(8500, 10, TravelMode.DRIVE);
+                assertThat(calibrated).isGreaterThanOrEqualTo(15);
+        }
 }

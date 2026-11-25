@@ -65,11 +65,13 @@ public class TripRouteServiceImpl implements TripRouteService {
             dayActivities.sort(Comparator.comparingInt(a -> a.getSequence() == null ? 0 : a.getSequence()));
             int order = 1;
             int fallbackSeq = 1;
+            LatLng prevResolved = null;
             for (Activity a : dayActivities) {
                 int seq = a.getSequence() != null ? a.getSequence() : fallbackSeq;
                 fallbackSeq++;
-                LatLng resolved = resolveActivityCoords(a, trip.getDestination());
+                LatLng resolved = resolveActivityCoords(a, trip.getDestination(), prevResolved);
                 if (resolved != null) {
+                    prevResolved = resolved;
                     stops.add(new TripRouteView.Stop(
                             order++,
                             seq,
@@ -208,7 +210,7 @@ public class TripRouteServiceImpl implements TripRouteService {
         );
     }
 
-    private LatLng resolveActivityCoords(Activity a, String destination) {
+    private LatLng resolveActivityCoords(Activity a, String destination, LatLng prevStopLoc) {
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
         // DEF-28: a stop whose own address is outside the destination (e.g. the departure coach station in
         // Hà Nội of a Hà Giang trip) stays where it is; only stops of the destination are held to 110 km.
@@ -230,6 +232,9 @@ public class TripRouteServiceImpl implements TripRouteService {
                 || (a.getReason() != null && !a.getReason().isBlank())
                 || (a.getAddress() != null && !a.getAddress().isBlank());
         if (hasPlaceContext && placeService.available()) {
+            LatLng bias = (!elsewhere && prevStopLoc != null) ? prevStopLoc : destCenter;
+            Double biasLat = bias != null ? bias.latitude() : null;
+            Double biasLng = bias != null ? bias.longitude() : null;
             List<String> queries = new ArrayList<>(2);
             if (a.getPlaceName() != null && !a.getPlaceName().isBlank()) {
                 queries.add(elsewhere && a.getAddress() != null && !a.getAddress().isBlank()
@@ -244,10 +249,12 @@ public class TripRouteServiceImpl implements TripRouteService {
             }
             for (String query : queries) {
                 try {
-                    List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, null, null));
+                    List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, biasLat, biasLng));
                     for (PlaceSummary m : matches) {
                         if (m.location() != null) {
-                            if (destCenter == null || m.location().haversineKm(destCenter) <= 110.0) {
+                            boolean withinDest = destCenter == null || m.location().haversineKm(destCenter) <= 110.0;
+                            boolean reasonableFromPrev = elsewhere || prevStopLoc == null || prevStopLoc.haversineKm(m.location()) <= 55.0;
+                            if (withinDest && reasonableFromPrev) {
                                 a.setLatitude(BigDecimal.valueOf(m.location().latitude()).setScale(7, RoundingMode.HALF_UP));
                                 a.setLongitude(BigDecimal.valueOf(m.location().longitude()).setScale(7, RoundingMode.HALF_UP));
                                 return m.location();
