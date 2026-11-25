@@ -13,6 +13,9 @@ import com.vietmate.ai.dto.FixSuggestion;
 import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
+import com.vietmate.ai.entity.AiCoinTxType;
+import com.vietmate.ai.service.AiCoinPricing;
+import com.vietmate.ai.service.AiCoinService;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiPromptBuilder;
 import com.vietmate.ai.service.AiRuleException;
@@ -95,6 +98,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     private final JdbcTemplate jdbc;
     private RoutesClient routesClient;
     private PlacesClient placesClient;
+    private AiCoinService aiCoinService;
 
     public AiItineraryServiceImpl(
             TripRepository tripRepository,
@@ -127,6 +131,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         this.placesClient = placesClient;
     }
 
+    @Autowired(required = false)
+    public void setAiCoinService(AiCoinService aiCoinService) {
+        this.aiCoinService = aiCoinService;
+    }
+
     @Override
     @Transactional
     public Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt) {
@@ -138,6 +147,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         int dayCount = (int) (end.toEpochDay() - start.toEpochDay()) + 1;
         if (dayCount > MAX_AI_DAYS) {
             throw new AiRuleException("Tạo bằng AI hỗ trợ tối đa " + MAX_AI_DAYS + " ngày mỗi chuyến.");
+        }
+        int coinCost = AiCoinPricing.costForGenerate(dayCount);
+        if (aiCoinService != null) {
+            aiCoinService.requireBalance(userId, coinCost);
         }
 
         String destination = form.getDestination().trim();
@@ -161,9 +174,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
 
         AiItineraryPlan plan;
+        boolean usedRealAi = true;
         try {
             plan = aiModelClient.generateItinerary(requestText, destination, dayCount, budgetVnd, pace, candidates);
         } catch (AiServiceException e) {
+            usedRealAi = false;
             log.warn("AI model timed out, unavailable, or quota exceeded for '{}' ({} days), falling back to grounded candidate planner: {}",
                     destination, dayCount, e.getMessage());
             try {
@@ -224,17 +239,28 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         Trip saved = tripRepository.save(trip);
         permissionService.addOwner(saved.getId(), userId);
 
+        if (aiCoinService != null && usedRealAi) {
+            aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_GENERATE, saved.getId(),
+                    "GEN:" + saved.getId() + ":" + System.nanoTime(),
+                    "Tạo lịch trình AI " + dayCount + " ngày tại " + destination);
+        }
+
         // Automatically run UC043 Check Itinerary Feasibility (GBR-01)
         feasibilityService.check(saved.getId(), userId, FeasibilityTriggerType.AI_GENERATE);
         return saved.getId();
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public RegeneratePreview previewRegenerate(Long tripId, Long userId, RegenerateForm form) {
         Trip trip = editableTrip(tripId, userId);
         int dayNumber = form.getDayNumber();
         RegenerateScope scope = form.scopeEnum();
+        int coinCost = AiCoinPricing.costForRegenerate(scope, Math.max(1, trip.getDays().size()));
+
+        if (scope.isFullTrip()) {
+            return previewFullTripRegenerate(trip, userId, form.getNote(), coinCost);
+        }
 
         ItineraryDay targetDay = trip.getDays().stream()
                 .filter(d -> d.getDayNumber() != null && d.getDayNumber().intValue() == dayNumber)
@@ -251,6 +277,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         // UC042 Alt Step 4: If all activities in the selected part are locked, display MSG85 and do not call AI
         if (!actsInScope.isEmpty() && actsInScope.stream().allMatch(Activity::isLocked)) {
             throw new AiRuleException("MSG85", MSG85_ALL_LOCKED);
+        }
+        if (aiCoinService != null) {
+            aiCoinService.requireBalance(userId, coinCost);
         }
 
         Set<String> excludePlaceIds = new HashSet<>();
@@ -298,9 +327,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
         String regenRequest = buildRegenerateRequest(trip, dayNumber, scope, form.getNote(), lockedDescriptions);
         AiItineraryPlan plan;
+        boolean usedRealAi = true;
         try {
             plan = aiModelClient.generateItinerary(regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates);
         } catch (AiServiceException e) {
+            usedRealAi = false;
             log.warn("AI model regenerate timed out or unavailable for trip {} day {} {}, using grounded candidate planner: {}",
                     tripId, dayNumber, scope, e.getMessage());
             try {
@@ -309,6 +340,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             } catch (Exception fallbackEx) {
                 throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
             }
+        }
+
+        if (aiCoinService != null && usedRealAi) {
+            aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_REGENERATE, tripId,
+                    "REGEN:" + tripId + ":" + dayNumber + ":" + scope.name() + ":" + System.nanoTime(),
+                    "Làm lại Ngày " + dayNumber + " (" + scope.label() + ") bằng AI");
         }
 
         List<AiItineraryPlan.PlanActivity> rawProposed = plan.days().isEmpty()
@@ -355,10 +392,191 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         return new RegeneratePreview(tripId, dayNumber, scope, form.getNote(), existingItems, filteredProposed, json);
     }
 
+    private RegeneratePreview previewFullTripRegenerate(Trip trip, Long userId, String note, int coinCost) {
+        List<ItineraryDay> orderedDays = new ArrayList<>(trip.getDays());
+        orderedDays.sort(Comparator.comparing(d -> d.getDayNumber() == null ? Integer.MAX_VALUE : d.getDayNumber()));
+        if (orderedDays.isEmpty()) {
+            throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
+        }
+        int numDays = Math.min(MAX_AI_DAYS, orderedDays.size());
+
+        List<Activity> allActs = orderedDays.stream().flatMap(d -> d.getActivities().stream()).toList();
+        if (!allActs.isEmpty() && allActs.stream().allMatch(Activity::isLocked)) {
+            throw new AiRuleException("MSG85", MSG85_ALL_LOCKED);
+        }
+        if (aiCoinService != null) {
+            aiCoinService.requireBalance(userId, coinCost);
+        }
+
+        Set<String> lockedPlaceIds = new HashSet<>();
+        long lockedCost = 0L;
+        List<String> lockedSummary = new ArrayList<>();
+        for (ItineraryDay d : orderedDays) {
+            for (Activity a : d.getActivities()) {
+                if (a.isLocked()) {
+                    if (StringUtils.hasText(a.getPlaceId())) {
+                        lockedPlaceIds.add(a.getPlaceId());
+                    }
+                    if (a.getEstimatedCost() != null) {
+                        lockedCost += a.getEstimatedCost().longValue();
+                    }
+                    lockedSummary.add("Ngày " + d.getDayNumber() + ": " + a.getPlaceName()
+                            + " (" + a.getStartTime() + "-" + a.getEndTime() + ")");
+                }
+            }
+        }
+
+        long totalBudget = (trip.getBudget() != null && trip.getBudget().signum() > 0)
+                ? trip.getBudget().longValue()
+                : Math.max(2_000_000L, numDays * 1_500_000L);
+        long remainingBudget = Math.max(500_000L * numDays, totalBudget - lockedCost);
+        String pace = AiModelClient.normalizePace(
+                trip.getTravelStyle() != null ? trip.getTravelStyle().name() : null);
+
+        String query = (trip.getInterests() == null ? "" : trip.getInterests())
+                + (StringUtils.hasText(note) ? " " + note : "");
+        List<CandidatePlace> candidates = candidateService.retrieveCandidates(
+                trip.getDestination(), query, lockedPlaceIds,
+                PlaceCandidateService.DEFAULT_CANDIDATE_COUNT, System.nanoTime());
+        if (candidates.isEmpty()) {
+            throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
+        }
+
+        StringBuilder req = new StringBuilder("Tạo lại toàn bộ lịch trình ")
+                .append(numDays).append(" ngày tại ").append(trip.getDestination());
+        if (StringUtils.hasText(trip.getInterests())) {
+            req.append(", sở thích: ").append(trip.getInterests().trim());
+        }
+        if (!lockedSummary.isEmpty()) {
+            req.append(". Giữ nguyên và không trùng giờ với các điểm đã khóa: ")
+               .append(String.join("; ", lockedSummary));
+        }
+        if (StringUtils.hasText(note)) {
+            req.append(". Yêu cầu thêm: ").append(note.trim());
+        }
+
+        AiItineraryPlan plan;
+        boolean usedRealAi = true;
+        try {
+            plan = aiModelClient.generateItinerary(req.toString(), trip.getDestination(), numDays, remainingBudget, pace, candidates);
+        } catch (AiServiceException e) {
+            usedRealAi = false;
+            log.warn("AI full-trip regenerate timed out or unavailable for trip {}, using grounded candidate planner: {}",
+                    trip.getId(), e.getMessage());
+            plan = AiPromptBuilder.buildGroundedFallbackPlan(
+                    req.toString(), trip.getDestination(), numDays, remainingBudget, pace, candidates);
+        }
+
+        if (aiCoinService != null && usedRealAi) {
+            aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_REGENERATE, trip.getId(),
+                    "REGEN_ALL:" + trip.getId() + ":" + System.nanoTime(),
+                    "Làm lại toàn bộ " + numDays + " ngày lịch trình bằng AI");
+        }
+
+        List<RegeneratePreview.DayComparison> dayComparisons = new ArrayList<>();
+        List<AiItineraryPlan.PlanDay> cleanPlanDays = new ArrayList<>();
+        List<RegeneratePreview.ExistingItem> flatExisting = new ArrayList<>();
+        List<AiItineraryPlan.PlanActivity> flatProposed = new ArrayList<>();
+
+        for (int i = 0; i < numDays; i++) {
+            ItineraryDay dayEntity = orderedDays.get(i);
+            int dNum = dayEntity.getDayNumber() == null ? (i + 1) : dayEntity.getDayNumber();
+            List<Activity> sortedOld = new ArrayList<>(dayEntity.getActivities());
+            sortedOld.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+            List<Activity> lockedInDay = sortedOld.stream().filter(Activity::isLocked).toList();
+
+            List<RegeneratePreview.ExistingItem> oldItems = sortedOld.stream()
+                    .map(a -> new RegeneratePreview.ExistingItem(
+                            a.getId(), a.getSequence() == null ? 1 : a.getSequence().intValue(),
+                            a.getPlaceName(), a.getAddress(), a.getStartTime(), a.getEndTime(),
+                            a.getEstimatedCost(), a.isLocked()))
+                    .toList();
+            flatExisting.addAll(oldItems);
+
+            AiItineraryPlan.PlanDay pd = i < plan.days().size() ? plan.days().get(i) : null;
+            List<AiItineraryPlan.PlanActivity> dayNew = new ArrayList<>();
+            if (pd != null && pd.activities() != null) {
+                for (AiItineraryPlan.PlanActivity pa : pd.activities()) {
+                    LocalTime st = parseTimeSafe(pa.startTime());
+                    LocalTime et = parseTimeSafe(pa.endTime());
+                    if (st != null && et != null && overlapsAnyLocked(st, et, lockedInDay)) {
+                        continue;
+                    }
+                    dayNew.add(pa);
+                }
+            }
+            flatProposed.addAll(dayNew);
+            String dayTheme = pd != null && StringUtils.hasText(pd.theme()) ? pd.theme() : ("Ngày " + dNum);
+            cleanPlanDays.add(new AiItineraryPlan.PlanDay(dNum, dayTheme, dayNew));
+            dayComparisons.add(new RegeneratePreview.DayComparison(dNum, dayTheme, oldItems, dayNew));
+        }
+
+        String json;
+        try {
+            json = MAPPER.writeValueAsString(cleanPlanDays);
+        } catch (Exception e) {
+            json = "[]";
+        }
+        return new RegeneratePreview(trip.getId(), 1, RegenerateScope.ALL_TRIP, note,
+                flatExisting, flatProposed, json, dayComparisons);
+    }
+
     @Override
     @Transactional
     public void applyRegenerate(Long tripId, Long userId, int dayNumber, RegenerateScope scope, String proposalJson) {
         Trip trip = editableTrip(tripId, userId);
+
+        if (scope != null && scope.isFullTrip()) {
+            List<AiItineraryPlan.PlanDay> proposedDays;
+            try {
+                proposedDays = MAPPER.readValue(proposalJson, new TypeReference<List<AiItineraryPlan.PlanDay>>() { });
+            } catch (Exception e) {
+                throw new AiRuleException("Dữ liệu phương án toàn chuyến không hợp lệ. Vui lòng tạo lại.");
+            }
+            if (proposedDays == null || proposedDays.isEmpty()) {
+                throw new AiRuleException("Không có dữ liệu ngày mới để áp dụng.");
+            }
+            Map<Integer, AiItineraryPlan.PlanDay> byDayNum = new LinkedHashMap<>();
+            for (AiItineraryPlan.PlanDay pd : proposedDays) {
+                if (pd.day() != null) {
+                    byDayNum.put(pd.day(), pd);
+                }
+            }
+            for (ItineraryDay d : trip.getDays()) {
+                int dNum = d.getDayNumber() == null ? 1 : d.getDayNumber();
+                AiItineraryPlan.PlanDay pd = byDayNum.get(dNum);
+                if (pd == null) {
+                    continue;
+                }
+                List<Activity> cur = new ArrayList<>(d.getActivities());
+                for (Activity a : cur) {
+                    if (!a.isLocked()) {
+                        d.getActivities().remove(a);
+                    }
+                }
+                if (StringUtils.hasText(pd.theme())) {
+                    d.setNote(limit(pd.theme().trim(), 500));
+                }
+                if (pd.activities() != null) {
+                    for (AiItineraryPlan.PlanActivity pa : pd.activities()) {
+                        d.addActivity(toActivityEntity(pa, (short) 99, Map.of()));
+                    }
+                }
+                d.getActivities().sort(Comparator
+                        .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
+                        .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+                short seq = 1;
+                for (Activity a : d.getActivities()) {
+                    a.setSequence(seq++);
+                }
+                ensureActivityCoordinates(d, trip.getDestination());
+                alignDayActivitiesForTravelTime(d, trip.getDestination(), List.of(), Map.of());
+            }
+            tripRepository.save(trip);
+            feasibilityService.check(tripId, userId, FeasibilityTriggerType.AI_REGENERATE);
+            return;
+        }
+
         ItineraryDay targetDay = trip.getDays().stream()
                 .filter(d -> d.getDayNumber() != null && d.getDayNumber().intValue() == dayNumber)
                 .findFirst()
@@ -408,6 +626,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     @Transactional
     public List<FixSuggestion> generateFixSuggestions(Long tripId, Long userId, Long targetActivityId) {
         Trip trip = editableTrip(tripId, userId);
+        if (aiCoinService != null) {
+            aiCoinService.requireBalance(userId, AiCoinPricing.COST_FIX_SUGGEST);
+        }
         FeasibilityReportView report = feasibilityService.latestOrCheck(tripId, userId)
                 .orElseGet(() -> feasibilityService.check(tripId, userId, FeasibilityTriggerType.SUGGESTION));
 
@@ -477,6 +698,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
 
         saveSuggestionsToLatestCheck(tripId, userId, suggestions);
+        if (aiCoinService != null && !suggestions.isEmpty()) {
+            aiCoinService.spend(userId, AiCoinPricing.COST_FIX_SUGGEST, AiCoinTxType.AI_FIX_SUGGEST, tripId,
+                    "FIX_SUG:" + tripId + ":" + System.nanoTime(),
+                    "AI gợi ý sửa lỗi & địa điểm thay thế");
+        }
         return suggestions;
     }
 

@@ -184,6 +184,11 @@
            th:href="${routeView.googleMapsRouteUrl()}">
           🗺️ Mở lộ trình trong Google Maps ↗
         </a>
+        <form th:action="@{/itineraries/{id}/feasibility/check(id=${routeView.tripId})}" method="post" style="margin: 0;">
+          <button type="submit" class="vm-btn vm-btn--secondary vm-btn--sm" title="Kiểm tra thời gian di chuyển, giờ mở cửa &amp; chấm điểm lộ trình">
+            🩺 Kiểm tra &amp; chấm điểm
+          </button>
+        </form>
         <a class="vm-btn vm-btn--ghost vm-btn--sm" th:href="@{/trips/{id}/group/map(id=${routeView.tripId})}">📍 Bản đồ nhóm</a>
         <a class="vm-btn vm-btn--outline vm-btn--sm" th:href="@{/itineraries/{id}(id=${routeView.tripId})}">← Xem lịch trình</a>
       </div>

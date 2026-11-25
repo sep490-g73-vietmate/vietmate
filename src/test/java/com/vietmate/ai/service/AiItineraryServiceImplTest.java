@@ -432,4 +432,122 @@ class AiItineraryServiceImplTest {
                 TRIP_ID, USER_ID, new RegenerateForm(1, RegenerateScope.ALL_DAY, "Đổi lịch"));
         assertThat(preview.newActivities()).isNotEmpty();
     }
+
+    @Test
+    void generateItineraryChargesCoinsOnRealAiAndZeroCoinsWhenFallbackRuns() {
+        AiCoinService coinService = mock(AiCoinService.class);
+        service.setAiCoinService(coinService);
+
+        when(candidateService.retrieveCandidates(eq("Đà Lạt"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(sampleCandidates());
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Đà Lạt");
+        form.setStartDate(LocalDate.of(2026, 11, 5));
+        form.setEndDate(LocalDate.of(2026, 11, 7)); // 3 days -> 10 Xu
+        form.setPartySize(2);
+
+        // Case 1: Real AI succeeds -> charges 10 Xu
+        AiItineraryPlan realPlan = new AiItineraryPlan(
+                "Đà Lạt 3N", "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "08:00", "09:30", "dl_01", "Quảng trường Lâm Viên", 0L, "")
+                ))),
+                0L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(realPlan);
+
+        service.generateItinerary(USER_ID, form, "Cà phê");
+        verify(coinService).requireBalance(USER_ID, 10);
+        verify(coinService).spend(eq(USER_ID), eq(10), eq(com.vietmate.ai.entity.AiCoinTxType.AI_GENERATE),
+                eq(TRIP_ID), anyString(), anyString());
+
+        // Case 2: AI model times out -> falls back to grounded planner -> charges 0 Xu!
+        clearInvocations(coinService);
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any()))
+                .thenThrow(new com.vietmate.ai.client.AiTimeoutException("Timed out"));
+
+        service.generateItinerary(USER_ID, form, "Cà phê");
+        verify(coinService).requireBalance(USER_ID, 10);
+        verify(coinService, never()).spend(anyLong(), anyInt(), any(), any(), anyString(), anyString());
+    }
+
+    @Test
+    void previewAndApplyFullTripRegeneratePreservesLockedActivitiesAcrossAllDays() {
+        Trip trip = new Trip();
+        trip.setId(TRIP_ID);
+        trip.setOwnerId(USER_ID);
+        trip.setDestination("Đà Lạt");
+        trip.setPartySize((byte) 2);
+
+        ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 5));
+        d1.setId(101L);
+        Activity d1Locked = new Activity();
+        d1Locked.setId(1L);
+        d1Locked.setSequence((short) 1);
+        d1Locked.setPlaceName("Điểm khóa Ngày 1");
+        d1Locked.setStartTime(LocalTime.of(8, 0));
+        d1Locked.setEndTime(LocalTime.of(9, 0));
+        d1Locked.setLocked(true);
+        d1.addActivity(d1Locked);
+
+        Activity d1Unlocked = new Activity();
+        d1Unlocked.setId(2L);
+        d1Unlocked.setSequence((short) 2);
+        d1Unlocked.setPlaceName("Điểm cũ Ngày 1");
+        d1Unlocked.setStartTime(LocalTime.of(10, 0));
+        d1Unlocked.setEndTime(LocalTime.of(11, 30));
+        d1Unlocked.setLocked(false);
+        d1.addActivity(d1Unlocked);
+        trip.addDay(d1);
+
+        ItineraryDay d2 = new ItineraryDay(2, LocalDate.of(2026, 11, 6));
+        d2.setId(102L);
+        Activity d2Unlocked = new Activity();
+        d2Unlocked.setId(3L);
+        d2Unlocked.setSequence((short) 1);
+        d2Unlocked.setPlaceName("Điểm cũ Ngày 2");
+        d2Unlocked.setStartTime(LocalTime.of(9, 0));
+        d2Unlocked.setEndTime(LocalTime.of(10, 30));
+        d2Unlocked.setLocked(false);
+        d2.addActivity(d2Unlocked);
+        trip.addDay(d2);
+
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+        when(candidateService.retrieveCandidates(eq("Đà Lạt"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(sampleCandidates());
+
+        AiItineraryPlan fullNewPlan = new AiItineraryPlan(
+                "Đà Lạt Mới", "Tóm tắt",
+                List.of(
+                        new AiItineraryPlan.PlanDay(1, "Ngày 1 mới", List.of(
+                                new AiItineraryPlan.PlanActivity("AFTERNOON", "12:00", "13:30", "dl_02", "Nhà hàng Cơm Niêu", 200000L, "Mới N1")
+                        )),
+                        new AiItineraryPlan.PlanDay(2, "Ngày 2 mới", List.of(
+                                new AiItineraryPlan.PlanActivity("MORNING", "08:30", "10:00", "dl_01", "Quảng trường Lâm Viên", 0L, "Mới N2")
+                        ))
+                ),
+                200000L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(fullNewPlan);
+
+        RegeneratePreview preview = service.previewRegenerate(
+                TRIP_ID, USER_ID, new RegenerateForm(1, RegenerateScope.ALL_TRIP, "Đổi toàn bộ"));
+        assertThat(preview.isFullTrip()).isTrue();
+        assertThat(preview.dayComparisons()).hasSize(2);
+
+        service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.ALL_TRIP, preview.planJson());
+        assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
+                .contains("Điểm khóa Ngày 1", "Nhà hàng Cơm Niêu")
+                .doesNotContain("Điểm cũ Ngày 1");
+        assertThat(d2.getActivities()).extracting(Activity::getPlaceName)
+                .contains("Quảng trường Lâm Viên")
+                .doesNotContain("Điểm cũ Ngày 2");
+        verify(feasibilityService).check(TRIP_ID, USER_ID, FeasibilityTriggerType.AI_REGENERATE);
+    }
 }
