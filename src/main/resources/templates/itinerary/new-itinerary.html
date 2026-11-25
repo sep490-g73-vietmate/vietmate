@@ -252,6 +252,7 @@
       background: #f5f8ff;
     }
 
+    .nw-quickbar[hidden] { display: none !important; }
     .nw-quickbar {
       display: flex;
       flex-wrap: wrap;
@@ -508,8 +509,8 @@
           th:text="${aiMode == true} ? '✨ Tạo nhanh lịch trình cùng VietMate AI' : 'Thông tin cơ bản chuyến đi'">Thông
           tin cơ bản chuyến đi</h2>
         <p class="nw-sub" id="nwCardSub"
-          th:text="${aiMode == true} ? 'Chỉ cần điền vài thông tin cốt lõi bên dưới — AI sẽ tự đặt tên chuyến đi, viết tóm tắt và lên lịch trình chi tiết.' : 'Hệ thống tạo sẵn từng ngày từ ngày đi đến ngày về.'">
-          Hệ thống tạo sẵn từng ngày từ ngày đi đến ngày về.</p>
+          th:text="${aiMode == true} ? 'Chỉ cần điền vài thông tin cốt lõi bên dưới — AI sẽ tự đặt tên chuyến đi, viết tóm tắt và lên lịch trình chi tiết.' : 'Hệ thống tạo sẵn Ngày 1, Ngày 2… theo số ngày bạn chọn.'">
+          Hệ thống tạo sẵn Ngày 1, Ngày 2… theo số ngày bạn chọn.</p>
 
         <!-- Manual-only: Tên chuyến (AI tự sinh tiêu đề nếu tạo bằng AI) -->
         <div id="manualTitleBlock" th:hidden="${aiMode == true}">
@@ -573,12 +574,22 @@
         <!-- Ngân sách & Số người -->
         <div class="nw-row">
           <div>
-            <label class="l" for="budgetMin">Ngân sách mỗi người từ (đồng)</label>
+            <label class="l" for="partySize">Số người đi *</label>
+            <input type="number" id="partySize" th:field="*{partySize}" min="1" max="50">
+            <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
+          </div>
+          <div></div>
+        </div>
+        <div class="nw-row">
+          <div>
+            <label class="l" for="budgetMin">Ngân sách mỗi người, từ (đồng)</label>
             <input type="number" id="budgetMin" th:field="*{budgetMinPerPerson}" min="0" step="1000" placeholder="Ví dụ 1.500.000">
             <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}"></div>
-            <label class="l" for="budget" style="margin-top: 8px;">Đến (đồng)</label>
+          </div>
+          <div>
+            <label class="l" for="budget">đến (đồng)</label>
             <input type="number" id="budget" th:field="*{budgetPerPerson}" min="0" step="1000"
-              placeholder="Để trống nếu muốn AI tự ước tính">
+              th:placeholder="${aiMode == true} ? 'Để trống thì AI tự ước tính' : 'Ví dụ 3.000.000'">
             <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
             <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
             <small class="nw-sub" id="nwPerPerson" style="display:block;margin:4px 0 0;"></small>
@@ -588,11 +599,6 @@
               <button type="button" class="nw-qbtn" data-budget="3000000">3 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="5000000">5 triệu</button>
             </div>
-          </div>
-          <div>
-            <label class="l" for="partySize">Số người đi *</label>
-            <input type="number" id="partySize" th:field="*{partySize}" min="1" max="50">
-            <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
           </div>
         </div>
 
@@ -743,6 +749,7 @@
           const startLabelAi = document.getElementById('nwStartLabel');
           if (startLabelAi) startLabelAi.textContent = 'Ngày đi (để trống = bắt đầu từ ngày mai)';
           if (aiBudgetQuick) aiBudgetQuick.hidden = false;
+          document.getElementById('budget').placeholder = 'Để trống thì AI tự ước tính';
           if (aiExtra) aiExtra.hidden = false;
           if (submitBtn) submitBtn.textContent = '✨ Tạo lịch trình bằng AI';
         } else {
@@ -762,6 +769,7 @@
           const startLabel = document.getElementById('nwStartLabel');
           if (startLabel) startLabel.textContent = 'Ngày đi (không bắt buộc)';
           if (aiBudgetQuick) aiBudgetQuick.hidden = true;
+          document.getElementById('budget').placeholder = 'Ví dụ 3.000.000';
           if (aiExtra) aiExtra.hidden = true;
           if (submitBtn) submitBtn.textContent = 'Tạo lịch trình';
         }

@@ -79,7 +79,7 @@
           <span class="it-daybar__pill">Cả nhóm <b th:text="${#numbers.formatInteger(d.totalCost, 1, 'POINT')} + ' đ'">150.000 đ</b></span>
         </div>
         <div class="it-daybar__actions">
-          <a class="it-daybar__btn" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">🗺️ Lộ trình &amp; Thêm địa điểm ngày <span th:text="${d.dayNumber}">1</span></a>
+          <a class="it-daybar__btn" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">🗺️ Xem lộ trình ngày <span th:text="${d.dayNumber}">1</span></a>
           <a class="it-daybar__btn" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id},dayNumber=${d.dayNumber})}">🤖 Tạo lại ngày <span th:text="${d.dayNumber}">1</span> bằng AI</a>
           <small th:if="${it.canEdit and #lists.size(d.activities) > 1}" style="color: #475569; font-size: 12px;">Kéo ⠿ để đổi thứ tự</small>
         </div>
@@ -124,7 +124,7 @@
                       <span class="it-tag it-tag--session" th:if="${a.startTime != null}"
                             th:text="${a.startTime.hour < 11} ? '🌅 Buổi sáng' : (${a.startTime.hour < 14} ? '☀️ Buổi trưa' : (${a.startTime.hour < 18} ? '🌇 Buổi chiều' : '🌙 Buổi tối'))">🌅 Buổi sáng</span>
                       <span class="it-tag it-tag--lock" th:if="${a.locked}">🔒 Đã khóa</span>
-                      <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Tự thêm</span>
+                      <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Bạn tự thêm</span>
                     </div>
                     <div>
                       <span class="it-cost" th:if="${a.estimatedCost != null and a.estimatedCost.signum() > 0}"

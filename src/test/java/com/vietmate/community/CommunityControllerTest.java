@@ -90,7 +90,7 @@ class CommunityControllerTest {
                 1L, 1L, 3L, "Bình Trần", null, "BT", "Thành viên", false,
                 "Ảnh đẹp quá anh ơi!", LocalDateTime.now(), false);
         PostViewDto post = new PostViewDto(
-                1L, tripId, 2L, "An Nguyễn", null, "AN", "Trưởng nhóm", true,
+                1L, tripId, 2L, "An Nguyễn", null, "AN", "Chủ chuyến", true,
                 "Hoàng hôn ở Mỹ Khê đẹp không tả nổi", LocalDateTime.now(), true,
                 List.of(photo), List.of(comment));
 
@@ -102,7 +102,7 @@ class CommunityControllerTest {
         feed.setCurrentUserName("An Nguyễn");
         feed.setCurrentUserEmail("an.nguyen@gmail.com");
         feed.setCurrentUserInitials("AN");
-        feed.setCurrentUserRoleLabel("Trưởng nhóm");
+        feed.setCurrentUserRoleLabel("Chủ chuyến");
         feed.setPosts(List.of(post));
 
         when(groupPostService.getFeedPage(eq(tripId), eq("an.nguyen@gmail.com"))).thenReturn(feed);
@@ -289,7 +289,7 @@ class CommunityControllerTest {
                 "/trips/1/album/photos/3/file", "Phố cổ về đêm",
                 LocalDateTime.of(2026, 10, 5, 20, 30), true);
         PhotoViewDto photo1 = new PhotoViewDto(
-                1L, tripId, 1L, 2L, "An Nguyễn", null, "AN", "Trưởng nhóm", true,
+                1L, tripId, 1L, 2L, "An Nguyễn", null, "AN", "Chủ chuyến", true,
                 "/trips/1/album/photos/1/file", "Hoàng hôn Mỹ Khê",
                 LocalDateTime.of(2026, 10, 1, 18, 0), false);
 

@@ -216,7 +216,7 @@ public class JoinRequestServiceImpl implements JoinRequestService {
             requestRepository.save(r);
             if (r.getSuggestedBy() != null) {
                 notificationService.notify(r.getSuggestedBy(), NotificationType.JOIN_REQUEST, "Đề xuất thành viên được chấp nhận",
-                        "Trưởng nhóm đã mời " + name + " tham gia chuyến \"" + trip.getTitle() + "\" theo đề xuất của bạn.",
+                        "Chủ chuyến đã mời " + name + " tham gia chuyến \"" + trip.getTitle() + "\" theo đề xuất của bạn.",
                         "/trips/" + tripId + "/members");
             }
             log.info("Owner {} turned suggestion {} of user {} into an invitation for trip {}", ownerId, requestId, r.getUserId(), tripId);
@@ -260,10 +260,10 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         requestRepository.save(r);
         String title = trip(tripId).getTitle();
         notificationService.notify(r.getUserId(), NotificationType.JOIN_REQUEST, "Yêu cầu tham gia bị từ chối",
-                "Trưởng nhóm chuyến \"" + title + "\" đã từ chối yêu cầu của bạn.", "/discover/" + tripId);
+                "Chủ chuyến chuyến \"" + title + "\" đã từ chối yêu cầu của bạn.", "/discover/" + tripId);
         if (r.getType() == JoinRequestType.SUGGESTION && r.getSuggestedBy() != null) {
             notificationService.notify(r.getSuggestedBy(), NotificationType.JOIN_REQUEST, "Đề xuất thành viên bị từ chối",
-                    "Trưởng nhóm đã không chấp nhận đề xuất mời " + nameOf(r.getUserId()) + " vào chuyến \"" + title + "\".",
+                    "Chủ chuyến đã không chấp nhận đề xuất mời " + nameOf(r.getUserId()) + " vào chuyến \"" + title + "\".",
                     "/trips/" + tripId + "/members");
         }
     }

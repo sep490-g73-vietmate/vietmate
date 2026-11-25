@@ -185,14 +185,14 @@ class GroupPostAndAlbumIntegrationTest {
 
         // 3. Trip Owner an.nguyen edits member binh.tran's post #2 and then deletes it -> MSG05 & MSG06
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/edit", tripId, 2L)
-                        .param("content", "Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi trưởng nhóm)!")
+                        .param("content", "Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi chủ chuyến)!")
                         .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("feedSuccess", "Đã lưu thành công."));
 
         assertThat(postRepository.findById(2L).orElseThrow().getContent())
-                .isEqualTo("Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi trưởng nhóm)!");
+                .isEqualTo("Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi chủ chuyến)!");
 
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/delete", tripId, 2L)
                         .with(user("an.nguyen@gmail.com").roles("TRAVELER"))

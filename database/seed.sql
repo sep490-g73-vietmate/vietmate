@@ -297,14 +297,14 @@ INSERT INTO posts (id, trip_id, author_id, content, status, created_at) VALUES
   (5, 3, 4, 'Ảnh mùa hoa tam giác mạch năm ngoái mình chụp ở Lũng Cú, năm nay cả nhóm cùng đi nhé 🌸', 'VISIBLE', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
   (6, 3, 8, 'Mình đã hỏi chỗ thuê xe máy ở Hà Giang: 150.000 đ / ngày, có mũ và áo mưa. Ai cần thêm gì thì bình luận nhé!', 'VISIBLE', @today - INTERVAL 1 DAY + INTERVAL 9 HOUR);
 
-INSERT INTO photos (trip_id, uploaded_by, post_id, file_path, caption) VALUES
-  (1, 2, 1,    'uploads/posts/sample-my-khe.jpg',  'Hoàng hôn Mỹ Khê'),
-  (2, 7, 3,    'uploads/posts/sample-cau-dat.jpg', 'Biển mây Cầu Đất'),
-  (1, 3, NULL, 'uploads/posts/sample-hoi-an.jpg',  'Phố cổ về đêm'),
-  (3, 4, 5,    'uploads/posts/sample-tam-giac-mach.jpg', 'Hoa tam giác mạch'),
-  (3, 4, 5,    'uploads/posts/sample-lung-cu.jpg',  'Cột cờ Lũng Cú'),
-  (3, 8, 6,    'uploads/posts/sample-xe-may.jpg',   'Xe máy cho thuê'),
-  (3, 2, NULL, 'uploads/posts/sample-ma-pi-leng.jpg', 'Đèo Mã Pí Lèng');
+INSERT INTO photos (trip_id, uploaded_by, post_id, file_path, caption, created_at) VALUES
+  (1, 2, 1,    'uploads/posts/sample-my-khe.jpg',  'Hoàng hôn Mỹ Khê', @today - INTERVAL 40 DAY + INTERVAL 18 HOUR),
+  (2, 7, 3,    'uploads/posts/sample-cau-dat.jpg', 'Biển mây Cầu Đất', @today - INTERVAL 1 DAY + INTERVAL 7 HOUR),
+  (1, 3, NULL, 'uploads/posts/sample-hoi-an.jpg',  'Phố cổ về đêm', @today - INTERVAL 38 DAY + INTERVAL 21 HOUR),
+  (3, 4, 5,    'uploads/posts/sample-tam-giac-mach.jpg', 'Hoa tam giác mạch', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (3, 4, 5,    'uploads/posts/sample-lung-cu.jpg',  'Cột cờ Lũng Cú', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (3, 8, 6,    'uploads/posts/sample-xe-may.jpg',   'Xe máy cho thuê', @today - INTERVAL 1 DAY + INTERVAL 9 HOUR),
+  (3, 2, NULL, 'uploads/posts/sample-ma-pi-leng.jpg', 'Đèo Mã Pí Lèng', @today - INTERVAL 1 DAY + INTERVAL 18 HOUR);
 
 -- Album folders of the demo trip 3 (UC157 – UC159, BR-35): the default folder Chung and one folder made by Chi
 INSERT INTO album_folders (id, trip_id, name, created_by, is_default) VALUES
@@ -327,8 +327,8 @@ INSERT INTO messages (trip_id, sender_id, content, created_at) VALUES
   (2, 3, 'Mọi người nhớ dậy lúc 4h45 nhé!',   @today - INTERVAL 1 DAY + INTERVAL 21 HOUR),
   (2, 2, 'Ok, mình đặt báo thức rồi.',        @today - INTERVAL 1 DAY + INTERVAL 21 HOUR + INTERVAL 5 MINUTE),
   (2, 7, 'Có ai mang áo mưa không?',          @today + INTERVAL 6 HOUR),
-  (3, 2, 'Chào cả nhóm, chuyến đi còn 20 ngày nữa!', @today - INTERVAL 2 DAY),
-  (3, 4, 'Mình sẽ lo phần thuê xe máy.',      @today - INTERVAL 2 DAY + INTERVAL 1 HOUR);
+  (3, 2, 'Chào cả nhóm, chuyến đi còn 20 ngày nữa!', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (3, 4, 'Mình sẽ lo phần thuê xe máy.',      @today - INTERVAL 2 DAY + INTERVAL 20 HOUR + INTERVAL 12 MINUTE);
 
 -- ---------------------------------------------------------------------
 -- groupplan
@@ -338,9 +338,9 @@ INSERT INTO activity_suggestions (trip_id, suggested_by, place_id, activity_name
   (2, 7, NULL,                    'Đi xe đạp quanh hồ Tuyền Lâm', 'Thuê xe đạp đôi, khoảng 2 tiếng', 'PENDING',  NULL, NULL),
   (3, 4, 'seed-place-ma-pi-leng', 'Chèo thuyền sông Nho Quế',     'Đi thuyền dưới chân Mã Pì Lèng',  'ACCEPTED', 15,   @today - INTERVAL 5 DAY);
 
-INSERT INTO polls (id, trip_id, creator_id, question, status, closed_at) VALUES
-  (1, 2, 3, 'Tối nay ăn gì?',             'OPEN',   NULL),
-  (2, 3, 2, 'Thuê xe máy hay đi xe khách?', 'CLOSED', @today - INTERVAL 1 DAY);
+INSERT INTO polls (id, trip_id, creator_id, question, status, closed_at, created_at) VALUES
+  (1, 2, 3, 'Tối nay ăn gì?',             'OPEN',   NULL,                     NOW() - INTERVAL 5 HOUR),
+  (2, 3, 2, 'Thuê xe máy hay đi xe khách?', 'CLOSED', @today - INTERVAL 1 DAY, @today - INTERVAL 3 DAY + INTERVAL 20 HOUR);
 
 INSERT INTO poll_options (id, poll_id, option_text, display_order) VALUES
   (1, 1, 'Lẩu gà lá é', 1),

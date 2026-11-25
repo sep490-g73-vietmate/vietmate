@@ -91,7 +91,7 @@
     <div class="tc__foot">
       <div class="tc__owner">
         <span class="tc__ava" th:text="${c.ownerName != null and !#strings.isEmpty(c.ownerName)} ? ${#strings.toUpperCase(#strings.substring(c.ownerName, 0, 1))} : '?'">A</span>
-        <span th:title="'Trưởng nhóm: ' + ${c.ownerName}"><span th:text="${c.ownerName}">An</span><span th:if="${c.ownerVerified}" title="Đã xác minh" style="color: #16a34a;"> ✔</span></span>
+        <span th:title="'Chủ chuyến: ' + ${c.ownerName}"><span th:text="${c.ownerName}">An</span><span th:if="${c.ownerVerified}" title="Đã xác minh" style="color: #16a34a;"> ✔</span></span>
       </div>
       <div class="tc__actions">
         <form sec:authorize="isAuthenticated()" th:action="@{/discover/{id}/favorite(id=${c.id})}" method="post">

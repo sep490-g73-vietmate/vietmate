@@ -61,7 +61,7 @@
       </a>
       <nav class="vm-nav">
         <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
-        <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
+        <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Tổng quan</a>
         <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
       </nav>
@@ -122,7 +122,7 @@
   <div class="vm-mobile-menu" id="vmMobileMenuAuth" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <nav class="vm-mobile-nav">
       <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
-      <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Bảng điều khiển</a>
+      <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Tổng quan</a>
       <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
       <div class="vm-dropdown__divider"></div>
@@ -333,10 +333,10 @@
 <footer class="vm-footer" th:fragment="footer" sec:authorize="!hasRole('ADMIN')">
   <div class="vm-container vm-footer__inner">
     <div class="vm-footer__copyright">
-      <span>© 2026 VietMate. Nền tảng lập kế hoạch du lịch nhóm hàng đầu Việt Nam.</span>
+      <span>© 2026 VietMate. Cùng gia đình và bạn bè lên kế hoạch, đi và chia chi phí.</span>
     </div>
     <nav class="vm-footer__links">
-      <span style="color:var(--vm-text-3)">Tiếng Việt (VN)</span>
+      <a href="/discover">Khám phá chuyến đi</a>
     </nav>
   </div>
 </footer>

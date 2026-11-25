@@ -20,9 +20,9 @@
     <form th:action="${campaignId == null} ? @{/campaigns} : @{/campaigns/{id}(id=${campaignId})}" th:object="${form}" method="post"
           enctype="multipart/form-data">
       <section class="it-box">
-        <h2>1. Nhắm đối tượng</h2>
+        <h2>1. Banner hiện ở đâu</h2>
         <div class="it-form">
-          <div class="it-wide"><label for="name">Tên chiến dịch</label><input id="name" th:field="*{name}" maxlength="100" required>
+          <div class="it-wide"><label for="name">Tên chiến dịch</label><input id="name" th:field="*{name}" maxlength="100" required placeholder="Ví dụ: Thuê xe máy Hà Giang tháng 12">
             <div class="it-err" th:errors="*{name}"></div></div>
           <div><label for="placement">Vị trí hiển thị</label>
             <select id="placement" th:field="*{placement}" required onchange="vmPlace()">
@@ -45,7 +45,7 @@
         <div class="it-form">
           <div><label for="dailyBudget">Ngân sách ngày (đồng)</label><input id="dailyBudget" type="number" min="20000" step="1000" th:field="*{dailyBudget}" required>
             <div class="it-err" th:errors="*{dailyBudget}"></div></div>
-          <div><label for="totalBudget">Ngân sách tổng (để trống = không giới hạn)</label><input id="totalBudget" type="number" min="20000" step="1000" th:field="*{totalBudget}">
+          <div><label for="totalBudget">Ngân sách tổng (không bắt buộc)</label><input id="totalBudget" placeholder="Để trống = không giới hạn" type="number" min="20000" step="1000" th:field="*{totalBudget}">
             <div class="it-err" th:errors="*{totalBudget}"></div></div>
           <div><label for="startDate">Ngày bắt đầu</label><input id="startDate" type="date" th:field="*{startDate}" required>
             <div class="it-err" th:errors="*{startDate}"></div></div>

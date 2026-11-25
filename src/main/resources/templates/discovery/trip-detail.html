@@ -102,7 +102,7 @@
 
         <div class="dc-box">
           <h2>Lịch trình</h2>
-          <p class="dc-empty" th:if="${#lists.isEmpty(t.days)}">Trưởng nhóm chưa thêm lịch trình.</p>
+          <p class="dc-empty" th:if="${#lists.isEmpty(t.days)}">Chủ chuyến chưa thêm lịch trình.</p>
           <div class="dc-day" th:each="d : ${t.days}">
             <h3 th:text="'Ngày ' + ${d.dayNumber} + ' · ' + ${#temporals.format(d.date, 'dd/MM')}">Ngày 1</h3>
             <p class="dc-empty" th:if="${#lists.isEmpty(d.stops)}" style="padding: 0;">Chưa có hoạt động.</p>
@@ -155,7 +155,7 @@
             </form>
           </div>
           <form class="dc-form" th:if="${t.canRequest}" th:action="@{/discover/{id}/join(id=${c.id})}" method="post">
-            <label for="message">Lời nhắn cho trưởng nhóm</label>
+            <label for="message">Lời nhắn cho chủ chuyến</label>
             <textarea id="message" name="message" maxlength="500" placeholder="Chào anh/chị, mình 22 tuổi, thích chụp ảnh và đi phượt…"></textarea>
             <button class="vm-btn vm-btn--accent vm-btn--block" type="submit" style="margin-top: 10px;">🙋 Gửi yêu cầu tham gia</button>
           </form>

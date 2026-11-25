@@ -421,6 +421,14 @@ public class HistoryServiceImpl implements HistoryService {
         return recommendedTripRepository.existsByTripId(tripId);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isRecommendedVisible(Long tripId) {
+        if (tripId == null) return false;
+        return recommendedTripRepository.findByTripId(tripId)
+                .map(r -> r.getStatus() == RecommendedTripStatus.VISIBLE).orElse(false);
+    }
+
     private String formatDurationLabel(Trip trip) {
         if (trip.getStartDate() == null || trip.getEndDate() == null) {
             return "";

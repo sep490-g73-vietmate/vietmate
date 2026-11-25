@@ -11,7 +11,7 @@
             th:text="'⏳ Còn ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(today, i.startDate)} + ' ngày'">⏳ Còn 5 ngày</span>
       <span class="tc__chip" th:unless="${i.status.name() == 'UPCOMING' and i.hasDates() and i.startDate.isAfter(today)}"
             th:text="(${i.status.name() == 'ONGOING'} ? '🟢 ' : (${i.status.name() == 'DRAFT'} ? '✏️ ' : (${i.status.name() == 'COMPLETED'} ? '✔ ' : ''))) + #{${'itinerary.status.' + i.status}}">Nháp</span>
-      <span class="tc__chip tc__chip--dark" th:text="${i.owner} ? (${i.published} ? 'Trưởng nhóm · Công khai' : 'Trưởng nhóm') : 'Thành viên'">Trưởng nhóm</span>
+      <span class="tc__chip tc__chip--dark" th:text="${i.owner} ? (${i.published} ? 'Chủ chuyến · Công khai' : 'Chủ chuyến') : 'Thành viên'">Chủ chuyến</span>
     </div>
     <div class="tc__place"><small th:text="${i.hasDates()} ? ${#temporals.format(i.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')} : 'Chưa chốt ngày đi'">15/11 – 19/11/2026</small>
       <b th:text="'📍 ' + ${i.destination}">📍 Hà Giang</b></div>

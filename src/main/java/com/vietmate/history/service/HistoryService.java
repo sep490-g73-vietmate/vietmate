@@ -21,4 +21,7 @@ public interface HistoryService {
     void unshareRecommendedTrip(Long tripId, String userEmail);
 
     boolean isTripRecommended(Long tripId);
+
+    /** True when the trip is shared as a recommended trip and not hidden by the Admin (UC117, UC118). */
+    boolean isRecommendedVisible(Long tripId);
 }

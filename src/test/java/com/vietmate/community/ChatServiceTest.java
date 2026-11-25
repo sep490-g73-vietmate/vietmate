@@ -332,14 +332,14 @@ class ChatServiceTest {
         assertThat(view.getDestination()).isEqualTo("Hà Giang");
         assertThat(view.getStatusLabel()).isEqualTo("Sắp khởi hành");
         assertThat(view.getDateRangeLabel()).isEqualTo("20/11 - 23/11/2026 (4N3Đ)");
-        assertThat(view.getCurrentUserRoleLabel()).isEqualTo("Trưởng nhóm");
+        assertThat(view.getCurrentUserRoleLabel()).isEqualTo("Chủ chuyến");
         assertThat(view.getActiveMemberCount()).isEqualTo(2);
         assertThat(view.getPartySize()).isEqualTo(4);
         assertThat(view.getMembers()).hasSize(2);
         // Owner sorted first
         assertThat(view.getMembers().get(0).getFullName()).isEqualTo("Nguyen Van A");
         assertThat(view.getMembers().get(0).isOwner()).isTrue();
-        assertThat(view.getMembers().get(0).getRoleLabel()).isEqualTo("Trưởng nhóm");
+        assertThat(view.getMembers().get(0).getRoleLabel()).isEqualTo("Chủ chuyến");
         assertThat(view.getMembers().get(1).getFullName()).isEqualTo("Tran Thi B");
         assertThat(view.getMembers().get(1).getRoleLabel()).isEqualTo("Thành viên");
     }

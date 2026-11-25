@@ -17,7 +17,7 @@ public final class DiscoveryMessages {
     public static final String MSG05_SAVED = "Đã lưu thành công.";
     public static final String MSG09_CANCEL = "Bạn có chắc chắn muốn rút yêu cầu tham gia này?";
     public static final String MSG09_REJECT = "Bạn có chắc chắn muốn từ chối yêu cầu này?";
-    public static final String MSG86_SENT = "Đã gửi yêu cầu tham gia tới trưởng nhóm.";
+    public static final String MSG86_SENT = "Đã gửi yêu cầu tham gia tới chủ chuyến.";
     public static final String MSG87_NOT_ACCEPTING = "Chuyến đi này không còn nhận thành viên mới.";
     public static final String MSG88_ALREADY = "Bạn đã ở trong chuyến đi này hoặc đang có yêu cầu chờ duyệt.";
     public static final String MSG89_CANCELLED = "Đã rút yêu cầu tham gia.";

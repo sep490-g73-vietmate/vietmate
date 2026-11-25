@@ -1314,12 +1314,12 @@ CREATE TABLE ad_daily_stats (
 
 -- Violation categories shown in the report form (UC025, UC129 – UC132)
 INSERT INTO report_categories (name, description) VALUES
-  ('Spam',                  'Repeated or unwanted advertising content'),
-  ('Scam',                  'Attempts to cheat other users out of money or personal data'),
-  ('Harassment',            'Insults, threats or abusive behaviour towards other users'),
-  ('Inappropriate content', 'Offensive, violent or sexual content'),
-  ('Fake information',      'False or misleading trip or profile information'),
-  ('Other',                 'Any other violation, described by the reporter');
+  ('Quảng cáo rác',          'Đăng lặp lại hoặc quảng cáo không mong muốn'),
+  ('Lừa đảo',                'Tìm cách lấy tiền hoặc thông tin cá nhân của người khác'),
+  ('Quấy rối',               'Xúc phạm, đe dọa hoặc cư xử thô bạo với người khác'),
+  ('Nội dung không phù hợp', 'Nội dung phản cảm, bạo lực hoặc khiêu dâm'),
+  ('Thông tin sai sự thật',  'Thông tin chuyến đi hoặc hồ sơ sai hoặc gây hiểu nhầm'),
+  ('Khác',                   'Vi phạm khác, người báo cáo tự mô tả');
 
 -- Initial advertising prices (UC135, UC144)
 INSERT INTO ad_prices (placement, cpc_price, effective_from) VALUES
