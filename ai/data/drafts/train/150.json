@@ -4,58 +4,25 @@
  "seconds": 16.4,
  "itinerary": {
   "title": "Lịch trình 2 ngày ở Quảng Trị: Khám phá thiên nhiên và lịch sử cùng bố mẹ",
-  "summary": "Lịch trình 2 ngày khám phá Quảng Trị, tập trung vào các địa điểm thiên nhiên hùng vĩ và di tích lịch sử, phù hợp với bố mẹ lớn tuổi, có bao gồm các hoạt động nhẹ nhàng như đi bộ, trekking. Tổng chi phí ước tính trong ngân sách 9 triệu VND.",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Trị (Triệu Phong, Nam Đông Hà, Quảng Trị) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá di sản thiên nhiên và lịch sử",
+    "theme": "Hành trình tham quan Địa đạo Vịnh Mốc – Làng cổ Bích La",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-472",
-      "place_name": "Di sản thiên nhiên thế giới Phong Nha - Kẻ Bàng",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-443",
+      "place_name": "Địa đạo Vịnh Mốc",
       "estimated_cost": 0,
-      "reason": "Tham quan cảnh quan hùng vĩ, phù hợp cho bố mẹ lớn tuổi đi dạo nhẹ nhàng. (ước tính)"
+      "reason": "Khám phá hệ thống địa đạo độc đáo, tìm hiểu về cuộc sống trong chiến tranh. (ước tính)"
      },
      {
       "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-DEST-631",
-      "place_name": "Động Phong Nha",
-      "estimated_cost": 0,
-      "reason": "Khám phá hang động đẹp với hệ thống sông ngầm, di chuyển bằng thuyền phù hợp cho người lớn tuổi. (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-665",
-      "place_name": "Nhà hàng Đại Dương",
-      "estimated_cost": 600000,
-      "reason": "Nhà hàng hải sản tươi sống, mức giá trung bình. Ước tính 200.000 VND/người."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-REST-657",
-      "place_name": "Cơm niêu Minh Phượng",
-      "estimated_cost": 450000,
-      "reason": "Thưởng thức cơm niêu đặc trưng, mức giá bình dân. Ước tính 150.000 VND/người."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Hành trình về nguồn và khám phá vùng biên giới",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:30",
+      "start_time": "09:45",
+      "end_time": "11:00",
       "place_id": "VNT-DEST-272",
       "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
       "estimated_cost": 0,
@@ -64,36 +31,87 @@
      {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-62",
-      "place_name": "Nhà hàng Cơm Niêu Xưa",
-      "estimated_cost": 600000,
-      "reason": "Thưởng thức các món ăn truyền thống trong không gian thanh lịch. Ước tính 200.000 VND/người."
+      "end_time": "13:15",
+      "place_id": "VNT-REST-71",
+      "place_name": "Nhà Hàng Lộc Hương",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-443",
-      "place_name": "Địa đạo Vịnh Mốc",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-966",
+      "place_name": "Làng cổ Bích La",
       "estimated_cost": 0,
-      "reason": "Khám phá hệ thống địa đạo độc đáo, tìm hiểu về cuộc sống trong chiến tranh. (ước tính)"
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Làng cổ Bích La, phù hợp với hành trình của gia đình có người lớn tuổi."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-66",
-      "place_name": "Muối Ớt Seafood",
-      "estimated_cost": 750000,
-      "reason": "Thưởng thức hải sản tươi ngon. Ước tính 250.000 VND/người."
+      "end_time": "19:45",
+      "place_id": "VNT-REST-62",
+      "place_name": "Nhà hàng Cơm Niêu Xưa",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức các món ăn truyền thống trong không gian thanh lịch. Ước tính 200.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Thắng cảnh Đakrông – Thành cổ Quảng Trị",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-296",
+      "place_name": "Thắng cảnh Đakrông",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thắng cảnh Đakrông (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-78",
+      "place_name": "Nghĩa trang liệt sĩ Trường Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nghĩa trang liệt sĩ Trường Sơn, phù hợp với hành trình của gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:45",
+      "place_id": "VNT-REST-70",
+      "place_name": "Nhà hàng LỬA VIỆT",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Nam Đông Hà, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:45",
+      "place_id": "VNT-DEST-177",
+      "place_name": "Thành cổ Quảng Trị",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Thành cổ Quảng Trị, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-59",
+      "place_name": "Nhà hàng Đồng Nội",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2400000,
+  "total_estimated_cost": 3940000,
   "notes": [
-   "Lịch trình tập trung vào các điểm tham quan thiên nhiên và lịch sử, phù hợp với người lớn tuổi. Các bữa ăn được sắp xếp ở các nhà hàng địa phương. Chi phí ước tính không bao gồm vé máy bay và khách sạn. Các hoạt động trekking và leo núi được hạn chế để đảm bảo sức khỏe cho bố mẹ."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

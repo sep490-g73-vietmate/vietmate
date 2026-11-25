@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-929",
       "place_name": "Khu di tích Trường Dục Thanh",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1881",
       "place_name": "Nhà hàng Làng chài",
       "estimated_cost": 150000,
@@ -31,7 +31,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-928",
       "place_name": "Tháp nước Phan Thiết",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1872",
       "place_name": "Nhà hàng Sóc Nâu Mũi Né",
       "estimated_cost": 150000,

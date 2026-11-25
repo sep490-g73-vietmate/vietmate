@@ -36,6 +36,33 @@
   .cn-note h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
   .cn-note p { margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
   .cn-empty { color: var(--vm-text-3); padding: 12px 0; }
+  /* UI round 3 (W12-2.6): cards, round check, sticky notes */
+  .cn-head h1 { font-size: 26px; }
+  .cn-box { border-radius: 18px; box-shadow: 0 6px 20px rgba(15, 23, 42, .05); }
+  .cn-box h2 { display: flex; align-items: center; gap: 8px; }
+  #checklist h2::before { content: '🎒'; }
+  #notes .cn-box h2::before { content: '📌'; }
+  .cn-progress { height: 12px; background: #eef2f7; }
+  .cn-progress > div { background: linear-gradient(90deg, #22c55e, #14b8a6); border-radius: 999px; transition: width .4s ease; }
+  .cn-add input { border-radius: 999px; padding: 0 16px; }
+  .cn-add .vm-btn { border-radius: 999px; }
+  .cn-item { border: 1px solid var(--vm-border); border-radius: 14px; padding: 12px 14px; margin-top: 10px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+  .cn-item:first-of-type { border-top: 1px solid var(--vm-border); }
+  .cn-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, .07); }
+  .cn-item.done { background: #f0fdf4; border-color: #bbf7d0; }
+  .cn-check { width: 28px; height: 28px; border-radius: 50%; line-height: 24px; font-size: 15px; transition: transform .15s ease; }
+  .cn-check:hover { transform: scale(1.1); border-color: var(--vm-success); }
+  .cn-tag { font-weight: 600; }
+  .cn-tools { gap: 6px; }
+  .cn-link { text-decoration: none; border: 1px solid var(--vm-border); border-radius: 999px; padding: 3px 10px; background: #fff; font-size: 12.5px; }
+  .cn-link:hover { background: var(--vm-primary-tint); }
+  .cn-link--danger { border-color: #fecaca; }
+  .cn-link--danger:hover { background: #fef2f2; }
+  details > summary.cn-link { list-style: none; display: inline-block; }
+  details > summary.cn-link::-webkit-details-marker { display: none; }
+  .cn-note { border: 0; border-radius: 14px; padding: 14px 16px; margin-top: 12px; background: #fffbeb; box-shadow: 0 2px 0 #fde68a; }
+  .cn-note:nth-of-type(3n+2) { background: #eff6ff; box-shadow: 0 2px 0 #bfdbfe; }
+  .cn-note:nth-of-type(3n) { background: #fdf2f8; box-shadow: 0 2px 0 #fbcfe8; }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">

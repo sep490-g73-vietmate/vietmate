@@ -1,0 +1,127 @@
+{
+ "scenario_id": 644,
+ "model": "ground-truth/MIA.vn",
+ "seconds": 0.0,
+ "source_region": "NAM",
+ "source_tour_no": 18,
+ "source_url": "https://mia.vn/cam-nang-du-lich/lich-trinh-du-lich-ha-tien-2-ngay-cung-cac-diem-den-cuc-dep-11364",
+ "itinerary": {
+  "title": "Hành trình khám phá Thành phố Phú Quốc – An Giang 2 ngày",
+  "summary": "Lịch trình 2 ngày khám phá An Giang (Thành phố Phú Quốc) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, lịch sử, chùa chiền, tâm linh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Nhà tù Phú Quốc – Hòn Gầm Ghì",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-51",
+      "place_name": "Nhà tù Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nhà tù Phú Quốc, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-882",
+      "place_name": "Cơm Tấm Huỳnh Nhu",
+      "estimated_cost": 470000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-695",
+      "place_name": "Hòn Mây Rút",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Mây Rút."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-696",
+      "place_name": "Hòn Gầm Ghì",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Gầm Ghì."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-877",
+      "place_name": "Quán hải sản Ớt Ngọt",
+      "estimated_cost": 570000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Hòn Thơm – Vườn Quốc gia Phú Quốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-694",
+      "place_name": "Hòn Thơm",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Thơm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-888",
+      "place_name": "Quán Nghêu Sò Phú Quốc",
+      "estimated_cost": 470000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-697",
+      "place_name": "Hòn Một",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Một."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-326",
+      "place_name": "Vườn Quốc gia Phú Quốc",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Phú Quốc (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-899",
+      "place_name": "Hải sản Chi Hậu",
+      "estimated_cost": 570000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2180000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/lich-trinh-du-lich-ha-tien-2-ngay-cung-cac-diem-den-cuc-dep-11364"
+ }
+}

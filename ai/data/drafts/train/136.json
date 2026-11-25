@@ -4,7 +4,7 @@
  "seconds": 12.3,
  "itinerary": {
   "title": "Lịch trình du lịch Lâm Đồng 2 ngày",
-  "summary": "Lịch trình khám phá ẩm thực và các địa điểm nổi bật ở Đà Lạt trong 2 ngày, với ngân sách tiết kiệm và các hoạt động vừa phải.",
+  "summary": "Lịch trình 2 ngày khám phá Lâm Đồng (Thành phố Đà Lạt, Thành phố Phan Thiết) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
       "place_id": "VNT-DEST-444",
       "place_name": "Nhà thờ Đà Lạt",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:00",
-      "end_time": "11:30",
+      "start_time": "09:25",
+      "end_time": "10:40",
       "place_id": "VNT-DEST-1019",
       "place_name": "Chùa Linh Phước",
       "estimated_cost": 0,
@@ -30,70 +30,88 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-276",
       "place_name": "Nhà hàng Nhà Tôi",
-      "estimated_cost": 150000,
+      "estimated_cost": 130000,
       "reason": "Thưởng thức ẩm thực địa phương (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-1020",
       "place_name": "Đường hầm điêu khắc",
       "estimated_cost": 60000,
-      "reason": "Giá vé vào cổng cho 1 người."
+      "reason": "Giá vé vào cổng cho 1 người (ước tính)."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "19:30",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-277",
       "place_name": "Nhà hàng Buffet rau Leguda Đà Lạt",
-      "estimated_cost": 200000,
+      "estimated_cost": 130000,
       "reason": "Thưởng thức buffet rau đặc sản Đà Lạt (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Thiên nhiên Đà Lạt và trải nghiệm thư giãn",
+    "theme": "Hành trình tham quan Mũi Né – Bãi biển Mũi Né",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-1023",
-      "place_name": "Thác Prenn",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-397",
+      "place_name": "Mũi Né",
       "estimated_cost": 0,
-      "reason": "Tham quan thác nước tự nhiên."
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Mũi Né."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-345",
-      "place_name": "The May Restaurant",
-      "estimated_cost": 150000,
-      "reason": "Thưởng thức các món ăn Việt 3 miền (ước tính)."
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1842",
+      "place_name": "Wow Buffet BBQ & BEER",
+      "estimated_cost": 130000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-159",
-      "place_name": "Thung lũng Tình yêu",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-144",
+      "place_name": "Hòn Rơm",
       "estimated_cost": 0,
-      "reason": "Tham quan cảnh quan thiên nhiên lãng mạn."
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Rơm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-206",
+      "place_name": "Bãi biển Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Mũi Né."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1910",
+      "place_name": "Thuyền Quán Mũi Né",
+      "estimated_cost": 130000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 560000,
+  "total_estimated_cost": 580000,
   "notes": [
-   "Lịch trình tập trung vào các điểm tham quan và ẩm thực đặc trưng của Đà Lạt, đảm bảo không quá gấp rút và phù hợp với ngân sách 600.000 VND cho 1 người. Chi phí nhà hàng là ước tính cho một bữa ăn vừa phải. Các địa điểm không có vé vào cửa được tính là 0 VND."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

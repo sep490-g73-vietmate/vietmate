@@ -28,7 +28,8 @@
             <button class="vm-btn ad-btn--danger" type="submit">Xác nhận khóa</button>
           </form>
         </details>
-        <form th:if="${u.status == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post">
+        <form th:if="${u.status == 'LOCKED'}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post"
+              onsubmit="return confirm('Mở khóa tài khoản này? Người dùng sẽ đăng nhập lại được.');">
           <button class="vm-btn vm-btn--primary" type="submit">Mở khóa tài khoản</button>
         </form>
       </div>

@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "12:00",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-787",
       "place_name": "Làng gốm Thổ Hà",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-2478",
       "place_name": "Nhà hàng Bá Tước",
       "estimated_cost": 300000,
@@ -31,16 +31,16 @@
      {
       "session": "AFTERNOON",
       "start_time": "13:30",
-      "end_time": "16:30",
+      "end_time": "14:45",
       "place_id": "VNT-DEST-719",
       "place_name": "Làng nghề Thổ Hà",
       "estimated_cost": 0,
       "reason": "Tiếp tục khám phá kiến trúc cổ kính và không gian làng cổ độc đáo của Thổ Hà."
      },
      {
-      "session": "EVENING",
-      "start_time": "17:00",
-      "end_time": "18:00",
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
       "place_id": "VNT-DEST-718",
       "place_name": "Làng Rượu Vân Hà",
       "estimated_cost": 0,
@@ -49,7 +49,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1148",
       "place_name": "Nhà hàng Cố Đô Hoa Lư",
       "estimated_cost": 350000,
@@ -63,8 +63,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "12:00",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-820",
       "place_name": "Làng tranh Đông Hồ",
       "estimated_cost": 0,
@@ -72,8 +72,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1277",
       "place_name": "Nhà hàng cơm Tuấn Thủy",
       "estimated_cost": 40000,
@@ -82,7 +82,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "17:00",
+      "end_time": "16:15",
       "place_id": "VNT-DEST-50",
       "place_name": "Làng gốm Phù Lãng",
       "estimated_cost": 0,
@@ -91,7 +91,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1160",
       "place_name": "Nhà hàng Hongdae BBQ & Beer",
       "estimated_cost": 300000,
@@ -105,8 +105,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:00",
+      "start_time": "08:00",
+      "end_time": "10:15",
       "place_id": "VNT-DEST-303",
       "place_name": "Đền Đô",
       "estimated_cost": 0,
@@ -114,8 +114,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:45",
       "place_id": "VNT-REST-1275",
       "place_name": "Vua Lẩu Nướng Vân An",
       "estimated_cost": 250000,
@@ -123,8 +123,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "17:00",
+      "start_time": "14:15",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-834",
       "place_name": "Làng nghề đúc đồng Đại Bái",
       "estimated_cost": 0,
@@ -133,7 +133,7 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1157",
       "place_name": "Nhà hàng GoGi House",
       "estimated_cost": 300000,

@@ -303,7 +303,7 @@ public class InvitationServiceImpl implements InvitationService {
                 itineraryService.takeOffPublicList(trip.id());   // DR-12
             }
         } else if (permissionService.activeMemberCount(trip.id()) >= trip.partySize()) {
-            throw new MemberRuleException("Chuyến đi đã đủ người. Trưởng nhóm cần tăng số người của chuyến.");
+            throw new MemberRuleException("Chuyến đi đã đủ người. Chủ chuyến cần tăng số người của chuyến.");
         }
     }
 

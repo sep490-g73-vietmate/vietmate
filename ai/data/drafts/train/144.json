@@ -13,7 +13,7 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:00",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-1107",
       "place_name": "Chùa Ba Vàng",
       "estimated_cost": 0,
@@ -22,7 +22,7 @@
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
+      "end_time": "12:30",
       "place_id": "VNT-REST-641",
       "place_name": "Nhà hàng Trang Gia Viên",
       "estimated_cost": 750000,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-AREA-20",
       "place_name": "Khu du lịch Hồ Yên Trung",
       "estimated_cost": 0,
@@ -39,8 +39,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
-      "end_time": "20:00",
+      "start_time": "18:30",
+      "end_time": "19:30",
       "place_id": "VNT-REST-587",
       "place_name": "Nhà hàng Góc Việt Quán",
       "estimated_cost": 750000,

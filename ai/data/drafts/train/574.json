@@ -1,0 +1,109 @@
+{
+ "scenario_id": 574,
+ "model": "ground-truth/Traveloka",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 15,
+ "source_url": "https://www.traveloka.com/vi-vn/activities/vietnam/city/sa-pa-10009950",
+ "itinerary": {
+  "title": "Sa Pa – Cát Cát – Moana – Fansipan (Lào Cai)",
+  "summary": "Lịch trình 2 ngày khám phá Lào Cai (Lào Cai) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm thiên nhiên, ẩm thực địa phương, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Làng Cát Cát ở Sa Pa – Bản Dền",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-249",
+      "place_name": "Làng Cát Cát ở Sa Pa",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Làng Cát Cát ở Sa Pa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-854",
+      "place_name": "Nhà hàng Khám Phá Việt",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-403",
+      "place_name": "Bản Dền",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản Dền."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1008",
+      "place_name": "Quán Huệ Hảo",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Vườn Quốc gia Hoàng Liên – Núi Hàm Rồng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Hoàng Liên (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-999",
+      "place_name": "Phở, bún, cháo – Anh Dũng",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-167",
+      "place_name": "Núi Hàm Rồng",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Núi Hàm Rồng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1009",
+      "place_name": "Bánh cuốn Thúy",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Lào Cai, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4350000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Traveloka): https://www.traveloka.com/vi-vn/activities/vietnam/city/sa-pa-10009950"
+ }
+}

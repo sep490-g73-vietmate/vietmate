@@ -1,0 +1,127 @@
+{
+ "scenario_id": 581,
+ "model": "ground-truth/Vietjet Air",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 22,
+ "source_url": "https://www.vietjetair.com/vi/pages/kinh-nghiem-du-lich-mai-chau-2-ngay-1-dem-tu-tuc-1727660223963",
+ "itinerary": {
+  "title": "Mai Châu 2 ngày 1 đêm – Trải nghiệm văn hóa bản Lác (Phú Thọ)",
+  "summary": "Lịch trình 2 ngày khám phá Phú Thọ (Huyện Mai Châu, Thành phố Hòa Bình, Huyện Lương Sơn) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm thiên nhiên, ẩm thực địa phương, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Thung lũng Mai Châu – Động Tiên Phi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Thung lũng Mai Châu."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-702",
+      "place_name": "Bản Pom Coọng",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Bản Pom Coọng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:25",
+      "end_time": "13:25",
+      "place_id": "VNT-REST-2367",
+      "place_name": "Nhà hàng Thịt trâu Phú Thọ",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hòa Bình, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-274",
+      "place_name": "Động Tiên Phi",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Động Tiên Phi (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2361",
+      "place_name": "Lẩu Bụi Quán",
+      "estimated_cost": 1140000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Phú Thọ, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Bản dân tộc Mường – Động Đá Bạc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-386",
+      "place_name": "Bản dân tộc Mường",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản dân tộc Mường."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2382",
+      "place_name": "Cafe xưa",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Phú Thọ, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-293",
+      "place_name": "Động Đá Bạc",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Động Đá Bạc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-677",
+      "place_name": "Động Đá Bạc",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Động Đá Bạc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2363",
+      "place_name": "Bếp Mường Đà Giang",
+      "estimated_cost": 1140000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hòa Bình, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4360000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Vietjet Air): https://www.vietjetair.com/vi/pages/kinh-nghiem-du-lich-mai-chau-2-ngay-1-dem-tu-tuc-1727660223963"
+ }
+}

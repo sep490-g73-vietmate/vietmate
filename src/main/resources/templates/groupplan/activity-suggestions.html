@@ -17,7 +17,7 @@
 <!-- MAIN CONTENT -->
 <main class="vm-main bg-background flex-1" style="padding-top: 4px;">
   <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'suggestions', false)}"></aside>
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-margin py-space-md sm:py-space-lg">
+  <div class="vm-container py-space-md sm:py-space-lg">
     <div class="flex flex-col w-full">
 
       <div class="vm-grouphead">
@@ -162,8 +162,8 @@
               Không gian đóng góp ý tưởng chuyến đi
             </h2>
             <p th:if="${!page.completed}" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-              Mọi thành viên đang tham gia đều có thể gửi gợi ý địa điểm yêu thích. Trưởng nhóm
-              (<strong class="text-on-surface font-semibold" th:text="${page.ownerName}">Trưởng nhóm</strong>)
+              Mọi thành viên đang tham gia đều có thể gửi gợi ý địa điểm yêu thích. Chủ chuyến
+              (<strong class="text-on-surface font-semibold" th:text="${page.ownerName}">Chủ chuyến</strong>)
               sẽ xem xét phê duyệt để thêm trực tiếp vào lịch trình chung.
             </p>
             <p th:if="${page.completed}" class="font-body-sm text-body-sm text-amber-800 mt-0.5 font-medium"
@@ -177,7 +177,7 @@
           <span class="material-symbols-outlined text-[18px] text-primary"
                 th:text="${page.owner ? 'shield_person' : 'group'}">shield_person</span>
           <span class="font-label-md text-label-md text-on-surface font-semibold"
-                th:text="${page.owner ? 'Vai trò của bạn: Trưởng nhóm (Có quyền duyệt)' : 'Vai trò của bạn: Thành viên'}">
+                th:text="${page.owner ? 'Vai trò của bạn: Chủ chuyến (Có quyền duyệt)' : 'Vai trò của bạn: Thành viên'}">
             Vai trò của bạn
           </span>
         </div>
@@ -385,7 +385,7 @@
                  class="flex flex-wrap items-center justify-between gap-2 bg-rose-50/60 border border-rose-200/60 rounded-xl px-3.5 py-2.5 text-rose-900 font-body-sm text-body-sm">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-rose-600 text-[18px]">info</span>
-                <span>Trưởng nhóm đã từ chối đưa đề xuất này vào lịch trình chính thức.</span>
+                <span>Chủ chuyến đã từ chối đưa đề xuất này vào lịch trình chính thức.</span>
               </div>
               <span th:if="${item.respondedAtLabel != null}"
                     class="text-rose-700 text-xs"
@@ -396,7 +396,7 @@
             <div th:if="${item.pending and (!page.owner or page.completed)}"
                  class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm">
               <span class="material-symbols-outlined text-amber-600 text-[18px]">schedule</span>
-              <span th:text="#{groupplan.suggestions.waiting_owner}">Đang chờ Trưởng nhóm xem xét</span>
+              <span th:text="#{groupplan.suggestions.waiting_owner}">Đang chờ Chủ chuyến xem xét</span>
             </div>
 
             <!-- PENDING STATE FOR TRIP OWNER (GBR-02, UC112, UC113) -->
@@ -604,7 +604,7 @@
         <button type="submit"
                 class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold shadow-sm transition-colors inline-flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[18px]">send</span>
-          <span th:text="#{groupplan.suggestions.btn.submit}">Gửi đề xuất cho Trưởng nhóm</span>
+          <span th:text="#{groupplan.suggestions.btn.submit}">Gửi đề xuất cho Chủ chuyến</span>
         </button>
       </div>
     </form>

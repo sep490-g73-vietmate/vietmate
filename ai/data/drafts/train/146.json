@@ -4,67 +4,16 @@
  "seconds": 17.0,
  "itinerary": {
   "title": "Lịch trình du lịch Khánh Hòa 3 ngày 2 đêm: Thư giãn và khám phá thiên nhiên",
-  "summary": "Chuyến đi 3 ngày 2 đêm tại Khánh Hòa dành cho bố mẹ lớn tuổi, tập trung vào các điểm đến thiên nhiên yên bình, không quá mệt mỏi, với ngân sách 13,500,000 VND.",
+  "summary": "Lịch trình 3 ngày khám phá Khánh Hòa (Thị xã Ninh Hòa, Thành phố Nha Trang, Nha Trang) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá vẻ đẹp thiên nhiên và thư giãn tại Nha Trang",
+    "theme": "Hành trình tham quan Suối Ba Hồ – Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-313",
-      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
-      "estimated_cost": 1050000,
-      "reason": "Thư giãn với dịch vụ suối khoáng nóng, rất phù hợp cho người lớn tuổi. Giá vé ước tính 350,000 VND/người."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-2519",
-      "place_name": "Nhà hàng Làng Biển",
-      "estimated_cost": 900000,
-      "reason": "Thưởng thức hải sản tươi ngon với không gian thoáng mát ven biển. Ước tính 300,000 VND/người."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-285",
-      "place_name": "Khu du lịch Con Sẻ Tre",
-      "estimated_cost": 600000,
-      "reason": "Thư giãn trên đảo, ngắm cảnh biển. Chi phí ước tính di chuyển tàu và vé vào cổng 200,000 VND/người."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-574",
-      "place_name": "GU BBQ",
-      "estimated_cost": 750000,
-      "reason": "Thưởng thức bữa tối BBQ ấm cúng. Ước tính 250,000 VND/người."
-     }
-    ]
-   },
-   {
-    "day": 2,
-    "theme": "Khám phá vẻ đẹp hoang sơ của Suối Hoa Lan và Suối Ba Hồ tại Thị xã Ninh Hòa",
-    "activities": [
-     {
-      "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-932",
-      "place_name": "Suối Hoa Lan",
-      "estimated_cost": 750000,
-      "reason": "Khám phá khu du lịch sinh thái với vẻ đẹp thơ mộng, phù hợp cho người lớn tuổi đi dạo nhẹ nhàng. Giá vé ước tính 250,000 VND/người."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
+      "start_time": "08:00",
+      "end_time": "10:30",
       "place_id": "VNT-DEST-931",
       "place_name": "Suối Ba Hồ",
       "estimated_cost": 450000,
@@ -73,40 +22,91 @@
      {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-1024",
-      "place_name": "Nhà hàng Ngộ",
-      "estimated_cost": 900000,
-      "reason": "Thưởng thức bữa trưa với các món đặc sản rừng và biển gần khu vực Thị xã Ninh Hòa. Ước tính 300,000 VND/người."
+      "end_time": "13:15",
+      "place_id": "VNT-REST-574",
+      "place_name": "GU BBQ",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức bữa trưa BBQ ấm cúng. Ước tính 250,000 VND/người."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
+      "start_time": "14:00",
       "end_time": "16:30",
-      "place_id": "VNT-REST-2687",
-      "place_name": "Nhà hàng Xóm Mới Garden",
-      "estimated_cost": 900000,
-      "reason": "Bữa tối với không gian thoáng đãng, view thành phố Nha Trang. Ước tính 300,000 VND/người. Di chuyển về Nha Trang sau khi kết thúc các hoạt động ở Ninh Hòa."
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 1050000,
+      "reason": "Thư giãn với dịch vụ suối khoáng nóng, rất phù hợp cho người lớn tuổi. Giá vé ước tính 350,000 VND/người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2686",
+      "place_name": "Nhà hàng Mipeco",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Nha Trang, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
      }
     ]
    },
    {
-    "day": 3,
-    "theme": "Tham quan kiến trúc độc đáo và mua sắm đặc sản",
+    "day": 2,
+    "theme": "Hành trình tham quan Suối Hoa Lan – Nhà thờ Đá Nha Trang",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:00",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-932",
+      "place_name": "Suối Hoa Lan",
+      "estimated_cost": 750000,
+      "reason": "Khám phá khu du lịch sinh thái với vẻ đẹp thơ mộng, phù hợp cho người lớn tuổi đi dạo nhẹ nhàng. Giá vé ước tính 250,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-2687",
+      "place_name": "Nhà hàng Xóm Mới Garden",
+      "estimated_cost": 900000,
+      "reason": "bữa trưa với không gian thoáng đãng, view thành phố Nha Trang. Ước tính 300,000 VND/người. Di chuyển về Nha Trang sau khi kết thúc các hoạt động ở Ninh Hòa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-416",
       "place_name": "Nhà thờ Đá Nha Trang",
       "estimated_cost": 0,
       "reason": "Tham quan kiến trúc độc đáo của nhà thờ, không mất phí vào cổng."
      },
      {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2519",
+      "place_name": "Nhà hàng Làng Biển",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức hải sản tươi ngon với không gian thoáng mát ven biển. Ước tính 300,000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Khu du lịch sinh thái Suối Hoa Lan – Khu du lịch Con Sẻ Tre",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-302",
+      "place_name": "Khu du lịch sinh thái Suối Hoa Lan",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái Suối Hoa Lan (ước tính)."
+     },
+     {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
+      "end_time": "13:15",
       "place_id": "VNT-REST-193",
       "place_name": "Buk Buk",
       "estimated_cost": 750000,
@@ -115,18 +115,27 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-904",
-      "place_name": "Vườn nho Ba Mọi",
-      "estimated_cost": 300000,
-      "reason": "Tham quan vườn nho, thưởng thức sản phẩm từ nho. Chi phí ước tính mua sắm quà lưu niệm (ước tính)."
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-285",
+      "place_name": "Khu du lịch Con Sẻ Tre",
+      "estimated_cost": 600000,
+      "reason": "Thư giãn trên đảo, ngắm cảnh biển. Chi phí ước tính di chuyển tàu và vé vào cổng 200,000 VND/người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1024",
+      "place_name": "Nhà hàng Ngộ",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức bữa tối với các món đặc sản rừng và biển gần khu vực Thị xã Ninh Hòa. Ước tính 300,000 VND/người."
      }
     ]
    }
   ],
-  "total_estimated_cost": 7350000,
+  "total_estimated_cost": 8360000,
   "notes": [
-   "Lịch trình này ưu tiên các điểm đến thiên nhiên, phù hợp với người lớn tuổi, di chuyển không quá xa giữa các điểm trong cùng một ngày. Tổng chi phí ước tính nằm trong ngân sách cho phép. Các bữa ăn được chọn ở nhà hàng có không gian thoải mái. Cần lưu ý sắp xếp phương tiện di chuyển phù hợp để đảm bảo sự thoải mái cho bố mẹ. Ngày 2 đã được điều chỉnh để chỉ di chuyển giữa 2 khu vực chính là Thị xã Ninh Hòa và Thành phố Nha Trang, với việc thay đổi khu vực vào buổi tối."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

@@ -4,16 +4,25 @@
  "seconds": 7.9,
  "itinerary": {
   "title": "Tour Quảng Trị 3 Ngày 2 Đêm Cho Nhóm Bạn Yêu Thích Chụp Ảnh",
-  "summary": "Khám phá vẻ đẹp thiên nhiên hoang sơ và các di tích lịch sử ý nghĩa tại Quảng Trị. Lịch trình được thiết kế vừa phải, phù hợp cho nhóm bạn yêu thích chụp ảnh và mong muốn trải nghiệm văn hóa địa phương với ngân sách cao.",
+  "summary": "Lịch trình 3 ngày khám phá Quảng Trị (Triệu Phong, Hải Lăng, Quảng Trị) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá di sản lịch sử Quảng Trị",
+    "theme": "Hành trình tham quan Bãi biển Cửa Tùng – Làng cổ Bích La",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-136",
+      "place_name": "Bãi biển Cửa Tùng",
+      "estimated_cost": 0,
+      "reason": "Tắm biển, thư giãn và chụp ảnh với cảnh biển đẹp."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "10:45",
       "place_id": "VNT-DEST-272",
       "place_name": "Cụm di tích lịch sử Đôi bờ cầu Hiền Lương - Bến Hải",
       "estimated_cost": 0,
@@ -21,85 +30,130 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-136",
-      "place_name": "Bãi biển Cửa Tùng",
-      "estimated_cost": 0,
-      "reason": "Tắm biển, thư giãn và chụp ảnh với cảnh biển đẹp."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "20:00",
+      "start_time": "11:45",
+      "end_time": "13:00",
       "place_id": "VNT-REST-71",
       "place_name": "Nhà Hàng Lộc Hương",
       "estimated_cost": 1200000,
       "reason": "Thưởng thức ẩm thực địa phương, hải sản tươi sống. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-966",
+      "place_name": "Làng cổ Bích La",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Làng cổ Bích La, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-69",
+      "place_name": "Lúa Mới Quán",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hòa mình vào thiên nhiên hùng vĩ",
+    "theme": "Hành trình tham quan Địa đạo Vịnh Mốc – Thánh địa La Vang",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-426",
-      "place_name": "Động Thiên Đường",
-      "estimated_cost": 1200000,
-      "reason": "Khám phá vẻ đẹp kỳ ảo của hang động, chụp ảnh. Giá vé: 250.000/người x 4 người = 1.000.000. Chi phí di chuyển và vé xe điện ước tính thêm 200.000."
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-443",
+      "place_name": "Địa đạo Vịnh Mốc",
+      "estimated_cost": 200000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Địa đạo Vịnh Mốc, phù hợp với hành trình của nhóm bạn (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-632",
-      "place_name": "Bãi Đá Nhảy",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-82",
+      "place_name": "Sachi Japanese Restaurant",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-970",
+      "place_name": "Thánh địa La Vang",
       "estimated_cost": 0,
-      "reason": "Chiêm ngưỡng cảnh quan độc đáo của bãi đá và biển, chụp ảnh."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Thánh địa La Vang, điểm dừng chân thư thái cho nhóm bạn."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-2169",
-      "place_name": "Nhà hàng Lá Cọ",
-      "estimated_cost": 1600000,
-      "reason": "Thưởng thức bữa tối lãng mạn bên bờ biển. (ước tính)"
+      "end_time": "19:45",
+      "place_id": "VNT-REST-59",
+      "place_name": "Nhà hàng Đồng Nội",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Viếng thăm Vũng Chùa - Đảo Yến và trải nghiệm văn hóa",
+    "theme": "Hành trình tham quan Thắng cảnh Đakrông – Thành cổ Quảng Trị",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "11:00",
-      "place_id": "VNT-DEST-260",
-      "place_name": "Khu mộ Đại tướng Võ Nguyên Giáp",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-296",
+      "place_name": "Thắng cảnh Đakrông",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thắng cảnh Đakrông (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-78",
+      "place_name": "Nghĩa trang liệt sĩ Trường Sơn",
       "estimated_cost": 0,
-      "reason": "Viếng thăm và tỏ lòng thành kính, chụp ảnh lưu niệm."
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nghĩa trang liệt sĩ Trường Sơn, phù hợp với hành trình của nhóm bạn."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:00",
-      "end_time": "15:00",
-      "place_id": "VNT-REST-660",
-      "place_name": "Nhà hàng Kim Tuyến",
-      "estimated_cost": 1400000,
-      "reason": "Dùng bữa trưa, thư giãn trước khi kết thúc hành trình. (ước tính)"
+      "start_time": "12:30",
+      "end_time": "13:45",
+      "place_id": "VNT-REST-70",
+      "place_name": "Nhà hàng LỬA VIỆT",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Nam Đông Hà, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:45",
+      "place_id": "VNT-DEST-177",
+      "place_name": "Thành cổ Quảng Trị",
+      "estimated_cost": 200000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Thành cổ Quảng Trị, phù hợp với hành trình của nhóm bạn (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-59",
+      "place_name": "Nhà hàng Đồng Nội",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quảng Trị, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 5400000,
+  "total_estimated_cost": 8940000,
   "notes": [
-   "Lịch trình có thể điều chỉnh tùy theo sở thích và tình hình thực tế. Nên đặt vé tham quan các điểm du lịch trước, đặc biệt là Động Thiên Đường. Nên mang theo đồ dùng cá nhân, kem chống nắng, mũ nón và máy ảnh để ghi lại những khoảnh khắc đẹp."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

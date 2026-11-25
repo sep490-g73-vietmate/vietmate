@@ -14,8 +14,8 @@ import org.springframework.data.domain.Page;
  */
 public interface ViolationReportService {
 
-    /** @throws com.vietmate.common.exception.NotFoundException when the target does not exist */
-    AdminViews.ReportTarget target(ReportTargetType type, Long targetId);
+    /** UC025: the reported thing as the viewer sees it; @throws com.vietmate.common.exception.NotFoundException when it does not exist or the viewer cannot see it */
+    AdminViews.ReportTarget target(ReportTargetType type, Long targetId, Long viewerId);
 
     /** @throws AdminRuleException when the user reports themselves, uses an inactive category or already reported it */
     Long submit(Long reporterId, ReportForm form);

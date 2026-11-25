@@ -1,0 +1,109 @@
+{
+ "scenario_id": 645,
+ "model": "ground-truth/Sun Paradise Land",
+ "seconds": 0.0,
+ "source_region": "NAM",
+ "source_tour_no": 19,
+ "source_url": "https://sunparadiseland.com/SunParadiseLandPhuQuoc/tin-tuc/lich-trinh-phu-quoc-2-ngay-1-dem-kham-pha-tron-ven-dao-ngoc-12111",
+ "itinerary": {
+  "title": "Phú Quốc 2 ngày 1 đêm: Nam đảo – Bắc đảo (An Giang)",
+  "summary": "Lịch trình 2 ngày khám phá An Giang (Thành phố Phú Quốc) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, thiên nhiên, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Vườn Quốc gia Phú Quốc – Công viên Vinpearl Safari Phú Quốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-326",
+      "place_name": "Vườn Quốc gia Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Phú Quốc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-906",
+      "place_name": "Nhà hàng Sunset",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-498",
+      "place_name": "Công viên Vinpearl Safari Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Công viên Vinpearl Safari Phú Quốc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-888",
+      "place_name": "Quán Nghêu Sò Phú Quốc",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Hòn Thơm – Làng chài Hàm Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-694",
+      "place_name": "Hòn Thơm",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Thơm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-907",
+      "place_name": "Itaca Restaurant – Lounge",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Làng chài Hàm Ninh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-905",
+      "place_name": "Nhà hàng On The Rocks Restaurant",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4200000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Sun Paradise Land): https://sunparadiseland.com/SunParadiseLandPhuQuoc/tin-tuc/lich-trinh-phu-quoc-2-ngay-1-dem-kham-pha-tron-ven-dao-ngoc-12111"
+ }
+}

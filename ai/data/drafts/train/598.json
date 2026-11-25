@@ -1,0 +1,76 @@
+{
+ "scenario_id": 598,
+ "model": "ground-truth/Traveloka Explore",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 13,
+ "source_url": "https://www.traveloka.com/vi-vn/explore/destination/du-lich-hue-1-ngay/446594",
+ "itinerary": {
+  "title": "Tất tần tật kinh nghiệm du lịch Huế 1 ngày tiết kiệm",
+  "summary": "Lịch trình 1 ngày khám phá Huế (Thành phố Huế) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, lịch sử, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Kinh thành Huế – Sông Hương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-84",
+      "place_name": "Kinh thành Huế",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Kinh thành Huế, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1070",
+      "place_name": "Nhà hàng Nổi Sông Hương",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Huế, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-28",
+      "place_name": "Chợ Đông Ba",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Chợ Đông Ba."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Sông Hương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1067",
+      "place_name": "Gốc Bánh Bèo Bà Cư",
+      "estimated_cost": 390000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Huế, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 710000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Traveloka Explore): https://www.traveloka.com/vi-vn/explore/destination/du-lich-hue-1-ngay/446594"
+ }
+}

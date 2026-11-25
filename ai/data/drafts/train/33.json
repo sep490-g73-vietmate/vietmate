@@ -4,7 +4,7 @@
  "seconds": 13.1,
  "itinerary": {
   "title": "Lịch trình du lịch Lào Cai 2 ngày cho cặp đôi",
-  "summary": "Tận hưởng vẻ đẹp thiên nhiên hùng vĩ và khám phá văn hóa độc đáo của Lào Cai trong 2 ngày, với các điểm đến nổi bật tại Sa Pa và Bắc Hà, cùng trải nghiệm ẩm thực địa phương.",
+  "summary": "Lịch trình 2 ngày khám phá Lào Cai (Lào Cai) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
@@ -13,16 +13,16 @@
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-167",
       "place_name": "Núi Hàm Rồng",
       "estimated_cost": 140000,
-      "reason": "Vé vào cổng Núi Hàm Rồng (70.000 VND/người x 2 người)"
+      "reason": "Vé vào cổng Núi Hàm Rồng (70.000 VND/người x 2 người) (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
+      "start_time": "11:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-992",
       "place_name": "Le Gecko",
       "estimated_cost": 600000,
@@ -30,17 +30,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:30",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-249",
       "place_name": "Làng Cát Cát ở Sa Pa",
       "estimated_cost": 140000,
-      "reason": "Vé vào cổng Làng Cát Cát (70.000 VND/người x 2 người)"
+      "reason": "Vé vào cổng Làng Cát Cát (70.000 VND/người x 2 người) (ước tính)."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
+      "end_time": "19:30",
       "place_id": "VNT-REST-988",
       "place_name": "Anise Sapa",
       "estimated_cost": 800000,
@@ -50,50 +50,50 @@
    },
    {
     "day": 2,
-    "theme": "Khám phá văn hóa và cảnh đẹp Bắc Hà",
+    "theme": "Hành trình tham quan Vườn Quốc gia Hoàng Liên – Bản Dền",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-141",
-      "place_name": "Chợ phiên Bắc Hà",
-      "estimated_cost": 200000,
-      "reason": "Khám phá chợ phiên truyền thống, mua sắm quà lưu niệm và thưởng thức ẩm thực địa phương. (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-215",
-      "place_name": "Nhà hàng Quang Dũng",
-      "estimated_cost": 500000,
-      "reason": "Ăn trưa tại nhà hàng Quang Dũng, thưởng thức các món ăn địa phương. (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-138",
-      "place_name": "Dinh Hoàng A Tưởng (Lâu đài Hoàng Yến Chao)",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
       "estimated_cost": 100000,
-      "reason": "Vé vào cổng Dinh Hoàng A Tưởng (50.000 VND/người x 2 người)"
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Hoàng Liên (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-997",
+      "place_name": "Mì xào rau Sapa",
+      "estimated_cost": 300000,
+      "reason": "bữa trưa với món mì xào rau đặc trưng của Sa Pa. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-403",
+      "place_name": "Bản Dền",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản Dền."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-997",
-      "place_name": "Mì xào rau Sapa",
-      "estimated_cost": 300000,
-      "reason": "Bữa tối với món mì xào rau đặc trưng của Sa Pa. (ước tính)"
+      "end_time": "19:30",
+      "place_id": "VNT-REST-215",
+      "place_name": "Nhà hàng Quang Dũng",
+      "estimated_cost": 500000,
+      "reason": "ăn tối tại nhà hàng Quang Dũng, thưởng thức các món ăn địa phương. (ước tính)"
      }
     ]
    }
   ],
-  "total_estimated_cost": 2780000,
+  "total_estimated_cost": 2580000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm đến nổi bật ở Sa Pa và Bắc Hà, phù hợp với cặp đôi yêu thích thiên nhiên và khám phá văn hóa. Tổng chi phí ước tính nằm trong ngân sách cho phép. Nên đặt trước các bữa ăn để đảm bảo chỗ."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

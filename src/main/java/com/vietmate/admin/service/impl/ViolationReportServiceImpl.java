@@ -67,16 +67,15 @@ public class ViolationReportServiceImpl implements ViolationReportService {
 
     @Override
     @Transactional(readOnly = true)
-    public AdminViews.ReportTarget target(ReportTargetType type, Long targetId) {
-        Target t = targets.find(type, targetId).orElseThrow(() -> new NotFoundException(type + " " + targetId));
+    public AdminViews.ReportTarget target(ReportTargetType type, Long targetId, Long viewerId) {
+        Target t = visibleTarget(type, targetId, viewerId);
         return new AdminViews.ReportTarget(type, targetId, t.label());
     }
 
     @Override
     @Transactional
     public Long submit(Long reporterId, ReportForm form) {
-        Target t = targets.find(form.getTargetType(), form.getTargetId())
-                .orElseThrow(() -> new NotFoundException(form.getTargetType() + " " + form.getTargetId()));
+        Target t = visibleTarget(form.getTargetType(), form.getTargetId(), reporterId);
         if (reporterId.equals(t.responsibleUserId())) {
             throw new AdminRuleException("Bạn không thể báo cáo chính mình hoặc nội dung của mình.");
         }
@@ -98,6 +97,14 @@ public class ViolationReportServiceImpl implements ViolationReportService {
         r.setTargetId(form.getTargetId());
         r.setDescription(description == null || description.isEmpty() ? null : description);
         return reportRepository.save(r).getId();
+    }
+
+    /** The reported thing, or 404 when it does not exist or the user cannot see it (no hint that it exists). */
+    private Target visibleTarget(ReportTargetType type, Long targetId, Long viewerId) {
+        if (type == null || targetId == null || !targets.visibleTo(type, targetId, viewerId)) {
+            throw new NotFoundException(type + " " + targetId);
+        }
+        return targets.find(type, targetId).orElseThrow(() -> new NotFoundException(type + " " + targetId));
     }
 
     // ------------------------------------------------------------------ admin (SCR-41)

@@ -24,17 +24,27 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * External AI Model Client (API-01) for itinerary generation, partial regeneration and fix suggestions
+ * External AI Model Client (API-01) for itinerary generation, partial
+ * regeneration and fix suggestions
  * (UC041, UC042, UC043, UC044).
- * <p>Supports calling the fine-tuned model via:</p>
+ * <p>
+ * Supports calling the fine-tuned model via:
+ * </p>
  * <ul>
- *   <li>Python AI HTTP service ({@code ai/service.py}) when {@code vietmate.ai.service-url} is set</li>
- *   <li>Fine-tuned QLoRA / GGUF model served by Ollama when {@code vietmate.ai.ollama-url} is set</li>
- *   <li>Gemini Generative Language API ({@code generateContent} with JSON mode and {@code SYSTEM_PROMPT})</li>
+ * <li>Python AI HTTP service ({@code ai/service.py}) when
+ * {@code vietmate.ai.service-url} is set</li>
+ * <li>Fine-tuned QLoRA / GGUF model served by Ollama when
+ * {@code vietmate.ai.ollama-url} is set</li>
+ * <li>Gemini Generative Language API ({@code generateContent} with JSON mode
+ * and {@code SYSTEM_PROMPT})</li>
  * </ul>
- * <p>Enforces a 60-second timeout per call, retries once on transient failure/timeout (SRS UC041 Step 3,
- * UC042 Step 5, UC043 Step 4), and performs one automatic self-repair round when schema/constraint validation
- * detects issues.</p>
+ * <p>
+ * Enforces a 60-second timeout per call, retries once on transient
+ * failure/timeout (SRS UC041 Step 3,
+ * UC042 Step 5, UC043 Step 4), and performs one automatic self-repair round
+ * when schema/constraint validation
+ * detects issues.
+ * </p>
  */
 @Component
 public class AiModelClient {
@@ -45,7 +55,7 @@ public class AiModelClient {
     public static final String OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
-    public static final int DEFAULT_TIMEOUT_SECONDS = 60;
+    public static final int DEFAULT_TIMEOUT_SECONDS = 180;
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -71,7 +81,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.service-key:}") String serviceKey,
             @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
-            @Value("${vietmate.ai.timeout-seconds:60}") int timeoutSeconds) {
+            @Value("${vietmate.ai.timeout-seconds:180}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
                 openRouterApiKey, openRouterModel,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
@@ -108,7 +118,8 @@ public class AiModelClient {
         this.geminiModel = (geminiModel == null || geminiModel.isBlank()) ? "gemini-3.8-flash" : geminiModel.trim();
         this.serviceUrl = serviceUrl == null ? "" : serviceUrl.trim().replaceAll("/+$", "");
         this.serviceKey = serviceKey == null ? "" : serviceKey.trim();
-        this.ollamaUrl = ollamaUrl == null ? "" : ollamaUrl.trim().replaceAll("/+$", "");
+        String trimmedOllama = ollamaUrl == null ? "" : ollamaUrl.trim().replaceAll("/+$", "");
+        this.ollamaUrl = (trimmedOllama.startsWith("http://") || trimmedOllama.startsWith("https://")) ? trimmedOllama : "";
         this.ollamaModel = (ollamaModel == null || ollamaModel.isBlank()) ? "vietmate-itinerary" : ollamaModel.trim();
         this.timeoutSeconds = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
     }
@@ -148,8 +159,10 @@ public class AiModelClient {
     }
 
     /**
-     * Generates a complete or partial itinerary using the fine-tuned prompt contract, validating the output
-     * and running one automatic repair round if validation errors are found ({@code service.py::itinerary}).
+     * Generates a complete or partial itinerary using the fine-tuned prompt
+     * contract, validating the output
+     * and running one automatic repair round if validation errors are found
+     * ({@code service.py::itinerary}).
      */
     public AiItineraryPlan generateItinerary(
             String requestText,
@@ -160,7 +173,8 @@ public class AiModelClient {
             List<CandidatePlace> candidates) {
 
         if (!isConfigured()) {
-            throw new AiServiceException("AI model is not configured (missing GEMINI_API_KEY / AI_SERVICE_URL / OLLAMA_URL)");
+            throw new AiServiceException(
+                    "AI model is not configured (missing GEMINI_API_KEY / AI_SERVICE_URL / OLLAMA_URL)");
         }
         if (candidates == null || candidates.isEmpty()) {
             throw new AiServiceException("No candidate places available for province '" + province + "'");
@@ -192,8 +206,7 @@ public class AiModelClient {
                 String secondRaw = chatWithRetry(List.of(
                         new ChatMessage("user", userPrompt),
                         new ChatMessage("model", firstRaw),
-                        new ChatMessage("user", repairPrompt)
-                ));
+                        new ChatMessage("user", repairPrompt)));
                 AiItineraryPlan secondPlan = AiPromptBuilder.parsePlan(secondRaw);
                 List<String> secondErrors = AiPromptBuilder.validatePlan(secondPlan, days, budgetVnd, pace, candidates);
                 if (secondPlan != null && (bestPlan == null || secondErrors.size() <= firstErrors.size())) {
@@ -211,7 +224,8 @@ public class AiModelClient {
     }
 
     /**
-     * Asks the AI model (API-01) to select 3-5 suitable replacement places from the nearby candidate list
+     * Asks the AI model (API-01) to select 3-5 suitable replacement places from the
+     * nearby candidate list
      * and explain why each replacement resolves the user's issue (UC044, GBR-19).
      */
     public List<RankedAlternative> rankAlternatives(
@@ -231,7 +245,8 @@ public class AiModelClient {
         String prompt;
         try {
             prompt = "Hoạt động hiện tại: \"" + currentPlaceName + "\" tại " + destination + ".\n"
-                    + "Vấn đề cần khắc phục: " + (issueDescription == null ? "Cần tìm địa điểm thay thế phù hợp hơn" : issueDescription) + ".\n"
+                    + "Vấn đề cần khắc phục: "
+                    + (issueDescription == null ? "Cần tìm địa điểm thay thế phù hợp hơn" : issueDescription) + ".\n"
                     + "Hãy chọn từ 3 đến " + Math.max(3, Math.min(5, maxSuggestions))
                     + " địa điểm thay thế phù hợp nhất từ danh sách ứng viên dưới đây (chỉ chọn place_id có trong danh sách).\n"
                     + "Trả về đúng một đối tượng JSON có cấu trúc: "
@@ -255,7 +270,8 @@ public class AiModelClient {
     }
 
     /**
-     * Executes one chat completion against Ollama (if configured), OpenRouter (if configured), or Gemini API,
+     * Executes one chat completion against Ollama (if configured), OpenRouter (if
+     * configured), or Gemini API,
      * retrying once on failure (MAX_ATTEMPTS = 2, timeout = 60s per attempt).
      */
     public String chatWithRetry(List<ChatMessage> messages) {
@@ -264,6 +280,10 @@ public class AiModelClient {
             for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
                 try {
                     return callOllama(messages);
+                } catch (AiTimeoutException te) {
+                    log.warn("Ollama call timed out after {}s on attempt {}/{}: {}",
+                            timeoutSeconds, attempt, MAX_ATTEMPTS, te.getMessage());
+                    throw te;
                 } catch (Exception e) {
                     lastException = (e instanceof AiServiceException ase)
                             ? ase
@@ -271,7 +291,8 @@ public class AiModelClient {
                     log.warn("AI model call attempt {}/{} failed: {}", attempt, MAX_ATTEMPTS, e.getMessage());
                 }
             }
-            throw lastException != null ? lastException : new AiServiceException("AI model failed after " + MAX_ATTEMPTS + " attempts");
+            throw lastException != null ? lastException
+                    : new AiServiceException("AI model failed after " + MAX_ATTEMPTS + " attempts");
         }
         if (!openRouterApiKey.isBlank()) {
             try {
@@ -302,6 +323,9 @@ public class AiModelClient {
         body.put("days", days);
         body.put("budget_vnd", budgetVnd > 0 ? budgetVnd : 5_000_000L);
         body.put("pace", normalizePace(pace));
+        if (candidates != null && !candidates.isEmpty()) {
+            body.put("candidates", candidates.stream().map(CandidatePlace::toPromptMap).toList());
+        }
 
         byte[] payload;
         try {
@@ -313,29 +337,62 @@ public class AiModelClient {
         AiServiceException lastError = null;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
             try {
-                log.info("Calling Python AI service at {}/itineraries (attempt {}/{}, province='{}', days={})",
-                        serviceUrl, attempt, MAX_ATTEMPTS, province, days);
+                log.info(
+                        "Calling Python AI service at {}/itineraries (attempt {}/{}, province='{}', days={}, timeout={}s)",
+                        serviceUrl, attempt, MAX_ATTEMPTS, province, days, timeoutSeconds);
                 var reqSpec = restClient.post()
                         .uri(serviceUrl + "/itineraries")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .contentLength(payload.length);
+                        .accept(MediaType.APPLICATION_JSON)
+                        .contentLength(payload.length)
+                        .header("ngrok-skip-browser-warning", "true");
                 if (!serviceKey.isBlank()) {
                     reqSpec = reqSpec.header("X-Service-Key", serviceKey);
                 }
-                Map<String, Object> response = reqSpec
+                org.springframework.http.ResponseEntity<byte[]> entity = reqSpec
                         .body(payload)
                         .retrieve()
-                        .onStatus(s -> s.value() == 422, (rq, rs) -> { })
-                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
-                if (response != null && response.get("itinerary") != null) {
-                    log.info("Python AI service responded successfully (engine={}, model={})",
-                            response.get("engine"), response.get("model"));
-                    String itJson = MAPPER.writeValueAsString(response.get("itinerary"));
-                    AiItineraryPlan plan = MAPPER.readValue(itJson, AiItineraryPlan.class);
-                    return AiPromptBuilder.enrichWithCandidates(plan, candidates);
+                        .onStatus(s -> s.value() == 422 || s.isError(), (rq, rs) -> {
+                        })
+                        .toEntity(byte[].class);
+
+                int status = entity.getStatusCode().value();
+                byte[] rawBytes = entity.getBody();
+                String rawText = rawBytes == null ? ""
+                        : new String(rawBytes, java.nio.charset.StandardCharsets.UTF_8).trim();
+
+                if (status == 408 || status == 504) {
+                    throw new AiTimeoutException("Python AI service gateway timed out (HTTP " + status + ")");
                 }
-                throw new AiServiceException("Empty itinerary from Python AI service");
+                if (status == 200 || status == 422) {
+                    if (rawText.isEmpty()) {
+                        throw new AiServiceException("Empty body from Python AI service (HTTP " + status + ")");
+                    }
+                    Map<String, Object> response = MAPPER.readValue(
+                            rawText, new TypeReference<Map<String, Object>>() {
+                            });
+                    if (response != null && response.get("itinerary") != null) {
+                        log.info("Python AI service responded (HTTP {}, engine={}, model={})",
+                                status, response.get("engine"), response.get("model"));
+                        String itJson = MAPPER.writeValueAsString(response.get("itinerary"));
+                        AiItineraryPlan plan = MAPPER.readValue(itJson, AiItineraryPlan.class);
+                        if (plan != null && plan.days() != null && !plan.days().isEmpty()) {
+                            return AiPromptBuilder.enrichWithCandidates(plan, candidates);
+                        }
+                    }
+                    throw new AiServiceException("Empty itinerary from Python AI service");
+                }
+                String preview = rawText.length() > 180 ? rawText.substring(0, 180) + "..." : rawText;
+                throw new AiServiceException("Python AI service returned HTTP " + status
+                        + (preview.isEmpty() ? "" : ": " + preview.replaceAll("\\s+", " ")));
             } catch (Exception e) {
+                if (isSocketTimeout(e)) {
+                    AiTimeoutException te = new AiTimeoutException(
+                            "Python AI service timed out after " + timeoutSeconds + "s: " + e.getMessage(), e);
+                    log.warn("Python AI service socket read timeout ({}s) — skipping duplicate slow retry",
+                            timeoutSeconds);
+                    throw te;
+                }
                 lastError = (e instanceof AiServiceException ase)
                         ? ase
                         : new AiServiceException("Python AI service call failed: " + e.getMessage(), e);
@@ -343,6 +400,21 @@ public class AiModelClient {
             }
         }
         throw lastError;
+    }
+
+    private static boolean isSocketTimeout(Throwable t) {
+        if (t instanceof AiServiceException) {
+            return false;
+        }
+        Throwable cur = t;
+        while (cur != null) {
+            if (cur instanceof java.net.SocketTimeoutException
+                    || cur instanceof java.net.http.HttpTimeoutException) {
+                return true;
+            }
+            cur = cur.getCause();
+        }
+        return false;
     }
 
     @SuppressWarnings("unchecked")
@@ -358,15 +430,21 @@ public class AiModelClient {
                 "messages", ollamaMsgs,
                 "stream", false,
                 "format", "json",
-                "options", Map.of("temperature", 0.2)
-        );
+                "keep_alive", "30m",
+                "options", Map.of(
+                        "temperature", 0.2,
+                        "num_ctx", 4096,
+                        "num_predict", 1800));
         try {
             Map<String, Object> res = restClient.post()
                     .uri(ollamaUrl + "/api/chat")
                     .contentType(MediaType.APPLICATION_JSON)
+                    .header("User-Agent", "VietMate-AI/1.0")
+                    .header("ngrok-skip-browser-warning", "true")
                     .body(body)
                     .retrieve()
-                    .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+                    .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
+                    });
             if (res == null || !(res.get("message") instanceof Map<?, ?> msgMap)) {
                 throw new AiServiceException("Empty response from Ollama model " + ollamaModel);
             }
@@ -376,6 +454,10 @@ public class AiModelClient {
             }
             return content.toString();
         } catch (RestClientException e) {
+            if (isSocketTimeout(e)) {
+                throw new AiTimeoutException("Ollama call timed out after " + timeoutSeconds + "s: " + e.getMessage(),
+                        e);
+            }
             throw new AiServiceException("Ollama call failed: " + e.getMessage(), e);
         }
     }
@@ -405,8 +487,7 @@ public class AiModelClient {
                     "messages", oaMsgs,
                     "temperature", 0.4,
                     "max_tokens", 3000,
-                    "response_format", Map.of("type", "json_object")
-            );
+                    "response_format", Map.of("type", "json_object"));
             try {
                 Map<String, Object> res = restClient.post()
                         .uri(OPENROUTER_CHAT_URL)
@@ -414,7 +495,8 @@ public class AiModelClient {
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(body)
                         .retrieve()
-                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
+                        });
                 if (res == null || !(res.get("choices") instanceof List<?> choices) || choices.isEmpty()) {
                     throw new AiServiceException("OpenRouter returned no choices");
                 }
@@ -431,8 +513,10 @@ public class AiModelClient {
             } catch (Exception e) {
                 lastErr = (e instanceof AiServiceException ase)
                         ? ase
-                        : new AiServiceException("OpenRouter API call (" + modelName + ") failed: " + e.getMessage(), e);
-                log.debug("OpenRouter model '{}' failed ({}), trying next fallback if available", modelName, e.getMessage());
+                        : new AiServiceException("OpenRouter API call (" + modelName + ") failed: " + e.getMessage(),
+                                e);
+                log.debug("OpenRouter model '{}' failed ({}), trying next fallback if available", modelName,
+                        e.getMessage());
             }
         }
         throw lastErr != null ? lastErr : new AiServiceException("All OpenRouter models failed");
@@ -446,8 +530,7 @@ public class AiModelClient {
         List<Map<String, Object>> contents = messages.stream()
                 .map(m -> Map.<String, Object>of(
                         "role", m.role(),
-                        "parts", List.of(Map.of("text", m.text()))
-                ))
+                        "parts", List.of(Map.of("text", m.text()))))
                 .toList();
 
         Map<String, Object> body = Map.of(
@@ -455,9 +538,7 @@ public class AiModelClient {
                 "contents", contents,
                 "generationConfig", Map.of(
                         "temperature", 0.4,
-                        "responseMimeType", "application/json"
-                )
-        );
+                        "responseMimeType", "application/json"));
 
         List<String> modelChain = new ArrayList<>();
         modelChain.add(geminiModel);
@@ -475,12 +556,14 @@ public class AiModelClient {
                         .contentType(MediaType.APPLICATION_JSON)
                         .body(body)
                         .retrieve()
-                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() { });
+                        .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
+                        });
                 if (res == null || !(res.get("candidates") instanceof List<?> cands) || cands.isEmpty()) {
                     throw new AiServiceException("Gemini returned no candidates");
                 }
                 Object firstCand = cands.get(0);
-                if (!(firstCand instanceof Map<?, ?> candMap) || !(candMap.get("content") instanceof Map<?, ?> contentMap)) {
+                if (!(firstCand instanceof Map<?, ?> candMap)
+                        || !(candMap.get("content") instanceof Map<?, ?> contentMap)) {
                     throw new AiServiceException("Gemini candidate has no content");
                 }
                 Object partsObj = contentMap.get("parts");
@@ -504,7 +587,8 @@ public class AiModelClient {
                 lastErr = (e instanceof AiServiceException ase)
                         ? ase
                         : new AiServiceException("Gemini API call (" + modelName + ") failed: " + e.getMessage(), e);
-                log.debug("Gemini model '{}' failed ({}), trying next fallback if available", modelName, e.getMessage());
+                log.debug("Gemini model '{}' failed ({}), trying next fallback if available", modelName,
+                        e.getMessage());
             }
         }
         throw lastErr != null ? lastErr : new AiServiceException("All Gemini models failed");
@@ -521,17 +605,18 @@ public class AiModelClient {
         };
     }
 
-    public record ChatMessage(String role, String text) { }
+    public record ChatMessage(String role, String text) {
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record RankedAlternative(
             @JsonProperty("place_id") String placeId,
             @JsonProperty("place_name") String placeName,
             @JsonProperty("estimated_cost") Long estimatedCost,
-            String reason
-    ) { }
+            String reason) {
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
-    record AlternativesEnvelope(List<RankedAlternative> suggestions) { }
+    record AlternativesEnvelope(List<RankedAlternative> suggestions) {
+    }
 }
-

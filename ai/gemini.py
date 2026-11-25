@@ -19,11 +19,14 @@ for _k in ("$schema", "$id", "title", "description"):
 def setting(name, default=None):
     if os.environ.get(name):
         return os.environ[name].strip()
-    env = os.path.join(HERE, "..", "..", ".env")
-    if os.path.exists(env):
-        for line in open(env, encoding="utf-8"):
-            if line.startswith(name + "="):
-                return line.split("=", 1)[1].strip()
+    for rel in (("..", ".env"), ("..", "..", ".env")):
+        env = os.path.join(HERE, *rel)
+        if os.path.exists(env):
+            for line in open(env, encoding="utf-8"):
+                if line.startswith(name + "="):
+                    val = line.split("=", 1)[1].strip()
+                    if val:
+                        return val
     return default
 
 
@@ -50,7 +53,13 @@ class GeminiError(RuntimeError):
 
 
 def post_json(url, body, headers, timeout=180):
-    req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json", **headers})
+    req_headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "VietMate-AI/1.0",
+        "ngrok-skip-browser-warning": "true",
+        **headers,
+    }
+    req = urllib.request.Request(url, json.dumps(body).encode("utf-8"), req_headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 

@@ -12,8 +12,8 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:30",
+      "start_time": "07:45",
+      "end_time": "09:15",
       "place_id": "VNT-DEST-23",
       "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
       "estimated_cost": 0,
@@ -21,8 +21,8 @@
      },
      {
       "session": "MORNING",
-      "start_time": "10:30",
-      "end_time": "12:00",
+      "start_time": "09:40",
+      "end_time": "11:10",
       "place_id": "VNT-DEST-895",
       "place_name": "Di tích đồi Him Lam",
       "estimated_cost": 0,
@@ -30,8 +30,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
+      "start_time": "11:35",
+      "end_time": "12:50",
       "place_id": "VNT-REST-1974",
       "place_name": "Nhà hàng Song Hỷ",
       "estimated_cost": 300000,
@@ -39,8 +39,8 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "15:30",
+      "start_time": "14:00",
+      "end_time": "16:30",
       "place_id": "VNT-DEST-936",
       "place_name": "Đồi C1",
       "estimated_cost": 0,
@@ -48,8 +48,8 @@
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
+      "start_time": "18:30",
+      "end_time": "19:45",
       "place_id": "VNT-REST-1968",
       "place_name": "Nhà hàng Điện Biên Phủ",
       "estimated_cost": 300000,

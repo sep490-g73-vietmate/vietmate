@@ -31,7 +31,7 @@
   .ld-btn-ghost { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; padding: 15px 22px; border-radius: 14px;
                   border: 1px solid rgba(255,255,255,.5); text-decoration: none; transition: background .15s; }
   .ld-btn-ghost:hover { background: rgba(255,255,255,.12); }
-  .ld-hero__note { margin-top: 14px; font-size: 14px; opacity: .85; }
+  .ld-hero .ld-hero__note { margin-top: 16px; font-size: 14px; opacity: .85; }
   .ld-search { margin-top: 30px; display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 14px; max-width: 520px; box-shadow: 0 10px 24px rgba(15,23,42,.18); }
   .ld-search input { flex: 1; border: 0; font: inherit; font-size: 15px; padding: 10px 12px; outline: none; color: var(--ld-ink); min-width: 0; border-radius: 10px; }
   .ld-search button { border: 0; background: var(--ld-blue); color: #fff; font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
@@ -54,7 +54,7 @@
   @keyframes ld-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   .ld-hills { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; line-height: 0; }
   .ld-hills svg { width: 100%; height: 160px; display: block; }
-  .ld-scroll { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; color: var(--ld-blue); font-size: 13px; font-weight: 600;
+  .ld-scroll { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 3; color: var(--ld-blue); font-size: 13px; font-weight: 600;
                text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .ld-scroll b { animation: ld-bob 2s ease-in-out infinite; font-size: 18px; }
 
@@ -146,7 +146,8 @@
           <a class="ld-btn-main" th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng của bạn</a>
           <a class="ld-btn-ghost" th:href="@{/discover}">Khám phá chuyến đi →</a>
         </div>
-        <p class="ld-hero__note" sec:authorize="!isAuthenticated()">Miễn phí. Chưa có tài khoản? Bạn đăng ký nhanh rồi quay lại đúng trang tạo chuyến đi.</p>
+        <p class="ld-hero__note" sec:authorize="!isAuthenticated()">Miễn phí. Chưa có tài khoản? Đăng ký chỉ mất khoảng 1 phút.</p>
+        <p class="ld-hero__note" sec:authorize="isAuthenticated()">Chào <b th:text="${currentUserName}">bạn</b> 👋 Các chuyến của bạn nằm ở <a th:href="@{/itineraries}" style="color:#fde68a;font-weight:700;">Lịch trình của tôi</a>.</p>
         <form class="ld-search" th:action="@{/discover}" method="get" role="search">
           <input name="q" placeholder="Bạn muốn đi đâu? Đà Lạt, Hội An, Hà Giang…" aria-label="Điểm đến">
           <button type="submit">Tìm chuyến</button>
@@ -228,7 +229,7 @@
         <div>
           <span class="ld-kicker">Đi cùng cộng đồng</span>
           <h2>Chuyến đi đang tuyển thành viên</h2>
-          <p class="ld-lead">Trưởng nhóm đã xác minh danh tính mới được mở chuyến công khai.</p>
+          <p class="ld-lead">Chủ chuyến đã xác minh danh tính mới được mở chuyến công khai.</p>
         </div>
         <a class="ld-link" th:href="@{/discover}">Xem tất cả chuyến đi →</a>
       </div>
@@ -293,7 +294,7 @@
         <div class="ld-feat ld-reveal"><i>☑</i><div><h3>Checklist &amp; ghi chú</h3><p>Phân công đồ mang theo, ghi lại thông tin chung của cả nhóm.</p></div></div>
         <div class="ld-feat ld-reveal"><i>📍</i><div><h3>Chia sẻ vị trí</h3><p>Biết các thành viên đang ở đâu trên bản đồ khi đang đi.</p></div></div>
         <div class="ld-feat ld-reveal"><i>💰</i><div><h3>Chia chi phí</h3><p>Ghi khoản chi, tự tính ai nợ ai với ít lần chuyển tiền nhất.</p></div></div>
-        <div class="ld-feat ld-reveal"><i>🛡</i><div><h3>Tin cậy</h3><p>Xác minh danh tính trưởng nhóm, đánh giá bạn đồng hành, báo cáo vi phạm.</p></div></div>
+        <div class="ld-feat ld-reveal"><i>🛡</i><div><h3>Tin cậy</h3><p>Xác minh danh tính chủ chuyến, đánh giá bạn đồng hành, báo cáo vi phạm.</p></div></div>
       </div>
     </div>
   </section>

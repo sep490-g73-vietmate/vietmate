@@ -147,7 +147,7 @@
         <p class="it-sub">Chủ chuyến xem đề xuất và quyết định có gửi lời mời hay không.</p>
         <form class="it-form" th:action="@{/trips/{id}/member-suggestions(id=${trip.id})}" method="post">
           <div class="it-wide">
-            <label for="suggestTarget">Email hoặc tên tài khoản (@...) *</label>
+            <label for="suggestTarget">Email hoặc tên tài khoản của bạn ấy *</label>
             <input id="suggestTarget" name="target" maxlength="100" required placeholder="giang.hoang">
           </div>
           <div class="it-wide">
@@ -167,7 +167,7 @@
           <p class="it-sub" style="margin: 0 0 8px;">Hoặc mời bằng tên tài khoản / email:</p>
           <form class="it-form" th:action="@{/trips/{id}/invitations(id=${trip.id})}" method="post">
             <div class="it-wide">
-              <label for="target">Email hoặc tên tài khoản (@...) *</label>
+              <label for="target">Email hoặc tên tài khoản của bạn ấy *</label>
               <input id="target" name="target" maxlength="100" required placeholder="binh.tran hoặc binh@gmail.com">
             </div>
             <div class="it-wide">

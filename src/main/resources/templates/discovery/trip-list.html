@@ -54,11 +54,11 @@
         </div>
         <div>
           <label for="minBudget">Ngân sách mỗi người từ (đ)</label>
-          <input form="dcSearch" id="minBudget" type="number" min="0" step="100000" name="minBudget" th:value="${filter.minBudget}" placeholder="VD 1000000">
+          <input form="dcSearch" id="minBudget" type="number" min="0" step="100000" name="minBudget" th:value="${filter.minBudget}" placeholder="Ví dụ: 1000000">
         </div>
         <div>
-          <label for="maxBudget">đến (đ)</label>
-          <input form="dcSearch" id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="VD 3000000">
+          <label for="maxBudget">Ngân sách mỗi người đến (đ)</label>
+          <input form="dcSearch" id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="Ví dụ: 3000000">
         </div>
         <div>
           <label for="minRating">Đánh giá chủ chuyến từ</label>
@@ -76,7 +76,7 @@
             <option value="match" th:selected="${filter.sort == 'match'}" sec:authorize="isAuthenticated()">Phù hợp nhất</option>
           </select>
         </div>
-        <button form="dcSearch" class="pg-btn pg-btn--blue" type="submit">Lọc</button>
+        <button form="dcSearch" class="pg-btn pg-btn--blue" type="submit">Áp dụng bộ lọc</button>
       </div>
 
       <th:block th:if="${trips != null}">

@@ -4,114 +4,96 @@
  "seconds": 16.0,
  "itinerary": {
   "title": "Lịch trình 2 ngày khám phá Đồng Tháp cho cặp đôi",
-  "summary": "Lịch trình 2 ngày tại Đồng Tháp dành cho cặp đôi yêu thích văn hóa tâm linh, chụp ảnh và ẩm thực địa phương, với tổng chi phí ước tính trong ngân sách 2,8 triệu VND.",
+  "summary": "Lịch trình 2 ngày khám phá Đồng Tháp (Huyện Châu Thành, Thành phố Mỹ Tho, Huyện Cái Bè) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm chùa chiền, tâm linh, chụp ảnh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá văn hóa, lịch sử và ẩm thực đặc trưng tại Cao Lãnh và Tháp Mười",
+    "theme": "Hành trình tham quan Cù lao Thới Sơn – Chùa Vĩnh Tràng",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-REST-743",
-      "place_name": "Quán Cơm Chí Thành",
-      "estimated_cost": 200000,
-      "reason": "Thưởng thức ẩm thực địa phương, bữa trưa tiết kiệm. (ước tính) (Khu vực Thành phố Mỹ Tho)"
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-528",
+      "place_name": "Cù lao Thới Sơn",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cù lao Thới Sơn (ước tính)."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-744",
-      "place_name": "Quán Tin Tin",
-      "estimated_cost": 300000,
-      "reason": "Thưởng thức lẩu nướng 'ngon - bổ - rẻ' tại địa phương. (ước tính) (Khu vực Thành phố Mỹ Tho)"
+      "end_time": "12:30",
+      "place_id": "VNT-REST-740",
+      "place_name": "Lẩu & Nướng 1992 Chilli Queen",
+      "estimated_cost": 440000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho cặp đôi (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-146",
-      "place_name": "Khu di tích cụ Phó bảng Nguyễn Sinh Sắc",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-120",
+      "place_name": "Chùa Vĩnh Tràng",
       "estimated_cost": 0,
-      "reason": "Tham quan di tích lịch sử, văn hóa, phù hợp cho cặp đôi thích tìm hiểu và chụp ảnh. Miễn phí vé vào cửa. (Khu vực 123/1 Phạm Hữu Lầu)"
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Vĩnh Tràng, điểm dừng chân thư thái cho cặp đôi."
      },
      {
       "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-DEST-1044",
-      "place_name": "Khu di tích Gò Tháp",
-      "estimated_cost": 0,
-      "reason": "Tham quan di tích quốc gia, tìm hiểu lịch sử văn hóa. Miễn phí vé vào cửa. (Khu vực Ấp 1)"
-     },
-     {
-      "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
-      "place_id": "VNT-DEST-186",
-      "place_name": "Xẻo Quýt - khu di tích lịch sử - sinh thái rừng tràm",
-      "estimated_cost": 0,
-      "reason": "Tham quan khu di tích lịch sử và sinh thái rừng tràm, trải nghiệm không gian xanh mát và chụp ảnh. Miễn phí vé vào cửa. (Khu vực Mỹ Hiệp)"
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-743",
+      "place_name": "Quán Cơm Chí Thành",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức ẩm thực địa phương, bữa tối tiết kiệm. (ước tính) (Khu vực Thành phố Mỹ Tho)"
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Thưởng ngoạn cảnh quan thiên nhiên và làng nghề truyền thống tại Sa Đéc và Châu Thành",
+    "theme": "Hành trình tham quan Chợ nổi Cái Bè – Trại nuôi rắn Đồng Tâm",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-688",
-      "place_name": "Làng hoa Sa Đéc",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-527",
+      "place_name": "Chợ nổi Cái Bè",
       "estimated_cost": 0,
-      "reason": "Tham quan làng hoa nổi tiếng, chụp ảnh với các loài hoa rực rỡ. Miễn phí vé vào cửa. (Khu vực Thành phố Sa Đéc)"
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Chợ nổi Cái Bè."
      },
      {
       "session": "AFTERNOON",
       "start_time": "11:30",
-      "end_time": "13:00",
-      "place_id": "VNT-REST-737",
-      "place_name": "Hotpot Story",
-      "estimated_cost": 400000,
-      "reason": "Thưởng thức lẩu buffet với nhiều lựa chọn. (ước tính) (Khu vực Thành phố Mỹ Tho)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
-      "place_id": "VNT-DEST-1041",
-      "place_name": "Khu du lịch Cánh đồng Hoa Hồng Sa Đéc",
-      "estimated_cost": 0,
-      "reason": "Tiếp tục khám phá vẻ đẹp của Sa Đéc với cánh đồng hoa hồng, phù hợp cho các cặp đôi thích chụp ảnh. Miễn phí vé vào cửa. (Khu vực Thành phố Sa Đéc)"
-     },
-     {
-      "session": "EVENING",
-      "start_time": "17:30",
-      "end_time": "19:00",
-      "place_id": "VNT-DEST-1043",
-      "place_name": "Chùa Phước Kiển (Chùa Lá Sen)",
-      "estimated_cost": 0,
-      "reason": "Tham quan chùa cổ kính với lá sen khổng lồ độc đáo, phù hợp cho cặp đôi thích tâm linh và chụp ảnh. Miễn phí vé vào cửa. (Khu vực Huyện Châu Thành)"
-     },
-     {
-      "session": "EVENING",
-      "start_time": "19:00",
-      "end_time": "20:30",
+      "end_time": "12:30",
       "place_id": "VNT-REST-742",
       "place_name": "Nhà Hàng Hoàng Thành Sân Vườn",
       "estimated_cost": 500000,
       "reason": "Thưởng thức hải sản và các món ăn đặc trưng miền Tây trong không gian sân vườn. (ước tính) (Khu vực Thành phố Mỹ Tho)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-529",
+      "place_name": "Trại nuôi rắn Đồng Tâm",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trại nuôi rắn Đồng Tâm (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-736",
+      "place_name": "Buffet Làng Nướng 2222",
+      "estimated_cost": 540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Mỹ Tho, thuận tiện di chuyển cho cặp đôi (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1400000,
+  "total_estimated_cost": 1880000,
   "notes": [
-   "Lịch trình này tập trung vào các điểm đến văn hóa, tâm linh và thiên nhiên phù hợp với sở thích của cặp đôi, đồng thời tối ưu hóa việc di chuyển giữa các khu vực. Chi phí ước tính bao gồm ăn uống và một số chi phí phát sinh nhỏ, không bao gồm vé máy bay và khách sạn. Các điểm tham quan đa số miễn phí vé vào cửa."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

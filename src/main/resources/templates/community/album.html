@@ -18,7 +18,7 @@
 <!-- MAIN CONTENT -->
 <main class="vm-main bg-background flex-1" style="padding-top: 4px;">
   <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'album', false)}"></aside>
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-margin py-space-md sm:py-space-lg">
+  <div class="vm-container py-space-md sm:py-space-lg">
     <div class="flex flex-col w-full">
 
       <div class="vm-grouphead">
@@ -235,7 +235,8 @@
                           th:action="@{/trips/{tId}/album/folders/{fId}/delete(tId=${tripId},fId=${folder.id})}"
                           method="post"
                           class="m-0"
-                          th:attr="onsubmit='return confirm(''' + #{album.folder.delete.confirm} + ''');'">
+                          th:attr="data-confirm=#{album.folder.delete.confirm}"
+                          onsubmit="return confirm(this.dataset.confirm);">
                       <button type="submit"
                               class="w-full px-3 py-1.5 text-left text-body-sm font-body-sm text-error hover:bg-error-container/30 flex items-center gap-2">
                         <span class="material-symbols-outlined text-base">delete</span>
@@ -270,7 +271,7 @@
                   enctype="multipart/form-data"
                   id="uploadAlbumPhotosForm"
                   class="pt-space-sm border-t border-surface-container-low">
-              <div class="flex flex-wrap items-center justify-between gap-3">
+              <div id="albumDropZone" class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl border-2 border-dashed border-outline-variant transition-colors">
                 <div class="flex flex-wrap items-center gap-3">
                   <label for="albumPhotosInput"
                          class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface hover:text-primary font-label-md text-label-md transition-colors">
@@ -328,14 +329,16 @@
 
           <!-- ALBUM PHOTOS GRID (UC088, newest first) -->
           <div th:if="${album != null and !#lists.isEmpty(album.photos)}"
-               class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+               class="grid grid-cols-2 lg:grid-cols-3 gap-space-md">
             <article th:each="photo : ${album.photos}"
                      th:id="${'album-photo-' + photo.id}"
                      class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
               <div class="relative bg-surface-container-low">
                 <img th:src="@{${photo.url}}"
                      th:alt="${photo.caption != null ? photo.caption : photo.uploaderName}"
-                     class="w-full h-60 object-cover"/>
+                     data-album-view
+                     th:attr="data-caption=${photo.caption}"
+                     class="w-full aspect-[4/3] object-cover cursor-zoom-in transition-transform duration-300 hover:scale-[1.03]"/>
                 <p th:if="${photo.caption != null and !#strings.isEmpty(photo.caption)}"
                    class="px-3.5 py-2 text-body-sm font-body-sm text-on-surface bg-surface-container-low border-t border-surface-container"
                    th:text="${photo.caption}">Hoàng hôn Mỹ Khê</p>
@@ -359,7 +362,7 @@
                             th:text="${photo.uploaderName}">Nguyễn Văn An</span>
                       <span th:if="${photo.uploaderOwner}"
                             class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[11px] font-medium"
-                            th:text="${photo.uploaderRoleLabel}">Trưởng nhóm</span>
+                            th:text="${photo.uploaderRoleLabel}">Chủ chuyến</span>
                     </div>
                     <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5"
                        th:text="${photo.formattedTime}">18:00 · 01/10/2026</p>
@@ -415,7 +418,7 @@
                       <span th:if="${member.currentUser}" class="text-primary font-normal">(Bạn)</span>
                     </p>
                     <p class="font-body-sm text-body-sm text-on-surface-variant truncate"
-                       th:text="${member.roleLabel}">Trưởng nhóm</p>
+                       th:text="${member.roleLabel}">Chủ chuyến</p>
                   </div>
                 </div>
                 <span th:if="${member.owner}"
@@ -548,6 +551,55 @@
           albumLabel.textContent = defaultHint;
           albumLabel.classList.remove('text-primary', 'font-semibold');
         }
+      });
+      // Drag and drop photos onto the dashed zone (same input, same POST)
+      const zone = document.getElementById('albumDropZone');
+      if (zone) {
+        ['dragenter', 'dragover'].forEach(function (ev) {
+          zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add('border-primary', 'bg-secondary-container'); });
+        });
+        ['dragleave', 'drop'].forEach(function (ev) {
+          zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove('border-primary', 'bg-secondary-container'); });
+        });
+        zone.addEventListener('drop', function (e) {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            albumInput.files = e.dataTransfer.files;
+            albumInput.dispatchEvent(new Event('change'));
+          }
+        });
+      }
+    }
+
+    // Photo viewer: click a photo to see it large; arrows / Esc to move or close
+    const photos = Array.prototype.slice.call(document.querySelectorAll('[data-album-view]'));
+    if (photos.length) {
+      const box = document.createElement('div');
+      box.className = 'fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4';
+      box.innerHTML = '<button type="button" data-x class="absolute top-4 right-5 text-white text-3xl" aria-label="Đóng">✕</button>'
+        + '<button type="button" data-prev class="absolute left-3 text-white text-4xl px-3" aria-label="Ảnh trước">‹</button>'
+        + '<figure class="max-w-5xl w-full text-center"><img class="max-h-[80vh] mx-auto rounded-xl shadow-2xl" alt="">'
+        + '<figcaption class="text-white/90 mt-3"></figcaption></figure>'
+        + '<button type="button" data-next class="absolute right-3 text-white text-4xl px-3" aria-label="Ảnh sau">›</button>';
+      document.body.appendChild(box);
+      const big = box.querySelector('img'), cap = box.querySelector('figcaption');
+      let at = 0;
+      function show(i) {
+        at = (i + photos.length) % photos.length;
+        big.src = photos[at].src; big.alt = photos[at].alt;
+        cap.textContent = photos[at].dataset.caption || '';
+        box.classList.remove('hidden'); box.classList.add('flex');
+      }
+      function close() { box.classList.add('hidden'); box.classList.remove('flex'); }
+      photos.forEach(function (p, i) { p.addEventListener('click', function () { show(i); }); });
+      box.querySelector('[data-x]').addEventListener('click', close);
+      box.querySelector('[data-prev]').addEventListener('click', function (e) { e.stopPropagation(); show(at - 1); });
+      box.querySelector('[data-next]').addEventListener('click', function (e) { e.stopPropagation(); show(at + 1); });
+      box.addEventListener('click', function (e) { if (e.target === box) close(); });
+      document.addEventListener('keydown', function (e) {
+        if (box.classList.contains('hidden')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') show(at - 1);
+        if (e.key === 'ArrowRight') show(at + 1);
       });
     }
   });

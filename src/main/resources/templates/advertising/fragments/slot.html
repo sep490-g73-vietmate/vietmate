@@ -12,10 +12,10 @@
 <div class="adrails" th:unless="${#lists.isEmpty(ads)}">
   <style th:replace="~{advertising/fragments/slot :: adslotcss}"></style>
   <aside class="adrail adrail--left" aria-label="Quảng cáo">
-    <th:block th:each="a, st : ${ads}" th:if="${st.even}"><a th:replace="~{advertising/fragments/slot :: card(${a})}"></a></th:block>
+    <th:block th:each="a, st : ${ads}" th:if="${st.index % 2 == 0}"><a th:replace="~{advertising/fragments/slot :: card(${a})}"></a></th:block>
   </aside>
   <aside class="adrail adrail--right" aria-label="Quảng cáo" th:if="${#lists.size(ads) > 1}">
-    <th:block th:each="a, st : ${ads}" th:if="${st.odd}"><a th:replace="~{advertising/fragments/slot :: card(${a})}"></a></th:block>
+    <th:block th:each="a, st : ${ads}" th:if="${st.index % 2 == 1}"><a th:replace="~{advertising/fragments/slot :: card(${a})}"></a></th:block>
   </aside>
 </div>
 </th:block></th:block>

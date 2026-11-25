@@ -4,54 +4,54 @@
  "seconds": 13.0,
  "itinerary": {
   "title": "Chuyến đi 1 ngày khám phá văn hóa và ẩm thực Tây Ninh",
-  "summary": "Chuyến đi một ngày tại Tây Ninh dành cho nhóm bạn 4 người, tập trung vào trải nghiệm văn hóa, làng nghề, và không gian yên tĩnh. Lịch trình được thiết kế thong thả, không quá mệt mỏi, với ngân sách hợp lý.",
+  "summary": "Lịch trình 1 ngày khám phá Tây Ninh (Huyện Đức Hòa, Huyện Cần Giuộc) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm làng nghề, yên tĩnh, nghỉ dưỡng, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá văn hóa và ẩm thực Tây Ninh",
+    "theme": "Hành trình tham quan Khu du lịch làng cổ Phước Lộc Thọ – Chùa Tôn Thạnh",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:30",
-      "end_time": "10:00",
-      "place_id": "VNT-REST-701",
-      "place_name": "Hải sản Bờ Kè",
-      "estimated_cost": 1000000,
-      "reason": "Thưởng thức hải sản tươi ngon với đa dạng món ăn. Ước tính 250,000 VND/người."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "10:15",
-      "end_time": "11:45",
-      "place_id": "VNT-REST-701",
-      "place_name": "Hải sản Bờ Kè",
-      "estimated_cost": 1000000,
-      "reason": "Quay lại thưởng thức hải sản tươi ngon hoặc thử các món khác tại đây. Ước tính 250,000 VND/người."
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1100",
+      "place_name": "Khu du lịch làng cổ Phước Lộc Thọ",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Khu du lịch làng cổ Phước Lộc Thọ, thuận tiện trên lộ trình trong ngày."
      },
      {
       "session": "AFTERNOON",
       "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-DEST-1082",
-      "place_name": "Khu du lịch Long Điền Sơn",
-      "estimated_cost": 0,
-      "reason": "Tham quan khu du lịch với không gian thoáng đãng, non nước hữu tình, phù hợp để nghỉ dưỡng. Miễn phí vé vào cửa (ước tính)."
+      "end_time": "13:15",
+      "place_id": "VNT-REST-1271",
+      "place_name": "Quán Ốc Văn Hường",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Cần Giuộc, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:30",
+      "start_time": "14:00",
       "end_time": "16:30",
-      "place_id": "VNT-DEST-526",
-      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "place_id": "VNT-DEST-220",
+      "place_name": "Chùa Tôn Thạnh",
       "estimated_cost": 0,
-      "reason": "Tham quan kiến trúc độc đáo và tìm hiểu về đạo Cao Đài. Miễn phí vé vào cửa."
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Tôn Thạnh, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-408",
+      "place_name": "Tree Garden",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Cần Giuộc, thuận tiện di chuyển cho nhóm bạn (ước tính)."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2000000,
+  "total_estimated_cost": 2800000,
   "notes": [
-   "Lịch trình tập trung vào các điểm văn hóa và ẩm thực đặc trưng của Tây Ninh, đảm bảo sự thư thái và không quá mệt mỏi cho cả nhóm. Chi phí ước tính chưa bao gồm chi phí di chuyển giữa các địa điểm. Khu du lịch Long Điền Sơn được chọn thay thế để giữ các điểm trong cùng khu vực."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

@@ -394,23 +394,26 @@ public final class AiPromptBuilder {
             List<CandidatePlace> candidates) {
 
         int numDays = Math.max(1, expectedDays);
-        List<CandidatePlace> sights = new ArrayList<>();
+        List<CandidatePlace> rawSights = new ArrayList<>();
         List<CandidatePlace> restaurants = new ArrayList<>();
         for (CandidatePlace c : candidates) {
             if (c.isRestaurant()) {
                 restaurants.add(c);
             } else {
-                sights.add(c);
+                rawSights.add(c);
             }
         }
-        if (sights.isEmpty()) {
-            sights.addAll(candidates);
+        if (rawSights.isEmpty()) {
+            rawSights.addAll(candidates);
         }
+
+        // Order sights along a greedy nearest-neighbor chain so consecutive stops on the same day stay geographically close
+        List<CandidatePlace> sights = orderByNearestNeighbor(rawSights);
 
         int sightsPerDay = switch (pace == null ? "NORMAL" : pace.toUpperCase(Locale.ROOT)) {
             case "RELAXED" -> 2;
-            case "PACKED", "ADVENTUROUS" -> 4;
-            default -> 3;
+            case "PACKED", "ADVENTUROUS" -> 3;
+            default -> 2;
         };
 
         long effectiveBudget = budgetVnd > 0 ? budgetVnd : numDays * 1_500_000L;
@@ -424,58 +427,55 @@ public final class AiPromptBuilder {
 
         for (int d = 1; d <= numDays; d++) {
             List<AiItineraryPlan.PlanActivity> acts = new ArrayList<>();
+            CandidatePlace lastStop = null;
 
-            // 1. Morning sightseeing (1 or 2 stops)
+            // 1. Morning sightseeing (08:00 - 10:00)
             if (sightIdx < sights.size()) {
                 CandidatePlace s1 = sights.get(sightIdx++);
                 long c1 = estimateStopCost(s1, maxPerStop, false);
                 runningTotal += c1;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "MORNING", "08:00", "09:30", s1.placeId(), s1.name(), c1,
+                        "MORNING", "08:00", "10:00", s1.placeId(), s1.name(), c1,
                         "Khởi đầu ngày mới tham quan " + s1.name() + " khi thời tiết mát mẻ."));
-            }
-            if (sightsPerDay >= 3 && sightIdx < sights.size()) {
-                CandidatePlace s2 = sights.get(sightIdx++);
-                long c2 = estimateStopCost(s2, maxPerStop, false);
-                runningTotal += c2;
-                acts.add(new AiItineraryPlan.PlanActivity(
-                        "MORNING", "09:45", "11:15", s2.placeId(), s2.name(), c2,
-                        "Điểm tham quan nổi bật tiếp theo trong buổi sáng tại " + destination + "."));
+                lastStop = s1;
             }
 
-            // 2. Afternoon lunch (if restaurant candidates exist) + afternoon sightseeing
+            // 2. Afternoon lunch closest to morning sight (11:30 - 12:45) + afternoon sightseeing (14:15 - 16:15)
             if (!restaurants.isEmpty()) {
-                CandidatePlace lunch = restaurants.get(foodIdx++ % restaurants.size());
+                CandidatePlace lunch = pickClosestRestaurant(restaurants, lastStop, foodIdx++);
                 long cLunch = estimateStopCost(lunch, maxPerStop, true);
                 runningTotal += cLunch;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "AFTERNOON", "11:45", "13:15", lunch.placeId(), lunch.name(), cLunch,
+                        "AFTERNOON", "11:30", "12:45", lunch.placeId(), lunch.name(), cLunch,
                         "Thưởng thức bữa trưa và nghỉ ngơi tại " + lunch.name() + "."));
+                lastStop = lunch;
             }
             if (sightIdx < sights.size()) {
                 CandidatePlace s3 = sights.get(sightIdx++);
                 long c3 = estimateStopCost(s3, maxPerStop, false);
                 runningTotal += c3;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "AFTERNOON", "14:00", "16:00", s3.placeId(), s3.name(), c3,
+                        "AFTERNOON", "14:15", "16:15", s3.placeId(), s3.name(), c3,
                         "Khám phá không gian văn hóa – cảnh quan buổi chiều tại " + s3.name() + "."));
+                lastStop = s3;
             }
 
-            // 3. Evening dinner + optional evening stroll
+            // 3. Evening dinner closest to afternoon sight (18:15 - 19:45)
             if (!restaurants.isEmpty()) {
-                CandidatePlace dinner = restaurants.get(foodIdx++ % restaurants.size());
+                CandidatePlace dinner = pickClosestRestaurant(restaurants, lastStop, foodIdx++);
                 long cDinner = estimateStopCost(dinner, maxPerStop, true);
                 runningTotal += cDinner;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "EVENING", "18:00", "19:30", dinner.placeId(), dinner.name(), cDinner,
+                        "EVENING", "18:15", "19:45", dinner.placeId(), dinner.name(), cDinner,
                         "Thưởng thức ẩm thực địa phương buổi tối tại " + dinner.name() + "."));
+                lastStop = dinner;
             }
-            if (sightsPerDay >= 4 && sightIdx < sights.size()) {
+            if (sightsPerDay >= 3 && sightIdx < sights.size()) {
                 CandidatePlace s4 = sights.get(sightIdx++);
                 long c4 = estimateStopCost(s4, maxPerStop, false);
                 runningTotal += c4;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "EVENING", "19:45", "21:15", s4.placeId(), s4.name(), c4,
+                        "EVENING", "20:30", "21:45", s4.placeId(), s4.name(), c4,
                         "Dạo chơi và trải nghiệm không khí buổi tối tại " + s4.name() + "."));
             }
 
@@ -494,6 +494,55 @@ public final class AiPromptBuilder {
 
         AiItineraryPlan raw = new AiItineraryPlan(title, summary, days, runningTotal, notes);
         return enrichWithCandidates(raw, candidates);
+    }
+
+    private static List<CandidatePlace> orderByNearestNeighbor(List<CandidatePlace> input) {
+        if (input.size() <= 2) {
+            return new ArrayList<>(input);
+        }
+        List<CandidatePlace> remaining = new ArrayList<>(input);
+        List<CandidatePlace> ordered = new ArrayList<>(input.size());
+        CandidatePlace cur = remaining.remove(0);
+        ordered.add(cur);
+        while (!remaining.isEmpty()) {
+            final CandidatePlace anchor = cur;
+            int bestIdx = 0;
+            double bestDist = Double.MAX_VALUE;
+            for (int i = 0; i < remaining.size(); i++) {
+                double d = haversineKm(anchor, remaining.get(i));
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = i;
+                }
+            }
+            cur = remaining.remove(bestIdx);
+            ordered.add(cur);
+        }
+        return ordered;
+    }
+
+    private static CandidatePlace pickClosestRestaurant(
+            List<CandidatePlace> restaurants, CandidatePlace near, int fallbackIdx) {
+        if (near == null || near.latitude() == null || near.longitude() == null || restaurants.size() <= 1) {
+            return restaurants.get(fallbackIdx % restaurants.size());
+        }
+        List<CandidatePlace> sorted = new ArrayList<>(restaurants);
+        sorted.sort((a, b) -> Double.compare(haversineKm(near, a), haversineKm(near, b)));
+        return sorted.get((fallbackIdx % Math.min(2, sorted.size())));
+    }
+
+    private static double haversineKm(CandidatePlace a, CandidatePlace b) {
+        if (a == null || b == null || a.latitude() == null || a.longitude() == null
+                || b.latitude() == null || b.longitude() == null) {
+            return 25.0;
+        }
+        double lat1 = Math.toRadians(a.latitude());
+        double lon1 = Math.toRadians(a.longitude());
+        double lat2 = Math.toRadians(b.latitude());
+        double lon2 = Math.toRadians(b.longitude());
+        double h = Math.pow(Math.sin((lat2 - lat1) / 2.0), 2)
+                + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin((lon2 - lon1) / 2.0), 2);
+        return 6371.0 * 2.0 * Math.asin(Math.sqrt(h));
     }
 
     private static long estimateStopCost(CandidatePlace p, long maxPerStop, boolean isMeal) {

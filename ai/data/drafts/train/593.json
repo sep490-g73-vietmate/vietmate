@@ -1,0 +1,76 @@
+{
+ "scenario_id": 593,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 8,
+ "source_url": "https://mia.vn/cam-nang-du-lich/lich-trinh-kham-pha-ba-na-hills-tu-tuc-trong-1-ngay-2034",
+ "itinerary": {
+  "title": "Lịch trình khám phá Bà Nà Hills tự túc trong 1 ngày (Đà Nẵng)",
+  "summary": "Lịch trình 1 ngày khám phá Đà Nẵng (Huyện Hòa Vang, Thành phố Hội An, Hội An) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Bà Nà - Núi Chúa – Bảo tàng văn hóa Sa Huỳnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-404",
+      "place_name": "Bà Nà - Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bà Nà - Núi Chúa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-AREA-7",
+      "place_name": "Khu du lịch Sunworld Bà Nà Hills",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian khu du lịch nổi bật tại Khu du lịch Sunworld Bà Nà Hills."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:05",
+      "end_time": "13:20",
+      "place_id": "VNT-REST-51",
+      "place_name": "Nhà hàng Bo Bo",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1288",
+      "place_name": "Bảo tàng văn hóa Sa Huỳnh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng văn hóa Sa Huỳnh, thuận tiện trên lộ trình trong ngày."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-664",
+      "place_name": "Nhà Hàng Bảo Hân",
+      "estimated_cost": 390000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 710000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/lich-trinh-kham-pha-ba-na-hills-tu-tuc-trong-1-ngay-2034"
+ }
+}

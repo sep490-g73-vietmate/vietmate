@@ -4,25 +4,16 @@
  "seconds": 18.0,
  "itinerary": {
   "title": "Hành trình khám phá Lào Cai 2 ngày cho gia đình",
-  "summary": "Chuyến đi 2 ngày 1 đêm khám phá văn hóa, ẩm thực và lịch sử tại Lào Cai, tập trung vào Sa Pa và Bắc Hà. Thích hợp cho gia đình có người lớn tuổi, với ngân sách cao và mong muốn trải nghiệm nhiều điểm đến.",
+  "summary": "Lịch trình 2 ngày khám phá Lào Cai (Lào Cai) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm ẩm thực địa phương, lịch sử kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
   "days": [
    {
     "day": 1,
-    "theme": "Khám phá Sa Pa - Thiên nhiên và văn hóa bản địa",
+    "theme": "Hành trình tham quan Làng Cát Cát ở Sa Pa – Núi Hàm Rồng",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "09:00",
-      "place_id": "VNT-REST-1009",
-      "place_name": "Bánh cuốn Thúy",
-      "estimated_cost": 150000,
-      "reason": "Bữa sáng đặc sản địa phương cho 3 người, giá ước tính 50.000 VND/người."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:30",
+      "end_time": "10:00",
       "place_id": "VNT-DEST-249",
       "place_name": "Làng Cát Cát ở Sa Pa",
       "estimated_cost": 210000,
@@ -30,17 +21,17 @@
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-862",
-      "place_name": "Nhà hàng Hoa Đồng Tiền",
-      "estimated_cost": 900000,
-      "reason": "Bữa trưa với các món đặc sản Sa Pa, giá ước tính 300.000 VND/người."
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-994",
+      "place_name": "Trúc Mây",
+      "estimated_cost": 150000,
+      "reason": "bữa trưa với hương vị truyền thống Sapa, giá ước tính 50.000 VND/người."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "17:00",
+      "start_time": "14:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-167",
       "place_name": "Núi Hàm Rồng",
       "estimated_cost": 210000,
@@ -49,57 +40,48 @@
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "20:00",
-      "place_id": "VNT-REST-392",
-      "place_name": "Quán A Quỳnh",
-      "estimated_cost": 900000,
-      "reason": "Bữa tối ấm cúng với các món ăn truyền thống, giá ước tính 300.000 VND/người."
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1009",
+      "place_name": "Bánh cuốn Thúy",
+      "estimated_cost": 150000,
+      "reason": "bữa tối đặc sản địa phương cho 3 người, giá ước tính 50.000 VND/người."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Khám phá Bắc Hà - Lịch sử và Chợ phiên độc đáo",
+    "theme": "Hành trình tham quan Vườn Quốc gia Hoàng Liên – Bản Dền",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "09:00",
-      "place_id": "VNT-REST-994",
-      "place_name": "Trúc Mây",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
       "estimated_cost": 150000,
-      "reason": "Bữa sáng với hương vị truyền thống Sapa, giá ước tính 50.000 VND/người."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:00",
-      "end_time": "11:30",
-      "place_id": "VNT-DEST-141",
-      "place_name": "Chợ phiên Bắc Hà",
-      "estimated_cost": 150000,
-      "reason": "Tham quan chợ phiên, mua sắm quà lưu niệm và đặc sản địa phương (ước tính)."
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Hoàng Liên (ước tính)."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "12:00",
-      "end_time": "13:30",
-      "place_id": "VNT-REST-215",
-      "place_name": "Nhà hàng Quang Dũng",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-862",
+      "place_name": "Nhà hàng Hoa Đồng Tiền",
       "estimated_cost": 900000,
-      "reason": "Bữa trưa tại nhà hàng trung tâm Sapa trước khi di chuyển, giá ước tính 300.000 VND/người."
+      "reason": "Bữa trưa với các món đặc sản Sa Pa, giá ước tính 300.000 VND/người."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "13:30",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-138",
-      "place_name": "Dinh Hoàng A Tưởng (Lâu đài Hoàng Yến Chao)",
-      "estimated_cost": 150000,
-      "reason": "Vé vào cửa Dinh Hoàng A Tưởng (ước tính 50.000 VND/người x 3 người)."
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-403",
+      "place_name": "Bản Dền",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản Dền."
      },
      {
       "session": "EVENING",
-      "start_time": "18:00",
+      "start_time": "18:30",
       "end_time": "19:30",
       "place_id": "VNT-REST-997",
       "place_name": "Mì xào rau Sapa",
@@ -109,9 +91,9 @@
     ]
    }
   ],
-  "total_estimated_cost": 4170000,
+  "total_estimated_cost": 2220000,
   "notes": [
-   "Lịch trình tập trung vào các điểm tham quan dễ đi lại cho người lớn tuổi. Chợ phiên Bắc Hà chỉ họp vào Chủ Nhật, cần kiểm tra lại lịch trình nếu chuyến đi không vào Chủ Nhật. Chi phí ước tính không bao gồm di chuyển giữa các địa điểm (taxi, xe khách)."
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
  },
  "errors": [],

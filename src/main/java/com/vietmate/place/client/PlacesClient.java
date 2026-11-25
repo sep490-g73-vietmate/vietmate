@@ -79,9 +79,8 @@ public class PlacesClient {
         PlaceInfo info = toPlaceInfo(response.results().get(0), query);
         if (center != null && info.location() != null) {
             double dist = center.haversineKm(info.location());
-            if (dist > 70.0) {
-                // Reject out-of-province POI match (e.g. matched Hanoi when destination is Nha
-                // Trang)
+            if (dist > 110.0) {
+                // Reject out-of-province POI match (e.g. matched Hanoi/Hoa Binh when destination is Ha Giang)
                 // Never invent a location: a null location means "not found on the map" for the caller
                 return Optional.of(new PlaceInfo(info.placeId(), info.name(), text, null, info.businessStatus(), info.openingPeriods()));
             }
@@ -198,11 +197,27 @@ public class PlacesClient {
         if (norm.contains("cao bằng") || norm.contains("cao bang")) {
             return new LatLng(22.6666, 106.2575);
         }
-        if (norm.contains("hà giang") || norm.contains("ha giang")) {
+        if (norm.contains("hà giang") || norm.contains("ha giang") || norm.contains("đồng văn")
+                || norm.contains("dong van") || norm.contains("quản bạ") || norm.contains("mèo vạc")) {
             return new LatLng(22.8233, 104.9839);
         }
+        if (norm.contains("tuyên quang") || norm.contains("tuyen quang")) {
+            return new LatLng(21.8236, 105.2142);
+        }
+        if (norm.contains("gia lai") || norm.contains("pleiku")) {
+            return new LatLng(13.9833, 108.0000);
+        }
+        if (norm.contains("mộc châu") || norm.contains("moc chau") || norm.contains("sơn la") || norm.contains("son la")) {
+            return new LatLng(20.8444, 104.6397);
+        }
+        if (norm.contains("điện biên") || norm.contains("dien bien")) {
+            return new LatLng(21.3860, 103.0230);
+        }
+        if (norm.contains("hải phòng") || norm.contains("hai phong") || norm.contains("cát bà") || norm.contains("cat ba")) {
+            return new LatLng(20.8449, 106.6881);
+        }
         if (norm.contains("quảng bình") || norm.contains("quang binh") || norm.contains("đồng hới")
-                || norm.contains("dong hoi")) {
+                || norm.contains("dong hoi") || norm.contains("phong nha")) {
             return new LatLng(17.4704, 106.6022);
         }
         return null;

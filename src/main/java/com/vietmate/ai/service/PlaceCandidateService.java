@@ -75,18 +75,22 @@ public class PlaceCandidateService {
         Set<String> excluded = excludePlaceIds == null ? Set.of() : excludePlaceIds;
 
         String searchQuery = buildSearchQuery(destination, interestsOrQuery);
+        LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
+        Set<String> allowedProvinceTokens = allowedProvinceTokens(destination);
+        List<String> subRegionKeywords = subRegionKeywordsFor(destination);
         Map<String, CandidatePlace> sights = new LinkedHashMap<>();
         Map<String, CandidatePlace> foods = new LinkedHashMap<>();
         Set<String> seenNames = new HashSet<>();
 
         // 1. Qdrant semantic + hybrid search via PlaceEmbeddingService
         try {
-            List<PlaceSearchResult> semanticSights = embeddingService.search(searchQuery, destination, k);
+            List<PlaceSearchResult> semanticSights = embeddingService.search(searchQuery, destination, k * 2);
             Map<Long, DbPlaceMeta> metaById = loadDbMetaByIds(
                     semanticSights.stream().map(PlaceSearchResult::placeId).toList());
             for (PlaceSearchResult hit : semanticSights) {
                 CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
-                if (isExcluded(cp, excluded, seenNames)) {
+                if (isExcluded(cp, excluded, seenNames)
+                        || !isValidTourismCandidate(cp, allowedProvinceTokens, subRegionKeywords, destCenter)) {
                     continue;
                 }
                 if (cp.isRestaurant()) {
@@ -102,12 +106,14 @@ public class PlaceCandidateService {
 
             if (foods.size() < restaurantTarget) {
                 String foodQuery = "nhà hàng quán ăn ẩm thực đặc sản " + destination;
-                List<PlaceSearchResult> semanticFoods = embeddingService.search(foodQuery, destination, restaurantTarget * 2);
+                List<PlaceSearchResult> semanticFoods = embeddingService.search(foodQuery, destination, restaurantTarget * 3);
                 Map<Long, DbPlaceMeta> foodMeta = loadDbMetaByIds(
                         semanticFoods.stream().map(PlaceSearchResult::placeId).toList());
                 for (PlaceSearchResult hit : semanticFoods) {
                     CandidatePlace cp = fromSearchResult(hit, foodMeta.get(hit.placeId()));
-                    if (!isExcluded(cp, excluded, seenNames) && cp.isRestaurant() && foods.size() < restaurantTarget) {
+                    if (!isExcluded(cp, excluded, seenNames)
+                            && isValidTourismCandidate(cp, allowedProvinceTokens, subRegionKeywords, destCenter)
+                            && cp.isRestaurant() && foods.size() < restaurantTarget) {
                         foods.put(cp.placeId(), cp);
                         seenNames.add(normName(cp.name()));
                     }
@@ -122,7 +128,8 @@ public class PlaceCandidateService {
         if (sights.size() < sightTarget || foods.size() < restaurantTarget) {
             List<CandidatePlace> dbCandidates = queryDatabaseCandidates(destination, interestsOrQuery);
             for (CandidatePlace cp : dbCandidates) {
-                if (isExcluded(cp, excluded, seenNames)) {
+                if (isExcluded(cp, excluded, seenNames)
+                        || !isValidTourismCandidate(cp, allowedProvinceTokens, subRegionKeywords, destCenter)) {
                     continue;
                 }
                 if (cp.isRestaurant()) {
@@ -137,27 +144,34 @@ public class PlaceCandidateService {
             }
         }
 
-        // 3. Combine with live Places API results (API-02) to enrich real-world places & coordinates
+        // 3. Only supplement with live Places API (API-02) when curated DB/Qdrant places are sparse,
+        //    always biasing around destCenter and strictly rejecting street names / foreign OSM spam.
         try {
-            String apiSightQuery = StringUtils.hasText(interestsOrQuery)
-                    ? interestsOrQuery + " " + destination
-                    : "điểm tham quan du lịch " + destination;
-            List<PlaceSummary> apiSights = placeSearchClient.search(
-                    new PlaceSearchForm(truncateQuery(apiSightQuery), "tourist_attraction", null, null, null, null));
-            for (PlaceSummary ps : apiSights) {
-                CandidatePlace cp = fromPlaceSummary(ps, destination, "ATTRACTION");
-                if (!isExcluded(cp, excluded, seenNames) && sights.size() < sightTarget) {
-                    sights.put(cp.placeId(), cp);
-                    seenNames.add(normName(cp.name()));
+            Double biasLat = destCenter != null ? destCenter.latitude() : null;
+            Double biasLng = destCenter != null ? destCenter.longitude() : null;
+            if (sights.size() < Math.min(6, sightTarget)) {
+                String apiSightQuery = "điểm tham quan du lịch " + destination;
+                List<PlaceSummary> apiSights = placeSearchClient.search(
+                        new PlaceSearchForm(truncateQuery(apiSightQuery), "tourist_attraction", null, null, biasLat, biasLng));
+                for (PlaceSummary ps : apiSights) {
+                    CandidatePlace cp = fromPlaceSummary(ps, destination, "ATTRACTION");
+                    if (!isExcluded(cp, excluded, seenNames)
+                            && isValidTourismCandidate(cp, allowedProvinceTokens, List.of(), destCenter)
+                            && sights.size() < sightTarget) {
+                        sights.put(cp.placeId(), cp);
+                        seenNames.add(normName(cp.name()));
+                    }
                 }
             }
 
-            if (foods.size() < restaurantTarget) {
+            if (foods.size() < Math.min(3, restaurantTarget)) {
                 List<PlaceSummary> apiFoods = placeSearchClient.search(
-                        new PlaceSearchForm(truncateQuery("nhà hàng đặc sản " + destination), "restaurant", null, null, null, null));
+                        new PlaceSearchForm(truncateQuery("nhà hàng đặc sản " + destination), "restaurant", null, null, biasLat, biasLng));
                 for (PlaceSummary ps : apiFoods) {
                     CandidatePlace cp = fromPlaceSummary(ps, destination, "RESTAURANT");
-                    if (!isExcluded(cp, excluded, seenNames) && foods.size() < restaurantTarget) {
+                    if (!isExcluded(cp, excluded, seenNames)
+                            && isValidTourismCandidate(cp, allowedProvinceTokens, List.of(), destCenter)
+                            && foods.size() < restaurantTarget) {
                         foods.put(cp.placeId(), cp);
                         seenNames.add(normName(cp.name()));
                     }
@@ -205,9 +219,10 @@ public class PlaceCandidateService {
         List<CandidatePlace> pool = new ArrayList<>();
 
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
-        if (near != null && destCenter != null && near.haversineKm(destCenter) > 70.0) {
+        if (near != null && destCenter != null && near.haversineKm(destCenter) > 110.0) {
             near = destCenter;
         }
+        Set<String> allowedProv = allowedProvinceTokens(destination);
 
         // 1. Live Places API (API-02) with proximity bias around `near`
         try {
@@ -217,7 +232,8 @@ public class PlaceCandidateService {
                     new PlaceSearchForm(truncateQuery(typeQuery), apiType, null, null, lat, lng));
             for (PlaceSummary ps : apiHits) {
                 CandidatePlace cp = fromPlaceSummary(ps, destination, wantsRestaurant ? "RESTAURANT" : "ATTRACTION");
-                if (!isExcluded(cp, excluded, seenNames)) {
+                if (!isExcluded(cp, excluded, seenNames)
+                        && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                     pool.add(cp);
                     seenNames.add(normName(cp.name()));
                 }
@@ -261,7 +277,7 @@ public class PlaceCandidateService {
             Double lat = cp.latitude();
             Double lng = cp.longitude();
             boolean outOfBounds = lat != null && lng != null && destCenter != null
-                    && destCenter.haversineKm(new LatLng(lat, lng)) > 70.0;
+                    && destCenter.haversineKm(new LatLng(lat, lng)) > 110.0;
             if (lat == null || lng == null || outOfBounds) {
                 LatLng fallback = com.vietmate.place.client.PlacesClient.fallbackCoordinateInDestination(destination, cp.name());
                 if (fallback != null) {
@@ -316,17 +332,17 @@ public class PlaceCandidateService {
                     """.formatted(placeholders);
             List<Map<String, Object>> rows = jdbc.queryForList(sql, provinces.toArray());
             if (rows.isEmpty()) {
+                // Only match province or final address segment, never an arbitrary street name in another province
                 rows = jdbc.queryForList("""
                         SELECT google_place_id, name, province, place_type, address, description,
                                opening_hours, latitude, longitude, ticket_price, rating
                         FROM places
-                        WHERE LOWER(province) LIKE LOWER(?) OR LOWER(address) LIKE LOWER(?) OR LOWER(name) LIKE LOWER(?)
+                        WHERE LOWER(province) LIKE LOWER(?) OR LOWER(address) LIKE LOWER(?)
                         ORDER BY rating DESC, id ASC
-                        LIMIT 60
+                        LIMIT 80
                         """,
                         "%" + destination.trim() + "%",
-                        "%" + destination.trim() + "%",
-                        "%" + destination.trim() + "%");
+                        "%, %" + destination.trim() + "%");
             }
 
             Set<String> queryWords = tokenize(interestsOrQuery);
@@ -427,6 +443,14 @@ public class PlaceCandidateService {
                     String openHours = (StringUtils.hasText(openTime) && StringUtils.hasText(closeTime))
                             ? openTime + "-" + closeTime
                             : null;
+                    Double lat = n.hasNonNull("latitude") ? n.get("latitude").asDouble() : null;
+                    Double lng = n.hasNonNull("longitude") ? n.get("longitude").asDouble() : null;
+                    BigDecimal ticket = n.hasNonNull("ticket_price")
+                            ? BigDecimal.valueOf(n.get("ticket_price").asLong())
+                            : BigDecimal.ZERO;
+                    BigDecimal rating = n.hasNonNull("rating")
+                            ? BigDecimal.valueOf(n.get("rating").asDouble()).setScale(1, RoundingMode.HALF_UP)
+                            : new BigDecimal("4.5");
                     loaded.add(new CandidatePlace(
                             placeId,
                             name,
@@ -436,10 +460,10 @@ public class PlaceCandidateService {
                             address,
                             desc,
                             openHours,
-                            null,
-                            null,
-                            BigDecimal.ZERO,
-                            new BigDecimal("4.5")
+                            lat,
+                            lng,
+                            ticket,
+                            rating
                     ));
                 }
                 bundledPlacesCache = List.copyOf(loaded);
@@ -532,6 +556,147 @@ public class PlaceCandidateService {
             return true;
         }
         return seenNames.contains(normName(cp.name()));
+    }
+
+    /**
+     * Filters out OSM street/spam records ("Hoang Van Thu Street", "Aucune attraction touristique")
+     * and cross-province street-name collisions ("1102 Đê Hà Giang, Thành phố Hòa Bình, Hoà Bình").
+     */
+    static boolean isValidTourismCandidate(
+            CandidatePlace cp,
+            Set<String> allowedProvinceTokens,
+            List<String> subRegionKeywords,
+            LatLng destCenter) {
+        if (cp == null || !StringUtils.hasText(cp.name())) {
+            return false;
+        }
+        String nameLow = cp.name().trim().toLowerCase(Locale.ROOT);
+        if (nameLow.contains("aucune attraction")
+                || nameLow.contains("no tourist")
+                || nameLow.contains("unnamed")
+                || nameLow.endsWith(" street")
+                || nameLow.endsWith(" road")
+                || nameLow.endsWith(" highway")
+                || nameLow.matches("^(ql|tl|đt|dt)\\s*\\d+.*")) {
+            return false;
+        }
+        if ((nameLow.startsWith("đường ") || nameLow.startsWith("phố "))
+                && !nameLow.contains("phố cổ")
+                && !nameLow.contains("phố đi bộ")
+                && !nameLow.contains("phố ẩm thực")
+                && !nameLow.contains("phố đêm")
+                && !nameLow.contains("phố bích họa")
+                && !nameLow.contains("đường sách")
+                && !nameLow.contains("đường hoa")
+                && !nameLow.contains("đường gốm")) {
+            return false;
+        }
+        if (destCenter != null && cp.latitude() != null && cp.longitude() != null) {
+            double distKm = destCenter.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
+            if (distKm > 110.0) {
+                return false;
+            }
+        }
+        // Check final province segment in address so "1102 Đê Hà Giang, TP Hòa Bình, Hoà Bình" is rejected for "Hà Giang"
+        if (StringUtils.hasText(cp.address()) && !allowedProvinceTokens.isEmpty()) {
+            String[] parts = cp.address().split(",");
+            List<String> trimmed = new ArrayList<>();
+            for (String p : parts) {
+                String s = stripPlain(p);
+                if (!s.isEmpty() && !s.equals("viet nam") && !s.equals("vietnam") && !s.matches("^\\d{5,6}$")) {
+                    trimmed.add(s);
+                }
+            }
+            if (!trimmed.isEmpty()) {
+                String tailProv = trimmed.get(trimmed.size() - 1);
+                boolean tailMatches = allowedProvinceTokens.stream().anyMatch(tailProv::contains);
+                if (!tailMatches && trimmed.size() >= 2) {
+                    return false;
+                }
+            }
+        }
+        if (subRegionKeywords != null && !subRegionKeywords.isEmpty()) {
+            String hay = stripPlain((cp.name() == null ? "" : cp.name()) + " " + (cp.address() == null ? "" : cp.address()));
+            return subRegionKeywords.stream().anyMatch(hay::contains);
+        }
+        return true;
+    }
+
+    private static Set<String> allowedProvinceTokens(String destination) {
+        if (!StringUtils.hasText(destination)) {
+            return Set.of();
+        }
+        String d = stripPlain(destination);
+        Set<String> tokens = new HashSet<>();
+        tokens.add(d);
+        if (d.contains("ha giang") || d.contains("dong van") || d.contains("quan ba") || d.contains("meo vac")) {
+            tokens.addAll(List.of("ha giang", "tuyen quang", "dong van", "quan ba", "meo vac", "yen minh", "vi xuyen"));
+        } else if (d.contains("da lat") || d.contains("lam dong") || d.contains("mui ne") || d.contains("phan thiet")) {
+            tokens.addAll(List.of("lam dong", "da lat", "binh thuan", "phan thiet", "mui ne", "dak nong"));
+        } else if (d.contains("hoi an") || d.contains("da nang") || d.contains("quang nam")) {
+            tokens.addAll(List.of("da nang", "quang nam", "hoi an"));
+        } else if (d.contains("sa pa") || d.contains("sapa") || d.contains("lao cai")) {
+            tokens.addAll(List.of("lao cai", "sa pa", "sapa", "yen bai"));
+        } else if (d.contains("nha trang") || d.contains("khanh hoa")) {
+            tokens.addAll(List.of("khanh hoa", "nha trang", "cam ranh", "ninh thuan"));
+        } else if (d.contains("phu quoc") || d.contains("kien giang") || d.contains("an giang")) {
+            tokens.addAll(List.of("phu quoc", "kien giang", "an giang"));
+        } else if (d.contains("quy nhon") || d.contains("binh dinh") || d.contains("gia lai")) {
+            tokens.addAll(List.of("gia lai", "binh dinh", "quy nhon", "qui nhon", "pleiku"));
+        } else if (d.contains("vung tau") || d.contains("ho chi minh") || d.contains("sai gon")) {
+            tokens.addAll(List.of("ho chi minh", "vung tau", "ba ria", "binh duong", "sai gon"));
+        } else if (d.contains("ha long") || d.contains("quang ninh")) {
+            tokens.addAll(List.of("quang ninh", "ha long", "cam pha", "van don"));
+        } else if (d.contains("phong nha") || d.contains("quang binh") || d.contains("quang tri")) {
+            tokens.addAll(List.of("quang binh", "quang tri", "dong hoi", "phong nha", "bo trach"));
+        } else if (d.contains("phu yen") || d.contains("tuy hoa") || d.contains("dak lak")) {
+            tokens.addAll(List.of("dak lak", "phu yen", "tuy hoa", "buon ma thuot"));
+        }
+        return tokens;
+    }
+
+    private static List<String> subRegionKeywordsFor(String destination) {
+        if (!StringUtils.hasText(destination)) {
+            return List.of();
+        }
+        String d = stripPlain(destination);
+        if (d.contains("ha giang")) {
+            return List.of("ha giang", "dong van", "quan ba", "meo vac", "yen minh", "vi xuyen", "hoang su phi", "lung cu", "ma pi leng");
+        }
+        if (d.contains("da lat")) {
+            return List.of("da lat", "lac duong", "duc trong", "xuan huong", "tuyen lam", "cau dat", "langbiang");
+        }
+        if (d.contains("mui ne") || d.contains("phan thiet")) {
+            return List.of("mui ne", "phan thiet", "ham tien", "binh thuan", "bau trang");
+        }
+        if (d.contains("hoi an")) {
+            return List.of("hoi an", "cam chau", "cam thanh", "cam nam", "an bang", "cu lao cham", "my son");
+        }
+        if (d.contains("sa pa") || d.contains("sapa")) {
+            return List.of("sa pa", "sapa", "fansipan", "cat cat", "ta van", "lao chai", "o quy ho");
+        }
+        if (d.contains("phu quoc")) {
+            return List.of("phu quoc", "duong dong", "an thoi", "ham ninh", "ganh dau", "hon thom", "bai sao");
+        }
+        if (d.contains("quy nhon")) {
+            return List.of("quy nhon", "qui nhon", "ky co", "eo gio", "nhon ly", "ghenh rang", "thap doi");
+        }
+        if (d.contains("vung tau")) {
+            return List.of("vung tau", "bai sau", "bai truoc", "ho tram", "con dao", "ba ria");
+        }
+        return List.of();
+    }
+
+    private static String stripPlain(String s) {
+        if (s == null) {
+            return "";
+        }
+        return java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase(Locale.ROOT)
+                .trim();
     }
 
     private static String normName(String name) {
