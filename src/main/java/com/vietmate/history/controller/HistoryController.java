@@ -161,13 +161,18 @@ public class HistoryController {
 
     /** UC117: anyone (also a Guest) reads the itinerary of a visible recommended trip; no expenses, members or contacts. */
     @GetMapping("/recommended-trips/{tripId}")
-    public String recommendedTrip(@PathVariable Long tripId, Model model, RedirectAttributes ra) {
+    public String recommendedTrip(@PathVariable Long tripId, Model model, Principal principal, RedirectAttributes ra) {
         if (!historyService.isRecommendedVisible(tripId)) {
             ra.addFlashAttribute("errorMessage", "Chuyến đi đề xuất này không còn được chia sẻ.");
             return "redirect:/recommended-trips";
         }
         model.addAttribute("it", tripPublishService.viewRecommended(tripId));
         model.addAttribute("recommendedTripId", tripId);
+        // UC025: a signed-in user other than the person who shared it may report the recommended trip
+        Long viewerId = principal == null ? null : currentUserService.requireUserId(principal.getName());
+        Long sharedBy = historyService.getRecommendedTrips().stream()
+                .filter(r -> tripId.equals(r.getTripId())).map(RecommendedTripDto::getSharedBy).findFirst().orElse(null);
+        model.addAttribute("canReport", viewerId != null && !viewerId.equals(sharedBy));
         model.addAttribute("printable", false);
         return "itinerary/itinerary-shared";
     }

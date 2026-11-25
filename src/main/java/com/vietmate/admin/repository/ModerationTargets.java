@@ -42,6 +42,27 @@ public class ModerationTargets {
     }
 
     /**
+     * UC025: a user may only report what they can see – a profile; a trip that is public, a visible recommended
+     * trip or one they are an ACTIVE member of; a post, comment or message of a trip they are an ACTIVE member of
+     * (BR-07). Without this check the report form showed the start of a private group post to anyone.
+     */
+    public boolean visibleTo(ReportTargetType type, Long id, Long userId) {
+        String member = "EXISTS (SELECT 1 FROM trip_members m WHERE m.trip_id = %s AND m.user_id = ?2 AND m.status = 'ACTIVE')";
+        String sql = switch (type) {
+            case PROFILE -> "SELECT COUNT(*) FROM users WHERE id = ?1 AND ?2 IS NOT NULL";
+            case TRIP -> "SELECT COUNT(*) FROM trips t WHERE t.id = ?1 AND (t.is_published"
+                    + " OR EXISTS (SELECT 1 FROM recommended_trips rt WHERE rt.trip_id = t.id AND rt.status = 'VISIBLE')"
+                    + " OR " + member.formatted("t.id") + ")";
+            case POST -> "SELECT COUNT(*) FROM posts p WHERE p.id = ?1 AND " + member.formatted("p.trip_id");
+            case COMMENT -> "SELECT COUNT(*) FROM comments c JOIN posts p ON p.id = c.post_id WHERE c.id = ?1 AND "
+                    + member.formatted("p.trip_id");
+            case MESSAGE -> "SELECT COUNT(*) FROM messages x WHERE x.id = ?1 AND " + member.formatted("x.trip_id");
+        };
+        Number n = (Number) em.createNativeQuery(sql).setParameter(1, id).setParameter(2, userId).getSingleResult();
+        return n.longValue() > 0;
+    }
+
+    /**
      * HIDE_CONTENT (UC128): posts, comments and messages get status HIDDEN; for a TRIP it is the recommended
      * trip shared from it that is hidden (a recommended trip is reported as TRIP). Returns the rows changed.
      */

@@ -23,6 +23,8 @@
         <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">📋 Sao chép về lịch trình của tôi</button>
       </form>
       <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/sign-in}" sec:authorize="!isAuthenticated()">Đăng nhập để sao chép lịch trình này</a>
+      <a class="vm-btn vm-btn--ghost vm-btn--sm" th:if="${canReport}" th:href="@{/reports/new(type='TRIP',id=${recommendedTripId})}"
+         title="Báo cáo chuyến đi đề xuất vi phạm">⚑ Báo cáo</a>
     </th:block>
     <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/}" th:if="${recommendedTripId == null}">VietMate</a>
   </div>
