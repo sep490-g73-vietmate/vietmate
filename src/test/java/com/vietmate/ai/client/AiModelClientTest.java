@@ -242,4 +242,36 @@ class AiModelClientTest {
         assertThat(plan.title()).isEqualTo("Đà Nẵng 1 ngày");
         server.verify();
     }
+
+    @Test
+    void generateItineraryStreamsNdjsonChunksFromOllamaAndSkipsRedundantRepairOnCosmeticCostMismatch() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        // Simulate multi-chunk NDJSON stream from Ollama (stream=true) where declared total_estimated_cost (999)
+        // differs from activity sum (150000) — enrichWithCandidates fixes total automatically without a 2nd LLM call!
+        String ndjsonStream = String.join("\n",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"title\\\":\\\"Đà Lạt Stream\\\",\\\"summary\\\":\\\"Nhanh\\\",\"},\"done\":false}",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"\\\"days\\\":[{\\\"day\\\":1,\\\"theme\\\":\\\"Ẩm thực\\\",\\\"activities\\\":[{\\\"session\\\":\\\"AFTERNOON\\\",\\\"start_time\\\":\\\"12:00\\\",\\\"end_time\\\":\\\"13:15\\\",\"},\"done\":false}",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"\\\"place_id\\\":\\\"dl_02\\\",\\\"place_name\\\":\\\"Nhà hàng Cơm Niêu\\\",\\\"estimated_cost\\\":150000,\\\"reason\\\":\\\"Ăn trưa\\\"}]}],\"},\"done\":false}",
+                "{\"message\":{\"role\":\"assistant\",\"content\":\"\\\"total_estimated_cost\\\":999,\\\"notes\\\":[]}\"},\"done\":true}"
+        );
+
+        // Expect ONLY 1 HTTP call (no wasted self-repair pass!)
+        server.expect(once(), requestTo("http://localhost:11434/api/chat"))
+                .andExpect(method(HttpMethod.POST))
+                .andRespond(withSuccess(ndjsonStream, MediaType.APPLICATION_NDJSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Chuyến Đà Lạt 1 ngày", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        assertThat(plan.title()).isEqualTo("Đà Lạt Stream");
+        assertThat(plan.days()).hasSize(1);
+        assertThat(plan.days().get(0).activities().get(0).placeId()).isEqualTo("dl_02");
+        assertThat(plan.totalEstimatedCost()).isEqualTo(150000L);
+        server.verify();
+    }
 }

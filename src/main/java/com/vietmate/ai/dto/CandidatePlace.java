@@ -61,12 +61,12 @@ public record CandidatePlace(
         map.put("place_id", placeId);
         map.put("name", name);
         map.put("type", typeLabel != null ? typeLabel : toTypeLabel(placeTypeCode));
-        map.put("address", truncate(address, 120));
+        map.put("address", truncate(address, 90));
         String area = areaOf(address);
         if (!area.isEmpty()) {
             map.put("area", area);
         }
-        map.put("description", truncate(normalizeSpaces(description), 220));
+        map.put("description", truncate(normalizeSpaces(description), 110));
         if (openHours != null && !openHours.isBlank()) {
             map.put("open_hours", openHours.trim());
         }
