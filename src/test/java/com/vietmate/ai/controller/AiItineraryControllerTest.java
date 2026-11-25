@@ -328,6 +328,8 @@ class AiItineraryControllerTest {
                     .contains("Tạo lại toàn bộ các ngày")
                     .contains("/itineraries/10/feasibility/check")
                     .contains("ai-rate-card")
+                    .doesNotContain("Bản đồ &amp; Lộ trình")
+                    .doesNotContain("Làm lại ngày")
                     .doesNotContain("Tóm tắt các điểm dừng");
 
             var memberCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
@@ -365,7 +367,8 @@ class AiItineraryControllerTest {
                     .contains("Mở lộ trình trong Google Maps")
                     .contains("/itineraries/10/feasibility/check")
                     .contains("google.com/maps/dir")
-                    .contains("google.com/maps/search");
+                    .contains("google.com/maps/search")
+                    .doesNotContain("← Xem lịch trình");
 
             // 3. Render /itineraries/{id}/edit
             ItineraryForm editForm = new ItineraryForm();

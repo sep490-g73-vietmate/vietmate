@@ -35,18 +35,16 @@
         </div>
 
         <div class="it-quick__actions">
-          <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/itineraries/{id}/route(id=${it.id})}">🗺️ Bản đồ &amp; Lộ trình</a>
-          <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin: 0;">
+          <form th:if="${it.canEdit and (feasibility == null or !feasibility.showPanel())}"
+                th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin: 0;">
             <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit" title="Kiểm tra xung đột giờ, quãng đường di chuyển &amp; chấm điểm sức khỏe lịch trình (Miễn phí)">
               🩺 Kiểm tra &amp; chấm điểm
             </button>
           </form>
-          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id},scope='ALL_TRIP')}">🔄 Tạo lại toàn bộ các ngày</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">✏️ Sửa thông tin</a>
           <details class="it-more it-pop">
             <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
             <div class="it-more__menu">
-              <a th:if="${it.canEdit}" th:href="@{/trips/{id}/publish(id=${it.id})}" th:text="${it.published} ? '🌐 Đang công khai – xem / gỡ' : '🌐 Công khai tìm bạn đồng hành'">Công khai</a>
               <a th:if="${it.canEdit}" th:href="@{/places(tripId=${it.id},q=${it.destination})}">🔎 Khám phá địa điểm</a>
               <a th:href="@{/itineraries/{id}/print(id=${it.id})}" target="_blank" rel="noopener">📄 Xuất bản in / PDF</a>
               <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
@@ -72,21 +70,27 @@
 
     <section th:replace="~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}"></section>
 
-    <!-- Quick Natural-Language AI Re-plan Bar right on the itinerary page -->
+    <!-- Single Unified AI Re-plan Bar (replaces duplicate AI regenerate buttons across header/feasibility/daybars) -->
     <section th:if="${it.canEdit}"
              style="background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;">
       <form th:action="@{/trips/{id}/regenerate(id=${it.id})}" method="post"
             style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0;">
-        <span style="font-size: 13px; font-weight: 700; color: #1d4ed8; white-space: nowrap;">🤖 Đổi lịch trình bằng mô tả:</span>
-        <select name="scope" style="height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px;">
-          <option value="ALL_TRIP">Toàn bộ các ngày</option>
+        <span style="font-size: 13px; font-weight: 700; color: #1d4ed8; white-space: nowrap;">🤖 Tạo lại bằng AI:</span>
+        <select name="scope" id="itQuickRegenScope" style="height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px;">
+          <option value="ALL_TRIP">Tạo lại toàn bộ các ngày</option>
           <option value="ALL_DAY">Cả ngày đang chọn</option>
+          <option value="MORNING">Buổi sáng ngày đang chọn</option>
+          <option value="AFTERNOON">Buổi chiều ngày đang chọn</option>
+          <option value="EVENING">Buổi tối ngày đang chọn</option>
         </select>
         <input type="hidden" name="dayNumber" id="itQuickRegenDay" value="1">
-        <input type="text" name="note" maxlength="300" required
-               style="flex: 1; min-width: 240px; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; background: #fff; font: inherit; font-size: 13px;"
-               placeholder="VD: Ngày 1 bắt đầu lúc 11h, không đi chùa, ưu tiên quán cà phê view đẹp, về trước 16h30...">
+        <input type="text" name="note" maxlength="300"
+               style="flex: 1; min-width: 220px; height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 12px; background: #fff; font: inherit; font-size: 13px;"
+               placeholder="Mô tả thêm (tùy chọn): VD bắt đầu lúc 11h, không đi chùa, về trước 16h30...">
         <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">✨ Tạo phương án mới</button>
+        <a id="itQuickRegenAdv" th:href="@{/trips/{id}/regenerate(id=${it.id})}"
+           th:data-base="@{/trips/{id}/regenerate(id=${it.id})}"
+           style="font-size: 12.5px; font-weight: 600; color: #2563eb; text-decoration: none; white-space: nowrap;">Tùy chọn chi tiết →</a>
       </form>
     </section>
 
@@ -114,12 +118,6 @@
                th:href="${d.googleMapsRouteUrl(it.destination)}"
                title="Mở toàn bộ lộ trình ngày này trong Google Maps">
               📍 Mở trong Google Maps ↗
-            </a>
-            <a class="it-daybar__btn" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">
-              🗺️ Xem lộ trình ngày <span th:text="${d.dayNumber}">1</span>
-            </a>
-            <a class="it-daybar__btn it-daybar__btn--ghost" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id},dayNumber=${d.dayNumber})}">
-              🤖 Làm lại ngày <span th:text="${d.dayNumber}">1</span>
             </a>
           </div>
         </div>
@@ -614,9 +612,16 @@
 
     // Sync selected dayNumber into the Quick AI Re-plan bar whenever day tab switches
     var quickRegenDayInp = document.getElementById('itQuickRegenDay');
+    var quickRegenAdvLink = document.getElementById('itQuickRegenAdv');
     if (quickRegenDayInp) {
       links.forEach(function (l, idx) {
-        l.addEventListener('click', function () { quickRegenDayInp.value = String(idx + 1); });
+        l.addEventListener('click', function () {
+          var dNum = String(idx + 1);
+          quickRegenDayInp.value = dNum;
+          if (quickRegenAdvLink && quickRegenAdvLink.dataset.base) {
+            quickRegenAdvLink.href = quickRegenAdvLink.dataset.base + '?dayNumber=' + dNum;
+          }
+        });
       });
     }
   })();

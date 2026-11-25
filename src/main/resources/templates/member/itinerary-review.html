@@ -40,7 +40,6 @@
         <h1>Nhóm duyệt lịch trình</h1>
         <p class="it-sub">Lịch trình được chốt khi quá nửa thành viên đồng ý, hoặc sau 48 giờ không ai yêu cầu sửa.</p>
       </div>
-      <a class="vm-btn vm-btn--secondary" th:href="@{/itineraries/{id}(id=${page.tripId})}">Xem lịch trình</a>
     </div>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
