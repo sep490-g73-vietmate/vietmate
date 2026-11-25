@@ -206,6 +206,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             try {
                 plan = AiPromptBuilder.buildGroundedFallbackPlan(
                         requestText, destination, dayCount, budgetVnd, pace, candidates);
+                mergeFallbackPlanPlacesIntoCandidates(plan, candidates, destination);
             } catch (Exception fallbackEx) {
                 throw new AiRuleException("MSG78",
                         "AI không phản hồi kịp thời hoặc đang quá tải. Vui lòng thử lại hoặc tạo lịch trình trống.");
@@ -259,7 +260,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             trip.addDay(day);
         }
 
-        // Parallelize per-day coordinate resolution & road travel-time alignment across multi-day trips
+        // Parallelize per-day coordinate resolution & road travel-time alignment across
+        // multi-day trips
         if (builtDays.size() > 1) {
             builtDays.parallelStream().forEach(day -> {
                 int dNum = day.getDayNumber() == null ? 1 : day.getDayNumber();
@@ -374,7 +376,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
 
         String directive = regenConstraints.toPromptDirective(trip.getDays().size(), dayNumber);
-        String regenRequest = buildRegenerateRequest(trip, dayNumber, scope, form.getNote(), lockedDescriptions, dayRequiresOvernight)
+        String regenRequest = buildRegenerateRequest(trip, dayNumber, scope, form.getNote(), lockedDescriptions,
+                dayRequiresOvernight)
                 + (directive.isEmpty() ? "" : "\n" + directive);
         AiItineraryPlan plan;
         boolean usedRealAi = true;
@@ -388,7 +391,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     tripId, dayNumber, scope, e.getMessage());
             try {
                 plan = AiPromptBuilder.buildGroundedFallbackPlan(
-                        regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates);
+                        regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates, excludePlaceIds);
+                mergeFallbackPlanPlacesIntoCandidates(plan, candidates, trip.getDestination());
             } catch (Exception fallbackEx) {
                 throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
             }
@@ -426,8 +430,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             filteredProposed.add(rawProposed.get(0));
         }
 
-        // Normalize preview times (travel-time aligned, endTime > startTime, non-overlapping, within day)
-        // AND append overnight lodging check-in on days with an overnight stay so the preview itself is 100% valid
+        // Normalize preview times (travel-time aligned, endTime > startTime,
+        // non-overlapping, within day)
+        // AND append overnight lodging check-in on days with an overnight stay so the
+        // preview itself is 100% valid
         ensureCandidatePlacesInDb(candidates);
         filteredProposed = normalizeAndValidatePreviewActivities(
                 trip, targetDay, dayNumber, scope, filteredProposed, candidates, regenConstraints);
@@ -515,8 +521,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 .append(numDays).append(" ngày ").append(tripNights).append(" đêm tại ").append(trip.getDestination());
         if (tripNights > 0) {
             req.append(tripNights >= numDays
-                    ? " (mọi ngày từ Ngày 1 đến Ngày " + numDays + " đều có đêm lưu trú và phải kết thúc ở khách sạn/nhà nghỉ)"
-                    : " (Ngày 1 đến Ngày " + Math.min(numDays - 1, tripNights) + " có đêm lưu trú phải kết thúc ở khách sạn/nhà nghỉ)");
+                    ? " (mọi ngày từ Ngày 1 đến Ngày " + numDays
+                            + " đều có đêm lưu trú và phải kết thúc ở khách sạn/nhà nghỉ)"
+                    : " (Ngày 1 đến Ngày " + Math.min(numDays - 1, tripNights)
+                            + " có đêm lưu trú phải kết thúc ở khách sạn/nhà nghỉ)");
         }
         if (StringUtils.hasText(trip.getInterests())) {
             req.append(", sở thích: ").append(trip.getInterests().trim());
@@ -544,7 +552,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     "AI full-trip regenerate timed out or unavailable for trip {}, using grounded candidate planner: {}",
                     trip.getId(), e.getMessage());
             plan = AiPromptBuilder.buildGroundedFallbackPlan(
-                    req.toString(), trip.getDestination(), numDays, remainingBudget, pace, candidates);
+                    req.toString(), trip.getDestination(), numDays, remainingBudget, pace, candidates, lockedPlaceIds);
+            mergeFallbackPlanPlacesIntoCandidates(plan, candidates, trip.getDestination());
         }
         plan = fullRegenConstraints.enforceOnPlan(plan, numDays, null, candidates);
 
@@ -851,7 +860,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 act.setReason(limit(chosen.reason().trim(), 500));
             }
 
-            // Ensure start time has sufficient gap from previous stop to avoid TRAVEL_TIME / OVERLAP errors
+            // Ensure start time has sufficient gap from previous stop to avoid TRAVEL_TIME
+            // / OVERLAP errors
             List<Activity> dayActs = new ArrayList<>(act.getDay().getActivities());
             dayActs.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
             int idx = dayActs.indexOf(act);
@@ -884,7 +894,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 throw new AiRuleException("Khung giờ gợi ý không hợp lệ (giờ kết thúc phải sau giờ bắt đầu).");
             }
             if ("SHORTEN_DURATION".equalsIgnoreCase(chosen.actionType())) {
-                // Shorten preceding stop(s) first if needed so `act` fits cleanly at newStart..newEnd without overlap
+                // Shorten preceding stop(s) first if needed so `act` fits cleanly at
+                // newStart..newEnd without overlap
                 List<Activity> ordered = new ArrayList<>(act.getDay().getActivities());
                 ordered.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
                 int idx = ordered.indexOf(act);
@@ -906,7 +917,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     : Duration.ZERO;
             act.setStartTime(newStart);
             act.setEndTime(newEnd);
-            // Shift subsequent unlocked activities in the same day; throws AiRuleException if it would overflow midnight
+            // Shift subsequent unlocked activities in the same day; throws AiRuleException
+            // if it would overflow midnight
             shiftSubsequentUnlockedActivities(act.getDay(), act, shift);
             assertDayHasNoOverlapOrInversion(act.getDay());
         } else if (chosen.isMoveNextDay()) {
@@ -915,10 +927,13 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             ItineraryDay nextDay = trip.getDays().stream()
                     .filter(d -> d.getDayNumber() != null && d.getDayNumber() == curDayNum + 1)
                     .findFirst()
-                    .orElseThrow(() -> new AiRuleException("Không có ngày tiếp theo để chuyển hoạt động \"" + act.getPlaceName() + "\"."));
-            long dur = (act.getStartTime() != null && act.getEndTime() != null && act.getEndTime().isAfter(act.getStartTime()))
-                    ? Math.max(30, Math.min(120, Duration.between(act.getStartTime(), act.getEndTime()).toMinutes()))
-                    : 60L;
+                    .orElseThrow(() -> new AiRuleException(
+                            "Không có ngày tiếp theo để chuyển hoạt động \"" + act.getPlaceName() + "\"."));
+            long dur = (act.getStartTime() != null && act.getEndTime() != null
+                    && act.getEndTime().isAfter(act.getStartTime()))
+                            ? Math.max(30,
+                                    Math.min(120, Duration.between(act.getStartTime(), act.getEndTime()).toMinutes()))
+                            : 60L;
             currentDay.getActivities().remove(act);
             renumberDaySequences(currentDay);
 
@@ -1117,11 +1132,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     }
 
     /**
-     * Builds validated time-fix suggestions for {@code TIME_OVERLAP} / {@code TRAVEL_TIME}.
-     * Never wraps past midnight (`LocalTime.plusMinutes` overflow -> `00:15` on same day!).
-     * When the activity cannot fit before `23:55`, generates explicit, validated options:
-     * (1) {@code SHORTEN_DURATION} (if >= 25m available, or shortening the preceding stop),
-     * (2) {@code MOVE_NEXT_DAY} (when a next day exists and this is not an overnight check-in), and
+     * Builds validated time-fix suggestions for {@code TIME_OVERLAP} /
+     * {@code TRAVEL_TIME}.
+     * Never wraps past midnight (`LocalTime.plusMinutes` overflow -> `00:15` on
+     * same day!).
+     * When the activity cannot fit before `23:55`, generates explicit, validated
+     * options:
+     * (1) {@code SHORTEN_DURATION} (if >= 25m available, or shortening the
+     * preceding stop),
+     * (2) {@code MOVE_NEXT_DAY} (when a next day exists and this is not an
+     * overnight check-in), and
      * (3) {@code REMOVE_ACTIVITY} (for non-lodging stops).
      */
     private List<FixSuggestion> buildTimeAndOverflowFixSuggestions(
@@ -1157,7 +1177,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         int idealStartMin = prevEndMin + travelGap;
         int idealEndMin = (int) (idealStartMin + durationMins);
 
-        // Check whether shifting `act` to idealStartMin..idealEndMin also leaves room for all subsequent stops <= 23:55
+        // Check whether shifting `act` to idealStartMin..idealEndMin also leaves room
+        // for all subsequent stops <= 23:55
         int projectedDayEnd = idealEndMin;
         boolean fitsCleanlyInDay = idealStartMin >= 0 && idealEndMin <= 23 * 60 + 55;
         if (fitsCleanlyInDay) {
@@ -1165,9 +1186,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             for (int k = idx + 1; k < list.size(); k++) {
                 Activity sub = list.get(k);
                 int g = computeDisplayedTravelMinutes(p, sub);
-                long subDur = (sub.getStartTime() != null && sub.getEndTime() != null && sub.getEndTime().isAfter(sub.getStartTime()))
-                        ? Math.max(25, Duration.between(sub.getStartTime(), sub.getEndTime()).toMinutes())
-                        : 45L;
+                long subDur = (sub.getStartTime() != null && sub.getEndTime() != null
+                        && sub.getEndTime().isAfter(sub.getStartTime()))
+                                ? Math.max(25, Duration.between(sub.getStartTime(), sub.getEndTime()).toMinutes())
+                                : 45L;
                 if (sub.isLocked() && sub.getStartTime() != null) {
                     int lockSt = sub.getStartTime().getHour() * 60 + sub.getStartTime().getMinute();
                     if (projectedDayEnd + g > lockSt) {
@@ -1216,8 +1238,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             return out;
         }
 
-        // Activity does NOT fit before 23:55 at its current duration -> offer concrete, valid non-overlapping choices!
-        // Option A: Shorten duration (either of `act` itself if >= 25m remains before 23:55, or by trimming `prev` slightly)
+        // Activity does NOT fit before 23:55 at its current duration -> offer concrete,
+        // valid non-overlapping choices!
+        // Option A: Shorten duration (either of `act` itself if >= 25m remains before
+        // 23:55, or by trimming `prev` slightly)
         if (idx == list.size() - 1) {
             int availAfterPrev = (23 * 60 + 55) - idealStartMin;
             if (availAfterPrev >= 25) {
@@ -1241,7 +1265,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                         ne.toString(),
                         act.getEstimatedCost(),
                         "Rút ngắn thời lượng tại \"" + act.getPlaceName() + "\" còn " + availAfterPrev
-                                + " phút (" + ns + " – " + ne + ") để vừa khít trong ngày mà không sang ngày hôm sau."));
+                                + " phút (" + ns + " – " + ne
+                                + ") để vừa khít trong ngày mà không sang ngày hôm sau."));
             } else if (!prev.isLocked() && prev.getStartTime() != null) {
                 int prevStMin = prev.getStartTime().getHour() * 60 + prev.getStartTime().getMinute();
                 int neededActDur = isLodgingStop ? 25 : 35;
@@ -1275,7 +1300,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
         }
 
-        // Option B: Move to next day (when trip has Day dayNum + 1 and this is not the mandatory overnight check-in)
+        // Option B: Move to next day (when trip has Day dayNum + 1 and this is not the
+        // mandatory overnight check-in)
         boolean hasNextDay = trip.getDays().stream()
                 .anyMatch(d -> d.getDayNumber() != null && d.getDayNumber() == dayNum + 1);
         if (hasNextDay && !isLodgingStop) {
@@ -1303,7 +1329,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                             + (dayNum + 1) + " (" + nextSt + " – " + nextEt + ")."));
         }
 
-        // Option C: Remove activity from the overloaded day (never remove mandatory overnight hotel check-in)
+        // Option C: Remove activity from the overloaded day (never remove mandatory
+        // overnight hotel check-in)
         if (!isLodgingStop) {
             out.add(new FixSuggestion(
                     "fix-remove-" + act.getId(),
@@ -1924,7 +1951,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             day.addActivity(a);
         }
 
-        // 3. Query exact displayed travel minutes per leg (matching /places/route on the UI)
+        // 3. Query exact displayed travel minutes per leg (matching /places/route on
+        // the UI)
         int n = acts.size();
         int[] reqGap = new int[n];
         int[] visitDur = new int[n];
@@ -1951,8 +1979,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
 
         // Compute aligned start times: start[i] = prevEnd + displayedTravelMinutes
-        // (+ natural meal/check-in opening floor ONLY when arriving before lunch/dinner/check-in window
-        // or preserving an out-of-scope evening stop when regenerating a morning session)
+        // (+ natural meal/check-in opening floor ONLY when arriving before
+        // lunch/dinner/check-in window
+        // or preserving an out-of-scope evening stop when regenerating a morning
+        // session)
         int[] naturalFloor = new int[n];
         for (int i = 1; i < n; i++) {
             Activity cur = acts.get(i);
@@ -1998,7 +2028,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 }
             }
         }
-        // Re-simulate; if still > 22:45 on an extreme multi-stop mountain day, compact to 40m
+        // Re-simulate; if still > 22:45 on an extreme multi-stop mountain day, compact
+        // to 40m
         simEnd = startMin[0] + visitDur[0];
         for (int i = 1; i < n; i++) {
             int ns = simEnd + reqGap[i];
@@ -2060,12 +2091,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     }
 
     /**
-     * Enforces the overnight lodging rule across all days that have an overnight stay:
+     * Enforces the overnight lodging rule across all days that have an overnight
+     * stay:
      * - If {@code nightCount > 0}, every day {@code d} with {@code d <= nightCount}
-     *   (including the final day when {@code nightCount == dayCount}, e.g. 3N3Đ or 1N1Đ)
-     *   MUST end at a hotel / guest-house ("nhà nghỉ / khách sạn").
-     * - Days without an overnight stay (e.g. final day of 3N2Đ or 1N0Đ) are allowed to end at a sight/restaurant.
-     * - When a next day {@code d + 1} exists, links morning departure on Day {@code d + 1} to yesterday's hotel.
+     * (including the final day when {@code nightCount == dayCount}, e.g. 3N3Đ or
+     * 1N1Đ)
+     * MUST end at a hotel / guest-house ("nhà nghỉ / khách sạn").
+     * - Days without an overnight stay (e.g. final day of 3N2Đ or 1N0Đ) are allowed
+     * to end at a sight/restaurant.
+     * - When a next day {@code d + 1} exists, links morning departure on Day
+     * {@code d + 1} to yesterday's hotel.
      */
     private void applyOvernightLodgingContinuity(Trip trip) {
         applyOvernightLodgingContinuity(trip, UserPromptConstraints.NONE);
@@ -2103,7 +2138,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             Activity lastAct = currActs.get(currActs.size() - 1);
             Activity stayAct = null;
 
-            // If Day d already ends with a lodging/rest stop: keep if locked or still near the preceding stop
+            // If Day d already ends with a lodging/rest stop: keep if locked or still near
+            // the preceding stop
             if (FeasibilityServiceImpl.isRestActivity(lastAct, null)) {
                 if (lastAct.isLocked() || currActs.size() == 1) {
                     stayAct = lastAct;
@@ -2166,7 +2202,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
                 Activity checkIn = new Activity();
                 checkIn.setPlaceId(chosenStay.placeId());
-                checkIn.setActivityType(StringUtils.hasText(chosenStay.placeId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
+                checkIn.setActivityType(
+                        StringUtils.hasText(chosenStay.placeId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
                 checkIn.setPlaceName(limit(chosenStay.name(), 200));
                 checkIn.setAddress(limit(chosenStay.address(), 300));
                 if (chosenStay.latitude() != null && chosenStay.longitude() != null) {
@@ -2179,8 +2216,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                                 : LocalTime.of(20, 0));
                 int prevEndMin = prevEnd.getHour() * 60 + prevEnd.getMinute();
 
-                // If preceding stop ends too late to fit travelGap + 25m before 23:55, trim unlocked lastAct back cleanly
-                if (prevEndMin + travelGap + 25 > 23 * 60 + 55 && !lastAct.isLocked() && lastAct.getStartTime() != null) {
+                // If preceding stop ends too late to fit travelGap + 25m before 23:55, trim
+                // unlocked lastAct back cleanly
+                if (prevEndMin + travelGap + 25 > 23 * 60 + 55 && !lastAct.isLocked()
+                        && lastAct.getStartTime() != null) {
                     int lastStMin = lastAct.getStartTime().getHour() * 60 + lastAct.getStartTime().getMinute();
                     int maxPrevEnd = (23 * 60 + 55) - 25 - travelGap;
                     if (maxPrevEnd - lastStMin >= 35) {
@@ -2209,7 +2248,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
             prevNightStay = stayAct;
 
-            // Link start of Day (d + 1) to depart from stayAct ONLY when a next day exists in the trip
+            // Link start of Day (d + 1) to depart from stayAct ONLY when a next day exists
+            // in the trip
             if (i + 1 >= totalDays) {
                 continue;
             }
@@ -2219,7 +2259,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
                     .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
 
-            // Remove stale unlocked auto-departure stop at the very start of nextDay before re-anchoring
+            // Remove stale unlocked auto-departure stop at the very start of nextDay before
+            // re-anchoring
             if (!nextActs.isEmpty()) {
                 Activity firstNext = nextActs.get(0);
                 boolean isMorningRest = !firstNext.isLocked()
@@ -2240,7 +2281,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             if (!alreadyStartsAtSameStay) {
                 Activity depart = new Activity();
                 depart.setPlaceId(stayAct.getPlaceId());
-                depart.setActivityType(StringUtils.hasText(stayAct.getPlaceId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
+                depart.setActivityType(
+                        StringUtils.hasText(stayAct.getPlaceId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
                 depart.setPlaceName(stayAct.getPlaceName());
                 depart.setAddress(stayAct.getAddress());
                 depart.setLatitude(stayAct.getLatitude());
@@ -2284,14 +2326,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
     private int effectiveNightCount(Trip trip, int numDays) {
         if (trip != null && trip.getNightCount() != null) {
-            int rawNights = trip.getNightCount().intValue();
-            int rawDays = trip.getDayCount() != null ? trip.getDayCount().intValue() : 1;
-            // When Trip was instantiated in memory without @PrePersist syncDerived() (default dayCount=1, nightCount=0
-            // while multi-day ItineraryDays were added), derive nights = numDays - 1 cleanly.
-            if (rawNights == 0 && rawDays == 1 && numDays >= 2) {
-                return numDays - 1;
+            int rawNights = Math.max(0, trip.getNightCount().intValue());
+            int rawDays = trip.getDayCount() != null ? trip.getDayCount().intValue() : 0;
+            if (rawNights == 0 && rawDays <= 1 && numDays >= 2) {
+                return Math.max(0, numDays - 1);
             }
-            return Math.max(0, rawNights);
+            return rawNights;
         }
         return Math.max(0, numDays - 1);
     }
@@ -2323,11 +2363,63 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     }
 
     /**
-     * Validates and travel-aligns AI regenerate preview items BEFORE showing them to the user:
-     * - Ensures {@code end_time > start_time}, chronological order, no overlap, and {@code <= 23:55}.
+     * Ensures all places referenced by a {@code train-draft} fallback plan are added to {@code candidates}
+     * with full metadata from {@code places_import.json} so they are persisted into {@code places} and
+     * available during travel-time alignment and UserPromptConstraints enforcement.
+     */
+    private void mergeFallbackPlanPlacesIntoCandidates(
+            AiItineraryPlan plan, List<CandidatePlace> candidates, String destination) {
+        if (plan == null || plan.days() == null || candidates == null) {
+            return;
+        }
+        Set<String> existingIds = new HashSet<>();
+        for (CandidatePlace c : candidates) {
+            if (c != null && StringUtils.hasText(c.placeId())) {
+                existingIds.add(c.placeId());
+            }
+        }
+        for (AiItineraryPlan.PlanDay d : plan.days()) {
+            if (d.activities() == null) {
+                continue;
+            }
+            for (AiItineraryPlan.PlanActivity a : d.activities()) {
+                if (!StringUtils.hasText(a.placeId()) || !existingIds.add(a.placeId())) {
+                    continue;
+                }
+                CandidatePlace bundled = com.vietmate.ai.service.TrainDraftFallbackCatalog
+                        .findBundledPlace(a.placeId())
+                        .orElseGet(() -> {
+                            String typeCode = StringUtils.hasText(a.placeType()) ? a.placeType()
+                                    : (a.placeId().startsWith("VNT-REST-") ? "RESTAURANT" : "ATTRACTION");
+                            return new CandidatePlace(
+                                    a.placeId(),
+                                    a.placeName(),
+                                    CandidatePlace.toTypeLabel(typeCode),
+                                    typeCode,
+                                    destination,
+                                    a.address(),
+                                    null,
+                                    null,
+                                    a.latitude(),
+                                    a.longitude(),
+                                    BigDecimal.ZERO,
+                                    new BigDecimal("4.5"));
+                        });
+                candidates.add(bundled);
+            }
+        }
+    }
+
+    /**
+     * Validates and travel-aligns AI regenerate preview items BEFORE showing them
+     * to the user:
+     * - Ensures {@code end_time > start_time}, chronological order, no overlap, and
+     * {@code <= 23:55}.
      * - Aligns consecutive stops with displayed travel minutes.
-     * - Enforces the overnight lodging stop at the end of the day when {@code dayHasOvernightStay(trip, dayNumber)}
-     *   and scope covers the end of day ({@code ALL_DAY}, {@code EVENING}, or {@code ALL_TRIP}).
+     * - Enforces the overnight lodging stop at the end of the day when
+     * {@code dayHasOvernightStay(trip, dayNumber)}
+     * and scope covers the end of day ({@code ALL_DAY}, {@code EVENING}, or
+     * {@code ALL_TRIP}).
      */
     private List<AiItineraryPlan.PlanActivity> normalizeAndValidatePreviewActivities(
             Trip trip,
@@ -2388,10 +2480,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         LocalTime minStart = constraints != null
                 ? constraints.earliestStartForDay(dayNumber, Math.max(1, trip.getDays().size()), dayNumber).orElse(null)
                 : null;
-        alignDayActivitiesForTravelTime(tempDay, destination, candidates == null ? List.of() : candidates, candidateById, minStart);
+        alignDayActivitiesForTravelTime(tempDay, destination, candidates == null ? List.of() : candidates,
+                candidateById, minStart);
 
         boolean needsOvernightEnd = dayHasOvernightStay(trip, dayNumber)
-                && (scope == RegenerateScope.ALL_DAY || scope == RegenerateScope.EVENING || scope == RegenerateScope.ALL_TRIP);
+                && (scope == RegenerateScope.ALL_DAY || scope == RegenerateScope.EVENING
+                        || scope == RegenerateScope.ALL_TRIP);
         if (needsOvernightEnd && !tempDay.getActivities().isEmpty()) {
             List<Activity> sorted = new ArrayList<>(tempDay.getActivities());
             sorted.sort(Comparator.comparing(a -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime()));
@@ -2432,7 +2526,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 stMin = prevEnd + 10;
                 etMin = Math.min(23 * 60 + 55, stMin + dur);
                 if (etMin - stMin < 20) {
-                    // Drop overflowed non-lodging activity rather than creating invalid/overlapping preview
+                    // Drop overflowed non-lodging activity rather than creating invalid/overlapping
+                    // preview
                     if (!FeasibilityServiceImpl.isRestActivity(a, null)) {
                         continue;
                     }
@@ -2448,8 +2543,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             prevEnd = etMin;
             String session = stMin < 12 * 60 ? "MORNING" : (stMin < 18 * 60 ? "AFTERNOON" : "EVENING");
             long cost = a.getEstimatedCost() != null ? a.getEstimatedCost().longValue() : 0L;
-            CandidatePlace cpMeta = a.getPlaceId() != null ? candidateById.get(a.getPlaceId()) : null;
-            String pType = cpMeta != null ? cpMeta.typeLabel() : null;
             out.add(new AiItineraryPlan.PlanActivity(
                     session,
                     String.format("%02d:%02d", cleanSt.getHour(), cleanSt.getMinute()),
@@ -2459,7 +2552,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     cost,
                     a.getReason(),
                     a.getAddress(),
-                    pType,
+                    null,
                     a.getLatitude() != null ? a.getLatitude().doubleValue() : null,
                     a.getLongitude() != null ? a.getLongitude().doubleValue() : null));
         }
@@ -2476,7 +2569,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             LocalTime st = parseTimeSafe(pa.startTime());
             LocalTime et = parseTimeSafe(pa.endTime());
             if (st == null || et == null) {
-                throw new AiRuleException("Ngày " + dayNum + ": Hoạt động \"" + pa.placeName() + "\" thiếu khung giờ hợp lệ.");
+                throw new AiRuleException(
+                        "Ngày " + dayNum + ": Hoạt động \"" + pa.placeName() + "\" thiếu khung giờ hợp lệ.");
             }
             if (!et.isAfter(st)) {
                 throw new AiRuleException("Ngày " + dayNum + ": Giờ kết thúc (" + et + ") của \""
@@ -2484,7 +2578,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
             if (prevEnd != null && st.isBefore(prevEnd)) {
                 throw new AiRuleException("Ngày " + dayNum + ": Phương án bị chồng giờ giữa \""
-                        + prevName + "\" (kết thúc " + prevEnd + ") và \"" + pa.placeName() + "\" (bắt đầu " + st + ").");
+                        + prevName + "\" (kết thúc " + prevEnd + ") và \"" + pa.placeName() + "\" (bắt đầu " + st
+                        + ").");
             }
             prevEnd = et;
             prevName = pa.placeName();
@@ -2502,7 +2597,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 .thenComparing(a -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime()));
         Activity prev = null;
         for (Activity cur : sorted) {
-            if (cur.getStartTime() != null && cur.getEndTime() != null && !cur.getEndTime().isAfter(cur.getStartTime())) {
+            if (cur.getStartTime() != null && cur.getEndTime() != null
+                    && !cur.getEndTime().isAfter(cur.getStartTime())) {
                 throw new AiRuleException("Ngày " + dNum + ": Giờ kết thúc (" + cur.getEndTime()
                         + ") phải sau giờ bắt đầu (" + cur.getStartTime() + ") tại \"" + cur.getPlaceName() + "\".");
             }
@@ -2556,9 +2652,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     }
 
     /**
-     * Computes the exact travel duration in minutes using the same formula as {@code /places/route}
-     * ({@link RouteDetailsClient#route} -> {@link RouteDetailsClient#estimateRoute}) so scheduled
-     * activity start times match the travel duration displayed on UI leg arrows 1-to-1.
+     * Computes the exact travel duration in minutes using the same formula as
+     * {@code /places/route}
+     * ({@link RouteDetailsClient#route} ->
+     * {@link RouteDetailsClient#estimateRoute}) so scheduled
+     * activity start times match the travel duration displayed on UI leg arrows
+     * 1-to-1.
      */
     private int computeDisplayedTravelMinutes(Activity fromAct, Activity toAct) {
         LatLng from = locOf(fromAct);

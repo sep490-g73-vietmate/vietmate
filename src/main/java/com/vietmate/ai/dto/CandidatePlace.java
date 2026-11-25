@@ -5,7 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * One candidate place passed into the fine-tuned AI itinerary prompt (GBR-04, API-01).
+ * One candidate place passed into the fine-tuned AI itinerary prompt (GBR-04,
+ * API-01).
  * Matches {@code candidate_view(p)} in {@code ai/common.py}.
  */
 public record CandidatePlace(
@@ -20,8 +21,7 @@ public record CandidatePlace(
         Double latitude,
         Double longitude,
         BigDecimal ticketPrice,
-        BigDecimal rating
-) {
+        BigDecimal rating) {
 
     public static final Map<String, String> TYPE_LABELS = Map.ofEntries(
             Map.entry("MUSEUM", "bảo tàng"),
@@ -38,8 +38,7 @@ public record CandidatePlace(
             Map.entry("FOOD", "nhà hàng, quán ăn"),
             Map.entry("CAFE", "quán cà phê"),
             Map.entry("HOTEL", "khách sạn, lưu trú"),
-            Map.entry("MARKET", "chợ, mua sắm")
-    );
+            Map.entry("MARKET", "chợ, mua sắm"));
 
     public static String toTypeLabel(String placeTypeCode) {
         if (placeTypeCode == null || placeTypeCode.isBlank()) {
@@ -64,8 +63,10 @@ public record CandidatePlace(
     }
 
     /**
-     * Compact JSON shape passed into the fine-tuned model prompt ({@code common.py::candidate_view}).
-     * Keeps prompt tokens lean on GPU/CPU while preserving grounding fields ({@code place_id}, {@code name},
+     * Compact JSON shape passed into the fine-tuned model prompt
+     * ({@code common.py::candidate_view}).
+     * Keeps prompt tokens lean on GPU/CPU while preserving grounding fields
+     * ({@code place_id}, {@code name},
      * {@code type}, {@code area}, {@code open_hours}, {@code ticket_price_vnd}).
      */
     public Map<String, Object> toPromptMap() {
@@ -92,8 +93,10 @@ public record CandidatePlace(
     }
 
     /**
-     * District-level area: the address part just before the province, same as {@code area_of} in common.py.
-     * E.g. "149 Trần Phú, Hội An, Thành phố Đà Nẵng" gives "Hội An"; empty when there is no such part.
+     * District-level area: the address part just before the province, same as
+     * {@code area_of} in common.py.
+     * E.g. "149 Trần Phú, Hội An, Thành phố Đà Nẵng" gives "Hội An"; empty when
+     * there is no such part.
      */
     public static String areaOf(String address) {
         if (address == null) {
@@ -114,4 +117,3 @@ public record CandidatePlace(
         return s.length() <= max ? s : s.substring(0, max);
     }
 }
-
