@@ -421,12 +421,15 @@
     <div class="rt-stats-strip">
       <span>📍 Đã ghim bản đồ: <b th:text="${#lists.size(routeView.stops)} + ' điểm'">3 điểm</b></span>
       <span>·</span>
-      <span>🛣️ Tổng quãng đường: <b th:text="${routeView.totalDistanceText()}">12,4 km</b></span>
+      <span>🛣️ Tổng quãng đường: <b th:text="'~' + ${routeView.totalDistanceText()}">~12,4 km</b></span>
       <span>·</span>
-      <span>⏱️ Tổng thời gian di chuyển: <b th:text="${routeView.totalDurationText()}">28 phút</b></span>
+      <span>⏱️ Tổng thời gian di chuyển: <b th:text="'~' + ${routeView.totalDurationText()}">~28 phút</b> <small style="color: #64748b;">(chỉ tham khảo)</small></span>
       <span>·</span>
       <span>🚗 Phương tiện: <b th:text="#{${'place.mode.' + routeView.mode}}">Ô tô</b></span>
     </div>
+    <p style="margin: -6px 0 12px; font-size: 12.5px; color: #64748b;">
+      ℹ️ Lưu ý: Khoảng cách và thời gian di chuyển trên bản đồ chỉ mang tính chất tham khảo, có thể chênh lệch tùy mật độ giao thông, địa hình đèo dốc và thời gian dừng đỗ thực tế.
+    </p>
 
     <div class="pl-layout">
       <div>
@@ -472,9 +475,9 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px; white-space: nowrap;">
                   <strong>
-                    <span th:text="${leg.distanceText()}">3,4 km</span>
+                    <span th:text="${leg.straightLine} ? ${leg.distanceText()} : ('~' + ${leg.distanceText()})">~3,4 km</span>
                     <span> · </span>
-                    <span th:text="${leg.durationText()}">10 phút</span>
+                    <span th:text="${leg.straightLine} ? ${leg.durationText()} : ('~' + ${leg.durationText()} + ' (tham khảo)')">~10 phút (tham khảo)</span>
                   </strong>
                   <a class="rt-gmap-mini" target="_blank" rel="noopener" th:href="${leg.googleMapsDirUrl()}">Chỉ đường ↗</a>
                 </div>
@@ -634,6 +637,31 @@
     }
   }
   window.initMap = initMap;
+
+  // Live start/end time check before confirming add-to-itinerary
+  document.querySelectorAll('form[action$="/places/add-to-itinerary"]').forEach(function (form) {
+    var st = form.querySelector('input[name="startTime"]');
+    var et = form.querySelector('input[name="endTime"]');
+    var btn = form.querySelector('button[type="submit"]');
+    if (!st || !et || !btn) return;
+    var warn = document.createElement('div');
+    warn.style.cssText = 'color:#dc2626;font-size:12px;font-weight:600;margin-top:6px;display:none;';
+    warn.textContent = '⚠️ Giờ kết thúc phải sau giờ bắt đầu.';
+    btn.parentElement.insertBefore(warn, btn);
+    function check() {
+      var bad = st.value && et.value && et.value <= st.value;
+      warn.style.display = bad ? 'block' : 'none';
+      st.style.borderColor = bad ? '#dc2626' : '';
+      et.style.borderColor = bad ? '#dc2626' : '';
+      btn.disabled = !!bad;
+      return !bad;
+    }
+    st.addEventListener('input', check);
+    st.addEventListener('change', check);
+    et.addEventListener('input', check);
+    et.addEventListener('change', check);
+    form.addEventListener('submit', function (e) { if (!check()) e.preventDefault(); });
+  });
 </script>
 <th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block>
 </body>

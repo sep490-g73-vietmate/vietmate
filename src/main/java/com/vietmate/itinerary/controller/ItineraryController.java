@@ -194,6 +194,7 @@ public class ItineraryController {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
             model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+            model.addAttribute("subsequentUnlockedCount", itineraryService.countSubsequentUnlockedActivities(id, activityId, userId));
         } catch (ItineraryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/itineraries/" + id;
@@ -206,21 +207,78 @@ public class ItineraryController {
     @PostMapping("/{id}/activities/{activityId}/edit")
     public String updateActivity(@PathVariable Long id, @PathVariable Long activityId,
                                  @Valid @ModelAttribute("activityForm") ActivityForm form, BindingResult result,
+                                 @RequestParam(value = "cascadeBelow", defaultValue = "false") boolean cascadeBelow,
+                                 @RequestParam(value = "overflowPolicy", required = false) String overflowPolicy,
                                  Authentication auth, Model model, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         if (!result.hasErrors()) {
             try {
-                itineraryService.updateActivity(id, activityId, userId, form);
+                int cascaded = 0;
+                ItineraryService.OverflowPolicy policy = ItineraryService.OverflowPolicy.fromParam(overflowPolicy);
+                if (cascadeBelow) {
+                    cascaded = itineraryService.updateActivity(id, activityId, userId, form, true, policy);
+                } else {
+                    itineraryService.updateActivity(id, activityId, userId, form);
+                }
                 recheckAfterManualEdit(id, userId);
-                ra.addFlashAttribute("successMessage", "Đã lưu hoạt động.");
+                ra.addFlashAttribute("successMessage", cascaded > 0
+                        ? "Đã lưu hoạt động và tự động cập nhật giờ cho " + cascaded + " địa điểm bên dưới."
+                        : "Đã lưu hoạt động.");
                 return "redirect:/itineraries/" + id;
             } catch (ItineraryRuleException e) {
-                model.addAttribute("errorMessage", e.getMessage());
+                String msg = e.getMessage() == null ? "" : e.getMessage();
+                if (msg.startsWith("DAY_OVERFLOW:") || msg.startsWith("OVERFLOW_NO_NEXT_DAY:")) {
+                    model.addAttribute("overflowNeedsChoice", true);
+                    model.addAttribute("overflowHasNextDay", !msg.startsWith("OVERFLOW_NO_NEXT_DAY:"));
+                    model.addAttribute("errorMessage", msg.replaceFirst("^(DAY_OVERFLOW|OVERFLOW_NO_NEXT_DAY):\\s*", ""));
+                } else {
+                    model.addAttribute("errorMessage", msg);
+                }
             }
         }
         model.addAttribute("tripId", id);
         model.addAttribute("activityId", activityId);
+        model.addAttribute("subsequentUnlockedCount", itineraryService.countSubsequentUnlockedActivities(id, activityId, userId));
         return "itinerary/activity-edit";
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/quick-time")
+    public String quickUpdateActivityTime(@PathVariable Long id,
+                                          @PathVariable Long activityId,
+                                          @RequestParam(value = "dayId", required = false) Long dayId,
+                                          @RequestParam(value = "startTime", required = false)
+                                          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME)
+                                          java.time.LocalTime startTime,
+                                          @RequestParam(value = "endTime", required = false)
+                                          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME)
+                                          java.time.LocalTime endTime,
+                                          @RequestParam(value = "cascadeBelow", defaultValue = "false") boolean cascadeBelow,
+                                          @RequestParam(value = "overflowPolicy", required = false) String overflowPolicy,
+                                          Authentication auth,
+                                          RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String anchor = dayId != null ? "#day-" + dayId : "";
+        try {
+            ItineraryService.OverflowPolicy policy = ItineraryService.OverflowPolicy.fromParam(overflowPolicy);
+            int cascaded = itineraryService.updateActivityTime(id, activityId, userId, startTime, endTime, cascadeBelow, policy);
+            recheckAfterManualEdit(id, userId);
+            ra.addFlashAttribute("successMessage", cascaded > 0
+                    ? "⏱️ Đã cập nhật giờ và tự động điều chỉnh " + cascaded + " địa điểm phía dưới cho phù hợp."
+                    : "⏱️ Đã cập nhật khung giờ hoạt động.");
+        } catch (ItineraryRuleException e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+            if (msg.startsWith("DAY_OVERFLOW:") || msg.startsWith("OVERFLOW_NO_NEXT_DAY:")) {
+                ra.addFlashAttribute("overflowActivityId", activityId);
+                ra.addFlashAttribute("overflowDayId", dayId);
+                ra.addFlashAttribute("overflowStartTime", startTime != null ? startTime.toString() : "");
+                ra.addFlashAttribute("overflowEndTime", endTime != null ? endTime.toString() : "");
+                ra.addFlashAttribute("overflowHasNextDay", !msg.startsWith("OVERFLOW_NO_NEXT_DAY:"));
+                ra.addFlashAttribute("errorMessage", msg.replaceFirst("^(DAY_OVERFLOW|OVERFLOW_NO_NEXT_DAY):\\s*", ""));
+            } else {
+                ra.addFlashAttribute("errorMessage", msg);
+            }
+        }
+        return "redirect:/itineraries/" + id + anchor;
     }
 
     @PostMapping("/{id}/activities/{activityId}/delete")
