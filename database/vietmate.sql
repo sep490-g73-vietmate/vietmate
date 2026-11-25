@@ -62,6 +62,10 @@ DROP TABLE IF EXISTS activities;
 DROP TABLE IF EXISTS budget_items;
 DROP TABLE IF EXISTS transports;
 DROP TABLE IF EXISTS feasibility_checks;
+DROP TABLE IF EXISTS ai_place_reviews;
+DROP TABLE IF EXISTS ai_itinerary_ratings;
+DROP TABLE IF EXISTS ai_coin_transactions;
+DROP TABLE IF EXISTS ai_wallets;
 DROP TABLE IF EXISTS trip_members;
 DROP TABLE IF EXISTS invitations;
 DROP TABLE IF EXISTS owner_elections;
@@ -410,6 +414,103 @@ CREATE TABLE feasibility_checks (
   CONSTRAINT chk_feasibility_checks_trigger CHECK (trigger_type IN ('MANUAL_EDIT', 'AI_GENERATE', 'AI_REGENERATE', 'APPLY_FIX', 'SUGGESTION', 'RECHECK')),
   CONSTRAINT chk_feasibility_checks_score   CHECK (score BETWEEN 0 AND 100),
   CONSTRAINT chk_feasibility_checks_counts  CHECK (error_count >= 0 AND warning_count >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- MODULE ai (coins & feedback) – owner: Tùng
+-- ---------------------------------------------------------------------
+
+CREATE TABLE ai_wallets (
+  id              BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id         BIGINT   NOT NULL,
+  balance         INT      NOT NULL DEFAULT 0 COMMENT 'Current AI Coins; always equals SUM(ai_coin_transactions.amount)',
+  lifetime_earned INT      NOT NULL DEFAULT 0,
+  lifetime_spent  INT      NOT NULL DEFAULT 0,
+  last_checkin_on DATE     NULL COMMENT 'Prevents claiming DAILY_CHECKIN twice on the same day',
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_wallets_user (user_id),
+  CONSTRAINT fk_ai_wallets_users   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_ai_wallets_totals CHECK (balance >= 0 AND lifetime_earned >= 0 AND lifetime_spent >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_coin_transactions (
+  id              BIGINT       NOT NULL AUTO_INCREMENT,
+  wallet_id       BIGINT       NOT NULL,
+  user_id         BIGINT       NOT NULL,
+  type            VARCHAR(30)  NOT NULL,
+  amount          INT          NOT NULL COMMENT '+ earned/refunded, - spent; append-only ledger',
+  balance_after   INT          NOT NULL,
+  trip_id         BIGINT       NULL,
+  idempotency_key VARCHAR(100) NOT NULL COMMENT 'Guarantees a reward or refund is credited at most once',
+  note            VARCHAR(300) NULL,
+  created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_coin_tx_idempotency (idempotency_key),
+  KEY idx_ai_coin_tx_user_time (user_id, created_at),
+  KEY idx_ai_coin_tx_type_time (type, created_at),
+  CONSTRAINT fk_ai_coin_tx_wallets FOREIGN KEY (wallet_id) REFERENCES ai_wallets (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_coin_tx_users   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_coin_tx_trips   FOREIGN KEY (trip_id)   REFERENCES trips (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ai_coin_tx_type CHECK (type IN (
+    'SIGNUP_BONUS', 'DAILY_CHECKIN',
+    'AI_GENERATE', 'AI_REGENERATE', 'AI_FIX_SUGGEST', 'AI_REFUND',
+    'REWARD_ITINERARY_RATE', 'REWARD_PLACE_REVIEW', 'REWARD_COMPANION_RATE', 'REWARD_SHARE_TRIP',
+    'ADMIN_ADJUST'
+  )),
+  CONSTRAINT chk_ai_coin_tx_amount CHECK (amount <> 0 AND balance_after >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_itinerary_ratings (
+  id              BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id         BIGINT        NOT NULL,
+  user_id         BIGINT        NOT NULL,
+  overall_stars   TINYINT       NOT NULL,
+  route_stars     TINYINT       NOT NULL COMMENT 'Travel time & area clustering reasonableness (1-5)',
+  budget_stars    TINYINT       NOT NULL COMMENT 'Cost accuracy & budget fit (1-5)',
+  interest_stars  TINYINT       NOT NULL COMMENT 'Persona & interest match (1-5)',
+  feedback_tags   VARCHAR(200)  NULL COMMENT 'Comma-separated tags, e.g. GOOD_PACING, ACCURATE_COST, FAR_TRAVEL',
+  comment         VARCHAR(1000) NOT NULL,
+  rewarded_coins  INT           NOT NULL DEFAULT 0,
+  created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_itinerary_ratings_trip_user (trip_id, user_id),
+  CONSTRAINT fk_ai_itinerary_ratings_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_itinerary_ratings_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_ai_itinerary_ratings_stars CHECK (
+    overall_stars BETWEEN 1 AND 5 AND route_stars BETWEEN 1 AND 5 AND
+    budget_stars BETWEEN 1 AND 5 AND interest_stars BETWEEN 1 AND 5 AND rewarded_coins >= 0
+  )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_place_reviews (
+  id                   BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id              BIGINT        NOT NULL,
+  activity_id          BIGINT        NULL,
+  google_place_id      VARCHAR(100)  NOT NULL COMMENT 'Matches places.google_place_id for RAG enrichment',
+  place_name           VARCHAR(200)  NOT NULL,
+  user_id              BIGINT        NOT NULL,
+  stars                TINYINT       NOT NULL,
+  actual_cost_per_head DECIMAL(12,0) NULL COMMENT 'Optional verified spend per person (VND) -> +3 bonus coins',
+  actual_visit_minutes SMALLINT      NULL COMMENT 'Optional verified duration (minutes) -> +3 bonus coins',
+  comment              VARCHAR(1000) NOT NULL,
+  rewarded_coins       INT           NOT NULL DEFAULT 0,
+  created_at           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_place_reviews_trip_place_user (trip_id, google_place_id, user_id),
+  KEY idx_ai_place_reviews_place (google_place_id),
+  CONSTRAINT fk_ai_place_reviews_trips      FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_place_reviews_activities FOREIGN KEY (activity_id) REFERENCES activities (id) ON DELETE SET NULL,
+  CONSTRAINT fk_ai_place_reviews_users      FOREIGN KEY (user_id)     REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_ai_place_reviews_stars CHECK (stars BETWEEN 1 AND 5 AND rewarded_coins >= 0),
+  CONSTRAINT chk_ai_place_reviews_facts CHECK (
+    (actual_cost_per_head IS NULL OR actual_cost_per_head >= 0) AND
+    (actual_visit_minutes IS NULL OR actual_visit_minutes BETWEEN 10 AND 720)
+  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
