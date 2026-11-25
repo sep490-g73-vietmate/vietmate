@@ -36,7 +36,12 @@
 
         <div class="it-quick__actions">
           <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/itineraries/{id}/route(id=${it.id})}">🗺️ Bản đồ &amp; Lộ trình</a>
-          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id})}">🤖 Tối ưu bằng AI</a>
+          <form th:if="${it.canEdit}" th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin: 0;">
+            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit" title="Kiểm tra xung đột giờ, quãng đường di chuyển &amp; chấm điểm sức khỏe lịch trình (Miễn phí)">
+              🩺 Kiểm tra &amp; chấm điểm
+            </button>
+          </form>
+          <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/trips/{id}/regenerate(id=${it.id},scope='ALL_TRIP')}">🔄 Tạo lại toàn bộ các ngày</a>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">✏️ Sửa thông tin</a>
           <details class="it-more it-pop">
             <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
@@ -188,7 +193,7 @@
                       <a class="it-chipbtn" th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
                       <form th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
                         <input type="hidden" name="activityId" th:value="${a.id}">
-                        <button class="it-chipbtn" type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần">💡 Đổi điểm gần</button>
+                        <button class="it-chipbtn" type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
                       </form>
                       <details class="it-more it-pop">
                         <summary class="it-chipbtn" aria-label="Thao tác khác">⋯</summary>
@@ -295,6 +300,82 @@
           </form>
         </details>
       </section>
+    </div>
+
+    <!-- AI Itinerary Rating Card (+5 AI Coins for Trip Owner) -->
+    <section id="ai-rate-card" th:if="${canRateAiTrip == true}"
+             style="background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%); border: 1px solid #fde68a; border-radius: 18px; padding: 18px 22px; margin-top: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+        <div>
+          <strong style="font-size: 16px; color: #92400e;">🌟 Đánh giá chất lượng lịch trình AI — Nhận ngay +5 Xu AI</strong>
+          <p style="margin: 2px 0 0; font-size: 13px; color: #78350f;">Đánh giá của bạn giúp cải thiện mô hình AI VietMate ở các phiên bản tiếp theo.</p>
+        </div>
+        <span style="padding: 4px 12px; border-radius: 999px; background: #fef08a; color: #854d0e; font-weight: 800; font-size: 13px;">🪙 +5 Xu</span>
+      </div>
+
+      <form th:action="@{/itineraries/{id}/ai-rating(id=${it.id})}" method="post">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 10px;">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">Tổng thể lịch trình</label>
+            <select name="overallStars" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;">
+              <option value="5">★★★★★ (5 sao)</option><option value="4">★★★★☆ (4 sao)</option><option value="3">★★★☆☆ (3 sao)</option><option value="2">★★☆☆☆ (2 sao)</option><option value="1">★☆☆☆☆ (1 sao)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">Quãng đường &amp; di chuyển</label>
+            <select name="routeStars" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;">
+              <option value="5">★★★★★ Hợp lý, gần nhau</option><option value="4">★★★★☆ Khá ổn</option><option value="3">★★★☆☆ Chấp nhận được</option><option value="2">★★☆☆☆ Hơi xa</option><option value="1">★☆☆☆☆ Bất hợp lý</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">Chi phí dự kiến</label>
+            <select name="budgetStars" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;">
+              <option value="5">★★★★★ Sát thực tế</option><option value="4">★★★★☆ Khá sát</option><option value="3">★★★☆☆ Tương đối</option><option value="2">★★☆☆☆ Lệch nhiều</option><option value="1">★☆☆☆☆ Chưa đúng</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">Đúng sở thích</label>
+            <select name="interestStars" style="width:100%;height:38px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;background:#fff;">
+              <option value="5">★★★★★ Rất đúng ý</option><option value="4">★★★★☆ Khá hợp</option><option value="3">★★★☆☆ Bình thường</option><option value="2">★★☆☆☆ Ít hợp</option><option value="1">★☆☆☆☆ Chưa hợp</option>
+            </select>
+          </div>
+        </div>
+
+        <input type="hidden" name="feedbackTags" id="aiRateTagsInput" value="">
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+          <button type="button" class="it-chipbtn" onclick="toggleRateTag(this, 'Lộ trình hợp lý')">👍 Lộ trình hợp lý</button>
+          <button type="button" class="it-chipbtn" onclick="toggleRateTag(this, 'Quán ăn gần điểm chơi')">🍜 Quán ăn gần điểm chơi</button>
+          <button type="button" class="it-chipbtn" onclick="toggleRateTag(this, 'Sát ngân sách')">💰 Sát ngân sách</button>
+          <button type="button" class="it-chipbtn" onclick="toggleRateTag(this, 'Lịch hơi dày')">⏱ Lịch hơi dày</button>
+          <button type="button" class="it-chipbtn" onclick="toggleRateTag(this, 'Cần thêm điểm mới')">📍 Cần thêm điểm mới</button>
+        </div>
+
+        <textarea name="comment" id="aiRateComment" rows="2" minlength="30" maxlength="1000" required
+                  oninput="document.getElementById('aiRateCharCnt').textContent = this.value.trim().length + '/30 ký tự tối thiểu'"
+                  style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font:inherit;font-size:13.5px;background:#fff;"
+                  placeholder="Nhận xét thực tế của bạn (tối thiểu 30 ký tự): ví dụ các điểm sắp xếp thuận đường, giờ ăn trưa hợp lý..."></textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; gap: 8px;">
+          <small id="aiRateCharCnt" style="color: #64748b; font-size: 12px;">0/30 ký tự tối thiểu</small>
+          <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">🌟 Gửi đánh giá &amp; Nhận +5 Xu</button>
+        </div>
+      </form>
+      <script>
+        function toggleRateTag(btn, tag) {
+          var inp = document.getElementById('aiRateTagsInput');
+          if (!inp) return;
+          var arr = inp.value ? inp.value.split(', ').filter(Boolean) : [];
+          var i = arr.indexOf(tag);
+          if (i >= 0) { arr.splice(i, 1); btn.style.background = '#fff'; btn.style.borderColor = '#e2e8f0'; }
+          else { arr.push(tag); btn.style.background = '#eff6ff'; btn.style.borderColor = '#2563eb'; }
+          inp.value = arr.join(', ');
+        }
+      </script>
+    </section>
+
+    <div th:if="${existingAiRating != null}"
+         style="margin-top: 16px; padding: 10px 16px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <span>✓ Bạn đã đánh giá lịch trình AI này (<b th:text="${existingAiRating.overallStars} + '/5 ★'">5/5 ★</b>). Cảm ơn đóng góp của bạn!</span>
+      <a th:href="@{/ai/coins}" style="color: #15803d; font-weight: 700; text-decoration: none;">🪙 Xem Ví Xu AI →</a>
     </div>
 
     <!-- Advertising of the destination's province (BR-30), kept below the itinerary -->

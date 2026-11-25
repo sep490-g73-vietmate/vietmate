@@ -310,6 +310,9 @@ class AiItineraryControllerTest {
             var ownerCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
             ownerCtx.setVariable("it", ownerView);
             ownerCtx.setVariable("vehicles", com.vietmate.itinerary.entity.VehicleType.values());
+            ownerCtx.setVariable("canRateAiTrip", true);
+            ownerCtx.setVariable("aiRatingForm", new AiItineraryRatingForm());
+            ownerCtx.setVariable("aiCoinBalance", 30);
             String ownerHtml = engine.process("itinerary/itinerary-edit", ownerCtx);
             assertThat(ownerHtml)
                     .contains("it-tab")
@@ -322,6 +325,9 @@ class AiItineraryControllerTest {
                     .contains("Xe khách")
                     .contains("+ Thêm địa điểm")
                     .contains("Mở khóa")
+                    .contains("Tạo lại toàn bộ các ngày")
+                    .contains("/itineraries/10/feasibility/check")
+                    .contains("ai-rate-card")
                     .doesNotContain("Tóm tắt các điểm dừng");
 
             var memberCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
@@ -357,6 +363,7 @@ class AiItineraryControllerTest {
             String routeHtml = engine.process("place/trip-route", routeCtx);
             assertThat(routeHtml)
                     .contains("Mở lộ trình trong Google Maps")
+                    .contains("/itineraries/10/feasibility/check")
                     .contains("google.com/maps/dir")
                     .contains("google.com/maps/search");
 
@@ -415,6 +422,54 @@ class AiItineraryControllerTest {
                     .doesNotContain("<details")
                     .contains("Lẩu gà lá é Tao Ngộ")
                     .contains("Áp dụng phương án này");
+
+            // 4b. Render /trips/{id}/regenerate with ALL_TRIP day-by-day preview
+            RegenerateForm fullRgForm = new RegenerateForm(1, RegenerateScope.ALL_TRIP, "Đổi mới toàn bộ");
+            RegeneratePreview fullPreview = new RegeneratePreview(
+                    10L, 1, RegenerateScope.ALL_TRIP, "Đổi mới toàn bộ",
+                    List.of(), List.of(), "{}",
+                    List.of(new RegeneratePreview.DayComparison(
+                            1, "Khám phá trung tâm Đà Lạt",
+                            List.of(new RegeneratePreview.ExistingItem(5L, 1, "Hồ Xuân Hương", "Đà Lạt",
+                                    java.time.LocalTime.of(8, 0), java.time.LocalTime.of(10, 0), BigDecimal.ZERO, true)),
+                            List.of(new AiItineraryPlan.PlanActivity("AFTERNOON", "14:00", "16:00", "p-2",
+                                    "Thung lũng Tình Yêu", 250000L, "Cảnh đẹp"))
+                    )));
+            java.util.Map<String, Object> fullRgModel = new java.util.HashMap<>(rgModel);
+            fullRgModel.put("form", fullRgForm);
+            fullRgModel.put("preview", fullPreview);
+            fullRgModel.put(BindingResult.MODEL_KEY_PREFIX + "form", new BeanPropertyBindingResult(fullRgForm, "form"));
+            var fullRgReqCtx = new org.springframework.web.servlet.support.RequestContext(req, res, servletContext, fullRgModel);
+            fullRgModel.put(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,
+                    new org.thymeleaf.spring6.context.webmvc.SpringWebMvcThymeleafRequestContext(fullRgReqCtx, req));
+            var fullRgCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), fullRgModel);
+            String fullRgHtml = engine.process("ai/regenerate-section", fullRgCtx);
+            assertThat(fullRgHtml)
+                    .contains("Tất cả các ngày")
+                    .contains("Thung lũng Tình Yêu")
+                    .contains("Giữ nguyên");
+
+            // 5. Render /ai/coins (AI Coin Wallet, Tasks & Ledger)
+            AiWalletSummaryView walletSummary = new AiWalletSummaryView(
+                    27, 42, 15, false,
+                    List.of(new AiWalletSummaryView.UnratedAiTrip(10L, "Đà Lạt cuối tuần", "Đà Lạt", 2)),
+                    List.of(new AiWalletSummaryView.ReviewablePlace(10L, "Đà Lạt cuối tuần", 5L, "gp_hxh", "Hồ Xuân Hương", "Đà Lạt")),
+                    5, 1,
+                    List.of(new AiWalletSummaryView.TxItem(1L, com.vietmate.ai.entity.AiCoinTxType.SIGNUP_BONUS,
+                            30, 30, null, "Tặng 30 Xu AI khởi tạo", LocalDateTime.of(2026, 11, 25, 8, 0)))
+            );
+            var coinsCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), baseVars);
+            coinsCtx.setVariable("wallet", walletSummary);
+            coinsCtx.setVariable("placeReviewForm", new AiPlaceReviewForm());
+            String coinsHtml = engine.process("ai/coins", coinsCtx);
+            assertThat(coinsHtml)
+                    .contains("Ví Xu AI")
+                    .contains("27")
+                    .contains("/ai/coins/checkin")
+                    .contains("/ai/coins/claim-community")
+                    .contains("/ai/coins/place-review")
+                    .contains("Hồ Xuân Hương")
+                    .contains("Tặng 30 Xu AI khởi tạo");
         } finally {
             org.springframework.security.core.context.SecurityContextHolder.clearContext();
         }
