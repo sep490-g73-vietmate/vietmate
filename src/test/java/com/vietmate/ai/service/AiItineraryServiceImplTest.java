@@ -833,4 +833,269 @@ class AiItineraryServiceImplTest {
         assertThat(empty).isEmpty();
         verify(coinService, never()).spend(anyLong(), anyInt(), any(), any(), anyString(), anyString());
     }
+
+    @Test
+    void generateAndRegenerateHonorExtraPromptStartTime11h() {
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Đà Lạt");
+        form.setStartDate(LocalDate.of(2026, 11, 5));
+        form.setEndDate(LocalDate.of(2026, 11, 5));
+        form.setPartySize(2);
+        form.setBudget(new BigDecimal("2500000"));
+
+        when(candidateService.retrieveCandidates(eq("Đà Lạt"), anyString(), anySet(), anyInt(), anyLong()))
+                .thenReturn(sampleCandidates());
+
+        // Even when the model habitually emits an 08:00 activity, extraPrompt "tôi muốn bắt đầu lúc 11h" shifts/enforces >= 11:00
+        AiItineraryPlan habitual0800 = new AiItineraryPlan(
+                "Đà Lạt từ trưa",
+                "Khám phá Đà Lạt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "08:00", "09:30", "dl_01", "Quảng trường Lâm Viên", 0L, "Mở đầu"),
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "11:30", "12:45", "dl_02", "Nhà hàng Cơm Niêu", 300000L, "Ăn trưa")
+                ))),
+                300000L,
+                List.of()
+        );
+        when(aiModelClient.generateItinerary(anyString(), eq("Đà Lạt"), eq(1), anyLong(), anyString(), any()))
+                .thenReturn(habitual0800);
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        service.generateItinerary(USER_ID, form, "tôi muốn bắt đầu lúc 11h");
+
+        ArgumentCaptor<Trip> savedCaptor = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(savedCaptor.capture());
+        Trip savedTrip = savedCaptor.getValue();
+        assertThat(savedTrip.getDays().get(0).getActivities()).isNotEmpty();
+        assertThat(savedTrip.getDays().get(0).getActivities().get(0).getStartTime())
+                .isAfterOrEqualTo(LocalTime.of(11, 0));
+
+        // Now verify natural-language regeneration ("bắt đầu lúc 13h") also enforces >= 13:00 on preview & apply
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(savedTrip));
+        RegenerateForm regenForm = new RegenerateForm();
+        regenForm.setDayNumber(1);
+        regenForm.setScope(RegenerateScope.ALL_DAY);
+        regenForm.setNote("Tôi muốn bắt đầu lúc 13h");
+
+        RegeneratePreview preview = service.previewRegenerate(TRIP_ID, USER_ID, regenForm);
+        assertThat(preview.newActivities()).isNotEmpty();
+        assertThat(LocalTime.parse(preview.newActivities().get(0).startTime()))
+                .isAfterOrEqualTo(LocalTime.of(13, 0));
+    }
+
+    @Test
+    void consecutiveSightseeingStopsAlignExactStartTimeToPreviousEndPlusDisplayedTravelMinutes() {
+        com.vietmate.place.client.RoutesClient routesClient = mock(com.vietmate.place.client.RoutesClient.class);
+        service.setRoutesClient(routesClient);
+        when(routesClient.travelMinutes(any(), any(), any())).thenReturn(java.util.OptionalInt.of(16));
+
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Nha Trang");
+        form.setDayCount(1);
+        form.setNightCount(0);
+        form.setStartDate(LocalDate.of(2026, 11, 25));
+        form.setEndDate(LocalDate.of(2026, 11, 25));
+        form.setPartySize(2);
+
+        List<CandidatePlace> ntCands = List.of(
+                new CandidatePlace("nt_1", "Khu du lịch Con Sẻ Tre", "điểm tham quan", "ATTRACTION", "Khánh Hòa",
+                        "Nha Trang", "Đảo đẹp", "07:00-18:00", 12.198, 109.225, BigDecimal.ZERO, new BigDecimal("4.5")),
+                new CandidatePlace("nt_2", "Nhà thờ Đá Nha Trang", "di tích", "HISTORIC_SITE", "Khánh Hòa",
+                        "Nha Trang", "Nhà thờ cổ", "07:00-18:00", 12.247, 109.188, BigDecimal.ZERO, new BigDecimal("4.6"))
+        );
+        when(candidateService.retrieveCandidates(eq("Nha Trang"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(ntCands);
+
+        // AI leaves a 90-min dead gap (14:30 -> 16:00) while travel is 16 minutes
+        AiItineraryPlan plan = new AiItineraryPlan(
+                "Nha Trang 1 ngày", "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "12:00", "14:30", "nt_1", "Khu du lịch Con Sẻ Tre", 0L, "Tham quan"),
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "16:00", "18:30", "nt_2", "Nhà thờ Đá Nha Trang", 0L, "Tham quan")
+                ))),
+                0L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(plan);
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        service.generateItinerary(USER_ID, form, null);
+
+        ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(captor.capture());
+        List<Activity> acts = captor.getValue().getDays().get(0).getActivities();
+        assertThat(acts.get(0).getEndTime()).isEqualTo(LocalTime.of(14, 30));
+        // Stop 2 must start at 14:30 + 16m = 14:46 (exact match with displayed ~16 phút!)
+        assertThat(acts.get(1).getStartTime()).isEqualTo(LocalTime.of(14, 46));
+    }
+
+    @Test
+    void lateNightOverlapFixNeverWrapsPastMidnightAndProducesValidScheduleOnApply() throws Exception {
+        com.vietmate.place.client.RoutesClient routesClient = mock(com.vietmate.place.client.RoutesClient.class);
+        service.setRoutesClient(routesClient);
+        when(routesClient.travelMinutes(any(), any(), any())).thenReturn(java.util.OptionalInt.of(10));
+
+        Trip trip = new Trip();
+        trip.setId(TRIP_ID);
+        trip.setOwnerId(USER_ID);
+        trip.setDestination("Nha Trang");
+        trip.setDayCount((byte) 2);
+        trip.setNightCount((byte) 1);
+
+        ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 25));
+        d1.setId(101L);
+        Activity stop3 = new Activity();
+        stop3.setId(301L);
+        stop3.setSequence((short) 1);
+        stop3.setPlaceName("Nhà Hàng Cánh Buồm Đại Dương");
+        stop3.setLatitude(new BigDecimal("12.210"));
+        stop3.setLongitude(new BigDecimal("109.205"));
+        stop3.setStartTime(LocalTime.of(20, 30));
+        stop3.setEndTime(LocalTime.of(23, 45));
+        d1.addActivity(stop3);
+
+        Activity stop4 = new Activity();
+        stop4.setId(302L);
+        stop4.setSequence((short) 2);
+        stop4.setPlaceId("stay_nha_trang");
+        stop4.setPlaceName("Khách sạn Nha Trang");
+        stop4.setLatitude(new BigDecimal("12.238"));
+        stop4.setLongitude(new BigDecimal("109.196"));
+        stop4.setStartTime(LocalTime.of(23, 30));
+        stop4.setEndTime(LocalTime.of(23, 55));
+        stop4.setReason("Nhận phòng & nghỉ đêm cuối Ngày 1");
+        d1.addActivity(stop4);
+
+        ItineraryDay d2 = new ItineraryDay(2, LocalDate.of(2026, 11, 26));
+        d2.setId(102L);
+        trip.addDay(d1);
+        trip.addDay(d2);
+
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+        FeasibilityReportView report = new FeasibilityReportView(
+                950L, TRIP_ID, 60, 1, 0, true, java.time.LocalDateTime.now(), "Trùng giờ",
+                List.of(new FeasibilityIssue("ERROR", "TIME_OVERLAP", 1, 302L, "Khách sạn Nha Trang",
+                        "Trùng giờ với hoạt động trước")),
+                List.of());
+        when(feasibilityService.latestOrCheck(TRIP_ID, USER_ID)).thenReturn(Optional.of(report));
+        FeasibilityCheck latestCheck = new FeasibilityCheck();
+        latestCheck.setId(950L);
+        latestCheck.setTripId(TRIP_ID);
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID)).thenReturn(Optional.of(latestCheck));
+
+        List<FixSuggestion> fixes = service.generateFixSuggestions(TRIP_ID, USER_ID, null);
+
+        assertThat(fixes).isNotEmpty();
+        // Must NEVER wrap around midnight to 00:15!
+        for (FixSuggestion f : fixes) {
+            if (f.suggestedStartTime() != null && f.suggestedEndTime() != null) {
+                LocalTime st = LocalTime.parse(f.suggestedStartTime());
+                LocalTime et = LocalTime.parse(f.suggestedEndTime());
+                assertThat(et).isAfter(st);
+                assertThat(st).isAfter(LocalTime.of(20, 0));
+            }
+        }
+        assertThat(fixes).extracting(FixSuggestion::actionType).contains("SHORTEN_DURATION");
+
+        // Apply the SHORTEN_DURATION suggestion -> trims stop3 end and sets stop4 without any overlap!
+        latestCheck.setFixSuggestions(new ObjectMapper().writeValueAsString(fixes));
+        FixSuggestion shorten = fixes.stream()
+                .filter(s -> "SHORTEN_DURATION".equals(s.actionType()))
+                .findFirst().orElseThrow();
+        service.applyFixSuggestion(TRIP_ID, USER_ID, shorten.id());
+
+        assertThat(stop3.getEndTime()).isAfter(stop3.getStartTime());
+        assertThat(stop4.getStartTime()).isAfterOrEqualTo(stop3.getEndTime());
+        assertThat(stop4.getEndTime()).isAfter(stop4.getStartTime());
+        assertThat(stop4.getEndTime()).isBeforeOrEqualTo(LocalTime.of(23, 55));
+    }
+
+    @Test
+    void overnightLodgingRuleEndsEveryOvernightDayIncludingFinalDayOf3N3DAndRegeneratePreview() {
+        // Case A: 3 days 3 nights (nightCount == dayCount == 3) -> ALL 3 days must end at lodging!
+        ItineraryForm form3N3D = new ItineraryForm();
+        form3N3D.setDestination("Nha Trang");
+        form3N3D.setDayCount(3);
+        form3N3D.setNightCount(3);
+        form3N3D.setStartDate(LocalDate.of(2026, 11, 20));
+        form3N3D.setEndDate(LocalDate.of(2026, 11, 22));
+        form3N3D.setPartySize(2);
+
+        List<CandidatePlace> cands = List.of(
+                new CandidatePlace("nt_s1", "Tháp Bà Ponagar", "di tích", "HISTORIC_SITE", "Khánh Hòa",
+                        "Nha Trang", "Di tích", "07:00-18:00", 12.265, 109.195, BigDecimal.ZERO, new BigDecimal("4.7")),
+                new CandidatePlace("nt_r1", "Buk Buk", "nhà hàng, quán ăn", "RESTAURANT", "Khánh Hòa",
+                        "Nha Trang", "Nướng ngon", "10:00-22:00", 12.245, 109.194, new BigDecimal("200000"), new BigDecimal("4.5"))
+        );
+        when(candidateService.retrieveCandidates(eq("Nha Trang"), any(), any(), anyInt(), anyLong()))
+                .thenReturn(cands);
+        when(candidateService.findNearbyLodging(eq("Nha Trang"), any(), any(), anyInt(), any()))
+                .thenReturn(new CandidatePlace(
+                        "hotel_nt_center", "Khách sạn Novotel Nha Trang", "khách sạn, nhà nghỉ", "HOTEL",
+                        "Khánh Hòa", "50 Trần Phú, Nha Trang", "Khách sạn ven biển", "00:00-23:59",
+                        12.239, 109.196, BigDecimal.ZERO, new BigDecimal("4.7")));
+
+        AiItineraryPlan raw3DayPlan = new AiItineraryPlan(
+                "Nha Trang 3N3Đ", "Tóm tắt",
+                List.of(
+                        new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                                new AiItineraryPlan.PlanActivity("EVENING", "18:00", "19:30", "nt_r1", "Buk Buk", 200000L, "Ăn tối")
+                        )),
+                        new AiItineraryPlan.PlanDay(2, "Ngày 2", List.of(
+                                new AiItineraryPlan.PlanActivity("EVENING", "18:30", "19:45", "nt_r1", "Buk Buk", 200000L, "Ăn tối")
+                        )),
+                        new AiItineraryPlan.PlanDay(3, "Ngày 3", List.of(
+                                new AiItineraryPlan.PlanActivity("AFTERNOON", "15:00", "17:00", "nt_s1", "Tháp Bà Ponagar", 0L, "Tham quan")
+                        ))
+                ),
+                400000L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any())).thenReturn(raw3DayPlan);
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP_ID);
+            return t;
+        });
+
+        service.generateItinerary(USER_ID, form3N3D, null);
+
+        ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(captor.capture());
+        Trip saved3N3D = captor.getValue();
+        assertThat(saved3N3D.getNightCount()).isEqualTo((byte) 3);
+        for (int i = 0; i < 3; i++) {
+            List<Activity> acts = saved3N3D.getDays().get(i).getActivities();
+            Activity last = acts.get(acts.size() - 1);
+            assertThat(last.getPlaceName()).as("Day " + (i + 1) + " of 3N3Đ must end at hotel")
+                    .containsIgnoringCase("Khách sạn");
+        }
+
+        // Case B: previewRegenerate on Day 2 of an overnight trip MUST also end its preview list at hotel (not Buk Buk!)
+        saved3N3D.getDays().get(1).setId(202L);
+        when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(saved3N3D));
+        AiItineraryPlan regenDay2Plan = new AiItineraryPlan(
+                "Ngày 2 mới", "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 2", List.of(
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "14:00", "16:30", "nt_s1", "Tháp Bà Ponagar", 0L, "Tham quan"),
+                        new AiItineraryPlan.PlanActivity("EVENING", "18:30", "19:45", "nt_r1", "Buk Buk", 200000L, "Ăn tối")
+                ))),
+                200000L, List.of()
+        );
+        when(aiModelClient.generateItinerary(any(), eq("Nha Trang"), eq(1), anyLong(), any(), any()))
+                .thenReturn(regenDay2Plan);
+
+        RegeneratePreview previewDay2 = service.previewRegenerate(
+                TRIP_ID, USER_ID, new RegenerateForm(2, RegenerateScope.ALL_DAY, "Đổi lịch ngày 2"));
+        assertThat(previewDay2.newActivities()).isNotEmpty();
+        AiItineraryPlan.PlanActivity finalProposed = previewDay2.newActivities()
+                .get(previewDay2.newActivities().size() - 1);
+        assertThat(finalProposed.placeName()).containsIgnoringCase("Khách sạn");
+    }
 }

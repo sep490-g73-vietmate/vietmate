@@ -35,19 +35,36 @@ public record FixSuggestion(
     }
 
     public boolean isAdjustTime() {
-        return "ADJUST_TIME".equalsIgnoreCase(actionType);
+        return "ADJUST_TIME".equalsIgnoreCase(actionType) || "SHORTEN_DURATION".equalsIgnoreCase(actionType);
+    }
+
+    public boolean isRemoveActivity() {
+        return "REMOVE_ACTIVITY".equalsIgnoreCase(actionType);
+    }
+
+    public boolean isMoveNextDay() {
+        return "MOVE_NEXT_DAY".equalsIgnoreCase(actionType);
     }
 
     public String title() {
+        String name = currentPlaceName != null ? currentPlaceName : "hoạt động";
         if (isReplacePlace()) {
             return (currentPlaceName != null ? "Thay \"" + currentPlaceName + "\" bằng: " : "Đổi sang: ")
                     + (suggestedPlaceName != null ? suggestedPlaceName : "");
         }
-        if (isAdjustTime()) {
-            return "Đổi giờ \"" + (currentPlaceName != null ? currentPlaceName : "hoạt động")
-                    + "\" sang " + suggestedStartTime + " – " + suggestedEndTime;
+        if ("SHORTEN_DURATION".equalsIgnoreCase(actionType)) {
+            return "Rút ngắn thời lượng \"" + name + "\" còn " + suggestedStartTime + " – " + suggestedEndTime;
         }
-        return "Điều chỉnh chi phí \"" + (currentPlaceName != null ? currentPlaceName : "hoạt động") + "\"";
+        if (isAdjustTime()) {
+            return "Đổi giờ \"" + name + "\" sang " + suggestedStartTime + " – " + suggestedEndTime;
+        }
+        if (isMoveNextDay()) {
+            return "Chuyển \"" + name + "\" sang ngày tiếp theo (" + suggestedStartTime + " – " + suggestedEndTime + ")";
+        }
+        if (isRemoveActivity()) {
+            return "Bỏ hoạt động \"" + name + "\" khỏi Ngày " + (dayNumber != null ? dayNumber : "");
+        }
+        return "Điều chỉnh chi phí \"" + name + "\"";
     }
 
     public String distanceText() {

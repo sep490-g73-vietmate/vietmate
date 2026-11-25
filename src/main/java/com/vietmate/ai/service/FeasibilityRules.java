@@ -150,7 +150,7 @@ public final class FeasibilityRules {
                         noteMaps = true;
                     } else if (s.travelMinutes() != null && gap < s.travelMinutes()) {
                         issues.add(issue(ERROR, TRAVEL_TIME, n, s, "Khoảng trống giữa \"" + prev.name() + "\" và \"" + s.name()
-                                + "\" chỉ có " + gap + " phút, ngắn hơn thời gian di chuyển (" + s.travelMinutes() + " phút)."));
+                                + "\" chỉ có " + gap + " phút, ngắn hơn thời gian di chuyển tham khảo (~" + s.travelMinutes() + " phút)."));
                     }
                 }
 
@@ -165,9 +165,16 @@ public final class FeasibilityRules {
                 issues.add(new FeasibilityIssue(WARNING, PACE_DENSITY, n, null, null, "Ngày " + n + " có " + sights
                         + " hoạt động tham quan, vượt mức " + maxSights + " hoạt động/ngày của nhịp độ " + paceLabel(plan.pace()) + "."));
             }
-            if (meals < MIN_MEALS_PER_DAY) {
+            LocalTime firstDayStart = day.stops().stream()
+                    .map(Stop::start)
+                    .filter(java.util.Objects::nonNull)
+                    .min(LocalTime::compareTo)
+                    .orElse(null);
+            int expectedMeals = (firstDayStart != null && !firstDayStart.isBefore(LocalTime.of(19, 30))) ? 0
+                    : ((firstDayStart != null && !firstDayStart.isBefore(LocalTime.of(13, 0))) ? 1 : MIN_MEALS_PER_DAY);
+            if (meals < expectedMeals) {
                 issues.add(new FeasibilityIssue(WARNING, MISSING_MEALS, n, null, null, "Ngày " + n + " mới có " + meals
-                        + " bữa ăn (nên có ít nhất " + MIN_MEALS_PER_DAY + " bữa/ngày)."));
+                        + " bữa ăn (nên có ít nhất " + expectedMeals + " bữa)."));
             }
         }
 

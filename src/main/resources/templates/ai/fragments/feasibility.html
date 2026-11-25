@@ -129,7 +129,7 @@
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
             <span class="it-tag"
-                  th:text="${s.actionType == 'REPLACE_PLACE'} ? 'Đổi địa điểm' : (${s.actionType == 'ADJUST_TIME' or s.actionType == 'SHIFT_TIME'} ? 'Chỉnh khung giờ' : 'Tối ưu chi phí')">Đổi địa điểm</span>
+                  th:text="${s.actionType == 'REPLACE_PLACE'} ? 'Đổi địa điểm' : (${s.actionType == 'SHORTEN_DURATION'} ? 'Rút ngắn thời lượng' : (${s.actionType == 'MOVE_NEXT_DAY'} ? 'Chuyển sang ngày sau' : (${s.actionType == 'REMOVE_ACTIVITY'} ? 'Bỏ hoạt động' : (${s.actionType == 'ADJUST_TIME' or s.actionType == 'SHIFT_TIME'} ? 'Chỉnh khung giờ' : 'Tối ưu chi phí'))))">Đổi địa điểm</span>
             <small th:if="${s.dayNumber != null}" style="color: var(--vm-text-3);" th:text="'Ngày ' + ${s.dayNumber}">Ngày 1</small>
           </div>
           <h4 th:text="${s.title}">Đổi sang: Quán Cà Phê Tùng</h4>
