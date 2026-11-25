@@ -82,11 +82,22 @@ public class PlaceCandidateService {
         Map<String, CandidatePlace> foods = new LinkedHashMap<>();
         Set<String> seenNames = new HashSet<>();
 
-        // 1. Qdrant semantic + hybrid search via PlaceEmbeddingService
+        // 1. Qdrant semantic + hybrid search via PlaceEmbeddingService (sight + restaurant queries run in parallel)
         try {
-            List<PlaceSearchResult> semanticSights = embeddingService.search(searchQuery, destination, k * 2);
-            Map<Long, DbPlaceMeta> metaById = loadDbMetaByIds(
-                    semanticSights.stream().map(PlaceSearchResult::placeId).toList());
+            var sightFuture = java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> embeddingService.search(searchQuery, destination, k * 2));
+            String foodQuery = "nhà hàng quán ăn ẩm thực đặc sản " + destination;
+            var foodFuture = java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> embeddingService.search(foodQuery, destination, restaurantTarget * 3));
+
+            List<PlaceSearchResult> semanticSights = sightFuture.join();
+            List<PlaceSearchResult> semanticFoods = foodFuture.join();
+
+            List<Long> allHitIds = new ArrayList<>(semanticSights.size() + semanticFoods.size());
+            semanticSights.forEach(h -> allHitIds.add(h.placeId()));
+            semanticFoods.forEach(h -> allHitIds.add(h.placeId()));
+            Map<Long, DbPlaceMeta> metaById = loadDbMetaByIds(allHitIds);
+
             for (PlaceSearchResult hit : semanticSights) {
                 CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
                 if (isExcluded(cp, excluded, seenNames)
@@ -105,12 +116,8 @@ public class PlaceCandidateService {
             }
 
             if (foods.size() < restaurantTarget) {
-                String foodQuery = "nhà hàng quán ăn ẩm thực đặc sản " + destination;
-                List<PlaceSearchResult> semanticFoods = embeddingService.search(foodQuery, destination, restaurantTarget * 3);
-                Map<Long, DbPlaceMeta> foodMeta = loadDbMetaByIds(
-                        semanticFoods.stream().map(PlaceSearchResult::placeId).toList());
                 for (PlaceSearchResult hit : semanticFoods) {
-                    CandidatePlace cp = fromSearchResult(hit, foodMeta.get(hit.placeId()));
+                    CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
                     if (!isExcluded(cp, excluded, seenNames)
                             && isValidTourismCandidate(cp, allowedProvinceTokens, subRegionKeywords, destCenter)
                             && cp.isRestaurant() && foods.size() < restaurantTarget) {

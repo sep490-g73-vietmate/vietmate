@@ -55,7 +55,7 @@ public class AiModelClient {
     public static final String OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
-    public static final int DEFAULT_TIMEOUT_SECONDS = 180;
+    public static final int DEFAULT_TIMEOUT_SECONDS = 65;
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -81,7 +81,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.service-key:}") String serviceKey,
             @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
-            @Value("${vietmate.ai.timeout-seconds:180}") int timeoutSeconds) {
+            @Value("${vietmate.ai.timeout-seconds:65}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
                 openRouterApiKey, openRouterModel,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
@@ -189,14 +189,16 @@ public class AiModelClient {
                 ? selectPromptCandidates(candidates, days)
                 : candidates;
         int maxPredict = maxPredictForDays(days);
-        int numCtx = days <= 2 ? 3072 : 4096;
+        int numCtx = days <= 1 ? 2048 : (days <= 3 ? 2560 : 3584);
 
+        long t0 = System.currentTimeMillis();
         String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, promptCandidates);
         String firstRaw = chatWithRetry(List.of(new ChatMessage("user", userPrompt)), maxPredict, numCtx);
         AiItineraryPlan firstPlan;
         List<String> firstErrors;
         try {
             firstPlan = AiPromptBuilder.parsePlan(firstRaw);
+            firstPlan = AiPromptBuilder.autoNormalizePlan(firstPlan, days, candidates);
             firstErrors = AiPromptBuilder.validatePlan(firstPlan, days, budgetVnd, pace, candidates);
         } catch (Exception e) {
             firstPlan = null;
@@ -204,16 +206,18 @@ public class AiModelClient {
         }
 
         AiItineraryPlan bestPlan = firstPlan;
-        if (requiresSelfRepair(firstPlan, firstErrors, candidates)) {
-            log.info("AI itinerary first pass had {} critical validation issue(s): {}; running 1 self-repair round",
-                    firstErrors.size(), firstErrors);
+        long elapsedFirstMs = System.currentTimeMillis() - t0;
+        if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 650L)) {
+            log.info("AI itinerary first pass ({} ms) had {} critical validation issue(s): {}; running 1 self-repair round",
+                    elapsedFirstMs, firstErrors.size(), firstErrors);
             String repairPrompt = AiPromptBuilder.buildRepairPrompt(firstErrors);
             try {
                 String secondRaw = chatWithRetry(List.of(
                         new ChatMessage("user", userPrompt),
                         new ChatMessage("model", firstRaw),
-                        new ChatMessage("user", repairPrompt)), maxPredict, 4096);
+                        new ChatMessage("user", repairPrompt)), maxPredict, Math.max(numCtx, 3072));
                 AiItineraryPlan secondPlan = AiPromptBuilder.parsePlan(secondRaw);
+                secondPlan = AiPromptBuilder.autoNormalizePlan(secondPlan, days, candidates);
                 List<String> secondErrors = AiPromptBuilder.validatePlan(secondPlan, days, budgetVnd, pace, candidates);
                 if (secondPlan != null && (bestPlan == null || secondErrors.size() <= firstErrors.size())) {
                     bestPlan = secondPlan;
@@ -222,8 +226,8 @@ public class AiModelClient {
                 log.warn("AI self-repair round failed ({}), keeping first pass if valid JSON", repairEx.getMessage());
             }
         } else if (!firstErrors.isEmpty()) {
-            log.info("AI itinerary first pass had {} minor auto-fixable note(s) ({}); skipping redundant self-repair round",
-                    firstErrors.size(), firstErrors);
+            log.info("AI itinerary first pass ({} ms) had {} auto-fixable note(s) ({}); skipping slow 2nd LLM round",
+                    elapsedFirstMs, firstErrors.size(), firstErrors);
         }
 
         if (bestPlan == null || bestPlan.days().isEmpty()) {
@@ -432,28 +436,36 @@ public class AiModelClient {
 
     static int maxPredictForDays(int days) {
         int d = Math.max(1, days);
-        return Math.min(1800, 420 + d * 320);
+        return Math.min(1350, 260 + d * 220);
     }
 
     /**
-     * Trims the candidate pool passed to a local/Colab 7B GGUF model for shorter trips so prompt prefill
-     * and KV-cache attention stay fast on Tesla T4 while keeping a balanced sight + restaurant mix.
+     * Trims the candidate pool passed to a local/Colab 7B GGUF model so prompt prefill
+     * and KV-cache attention stay fast on Tesla T4 while keeping a balanced sight + restaurant + hotel mix.
      */
     static List<CandidatePlace> selectPromptCandidates(List<CandidatePlace> candidates, int days) {
         if (candidates == null) {
             return List.of();
         }
-        int target = Math.min(candidates.size(), Math.max(12, Math.max(1, days) * 5 + 2));
+        int target = Math.min(candidates.size(), Math.max(10, Math.max(1, days) * 4 + 3));
         if (candidates.size() <= target) {
             return candidates;
         }
-        int foodQuota = Math.max(3, target / 3);
-        int sightQuota = target - foodQuota;
+        int hotelQuota = candidates.stream().anyMatch(c -> "HOTEL".equalsIgnoreCase(c.placeTypeCode())) ? Math.min(2, Math.max(1, days / 2)) : 0;
+        int foodQuota = Math.max(3, (target - hotelQuota) / 3);
+        int sightQuota = Math.max(4, target - foodQuota - hotelQuota);
         List<CandidatePlace> sights = new ArrayList<>();
         List<CandidatePlace> foods = new ArrayList<>();
+        List<CandidatePlace> hotels = new ArrayList<>();
         List<CandidatePlace> overflow = new ArrayList<>();
         for (CandidatePlace c : candidates) {
-            if (c.isRestaurant()) {
+            if ("HOTEL".equalsIgnoreCase(c.placeTypeCode()) || "LODGING".equalsIgnoreCase(c.placeTypeCode())) {
+                if (hotels.size() < hotelQuota) {
+                    hotels.add(c);
+                } else {
+                    overflow.add(c);
+                }
+            } else if (c.isRestaurant()) {
                 if (foods.size() < foodQuota) {
                     foods.add(c);
                 } else {
@@ -470,6 +482,7 @@ public class AiModelClient {
         List<CandidatePlace> selected = new ArrayList<>(target);
         selected.addAll(sights);
         selected.addAll(foods);
+        selected.addAll(hotels);
         for (CandidatePlace extra : overflow) {
             if (selected.size() >= target) {
                 break;
@@ -481,10 +494,9 @@ public class AiModelClient {
 
     /**
      * Determines whether validation findings justify a second full LLM round.
-     * Cosmetic or arithmetic discrepancies that {@link AiPromptBuilder#enrichWithCandidates} and
-     * {@code AiItineraryServiceImpl} normalize automatically (e.g. {@code total_estimated_cost} sum mismatch,
-     * accent/case differences in {@code place_name} when {@code place_id} is valid, or session label boundary notes)
-     * do NOT trigger a slow second pass.
+     * Note: time-window / overlap / duplicate-visit / cost arithmetic issues are deterministically fixed in Java
+     * (< 1 ms) by {@link AiPromptBuilder#autoNormalizePlan} and {@code AiItineraryServiceImpl}, so a slow 2nd LLM pass
+     * is ONLY triggered when JSON is broken, days are missing, or an activity references an invented ungrounded place.
      */
     static boolean requiresSelfRepair(
             AiItineraryPlan plan,
@@ -522,10 +534,7 @@ public class AiModelClient {
         for (String err : errors) {
             if (err.startsWith("json:")
                     || err.equals("missing days")
-                    || err.startsWith("days: expected")
-                    || err.contains(": time ")
-                    || err.contains("overlaps the previous activity")
-                    || err.contains(": visited ")) {
+                    || err.startsWith("days: expected")) {
                 return true;
             }
         }
@@ -659,8 +668,8 @@ public class AiModelClient {
             Map<String, Object> body = Map.of(
                     "model", modelName,
                     "messages", oaMsgs,
-                    "temperature", 0.4,
-                    "max_tokens", 3000,
+                    "temperature", 0.25,
+                    "max_tokens", 1600,
                     "response_format", Map.of("type", "json_object"));
             try {
                 Map<String, Object> res = restClient.post()

@@ -53,22 +53,40 @@ public record CandidatePlace(
                 || (typeLabel != null && typeLabel.contains("nhà hàng"));
     }
 
+    public boolean isLodging() {
+        return "HOTEL".equalsIgnoreCase(placeTypeCode) || "LODGING".equalsIgnoreCase(placeTypeCode)
+                || (typeLabel != null && (typeLabel.contains("khách sạn")
+                        || typeLabel.contains("nhà nghỉ")
+                        || typeLabel.contains("lưu trú")
+                        || typeLabel.contains("homestay")
+                        || typeLabel.contains("resort")))
+                || (placeId != null && placeId.startsWith("stay_"));
+    }
+
     /**
-     * Exact JSON shape expected by the fine-tuned model in {@code common.py::candidate_view}.
+     * Compact JSON shape passed into the fine-tuned model prompt ({@code common.py::candidate_view}).
+     * Keeps prompt tokens lean on GPU/CPU while preserving grounding fields ({@code place_id}, {@code name},
+     * {@code type}, {@code area}, {@code open_hours}, {@code ticket_price_vnd}).
      */
     public Map<String, Object> toPromptMap() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("place_id", placeId);
         map.put("name", name);
         map.put("type", typeLabel != null ? typeLabel : toTypeLabel(placeTypeCode));
-        map.put("address", truncate(address, 90));
         String area = areaOf(address);
         if (!area.isEmpty()) {
             map.put("area", area);
+        } else if (address != null && !address.isBlank()) {
+            map.put("address", truncate(address, 55));
         }
-        map.put("description", truncate(normalizeSpaces(description), 110));
+        if (description != null && !description.isBlank()) {
+            map.put("description", truncate(normalizeSpaces(description), 65));
+        }
         if (openHours != null && !openHours.isBlank()) {
             map.put("open_hours", openHours.trim());
+        }
+        if (ticketPrice != null && ticketPrice.signum() > 0) {
+            map.put("ticket_price_vnd", ticketPrice.longValue());
         }
         return map;
     }
