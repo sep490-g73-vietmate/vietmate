@@ -453,12 +453,13 @@ INSERT INTO notifications (user_id, type, title, content, link, is_read, created
 -- admin (report_categories 1–6 are created by vietmate.sql)
 -- ---------------------------------------------------------------------
 
-INSERT INTO violation_reports (reporter_id, report_category_id, target_type, target_id, description, status, handled_by, action, handling_note, handled_at) VALUES
-  (2, 1, 'POST',    4,  'Bài đăng quảng cáo tour trong nhóm.',      'RESOLVED',  1,    'HIDE_CONTENT', 'Quảng cáo không liên quan tới chuyến đi.', @today - INTERVAL 36 DAY),
-  (3, 3, 'PROFILE', 10, 'Người dùng nhắn tin xúc phạm.',            'RESOLVED',  1,    'LOCK_ACCOUNT', 'Nhắn tin xúc phạm thành viên khác.',       @today - INTERVAL 30 DAY),
-  (7, 5, 'TRIP',    3,  'Thông tin chi phí có vẻ không chính xác.', 'DISMISSED', 1,    'NONE',         'Chi phí hợp lý, không vi phạm.',           @today - INTERVAL 2 DAY),
-  (8, 2, 'MESSAGE', 3,  'Nghi ngờ lừa đảo.',                        'PENDING',   NULL, NULL,           NULL,                                       NULL),
-  (6, 6, 'COMMENT', 2,  NULL,                                       'PENDING',   NULL, NULL,           NULL,                                       NULL);
+-- created_at is set explicitly: a report is always sent before it is handled (Admin analytics: average handling time)
+INSERT INTO violation_reports (reporter_id, report_category_id, target_type, target_id, description, status, handled_by, action, handling_note, handled_at, created_at) VALUES
+  (2, 1, 'POST',    4,  'Bài đăng quảng cáo tour trong nhóm.',      'RESOLVED',  1,    'HIDE_CONTENT', 'Quảng cáo không liên quan tới chuyến đi.', @today - INTERVAL 36 DAY, @today - INTERVAL 37 DAY),
+  (3, 3, 'PROFILE', 10, 'Người dùng nhắn tin xúc phạm.',            'RESOLVED',  1,    'LOCK_ACCOUNT', 'Nhắn tin xúc phạm thành viên khác.',       @today - INTERVAL 30 DAY, @today - INTERVAL 31 DAY),
+  (7, 5, 'TRIP',    3,  'Thông tin chi phí có vẻ không chính xác.', 'DISMISSED', 1,    'NONE',         'Chi phí hợp lý, không vi phạm.',           @today - INTERVAL 2 DAY, @today - INTERVAL 3 DAY),
+  (8, 2, 'MESSAGE', 3,  'Nghi ngờ lừa đảo.',                        'PENDING',   NULL, NULL,           NULL,                                       NULL,  NOW() - INTERVAL 5 HOUR),
+  (6, 6, 'COMMENT', 2,  NULL,                                       'PENDING',   NULL, NULL,           NULL,                                       NULL,  NOW() - INTERVAL 2 HOUR);
 
 -- ---------------------------------------------------------------------
 -- advertising (ad_prices 1 = HOME 2,000 đ, 2 = PROVINCE 1,500 đ are created by vietmate.sql)

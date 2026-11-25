@@ -56,8 +56,31 @@
   .ad-dl dd { margin: 0; word-break: break-word; }
   .ad-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .ad-tools form { margin: 0; }
-  .ad-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .ad-link { display: inline-flex; align-items: center; gap: 4px; background: var(--vm-surface); border: 1px solid var(--vm-border);
+    border-radius: 999px; padding: 4px 12px; color: var(--vm-primary-dark); cursor: pointer; font: inherit; font-size: 13px;
+    font-weight: 600; text-decoration: none; white-space: nowrap; line-height: 1.4; }
+  .ad-link:hover { background: var(--vm-primary-tint); border-color: var(--vm-primary); }
   .ad-link--danger { color: var(--vm-error); }
+  .ad-link--danger:hover { background: var(--vm-error-bg); border-color: var(--vm-error); }
+  /* Plain inputs on admin pages (forms written without a class) get the same look as the rest of the app */
+  body:has(.ad-side) .vm-main textarea, body:has(.ad-side) .vm-main input[type=text],
+  body:has(.ad-side) .vm-main input[type=number], body:has(.ad-side) .vm-main input[type=search],
+  body:has(.ad-side) .vm-main input:not([type]), body:has(.ad-side) .vm-main select {
+    box-sizing: border-box; font: inherit; font-size: 14px; color: var(--vm-text); background: #fff;
+    border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 8px 12px; min-height: 40px; }
+  body:has(.ad-side) .vm-main textarea { width: 100%; min-height: 96px; line-height: 1.5; resize: vertical; }
+  body:has(.ad-side) .vm-main textarea:focus, body:has(.ad-side) .vm-main input:focus, body:has(.ad-side) .vm-main select:focus {
+    outline: none; border-color: var(--vm-primary); box-shadow: 0 0 0 3px var(--vm-primary-tint); }
+  .ad-decide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+  .ad-decide__box { border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 18px; background: var(--vm-surface); }
+  .ad-decide__box h3 { margin: 0 0 6px; font-size: 16px; }
+  .ad-decide__box p { margin: 0 0 12px; color: var(--vm-text-3); font-size: 13px; }
+  .ad-decide__box--ok { border-color: #bbf7d0; background: #f0fdf4; }
+  .ad-decide__box--bad { border-color: #fecaca; background: #fff7f7; }
+  .ad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .ad-chips button { border: 1px dashed var(--vm-border); background: #fff; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; color: var(--vm-text-2); }
+  .ad-chips button:hover { border-color: var(--vm-error); color: var(--vm-error); }
+  @media (max-width: 900px) { .ad-decide { grid-template-columns: 1fr; } }
   .ad-btn--danger { background: var(--vm-error); color: #fff; border-color: var(--vm-error); }
   .ad-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
   .ad-photos figure { margin: 0; }
