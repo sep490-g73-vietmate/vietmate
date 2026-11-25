@@ -1352,7 +1352,7 @@
                 if (overtimeDesc) {
                   overtimeDesc.textContent = extra <= 20
                     ? 'Mô hình đang rà soát khoảng cách di chuyển thực tế và điểm lưu trú cuối ngày. Vui lòng đợi thêm giây lát...'
-                    : 'Máy chủ AI phản hồi chậm hơn bình thường (tối đa 65 giây sẽ tự chuyển sang bộ lập lịch dự phòng an toàn).';
+                    : 'Máy chủ AI phản hồi chậm hơn bình thường (quá thời gian chờ sẽ tự chuyển sang bộ lập lịch dự phòng an toàn).';
                 }
                 if (timeoutActions && extra >= 10) timeoutActions.style.display = 'block';
               } else {

@@ -189,7 +189,7 @@ public class AiModelClient {
                 ? selectPromptCandidates(candidates, days)
                 : candidates;
         int maxPredict = maxPredictForDays(days);
-        int numCtx = days <= 1 ? 2048 : (days <= 3 ? 2560 : 3584);
+        int numCtx = numCtxForDays(days);
 
         long t0 = System.currentTimeMillis();
         String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, promptCandidates);
@@ -207,7 +207,7 @@ public class AiModelClient {
 
         AiItineraryPlan bestPlan = firstPlan;
         long elapsedFirstMs = System.currentTimeMillis() - t0;
-        if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 650L)) {
+        if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 400L)) {
             log.info("AI itinerary first pass ({} ms) had {} critical validation issue(s): {}; running 1 self-repair round",
                     elapsedFirstMs, firstErrors.size(), firstErrors);
             String repairPrompt = AiPromptBuilder.buildRepairPrompt(firstErrors);
@@ -434,9 +434,19 @@ public class AiModelClient {
         return false;
     }
 
+    /**
+     * Output token budget for the fine-tuned model. A full day of the trained JSON format takes
+     * about 450 tokens; the old budget (260 + 220 per day) cut 3-day plans in the middle of the JSON,
+     * so every Ollama answer was dropped and the fallback planner ran instead.
+     */
     static int maxPredictForDays(int days) {
         int d = Math.max(1, days);
-        return Math.min(1350, 260 + d * 220);
+        return Math.min(5000, 400 + d * 480);
+    }
+
+    /** Context window: prompt (about 1,500 – 2,000 tokens with the trimmed candidate list) plus the output budget. */
+    static int numCtxForDays(int days) {
+        return Math.min(8192, 2048 + maxPredictForDays(days));
     }
 
     /**
@@ -620,7 +630,18 @@ public class AiModelClient {
                                     chunkCounter[0]++;
                                 }
                                 if (Boolean.TRUE.equals(frame.get("done"))) {
+                                    if ("length".equals(frame.get("done_reason"))) {
+                                        log.warn("Ollama stopped at num_predict={} before the JSON was complete",
+                                                effectivePredict);
+                                    }
                                     break;
+                                }
+                                // The read timeout only limits the gap between two chunks of a stream,
+                                // so the whole answer gets its own deadline (AI_TIMEOUT_SECONDS).
+                                long elapsed = System.currentTimeMillis() - startMs;
+                                if (elapsed > timeoutSeconds * 1000L) {
+                                    throw new AiTimeoutException("Ollama stream exceeded " + timeoutSeconds
+                                            + "s (" + chunkCounter[0] + " chunks received)");
                                 }
                             }
                         }
