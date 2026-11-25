@@ -57,8 +57,10 @@
     .adrail--right { right: 12px; }
     .adrail .adslot { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
     .adrail .adslot img { width: 100%; height: 120px; }
-    body:has(.adrail--left) main, body:has(.adrail--left) footer { padding-left: 170px !important; }
-    body:has(.adrail--right) main, body:has(.adrail--right) footer { padding-right: 170px !important; }
+    /* Both sides are always kept free (even with one banner) so the page stays centred and never shifts sideways;
+       full-width section backgrounds still run edge to edge, only the content column gets narrower. */
+    body:has(.adrails) main .vm-container, body:has(.adrails) footer .vm-container { max-width: min(var(--vm-max, 1440px), calc(100vw - 356px)) !important; }
+    body:has(.adrails) main > .ts, body:has(.adrails) main > .ts ~ .vm-container { max-width: min(1264px, calc(100vw - 356px)) !important; }
   }
 </style>
 </body>

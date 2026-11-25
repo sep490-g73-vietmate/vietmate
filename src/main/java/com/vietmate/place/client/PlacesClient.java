@@ -76,7 +76,20 @@ public class PlacesClient {
         if (response == null || response.results() == null || response.results().isEmpty()) {
             return Optional.empty();
         }
-        PlaceInfo info = toPlaceInfo(response.results().get(0), query);
+        GeocodeResult first = response.results().get(0);
+        PlaceInfo info = toPlaceInfo(first, query);
+        // Reject coarse administrative centroids (city/county/state/country/postcode) when searching a specific POI,
+        // preventing multiple unfound restaurants/sights from collapsing onto the city center (0m) or jumping 80km away.
+        if (first.resultType() != null && info.location() != null) {
+            String rt = first.resultType().trim().toLowerCase(java.util.Locale.ROOT);
+            boolean isCoarseAdmin = rt.equals("city") || rt.equals("county") || rt.equals("state")
+                    || rt.equals("country") || rt.equals("postcode");
+            boolean queryIsCityItself = cityHint != null && query != null
+                    && query.trim().equalsIgnoreCase(cityHint.trim());
+            if (isCoarseAdmin && !queryIsCityItself) {
+                return Optional.of(new PlaceInfo(info.placeId(), info.name(), text, null, info.businessStatus(), info.openingPeriods()));
+            }
+        }
         if (center != null && info.location() != null) {
             double dist = center.haversineKm(info.location());
             if (dist > 110.0) {
@@ -265,6 +278,7 @@ public class PlacesClient {
     @JsonIgnoreProperties(ignoreUnknown = true)
     record GeocodeResult(
             @JsonProperty("place_id") String placeId,
+            @JsonProperty("result_type") String resultType,
             String name,
             @JsonProperty("address_line1") String addressLine1,
             String formatted,

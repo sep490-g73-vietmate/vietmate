@@ -10,12 +10,26 @@ public record AiWalletSummaryView(
         int lifetimeEarned,
         int lifetimeSpent,
         boolean checkedInToday,
+        boolean accountVerified,
         List<UnratedAiTrip> unratedAiTrips,
         List<ReviewablePlace> reviewablePlaces,
         int claimableCommunityCoins,
         int claimableCommunityCount,
         List<TxItem> transactions
 ) {
+    public AiWalletSummaryView(
+            int balance,
+            int lifetimeEarned,
+            int lifetimeSpent,
+            boolean checkedInToday,
+            List<UnratedAiTrip> unratedAiTrips,
+            List<ReviewablePlace> reviewablePlaces,
+            int claimableCommunityCoins,
+            int claimableCommunityCount,
+            List<TxItem> transactions) {
+        this(balance, lifetimeEarned, lifetimeSpent, checkedInToday, false,
+                unratedAiTrips, reviewablePlaces, claimableCommunityCoins, claimableCommunityCount, transactions);
+    }
     public record UnratedAiTrip(
             Long tripId,
             String title,

@@ -155,7 +155,7 @@ class ItineraryControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Hồ Xuân Hương")))
                 .andExpect(content().string(containsString("Xe khách")))
-                .andExpect(content().string(containsString("+ Thêm địa điểm")))
+                .andExpect(content().string(containsString("class=\"vm-add\">Thêm địa điểm</summary>")))
                 .andExpect(content().string(containsString("Mở khóa")));
     }
 
@@ -166,7 +166,7 @@ class ItineraryControllerTest {
         mockMvc.perform(get("/itineraries/10").with(user(EMAIL)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Chỉ chủ chuyến được sửa lịch trình")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("+ Thêm địa điểm"))));
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("class=\"vm-add\">Thêm địa điểm</summary>"))));
     }
 
     @Test

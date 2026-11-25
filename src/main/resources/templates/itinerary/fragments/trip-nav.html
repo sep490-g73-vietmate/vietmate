@@ -84,6 +84,7 @@
 
   <th:block th:if="${h != null}">
   <div class="ts-cover vm-cover" th:classappend="'vm-cover-' + ${h.cover}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${h.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
     <div class="ts-cover__map" th:if="${h.tileUrl != null}" th:style="|background-image: url('@{${h.tileUrl}}')|"></div>
     <div class="ts-top">
       <a th:href="@{/itineraries}">← Chuyến của tôi</a>

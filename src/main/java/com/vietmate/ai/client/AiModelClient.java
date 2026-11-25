@@ -55,7 +55,7 @@ public class AiModelClient {
     public static final String OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
-    public static final int DEFAULT_TIMEOUT_SECONDS = 180;
+    public static final int DEFAULT_TIMEOUT_SECONDS = 65;
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -81,7 +81,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.service-key:}") String serviceKey,
             @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
-            @Value("${vietmate.ai.timeout-seconds:180}") int timeoutSeconds) {
+            @Value("${vietmate.ai.timeout-seconds:65}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
                 openRouterApiKey, openRouterModel,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
@@ -185,12 +185,20 @@ public class AiModelClient {
             return callPythonService(requestText, province, days, budgetVnd, pace, candidates);
         }
 
-        String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, candidates);
-        String firstRaw = chatWithRetry(List.of(new ChatMessage("user", userPrompt)));
+        List<CandidatePlace> promptCandidates = !ollamaUrl.isBlank()
+                ? selectPromptCandidates(candidates, days)
+                : candidates;
+        int maxPredict = maxPredictForDays(days);
+        int numCtx = numCtxForDays(days);
+
+        long t0 = System.currentTimeMillis();
+        String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, promptCandidates);
+        String firstRaw = chatWithRetry(List.of(new ChatMessage("user", userPrompt)), maxPredict, numCtx);
         AiItineraryPlan firstPlan;
         List<String> firstErrors;
         try {
             firstPlan = AiPromptBuilder.parsePlan(firstRaw);
+            firstPlan = AiPromptBuilder.autoNormalizePlan(firstPlan, days, candidates);
             firstErrors = AiPromptBuilder.validatePlan(firstPlan, days, budgetVnd, pace, candidates);
         } catch (Exception e) {
             firstPlan = null;
@@ -198,16 +206,18 @@ public class AiModelClient {
         }
 
         AiItineraryPlan bestPlan = firstPlan;
-        if (!firstErrors.isEmpty()) {
-            log.info("AI itinerary first pass had {} validation issue(s): {}; running 1 self-repair round",
-                    firstErrors.size(), firstErrors);
+        long elapsedFirstMs = System.currentTimeMillis() - t0;
+        if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 400L)) {
+            log.info("AI itinerary first pass ({} ms) had {} critical validation issue(s): {}; running 1 self-repair round",
+                    elapsedFirstMs, firstErrors.size(), firstErrors);
             String repairPrompt = AiPromptBuilder.buildRepairPrompt(firstErrors);
             try {
                 String secondRaw = chatWithRetry(List.of(
                         new ChatMessage("user", userPrompt),
                         new ChatMessage("model", firstRaw),
-                        new ChatMessage("user", repairPrompt)));
+                        new ChatMessage("user", repairPrompt)), maxPredict, Math.max(numCtx, 3072));
                 AiItineraryPlan secondPlan = AiPromptBuilder.parsePlan(secondRaw);
+                secondPlan = AiPromptBuilder.autoNormalizePlan(secondPlan, days, candidates);
                 List<String> secondErrors = AiPromptBuilder.validatePlan(secondPlan, days, budgetVnd, pace, candidates);
                 if (secondPlan != null && (bestPlan == null || secondErrors.size() <= firstErrors.size())) {
                     bestPlan = secondPlan;
@@ -215,6 +225,9 @@ public class AiModelClient {
             } catch (Exception repairEx) {
                 log.warn("AI self-repair round failed ({}), keeping first pass if valid JSON", repairEx.getMessage());
             }
+        } else if (!firstErrors.isEmpty()) {
+            log.info("AI itinerary first pass ({} ms) had {} auto-fixable note(s) ({}); skipping slow 2nd LLM round",
+                    elapsedFirstMs, firstErrors.size(), firstErrors);
         }
 
         if (bestPlan == null || bestPlan.days().isEmpty()) {
@@ -256,7 +269,7 @@ public class AiModelClient {
             throw new AiServiceException("Failed to build alternatives prompt", e);
         }
 
-        String raw = chatWithRetry(List.of(new ChatMessage("user", prompt)));
+        String raw = chatWithRetry(List.of(new ChatMessage("user", prompt)), 450, 2048);
         try {
             String json = AiPromptBuilder.extractJsonObject(raw);
             AlternativesEnvelope env = MAPPER.readValue(json, AlternativesEnvelope.class);
@@ -272,14 +285,18 @@ public class AiModelClient {
     /**
      * Executes one chat completion against Ollama (if configured), OpenRouter (if
      * configured), or Gemini API,
-     * retrying once on failure (MAX_ATTEMPTS = 2, timeout = 60s per attempt).
+     * retrying once on failure (MAX_ATTEMPTS = 2).
      */
     public String chatWithRetry(List<ChatMessage> messages) {
+        return chatWithRetry(messages, 1400, 4096);
+    }
+
+    public String chatWithRetry(List<ChatMessage> messages, int maxPredictTokens, int numCtx) {
         if (!ollamaUrl.isBlank()) {
             AiServiceException lastException = null;
             for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
                 try {
-                    return callOllama(messages);
+                    return callOllama(messages, maxPredictTokens, numCtx);
                 } catch (AiTimeoutException te) {
                     log.warn("Ollama call timed out after {}s on attempt {}/{}: {}",
                             timeoutSeconds, attempt, MAX_ATTEMPTS, te.getMessage());
@@ -417,42 +434,229 @@ public class AiModelClient {
         return false;
     }
 
+    /**
+     * Output token budget for the fine-tuned model. A full day of the trained JSON format takes
+     * about 450 tokens; the old budget (260 + 220 per day) cut 3-day plans in the middle of the JSON,
+     * so every Ollama answer was dropped and the fallback planner ran instead.
+     */
+    static int maxPredictForDays(int days) {
+        int d = Math.max(1, days);
+        return Math.min(5000, 400 + d * 480);
+    }
+
+    /** Context window: prompt (about 1,500 – 2,000 tokens with the trimmed candidate list) plus the output budget. */
+    static int numCtxForDays(int days) {
+        return Math.min(8192, 2048 + maxPredictForDays(days));
+    }
+
+    /**
+     * Trims the candidate pool passed to a local/Colab 7B GGUF model so prompt prefill
+     * and KV-cache attention stay fast on Tesla T4 while keeping a balanced sight + restaurant + hotel mix.
+     */
+    static List<CandidatePlace> selectPromptCandidates(List<CandidatePlace> candidates, int days) {
+        if (candidates == null) {
+            return List.of();
+        }
+        int target = Math.min(candidates.size(), Math.max(10, Math.max(1, days) * 4 + 3));
+        if (candidates.size() <= target) {
+            return candidates;
+        }
+        int hotelQuota = candidates.stream().anyMatch(c -> "HOTEL".equalsIgnoreCase(c.placeTypeCode())) ? Math.min(2, Math.max(1, days / 2)) : 0;
+        int foodQuota = Math.max(3, (target - hotelQuota) / 3);
+        int sightQuota = Math.max(4, target - foodQuota - hotelQuota);
+        List<CandidatePlace> sights = new ArrayList<>();
+        List<CandidatePlace> foods = new ArrayList<>();
+        List<CandidatePlace> hotels = new ArrayList<>();
+        List<CandidatePlace> overflow = new ArrayList<>();
+        for (CandidatePlace c : candidates) {
+            if ("HOTEL".equalsIgnoreCase(c.placeTypeCode()) || "LODGING".equalsIgnoreCase(c.placeTypeCode())) {
+                if (hotels.size() < hotelQuota) {
+                    hotels.add(c);
+                } else {
+                    overflow.add(c);
+                }
+            } else if (c.isRestaurant()) {
+                if (foods.size() < foodQuota) {
+                    foods.add(c);
+                } else {
+                    overflow.add(c);
+                }
+            } else {
+                if (sights.size() < sightQuota) {
+                    sights.add(c);
+                } else {
+                    overflow.add(c);
+                }
+            }
+        }
+        List<CandidatePlace> selected = new ArrayList<>(target);
+        selected.addAll(sights);
+        selected.addAll(foods);
+        selected.addAll(hotels);
+        for (CandidatePlace extra : overflow) {
+            if (selected.size() >= target) {
+                break;
+            }
+            selected.add(extra);
+        }
+        return selected;
+    }
+
+    /**
+     * Determines whether validation findings justify a second full LLM round.
+     * Note: time-window / overlap / duplicate-visit / cost arithmetic issues are deterministically fixed in Java
+     * (< 1 ms) by {@link AiPromptBuilder#autoNormalizePlan} and {@code AiItineraryServiceImpl}, so a slow 2nd LLM pass
+     * is ONLY triggered when JSON is broken, days are missing, or an activity references an invented ungrounded place.
+     */
+    static boolean requiresSelfRepair(
+            AiItineraryPlan plan,
+            List<String> errors,
+            List<CandidatePlace> candidates) {
+        if (plan == null || plan.days() == null || plan.days().isEmpty()) {
+            return true;
+        }
+        if (errors == null || errors.isEmpty()) {
+            return false;
+        }
+        java.util.Set<String> knownNames = new java.util.HashSet<>();
+        if (candidates != null) {
+            for (CandidatePlace c : candidates) {
+                if (c.name() != null) {
+                    knownNames.add(c.name().trim().toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+        }
+        // Check if any activity has an ungrounded place that cannot even be matched by canonical name
+        for (AiItineraryPlan.PlanDay d : plan.days()) {
+            if (d.activities() == null || d.activities().isEmpty()) {
+                return true;
+            }
+            for (AiItineraryPlan.PlanActivity a : d.activities()) {
+                boolean idMatch = candidates != null && candidates.stream()
+                        .anyMatch(c -> c.placeId() != null && c.placeId().equals(a.placeId()));
+                boolean nameMatch = a.placeName() != null
+                        && knownNames.contains(a.placeName().trim().toLowerCase(java.util.Locale.ROOT));
+                if (!idMatch && !nameMatch) {
+                    return true;
+                }
+            }
+        }
+        for (String err : errors) {
+            if (err.startsWith("json:")
+                    || err.equals("missing days")
+                    || err.startsWith("days: expected")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @SuppressWarnings("unchecked")
-    private String callOllama(List<ChatMessage> messages) {
+    private String callOllama(List<ChatMessage> messages, int maxPredictTokens, int numCtx) {
         List<Map<String, String>> ollamaMsgs = new ArrayList<>();
         ollamaMsgs.add(Map.of("role", "system", "content", AiPromptBuilder.SYSTEM_PROMPT));
         for (ChatMessage m : messages) {
             String role = "model".equalsIgnoreCase(m.role()) ? "assistant" : m.role();
             ollamaMsgs.add(Map.of("role", role, "content", m.text()));
         }
+        int effectivePredict = maxPredictTokens > 0 ? maxPredictTokens : 1400;
+        int effectiveCtx = numCtx > 0 ? numCtx : 4096;
         Map<String, Object> body = Map.of(
                 "model", ollamaModel,
                 "messages", ollamaMsgs,
-                "stream", false,
+                "stream", true,
                 "format", "json",
-                "keep_alive", "30m",
+                "keep_alive", "24h",
                 "options", Map.of(
                         "temperature", 0.2,
-                        "num_ctx", 4096,
-                        "num_predict", 1800));
+                        "num_ctx", effectiveCtx,
+                        "num_predict", effectivePredict));
+
+        long startMs = System.currentTimeMillis();
+        log.info("Calling Ollama model '{}' at {}/api/chat (stream=true, num_ctx={}, num_predict={}, timeout={}s)",
+                ollamaModel, ollamaUrl, effectiveCtx, effectivePredict, timeoutSeconds);
         try {
-            Map<String, Object> res = restClient.post()
+            int[] chunkCounter = new int[]{0};
+            String content = restClient.post()
                     .uri(ollamaUrl + "/api/chat")
                     .contentType(MediaType.APPLICATION_JSON)
+                    .accept(MediaType.APPLICATION_NDJSON, MediaType.APPLICATION_JSON)
                     .header("User-Agent", "VietMate-AI/1.0")
                     .header("ngrok-skip-browser-warning", "true")
                     .body(body)
-                    .retrieve()
-                    .body(new org.springframework.core.ParameterizedTypeReference<Map<String, Object>>() {
+                    .exchange((request, response) -> {
+                        int status = response.getStatusCode().value();
+                        if (status == 408 || status == 504 || status == 524) {
+                            throw new AiTimeoutException(
+                                    "Ollama gateway timed out (HTTP " + status + ") after "
+                                            + ((System.currentTimeMillis() - startMs) / 1000) + "s");
+                        }
+                        if (response.getStatusCode().isError()) {
+                            String errBody = "";
+                            try (var errStream = response.getBody()) {
+                                if (errStream != null) {
+                                    errBody = new String(errStream.readAllBytes(),
+                                            java.nio.charset.StandardCharsets.UTF_8).trim();
+                                }
+                            } catch (Exception ignored) {
+                            }
+                            throw new AiServiceException("Ollama returned HTTP " + status
+                                    + (errBody.isEmpty() ? "" : ": " + errBody));
+                        }
+                        StringBuilder sb = new StringBuilder();
+                        try (var reader = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(response.getBody(),
+                                        java.nio.charset.StandardCharsets.UTF_8))) {
+                            String line;
+                            while ((line = reader.readLine()) != null) {
+                                String trimmed = line.trim();
+                                if (trimmed.isEmpty()) {
+                                    continue;
+                                }
+                                Map<String, Object> frame = MAPPER.readValue(
+                                        trimmed, new TypeReference<Map<String, Object>>() {
+                                        });
+                                if (frame.get("error") != null) {
+                                    throw new AiServiceException("Ollama error: " + frame.get("error"));
+                                }
+                                if (frame.get("message") instanceof Map<?, ?> msgMap) {
+                                    Object piece = msgMap.get("content");
+                                    if (piece != null) {
+                                        sb.append(piece);
+                                        chunkCounter[0]++;
+                                    }
+                                } else if (frame.get("response") != null) {
+                                    sb.append(frame.get("response"));
+                                    chunkCounter[0]++;
+                                }
+                                if (Boolean.TRUE.equals(frame.get("done"))) {
+                                    if ("length".equals(frame.get("done_reason"))) {
+                                        log.warn("Ollama stopped at num_predict={} before the JSON was complete",
+                                                effectivePredict);
+                                    }
+                                    break;
+                                }
+                                // The read timeout only limits the gap between two chunks of a stream,
+                                // so the whole answer gets its own deadline (AI_TIMEOUT_SECONDS).
+                                long elapsed = System.currentTimeMillis() - startMs;
+                                if (elapsed > timeoutSeconds * 1000L) {
+                                    throw new AiTimeoutException("Ollama stream exceeded " + timeoutSeconds
+                                            + "s (" + chunkCounter[0] + " chunks received)");
+                                }
+                            }
+                        }
+                        return sb.toString();
                     });
-            if (res == null || !(res.get("message") instanceof Map<?, ?> msgMap)) {
-                throw new AiServiceException("Empty response from Ollama model " + ollamaModel);
-            }
-            Object content = msgMap.get("content");
-            if (content == null || content.toString().isBlank()) {
+
+            if (content == null || content.isBlank()) {
                 throw new AiServiceException("Blank content from Ollama model " + ollamaModel);
             }
-            return content.toString();
+            long elapsedMs = System.currentTimeMillis() - startMs;
+            log.info("Ollama model '{}' responded in {} ms ({} chars across {} stream chunk(s))",
+                    ollamaModel, elapsedMs, content.length(), chunkCounter[0]);
+            return content;
+        } catch (AiServiceException e) {
+            throw e;
         } catch (RestClientException e) {
             if (isSocketTimeout(e)) {
                 throw new AiTimeoutException("Ollama call timed out after " + timeoutSeconds + "s: " + e.getMessage(),
@@ -485,8 +689,8 @@ public class AiModelClient {
             Map<String, Object> body = Map.of(
                     "model", modelName,
                     "messages", oaMsgs,
-                    "temperature", 0.4,
-                    "max_tokens", 3000,
+                    "temperature", 0.25,
+                    "max_tokens", 1600,
                     "response_format", Map.of("type", "json_object"));
             try {
                 Map<String, Object> res = restClient.post()

@@ -138,6 +138,27 @@
           <small style="font-size: 12px; font-weight: 500; color: #64748b;">Đóng góp dữ liệu thực tế cho AI</small>
         </h2>
 
+        <!-- 0. Account Identity Verification Bonus (+30 Xu) -->
+        <div class="ac-task" style="margin-bottom: 16px; border-color: #bfdbfe; background: #eff6ff;">
+          <div class="ac-task__row">
+            <div>
+              <strong style="font-size: 14px; color: #1e3a8a;">🪪 Xác minh danh tính tài khoản (CCCD)</strong>
+              <div style="font-size: 12.5px; color: #334155;" th:unless="${wallet.accountVerified}">
+                Hoàn tất xác minh CCCD và được quản trị viên duyệt sẽ được cộng ngay <b>+30 Xu AI</b>.
+              </div>
+              <div style="font-size: 12.5px; color: #15803d;" th:if="${wallet.accountVerified}">
+                Tài khoản đã xác minh danh tính — đã nhận thưởng <b>+30 Xu AI</b>.
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="ac-reward-pill" th:unless="${wallet.accountVerified}">+30 Xu</span>
+              <a class="vm-btn vm-btn--primary vm-btn--sm" th:unless="${wallet.accountVerified}"
+                 th:href="@{/id-verifications}">Xác minh ngay →</a>
+              <span class="ac-amt-plus" th:if="${wallet.accountVerified}">✓ Đã nhận +30 Xu</span>
+            </div>
+          </div>
+        </div>
+
         <!-- A. Unrated AI Trips -->
         <div style="margin-bottom: 16px;">
           <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px;">1. Chấm điểm lịch trình do AI tạo (+5 Xu / chuyến)</div>
@@ -242,7 +263,8 @@
 
         <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Cách nhận thêm Xu miễn phí</div>
         <ul class="ac-price-list">
-          <li><span>Mở ví lần đầu</span><span class="ac-reward-pill">+30 Xu</span></li>
+          <li><span>Đăng nhập / mở ví lần đầu</span><span class="ac-reward-pill">+15 Xu</span></li>
+          <li><span>Xác minh tài khoản thành công</span><span class="ac-reward-pill">+30 Xu</span></li>
           <li><span>Điểm danh mỗi ngày</span><span class="ac-reward-pill">+2 Xu</span></li>
           <li><span>Chấm điểm lịch trình AI</span><span class="ac-reward-pill">+5 Xu</span></li>
           <li><span>Review địa điểm chuyến đã đi</span><span class="ac-reward-pill">+5 ~ +8 Xu</span></li>

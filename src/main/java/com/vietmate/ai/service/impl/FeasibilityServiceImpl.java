@@ -62,7 +62,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             "nhà hàng|quán ăn|ẩm thực|ăn sáng|ăn trưa|ăn tối|bữa sáng|bữa trưa|bữa tối|bún|phở|cơm|lẩu|nướng|bánh mì|hải sản|đặc sản|quán nhậu",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern REST_KEYWORDS = Pattern.compile(
-            "nghỉ ngơi|khách sạn|homestay|resort|check-in khách sạn|nhận phòng|trả phòng",
+            "nghỉ ngơi|nghỉ đêm|nhà nghỉ|khách sạn|homestay|resort|lưu trú|check-in khách sạn|nhận phòng|trả phòng|khởi hành ngày mới",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -320,13 +320,20 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         return MEAL_KEYWORDS.matcher(text).find();
     }
 
-    static boolean isRestActivity(Activity a, Place cachedPlace) {
+    public static boolean isRestActivity(Activity a, Place cachedPlace) {
+        if (a == null) {
+            return false;
+        }
         if (cachedPlace != null && ("HOTEL".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "LODGING".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
         }
+        if (StringUtils.hasText(a.getPlaceId()) && a.getPlaceId().startsWith("stay_")) {
+            return true;
+        }
         String text = ((a.getPlaceName() == null ? "" : a.getPlaceName()) + " "
-                + (a.getDetails() == null ? "" : a.getDetails()));
+                + (a.getDetails() == null ? "" : a.getDetails()) + " "
+                + (a.getReason() == null ? "" : a.getReason()));
         return REST_KEYWORDS.matcher(text).find();
     }
 

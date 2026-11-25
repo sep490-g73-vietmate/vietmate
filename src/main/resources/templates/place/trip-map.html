@@ -23,7 +23,6 @@
         <p class="pl-sub"><span th:text="${map.title}">Đà Lạt</span> · <span th:text="${map.destination}">Đà Lạt</span></p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a class="vm-btn vm-btn--outline" th:href="@{/itineraries/{id}/route(id=${map.tripId})}">Xem lộ trình &amp; thời gian di chuyển</a>
         <a class="vm-btn vm-btn--ghost" th:href="@{/places(tripId=${map.tripId},q=${map.destination})}">Tìm địa điểm</a>
       </div>
     </div>

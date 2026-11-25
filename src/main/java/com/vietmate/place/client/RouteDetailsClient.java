@@ -110,33 +110,56 @@ public class RouteDetailsClient {
             return Optional.empty();
         }
         int distanceMeters = f.properties().distance() == null ? 0 : (int) Math.round(f.properties().distance());
-        int durationMinutes = f.properties().time() == null ? 0 : RoutesClient.secondsToMinutes(f.properties().time());
-        if (distanceMeters <= 0 && durationMinutes <= 0) {
+        int rawMinutes = f.properties().time() == null ? 0 : RoutesClient.secondsToMinutes(f.properties().time());
+        if (distanceMeters <= 0 && rawMinutes <= 0) {
             return Optional.empty();
         }
+        int calibratedMinutes = calibrateVietnamDurationMinutes(distanceMeters, rawMinutes, mode);
         String encodedPolyline = f.properties().encodedPolyline() != null
                 ? f.properties().encodedPolyline()
                 : encodeGeometry(f.geometry());
-        return Optional.of(new RouteInfo(distanceMeters, Math.max(1, durationMinutes), encodedPolyline, mode));
+        return Optional.of(new RouteInfo(distanceMeters, calibratedMinutes, encodedPolyline, mode));
     }
 
-    static RouteInfo estimateRoute(LatLng from, LatLng to, TravelMode mode) {
+    /**
+     * Adjusts idealized free-flow OSRM duration to realistic Vietnam travel conditions
+     * (urban intersections, tourist parking/entry buffer, and realistic minimum short-hop times).
+     */
+    public static int calibrateVietnamDurationMinutes(int distanceMeters, int rawMinutes, TravelMode mode) {
+        if (mode == TravelMode.WALK) {
+            return Math.max(2, rawMinutes);
+        }
+        int base = Math.max(1, rawMinutes);
+        if (distanceMeters < 400) {
+            return Math.max(2, base);
+        }
+        if (distanceMeters < 1500) {
+            return Math.max(4, (int) Math.ceil(base * 1.15) + 1);
+        }
+        int buffered = (int) Math.ceil(base * 1.22) + 3;
+        // Sanity floor: in Vietnam cities/roads, average effective door-to-door speed rarely exceeds ~42 km/h
+        int realisticFloor = (int) Math.ceil((distanceMeters / 1000.0) / 42.0 * 60.0);
+        return Math.max(buffered, realisticFloor);
+    }
+
+    public static RouteInfo estimateRoute(LatLng from, LatLng to, TravelMode mode) {
         double straightKm = from.haversineKm(to);
-        int estimatedRoadMeters = Math.max(150, (int) Math.round(straightKm * 1250.0));
+        int estimatedRoadMeters = Math.max(200, (int) Math.round(straightKm * 1350.0));
         int durationMinutes = estimateDurationMinutes(estimatedRoadMeters, mode);
         String encodedPolyline = encodePolyline(List.of(from, to));
         return new RouteInfo(estimatedRoadMeters, durationMinutes, encodedPolyline, mode);
     }
 
     private static int estimateDurationMinutes(int distanceMeters, TravelMode mode) {
-        double km = Math.max(0.1, distanceMeters / 1000.0);
+        double km = Math.max(0.15, distanceMeters / 1000.0);
         double speedKmh = switch (mode == null ? TravelMode.DRIVE : mode) {
-            case DRIVE -> 38.0;
-            case TWO_WHEELER -> 32.0;
-            case TRANSIT -> 25.0;
-            case WALK -> 4.8;
+            case DRIVE -> 28.0;
+            case TWO_WHEELER -> 25.0;
+            case TRANSIT -> 20.0;
+            case WALK -> 4.5;
         };
-        return Math.max(1, (int) Math.round((km / speedKmh) * 60.0));
+        int extraBuffer = (mode == TravelMode.WALK || distanceMeters < 1200) ? 1 : 3;
+        return Math.max(2, (int) Math.ceil((km / speedKmh) * 60.0) + extraBuffer);
     }
 
     /**

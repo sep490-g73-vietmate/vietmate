@@ -62,18 +62,19 @@ class IdVerificationControllerTest {
     @Test
     void submittingShowsMsg36() throws Exception {
         MockMultipartFile card = new MockMultipartFile("idCard", "cccd.jpg", "image/jpeg", new byte[]{1});
+        MockMultipartFile back = new MockMultipartFile("idCardBack", "cccd-sau.jpg", "image/jpeg", new byte[]{1});
         MockMultipartFile face = new MockMultipartFile("portrait", "face.jpg", "image/jpeg", new byte[]{1});
 
-        mockMvc.perform(multipart("/id-verifications").file(card).file(face).with(user(TRAVELER)).with(csrf()))
+        mockMvc.perform(multipart("/id-verifications").file(card).file(back).file(face).with(user(TRAVELER)).with(csrf()))
                 .andExpect(redirectedUrl("/id-verifications"))
                 .andExpect(flash().attribute("successMessage", IdVerificationController.MSG36));
-        verify(verificationService).submit(eq(5L), any(), any());
+        verify(verificationService).submit(eq(5L), any(), any(), any());
     }
 
     @Test
     void brokenRuleComesBackAsAMessage() throws Exception {
-        doThrow(new VerificationRuleException("Vui lòng tải lên ảnh JPG hoặc PNG cho cả CCCD và ảnh chân dung."))
-                .when(verificationService).submit(eq(5L), any(), any());
+        doThrow(new VerificationRuleException("Vui lòng tải lên ảnh JPG hoặc PNG cho mặt trước, mặt sau CCCD và ảnh chân dung."))
+                .when(verificationService).submit(eq(5L), any(), any(), any());
 
         mockMvc.perform(multipart("/id-verifications").with(user(TRAVELER)).with(csrf()))
                 .andExpect(redirectedUrl("/id-verifications"))

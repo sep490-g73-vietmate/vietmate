@@ -83,4 +83,17 @@ public class AiCoinRewardQuery {
     private static int dayCount(Object value) {
         return value instanceof Number n ? n.intValue() : 1;
     }
+
+    /** Verified account (users.is_verified) or an approved ID verification (UC017) – BR-37 bonus. */
+    public boolean isAccountVerified(Long userId) {
+        Integer verified = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE id = ? AND is_verified = TRUE", Integer.class, userId);
+        if (verified != null && verified > 0) {
+            return true;
+        }
+        Integer approved = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM id_verifications WHERE user_id = ? AND status = 'APPROVED'",
+                Integer.class, userId);
+        return approved != null && approved > 0;
+    }
 }

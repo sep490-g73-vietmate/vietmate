@@ -106,7 +106,7 @@
 
             <!-- Add to itinerary panel (UC031 / SCR-14) -->
             <details class="pl-add" th:if="${editableTrips != null and !#lists.isEmpty(editableTrips)}">
-              <summary>+ Thêm vào lịch trình</summary>
+              <summary class="vm-add">Thêm vào lịch trình</summary>
               <form class="pl-add__grid" th:action="@{/places/add-to-itinerary}" method="post">
                 <input type="hidden" name="placeId" th:value="${p.placeId}">
                 <input type="hidden" name="placeName" th:value="${p.name}">
@@ -173,6 +173,31 @@
     }
   }
   document.querySelectorAll('.js-day-select').forEach(s => syncTripId(s));
+
+  document.querySelectorAll('form[action$="/places/add-to-itinerary"]').forEach(form => {
+    const st = form.querySelector('input[name="startTime"]');
+    const et = form.querySelector('input[name="endTime"]');
+    const btn = form.querySelector('button[type="submit"]');
+    if (!st || !et || !btn) return;
+    const warn = document.createElement('div');
+    warn.className = 'pl-add__wide';
+    warn.style.cssText = 'color:#dc2626;font-size:12px;font-weight:600;display:none;margin-top:-4px;';
+    warn.textContent = '⚠️ Giờ kết thúc phải sau giờ bắt đầu.';
+    et.parentElement.insertAdjacentElement('afterend', warn);
+    function check() {
+      const bad = st.value && et.value && et.value <= st.value;
+      warn.style.display = bad ? 'block' : 'none';
+      st.style.borderColor = bad ? '#dc2626' : '';
+      et.style.borderColor = bad ? '#dc2626' : '';
+      btn.disabled = !!bad;
+      return !bad;
+    }
+    st.addEventListener('input', check);
+    st.addEventListener('change', check);
+    et.addEventListener('input', check);
+    et.addEventListener('change', check);
+    form.addEventListener('submit', e => { if (!check()) e.preventDefault(); });
+  });
 
   document.getElementById('near-me').addEventListener('click', () => {
     if (!navigator.geolocation) { alert('Trình duyệt không hỗ trợ định vị.'); return; }

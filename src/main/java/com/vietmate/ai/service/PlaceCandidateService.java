@@ -82,11 +82,22 @@ public class PlaceCandidateService {
         Map<String, CandidatePlace> foods = new LinkedHashMap<>();
         Set<String> seenNames = new HashSet<>();
 
-        // 1. Qdrant semantic + hybrid search via PlaceEmbeddingService
+        // 1. Qdrant semantic + hybrid search via PlaceEmbeddingService (sight + restaurant queries run in parallel)
         try {
-            List<PlaceSearchResult> semanticSights = embeddingService.search(searchQuery, destination, k * 2);
-            Map<Long, DbPlaceMeta> metaById = loadDbMetaByIds(
-                    semanticSights.stream().map(PlaceSearchResult::placeId).toList());
+            var sightFuture = java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> embeddingService.search(searchQuery, destination, k * 2));
+            String foodQuery = "nhà hàng quán ăn ẩm thực đặc sản " + destination;
+            var foodFuture = java.util.concurrent.CompletableFuture.supplyAsync(
+                    () -> embeddingService.search(foodQuery, destination, restaurantTarget * 3));
+
+            List<PlaceSearchResult> semanticSights = sightFuture.join();
+            List<PlaceSearchResult> semanticFoods = foodFuture.join();
+
+            List<Long> allHitIds = new ArrayList<>(semanticSights.size() + semanticFoods.size());
+            semanticSights.forEach(h -> allHitIds.add(h.placeId()));
+            semanticFoods.forEach(h -> allHitIds.add(h.placeId()));
+            Map<Long, DbPlaceMeta> metaById = loadDbMetaByIds(allHitIds);
+
             for (PlaceSearchResult hit : semanticSights) {
                 CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
                 if (isExcluded(cp, excluded, seenNames)
@@ -105,12 +116,8 @@ public class PlaceCandidateService {
             }
 
             if (foods.size() < restaurantTarget) {
-                String foodQuery = "nhà hàng quán ăn ẩm thực đặc sản " + destination;
-                List<PlaceSearchResult> semanticFoods = embeddingService.search(foodQuery, destination, restaurantTarget * 3);
-                Map<Long, DbPlaceMeta> foodMeta = loadDbMetaByIds(
-                        semanticFoods.stream().map(PlaceSearchResult::placeId).toList());
                 for (PlaceSearchResult hit : semanticFoods) {
-                    CandidatePlace cp = fromSearchResult(hit, foodMeta.get(hit.placeId()));
+                    CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
                     if (!isExcluded(cp, excluded, seenNames)
                             && isValidTourismCandidate(cp, allowedProvinceTokens, subRegionKeywords, destCenter)
                             && cp.isRestaurant() && foods.size() < restaurantTarget) {
@@ -307,6 +314,81 @@ public class PlaceCandidateService {
             pool.sort(Comparator.comparingDouble(cp -> distanceKmOrDefault(finalNear, cp, 50.0)));
         }
         return pool.size() <= max ? pool : pool.subList(0, max);
+    }
+
+    /**
+     * Finds a real hotel / guest-house / homestay near the end-of-day anchor activity (within 15 km),
+     * falling back to an area-grounded lodging stop so every multi-day trip ends Day d at an accommodation
+     * and starts Day d+1 from that exact overnight stop without needing to retrain the QLoRA model.
+     */
+    public CandidatePlace findNearbyLodging(
+            String destination,
+            LatLng anchor,
+            String areaHint,
+            int dayNumber,
+            Set<String> excludePlaceIds) {
+
+        Set<String> excluded = excludePlaceIds == null ? Set.of() : excludePlaceIds;
+        Set<String> seenNames = new HashSet<>();
+        LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
+        Set<String> allowedProv = allowedProvinceTokens(destination);
+        String cleanArea = StringUtils.hasText(areaHint) ? areaHint.trim() : "";
+
+        // Live Geoapify lodging search around the final evening activity of the day. The plain
+        // "khách sạn <destination>" query is the one the place search page answers well; the area words of the
+        // address ("Thành phố …", "Phường …") made the category search miss and return the city instead.
+        Double lat = anchor != null ? anchor.latitude() : (destCenter != null ? destCenter.latitude() : null);
+        Double lng = anchor != null ? anchor.longitude() : (destCenter != null ? destCenter.longitude() : null);
+        for (String q : List.of("khách sạn " + destination, "nhà nghỉ homestay " + destination)) {
+            try {
+                List<PlaceSummary> hits = placeSearchClient.search(
+                        new PlaceSearchForm(truncateQuery(q), "lodging", null, null, lat, lng));
+                List<CandidatePlace> valid = new ArrayList<>();
+                for (PlaceSummary ps : hits) {
+                    if (ps == null || ps.location() == null
+                            || PlanQualityGuard.isAdministrativeName(ps.name(), destination)
+                            || PlanQualityGuard.isGenericStay(ps.name())
+                            || !isLodgingHit(ps)) {
+                        continue;   // a city / ward result or a non-lodging place is never an overnight stop
+                    }
+                    CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
+                    CandidatePlace cp = new CandidatePlace(
+                            raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
+                            raw.province(), raw.address(), raw.description(), "00:00-23:59",
+                            raw.latitude(), raw.longitude(), BigDecimal.ZERO, raw.rating());
+                    if (isExcluded(cp, excluded, seenNames)
+                            || !isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
+                        continue;
+                    }
+                    if (anchor != null && cp.latitude() != null && cp.longitude() != null) {
+                        double dKm = anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
+                        if (dKm > 15.0) {
+                            continue;
+                        }
+                    }
+                    valid.add(cp);
+                    seenNames.add(normName(cp.name()));
+                }
+                if (!valid.isEmpty()) {
+                    if (anchor != null) {
+                        valid.sort(Comparator.comparingDouble(cp -> distanceKmOrDefault(anchor, cp, 20.0)));
+                    }
+                    return valid.get(0);
+                }
+            } catch (Exception e) {
+                log.info("Lodging lookup '{}' failed for day {}: {}", q, dayNumber, e.getMessage());
+            }
+        }
+        log.info("No real lodging found near day {} of '{}' (area '{}')", dayNumber, destination, cleanArea);
+        // No invented hotel: the caller adds an honest "choose your own hotel" stop without coordinates.
+        return null;
+    }
+
+    /** A lodging result: Geoapify accommodation label, or a lodging word in the name. */
+    private static boolean isLodgingHit(PlaceSummary ps) {
+        String t = PlanQualityGuard.plain(ps.type());
+        return t.contains("khach san") || t.contains("nha nghi") || t.contains("homestay")
+                || PlanQualityGuard.looksLikeLodging(null, ps.name());
     }
 
     private static double distanceKmOrDefault(LatLng origin, CandidatePlace cp, double fallbackKm) {

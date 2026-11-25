@@ -35,7 +35,7 @@ public class IdVerificationServiceImpl implements IdVerificationService {
     public static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
     static final int MAX_REASON_LENGTH = 500;
 
-    static final String MSG37 = "Vui lòng tải lên ảnh JPG hoặc PNG cho cả CCCD và ảnh chân dung.";
+    static final String MSG37 = "Vui lòng tải lên ảnh JPG hoặc PNG cho mặt trước, mặt sau CCCD và ảnh chân dung.";
     static final String MSG38 = "Tài khoản của bạn đã được xác minh hoặc yêu cầu đang được xem xét.";
 
     private static final Map<String, String> PHOTO_TYPES = Map.of(
@@ -65,16 +65,18 @@ public class IdVerificationServiceImpl implements IdVerificationService {
 
     @Override
     @Transactional
-    public void submit(Long userId, MultipartFile idCard, MultipartFile portrait) {
+    public void submit(Long userId, MultipartFile idCard, MultipartFile idCardBack, MultipartFile portrait) {
         User user = user(userId);
         if (user.isVerified() || verificationRepository.existsByUserIdAndStatus(userId, VerificationStatus.PENDING)) {
             throw new VerificationRuleException(MSG38);
         }
         checkPhoto(idCard);
+        checkPhoto(idCardBack);
         checkPhoto(portrait);
         IdVerification v = new IdVerification();
         v.setUserId(userId);
         v.setIdCardImagePath(photoStore.save(idCard));
+        v.setIdCardBackImagePath(photoStore.save(idCardBack));
         v.setPortraitImagePath(photoStore.save(portrait));
         verificationRepository.save(v);
     }
@@ -97,7 +99,11 @@ public class IdVerificationServiceImpl implements IdVerificationService {
     @Transactional(readOnly = true)
     public IdPhoto photo(Long verificationId, IdPhotoKind kind) {
         IdVerification v = load(verificationId);
-        String path = kind == IdPhotoKind.ID_CARD ? v.getIdCardImagePath() : v.getPortraitImagePath();
+        String path = switch (kind) {
+            case ID_CARD -> v.getIdCardImagePath();
+            case ID_CARD_BACK -> v.getIdCardBackImagePath();
+            case PORTRAIT -> v.getPortraitImagePath();
+        };
         if (path == null) {
             throw new NoSuchElementException("The " + kind + " photo of request " + verificationId + " was deleted");
         }
@@ -152,6 +158,8 @@ public class IdVerificationServiceImpl implements IdVerificationService {
         try {
             photoStore.delete(v.getIdCardImagePath());
             v.setIdCardImagePath(null);
+            photoStore.delete(v.getIdCardBackImagePath());
+            v.setIdCardBackImagePath(null);
             photoStore.delete(v.getPortraitImagePath());
             v.setPortraitImagePath(null);
         } catch (UncheckedIOException | FileStorageException e) {
@@ -178,7 +186,8 @@ public class IdVerificationServiceImpl implements IdVerificationService {
 
     private IdVerificationItem item(IdVerification v) {
         User u = user(v.getUserId());
-        boolean hasPhotos = v.getIdCardImagePath() != null && v.getPortraitImagePath() != null;
+        boolean hasPhotos = v.getIdCardImagePath() != null && v.getIdCardBackImagePath() != null
+                && v.getPortraitImagePath() != null;
         return new IdVerificationItem(v.getId(), u.getId(), u.getFullName(), u.getUsername(), u.getEmail(),
                 v.getCreatedAt(), v.getStatus(), hasPhotos, v.getRejectReason());
     }

@@ -2548,3 +2548,24 @@ input[type="file"]::file-selector-button:hover { background: #e0e7ff; }
 /* Header menu stays on one line on small laptops (about 1000 – 1200 px wide). */
 .vm-nav a { white-space: nowrap; }
 @media (max-width: 1200px) { .vm-nav { gap: 2px; } .vm-nav a { padding: 8px 10px; font-size: 14px; } }
+
+/* UI round 4 (Bắc 25/11): a real photo of the destination over the gradient cover; the gradient stays when no photo is found. */
+.vm-cover > .vm-cover__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity .4s ease; }
+.vm-cover.has-photo > .vm-cover__photo { opacity: 1; }
+.vm-cover.has-photo::before { display: none; }
+.vm-cover.has-photo::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(15, 23, 42, .12) 0%, rgba(15, 23, 42, .18) 45%, rgba(15, 23, 42, .66) 100%); }
+.vm-cover.has-photo > :not(.vm-cover__photo):not(.ts-cover__map) { position: relative; z-index: 1; }
+.vm-cover.has-photo > .ts-cover__map { display: none; }
+
+/* UI round 4: "Thêm …" toggles (details > summary) as one friendly pill instead of a bare "▸ + Thêm" line. */
+details > summary.vm-add { list-style: none; display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 10px; border-radius: 999px;
+  border: 1.5px dashed #a5b4fc; background: #f5f7ff; color: var(--vm-primary, #2563eb); font-weight: 700; font-size: 14px; cursor: pointer;
+  user-select: none; transition: background .2s, border-color .2s, box-shadow .2s; }
+details > summary.vm-add::-webkit-details-marker { display: none; }
+details > summary.vm-add::marker { content: ""; }
+details > summary.vm-add::before { content: "+"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; font-size: 18px; font-weight: 700; line-height: 1; transition: transform .25s; }
+details > summary.vm-add:hover { border-color: #6366f1; background: #eef2ff; box-shadow: 0 6px 16px rgba(99, 102, 241, .15); }
+details[open] > summary.vm-add { border-style: solid; background: #eef2ff; margin-bottom: 12px; }
+details[open] > summary.vm-add::before { transform: rotate(45deg); }

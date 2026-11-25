@@ -226,7 +226,8 @@ CREATE TABLE user_settings (
 CREATE TABLE id_verifications (
   id                  BIGINT       NOT NULL AUTO_INCREMENT,
   user_id             BIGINT       NOT NULL,
-  id_card_image_path  VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_image_path  VARCHAR(255) NULL COMMENT 'Front side of the ID card; private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_back_image_path VARCHAR(255) NULL COMMENT 'Back side of the ID card (UC017); private folder; set to NULL after the photo is deleted (BR-17)',
   portrait_image_path VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
   status              VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'Submitted in UC017; decided in UC124 / UC125',
   reviewed_by         BIGINT       NULL COMMENT 'Admin who decided',
@@ -458,7 +459,7 @@ CREATE TABLE ai_coin_transactions (
   CONSTRAINT fk_ai_coin_tx_users   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE,
   CONSTRAINT fk_ai_coin_tx_trips   FOREIGN KEY (trip_id)   REFERENCES trips (id) ON DELETE SET NULL,
   CONSTRAINT chk_ai_coin_tx_type CHECK (type IN (
-    'SIGNUP_BONUS', 'DAILY_CHECKIN',
+    'SIGNUP_BONUS', 'REWARD_ID_VERIFY', 'DAILY_CHECKIN',
     'AI_GENERATE', 'AI_REGENERATE', 'AI_FIX_SUGGEST', 'AI_REFUND',
     'REWARD_ITINERARY_RATE', 'REWARD_PLACE_REVIEW', 'REWARD_COMPANION_RATE', 'REWARD_SHARE_TRIP',
     'ADMIN_ADJUST'
