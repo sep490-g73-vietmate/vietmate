@@ -45,9 +45,16 @@ public record UserPromptConstraints(
                     + "[^.,;\\n]{0,25}?(?:lúc|từ|sau|vào|khoảng)?\\s*(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+    // Matches: "từ 10h mới đi chơi", "10 giờ mới bắt đầu", "10h mới đi", "9h30 sáng thì xuất phát"
     private static final Pattern TIME_BEFORE_START_VERB = Pattern.compile(
-            "(?:từ|sau|lúc|khoảng)\\s*(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?\\s*"
-                    + "(?:mới\\s*)?(?:bắt\\s*đầu|khởi\\s*hành|xuất\\s*phát|đi\\s*chơi|tới\\s*nơi|đến\\s*nơi)",
+            "(?:(?:từ|sau|lúc|khoảng)\\s*)?(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?\\s*"
+                    + "(?:(?:mới|thì|là)\\s*)?(?:bắt\\s*đầu|khởi\\s*hành|xuất\\s*phát|đi\\s*chơi|tới\\s*nơi|đến\\s*nơi"
+                    + "|(?<=mới\\s)đi|(?<=thì\\s)đi)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /** A start time tied to arriving (flight, coach, check-in) only concerns the first day. */
+    private static final Pattern ARRIVAL_CUE = Pattern.compile(
+            "tới\\s*nơi|đến\\s*nơi|hạ\\s*cánh|nhận\\s*phòng|máy\\s*bay|xe\\s*tới|tàu\\s*tới",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     // Matches: "kết thúc trước 16h", "về lúc 15:30", "ra sân bay lúc 17h", "xong trước 16h30", "chơi đến 17h"
@@ -61,7 +68,7 @@ public record UserPromptConstraints(
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern SPECIFIC_DAY_PATTERN = Pattern.compile(
-            "ngày\\s*(?:thứ\\s*)?(\\d{1,2})",
+            "ngày\\s*(?:thứ\\s*)?(\\d{1,2})(?!\\d|\\s*(?:h|giờ|:))",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern SKIP_MORNING = Pattern.compile(
@@ -97,16 +104,26 @@ public record UserPromptConstraints(
 
         LocalTime earliest = null;
         Integer startDay = null;
+        boolean startAllDays = allDays;
+        String startClause = null;
         Matcher mStart = START_TIME_CUE.matcher(text);
         if (mStart.find()) {
             earliest = toLocalTime(mStart.group(1), mStart.group(2), mStart.group(3), false);
             startDay = detectNearbyDayNumber(text, mStart.start());
+            startClause = mStart.group();
         } else {
             Matcher mBefore = TIME_BEFORE_START_VERB.matcher(text);
             if (mBefore.find()) {
                 earliest = toLocalTime(mBefore.group(1), mBefore.group(2), mBefore.group(3), false);
                 startDay = detectNearbyDayNumber(text, mBefore.start());
+                startClause = mBefore.group();
             }
+        }
+        // "10 giờ mới bắt đầu" without a day means every day; an arrival time ("hạ cánh 13h") only Day 1.
+        if (earliest != null && startDay == null && !startAllDays
+                && !ARRIVAL_CUE.matcher(startClause == null ? "" : startClause).find()
+                && !text.toLowerCase(Locale.ROOT).contains("ngày đầu")) {
+            startAllDays = true;
         }
         if (earliest == null) {
             if (ONLY_EVENING.matcher(text).find()) {
@@ -149,7 +166,7 @@ public record UserPromptConstraints(
 
         return new UserPromptConstraints(
                 earliest,
-                allDays,
+                allDays || startAllDays,
                 startDay,
                 latest,
                 endAllDays,
