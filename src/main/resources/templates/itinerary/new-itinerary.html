@@ -1205,19 +1205,37 @@
 
       let isSubmittingAi = false;
       let aiTimerId = null;
+      function resetAiOverlayUi() {
+        if (aiTimerId) {
+          clearInterval(aiTimerId);
+          aiTimerId = null;
+        }
+        const progBar = document.getElementById('aiProgBar');
+        const elapsedEl = document.getElementById('aiElapsedSec');
+        const overtimeBox = document.getElementById('aiOvertimeNotice');
+        const timeoutActions = document.getElementById('aiTimeoutActions');
+        if (progBar) {
+          progBar.style.width = '6%';
+          progBar.style.background = '';
+        }
+        if (elapsedEl) elapsedEl.textContent = '0s';
+        if (overtimeBox) overtimeBox.style.display = 'none';
+        if (timeoutActions) timeoutActions.style.display = 'none';
+      }
+
       const cancelWaitBtn = document.getElementById('aiCancelWaitBtn');
       if (cancelWaitBtn) {
         cancelWaitBtn.addEventListener('click', function () {
-          if (aiTimerId) clearInterval(aiTimerId);
+          resetAiOverlayUi();
           isSubmittingAi = false;
           const overlay = document.getElementById('aiLoadingOverlay');
           if (overlay) overlay.classList.remove('is-active');
           document.body.style.overflow = '';
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = '✨ Tạo lịch trình bằng AI';
           }
-          window.stop();
+          syncNightsAndRefresh();
+          try { window.stop(); } catch (e) {}
         });
       }
 
@@ -1250,6 +1268,7 @@
             titleInput.value = 'Khám phá ' + d;
           }
           isSubmittingAi = true;
+          resetAiOverlayUi();
           if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.textContent = '⏳ AI đang tạo lịch trình...';
