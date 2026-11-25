@@ -7,7 +7,8 @@ import com.vietmate.ai.dto.RegenerateScope;
  */
 public final class AiCoinPricing {
 
-    public static final int SIGNUP_BONUS = 30;
+    public static final int SIGNUP_BONUS = 15;
+    public static final int REWARD_ID_VERIFY = 30;
     public static final int DAILY_CHECKIN = 2;
 
     public static final int COST_GENERATE_SHORT = 10;   // 1 - 3 days

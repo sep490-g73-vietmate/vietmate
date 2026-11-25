@@ -475,6 +475,7 @@ public class AiCoinServiceImpl implements AiCoinService {
                 wallet.getLifetimeEarned(),
                 wallet.getLifetimeSpent(),
                 checkedInToday,
+                isUserAccountVerified(userId) || txRepository.existsByIdempotencyKey("ID_VERIFY:" + userId),
                 unrated,
                 reviewablePlaces,
                 claimableCoins,
@@ -483,8 +484,27 @@ public class AiCoinServiceImpl implements AiCoinService {
         );
     }
 
+    @Override
+    @Transactional
+    public int grantVerificationBonusIfEligible(Long userId) {
+        if (userId == null) {
+            return 0;
+        }
+        String idemKey = "ID_VERIFY:" + userId;
+        if (txRepository.existsByIdempotencyKey(idemKey) || !isUserAccountVerified(userId)) {
+            return 0;
+        }
+        creditInternal(userId, AiCoinPricing.REWARD_ID_VERIFY, AiCoinTxType.REWARD_ID_VERIFY,
+                null, idemKey, "Tặng 30 Xu AI xác minh danh tính tài khoản thành công");
+        return AiCoinPricing.REWARD_ID_VERIFY;
+    }
+
     private AiWallet getOrCreateWallet(Long userId) {
-        return walletRepository.findByUserId(userId).orElseGet(() -> createInitialWallet(userId));
+        AiWallet wallet = walletRepository.findByUserId(userId).orElseGet(() -> createInitialWallet(userId));
+        if (grantVerificationBonusIfEligible(userId) > 0) {
+            return walletRepository.findByUserId(userId).orElse(wallet);
+        }
+        return wallet;
     }
 
     private AiWallet lockOrCreateWallet(Long userId) {
@@ -507,12 +527,29 @@ public class AiCoinServiceImpl implements AiCoinService {
             String idemKey = "SIGNUP:" + userId;
             if (!txRepository.existsByIdempotencyKey(idemKey)) {
                 recordTx(saved.getId(), userId, AiCoinTxType.SIGNUP_BONUS, AiCoinPricing.SIGNUP_BONUS,
-                        saved.getBalance(), null, idemKey, "Tặng 30 Xu AI khởi tạo tài khoản VietMate");
+                        saved.getBalance(), null, idemKey, "Tặng 15 Xu AI đăng nhập lần đầu tại VietMate");
             }
             return saved;
         } catch (DataIntegrityViolationException e) {
             return walletRepository.findByUserId(userId)
                     .orElseThrow(() -> e);
+        }
+    }
+
+    private boolean isUserAccountVerified(Long userId) {
+        try {
+            Integer cnt = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM users WHERE id = ? AND is_verified = TRUE",
+                    Integer.class, userId);
+            if (cnt != null && cnt > 0) {
+                return true;
+            }
+            Integer approvedCnt = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM id_verifications WHERE user_id = ? AND status = 'APPROVED'",
+                    Integer.class, userId);
+            return approvedCnt != null && approvedCnt > 0;
+        } catch (Exception e) {
+            return false;
         }
     }
 

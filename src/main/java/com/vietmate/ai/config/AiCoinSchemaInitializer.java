@@ -114,6 +114,22 @@ public class AiCoinSchemaInitializer implements BeanPostProcessor {
                         for (String ddl : DDLS) {
                             st.execute(ddl);
                         }
+                        try {
+                            st.execute("ALTER TABLE ai_coin_transactions DROP CHECK chk_ai_coin_tx_type");
+                        } catch (Exception ignored) {
+                            // Constraint may not exist on auto-created tables
+                        }
+                        try {
+                            st.execute("""
+                                    ALTER TABLE ai_coin_transactions ADD CONSTRAINT chk_ai_coin_tx_type CHECK (type IN (
+                                      'SIGNUP_BONUS', 'REWARD_ID_VERIFY', 'DAILY_CHECKIN',
+                                      'AI_GENERATE', 'AI_REGENERATE', 'AI_FIX_SUGGEST', 'AI_REFUND',
+                                      'REWARD_ITINERARY_RATE', 'REWARD_PLACE_REVIEW', 'REWARD_COMPANION_RATE', 'REWARD_SHARE_TRIP',
+                                      'ADMIN_ADJUST'
+                                    ))
+                                    """);
+                        } catch (Exception ignored) {
+                        }
                     }
                     log.info("Verified AI Coin & Feedback schema tables on MySQL");
                 }
