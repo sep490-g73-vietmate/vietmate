@@ -169,6 +169,7 @@
         </div>
         <span class="rg-badge rg-badge--new">✨ Đã kiểm tra khoảng cách &amp; giờ · Áp dụng miễn phí</span>
       </div>
+      <p th:replace="~{itinerary/fragments/price :: note}"></p>
 
       <!-- Full-Trip Day-by-Day Comparison -->
       <div th:if="${preview.isFullTrip() and !#lists.isEmpty(preview.dayComparisons)}" style="margin-top: 12px; display: grid; gap: 14px;">

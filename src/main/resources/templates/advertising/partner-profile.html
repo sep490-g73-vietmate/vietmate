@@ -74,6 +74,7 @@
           <div class="it-err" th:errors="*{contactEmail}"></div></div>
         <div class="it-wide"><label for="address">Địa chỉ</label><input id="address" th:field="*{address}" maxlength="300">
           <div class="it-err" th:errors="*{address}"></div></div>
+        <p class="it-wide" style="margin: 0; font-size: 13px; color: #475569;">Khi gửi hồ sơ, bạn đồng ý với <a th:href="@{/partner-terms}" target="_blank" rel="noopener" style="font-weight: 600;">Điều khoản đối tác quảng cáo</a>.</p>
         <div class="it-wide"><button class="vm-btn vm-btn--primary" type="submit" th:text="${partner == null} ? 'Gửi hồ sơ đối tác' : 'Lưu hồ sơ'">Lưu</button></div>
       </form>
     </section>

@@ -71,7 +71,8 @@ class AccountControllerTest {
                 .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
                 .andExpect(content().string(not(containsString("Hỗ trợ 24/7"))))
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                .andExpect(content().string(not(containsString("/terms"))));
+                // Terms of Use page linked from the footer (supervisor 26/11)
+                .andExpect(content().string(containsString("/terms")));
     }
 
     @Test
@@ -111,8 +112,8 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("PHONG CÁCH DU LỊCH")))
                 .andExpect(content().string(containsString("NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN")))
                 .andExpect(content().string(containsString("SỞ THÍCH DU LỊCH")))
-                .andExpect(content().string(containsString("Điều khoản dịch vụ")))
-                .andExpect(content().string(containsString("Chính sách quyền riêng tư")))
+                .andExpect(content().string(containsString("Điều khoản sử dụng")))
+                .andExpect(content().string(containsString("/terms")))
                 .andExpect(content().string(not(containsString("Lập nhóm không giới hạn"))))
                 .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
                 .andExpect(content().string(containsString("Đăng ký →")));

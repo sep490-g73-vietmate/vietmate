@@ -48,6 +48,7 @@
         <label for="estimatedCost">Chi phí dự kiến (đồng)</label>
         <input id="estimatedCost" type="number" min="0" step="1000" th:field="*{estimatedCost}">
         <div class="it-err" th:if="${#fields.hasErrors('estimatedCost')}" th:errors="*{estimatedCost}"></div>
+        <p th:replace="~{itinerary/fragments/price :: note}"></p>
       </div>
       <div class="it-wide"><label for="details">Ghi chú</label><input id="details" th:field="*{details}" maxlength="500"></div>
 

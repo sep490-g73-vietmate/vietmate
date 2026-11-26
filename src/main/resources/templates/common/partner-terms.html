@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!--/* Partner Terms (UC133 consent box). Coded by Bắc; the final text comes from the team's legal notes. */-->
+<head th:replace="~{layout/main :: head('Điều khoản đối tác')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{common/terms :: termscss}"></style>
+
+<main class="vm-main">
+  <article class="vm-container tm">
+    <h1>Điều khoản đối tác quảng cáo</h1>
+    <p class="tm__sub">Áp dụng cho đối tác đăng banner quảng cáo trên VietMate, cùng với <a th:href="@{/terms}">Điều khoản sử dụng</a>.</p>
+
+    <h2>1. Hồ sơ đối tác</h2>
+    <ul>
+      <li>Đối tác khai báo tên doanh nghiệp, mã số thuế và tải ảnh giấy phép kinh doanh. Quản trị viên duyệt hồ sơ trước khi đối tác nạp tiền hoặc tạo chiến dịch.</li>
+      <li>Khi đổi mã số thuế hoặc giấy phép, hồ sơ được duyệt lại; chiến dịch đang chạy vẫn tiếp tục.</li>
+    </ul>
+
+    <h2>2. Ví quảng cáo và nạp tiền</h2>
+    <ul>
+      <li>Đối tác nạp tiền vào ví bằng chuyển khoản, rồi báo đã chuyển trên VietMate. Tiền vào ví sau khi quản trị viên xác nhận đã nhận.</li>
+      <li>Số dư ví dùng chung cho mọi chiến dịch của đối tác và chỉ dùng để trả phí quảng cáo; số dư không rút ra được.</li>
+    </ul>
+
+    <h2>3. Chiến dịch và phí</h2>
+    <ul>
+      <li>Phí tính theo mỗi lượt bấm hợp lệ, theo bảng giá vị trí đang áp dụng lúc bấm (trang chủ, trang theo tỉnh / thành phố).</li>
+      <li>Đối tác đặt ngân sách mỗi ngày, tổng ngân sách và thời gian chạy; chiến dịch tạm dừng khi hết ngân sách hoặc hết tiền trong ví.</li>
+      <li>Lượt bấm lặp lại, lượt bấm của máy (bot) và lượt bấm không có lượt hiển thị trước đó không bị tính phí.</li>
+    </ul>
+
+    <h2>4. Nội dung banner</h2>
+    <ul>
+      <li>Banner được quản trị viên duyệt trước khi hiển thị và luôn ghi rõ "Quảng cáo".</li>
+      <li>Không quảng cáo sản phẩm, dịch vụ bị cấm, nội dung sai sự thật, gây hiểu nhầm hoặc vi phạm quyền của người khác. Đối tác chịu trách nhiệm về nội dung banner và trang đích.</li>
+    </ul>
+
+    <h2>5. Khiếu nại phí</h2>
+    <p>Đối tác có thể khiếu nại một lượt bấm bị tính phí. Nếu khiếu nại đúng, tiền được hoàn lại vào ví.</p>
+
+    <h2>6. Khóa đối tác</h2>
+    <p>Quản trị viên có thể tạm dừng chiến dịch hoặc khóa đối tác khi vi phạm điều khoản; chiến dịch của đối tác bị khóa ngừng hiển thị.</p>
+
+    <p class="tm__links"><a th:href="@{/terms}">Điều khoản sử dụng</a> · <a th:href="@{/}">Về trang chủ</a></p>
+  </article>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

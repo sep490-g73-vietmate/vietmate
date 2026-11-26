@@ -78,7 +78,10 @@ public class SecurityConfig {
                     "/ads/click/*",
                     "/ads/banners/*/image",
                     // Destination cover photos on public trip cards (UI round 4)
-                    "/destination-photos"
+                    "/destination-photos",
+                    // Terms of Use and Partner Terms, linked from the consent boxes (UC001, UC133)
+                    "/terms",
+                    "/partner-terms"
                 ).permitAll()
                 // Health check for monitoring / deployment (status only, no details)
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()

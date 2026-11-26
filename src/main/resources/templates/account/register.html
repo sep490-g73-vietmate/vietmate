@@ -321,7 +321,7 @@
         <div class="vm-field" style="margin-top: 8px;">
           <label class="vm-check">
             <input type="checkbox" th:field="*{agreeTerms}" id="agreeTerms" required>
-            <span>Tôi đồng ý với <strong style="font-weight:500">Điều khoản dịch vụ</strong> và <strong style="font-weight:500">Chính sách quyền riêng tư</strong> của VietMate</span>
+            <span>Tôi đồng ý với <a th:href="@{/terms}" target="_blank" rel="noopener" style="font-weight:600">Điều khoản sử dụng</a> của VietMate (gồm cách VietMate dùng thông tin cá nhân)</span>
           </label>
           <span class="vm-field__error" th:if="${#fields.hasErrors('agreeTerms')}" th:errors="*{agreeTerms}"></span>
         </div>

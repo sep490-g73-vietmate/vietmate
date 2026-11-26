@@ -90,8 +90,8 @@ class LayoutNavigationTest {
                 .andExpect(content().string(containsString("Đăng nhập")))
                 .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                // no terms / privacy / help pages in the SRS, and no Google sign-in
-                .andExpect(content().string(not(containsString("/terms"))))
+                // Terms of Use linked from the footer (supervisor 26/11); no help page, no Google sign-in
+                .andExpect(content().string(containsString("/terms")))
                 .andExpect(content().string(not(containsString("/help"))))
                 .andExpect(content().string(not(containsString("oauth2/authorization/google"))));
     }

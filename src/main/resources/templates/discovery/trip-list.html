@@ -32,6 +32,9 @@
       <div th:replace="~{common/fragments/page :: wave}"></div>
     </section>
 
+    <!-- Advertising (BR-30): nationwide campaigns are shown from the Discover pages on, labelled as advertising -->
+    <th:block th:replace="~{advertising/fragments/slot :: home}"></th:block>
+
     <div class="vm-container pg-body">
       <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
       <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
