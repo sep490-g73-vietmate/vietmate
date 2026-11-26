@@ -739,6 +739,13 @@ class AiItineraryServiceImplTest {
                         }
                 }
                 when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(saved));
+                // A choice is accepted only from the list the server offered for this card
+                when(candidateService.findNearbyLodgingOptions(any(), any(), any(), any(), anyInt())).thenReturn(List.of(
+                                new CandidatePlace("hotel_dong_van", "Khách sạn Hoa Cương Đồng Văn", "khách sạn, nhà nghỉ",
+                                                "HOTEL", "Hà Giang", "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang", null,
+                                                null, 23.2785, 105.3625, null, null)));
+                var offered = service.listPlaceOptionsForActivity(TRIP_ID, day1Final.getId(), USER_ID);
+                assertThat(offered).extracting(com.vietmate.ai.dto.PlaceChoiceOption::placeId).contains("hotel_dong_van");
                 service.choosePlaceForActivity(TRIP_ID, day1Final.getId(), USER_ID, new com.vietmate.ai.dto.PlaceChoiceOption(
                                 "hotel_dong_van", "Khách sạn Hoa Cương Đồng Văn", "LODGING", "Khách sạn / Lưu trú",
                                 "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang", 23.2785, 105.3625,
@@ -816,13 +823,21 @@ class AiItineraryServiceImplTest {
 
                 when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
 
+                // Abnormal: a proposal the server never showed (edited form, BR-04) is refused
+                assertThatThrownBy(
+                                () -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "{broken"))
+                                .isInstanceOf(AiRuleException.class)
+                                .hasMessageContaining("không còn hợp lệ");
+
                 // Abnormal: broken JSON
+                service.rememberPreview(TRIP_ID, USER_ID, "{broken");
                 assertThatThrownBy(
                                 () -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "{broken"))
                                 .isInstanceOf(AiRuleException.class)
                                 .hasMessageContaining("không hợp lệ");
 
                 // Boundary: empty JSON array "[]"
+                service.rememberPreview(TRIP_ID, USER_ID, "[]");
                 assertThatThrownBy(() -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "[]"))
                                 .isInstanceOf(AiRuleException.class)
                                 .hasMessageContaining("Không có hoạt động mới");
@@ -832,6 +847,7 @@ class AiItineraryServiceImplTest {
                 String validMorningJson = """
                                 [{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mới"}]
                                 """;
+                service.rememberPreview(TRIP_ID, USER_ID, validMorningJson);
                 service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, validMorningJson);
                 assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
                                 .containsExactly("Quảng trường Lâm Viên", "Chợ đêm Đà Lạt");

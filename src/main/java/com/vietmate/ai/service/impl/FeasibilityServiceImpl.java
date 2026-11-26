@@ -149,7 +149,8 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                 boolean custom = act.getActivityType() == ActivityType.CUSTOM && !StringUtils.hasText(act.getPlaceId());
                 ResolvedPlace place = resolvePlace(act, cached, trip.getDestination(), custom);
                 LatLng loc = place.location();
-                if (loc != null && (act.getLatitude() == null || act.getLongitude() == null)) {
+                if (loc != null && (act.getLatitude() == null || act.getLongitude() == null)
+                        && !com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
                     act.setLatitude(BigDecimal.valueOf(loc.latitude()).setScale(7, RoundingMode.HALF_UP));
                     act.setLongitude(BigDecimal.valueOf(loc.longitude()).setScale(7, RoundingMode.HALF_UP));
                 }
@@ -243,7 +244,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
 
         if (com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
             // Unselected meal/lodging slot uses estimated area coordinates until the user selects a specific venue
-            return new ResolvedPlace(actLoc != null ? actLoc : destCenter, false, List.of(), "06:00-23:59", true);
+            return new ResolvedPlace(actLoc, false, List.of(), "06:00-23:59", true);
         }
 
         // Fast path: the place is cached with coordinates, no HTTP call
@@ -315,7 +316,8 @@ public class FeasibilityServiceImpl implements FeasibilityService {
     }
 
     static boolean isMealActivity(Activity a, Place cachedPlace) {
-        if (a != null && a.getPlaceId() != null && a.getPlaceId().startsWith("PENDING_MEAL_")) {
+        if (a != null && (a.getActivityType() == ActivityType.MEAL
+                || (a.getPlaceId() != null && a.getPlaceId().startsWith("PENDING_MEAL_")))) {
             return true;
         }
         if (cachedPlace != null && ("RESTAURANT".equalsIgnoreCase(cachedPlace.getPlaceType())
@@ -331,6 +333,9 @@ public class FeasibilityServiceImpl implements FeasibilityService {
     public static boolean isRestActivity(Activity a, Place cachedPlace) {
         if (a == null) {
             return false;
+        }
+        if (a.getActivityType() == ActivityType.STAY) {
+            return true;
         }
         if (cachedPlace != null && ("HOTEL".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "LODGING".equalsIgnoreCase(cachedPlace.getPlaceType()))) {

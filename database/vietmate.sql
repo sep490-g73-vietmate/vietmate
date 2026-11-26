@@ -301,6 +301,7 @@ CREATE TABLE trips (
   published_at           DATETIME      NULL,
   share_token_hash       CHAR(64)      NULL COMMENT 'View-only link (UC049), SHA-256',
   copied_from_trip_id    BIGINT        NULL COMMENT 'Source of a copied itinerary (UC050)',
+  ai_options             VARCHAR(500)  NULL COMMENT 'Options ticked on the AI form, codes joined by commas (UC041); reused when the AI re-plans a part (UC042)',
   feasibility_checked_at DATETIME      NULL COMMENT 'Copy of the latest feasibility_checks row, for the itinerary list (UC026)',
   feasibility_warnings   TEXT          NULL COMMENT 'Copy of the issues of the latest check (JSON)',
   created_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,

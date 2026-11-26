@@ -387,8 +387,8 @@ class ItineraryServiceImplTest {
         assertThat(b.getSequence()).isEqualTo((short) 3);
         assertThat(c.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(c.getEndTime()).isEqualTo(LocalTime.of(8, 30));
-        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 30));
-        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 45));   // + 15 min travel (BR-20)
+        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(12, 0));
     }
 
     @Test
@@ -458,8 +458,8 @@ class ItineraryServiceImplTest {
         assertThat(a.getSequence()).isEqualTo((short) 2);
         assertThat(b.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(b.getEndTime()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 0));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 15));   // + 15 min travel (BR-20)
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 15));
     }
 
     @Test

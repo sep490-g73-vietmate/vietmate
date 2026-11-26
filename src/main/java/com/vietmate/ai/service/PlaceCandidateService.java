@@ -568,7 +568,7 @@ public class PlaceCandidateService {
                         raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
                         raw.province(), raw.address(), raw.description(), "00:00-23:59",
                         raw.latitude(), raw.longitude(), BigDecimal.ZERO,
-                        raw.rating() != null ? raw.rating() : new BigDecimal("4.5"));
+                        raw.rating());   // no rating is shown when the map has none (never invented)
                 if (!isExcluded(cp, excluded, seenNames)
                         && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                     valid.add(cp);

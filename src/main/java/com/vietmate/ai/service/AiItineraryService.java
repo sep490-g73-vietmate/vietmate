@@ -63,5 +63,9 @@ public interface AiItineraryService {
      */
     default void choosePlaceForActivity(Long tripId, Long activityId, Long userId, PlaceChoiceOption chosen) {
     }
+
+    /** "Bỏ chọn": turns a meal / overnight card back into its generic form with the estimated price range. */
+    default void clearPlaceForActivity(Long tripId, Long activityId, Long userId) {
+    }
 }
 

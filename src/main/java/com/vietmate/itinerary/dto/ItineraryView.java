@@ -211,7 +211,7 @@ public record ItineraryView(Long id, String title, String description, String de
 
         /** A meal / overnight card for which no real restaurant or hotel has been chosen yet. */
         public boolean genericSlot() {
-            return slot() && !hasCoordinates();
+            return slot() && isPendingChoice();
         }
 
         /**

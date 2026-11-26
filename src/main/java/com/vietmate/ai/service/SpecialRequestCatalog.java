@@ -21,6 +21,32 @@ import java.util.Set;
  */
 public final class SpecialRequestCatalog {
 
+    /** Codes added for the AI form options of 26/11 (the rest of the table maps to the codes below). */
+    public static final String MOTION_SICK = "motion_sick";
+    public static final String AVOID_NOON_SUN = "avoid_noon_sun";
+    public static final String SUNRISE_SUNSET = "sunrise_sunset";
+    public static final String LATE_NIGHT = "late_night";
+    public static final String EXTRA_RESERVE = "extra_reserve";
+    public static final String CHECKOUT = "checkout";
+    public static final String DRESS_CODE = "dress_code";
+
+    /** Stored form of the ticked options (trips.ai_options): valid codes joined by commas, null when none. */
+    public static String joinCodes(java.util.Collection<String> codes) {
+        if (codes == null || codes.isEmpty()) {
+            return null;
+        }
+        String joined = String.join(",", normalizeLenient(codes));
+        return joined.isEmpty() ? null : (joined.length() <= 500 ? joined : joined.substring(0, joined.lastIndexOf(',', 500)));
+    }
+
+    /** Reads trips.ai_options back; unknown codes are dropped. */
+    public static List<String> splitCodes(String stored) {
+        if (stored == null || stored.isBlank()) {
+            return List.of();
+        }
+        return normalizeLenient(java.util.Arrays.asList(stored.split(",")));
+    }
+
     public enum Group {
         COMPANION("Người đi cùng", "👨‍👩‍👧‍👦"),
         HEALTH_PACE("Sức khỏe và nhịp độ", "🌿"),
@@ -656,6 +682,28 @@ public final class SpecialRequestCatalog {
                 List.of("bảo tàng", "dinh", "nhà trưng bày", "nhà thờ", "chợ", "trung tâm"));
         add(m, "nearby_cluster", Group.OTHER, "Ưu tiên chỗ gần nhau để giảm di chuyển",
                 "Ưu tiên tối đa các địa điểm nằm gần nhau trong bán kính hẹp (< 8 km) mỗi buổi để giảm thời gian trên xe.",
+                List.of());
+        // Options of the AI form table (Phan_cong_code_AI 26/11, section 5) not covered by the codes above
+        add(m, MOTION_SICK, Group.HEALTH_PACE, "Có người hay say xe",
+                "Gom các điểm gần nhau, mỗi chặng di chuyển không quá 45 phút, tránh đường đèo dài trong ngày.",
+                List.of());
+        add(m, AVOID_NOON_SUN, Group.HEALTH_PACE, "Tránh nắng gắt 11:00 – 15:00",
+                "Xếp điểm ngoài trời vào sáng sớm hoặc chiều muộn; khoảng 11:00 – 15:00 chọn điểm trong nhà.",
+                List.of("bảo tàng", "trong nhà"));
+        add(m, SUNRISE_SUNSET, Group.INTEREST, "Ngắm bình minh hoặc hoàng hôn",
+                "Có một điểm ngắm bình minh (khoảng 05:30) hoặc hoàng hôn (khoảng 17:00) ở nơi ngắm cảnh đẹp.",
+                List.of("ngắm hoàng hôn", "ngắm bình minh", "view"));
+        add(m, LATE_NIGHT, Group.OTHER, "Đi chơi khuya",
+                "Buổi tối được kéo dài tới khuya (muộn nhất 23:59) với các điểm còn mở cửa như chợ đêm, phố đi bộ.",
+                List.of("chợ đêm", "phố đi bộ"));
+        add(m, EXTRA_RESERVE, Group.BUDGET, "Chừa nhiều tiền dự phòng",
+                "Giữ lại khoảng 25 % ngân sách làm dự phòng thay vì 15 %.",
+                List.of());
+        add(m, CHECKOUT, Group.OTHER, "Ngày cuối trả phòng 12:00",
+                "Ngày cuối trả phòng trước 12:00; các điểm sau đó gần chỗ nghỉ để tiện lấy hành lý.",
+                List.of());
+        add(m, DRESS_CODE, Group.OTHER, "Nhắc trang phục ở chùa, đền",
+                "Ghi chú mặc kín đáo ở các điểm tâm linh.",
                 List.of());
 
         return Map.copyOf(m);

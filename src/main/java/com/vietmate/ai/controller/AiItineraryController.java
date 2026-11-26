@@ -280,7 +280,11 @@ public class AiItineraryController {
                                                     @PathVariable Long activityId,
                                                     Authentication auth) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return aiItineraryService.listPlaceOptionsForActivity(tripId, activityId, userId);
+        try {
+            return aiItineraryService.listPlaceOptionsForActivity(tripId, activityId, userId);
+        } catch (AiRuleException | ItineraryRuleException e) {
+            return List.of();
+        }
     }
 
     /** Commits the user's chosen restaurant/hotel, recalculates actual travel distances, and updates schedule times. */
@@ -318,6 +322,23 @@ public class AiItineraryController {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/itineraries/" + tripId + anchor;
+    }
+
+    /** "Bỏ chọn" on a meal / overnight card: back to the generic card with its estimated price range. */
+    @PostMapping("/itineraries/{tripId}/activities/{activityId}/clear-place")
+    public String clearPlaceForActivity(@PathVariable Long tripId,
+                                        @PathVariable Long activityId,
+                                        @RequestParam(value = "dayId", required = false) Long dayId,
+                                        Authentication auth,
+                                        RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            aiItineraryService.clearPlaceForActivity(tripId, activityId, userId);
+            ra.addFlashAttribute("successMessage", "Đã bỏ chọn, thẻ trở về dạng ghi chung với giá dự kiến.");
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/itineraries/" + tripId + (dayId != null ? "#day-" + dayId : "");
     }
 
     @ExceptionHandler(NoSuchElementException.class)

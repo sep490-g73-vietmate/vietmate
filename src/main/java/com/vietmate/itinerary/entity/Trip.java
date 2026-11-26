@@ -82,6 +82,10 @@ public class Trip {
     @Column(name = "copied_from_trip_id")
     private Long copiedFromTripId;
 
+    /** Options ticked on the AI form (UC041), reused by UC042; codes joined by commas. */
+    @Column(name = "ai_options", length = 500)
+    private String aiOptions;
+
     @Column(name = "feasibility_checked_at")
     private LocalDateTime feasibilityCheckedAt;
 
@@ -186,6 +190,8 @@ public class Trip {
     public void setShareTokenHash(String shareTokenHash) { this.shareTokenHash = shareTokenHash; }
     public Long getCopiedFromTripId() { return copiedFromTripId; }
     public void setCopiedFromTripId(Long copiedFromTripId) { this.copiedFromTripId = copiedFromTripId; }
+    public String getAiOptions() { return aiOptions; }
+    public void setAiOptions(String aiOptions) { this.aiOptions = aiOptions; }
     public LocalDateTime getFeasibilityCheckedAt() { return feasibilityCheckedAt; }
     public void setFeasibilityCheckedAt(LocalDateTime feasibilityCheckedAt) { this.feasibilityCheckedAt = feasibilityCheckedAt; }
     public String getFeasibilityWarnings() { return feasibilityWarnings; }

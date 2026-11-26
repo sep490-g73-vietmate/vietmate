@@ -154,7 +154,7 @@
                  th:href="'https://www.google.com/maps/dir/?api=1&amp;origin=' + ${#uris.escapeQueryParam(prev.mapQuery())} + '&amp;destination=' + ${#uris.escapeQueryParam(a.mapQuery())}">Chỉ đường ↗</a>
             </div>
 
-            <div class="it-act it-act--agenda" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked} ? 'true' : null"
+            <div class="it-act it-act--agenda" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked and !a.slot()} ? 'true' : null"
                  th:style="${a.pendingChoice} ? 'border: 1.5px dashed #3b82f6; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);' : null"
                  th:with="feasIssues=${feasibility != null and feasibility.showPanel()} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
                  th:classappend="${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')">
@@ -298,9 +298,9 @@
                 <div th:if="${a.pendingChoice}"
                      style="margin: 6px 0 8px; padding: 8px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12.5px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span th:text="${a.reason != null and !#strings.isEmpty(a.reason)} ? ${a.reason} : 'Hệ thống đang dùng vị trí ước tính. Hãy chọn địa điểm cụ thể để tính lại quãng đường &amp; giờ thực tế.'">Nhấn để chọn địa điểm</span>
-                  <button type="button" class="vm-btn vm-btn--primary vm-btn--sm"
+                  <button type="button" class="vm-btn vm-btn--primary vm-btn--sm" th:if="${it.canEdit}"
                           th:onclick="'togglePlacePicker(' + ${it.id} + ',' + ${d.id} + ',' + ${a.id} + ',' + ${it.canEdit} + ')'"
-                          th:text="${a.lodgingSlot} ? '🏨 Xem &amp; chọn khách sạn' : '🍽️ Xem &amp; chọn nhà hàng'">
+                          th:text="${a.lodgingSlot} ? '🏨 Gợi ý chỗ nghỉ gần đây' : '🍽️ Gợi ý quán gần đây'">
                     🍽️ Xem &amp; chọn nhà hàng
                   </button>
                 </div>
@@ -313,6 +313,10 @@
                   <p th:if="${a.details != null and !#strings.isEmpty(a.details)}" style="margin: 0 0 4px; font-weight: 600;" th:text="${a.details}">Đặc điểm</p>
                   <p th:if="${a.reason != null and !#strings.isEmpty(a.reason)}" style="margin: 0;" th:text="${a.reason}">Lý do đề xuất</p>
                 </div>
+                <form th:if="${it.canEdit and a.slot() and !a.pendingChoice}" method="post" style="margin: 4px 0 8px;"
+                      th:action="@{/itineraries/{id}/activities/{aid}/clear-place(id=${it.id},aid=${a.id},dayId=${d.id})}">
+                  <button type="submit" class="it-chipbtn" style="font-size: 12px;">↩ Bỏ chọn, về dạng ghi chung</button>
+                </form>
 
                 <!-- Inline comparison drawer for comparing & picking/changing restaurants or hotels -->
                 <div th:if="${a.mealOrLodgingSlot}"
@@ -766,7 +770,7 @@
       .then(function (opts) {
         vmLoadedPlaceOptions[aid] = opts || [];
         if (!opts || !opts.length) {
-          listEl.innerHTML = '<p style="margin:0;">Chưa tìm thấy gợi ý tự động. Bạn có thể bấm <b>Nhập thủ công →</b> để điền địa điểm mong muốn.</p>';
+          listEl.innerHTML = '<p style="margin:0;">Chưa có quán / chỗ nghỉ có vị trí rõ ràng quanh điểm trước (hoặc chưa có vị trí để gợi ý). Bạn có thể bấm <b>Nhập thủ công →</b> để điền nơi mong muốn.</p>';
           return;
         }
         var cards = opts.map(function (o, idx) {
