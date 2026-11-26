@@ -3,9 +3,12 @@ package com.vietmate.ai.service;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,6 +52,20 @@ public class EmbeddingService {
     /** Timestamps (ms) of texts sent in the last minute, for throttling. */
     private final Deque<Long> sent = new ArrayDeque<>();
 
+    /** Requirement 2.8: Bounded LRU + TTL cache for repeated query embeddings to eliminate network round-trips. */
+    private static final int QUERY_CACHE_MAX_SIZE = 512;
+    private static final long QUERY_CACHE_TTL_MS = 30 * 60 * 1000L;
+    private record CachedVector(List<Float> vector, long expiresAtMs) { }
+    private final Map<String, CachedVector> queryCache = Collections.synchronizedMap(
+            new LinkedHashMap<>(128, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, CachedVector> eldest) {
+                    return size() > QUERY_CACHE_MAX_SIZE;
+                }
+            });
+    private final AtomicLong cacheHits = new AtomicLong();
+    private final AtomicLong cacheMisses = new AtomicLong();
+
     public EmbeddingService(@Value("${vietmate.gemini.api-key}") String apiKey,
                             @Value("${vietmate.gemini.embedding-model}") String model,
                             @Value("${vietmate.gemini.embedding-dimensions}") int dimensions,
@@ -70,12 +87,39 @@ public class EmbeddingService {
         return dimensions;
     }
 
+    public String modelName() {
+        return model;
+    }
+
+    public long queryCacheHits() {
+        return cacheHits.get();
+    }
+
+    public long queryCacheMisses() {
+        return cacheMisses.get();
+    }
+
+    public void clearQueryCache() {
+        queryCache.clear();
+    }
+
     /**
-     * Embed one interactive search query (Vietnamese is fine).
+     * Embed one interactive search query (Vietnamese is fine), using an in-memory LRU+TTL cache
+     * for repeated queries (Requirement 2.8).
      * Fails fast on 429/timeout instead of sleeping 65s so interactive callers can fall back immediately.
      */
     public List<Float> embedQuery(String text) {
-        return callGemini(List.of(text), TaskType.RETRIEVAL_QUERY).get(0);
+        String key = VietnameseTextNormalizer.normalizeAccented(text);
+        long now = System.currentTimeMillis();
+        CachedVector cached = queryCache.get(key);
+        if (cached != null && cached.expiresAtMs() > now) {
+            cacheHits.incrementAndGet();
+            return cached.vector();
+        }
+        cacheMisses.incrementAndGet();
+        List<Float> vec = List.copyOf(callGemini(List.of(text), TaskType.RETRIEVAL_QUERY).get(0));
+        queryCache.put(key, new CachedVector(vec, now + QUERY_CACHE_TTL_MS));
+        return vec;
     }
 
     /**

@@ -18,6 +18,55 @@
     <h1>Sửa hoạt động</h1>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
+    <!-- Suggested alternative restaurants/hotels with comparison highlights & "Xem đặc điểm" -->
+    <section class="it-box" th:if="${placeOptions != null and !#lists.isEmpty(placeOptions)}"
+             style="margin-bottom: 18px; background: #f8fafc; border-color: #93c5fd;">
+      <h2 style="margin: 0 0 4px; font-size: 16px;"
+          th:text="${slotKind == 'LODGING'} ? '🏨 Các lựa chọn khách sạn / lưu trú thay thế gợi ý' : '🍽️ Các lựa chọn nhà hàng / quán ăn thay thế gợi ý'">
+        Các lựa chọn thay thế
+      </h2>
+      <p class="it-sub" style="margin: 0 0 12px;">
+        So sánh đặc điểm bên dưới hoặc bấm <b>Xem đặc điểm</b> để đọc giải thích đề xuất. Khi chọn, hệ thống sẽ tự tính lại khoảng cách &amp; cập nhật giờ lịch trình.
+      </p>
+      <div th:each="opt : ${placeOptions}"
+           style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
+          <div>
+            <strong style="font-size: 14.5px; color: #0f172a;" th:text="${opt.name}">Tên địa điểm</strong>
+            <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;" th:if="${opt.address != null}" th:text="'📍 ' + ${opt.address}">Địa chỉ</div>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 2px 8px; border-radius: 999px;"
+                th:text="${opt.costLabel}">Chi phí</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+          <span th:each="hl : ${opt.highlights}"
+                style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 11.5px; font-weight: 600;"
+                th:text="${hl}">Đặc điểm</span>
+        </div>
+        <details style="margin-top: 8px;">
+          <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: #15803d;">🔎 Xem đặc điểm &amp; lý do đề xuất</summary>
+          <div style="margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; font-size: 13px;"
+               th:text="${opt.recommendationReason}">Lý do</div>
+        </details>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; flex-wrap: wrap;">
+          <a th:if="${opt.googleMapsUrl != null}" target="_blank" rel="noopener" th:href="${opt.googleMapsUrl}"
+             class="it-link" style="font-size: 12.5px; text-decoration: none;">📍 Xem trên Google Maps ↗</a>
+          <form th:action="@{/itineraries/{id}/activities/{aid}/choose-place(id=${tripId},aid=${activityId})}" method="post" style="margin: 0;">
+            <input type="hidden" name="placeId" th:value="${opt.placeId}">
+            <input type="hidden" name="placeName" th:value="${opt.name}">
+            <input type="hidden" name="category" th:value="${opt.category}">
+            <input type="hidden" name="address" th:value="${opt.address}">
+            <input type="hidden" name="latitude" th:value="${opt.latitude}">
+            <input type="hidden" name="longitude" th:value="${opt.longitude}">
+            <input type="hidden" name="estimatedGroupCost" th:value="${opt.estimatedGroupCost}">
+            <input type="hidden" name="highlightsText" th:value="${#strings.listJoin(opt.highlights, ' || ')}">
+            <input type="hidden" name="recommendationReason" th:value="${opt.recommendationReason}">
+            <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">✓ Chọn địa điểm này &amp; tính lại lịch</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <form class="it-form it-box" th:action="@{/itineraries/{id}/activities/{aid}/edit(id=${tripId},aid=${activityId})}" th:object="${activityForm}" method="post">
       <input type="hidden" th:field="*{placeId}">
       <div class="it-wide">
@@ -45,10 +94,9 @@
         ⚠️ Giờ kết thúc phải sau giờ bắt đầu. Vui lòng chỉnh lại trước khi lưu.
       </div>
       <div>
-        <label for="estimatedCost">Chi phí dự kiến (đồng)</label>
+        <label for="estimatedCost">Chi phí dự kiến (đồng) <small style="font-weight: 400; color: #64748b;">— Chi phí chưa bao gồm đi lại/di chuyển.</small></label>
         <input id="estimatedCost" type="number" min="0" step="1000" th:field="*{estimatedCost}">
         <div class="it-err" th:if="${#fields.hasErrors('estimatedCost')}" th:errors="*{estimatedCost}"></div>
-        <p th:replace="~{itinerary/fragments/price :: note}"></p>
       </div>
       <div class="it-wide"><label for="details">Ghi chú</label><input id="details" th:field="*{details}" maxlength="500"></div>
 

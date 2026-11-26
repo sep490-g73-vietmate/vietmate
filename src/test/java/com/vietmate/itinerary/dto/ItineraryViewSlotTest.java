@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ItineraryViewSlotTest {
 
     private static ItineraryView.Item item(long id, ActivityType type, String cost, boolean withPoint) {
-        return new ItineraryView.Item(id, (int) id, "Thẻ " + id, null,
+        return new ItineraryView.Item(id, (int) id, null, "Thẻ " + id, null,
                 withPoint ? new BigDecimal("11.94") : null, withPoint ? new BigDecimal("108.43") : null,
                 null, null, new BigDecimal(cost), null, null, false, type == ActivityType.CUSTOM, null, type);
     }

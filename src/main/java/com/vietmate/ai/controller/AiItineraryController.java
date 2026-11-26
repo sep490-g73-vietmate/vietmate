@@ -1,8 +1,8 @@
 package com.vietmate.ai.controller;
 
-import com.vietmate.ai.dto.AiRequestOption;
 import com.vietmate.ai.dto.FeasibilityReportView;
 import com.vietmate.ai.dto.FixSuggestion;
+import com.vietmate.ai.dto.PlaceChoiceOption;
 import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
@@ -10,6 +10,7 @@ import com.vietmate.ai.service.AiCoinPricing;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiRuleException;
 import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItineraryView;
 import com.vietmate.itinerary.entity.FeasibilityTriggerType;
@@ -50,28 +51,29 @@ public class AiItineraryController {
         this.currentUserService = currentUserService;
     }
 
+    /** Backward-compatible overload for direct Java callers where specialRequestCodes are already bound on form. */
+    public String generateWithAi(ItineraryForm form,
+                                 BindingResult result,
+                                 String aiPrompt,
+                                 Authentication auth,
+                                 Model model,
+                                 RedirectAttributes ra) {
+        return generateWithAi(form, result, aiPrompt, null, auth, model, ra);
+    }
+
     /** UC041: Generate a complete itinerary using the fine-tuned AI model and run feasibility check (UC043). */
     @PostMapping({"/itineraries/ai-generate", "/trips/ai-generate"})
     public String generateWithAi(@ModelAttribute("form") ItineraryForm form,
                                  BindingResult result,
                                  @RequestParam(value = "aiPrompt", required = false) String aiPrompt,
-                                 @RequestParam(value = "aiOptions", required = false) List<String> aiOptions,
-                                 @RequestParam(value = "firstDayStart", required = false) Integer firstDayStart,
-                                 @RequestParam(value = "lastDayEnd", required = false) Integer lastDayEnd,
-                                 @RequestParam(value = "advanced", required = false) boolean advanced,
+                                 @RequestParam(value = "specialRequestCodes", required = false) List<String> specialRequestCodes,
                                  Authentication auth,
                                  Model model,
                                  RedirectAttributes ra) {
+        if (specialRequestCodes != null && (form.getSpecialRequestCodes() == null || form.getSpecialRequestCodes().isEmpty())) {
+            form.setSpecialRequestCodes(specialRequestCodes);
+        }
         Long userId = currentUserService.requireUserId(auth.getName());
-        // Suggested requests (checkboxes) first, then the free text of the "Yêu cầu nâng cao" box (UC041)
-        List<AiRequestOption> options = AiRequestOption.parse(aiOptions);
-        String freeText = advanced ? aiPrompt : null;
-        String built = AiRequestOption.buildRequest(options, firstDayStart, lastDayEnd, freeText);
-        String request = built.isEmpty() ? null : built;
-        model.addAttribute("aiOptions", options.stream().map(AiRequestOption::name).toList());
-        model.addAttribute("firstDayStart", firstDayStart);
-        model.addAttribute("lastDayEnd", lastDayEnd);
-        model.addAttribute("advanced", advanced);
         String validationError = validateAiForm(form);
         if (validationError != null) {
             model.addAttribute("errorMessage", validationError);
@@ -86,7 +88,8 @@ public class AiItineraryController {
                         .orElse("Dữ liệu nhập chưa hợp lệ."));
             } else {
                 try {
-                    Long tripId = aiItineraryService.generateItinerary(userId, form, request);
+                    SpecialRequestCatalog.validateAndNormalize(form.getSpecialRequestCodes());
+                    Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt);
                     ra.addFlashAttribute("successMessage", "✨ Đã tạo lịch trình bằng AI thành công! Bạn có thể tùy chỉnh thêm các điểm dừng bên dưới.");
                     return "redirect:/itineraries/" + tripId;
                 } catch (AiRuleException | ItineraryRuleException e) {
@@ -100,6 +103,8 @@ public class AiItineraryController {
         model.addAttribute("aiMode", true);
         model.addAttribute("aiPrompt", aiPrompt);
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -266,6 +271,53 @@ public class AiItineraryController {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/itineraries/" + tripId + "#feasibility-panel";
+    }
+
+    /** Returns candidate restaurants or hotels with comparison highlights and "Xem đặc điểm" reasons (JSON, 0 Xu). */
+    @GetMapping("/itineraries/{tripId}/activities/{activityId}/place-options")
+    @ResponseBody
+    public List<PlaceChoiceOption> listPlaceOptions(@PathVariable Long tripId,
+                                                    @PathVariable Long activityId,
+                                                    Authentication auth) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        return aiItineraryService.listPlaceOptionsForActivity(tripId, activityId, userId);
+    }
+
+    /** Commits the user's chosen restaurant/hotel, recalculates actual travel distances, and updates schedule times. */
+    @PostMapping("/itineraries/{tripId}/activities/{activityId}/choose-place")
+    public String choosePlaceForActivity(@PathVariable Long tripId,
+                                         @PathVariable Long activityId,
+                                         @RequestParam(value = "dayId", required = false) Long dayId,
+                                         @RequestParam(value = "placeId", required = false) String placeId,
+                                         @RequestParam("placeName") String placeName,
+                                         @RequestParam(value = "category", defaultValue = "MEAL") String category,
+                                         @RequestParam(value = "address", required = false) String address,
+                                         @RequestParam(value = "latitude", required = false) Double latitude,
+                                         @RequestParam(value = "longitude", required = false) Double longitude,
+                                         @RequestParam(value = "estimatedGroupCost", defaultValue = "0") long estimatedGroupCost,
+                                         @RequestParam(value = "highlightsText", required = false) String highlightsText,
+                                         @RequestParam(value = "recommendationReason", required = false) String recommendationReason,
+                                         Authentication auth,
+                                         RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String anchor = dayId != null ? "#day-" + dayId : "";
+        try {
+            List<String> highlights = (highlightsText == null || highlightsText.isBlank())
+                    ? List.of()
+                    : java.util.Arrays.stream(highlightsText.split("\\s*\\|\\|\\s*"))
+                            .filter(s -> !s.isBlank())
+                            .toList();
+            PlaceChoiceOption option = new PlaceChoiceOption(
+                    placeId, placeName, category, null, address, latitude, longitude,
+                    null, null, estimatedGroupCost, null, null, null,
+                    highlights, recommendationReason, null);
+            aiItineraryService.choosePlaceForActivity(tripId, activityId, userId, option);
+            ra.addFlashAttribute("successMessage",
+                    "✓ Đã chốt \"" + placeName + "\", tính toán lại khoảng cách di chuyển thực tế và cập nhật khung giờ lịch trình.");
+        } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/itineraries/" + tripId + anchor;
     }
 
     @ExceptionHandler(NoSuchElementException.class)

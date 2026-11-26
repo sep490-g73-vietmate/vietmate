@@ -241,6 +241,11 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             return new ResolvedPlace(actLoc, false, List.of(), null, true);
         }
 
+        if (com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
+            // Unselected meal/lodging slot uses estimated area coordinates until the user selects a specific venue
+            return new ResolvedPlace(actLoc != null ? actLoc : destCenter, false, List.of(), "06:00-23:59", true);
+        }
+
         // Fast path: the place is cached with coordinates, no HTTP call
         if (cached != null && actLoc != null) {
             return new ResolvedPlace(actLoc, isClosed(cached), List.of(), cached.getOpeningHours(), true);
@@ -310,6 +315,9 @@ public class FeasibilityServiceImpl implements FeasibilityService {
     }
 
     static boolean isMealActivity(Activity a, Place cachedPlace) {
+        if (a != null && a.getPlaceId() != null && a.getPlaceId().startsWith("PENDING_MEAL_")) {
+            return true;
+        }
         if (cachedPlace != null && ("RESTAURANT".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "FOOD".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
@@ -328,7 +336,8 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                 || "LODGING".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
         }
-        if (StringUtils.hasText(a.getPlaceId()) && a.getPlaceId().startsWith("stay_")) {
+        if (StringUtils.hasText(a.getPlaceId())
+                && (a.getPlaceId().startsWith("stay_") || "PENDING_LODGING".equals(a.getPlaceId()))) {
             return true;
         }
         String text = ((a.getPlaceName() == null ? "" : a.getPlaceName()) + " "

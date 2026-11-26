@@ -2,7 +2,10 @@ package com.vietmate.itinerary.controller;
 
 import com.vietmate.ai.dto.AiItineraryRatingForm;
 import com.vietmate.ai.service.AiCoinService;
+import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.FixedSlotScheduleHelper;
+import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.TransportFile;
@@ -13,9 +16,6 @@ import com.vietmate.itinerary.entity.TripTravelStyle;
 import com.vietmate.itinerary.entity.VehicleType;
 import com.vietmate.itinerary.service.ItineraryRuleException;
 import com.vietmate.itinerary.service.ItineraryService;
-import com.vietmate.itinerary.service.NearbySlotFinder;
-import com.vietmate.itinerary.dto.NearbyPlace;
-import com.vietmate.itinerary.dto.SlotAnchor;
 import com.vietmate.member.service.CurrentUserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +47,7 @@ public class ItineraryController {
     private final CurrentUserService currentUserService;
     private FeasibilityService feasibilityService;
     private AiCoinService aiCoinService;
+    private AiItineraryService aiItineraryService;
 
     public ItineraryController(ItineraryService itineraryService, CurrentUserService currentUserService) {
         this.itineraryService = itineraryService;
@@ -63,14 +64,9 @@ public class ItineraryController {
         this.aiCoinService = aiCoinService;
     }
 
-    private static final int NEARBY_LIMIT = 5;
-
-    private NearbySlotFinder nearbySlotFinder;
-
-    /** UC044 nearby restaurants / hotels for meal and overnight cards; the button is hidden without a finder. */
     @Autowired(required = false)
-    public void setNearbySlotFinder(NearbySlotFinder nearbySlotFinder) {
-        this.nearbySlotFinder = nearbySlotFinder;
+    public void setAiItineraryService(AiItineraryService aiItineraryService) {
+        this.aiItineraryService = aiItineraryService;
     }
 
     @GetMapping
@@ -90,6 +86,8 @@ public class ItineraryController {
             model.addAttribute("form", new ItineraryForm());
         }
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -107,6 +105,8 @@ public class ItineraryController {
             }
         }
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -132,78 +132,7 @@ public class ItineraryController {
         model.addAttribute("activityForm", new ActivityForm());
         model.addAttribute("transportForm", new TransportForm());
         model.addAttribute("vehicles", VehicleType.values());
-        model.addAttribute("nearbyEnabled", nearbySlotFinder != null);
         return "itinerary/itinerary-edit";
-    }
-
-    /** UC044: 3 – 5 real restaurants / hotels around the stop before a meal / overnight card (Trip Owner only). */
-    @GetMapping("/{id}/activities/{activityId}/nearby")
-    public String nearby(@PathVariable Long id, @PathVariable Long activityId, Authentication auth, Model model,
-                         RedirectAttributes ra) {
-        Long userId = currentUserService.requireUserId(auth.getName());
-        SlotAnchor anchor;
-        try {
-            anchor = itineraryService.slotAnchor(id, activityId, userId);
-        } catch (ItineraryRuleException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/itineraries/" + id;
-        }
-        List<NearbyPlace> places = List.of();
-        String error = null;
-        if (nearbySlotFinder == null) {
-            error = "Chức năng gợi ý quán / chỗ nghỉ gần đây chưa sẵn sàng.";
-        } else if (!anchor.hasAnchor()) {
-            error = "Chưa có vị trí để gợi ý: hãy thêm một điểm có vị trí trước bữa ăn / chỗ nghỉ này.";
-        } else {
-            try {
-                places = nearbySlotFinder.find(anchor, NEARBY_LIMIT);
-            } catch (RuntimeException e) {
-                org.slf4j.LoggerFactory.getLogger(ItineraryController.class).warn("Nearby search failed", e);
-                error = "Chưa tìm được địa điểm gần đây lúc này, vui lòng thử lại sau.";
-            }
-            if (error == null && places.isEmpty()) {
-                error = "Không tìm thấy địa điểm phù hợp quanh " + anchor.anchorName() + ".";
-            }
-        }
-        model.addAttribute("tripId", id);
-        model.addAttribute("anchor", anchor);
-        model.addAttribute("places", places);
-        model.addAttribute("nearbyError", error);
-        return "itinerary/slot-nearby";
-    }
-
-    @PostMapping("/{id}/activities/{activityId}/nearby/choose")
-    public String chooseNearby(@PathVariable Long id, @PathVariable Long activityId,
-                               @RequestParam(required = false) String placeId,
-                               @RequestParam String name,
-                               @RequestParam(required = false) String address,
-                               @RequestParam java.math.BigDecimal latitude,
-                               @RequestParam java.math.BigDecimal longitude,
-                               Authentication auth, RedirectAttributes ra) {
-        Long userId = currentUserService.requireUserId(auth.getName());
-        try {
-            itineraryService.chooseSlotPlace(id, activityId, userId,
-                    new NearbyPlace(placeId, name, address, latitude, longitude, null, 0, null));
-            recheckAfterManualEdit(id, userId);
-            ra.addFlashAttribute("successMessage", "Đã chọn " + name + ".");
-        } catch (ItineraryRuleException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
-        }
-        return "redirect:/itineraries/" + id;
-    }
-
-    @PostMapping("/{id}/activities/{activityId}/nearby/clear")
-    public String clearNearby(@PathVariable Long id, @PathVariable Long activityId, Authentication auth,
-                              RedirectAttributes ra) {
-        Long userId = currentUserService.requireUserId(auth.getName());
-        try {
-            itineraryService.clearSlotPlace(id, activityId, userId);
-            recheckAfterManualEdit(id, userId);
-            ra.addFlashAttribute("successMessage", "Đã bỏ chọn, thẻ trở về dạng ghi chung.");
-        } catch (ItineraryRuleException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
-        }
-        return "redirect:/itineraries/" + id;
     }
 
     @GetMapping("/{id}/edit")
@@ -277,8 +206,18 @@ public class ItineraryController {
                                RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
-            model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+            ActivityForm af = itineraryService.activityForm(id, activityId, userId);
+            model.addAttribute("activityForm", af);
             model.addAttribute("subsequentUnlockedCount", itineraryService.countSubsequentUnlockedActivities(id, activityId, userId));
+            String slotKind = FixedSlotScheduleHelper.slotKindOf(
+                    af.getPlaceId(), af.getPlaceName(), af.getDetails(), null, af.getStartTime());
+            if (slotKind != null && aiItineraryService != null) {
+                try {
+                    model.addAttribute("placeOptions", aiItineraryService.listPlaceOptionsForActivity(id, activityId, userId));
+                    model.addAttribute("slotKind", slotKind);
+                } catch (Exception ignored) {
+                }
+            }
         } catch (ItineraryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/itineraries/" + id;

@@ -44,8 +44,7 @@
       </tr>
     </table>
   </section>
-  <p class="it-sub" style="margin-top: 18px;" th:text="'Tổng dự kiến: ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Tổng dự kiến</p>
-  <p th:replace="~{itinerary/fragments/price :: note}"></p>
+  <p class="it-sub" style="margin-top: 18px;"><span th:text="'Tổng dự kiến: ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Tổng dự kiến</span> · <span>Chi phí chưa bao gồm đi lại/di chuyển.</span></p>
 </main>
 </body>
 </html>

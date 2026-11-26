@@ -645,25 +645,297 @@
       display: none;
     }
 
-    /* UC041 suggested requests */
-    .nw-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 12px; }
-    .nw-optgroup { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px 10px; margin: 0; background: #fff; }
-    .nw-optgroup legend { font-size: 12px; font-weight: 700; color: #475569; padding: 0 4px; text-transform: uppercase; letter-spacing: .03em; }
-    .nw-opt { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
-    .nw-opt input { margin-top: 3px; accent-color: var(--vm-primary); }
-    .nw-opt b { display: block; font-size: 13.5px; font-weight: 600; color: #0f172a; }
-    .nw-opt small { display: block; font-size: 12px; color: #64748b; line-height: 1.35; }
-    .nw-opt-hours { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 4px 0 2px 24px; font-size: 12.5px; color: #334155; }
-    .nw-opt-hours select { margin-left: 4px; height: 30px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 6px; font: inherit; }
-    .nw-opt-hours[hidden] { display: none; }
-    .nw-adv { display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 8px; cursor: pointer; font-size: 13.5px; }
-    .nw-adv input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-    .nw-adv__switch { width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .2s; flex: none; }
-    .nw-adv__switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
-    .nw-adv input:checked + .nw-adv__switch { background: var(--vm-primary); }
-    .nw-adv input:checked + .nw-adv__switch::after { transform: translateX(16px); }
-    .nw-adv input:focus-visible + .nw-adv__switch { outline: 2px solid var(--vm-primary); outline-offset: 2px; }
-    #nwAdvancedBox[hidden] { display: none; }
+    /* Việc 1: Pop-up chọn nhanh Yêu cầu đặc biệt & danh sách tag đã chọn */
+    .nw-sreq-trigger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .nw-sreq-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid #2563eb;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .15s ease;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+    }
+
+    .nw-sreq-open-btn:hover {
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+
+    .nw-sreq-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .nw-sreq-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .nw-sreq-tags:empty {
+      display: none;
+    }
+
+    .nw-sreq-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #dbeafe;
+      border: 1px solid #93c5fd;
+      color: #1e40af;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .nw-sreq-tag--note {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .nw-sreq-tag__rm {
+      border: none;
+      background: rgba(30, 64, 175, 0.12);
+      color: inherit;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .nw-sreq-tag__rm:hover {
+      background: rgba(30, 64, 175, 0.25);
+    }
+
+    .nw-sreq-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9990;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .nw-sreq-overlay.is-open {
+      display: flex;
+    }
+
+    .nw-sreq-dialog {
+      background: #ffffff;
+      border-radius: 18px;
+      width: min(700px, 100%);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      animation: nwModalIn .18s ease-out;
+    }
+
+    .nw-sreq-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .nw-sreq-head h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #0f172a;
+    }
+
+    .nw-sreq-close {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nw-sreq-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nw-sreq-alert {
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .nw-sreq-alert.is-block {
+      display: block;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .nw-sreq-alert.is-warn {
+      display: block;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .nw-sreq-group {
+      margin-bottom: 16px;
+    }
+
+    .nw-sreq-group__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nw-sreq-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nw-sreq-chip {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .nw-sreq-chip input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .nw-sreq-chip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all .13s ease;
+    }
+
+    .nw-sreq-chip input:checked + span {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .nw-sreq-other-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .nw-sreq-other-box label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .nw-sreq-other-box textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 74px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 13.5px;
+      resize: vertical;
+    }
+
+    .nw-sreq-foot {
+      padding: 14px 20px;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 600px) {
+      .nw-sreq-overlay {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .nw-sreq-dialog {
+        border-radius: 18px 18px 0 0;
+        max-height: 92vh;
+        width: 100%;
+      }
+      .nw-sreq-open-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
   </style>
 
   <main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
@@ -833,8 +1105,8 @@
         <!-- Ngân sách dạng thanh kéo (Range Slider) trực quan -->
         <div>
           <label class="l" for="budgetSlider">
-            <span>Ngân sách dự kiến mỗi người</span>
-            <small style="font-weight: 400; color: var(--vm-text-3);">Gồm vé tham quan, ăn uống, chỗ nghỉ; chưa gồm chi phí đi lại / di chuyển</small>
+            <span>Ngân sách / chi phí dự kiến mỗi người</span>
+            <small style="font-weight: 500; color: #0369a1;">ℹ️ Chi phí chưa bao gồm đi lại/di chuyển.</small>
           </label>
           <div class="nw-budget-box">
             <div class="nw-budget-head">
@@ -933,10 +1205,10 @@
           </div>
         </div>
 
-        <!-- Simplified AI Box: 1 ô duy nhất nhập mong muốn tự nhiên -->
+        <!-- Việc 1: Nút mở pop-up chọn nhanh Yêu cầu đặc biệt + hiển thị gọn tag đã chọn -->
         <div class="nw-aibox" id="nwAiExtra" th:hidden="${aiMode != true}">
           <div
-            style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+            style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
             <div class="nw-aibox__badge" style="margin-bottom: 0;">🤖 VietMate AI</div>
             <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;">
               <span
@@ -948,51 +1220,31 @@
               </a>
             </div>
           </div>
-          <!-- UC041: suggested requests (codes enforced by the AI module) + optional free text -->
-          <p class="l" style="margin-top: 0;">Gợi ý mà bạn có thể chưa nghĩ tới <small style="font-weight: 400; color: var(--vm-text-3);">(tích những ý hợp với nhóm bạn)</small></p>
-          <div class="nw-opts">
-            <fieldset class="nw-optgroup" th:each="g : ${@aiRequestOptions.groups()}">
-              <legend th:text="${g.key}">Người đi cùng</legend>
-              <th:block th:each="o : ${g.value}">
-              <label class="nw-opt">
-                <input type="checkbox" name="aiOptions" th:value="${o.code}"
-                       th:checked="${aiOptions != null and #lists.contains(aiOptions, o.code)}"
-                       th:attr="data-opt=${o.code}">
-                <span><b th:text="${o.label}">Có người hay say xe</b><small th:text="${o.hint}">Gợi ý</small></span>
-              </label>
-              <div class="nw-opt-hours" th:if="${o.code == 'DAY_LIMITS'}" id="nwDayLimits"
-                   th:hidden="${aiOptions == null or !#lists.contains(aiOptions, 'DAY_LIMITS')}">
-                <label>Ngày đầu bắt đầu từ
-                  <select name="firstDayStart">
-                    <option value="">Không giới hạn</option>
-                    <option th:each="h : ${@aiRequestOptions.hours()}" th:value="${h}" th:text="${h} + ':00'"
-                            th:selected="${firstDayStart != null and firstDayStart == h}">11:00</option>
-                  </select></label>
-                <label>Ngày cuối kết thúc trước
-                  <select name="lastDayEnd">
-                    <option value="">Không giới hạn</option>
-                    <option th:each="h : ${@aiRequestOptions.hours()}" th:value="${h}" th:text="${h} + ':00'"
-                            th:selected="${lastDayEnd != null and lastDayEnd == h}">16:00</option>
-                  </select></label>
-              </div>
-              </th:block>
-            </fieldset>
+
+          <div class="nw-sreq-trigger-row">
+            <div>
+              <strong style="font-size: 14px; color: #0f172a; display: block;">Yêu cầu đặc biệt cho chuyến đi (tùy chọn)</strong>
+              <span style="font-size: 12.5px; color: #475569;">Chọn nhanh đối tượng đi cùng, chế độ ăn, nhịp độ, phương tiện hoặc ghi chú riêng.</span>
+            </div>
+            <button type="button" class="nw-sreq-open-btn" id="openSpecialReqBtn">
+              <span>✨ Thêm yêu cầu đặc biệt</span>
+              <span class="nw-sreq-badge" id="specialReqCountBadge" hidden>0</span>
+            </button>
           </div>
 
-          <label class="nw-adv">
-            <input type="checkbox" name="advanced" value="true" id="nwAdvanced"
-                   th:checked="${advanced == true or (aiPrompt != null and !#strings.isEmpty(aiPrompt))}">
-            <span class="nw-adv__switch" aria-hidden="true"></span>
-            <span><b>Yêu cầu nâng cao</b> – tự mô tả thêm mong muốn của bạn</span>
-          </label>
-          <div id="nwAdvancedBox" th:hidden="${advanced != true and (aiPrompt == null or #strings.isEmpty(aiPrompt))}">
-            <textarea id="aiPrompt" name="aiPrompt" maxlength="300"
-              placeholder="Ví dụ: thích ăn đặc sản, không đi chùa, muốn chụp ảnh ở quán cà phê view đẹp..."
-              th:text="${aiPrompt}"></textarea>
+          <!-- Hiển thị gọn các yêu cầu đã chọn dạng tag xóa được từng cái -->
+          <div class="nw-sreq-tags" id="selectedSpecialReqTags" aria-live="polite"></div>
+
+          <!-- Dữ liệu gửi lên backend: danh sách mã cố định tách biệt với văn bản tự do aiPrompt -->
+          <div id="specialReqHiddenContainer">
+            <th:block th:if="${form.specialRequestCodes != null}">
+              <input type="hidden" name="specialRequestCodes" th:each="c : ${form.specialRequestCodes}" th:value="${c}">
+            </th:block>
           </div>
-          <small class="nw-sub" style="display:block; margin: 10px 0 0;">
-            ✓ AI chọn điểm tham quan và xếp giờ · ✓ Bữa ăn, chỗ nghỉ có khoảng giá theo ngân sách · ✓ Tự kiểm tra giờ
-            mở cửa &amp; quãng đường.
+          <input type="hidden" id="aiPrompt" name="aiPrompt" th:value="${aiPrompt}">
+
+          <small class="nw-sub" style="display:block; margin: 12px 0 0;">
+            ✓ AI tự đặt tên chuyến đi &amp; tóm tắt · ✓ Lọc địa điểm phù hợp yêu cầu (RAG) · ✓ Kiểm tra lịch trình &amp; giờ mở cửa.
           </small>
         </div>
 
@@ -1050,6 +1302,119 @@
       <div class="nw-ai-cancel" id="aiTimeoutActions">
         <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="aiCancelWaitBtn">✕ Hủy chờ &amp; Thử
           lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up chọn nhanh Yêu cầu đặc biệt (Việc 1) -->
+  <div class="nw-sreq-overlay" id="specialReqOverlay" role="dialog" aria-modal="true" aria-labelledby="specialReqDialogTitle">
+    <div class="nw-sreq-dialog">
+      <div class="nw-sreq-head">
+        <h3 id="specialReqDialogTitle">✨ Chọn yêu cầu đặc biệt</h3>
+        <button type="button" class="nw-sreq-close" id="closeSpecialReqBtn" aria-label="Đóng">×</button>
+      </div>
+      <div class="nw-sreq-body">
+        <div class="nw-sreq-alert" id="specialReqBlockAlert" role="alert"></div>
+        <div class="nw-sreq-alert" id="specialReqWarnAlert"></div>
+
+        <!-- Render từ backend SpecialRequestCatalog nếu có -->
+        <th:block th:if="${specialRequestGroups != null and !#lists.isEmpty(specialRequestGroups)}">
+          <div class="nw-sreq-group" th:each="grp : ${specialRequestGroups}">
+            <p class="nw-sreq-group__title">
+              <span th:text="${grp.icon()}">📌</span>
+              <span th:text="${grp.labelVi()}">Nhóm</span>
+            </p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip" th:each="opt : ${grp.options()}">
+                <input type="checkbox" class="js-sreq-cb" th:value="${opt.code()}" th:data-label="${opt.labelVi()}">
+                <span th:text="${opt.labelVi()}">Tùy chọn</span>
+              </label>
+            </div>
+          </div>
+        </th:block>
+
+        <!-- Fallback danh sách tĩnh tiếng Việt nếu view render độc lập -->
+        <th:block th:if="${specialRequestGroups == null or #lists.isEmpty(specialRequestGroups)}">
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">👨‍👩‍👧‍👦 Người đi cùng</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="elderly" data-label="Có người già"><span>Có người già</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="kids" data-label="Có trẻ em"><span>Có trẻ em</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="baby_stroller" data-label="Có em bé (xe đẩy)"><span>Có em bé (xe đẩy)</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="pregnant" data-label="Có người mang thai"><span>Có người mang thai</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="wheelchair" data-label="Có người khuyết tật/xe lăn"><span>Có người khuyết tật/xe lăn</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="pets" data-label="Đi cùng thú cưng"><span>Đi cùng thú cưng</span></label>
+            </div>
+          </div>
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">🌿 Sức khỏe và nhịp độ</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="limit_walking" data-label="Hạn chế đi bộ nhiều"><span>Hạn chế đi bộ nhiều</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="avoid_stairs" data-label="Tránh leo dốc/bậc thang"><span>Tránh leo dốc/bậc thang</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="relaxed_pace" data-label="Lịch trình thong thả (ít điểm mỗi ngày)"><span>Lịch trình thong thả (ít điểm mỗi ngày)</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="long_noon_rest" data-label="Cần nghỉ trưa dài"><span>Cần nghỉ trưa dài</span></label>
+            </div>
+          </div>
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">🍜 Ăn uống</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="vegetarian" data-label="Ăn chay"><span>Ăn chay</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="halal" data-label="Món Halal"><span>Món Halal</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="allergy_seafood" data-label="Dị ứng hải sản"><span>Dị ứng hải sản</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="allergy_peanut" data-label="Dị ứng đậu phộng"><span>Dị ứng đậu phộng</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="no_spicy" data-label="Không ăn cay"><span>Không ăn cay</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="local_food" data-label="Ưu tiên món địa phương"><span>Ưu tiên món địa phương</span></label>
+            </div>
+          </div>
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">🎯 Sở thích</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="food_lover" data-label="Ẩm thực"><span>Ẩm thực</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="culture_history" data-label="Văn hóa - lịch sử"><span>Văn hóa - lịch sử</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="nature" data-label="Thiên nhiên"><span>Thiên nhiên</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="beach" data-label="Biển"><span>Biển</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="photo_checkin" data-label="Check-in chụp ảnh"><span>Check-in chụp ảnh</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="shopping" data-label="Mua sắm"><span>Mua sắm</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="spiritual" data-label="Tâm linh"><span>Tâm linh</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="nightlife" data-label="Cuộc sống về đêm"><span>Cuộc sống về đêm</span></label>
+            </div>
+          </div>
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">💰 Ngân sách</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="budget_saving" data-label="Tiết kiệm"><span>Tiết kiệm</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="budget_medium" data-label="Trung bình"><span>Trung bình</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="budget_luxury" data-label="Cao cấp"><span>Cao cấp</span></label>
+            </div>
+          </div>
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">🚗 Di chuyển</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="motorbike" data-label="Xe máy"><span>Xe máy</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="car" data-label="Ô tô"><span>Ô tô</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="taxi_ridehail" data-label="Taxi/xe công nghệ"><span>Taxi/xe công nghệ</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="public_transit" data-label="Phương tiện công cộng"><span>Phương tiện công cộng</span></label>
+            </div>
+          </div>
+          <div class="nw-sreq-group">
+            <p class="nw-sreq-group__title">⚡ Khác</p>
+            <div class="nw-sreq-grid">
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="avoid_crowds" data-label="Tránh nơi đông đúc"><span>Tránh nơi đông đúc</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="indoor_rain" data-label="Ưu tiên hoạt động trong nhà khi trời mưa"><span>Ưu tiên hoạt động trong nhà khi trời mưa</span></label>
+              <label class="nw-sreq-chip"><input type="checkbox" class="js-sreq-cb" value="nearby_cluster" data-label="Ưu tiên chỗ gần nhau để giảm di chuyển"><span>Ưu tiên chỗ gần nhau để giảm di chuyển</span></label>
+            </div>
+          </div>
+        </th:block>
+
+        <div class="nw-sreq-other-box">
+          <label for="specialReqFreeText">Yêu cầu khác (ghi thêm điều chưa có trong danh sách)</label>
+          <textarea id="specialReqFreeText" maxlength="300"
+            placeholder="Ví dụ: Ngày đầu bắt đầu lúc 11:00, ngày cuối ra sân bay trước 16:00, không đi chùa..."></textarea>
+        </div>
+      </div>
+      <div class="nw-sreq-foot">
+        <button type="button" class="vm-btn vm-btn--secondary" id="clearAllSpecialReqBtn">Bỏ chọn tất cả</button>
+        <button type="button" class="vm-btn vm-btn--primary" id="confirmSpecialReqBtn">✓ Xác nhận</button>
       </div>
     </div>
   </div>
@@ -1454,6 +1819,187 @@
         }
       });
 
+      // Việc 1: Logic Pop-up chọn nhanh Yêu cầu đặc biệt, kiểm tra mâu thuẫn & quản lý Tag
+      const sreqOverlay = document.getElementById('specialReqOverlay');
+      const openSreqBtn = document.getElementById('openSpecialReqBtn');
+      const closeSreqBtn = document.getElementById('closeSpecialReqBtn');
+      const clearSreqBtn = document.getElementById('clearAllSpecialReqBtn');
+      const confirmSreqBtn = document.getElementById('confirmSpecialReqBtn');
+      const sreqFreeText = document.getElementById('specialReqFreeText');
+      const sreqTagsBox = document.getElementById('selectedSpecialReqTags');
+      const sreqHiddenBox = document.getElementById('specialReqHiddenContainer');
+      const sreqCountBadge = document.getElementById('specialReqCountBadge');
+      const sreqBlockAlert = document.getElementById('specialReqBlockAlert');
+      const sreqWarnAlert = document.getElementById('specialReqWarnAlert');
+      const sreqCheckboxes = Array.from(document.querySelectorAll('.js-sreq-cb'));
+
+      const SREQ_LABELS = {};
+      sreqCheckboxes.forEach(cb => {
+        SREQ_LABELS[cb.value] = cb.dataset.label || cb.value;
+      });
+
+      const SREQ_CONFLICTS = [
+        { a: 'budget_saving', b: 'budget_luxury', severity: 'BLOCK', msg: '⛔ Mức ngân sách "Tiết kiệm" và "Cao cấp" mâu thuẫn nhau — vui lòng chỉ chọn một mức ngân sách.' },
+        { a: 'budget_saving', b: 'budget_medium', severity: 'BLOCK', msg: '⛔ Mức ngân sách "Tiết kiệm" và "Trung bình" không chọn đồng thời — vui lòng chọn một mức.' },
+        { a: 'budget_medium', b: 'budget_luxury', severity: 'BLOCK', msg: '⛔ Mức ngân sách "Trung bình" và "Cao cấp" không chọn đồng thời — vui lòng chọn một mức.' },
+        { a: 'wheelchair', b: 'motorbike', severity: 'BLOCK', msg: '⛔ "Có người khuyết tật/xe lăn" không phù hợp di chuyển bằng "Xe máy" — đã chặn lựa chọn mâu thuẫn.' },
+        { a: 'elderly', b: 'nightlife', severity: 'WARN', msg: '⚠️ Lưu ý: Đoàn có người già cùng "Cuộc sống về đêm" — hệ thống sẽ chỉ xếp dạo phố nhẹ nhàng trước 21:00.' },
+        { a: 'baby_stroller', b: 'nightlife', severity: 'WARN', msg: '⚠️ Lưu ý: Đoàn có em bé (xe đẩy) không nên đi nơi ồn ào khuya muộn.' },
+        { a: 'baby_stroller', b: 'motorbike', severity: 'WARN', msg: '⚠️ Lưu ý: Mang theo xe đẩy em bé khi đi "Xe máy" sẽ bất tiện, cân nhắc chọn Ô tô hoặc Taxi.' },
+        { a: 'pregnant', b: 'motorbike', severity: 'WARN', msg: '⚠️ Lưu ý: Đoàn có người mang thai di chuyển bằng "Xe máy" nên giữ quãng đường ngắn.' }
+      ];
+
+      let committedCodes = Array.from(
+        sreqHiddenBox ? sreqHiddenBox.querySelectorAll('input[name="specialRequestCodes"]') : []
+      ).map(inp => inp.value).filter(Boolean);
+
+      function renderCommittedSpecialRequests() {
+        if (sreqHiddenBox) {
+          sreqHiddenBox.innerHTML = '';
+          committedCodes.forEach(code => {
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = 'specialRequestCodes';
+            inp.value = code;
+            sreqHiddenBox.appendChild(inp);
+          });
+        }
+        const freeNote = aiPrompt ? aiPrompt.value.trim() : '';
+        const totalActive = committedCodes.length + (freeNote ? 1 : 0);
+        if (sreqCountBadge) {
+          sreqCountBadge.hidden = totalActive === 0;
+          sreqCountBadge.textContent = String(totalActive);
+        }
+        if (!sreqTagsBox) return;
+        sreqTagsBox.innerHTML = '';
+        committedCodes.forEach(code => {
+          const tag = document.createElement('span');
+          tag.className = 'nw-sreq-tag';
+          const txt = document.createElement('span');
+          txt.textContent = SREQ_LABELS[code] || code;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'nw-sreq-tag__rm';
+          rm.setAttribute('aria-label', 'Xóa ' + (SREQ_LABELS[code] || code));
+          rm.textContent = '×';
+          rm.addEventListener('click', () => {
+            committedCodes = committedCodes.filter(c => c !== code);
+            renderCommittedSpecialRequests();
+          });
+          tag.appendChild(txt);
+          tag.appendChild(rm);
+          sreqTagsBox.appendChild(tag);
+        });
+        if (freeNote) {
+          const noteTag = document.createElement('span');
+          noteTag.className = 'nw-sreq-tag nw-sreq-tag--note';
+          const shortNote = freeNote.length > 48 ? freeNote.slice(0, 48) + '…' : freeNote;
+          const txt = document.createElement('span');
+          txt.textContent = '📝 Khác: ' + shortNote;
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'nw-sreq-tag__rm';
+          rm.setAttribute('aria-label', 'Xóa yêu cầu khác');
+          rm.textContent = '×';
+          rm.addEventListener('click', () => {
+            if (aiPrompt) aiPrompt.value = '';
+            renderCommittedSpecialRequests();
+          });
+          noteTag.appendChild(txt);
+          noteTag.appendChild(rm);
+          sreqTagsBox.appendChild(noteTag);
+        }
+      }
+
+      function hideBlockBanner() {
+        if (sreqBlockAlert) {
+          sreqBlockAlert.className = 'nw-sreq-alert';
+          sreqBlockAlert.textContent = '';
+        }
+      }
+
+      function refreshWarningsInModal() {
+        if (!sreqWarnAlert) return;
+        const active = new Set(sreqCheckboxes.filter(c => c.checked).map(c => c.value));
+        const warns = SREQ_CONFLICTS
+          .filter(r => r.severity === 'WARN' && active.has(r.a) && active.has(r.b))
+          .map(r => r.msg);
+        if (warns.length > 0) {
+          sreqWarnAlert.className = 'nw-sreq-alert is-warn';
+          sreqWarnAlert.textContent = warns.join(' ');
+        } else {
+          sreqWarnAlert.className = 'nw-sreq-alert';
+          sreqWarnAlert.textContent = '';
+        }
+      }
+
+      function openSpecialReqModal() {
+        if (!sreqOverlay) return;
+        const activeSet = new Set(committedCodes);
+        sreqCheckboxes.forEach(cb => { cb.checked = activeSet.has(cb.value); });
+        if (sreqFreeText && aiPrompt) {
+          sreqFreeText.value = aiPrompt.value || '';
+        }
+        hideBlockBanner();
+        refreshWarningsInModal();
+        sreqOverlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeSpecialReqModal() {
+        if (!sreqOverlay) return;
+        sreqOverlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      sreqCheckboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+          hideBlockBanner();
+          if (cb.checked) {
+            const active = new Set(sreqCheckboxes.filter(x => x !== cb && x.checked).map(x => x.value));
+            const hardConflict = SREQ_CONFLICTS.find(r =>
+              r.severity === 'BLOCK' &&
+              ((r.a === cb.value && active.has(r.b)) || (r.b === cb.value && active.has(r.a)))
+            );
+            if (hardConflict) {
+              cb.checked = false;
+              if (sreqBlockAlert) {
+                sreqBlockAlert.className = 'nw-sreq-alert is-block';
+                sreqBlockAlert.textContent = hardConflict.msg;
+              }
+            }
+          }
+          refreshWarningsInModal();
+        });
+      });
+
+      if (openSreqBtn) openSreqBtn.addEventListener('click', openSpecialReqModal);
+      if (closeSreqBtn) closeSreqBtn.addEventListener('click', closeSpecialReqModal);
+      if (sreqOverlay) {
+        sreqOverlay.addEventListener('click', e => {
+          if (e.target === sreqOverlay) closeSpecialReqModal();
+        });
+      }
+      if (clearSreqBtn) {
+        clearSreqBtn.addEventListener('click', () => {
+          sreqCheckboxes.forEach(cb => { cb.checked = false; });
+          if (sreqFreeText) sreqFreeText.value = '';
+          hideBlockBanner();
+          refreshWarningsInModal();
+        });
+      }
+      if (confirmSreqBtn) {
+        confirmSreqBtn.addEventListener('click', () => {
+          committedCodes = sreqCheckboxes.filter(cb => cb.checked).map(cb => cb.value);
+          if (aiPrompt && sreqFreeText) {
+            aiPrompt.value = sreqFreeText.value.trim();
+          }
+          renderCommittedSpecialRequests();
+          closeSpecialReqModal();
+        });
+      }
+      renderCommittedSpecialRequests();
+
       // Quick-pick handlers
       document.querySelectorAll('[data-dest]').forEach(btn => {
         btn.addEventListener('click', function () {
@@ -1479,33 +2025,6 @@
           syncNightsAndRefresh();
         });
       });
-      document.querySelectorAll('[data-prompt]').forEach(btn => {
-        btn.addEventListener('click', function () {
-          if (!aiPrompt) return;
-          const text = btn.dataset.prompt;
-          if (aiPrompt.value.trim().length > 0) {
-            if (!aiPrompt.value.includes(text)) {
-              aiPrompt.value = aiPrompt.value.trim().replace(/[,.\s]+$/, '') + ', ' + text;
-            }
-          } else {
-            aiPrompt.value = text;
-          }
-          aiPrompt.focus();
-        });
-      });
-
-      // UC041: "Yêu cầu nâng cao" shows the free-text box; the day-limits option shows its hour selects
-      const adv = document.getElementById('nwAdvanced'), advBox = document.getElementById('nwAdvancedBox');
-      if (adv && advBox) {
-        adv.addEventListener('change', function () {
-          advBox.hidden = !adv.checked;
-          if (adv.checked && aiPrompt) aiPrompt.focus();
-        });
-      }
-      const dayLimits = document.querySelector('[data-opt="DAY_LIMITS"]'), dayHours = document.getElementById('nwDayLimits');
-      if (dayLimits && dayHours) {
-        dayLimits.addEventListener('change', function () { dayHours.hidden = !dayLimits.checked; });
-      }
     })();
   </script>
 

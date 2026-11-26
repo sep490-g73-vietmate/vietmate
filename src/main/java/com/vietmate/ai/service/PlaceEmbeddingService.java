@@ -60,8 +60,8 @@ public class PlaceEmbeddingService {
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
     private static final String SELECT_PLACES = """
-            SELECT id, name, address, province, place_type, description, ticket_price, rating,
-                   latitude, longitude
+            SELECT id, google_place_id, name, address, province, place_type, description,
+                   opening_hours, ticket_price, rating, latitude, longitude
             FROM places
             WHERE source = 'PLACE_DB'
             ORDER BY id
@@ -298,27 +298,84 @@ public class PlaceEmbeddingService {
      */
     @SuppressWarnings("unchecked")
     public List<PlaceSearchResult> search(String query, String province, int limit, double minScore, boolean explain) {
-        List<Float> vector = embeddings.embedQuery(query);
+        return searchWithMetadataFilters(query, province, null, null, null, List.of(), limit, minScore, explain);
+    }
 
-        DetectedLocation loc = detectLocation(query, province);
-        String topicQuery = stripLocationTokens(query, loc.matchedAsciiPhrase());
+    /**
+     * Requirement 2.2 & 2.5: Hybrid search with pre-filtering on Qdrant payload metadata
+     * (province, place_type, radius bounding-box around anchor, max ticket price, and specialRequestCodes)
+     * BEFORE vector similarity search, plus Vietnamese abbreviation/alias normalization.
+     */
+    @SuppressWarnings("unchecked")
+    public List<PlaceSearchResult> searchWithMetadataFilters(
+            String query,
+            String province,
+            com.vietmate.place.dto.LatLng anchor,
+            Double maxRadiusKm,
+            Long maxTicketPriceVnd,
+            java.util.Collection<String> specialRequestCodes,
+            int limit,
+            double minScore,
+            boolean explain) {
+
+        String expandedQuery = VietnameseTextNormalizer.normalizeAndExpand(query);
+        String effectiveQuery = expandedQuery.isEmpty() ? query : expandedQuery;
+        List<Float> vector = embeddings.embedQuery(effectiveQuery);
+
+        DetectedLocation loc = detectLocation(effectiveQuery, province);
+        String topicQuery = stripLocationTokens(effectiveQuery, loc.matchedAsciiPhrase());
         EnumSet<IntentCategory> queryIntents = detectQueryIntents(topicQuery);
 
-        Map<String, List<String>> mustFilter = !loc.provinces().isEmpty()
-                ? Map.of("province", loc.provinces())
-                : null;
+        Map<String, List<String>> mustFilter = new HashMap<>();
+        if (!loc.provinces().isEmpty()) {
+            mustFilter.put("province", loc.provinces());
+        }
 
         // 70% of DB rows are RESTAURANT; exclude RESTAURANT in Qdrant when the user is not asking for food
         boolean wantsService = queryIntents.stream().anyMatch(IntentCategory::isService);
-        Map<String, List<String>> mustNotFilter = !wantsService
-                ? Map.of("place_type", List.of("RESTAURANT"))
-                : null;
+        Map<String, List<String>> mustNotFilter = new HashMap<>();
+        if (!wantsService) {
+            mustNotFilter.put("place_type", List.of("RESTAURANT"));
+        }
+        Set<String> codeSet = new HashSet<>(SpecialRequestCatalog.normalizeLenient(specialRequestCodes));
+        if (codeSet.contains("wheelchair")) {
+            mustNotFilter.put("inferred_attributes", List.of("extreme_climb"));
+        }
+        if (codeSet.contains("allergy_seafood")) {
+            mustNotFilter.put("inferred_attributes", List.of("seafood_heavy"));
+        }
+
+        Map<String, QdrantClient.RangeBound> rangeFilter = new HashMap<>();
+        if (anchor != null && maxRadiusKm != null && maxRadiusKm > 0 && maxRadiusKm <= 120.0) {
+            double latDelta = maxRadiusKm / 111.0;
+            double cosLat = Math.max(0.2, Math.cos(Math.toRadians(anchor.latitude())));
+            double lngDelta = maxRadiusKm / (111.0 * cosLat);
+            rangeFilter.put("latitude", new QdrantClient.RangeBound(
+                    anchor.latitude() - latDelta, anchor.latitude() + latDelta));
+            rangeFilter.put("longitude", new QdrantClient.RangeBound(
+                    anchor.longitude() - lngDelta, anchor.longitude() + lngDelta));
+        }
+        if (maxTicketPriceVnd != null && maxTicketPriceVnd >= 0) {
+            rangeFilter.put("ticket_price", new QdrantClient.RangeBound(null, maxTicketPriceVnd.doubleValue()));
+        }
 
         int candidatePool = Math.min(Math.max(limit * 10, 60), 120);
-        List<Map<String, Object>> rawHits = qdrant.searchAny(collection, vector, candidatePool, mustFilter, mustNotFilter);
-        // Fallback if an auto-detected province had 0 points in Qdrant
-        if (rawHits.isEmpty() && !StringUtils.hasText(province) && mustFilter != null) {
-            rawHits = qdrant.searchAny(collection, vector, candidatePool, null, mustNotFilter);
+        Map<String, List<String>> effMust = mustFilter.isEmpty() ? null : mustFilter;
+        Map<String, List<String>> effMustNot = mustNotFilter.isEmpty() ? null : mustNotFilter;
+        Map<String, QdrantClient.RangeBound> effRange = rangeFilter.isEmpty() ? null : rangeFilter;
+
+        List<Map<String, Object>> rawHits = effRange != null
+                ? qdrant.searchWithRanges(collection, vector, candidatePool, effMust, effMustNot, effRange)
+                : qdrant.searchAny(collection, vector, candidatePool, effMust, effMustNot);
+
+        // Graceful fallback if older Qdrant points don't have lat/lng/price indexed yet
+        if (rawHits.isEmpty() && effRange != null) {
+            rawHits = qdrant.searchAny(collection, vector, candidatePool, effMust, Map.of("place_type",
+                    wantsService ? List.of() : List.of("RESTAURANT")));
+        }
+        if (rawHits.isEmpty() && !StringUtils.hasText(province) && effMust != null) {
+            rawHits = qdrant.searchAny(collection, vector, candidatePool, null,
+                    !wantsService ? Map.of("place_type", List.of("RESTAURANT")) : null);
         }
 
         List<PlaceSearchResult> candidates = rawHits.stream()
@@ -1163,8 +1220,14 @@ public class PlaceEmbeddingService {
         if (!exists) {
             qdrant.createCollection(collection, embeddings.dimensions());
             qdrant.createKeywordIndex(collection, "province");
+            qdrant.createKeywordIndex(collection, "city_district");
             qdrant.createKeywordIndex(collection, "place_type");
             qdrant.createKeywordIndex(collection, "category");
+            qdrant.createKeywordIndex(collection, "price_tier");
+            qdrant.createKeywordIndex(collection, "inferred_attributes");
+            qdrant.createFloatIndex(collection, "latitude");
+            qdrant.createFloatIndex(collection, "longitude");
+            qdrant.createFloatIndex(collection, "ticket_price");
         }
     }
 
@@ -1187,8 +1250,8 @@ public class PlaceEmbeddingService {
 
     private static Map<String, Object> toPayload(Map<String, Object> row) {
         Map<String, Object> payload = new HashMap<>();
-        for (String key : List.of("name", "address", "province", "place_type", "description")) {
-            if (row.get(key) != null) {
+        for (String key : List.of("name", "address", "province", "place_type", "description", "google_place_id")) {
+            if (row.get(key) != null && !row.get(key).toString().isBlank()) {
                 payload.put(key, row.get(key).toString());
             }
         }
@@ -1198,7 +1261,13 @@ public class PlaceEmbeddingService {
             }
         }
         // Fingerprint of the raw DB columns (kept stable so already-indexed points don't require re-embedding)
-        payload.put("content_hash", sha256(new TreeMap<>(payload).toString()));
+        Map<String, Object> hashBasis = new TreeMap<>(payload);
+        hashBasis.remove("google_place_id");
+        payload.put("content_hash", sha256(hashBasis.toString()));
+
+        // Requirement 2.1: Structured place metadata (missing fields stay absent, inferred attributes tagged INFERRED)
+        PlaceDocument doc = PlaceMetadataExtractor.fromDbRow(row);
+        payload.putAll(doc.toStructuredPayload());
 
         // Precompute normalized names and resolved category at index time
         String rawName = (String) payload.get("name");

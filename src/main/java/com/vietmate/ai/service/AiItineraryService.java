@@ -1,6 +1,7 @@
 package com.vietmate.ai.service;
 
 import com.vietmate.ai.dto.FixSuggestion;
+import com.vietmate.ai.dto.PlaceChoiceOption;
 import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
@@ -47,5 +48,20 @@ public interface AiItineraryService {
      * Dismisses (discards) one AI fix suggestion without changing the itinerary (UC045).
      */
     void dismissFixSuggestion(Long tripId, Long userId, String suggestionId);
+
+    /**
+     * Lists candidate restaurants or hotels with comparison highlights and "Xem đặc điểm" reasons
+     * for a meal or lodging activity slot (free, 0 AI coins).
+     */
+    default List<PlaceChoiceOption> listPlaceOptionsForActivity(Long tripId, Long activityId, Long userId) {
+        return List.of();
+    }
+
+    /**
+     * Commits the user's chosen restaurant or hotel for an activity slot, recalculates actual road travel
+     * distances, and updates adjacent/subsequent schedule times accordingly.
+     */
+    default void choosePlaceForActivity(Long tripId, Long activityId, Long userId, PlaceChoiceOption chosen) {
+    }
 }
 
