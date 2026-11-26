@@ -22,7 +22,7 @@
 <!-- MAIN CONTENT -->
 <main class="vm-main bg-background flex-1" style="padding-top: 4px;">
   <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'chat', false)}"></aside>
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-margin py-space-md sm:py-space-lg">
+  <div class="vm-container py-space-md sm:py-space-lg">
     <div class="flex flex-col w-full">
 
       <div class="vm-grouphead">
@@ -268,6 +268,9 @@
                             th:text="${msg.senderName}">Thành viên</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant"
                             th:text="${msg.formattedDateTime}">09:15</span>
+                      <!-- UC025: report a message of another member -->
+                      <a class="chat-report font-label-sm text-label-sm text-on-surface-variant hover:text-error opacity-70 hover:opacity-100 no-underline"
+                         th:href="@{/reports/new(type='MESSAGE',id=${msg.id})}" title="Báo cáo tin nhắn vi phạm">⚑ Báo cáo</a>
                     </div>
 
                     <div class="p-3 sm:p-space-md rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm space-y-2.5">
@@ -463,7 +466,7 @@
                       </span>
                     </div>
                     <div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-[11px]">
-                      <span th:text="${member.roleLabel}">Trưởng nhóm</span>
+                      <span th:text="${member.roleLabel}">Chủ chuyến</span>
                     </div>
                   </div>
                 </div>
@@ -775,6 +778,15 @@
       } else {
         meta.appendChild(nameSpan);
         meta.appendChild(timeSpan);
+        if (msg.id != null) {
+          // UC025: report a message of another member
+          const report = document.createElement('a');
+          report.className = 'chat-report font-label-sm text-label-sm text-on-surface-variant hover:text-error opacity-70 hover:opacity-100 no-underline';
+          report.href = '/reports/new?type=MESSAGE&id=' + encodeURIComponent(msg.id);
+          report.title = 'Báo cáo tin nhắn vi phạm';
+          report.textContent = '⚑ Báo cáo';
+          meta.appendChild(report);
+        }
       }
 
       const bubble = document.createElement('div');

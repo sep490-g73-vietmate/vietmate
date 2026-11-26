@@ -334,70 +334,61 @@ public class PlaceCandidateService {
         Set<String> allowedProv = allowedProvinceTokens(destination);
         String cleanArea = StringUtils.hasText(areaHint) ? areaHint.trim() : "";
 
-        // 1. Live Geoapify lodging search around the final evening activity of the day
-        try {
-            String q = "khách sạn nhà nghỉ " + (!cleanArea.isEmpty() ? cleanArea + " " : "") + destination;
-            Double lat = anchor != null ? anchor.latitude() : (destCenter != null ? destCenter.latitude() : null);
-            Double lng = anchor != null ? anchor.longitude() : (destCenter != null ? destCenter.longitude() : null);
-            List<PlaceSummary> hits = placeSearchClient.search(
-                    new PlaceSearchForm(truncateQuery(q), "lodging", null, null, lat, lng));
-            List<CandidatePlace> valid = new ArrayList<>();
-            for (PlaceSummary ps : hits) {
-                CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
-                CandidatePlace cp = new CandidatePlace(
-                        raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
-                        raw.province(), raw.address(), raw.description(), "00:00-23:59",
-                        raw.latitude(), raw.longitude(), BigDecimal.ZERO, raw.rating());
-                if (isExcluded(cp, excluded, seenNames)
-                        || !isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
-                    continue;
-                }
-                if (anchor != null && cp.latitude() != null && cp.longitude() != null) {
-                    double dKm = anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
-                    if (dKm > 15.0) {
+        // Live Geoapify lodging search around the final evening activity of the day. The plain
+        // "khách sạn <destination>" query is the one the place search page answers well; the area words of the
+        // address ("Thành phố …", "Phường …") made the category search miss and return the city instead.
+        Double lat = anchor != null ? anchor.latitude() : (destCenter != null ? destCenter.latitude() : null);
+        Double lng = anchor != null ? anchor.longitude() : (destCenter != null ? destCenter.longitude() : null);
+        for (String q : List.of("khách sạn " + destination, "nhà nghỉ homestay " + destination)) {
+            try {
+                List<PlaceSummary> hits = placeSearchClient.search(
+                        new PlaceSearchForm(truncateQuery(q), "lodging", null, null, lat, lng));
+                List<CandidatePlace> valid = new ArrayList<>();
+                for (PlaceSummary ps : hits) {
+                    if (ps == null || ps.location() == null
+                            || PlanQualityGuard.isAdministrativeName(ps.name(), destination)
+                            || PlanQualityGuard.isGenericStay(ps.name())
+                            || !isLodgingHit(ps)) {
+                        continue;   // a city / ward result or a non-lodging place is never an overnight stop
+                    }
+                    CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
+                    CandidatePlace cp = new CandidatePlace(
+                            raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
+                            raw.province(), raw.address(), raw.description(), "00:00-23:59",
+                            raw.latitude(), raw.longitude(), BigDecimal.ZERO, raw.rating());
+                    if (isExcluded(cp, excluded, seenNames)
+                            || !isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                         continue;
                     }
+                    if (anchor != null && cp.latitude() != null && cp.longitude() != null) {
+                        double dKm = anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
+                        if (dKm > 15.0) {
+                            continue;
+                        }
+                    }
+                    valid.add(cp);
+                    seenNames.add(normName(cp.name()));
                 }
-                valid.add(cp);
-                seenNames.add(normName(cp.name()));
-            }
-            if (!valid.isEmpty()) {
-                if (anchor != null) {
-                    valid.sort(Comparator.comparingDouble(cp -> distanceKmOrDefault(anchor, cp, 20.0)));
+                if (!valid.isEmpty()) {
+                    if (anchor != null) {
+                        valid.sort(Comparator.comparingDouble(cp -> distanceKmOrDefault(anchor, cp, 20.0)));
+                    }
+                    return valid.get(0);
                 }
-                return valid.get(0);
+            } catch (Exception e) {
+                log.info("Lodging lookup '{}' failed for day {}: {}", q, dayNumber, e.getMessage());
             }
-        } catch (Exception e) {
-            log.debug("Lodging lookup via Geoapify failed for '{}' day {}: {}", destination, dayNumber, e.getMessage());
         }
+        log.info("No real lodging found near day {} of '{}' (area '{}')", dayNumber, destination, cleanArea);
+        // No invented hotel: the caller adds an honest "choose your own hotel" stop without coordinates.
+        return null;
+    }
 
-        // 2. Deterministic area-grounded accommodation fallback right next to the evening cluster
-        LatLng base = anchor != null ? anchor : destCenter;
-        Double lat = base != null ? Math.round((base.latitude() + 0.0012) * 1_000_000d) / 1_000_000d : null;
-        Double lng = base != null ? Math.round((base.longitude() + 0.0012) * 1_000_000d) / 1_000_000d : null;
-        String labelArea = !cleanArea.isEmpty() ? cleanArea : destination;
-        String slug = stripPlain(destination + "_" + labelArea).replaceAll("[^a-z0-9]+", "_");
-        if (slug.length() > 60) {
-            slug = slug.substring(0, 60);
-        }
-        String placeId = "stay_" + slug;
-        String addr = (!cleanArea.isEmpty() && !cleanArea.equalsIgnoreCase(destination))
-                ? cleanArea + ", " + destination
-                : destination;
-        return new CandidatePlace(
-                placeId,
-                "Khách sạn / Nhà nghỉ khu vực " + labelArea,
-                "khách sạn, nhà nghỉ",
-                "HOTEL",
-                destination,
-                addr,
-                "Điểm dừng chân nghỉ đêm thuận tiện tại " + labelArea,
-                "00:00-23:59",
-                lat,
-                lng,
-                BigDecimal.ZERO,
-                new BigDecimal("4.5")
-        );
+    /** A lodging result: Geoapify accommodation label, or a lodging word in the name. */
+    private static boolean isLodgingHit(PlaceSummary ps) {
+        String t = PlanQualityGuard.plain(ps.type());
+        return t.contains("khach san") || t.contains("nha nghi") || t.contains("homestay")
+                || PlanQualityGuard.looksLikeLodging(null, ps.name());
     }
 
     private static double distanceKmOrDefault(LatLng origin, CandidatePlace cp, double fallbackKm) {

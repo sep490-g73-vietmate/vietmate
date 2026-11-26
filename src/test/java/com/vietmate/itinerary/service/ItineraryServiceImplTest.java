@@ -132,6 +132,22 @@ class ItineraryServiceImplTest {
                 .isInstanceOf(ItineraryRuleException.class);
     }
 
+    @Test
+    void createAcceptsExactly30Days() {
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP);
+            return t;
+        });
+        LocalDate start = LocalDate.of(2026, 11, 1);
+
+        service.create(OWNER, form(start, start.plusDays(maxDays() - 1)));
+
+        ArgumentCaptor<Trip> saved = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(saved.capture());
+        assertThat(saved.getValue().getDays()).hasSize(30);
+    }
+
     private static int maxDays() {
         return 30;
     }
@@ -373,6 +389,20 @@ class ItineraryServiceImplTest {
         assertThat(c.getEndTime()).isEqualTo(LocalTime.of(8, 30));
         assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 30));
         assertThat(b.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+    }
+
+    @Test
+    void reorderOfADayWithOneActivityKeepsItsPlaceAndTimes() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "08:00", "09:30");
+        ownerOf(t);
+
+        service.reorderActivities(TRIP, 100L, OWNER, List.of(1L));
+
+        assertThat(a.getSequence()).isEqualTo((short) 1);
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(9, 30));
     }
 
     @Test

@@ -14,6 +14,9 @@ public final class AdEnums {
     /** BR-26: a LOCKED partner keeps its wallet; its campaigns are suspended. */
     public enum PartnerStatus { ACTIVE, LOCKED }
 
+    /** BR-34: the Admin checks the tax code and the business licence (UC155, UC156). */
+    public enum PartnerVerification { PENDING, APPROVED, REJECTED }
+
     public enum CampaignStatus { PENDING, REJECTED, ACTIVE, PAUSED, SUSPENDED, ENDED, CANCELLED }
 
     public enum BannerStatus { PENDING, APPROVED, REJECTED, REMOVED }

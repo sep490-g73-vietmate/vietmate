@@ -36,11 +36,11 @@ public class AdSlots {
         return pick(AdEnums.Placement.HOME, null, AdEnums.AdPage.HOME, count);
     }
 
-    /** Trip and itinerary pages: PROVINCE campaigns of the destination's province / city and the nationwide ones. */
+    /** Trip and itinerary pages (one column on each side): PROVINCE campaigns of the destination's province / city and the nationwide ones. */
     public List<AdViews.ShownBanner> trip(String destination, String page) {
         try {
             String province = display.provinceOf(destination).orElse(null);
-            return pick(AdEnums.Placement.PROVINCE, province, AdEnums.AdPage.valueOf(page), 1);
+            return pick(AdEnums.Placement.PROVINCE, province, AdEnums.AdPage.valueOf(page), 2);
         } catch (RuntimeException e) {
             log.warn("No banner for {}: {}", destination, e.toString());
             return List.of();

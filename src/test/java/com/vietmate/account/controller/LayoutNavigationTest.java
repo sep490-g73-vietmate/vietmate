@@ -97,13 +97,13 @@ class LayoutNavigationTest {
     }
 
     @Test
-    @DisplayName("Traveler đăng nhập: Header có Bảng điều khiển, Lịch trình của tôi; AccountNav có đủ 6 mục và Footer hiển thị")
+    @DisplayName("Traveler đăng nhập: Header có Tổng quan, Lịch trình của tôi; AccountNav có đủ 6 mục và Footer hiển thị")
     void shouldRenderTravelerHeaderAndAccountNavWhenTravelerLoggedIn() throws Exception {
         mockMvc.perform(get("/account/profile")
                         .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/my-profile"))
-                .andExpect(content().string(containsString("Bảng điều khiển")))
+                .andExpect(content().string(containsString("Tổng quan")))
                 .andExpect(content().string(containsString("Lịch trình của tôi")))
                 .andExpect(content().string(containsString("Khám phá chuyến đi")))
                 .andExpect(content().string(containsString("Cài đặt")))

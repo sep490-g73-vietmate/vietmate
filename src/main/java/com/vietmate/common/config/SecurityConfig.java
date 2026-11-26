@@ -76,7 +76,9 @@ public class SecurityConfig {
                     "/shared-itineraries/*",
                     // Banner click links and images of approved banners are public (BR-30, BR-31)
                     "/ads/click/*",
-                    "/ads/banners/*/image"
+                    "/ads/banners/*/image",
+                    // Destination cover photos on public trip cards (UI round 4)
+                    "/destination-photos"
                 ).permitAll()
                 // Health check for monitoring / deployment (status only, no details)
                 .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()

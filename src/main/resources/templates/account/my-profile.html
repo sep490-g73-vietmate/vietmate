@@ -124,9 +124,9 @@
               <label style="font-size:13px; font-weight:600; color:var(--vm-text-3); display:block; margin-bottom:4px;">
                 Địa chỉ Email
               </label>
-              <div style="font-size:15px; font-weight:500; color:var(--vm-text); display:flex; align-items:center; gap:8px;">
-                <span th:text="${profile.email}">nguyen.anhtuan@vietmate.vn</span>
-                <span th:if="${profile.emailVerified}" style="background:#e8f5e9; color:#166534; font-size:11px; padding:2px 6px; border-radius:4px; font-weight:600;">
+              <div style="font-size:15px; font-weight:500; color:var(--vm-text); display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-width:0;">
+                <span th:text="${profile.email}" style="overflow-wrap:anywhere;">nguyen.anhtuan@vietmate.vn</span>
+                <span th:if="${profile.emailVerified}" style="background:#e8f5e9; color:#166534; font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600; white-space:nowrap;">
                   ✓ Đã xác thực
                 </span>
               </div>
@@ -217,16 +217,9 @@
                 Ngân sách mỗi chuyến
               </label>
               <div style="font-size:15px; font-weight:500; color:var(--vm-text);">
-                <span th:if="${profile.budgetLevel != null or profile.budget != null}">
-                  <span th:if="${profile.budgetLevel != null and profile.budgetLevel.name() == 'LOW'}">Tiết kiệm</span>
-                  <span th:if="${profile.budgetLevel != null and profile.budgetLevel.name() == 'MEDIUM'}">Vừa phải</span>
-                  <span th:if="${profile.budgetLevel != null and profile.budgetLevel.name() == 'HIGH'}">Cao cấp</span>
-                  <span th:if="${profile.budget != null}"
-                        th:text="' (' + ${#numbers.formatDecimal(profile.budget, 0, 'POINT', 0, 'COMMA')} + 'đ/chuyến)'">
-                    (5.000.000đ/chuyến)
-                  </span>
-                </span>
-                <span th:if="${profile.budgetLevel == null and profile.budget == null}">Chưa cập nhật</span>
+                <span th:if="${profile.budget != null}"
+                      th:text="${#numbers.formatDecimal(profile.budget, 0, 'POINT', 0, 'COMMA')} + ' đ / chuyến'">5.000.000 đ / chuyến</span>
+                <span th:if="${profile.budget == null}">Chưa cập nhật</span>
               </div>
             </div>
 

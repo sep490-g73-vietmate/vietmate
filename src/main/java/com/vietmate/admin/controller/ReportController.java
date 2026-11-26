@@ -34,14 +34,15 @@ public class ReportController {
     }
 
     @GetMapping("/new")
-    public String reportViolation(@RequestParam ReportTargetType type, @RequestParam Long id, Model model) {
+    public String reportViolation(@RequestParam ReportTargetType type, @RequestParam Long id, Authentication auth,
+                                  Model model) {
         if (!model.containsAttribute("form")) {
             ReportForm form = new ReportForm();
             form.setTargetType(type);
             form.setTargetId(id);
             model.addAttribute("form", form);
         }
-        return page(type, id, model);
+        return page(type, id, currentUserService.requireUserId(auth.getName()), model);
     }
 
     @PostMapping
@@ -57,7 +58,7 @@ public class ReportController {
                 model.addAttribute("errorMessage", e.getMessage());
             }
         }
-        return page(form.getTargetType(), form.getTargetId(), model);
+        return page(form.getTargetType(), form.getTargetId(), userId, model);
     }
 
     @GetMapping("/sent")
@@ -65,8 +66,8 @@ public class ReportController {
         return "admin/report-sent";
     }
 
-    private String page(ReportTargetType type, Long id, Model model) {
-        model.addAttribute("target", reportService.target(type, id));
+    private String page(ReportTargetType type, Long id, Long viewerId, Model model) {
+        model.addAttribute("target", reportService.target(type, id, viewerId));
         model.addAttribute("categories", categoryService.active());
         return "admin/report-form";
     }

@@ -129,7 +129,8 @@
 
         <div class="it-emptyday" th:if="${#lists.isEmpty(d.activities)}">
           <b>Ngày này chưa có hoạt động nào</b>
-          <p>Nhấn "+ Thêm địa điểm" bên dưới hoặc mở trang Bản đồ &amp; Lộ trình để tìm và ghim điểm dừng.</p>
+          <p th:if="${it.canEdit}">Bấm "Thêm địa điểm" bên dưới hoặc mở tab Lộ trình &amp; Bản đồ để tìm và ghim điểm dừng.</p>
+          <p th:unless="${it.canEdit}">Chủ chuyến chưa thêm điểm đến cho ngày này.</p>
         </div>
 
         <form class="it-reorder" th:if="${it.canEdit}" th:action="@{/itineraries/{id}/days/{dayId}/reorder(id=${it.id},dayId=${d.id})}" method="post"></form>
@@ -247,7 +248,7 @@
                   <div class="it-act__title-group">
                     <strong th:text="${a.placeName}">Hồ Xuân Hương</strong>
                     <span class="it-tag it-tag--lock" th:if="${a.locked}">🔒 Đã khóa</span>
-                    <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Tự thêm</span>
+                    <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Địa điểm tự thêm</span>
                   </div>
                   <div>
                     <span class="it-cost" th:if="${a.estimatedCost != null and a.estimatedCost.signum() > 0}"
@@ -370,7 +371,7 @@
         <details class="it-more it-addbox" th:if="${it.canEdit}"
                  th:with="f=${failedDayId != null and failedDayId == d.id} ? ${failedActivity} : null"
                  th:open="${#lists.isEmpty(d.activities) or f != null}">
-          <summary>+ Thêm địa điểm</summary>
+          <summary class="vm-add">Thêm địa điểm</summary>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
             <small style="color: #64748b;">Nhập nhanh bên dưới hoặc tìm tự động kèm tọa độ trên trang Bản đồ.</small>
             <a class="it-link" style="text-decoration: none; font-weight: 600;" th:href="@{/itineraries/{id}/route(id=${it.id},day=${d.dayNumber})}">🗺️ Tìm &amp; ghim trên bản đồ →</a>

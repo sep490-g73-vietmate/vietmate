@@ -101,7 +101,7 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
     @Transactional(readOnly = true)
     public AdViews.Todo todo() {
         return new AdViews.Todo(banners.countReviewQueue(), topUps.countByStatusAndReportedAtIsNotNull(TopUpStatus.PENDING),
-                disputes.countByStatus(DisputeStatus.PENDING));
+                disputes.countByStatus(DisputeStatus.PENDING), partners.countByVerificationStatus(AdEnums.PartnerVerification.PENDING));
     }
 
     // ------------------------------------------------------------------ UC144 prices
@@ -359,6 +359,55 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
         return new AdViews.PartnerDetail(p, owner.fullName(), owner.email(),
                 adminRows(campaigns.findByPartnerIdOrderByIdDesc(p.getId())), topUps.findByPartnerIdOrderByIdDesc(p.getId()),
                 transactions.findTop20ByPartnerIdOrderByIdDesc(p.getId()));
+    }
+
+    // ------------------------------------------------------------------ UC155 / UC156 partner documents (BR-34)
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Partner> partnersToReview() {
+        return partners.findByVerificationStatusOrderByIdAsc(AdEnums.PartnerVerification.PENDING);
+    }
+
+    @Override
+    @Transactional
+    public void approvePartner(Long adminId, Long partnerId) {
+        Partner p = pendingPartner(partnerId);
+        p.setVerificationStatus(AdEnums.PartnerVerification.APPROVED);
+        p.setReviewedBy(adminId);
+        p.setReviewedAt(clock.now());
+        p.setRejectReason(null);
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Hồ sơ đối tác đã được duyệt",
+                "Mã số thuế và giấy phép kinh doanh của \"" + p.getBusinessName() + "\" đã được duyệt. Bạn có thể nạp tiền và tạo chiến dịch.",
+                "/wallet");
+    }
+
+    @Override
+    @Transactional
+    public void rejectPartner(Long adminId, Long partnerId, String reason) {
+        String why = reason(reason);
+        Partner p = pendingPartner(partnerId);
+        p.setVerificationStatus(AdEnums.PartnerVerification.REJECTED);
+        p.setReviewedBy(adminId);
+        p.setReviewedAt(clock.now());
+        p.setRejectReason(why);
+        notifications.notify(p.getUserId(), NotificationType.BANNER, "Hồ sơ đối tác bị từ chối",
+                "Hồ sơ đối tác \"" + p.getBusinessName() + "\" bị từ chối: " + why + ". Hãy sửa mã số thuế hoặc giấy phép rồi lưu lại hồ sơ.",
+                "/partner-profile");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Resource partnerLicence(Long partnerId) {
+        return load(findPartner(partnerId).getLicencePath());
+    }
+
+    private Partner pendingPartner(Long partnerId) {
+        Partner p = findPartner(partnerId);
+        if (p.getVerificationStatus() != AdEnums.PartnerVerification.PENDING) {
+            throw new AdRuleException("Hồ sơ đối tác này không ở trạng thái chờ duyệt.");
+        }
+        return p;
     }
 
     @Override

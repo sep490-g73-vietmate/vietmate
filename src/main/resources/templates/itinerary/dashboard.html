@@ -2,7 +2,7 @@
 <!-- SCR-10 Traveler Dashboard. Owner: Bắc. W10-3.19 (Bắc 13/11): same look as the landing page, not the mockup –
      gradient hero, counters, the next trip with a countdown, other trips as cards (UC012), drafts, notifications (UC018). -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head('Bảng điều khiển')}"></head>
+<head th:replace="~{layout/main :: head('Tổng quan')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('dashboard')}"></header>
 
@@ -57,7 +57,8 @@
 
           <a class="db2-next" th:unless="${#lists.isEmpty(upcoming)}" th:with="n=${upcoming[0]}" th:href="@{/itineraries/{id}(id=${n.id})}" style="text-decoration: none; color: inherit;">
             <div class="db2-next__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(n.destination.hashCode(), 6)}">
-              <span class="tc__chip" style="align-self: flex-start;" th:text="${n.owner} ? '👑 Bạn là trưởng nhóm' : '🙋 Bạn là thành viên'">👑 Bạn là trưởng nhóm</span>
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${n.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+              <span class="tc__chip" style="align-self: flex-start;" th:text="${n.owner} ? '👑 Bạn là chủ chuyến' : '🙋 Bạn là thành viên'">👑 Bạn là chủ chuyến</span>
               <div class="db2-next__count" th:if="${!n.hasDates()}">
                 <span style="font-size: 30px;" th:text="${n.durationLabel()}">3 ngày 2 đêm</span>
                 <small>Chưa chốt ngày đi</small>

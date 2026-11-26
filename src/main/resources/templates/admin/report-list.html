@@ -46,7 +46,7 @@
           <td th:text="${r.reporterName}">An</td>
           <td><span class="ad-tag" th:classappend="${r.status.name() == 'PENDING'} ? 'ad-tag--warn' : (${r.status.name() == 'RESOLVED'} ? 'ad-tag--ok' : 'ad-tag--muted')"
                     th:text="#{${'admin.report.status.' + r.status}}">Chờ xử lý</span></td>
-          <td><a th:href="@{/admin/reports/{id}(id=${r.id})}" th:text="${r.status.name() == 'PENDING'} ? 'Xử lý' : 'Xem'">Xem</a></td>
+          <td style="text-align: right;"><a class="ad-link" th:href="@{/admin/reports/{id}(id=${r.id})}" th:text="${r.status.name() == 'PENDING'} ? 'Xử lý' : 'Xem'">Xem</a></td>
         </tr>
         </tbody>
       </table>

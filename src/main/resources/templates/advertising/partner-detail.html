@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SCR-56 Partner detail: UC151, UC152 lock / unlock, wallet adjustment (BR-27). Owner: Bắc. -->
+<!-- SCR-56 Partner detail: UC151, UC152 lock / unlock, wallet adjustment (BR-27), UC155 / UC156 documents. Owner: Bắc. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Chi tiết đối tác')}"></head>
 <body>
@@ -23,7 +23,12 @@
           <h2>Hồ sơ</h2>
           <dl class="ad-dl">
             <dt>Loại hình</dt><dd th:text="#{${'advertising.type.' + d.partner.businessType.name()}}">Lưu trú</dd>
-            <dt>Mã số thuế</dt><dd th:text="${d.partner.taxCode != null} ? ${d.partner.taxCode} : '—'">—</dd>
+            <dt>Mã số thuế</dt><dd th:text="${d.partner.taxCode}">—</dd>
+            <dt>Giấy phép</dt><dd><a th:href="@{/admin/advertising/partners/{id}/licence(id=${d.partner.id})}" target="_blank">Mở giấy phép kinh doanh</a></dd>
+            <dt>Giấy tờ</dt><dd><span class="ad-tag" th:classappend="${d.partner.approved} ? 'ad-tag--ok' : (${d.partner.verificationStatus.name() == 'REJECTED'} ? 'ad-tag--bad' : 'ad-tag--warn')"
+                th:text="#{${'advertising.verification.' + d.partner.verificationStatus.name()}}">Đã duyệt</span>
+                <span th:if="${d.partner.reviewedAt != null}" th:text="' · ' + ${#temporals.format(d.partner.reviewedAt, 'HH:mm dd/MM/yyyy')}"></span>
+                <span th:if="${d.partner.rejectReason != null}" th:text="' – ' + ${d.partner.rejectReason}"></span></dd>
             <dt>Địa chỉ</dt><dd th:text="${d.partner.address != null} ? ${d.partner.address} : '—'">—</dd>
             <dt>Liên hệ</dt><dd th:text="${d.partner.phoneNumber} + ' · ' + ${d.partner.contactEmail}">liên hệ</dd>
             <dt>Số dư ví</dt><dd class="ads-money"><b th:text="${#numbers.formatInteger(d.partner.walletBalance, 1, 'POINT')} + ' đ'">0 đ</b></dd>
@@ -61,10 +66,21 @@
         </section>
       </div>
       <div>
+        <section class="ad-box" th:if="${d.partner.verificationStatus.name() == 'PENDING'}">
+          <h2>Duyệt giấy tờ</h2>
+          <p class="ads-note">Kiểm tra mã số thuế khớp với giấy phép kinh doanh và tên doanh nghiệp. Chỉ đối tác đã duyệt mới nạp tiền và tạo chiến dịch.</p>
+          <form class="ad-form" th:action="@{/admin/advertising/partners/{id}/approve(id=${d.partner.id})}" method="post">
+            <div><button class="vm-btn vm-btn--primary" type="submit">Duyệt hồ sơ</button></div>
+          </form>
+          <form class="ad-form" th:action="@{/admin/advertising/partners/{id}/reject(id=${d.partner.id})}" method="post">
+            <div><label for="rejectReason">Lý do từ chối</label><textarea id="rejectReason" name="reason" maxlength="500" required></textarea></div>
+            <div><button class="vm-btn ad-btn--danger" type="submit">Từ chối</button></div>
+          </form>
+        </section>
         <section class="ad-box">
           <h2 th:text="${d.partner.status.name() == 'ACTIVE'} ? 'Khóa đối tác' : 'Mở khóa đối tác'">Khóa đối tác</h2>
           <form class="ad-form" th:if="${d.partner.status.name() == 'ACTIVE'}" th:action="@{/admin/advertising/partners/{id}/lock(id=${d.partner.id})}" method="post">
-            <p class="ads-note">Mọi chiến dịch đang hoạt động hoặc tạm dừng sẽ bị tạm ngưng; số dư ví vẫn được giữ (BR-26).</p>
+            <p class="ads-note">Mọi chiến dịch đang hoạt động hoặc tạm dừng sẽ bị tạm ngưng; số dư ví vẫn được giữ.</p>
             <div><label for="lockReason">Lý do</label><textarea id="lockReason" name="reason" maxlength="500" required></textarea></div>
             <div><button class="vm-btn ad-btn--danger" type="submit">Khóa đối tác</button></div>
           </form>
@@ -76,7 +92,7 @@
         <section class="ad-box">
           <h2>Điều chỉnh ví</h2>
           <form class="ad-form" th:action="@{/admin/advertising/partners/{id}/adjust(id=${d.partner.id})}" method="post">
-            <p class="ads-note">Số dương là cộng (hoàn tiền), số âm là trừ (nạp nhầm). Mỗi lần điều chỉnh là một giao dịch riêng, ví không bao giờ âm (BR-27).</p>
+            <p class="ads-note">Số dương là cộng (hoàn tiền), số âm là trừ (nạp nhầm). Mỗi lần điều chỉnh là một giao dịch riêng, ví không bao giờ âm.</p>
             <div><label for="amount">Số tiền (đồng)</label><input id="amount" name="amount" type="number" step="1" required></div>
             <div><label for="adjReason">Lý do</label><textarea id="adjReason" name="reason" maxlength="500" required></textarea></div>
             <div><button class="vm-btn vm-btn--secondary" type="submit">Ghi điều chỉnh</button></div>

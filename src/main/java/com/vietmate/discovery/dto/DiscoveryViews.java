@@ -1,6 +1,7 @@
 package com.vietmate.discovery.dto;
 
 import com.vietmate.discovery.entity.JoinRequestStatus;
+import com.vietmate.discovery.entity.JoinRequestType;
 import com.vietmate.itinerary.entity.TripTravelStyle;
 
 import java.math.BigDecimal;
@@ -16,11 +17,17 @@ public final class DiscoveryViews {
     }
 
     /**
-     * Filters of SCR-20; all optional.
+     * Filters of SCR-20; all optional (UC006).
      *
-     * @param sort soon (start date), new (published date), budget (lowest first)
+     * @param minRating lowest average rating of the Trip Owner (GBR-14), 0 – 5
+     * @param sort      soon (start date), new (published date), budget (lowest first), match (highest % first, signed in)
      */
-    public record Filter(String q, LocalDate from, LocalDate to, TripTravelStyle style, BigDecimal maxBudget, String sort) {
+    public record Filter(String q, LocalDate from, LocalDate to, TripTravelStyle style, BigDecimal minBudget,
+                         BigDecimal maxBudget, Double minRating, String sort) {
+
+        public static Filter none() {
+            return new Filter(null, null, null, null, null, null, null, "soon");
+        }
     }
 
     /**
@@ -31,14 +38,29 @@ public final class DiscoveryViews {
      * @param stillPublic false for a favourite that was unpublished or has started
      */
     public record TripCard(Long id, String title, String destination, LocalDate startDate, LocalDate endDate, int days,
-                           BigDecimal budget, int partySize, TripTravelStyle travelStyle, long members, Integer openSlots,
+                           BigDecimal budget, BigDecimal budgetMin, BigDecimal budgetMax, int partySize,
+                           TripTravelStyle travelStyle, long members, Integer openSlots,
                            Long ownerId, String ownerName, boolean ownerVerified, MatchResult match, boolean favorite,
                            boolean stillPublic) {
 
-        /** Budget of one person (group total / party size), the amount the pages show first; null when not set. */
+        /** Upper budget of one person, the amount the pages show first; null when not set (W11-3.4). */
         public BigDecimal perPerson() {
+            if (budgetMax != null) {
+                return budgetMax;
+            }
             return budget == null ? null
                     : budget.divide(BigDecimal.valueOf(Math.max(1, partySize)), 0, java.math.RoundingMode.HALF_UP);
+        }
+
+        /** True when the trip has a real range per person ("1.500.000 – 2.000.000 đ / người"). */
+        public boolean perPersonRange() {
+            return budgetMin != null && perPerson() != null && budgetMin.compareTo(perPerson()) < 0;
+        }
+
+        /** Group budget = upper value per person × party size (UC027). */
+        public BigDecimal groupBudget() {
+            BigDecimal one = perPerson();
+            return one == null ? budget : one.multiply(BigDecimal.valueOf(Math.max(1, partySize)));
         }
     }
 
@@ -72,7 +94,17 @@ public final class DiscoveryViews {
      */
     public record JoinRequestView(Long id, Long tripId, String tripTitle, LocalDate tripStart, Long userId, String userName,
                                   String userAvatar, String message, Integer matchScore, JoinRequestStatus status,
-                                  boolean overdue, LocalDateTime createdAt, LocalDateTime expiresAt, LocalDateTime respondedAt) {
+                                  boolean overdue, LocalDateTime createdAt, LocalDateTime expiresAt, LocalDateTime respondedAt,
+                                  JoinRequestType type, String suggestedByName, MatchResult match) {
+
+        /** UC108: the % shown to the Trip Owner, computed again with the current criteria; else the one saved at sending. */
+        public Integer currentScore() {
+            return match != null && match.known() ? match.percent() : matchScore;
+        }
+
+        public boolean suggestion() {
+            return type == JoinRequestType.SUGGESTION;
+        }
     }
 
     /** SCR-24: requests of one trip, for its Trip Owner. */

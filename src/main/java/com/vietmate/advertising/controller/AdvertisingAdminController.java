@@ -30,7 +30,7 @@ import java.util.function.Consumer;
 
 /**
  * Admin side of advertising (FE-09): SCR-51 prices (UC144), SCR-52 banners (UC145, UC146), SCR-53 top-ups (UC147, UC148),
- * SCR-54 campaigns and report (UC149, UC150), SCR-56 partners (UC151, UC152) and click disputes (UC154). Owner: Bắc.
+ * SCR-54 campaigns and report (UC149, UC150), SCR-56 partners (UC151, UC152, documents UC155, UC156) and click disputes (UC154). Owner: Bắc.
  */
 @Controller
 @RequestMapping("/admin")
@@ -157,6 +157,7 @@ public class AdvertisingAdminController {
     @GetMapping("/advertising/partners")
     public String partners(Model model) {
         model.addAttribute("partners", service.partners());
+        model.addAttribute("toReview", service.partnersToReview());
         return page(model, "partners", "advertising/partners");
     }
 
@@ -164,6 +165,22 @@ public class AdvertisingAdminController {
     public String partner(@PathVariable Long id, Model model) {
         model.addAttribute("d", service.partner(id));
         return page(model, "partners", "advertising/partner-detail");
+    }
+
+    @PostMapping("/advertising/partners/{id}/approve")
+    public String approvePartner(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/partners/" + id, "Đã duyệt hồ sơ đối tác.", admin -> service.approvePartner(admin, id), auth);
+    }
+
+    @PostMapping("/advertising/partners/{id}/reject")
+    public String rejectPartner(@PathVariable Long id, @RequestParam(required = false) String reason, Authentication auth,
+                                RedirectAttributes ra) {
+        return act(ra, "/admin/advertising/partners/" + id, "Đã từ chối hồ sơ đối tác.", admin -> service.rejectPartner(admin, id, reason), auth);
+    }
+
+    @GetMapping("/advertising/partners/{id}/licence")
+    public ResponseEntity<Resource> partnerLicence(@PathVariable Long id) {
+        return file(service.partnerLicence(id));
     }
 
     @PostMapping("/advertising/partners/{id}/lock")

@@ -21,7 +21,7 @@ import static org.mockito.Mockito.when;
 class AdminGrowthTest {
 
     private final AdminStatsQuery stats = mock(AdminStatsQuery.class);
-    private final AdminUserServiceImpl service = new AdminUserServiceImpl(mock(AdminUserQuery.class), stats, mock(ViolationReportRepository.class));
+    private final AdminUserServiceImpl service = new AdminUserServiceImpl(mock(AdminUserQuery.class), stats, mock(ViolationReportRepository.class), mock(com.vietmate.admin.service.impl.AccountLockMailer.class));
 
     private static AdminStatsQuery.DayCount day(LocalDate date, long total) {
         AdminStatsQuery.DayCount row = mock(AdminStatsQuery.DayCount.class);

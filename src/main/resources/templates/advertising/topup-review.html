@@ -15,7 +15,7 @@
 
     <section class="ad-box">
       <h2>Nạp tiền chờ duyệt</h2>
-      <p class="ads-note">Đối chiếu sao kê ngân hàng: nội dung chuyển khoản phải có mã nạp, mã giao dịch chưa được dùng. Ví được cộng đúng số tiền thực nhận; tiền nạp là tiền trả trước, chưa phải doanh thu (BR-33).</p>
+      <p class="ads-note">Đối chiếu sao kê ngân hàng: nội dung chuyển khoản phải có mã nạp, mã giao dịch chưa được dùng. Ví được cộng đúng số tiền thực nhận; tiền nạp là tiền trả trước, chưa phải doanh thu.</p>
       <p class="ad-empty" th:if="${#lists.isEmpty(topUps)}">Không có lần nạp nào đang chờ duyệt.</p>
       <table class="ad-table" th:unless="${#lists.isEmpty(topUps)}">
         <tr><th>Đối tác</th><th>Mã nạp</th><th>Số tiền khai</th><th>Chuyển khoản</th><th>Xử lý</th></tr>

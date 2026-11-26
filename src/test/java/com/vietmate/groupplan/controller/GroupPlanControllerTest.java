@@ -83,7 +83,7 @@ class GroupPlanControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("groupplan/activity-suggestions"))
                 .andExpect(content().string(containsString("Đi xe đạp quanh hồ Tuyền Lâm")))
-                .andExpect(content().string(containsString("Đang chờ Trưởng nhóm xem xét")))
+                .andExpect(content().string(containsString("Đang chờ Chủ chuyến xem xét")))
                 .andExpect(content().string(not(containsString("/trips/2/group/suggestions/1/approve"))))
                 .andExpect(content().string(not(containsString("/trips/2/group/suggestions/1/reject"))));
     }
@@ -202,7 +202,7 @@ class GroupPlanControllerTest {
         page.setCurrentUserName(isOwner ? "Trần Quốc Bình" : "Hoàng Thị Giang");
         page.setCurrentUserEmail(isOwner ? "binh.tran@gmail.com" : "giang.hoang@gmail.com");
         page.setCurrentUserInitials(isOwner ? "TB" : "HG");
-        page.setCurrentUserRoleLabel(isOwner ? "Trưởng nhóm" : "Thành viên");
+        page.setCurrentUserRoleLabel(isOwner ? "Chủ chuyến" : "Thành viên");
         page.setActiveMemberCount(3);
         page.setPartySize(5);
         page.setTotalCount(1);

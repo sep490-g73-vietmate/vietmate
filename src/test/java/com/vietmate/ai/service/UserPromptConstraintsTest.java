@@ -34,10 +34,16 @@ class UserPromptConstraintsTest {
                 "Tôi muốn bắt đầu lúc 11h, ngày cuối kết thúc trước 16h30, đi thư thả cùng trẻ nhỏ, không đi chùa");
 
         assertThat(c.earliestStart()).isEqualTo(LocalTime.of(11, 0));
-        assertThat(c.applyStartToAllDays()).isFalse();
-        // On a 3-day trip, unspecified "bắt đầu lúc 11h" targets Day 1, while Day 2 starts normally
+        // "bắt đầu lúc 11h" without a day number means every day (Bắc 26/11); arrival times only Day 1
+        assertThat(c.applyStartToAllDays()).isTrue();
         assertThat(c.earliestStartForDay(1, 3, null)).contains(LocalTime.of(11, 0));
-        assertThat(c.earliestStartForDay(2, 3, null)).isEmpty();
+        assertThat(c.earliestStartForDay(2, 3, null)).contains(LocalTime.of(11, 0));
+        UserPromptConstraints arrival = UserPromptConstraints.parse("Máy bay hạ cánh lúc 13h");
+        assertThat(arrival.earliestStartForDay(1, 3, null)).contains(LocalTime.of(13, 0));
+        assertThat(arrival.earliestStartForDay(2, 3, null)).isEmpty();
+        assertThat(UserPromptConstraints.parse("10 giờ mới bắt đầu").earliestStartForDay(3, 3, null))
+                .contains(LocalTime.of(10, 0));
+        assertThat(UserPromptConstraints.parse("mỗi ngày 10h mới đi").startSpecificDay()).isNull();
         // On single-day regenerate of Day 2, "bắt đầu lúc 11h" targets Day 2 directly
         assertThat(c.earliestStartForDay(2, 3, 2)).contains(LocalTime.of(11, 0));
 

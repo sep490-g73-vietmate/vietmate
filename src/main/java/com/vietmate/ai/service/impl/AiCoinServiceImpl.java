@@ -26,7 +26,8 @@ import com.vietmate.itinerary.repository.FeasibilityCheckRepository;
 import com.vietmate.itinerary.repository.TripRepository;
 import com.vietmate.place.repository.PlaceRepository;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.vietmate.ai.repository.AiCoinRewardQuery;
+import com.vietmate.member.service.TripPermissionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -54,7 +55,8 @@ public class AiCoinServiceImpl implements AiCoinService {
     private final TripRepository tripRepository;
     private final FeasibilityCheckRepository checkRepository;
     private final PlaceRepository placeRepository;
-    private final JdbcTemplate jdbc;
+    private final AiCoinRewardQuery rewardQuery;
+    private final TripPermissionService permissionService;
 
     public AiCoinServiceImpl(
             AiWalletRepository walletRepository,
@@ -64,7 +66,8 @@ public class AiCoinServiceImpl implements AiCoinService {
             TripRepository tripRepository,
             FeasibilityCheckRepository checkRepository,
             PlaceRepository placeRepository,
-            JdbcTemplate jdbc) {
+            AiCoinRewardQuery rewardQuery,
+            TripPermissionService permissionService) {
         this.walletRepository = walletRepository;
         this.txRepository = txRepository;
         this.ratingRepository = ratingRepository;
@@ -72,7 +75,8 @@ public class AiCoinServiceImpl implements AiCoinService {
         this.tripRepository = tripRepository;
         this.checkRepository = checkRepository;
         this.placeRepository = placeRepository;
-        this.jdbc = jdbc;
+        this.rewardQuery = rewardQuery;
+        this.permissionService = permissionService;
     }
 
     @Override
@@ -89,7 +93,7 @@ public class AiCoinServiceImpl implements AiCoinService {
         }
         AiWallet wallet = getOrCreateWallet(userId);
         if (wallet.getBalance() < requiredCoins) {
-            throw new AiRuleException("MSG_AI_INSUFFICIENT_COINS",
+            throw new AiRuleException("MSG119",
                     "Số dư Xu AI chưa đủ (cần " + requiredCoins + " Xu, hiện có " + wallet.getBalance()
                             + " Xu). Hãy mở mục Ví Xu AI để điểm danh (+2 Xu) hoặc đánh giá chuyến đi nhận thêm Xu miễn phí!");
         }
@@ -106,7 +110,7 @@ public class AiCoinServiceImpl implements AiCoinService {
         }
         AiWallet wallet = lockOrCreateWallet(userId);
         if (wallet.getBalance() < coins) {
-            throw new AiRuleException("MSG_AI_INSUFFICIENT_COINS",
+            throw new AiRuleException("MSG119",
                     "Số dư Xu AI chưa đủ (cần " + coins + " Xu, hiện có " + wallet.getBalance() + " Xu).");
         }
         int after = wallet.getBalance() - coins;
@@ -133,7 +137,7 @@ public class AiCoinServiceImpl implements AiCoinService {
         String idemKey = "CHECKIN:" + userId + ":" + today;
         AiWallet wallet = lockOrCreateWallet(userId);
         if (today.equals(wallet.getLastCheckinOn()) || txRepository.existsByIdempotencyKey(idemKey)) {
-            throw new AiRuleException("Bạn đã điểm danh nhận Xu hôm nay rồi. Hẹn gặp lại vào ngày mai nhé!");
+            throw new AiRuleException("MSG120", "Bạn đã điểm danh nhận Xu hôm nay rồi. Hẹn gặp lại vào ngày mai nhé!");
         }
         wallet.setLastCheckinOn(today);
         int after = wallet.getBalance() + AiCoinPricing.DAILY_CHECKIN;
@@ -155,7 +159,7 @@ public class AiCoinServiceImpl implements AiCoinService {
             throw new AiRuleException("Chỉ chủ chuyến đi mới được đánh giá lịch trình AI này.");
         }
         if (ratingRepository.existsByTripIdAndUserId(tripId, userId)) {
-            throw new AiRuleException("Bạn đã đánh giá lịch trình này rồi.");
+            throw new AiRuleException("MSG121", "Bạn đã đánh giá lịch trình này rồi.");
         }
         if (!isAiGeneratedTrip(tripId)) {
             throw new AiRuleException("Chỉ các lịch trình tạo bởi AI mới thuộc diện nhận thưởng đánh giá AI.");
@@ -224,7 +228,7 @@ public class AiCoinServiceImpl implements AiCoinService {
             placeKey = placeKey.substring(0, 100);
         }
         if (placeReviewRepository.existsByTripIdAndGooglePlaceIdAndUserId(trip.getId(), placeKey, userId)) {
-            throw new AiRuleException("Bạn đã gửi review cho địa điểm này trong chuyến đi rồi.");
+            throw new AiRuleException("MSG121", "Bạn đã gửi đánh giá cho địa điểm này trong chuyến đi rồi.");
         }
 
         validateStars(form.getStars(), "Điểm đánh giá");
@@ -288,66 +292,53 @@ public class AiCoinServiceImpl implements AiCoinService {
     @Transactional
     public int claimPendingCommunityRewards(Long userId) {
         int totalClaimed = 0;
-
-        // 1. Companion review rewards (+5 Xu each, max 15 Xu / completed trip)
-        try {
-            List<Map<String, Object>> compRows = jdbc.queryForList(
-                    "SELECT cr.id, cr.trip_id FROM companion_reviews cr "
-                  + "JOIN trips t ON t.id = cr.trip_id "
-                  + "WHERE cr.reviewer_id = ? AND t.status = 'COMPLETED' ORDER BY cr.id",
-                    userId);
-            Map<Long, Integer> perTripCredited = new LinkedHashMap<>();
-            for (Map<String, Object> row : compRows) {
-                Long crId = ((Number) row.get("id")).longValue();
-                Long tripId = ((Number) row.get("trip_id")).longValue();
-                String idemKey = "COMP_RATE:" + crId;
-                if (txRepository.existsByIdempotencyKey(idemKey)) {
-                    continue;
-                }
-                int soFar = perTripCredited.computeIfAbsent(tripId, tid ->
-                        txRepository.sumAmountByUserTripAndType(userId, tid, AiCoinTxType.REWARD_COMPANION_RATE));
-                int grant = Math.min(AiCoinPricing.REWARD_COMPANION_RATE,
-                        Math.max(0, AiCoinPricing.MAX_COMPANION_COINS_PER_TRIP - soFar));
-                if (grant > 0) {
-                    creditInternal(userId, grant, AiCoinTxType.REWARD_COMPANION_RATE, tripId, idemKey,
-                            "Thưởng đánh giá bạn đồng hành sau chuyến đi #" + tripId);
-                    perTripCredited.put(tripId, soFar + grant);
-                    totalClaimed += grant;
-                }
-            }
-        } catch (Exception ignored) {
-            // Safe when running in unit tests without full relational schema
+        for (PendingReward r : pendingCommunityRewards(userId)) {
+            creditInternal(userId, r.coins(), r.type(), r.tripId(), r.idempotencyKey(), r.note());
+            totalClaimed += r.coins();
         }
-
-        // 2. Shared recommended trip rewards (+15 Xu once per COMPLETED trip >= 2 days)
-        try {
-            List<Map<String, Object>> shareRows = jdbc.queryForList(
-                    "SELECT rt.trip_id, rt.title, t.day_count FROM recommended_trips rt "
-                  + "JOIN trips t ON t.id = rt.trip_id "
-                  + "WHERE rt.shared_by = ? AND rt.status = 'VISIBLE' AND t.status = 'COMPLETED'",
-                    userId);
-            for (Map<String, Object> row : shareRows) {
-                Long tripId = ((Number) row.get("trip_id")).longValue();
-                int days = row.get("day_count") != null ? ((Number) row.get("day_count")).intValue() : 2;
-                if (days < 2) {
-                    continue;
-                }
-                Optional<FeasibilityCheck> latest = checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(tripId);
-                if (latest.isPresent() && latest.get().getScore() != null && latest.get().getScore() < 80) {
-                    continue;
-                }
-                String idemKey = "SHARE_TRIP:" + tripId;
-                if (!txRepository.existsByIdempotencyKey(idemKey)) {
-                    String title = row.get("title") != null ? row.get("title").toString() : ("#" + tripId);
-                    creditInternal(userId, AiCoinPricing.REWARD_SHARE_TRIP, AiCoinTxType.REWARD_SHARE_TRIP,
-                            tripId, idemKey, "Thưởng chia sẻ lịch trình mẫu \"" + limit(title, 120) + "\"");
-                    totalClaimed += AiCoinPricing.REWARD_SHARE_TRIP;
-                }
-            }
-        } catch (Exception ignored) {
-        }
-
         return totalClaimed;
+    }
+
+    /** A reward of BR-37 the user has earned but not received yet. */
+    private record PendingReward(AiCoinTxType type, int coins, Long tripId, String idempotencyKey, String note) { }
+
+    /**
+     * Companion ratings (+5 coins each, at most 15 per COMPLETED trip) and shared recommended trips
+     * (+15 coins once for a COMPLETED trip of at least 2 days whose latest check scored 80 or more).
+     * The wallet page shows exactly these rewards and claiming credits exactly these, so both always agree.
+     */
+    private List<PendingReward> pendingCommunityRewards(Long userId) {
+        List<PendingReward> pending = new ArrayList<>();
+        Map<Long, Integer> creditedPerTrip = new LinkedHashMap<>();
+        for (AiCoinRewardQuery.CompanionRating cr : rewardQuery.companionRatingsOnCompletedTrips(userId)) {
+            String idemKey = "COMP_RATE:" + cr.id();
+            if (txRepository.existsByIdempotencyKey(idemKey)) {
+                continue;
+            }
+            int soFar = creditedPerTrip.computeIfAbsent(cr.tripId(), tid ->
+                    txRepository.sumAmountByUserTripAndType(userId, tid, AiCoinTxType.REWARD_COMPANION_RATE));
+            int grant = Math.min(AiCoinPricing.REWARD_COMPANION_RATE,
+                    Math.max(0, AiCoinPricing.MAX_COMPANION_COINS_PER_TRIP - soFar));
+            if (grant > 0) {
+                pending.add(new PendingReward(AiCoinTxType.REWARD_COMPANION_RATE, grant, cr.tripId(), idemKey,
+                        "Thưởng đánh giá bạn đồng hành sau chuyến đi #" + cr.tripId()));
+                creditedPerTrip.put(cr.tripId(), soFar + grant);
+            }
+        }
+        for (AiCoinRewardQuery.SharedTrip st : rewardQuery.sharedCompletedTrips(userId)) {
+            String idemKey = "SHARE_TRIP:" + st.tripId();
+            if (st.dayCount() < 2 || txRepository.existsByIdempotencyKey(idemKey)) {
+                continue;
+            }
+            Optional<FeasibilityCheck> latest = checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(st.tripId());
+            if (latest.isPresent() && latest.get().getScore() != null && latest.get().getScore() < 80) {
+                continue;
+            }
+            String title = st.title() != null ? st.title() : ("#" + st.tripId());
+            pending.add(new PendingReward(AiCoinTxType.REWARD_SHARE_TRIP, AiCoinPricing.REWARD_SHARE_TRIP, st.tripId(),
+                    idemKey, "Thưởng chia sẻ lịch trình mẫu \"" + limit(title, 120) + "\""));
+        }
+        return pending;
     }
 
     @Override
@@ -385,82 +376,16 @@ public class AiCoinServiceImpl implements AiCoinService {
         int claimableCoins = 0;
         int claimableCount = 0;
 
-        try {
-            // Unrated AI trips owned by user
-            List<Map<String, Object>> aiTrips = jdbc.queryForList(
-                    "SELECT DISTINCT t.id, t.title, t.destination, t.day_count FROM trips t "
-                  + "JOIN feasibility_checks fc ON fc.trip_id = t.id "
-                  + "WHERE t.owner_id = ? AND fc.trigger_type IN ('AI_GENERATE', 'AI_REGENERATE') "
-                  + "AND NOT EXISTS (SELECT 1 FROM ai_itinerary_ratings r WHERE r.trip_id = t.id AND r.user_id = ?) "
-                  + "ORDER BY t.id DESC LIMIT 8",
-                    userId, userId);
-            for (Map<String, Object> r : aiTrips) {
-                unrated.add(new AiWalletSummaryView.UnratedAiTrip(
-                        ((Number) r.get("id")).longValue(),
-                        String.valueOf(r.get("title")),
-                        String.valueOf(r.get("destination")),
-                        r.get("day_count") != null ? ((Number) r.get("day_count")).intValue() : 1
-                ));
-            }
-
-            // Places from COMPLETED trips where user is an ACTIVE member
-            List<Map<String, Object>> completedActs = jdbc.queryForList(
-                    "SELECT t.id AS trip_id, t.title AS trip_title, a.id AS act_id, "
-                  + "COALESCE(NULLIF(a.place_id, ''), CONCAT('ACT_', a.id)) AS pkey, a.place_name, a.address "
-                  + "FROM trips t "
-                  + "JOIN trip_members tm ON tm.trip_id = t.id AND tm.user_id = ? AND tm.status = 'ACTIVE' "
-                  + "JOIN itinerary_days d ON d.trip_id = t.id "
-                  + "JOIN activities a ON a.day_id = d.id "
-                  + "WHERE t.status = 'COMPLETED' "
-                  + "AND NOT EXISTS (SELECT 1 FROM ai_place_reviews pr WHERE pr.trip_id = t.id AND pr.google_place_id = COALESCE(NULLIF(a.place_id, ''), CONCAT('ACT_', a.id)) AND pr.user_id = ?) "
-                  + "ORDER BY t.id DESC, d.day_number ASC, a.sequence ASC LIMIT 12",
-                    userId, userId);
-            for (Map<String, Object> r : completedActs) {
-                reviewablePlaces.add(new AiWalletSummaryView.ReviewablePlace(
-                        ((Number) r.get("trip_id")).longValue(),
-                        String.valueOf(r.get("trip_title")),
-                        ((Number) r.get("act_id")).longValue(),
-                        String.valueOf(r.get("pkey")),
-                        String.valueOf(r.get("place_name")),
-                        r.get("address") != null ? String.valueOf(r.get("address")) : null
-                ));
-            }
-
-            // Preview claimable companion & share rewards
-            List<Map<String, Object>> compRows = jdbc.queryForList(
-                    "SELECT cr.id, cr.trip_id FROM companion_reviews cr "
-                  + "JOIN trips t ON t.id = cr.trip_id WHERE cr.reviewer_id = ? AND t.status = 'COMPLETED'",
-                    userId);
-            Map<Long, Integer> perTripSim = new LinkedHashMap<>();
-            for (Map<String, Object> r : compRows) {
-                Long crId = ((Number) r.get("id")).longValue();
-                Long tripId = ((Number) r.get("trip_id")).longValue();
-                if (!txRepository.existsByIdempotencyKey("COMP_RATE:" + crId)) {
-                    int soFar = perTripSim.computeIfAbsent(tripId, tid ->
-                            txRepository.sumAmountByUserTripAndType(userId, tid, AiCoinTxType.REWARD_COMPANION_RATE));
-                    int grant = Math.min(AiCoinPricing.REWARD_COMPANION_RATE,
-                            Math.max(0, AiCoinPricing.MAX_COMPANION_COINS_PER_TRIP - soFar));
-                    if (grant > 0) {
-                        claimableCoins += grant;
-                        claimableCount++;
-                        perTripSim.put(tripId, soFar + grant);
-                    }
-                }
-            }
-
-            List<Map<String, Object>> shareRows = jdbc.queryForList(
-                    "SELECT rt.trip_id, t.day_count FROM recommended_trips rt "
-                  + "JOIN trips t ON t.id = rt.trip_id WHERE rt.shared_by = ? AND rt.status = 'VISIBLE' AND t.status = 'COMPLETED'",
-                    userId);
-            for (Map<String, Object> r : shareRows) {
-                Long tripId = ((Number) r.get("trip_id")).longValue();
-                int days = r.get("day_count") != null ? ((Number) r.get("day_count")).intValue() : 2;
-                if (days >= 2 && !txRepository.existsByIdempotencyKey("SHARE_TRIP:" + tripId)) {
-                    claimableCoins += AiCoinPricing.REWARD_SHARE_TRIP;
-                    claimableCount++;
-                }
-            }
-        } catch (Exception ignored) {
+        for (AiCoinRewardQuery.UnratedAiTrip t : rewardQuery.unratedAiTrips(userId)) {
+            unrated.add(new AiWalletSummaryView.UnratedAiTrip(t.tripId(), t.title(), t.destination(), t.dayCount()));
+        }
+        for (AiCoinRewardQuery.VisitedPlace p : rewardQuery.unreviewedPlacesOfCompletedTrips(userId)) {
+            reviewablePlaces.add(new AiWalletSummaryView.ReviewablePlace(p.tripId(), p.tripTitle(), p.activityId(),
+                    p.placeKey(), p.placeName(), p.address()));
+        }
+        for (PendingReward r : pendingCommunityRewards(userId)) {
+            claimableCoins += r.coins();
+            claimableCount++;
         }
 
         List<AiWalletSummaryView.TxItem> txs = txRepository.findTop50ByUserIdOrderByCreatedAtDescIdDesc(userId)
@@ -538,17 +463,8 @@ public class AiCoinServiceImpl implements AiCoinService {
 
     private boolean isUserAccountVerified(Long userId) {
         try {
-            Integer cnt = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM users WHERE id = ? AND is_verified = TRUE",
-                    Integer.class, userId);
-            if (cnt != null && cnt > 0) {
-                return true;
-            }
-            Integer approvedCnt = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM id_verifications WHERE user_id = ? AND status = 'APPROVED'",
-                    Integer.class, userId);
-            return approvedCnt != null && approvedCnt > 0;
-        } catch (Exception e) {
+            return rewardQuery.isAccountVerified(userId);
+        } catch (RuntimeException e) {
             return false;
         }
     }
@@ -580,31 +496,14 @@ public class AiCoinServiceImpl implements AiCoinService {
         txRepository.save(tx);
     }
 
+    /** An itinerary counts as made by AI when the AI generated or regenerated it at least once (UC041, UC042). */
     private boolean isAiGeneratedTrip(Long tripId) {
-        try {
-            Integer cnt = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM feasibility_checks WHERE trip_id = ? AND trigger_type IN ('AI_GENERATE', 'AI_REGENERATE')",
-                    Integer.class, tripId);
-            if (cnt != null && cnt > 0) {
-                return true;
-            }
-        } catch (Exception ignored) {
-        }
-        return checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(tripId)
-                .map(fc -> fc.getTriggerType() == FeasibilityTriggerType.AI_GENERATE
-                        || fc.getTriggerType() == FeasibilityTriggerType.AI_REGENERATE)
-                .orElse(false);
+        return checkRepository.existsByTripIdAndTriggerTypeIn(tripId,
+                List.of(FeasibilityTriggerType.AI_GENERATE, FeasibilityTriggerType.AI_REGENERATE));
     }
 
     private boolean isActiveMember(Long tripId, Long userId) {
-        try {
-            Integer cnt = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM trip_members WHERE trip_id = ? AND user_id = ? AND status = 'ACTIVE'",
-                    Integer.class, tripId, userId);
-            return cnt != null && cnt > 0;
-        } catch (Exception e) {
-            return false;
-        }
+        return permissionService.isActiveMember(tripId, userId);
     }
 
     private Activity findMatchingActivity(Trip trip, Long activityId, String googlePlaceId, String placeName) {

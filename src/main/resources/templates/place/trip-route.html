@@ -367,7 +367,7 @@
             </div>
 
             <details class="pl-add" style="margin-top: 6px; padding-top: 8px;">
-              <summary>+ Thêm vào lịch trình</summary>
+              <summary class="vm-add">Thêm vào lịch trình</summary>
               <form th:action="@{/places/add-to-itinerary}" method="post">
                 <input type="hidden" name="tripId" th:value="${routeView.tripId}"/>
                 <input type="hidden" name="returnDay" th:value="${routeView.selectedDay}"/>

@@ -21,7 +21,7 @@ public final class AdViews {
     }
 
     /** Waiting items for the Admin dashboard. */
-    public record Todo(long bannersToReview, long topUpsToReview, long disputesToReview) {
+    public record Todo(long bannersToReview, long topUpsToReview, long disputesToReview, long partnersToReview) {
     }
 
     /** A campaign on SCR-48 with the reason it is or is not shown (UC137). */

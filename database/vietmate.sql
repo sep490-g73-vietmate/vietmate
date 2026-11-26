@@ -38,6 +38,8 @@
 --   PARTNER            partners, ad_wallet_transactions   AD BANNER  ad_banners, ad_prices,
 --                                                     ad_impressions, ad_clicks, ad_daily_stats
 --   AD CAMPAIGN        ad_campaigns               AD TOP-UP        ad_topups (+ ad_click_disputes)
+--   AI COIN WALLET     ai_wallets, ai_coin_transactions (UC160 – UC164, BR-36, BR-37)
+--   AI FEEDBACK        ai_itinerary_ratings, ai_place_reviews (rewarded with AI coins)
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -76,6 +78,7 @@ DROP TABLE IF EXISTS review_votes;
 DROP TABLE IF EXISTS join_requests;
 DROP TABLE IF EXISTS favorite_trips;
 DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS album_folders;
 DROP TABLE IF EXISTS photos;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS messages;
@@ -223,7 +226,8 @@ CREATE TABLE user_settings (
 CREATE TABLE id_verifications (
   id                  BIGINT       NOT NULL AUTO_INCREMENT,
   user_id             BIGINT       NOT NULL,
-  id_card_image_path  VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_image_path  VARCHAR(255) NULL COMMENT 'Front side of the ID card; private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_back_image_path VARCHAR(255) NULL COMMENT 'Back side of the ID card (UC017); private folder; set to NULL after the photo is deleted (BR-17)',
   portrait_image_path VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
   status              VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'Submitted in UC017; decided in UC124 / UC125',
   reviewed_by         BIGINT       NULL COMMENT 'Admin who decided',
@@ -723,11 +727,27 @@ CREATE TABLE posts (
   CONSTRAINT chk_posts_status CHECK (status IN ('VISIBLE', 'HIDDEN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE album_folders (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  trip_id     BIGINT       NOT NULL COMMENT 'The trip this folder belongs to (UC157)',
+  name        VARCHAR(100) NOT NULL COMMENT 'Folder name, e.g. Chung, Ngày 1, v.v.',
+  created_by  BIGINT       NOT NULL COMMENT 'The user who created this folder',
+  is_default  BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'TRUE for default folder Chung, cannot be renamed or deleted',
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_album_folders_trip_name (trip_id, name),
+  KEY idx_album_folders_trip (trip_id),
+  CONSTRAINT fk_album_folders_trips FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_album_folders_users FOREIGN KEY (created_by) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE photos (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   trip_id     BIGINT       NOT NULL COMMENT 'Every photo belongs to the group album of its trip (UC088 – UC090)',
   uploaded_by BIGINT       NOT NULL,
   post_id     BIGINT       NULL COMMENT 'Set when the photo was attached to a post (UC082)',
+  folder_id   BIGINT       NULL COMMENT 'The album folder this photo belongs to (album_folders.id)',
   file_path   VARCHAR(255) NOT NULL,
   caption     VARCHAR(300) NULL,
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -735,9 +755,11 @@ CREATE TABLE photos (
   PRIMARY KEY (id),
   KEY idx_photos_trip_time (trip_id, created_at),
   KEY idx_photos_post (post_id),
-  CONSTRAINT fk_photos_trips FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
-  CONSTRAINT fk_photos_users FOREIGN KEY (uploaded_by) REFERENCES users (id),
-  CONSTRAINT fk_photos_posts FOREIGN KEY (post_id)     REFERENCES posts (id) ON DELETE CASCADE
+  KEY idx_photos_folder (folder_id),
+  CONSTRAINT fk_photos_trips   FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_photos_users   FOREIGN KEY (uploaded_by) REFERENCES users (id),
+  CONSTRAINT fk_photos_posts   FOREIGN KEY (post_id)     REFERENCES posts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_photos_folders FOREIGN KEY (folder_id)   REFERENCES album_folders (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE comments (
@@ -1068,7 +1090,12 @@ CREATE TABLE partners (
   user_id                BIGINT        NOT NULL COMMENT 'ID-verified Traveler who registered as a partner (UC133, BR-26)',
   business_name          VARCHAR(150)  NOT NULL,
   business_type          VARCHAR(30)   NOT NULL COMMENT 'HOTEL, RESTAURANT, TOUR, TRANSPORT, SHOP, OTHER',
-  tax_code               VARCHAR(20)   NULL,
+  tax_code               VARCHAR(14)   NOT NULL COMMENT '10 digits, or 10 digits + "-" + 3 digits for a branch (BR-34, MSG114); unique (MSG115)',
+  licence_path           VARCHAR(300)  NOT NULL COMMENT 'Business licence (JPG / PNG / PDF, at most 5 MB) under private/partner-licences; shown only to the partner and the Admin (BR-34)',
+  verification_status    VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING / APPROVED / REJECTED by the Admin (UC155, UC156); only APPROVED partners top up and create campaigns (BR-34, MSG116)',
+  reviewed_by            BIGINT        NULL COMMENT 'Admin who approved or rejected the documents',
+  reviewed_at            DATETIME      NULL,
+  reject_reason          VARCHAR(500)  NULL,
   address                VARCHAR(300)  NULL,
   phone_number           VARCHAR(20)   NOT NULL,
   contact_email          VARCHAR(100)  NOT NULL,
@@ -1080,11 +1107,16 @@ CREATE TABLE partners (
   updated_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_partners_user (user_id) COMMENT 'At most one partner profile per user (BR-26)',
+  UNIQUE KEY uk_partners_tax_code (tax_code) COMMENT 'One partner profile per tax code (BR-34, MSG115)',
+  KEY idx_partners_verification (verification_status),
   CONSTRAINT fk_partners_users FOREIGN KEY (user_id) REFERENCES users (id),
+  CONSTRAINT fk_partners_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id),
   CONSTRAINT chk_partners_type    CHECK (business_type IN ('HOTEL', 'RESTAURANT', 'TOUR', 'TRANSPORT', 'SHOP', 'OTHER')),
   CONSTRAINT chk_partners_status  CHECK (status IN ('ACTIVE', 'LOCKED')),
   CONSTRAINT chk_partners_balance CHECK (wallet_balance >= 0),
-  CONSTRAINT chk_partners_locked  CHECK (status <> 'LOCKED' OR locked_reason IS NOT NULL)
+  CONSTRAINT chk_partners_locked  CHECK (status <> 'LOCKED' OR locked_reason IS NOT NULL),
+  CONSTRAINT chk_partners_verification CHECK (verification_status IN ('PENDING', 'APPROVED', 'REJECTED')),
+  CONSTRAINT chk_partners_rejected     CHECK (verification_status <> 'REJECTED' OR reject_reason IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ad_prices (
@@ -1349,8 +1381,9 @@ CREATE TABLE ad_daily_stats (
 --     cannot be invited or found, and signing in again offers to reactivate (status back to
 --     ACTIVE). The owner of a trip that is not COMPLETED must hand it over first (GBR-11).
 --     A LOCKED account can only be unlocked by the Admin (GBR-06).
--- 17. When a trip has budget_items, trips.budget is their total; the expense page shows planned
---     vs actual per category (sum of expenses.amount with the same category) (UC097, UC102).
+-- 17. budget_items are the Trip Owner's plan per category (UC102); their total is shown next to trips.budget
+--     (not copied into it, the budget range per person stays the source) and each category is compared with
+--     the sum of expenses.amount of the same category (UC097).
 -- 18. Feasibility (GBR-01): every change of the itinerary inserts a feasibility_checks row and
 --     copies its time and issues to trips.feasibility_checked_at / feasibility_warnings.
 -- 19. Places (GBR-04): the AI may only use places from the candidate list built from places
@@ -1373,6 +1406,15 @@ CREATE TABLE ad_daily_stats (
 -- 24. Click (BR-31): one transaction locks the partner row, checks the rules of BR-31 again,
 --     inserts ad_clicks and, when valid, the CLICK_CHARGE transaction, the wallet debit, the
 --     campaign spending and ad_daily_stats. The visitor is always redirected to target_url.
+-- 25. Partner documents (BR-34): tax_code and licence_path are required at registration and the
+--     profile starts PENDING; the Admin approves (reviewed_by, reviewed_at) or rejects with
+--     reject_reason. Only APPROVED partners create top-ups and campaigns. Changing tax_code or
+--     licence_path, or saving a REJECTED profile, sets PENDING again; ACTIVE campaigns keep running.
+-- 26. AI coins (BR-36, BR-37): a wallet is created with 30 coins the first time it is read;
+--     ai_wallets.balance always equals SUM(ai_coin_transactions.amount) of the user. An AI action
+--     needs enough coins before the model is called and is charged only after it succeeded (a
+--     failed call or the rule-based fallback plan costs nothing). Every credit or debit has a unique
+--     idempotency_key, so a check-in, reward or charge is written at most once.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -1381,12 +1423,12 @@ CREATE TABLE ad_daily_stats (
 
 -- Violation categories shown in the report form (UC025, UC129 – UC132)
 INSERT INTO report_categories (name, description) VALUES
-  ('Spam',                  'Repeated or unwanted advertising content'),
-  ('Scam',                  'Attempts to cheat other users out of money or personal data'),
-  ('Harassment',            'Insults, threats or abusive behaviour towards other users'),
-  ('Inappropriate content', 'Offensive, violent or sexual content'),
-  ('Fake information',      'False or misleading trip or profile information'),
-  ('Other',                 'Any other violation, described by the reporter');
+  ('Quảng cáo rác',          'Đăng lặp lại hoặc quảng cáo không mong muốn'),
+  ('Lừa đảo',                'Tìm cách lấy tiền hoặc thông tin cá nhân của người khác'),
+  ('Quấy rối',               'Xúc phạm, đe dọa hoặc cư xử thô bạo với người khác'),
+  ('Nội dung không phù hợp', 'Nội dung phản cảm, bạo lực hoặc khiêu dâm'),
+  ('Thông tin sai sự thật',  'Thông tin chuyến đi hoặc hồ sơ sai hoặc gây hiểu nhầm'),
+  ('Khác',                   'Vi phạm khác, người báo cáo tự mô tả');
 
 -- Initial advertising prices (UC135, UC144)
 INSERT INTO ad_prices (placement, cpc_price, effective_from) VALUES

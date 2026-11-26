@@ -11,6 +11,9 @@ public final class AiCoinPricing {
     public static final int REWARD_ID_VERIFY = 30;
     public static final int DAILY_CHECKIN = 2;
 
+    /** Longest trip the AI plans in one go (UC041); manual itineraries allow up to 30 days. */
+    public static final int MAX_AI_DAYS = 10;
+
     public static final int COST_GENERATE_SHORT = 10;   // 1 - 3 days
     public static final int COST_GENERATE_LONG = 15;    // 4 - 10 days
     public static final int COST_REGENERATE_PART = 5;   // 1 session or 1 day

@@ -1,6 +1,7 @@
 package com.vietmate.account.controller;
 
 import com.vietmate.account.dto.PublicProfileDto;
+import com.vietmate.account.dto.ProfilePrivacyView;
 import com.vietmate.account.service.ProfilePrivacyService;
 import com.vietmate.account.service.ProfileService;
 import com.vietmate.member.service.CurrentUserService;
@@ -31,13 +32,22 @@ public class PublicProfileController {
     @GetMapping("/users/{id}")
     public String showPublicProfile(@PathVariable("id") Long id,
                                     Authentication authentication,
-                                    Model model) {
+                                    Model model,
+                                    jakarta.servlet.http.HttpServletResponse response) {
         String currentAuthEmail = authentication != null ? authentication.getName() : null;
-        // UC019 (task 2.5): privacy settings decide what the viewer sees; a deactivated account answers 404.
+        // UC019: privacy settings decide what the viewer sees (UC014).
         Long viewerId = currentAuthEmail == null ? null : currentUserService.requireUserId(currentAuthEmail);
         boolean admin = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
-        model.addAttribute("privacy", privacyService.view(id, viewerId, admin));
+        ProfilePrivacyView privacy = privacyService.view(id, viewerId, admin);
+        if (!privacy.available()) {
+            // W9 3.7: LOCKED, DEACTIVATED or unknown account. MSG27 only: the profile is not even loaded, so neither the
+            // name nor the avatar can reach the page, and the three cases are the same 404 page (DR-54).
+            response.setStatus(HttpStatus.NOT_FOUND.value());
+            model.addAttribute("message", privacy.message());
+            return "account/profile-unavailable";
+        }
+        model.addAttribute("privacy", privacy);
         try {
             PublicProfileDto profile = profileService.getPublicProfile(id, currentAuthEmail);
             model.addAttribute("profile", profile);

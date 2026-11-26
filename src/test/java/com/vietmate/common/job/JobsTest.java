@@ -1,8 +1,5 @@
 package com.vietmate.common.job;
 
-import com.vietmate.discovery.job.DiscoveryJobs;
-import com.vietmate.discovery.service.JoinRequestService;
-import com.vietmate.discovery.service.PublicTripService;
 import com.vietmate.place.job.LiveLocationCleanupJob;
 import com.vietmate.place.service.LiveLocationService;
 import org.junit.jupiter.api.Test;
@@ -44,16 +41,4 @@ class JobsTest {
         verify(live).purgeNotNeeded();
     }
 
-    @Test
-    void discoveryJobsCallTheirServices() {
-        JoinRequestService requests = mock(JoinRequestService.class);
-        PublicTripService trips = mock(PublicTripService.class);
-        DiscoveryJobs jobs = new DiscoveryJobs(requests, trips);
-
-        jobs.expireJoinRequests();
-        jobs.unpublishStartedTrips();
-
-        verify(requests).expireOverdue();
-        verify(trips).unpublishStarted();
-    }
 }

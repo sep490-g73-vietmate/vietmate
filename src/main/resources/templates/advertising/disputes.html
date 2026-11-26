@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Click disputes: UC154 Handle Click Dispute (BR-32). Owner: Bắc. -->
+<!-- Click disputes: UC154 Handle Click Dispute. Owner: Bắc. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Khiếu nại phí click')}"></head>
 <body>
@@ -15,7 +15,7 @@
 
     <section class="ad-box">
       <h2>Khiếu nại phí click</h2>
-      <p class="ads-note">Xem nhật ký click của những ngày bị khiếu nại. Số tiền hoàn không vượt số đã trừ trong những ngày đó và được cộng vào ví dưới dạng điều chỉnh (BR-32).</p>
+      <p class="ads-note">Xem nhật ký click của những ngày bị khiếu nại. Số tiền hoàn không vượt số đã trừ trong những ngày đó và được cộng vào ví dưới dạng điều chỉnh.</p>
       <p class="ad-empty" th:if="${#lists.isEmpty(disputes)}">Chưa có khiếu nại nào.</p>
       <div th:each="r : ${disputes}" th:with="d=${r.dispute}" style="border-top: 1px solid var(--vm-border); padding: 14px 0;">
         <div class="ad-tools" style="justify-content: space-between;">

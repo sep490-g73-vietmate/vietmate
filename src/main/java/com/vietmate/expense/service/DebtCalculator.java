@@ -8,16 +8,17 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Pure money arithmetic of the expense book (GBR-23), in whole đồng (VND has no smaller unit).
+ * Pure money arithmetic of the expense book (GBR-23, R4 II.8.1): no repository, no clock, whole đồng only.
  * <pre>
- *   balance = paid for the group - own shares + confirmed payments sent - confirmed payments received
+ *   balance = paid for the group - own shares + CONFIRMED settlements sent - CONFIRMED settlements received
  * </pre>
- * A positive balance is money the member gets back; a negative balance is money the member owes.
- * The balances of a trip always add up to 0.
+ * Positive = gets money back, negative = owes. PENDING settlements do not change any balance. The balances of a trip
+ * always add up to 0. (GBR-23 in R3 writes "- sent + received", which would make a debtor who pays owe more; the
+ * signs here are the ones its example needs: Chi at -700.000 who sends 700.000 ends at 0.)
  */
-public final class SettlementCalculator {
+public final class DebtCalculator {
 
-    private SettlementCalculator() {
+    private DebtCalculator() {
     }
 
     /** What one member paid and carries; used to show the balance table. */

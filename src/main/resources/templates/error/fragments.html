@@ -4,14 +4,38 @@
 <body>
 <th:block th:fragment="page(code, title, text)">
   <header th:replace="~{layout/main :: header('')}"></header>
-  <main class="vm-main" style="padding: 64px 0 80px;">
-    <div class="vm-container" style="max-width: 640px; text-align: center;">
-      <p style="font-size: 64px; font-weight: 700; color: var(--vm-primary); margin: 0;" th:text="${code}">404</p>
-      <h1 style="margin: 8px 0 12px; font-size: 26px;" th:text="${title}">Không tìm thấy trang</h1>
-      <p style="color: var(--vm-text-2); margin: 0 0 28px;" th:text="${text}">Trang bạn tìm không tồn tại.</p>
-      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <a class="vm-btn vm-btn--ghost" href="javascript:history.back()">Quay lại</a>
-        <a class="vm-btn vm-btn--primary" th:href="@{/}">Về trang chủ</a>
+  <style>
+    .er-wrap { padding: 56px 0 80px; }
+    .er-card { max-width: 620px; margin: 0 auto; text-align: center; background: var(--vm-surface); border: 1px solid var(--vm-border);
+               border-radius: 24px; padding: 40px 28px 32px; box-shadow: 0 18px 40px -24px rgba(37, 99, 235, .35); position: relative; overflow: hidden; }
+    .er-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 120px;
+                       background: linear-gradient(135deg, #dbeafe, #ede9fe 55%, #ffe4d6); z-index: 0; }
+    .er-card > * { position: relative; z-index: 1; }
+    .er-ic { width: 96px; height: 96px; margin: 0 auto 8px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+             font-size: 48px; box-shadow: 0 8px 24px -10px rgba(15, 23, 42, .35); animation: er-float 3s ease-in-out infinite; }
+    @keyframes er-float { 50% { transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) { .er-ic { animation: none; } }
+    .er-card .er-code { font-size: 56px; font-weight: 800; margin: 6px 0 0; line-height: 1;
+               background: linear-gradient(135deg, var(--vm-primary), #7c3aed); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .er-card h1 { margin: 10px 0 10px; font-size: 24px; }
+    .er-card p { color: var(--vm-text-2); margin: 0 0 24px; }
+    .er-act { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .er-links { margin-top: 22px; font-size: 14px; color: var(--vm-text-3); }
+    .er-links a { color: var(--vm-primary); font-weight: 600; margin: 0 6px; }
+  </style>
+  <main class="vm-main er-wrap">
+    <div class="vm-container">
+      <div class="er-card">
+        <div class="er-ic" aria-hidden="true"
+             th:text="${code == '404'} ? '🧭' : (${code == '403'} ? '🔒' : (${code == '500'} ? '🛠️' : '🌧️'))">🧭</div>
+        <p class="er-code" th:text="${code}">404</p>
+        <h1 th:text="${title}">Không tìm thấy trang</h1>
+        <p th:text="${text}">Trang bạn tìm không tồn tại.</p>
+        <div class="er-act">
+          <a class="vm-btn vm-btn--ghost" href="javascript:history.back()">Quay lại</a>
+          <a class="vm-btn vm-btn--primary" th:href="@{/}">Về trang chủ</a>
+        </div>
+        <div class="er-links">Hoặc thử: <a th:href="@{/discover}">Khám phá chuyến đi</a>·<a th:href="@{/itineraries}">Lịch trình của tôi</a></div>
       </div>
     </div>
   </main>

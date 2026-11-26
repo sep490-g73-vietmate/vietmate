@@ -18,6 +18,10 @@ public final class GroupPlanMessages {
     public static final String MSG03_ITEM_NAME = "Tên mục tối đa " + MAX_ITEM_NAME + " ký tự.";
     public static final String MSG07_NOT_ALLOWED = "Bạn không có quyền thực hiện thao tác này.";
     public static final String DR34_NOT_MEMBER = "Chỉ giao được cho thành viên đang tham gia chuyến đi.";
+    /** UC094: an item somebody already took is not given to another person. */
+    public static final String UC094_TAKEN = "Mục này đã có người nhận mang theo.";
+    public static final String UC094_CHOOSE_MEMBER = "Hãy chọn thành viên phụ trách mục này.";
+    public static final String UC094_NOT_YOURS = "Bạn không phụ trách mục này.";
 
     /** Trimmed text; required (MSG02) and at most {@code max} characters (MSG03). */
     static String required(String value, int max, String msgRequired, String msgTooLong) {

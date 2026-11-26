@@ -35,7 +35,7 @@ class DiscoverPageTest {
 
     private static DiscoveryViews.TripCard card(String title, MatchResult match) {
         return new DiscoveryViews.TripCard(3L, title, "Hà Giang", LocalDate.of(2026, 12, 3), LocalDate.of(2026, 12, 6), 4,
-                new BigDecimal("12000000"), 5, TripTravelStyle.ADVENTUROUS, 3, 2, 1L, "Nguyễn Văn An", true,
+                new BigDecimal("12000000"), new BigDecimal("2000000"), new BigDecimal("2400000"), 5, TripTravelStyle.ADVENTUROUS, 3, 2, 1L, "Nguyễn Văn An", true,
                 match, false, true);
     }
 

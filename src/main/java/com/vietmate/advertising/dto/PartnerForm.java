@@ -1,13 +1,14 @@
 package com.vietmate.advertising.dto;
 
 import com.vietmate.advertising.entity.AdEnums;
+import com.vietmate.advertising.service.AdRules;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Partner profile (UC133 register, UC134 update). */
+/** Partner profile (UC133 register, UC134 update); the business licence file is a separate request part (BR-34). */
 public class PartnerForm {
 
     @NotBlank(message = "Hãy nhập tên doanh nghiệp.")
@@ -17,8 +18,8 @@ public class PartnerForm {
     @NotNull(message = "Hãy chọn loại hình kinh doanh.")
     private AdEnums.BusinessType businessType;
 
-    @Size(max = 20, message = "Mã số thuế tối đa 20 ký tự.")
-    @Pattern(regexp = "^$|^[0-9-]{10,14}$", message = "Mã số thuế gồm 10 – 14 chữ số.")
+    @NotBlank(message = "Hãy nhập mã số thuế.")
+    @Pattern(regexp = AdRules.TAX_CODE_PATTERN, message = AdRules.MSG114)
     private String taxCode;
 
     @Size(max = 300, message = "Địa chỉ tối đa 300 ký tự.")

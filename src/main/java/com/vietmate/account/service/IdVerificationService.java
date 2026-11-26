@@ -17,10 +17,10 @@ public interface IdVerificationService {
     IdVerificationStatus status(Long userId);
 
     /**
-     * Sends the ID card and portrait photos (JPG or PNG, at most 5 MB each).
+     * Sends the front and back of the ID card and the portrait photo (JPG or PNG, at most 5 MB each).
      * @throws VerificationRuleException MSG38 when already verified or a request is waiting, MSG37 for a bad photo
      */
-    void submit(Long userId, MultipartFile idCard, MultipartFile portrait);
+    void submit(Long userId, MultipartFile idCard, MultipartFile idCardBack, MultipartFile portrait);
 
     /** UC123: pending requests, oldest first. */
     List<IdVerificationItem> pending();

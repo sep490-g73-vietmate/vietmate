@@ -7,9 +7,6 @@
 <style>
   .cn-head h1 { margin: 8px 0 0; font-size: 28px; line-height: 36px; }
   .cn-sub { color: var(--vm-text-3); margin: 4px 0 16px; }
-  .cn-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
-  .cn-tabs a { padding: 6px 14px; border-radius: 999px; font-size: 14px; color: var(--vm-text-2); background: var(--vm-surface); border: 1px solid var(--vm-border); text-decoration: none; }
-  .cn-tabs a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; font-weight: 600; }
   .cn-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   @media (max-width: 860px) { .cn-grid { grid-template-columns: 1fr; } }
   .cn-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
@@ -39,6 +36,33 @@
   .cn-note h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
   .cn-note p { margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
   .cn-empty { color: var(--vm-text-3); padding: 12px 0; }
+  /* UI round 3 (W12-2.6): cards, round check, sticky notes */
+  .cn-head h1 { font-size: 26px; }
+  .cn-box { border-radius: 18px; box-shadow: 0 6px 20px rgba(15, 23, 42, .05); }
+  .cn-box h2 { display: flex; align-items: center; gap: 8px; }
+  #checklist h2::before { content: '🎒'; }
+  #notes .cn-box h2::before { content: '📌'; }
+  .cn-progress { height: 12px; background: #eef2f7; }
+  .cn-progress > div { background: linear-gradient(90deg, #22c55e, #14b8a6); border-radius: 999px; transition: width .4s ease; }
+  .cn-add input { border-radius: 999px; padding: 0 16px; }
+  .cn-add .vm-btn { border-radius: 999px; }
+  .cn-item { border: 1px solid var(--vm-border); border-radius: 14px; padding: 12px 14px; margin-top: 10px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+  .cn-item:first-of-type { border-top: 1px solid var(--vm-border); }
+  .cn-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, .07); }
+  .cn-item.done { background: #f0fdf4; border-color: #bbf7d0; }
+  .cn-check { width: 28px; height: 28px; border-radius: 50%; line-height: 24px; font-size: 15px; transition: transform .15s ease; }
+  .cn-check:hover { transform: scale(1.1); border-color: var(--vm-success); }
+  .cn-tag { font-weight: 600; }
+  .cn-tools { gap: 6px; }
+  .cn-link { text-decoration: none; border: 1px solid var(--vm-border); border-radius: 999px; padding: 3px 10px; background: #fff; font-size: 12.5px; }
+  .cn-link:hover { background: var(--vm-primary-tint); }
+  .cn-link--danger { border-color: #fecaca; }
+  .cn-link--danger:hover { background: #fef2f2; }
+  details > summary.cn-link { list-style: none; display: inline-block; }
+  details > summary.cn-link::-webkit-details-marker { display: none; }
+  .cn-note { border: 0; border-radius: 14px; padding: 14px 16px; margin-top: 12px; background: #fffbeb; box-shadow: 0 2px 0 #fde68a; }
+  .cn-note:nth-of-type(3n+2) { background: #eff6ff; box-shadow: 0 2px 0 #bfdbfe; }
+  .cn-note:nth-of-type(3n) { background: #fdf2f8; box-shadow: 0 2px 0 #fbcfe8; }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
@@ -52,13 +76,6 @@
     <div class="cn-head"><h1>Checklist &amp; ghi chú nhóm</h1></div>
     <p class="cn-sub">Cùng chuẩn bị đồ mang theo và lưu thông tin chung của chuyến đi.</p>
 
-    <nav class="cn-tabs">
-      <a th:href="@{/trips/{id}/chat(id=${tripId})}">Trò chuyện</a>
-      <a th:href="@{/trips/{id}/group/suggestions(id=${tripId})}">Đề xuất hoạt động</a>
-      <a th:href="@{/trips/{id}/group/polls(id=${tripId})}">Bình chọn</a>
-      <a class="on" th:href="@{/trips/{id}/group/checklist(id=${tripId})}">Checklist</a>
-      <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}">Chi tiêu</a>
-    </nav>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
@@ -86,18 +103,27 @@
             <div class="cn-name" th:text="${i.name}">Áo khoác</div>
             <div class="cn-meta">
               <span class="cn-tag" th:if="${i.assigneeName != null}" th:text="'Phụ trách: ' + ${i.assigneeName}">Phụ trách: An</span>
-              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa giao</span>
+              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa ai nhận</span>
               <span th:text="' · thêm bởi ' + ${i.creatorName}"> · thêm bởi Bình</span>
             </div>
-            <!-- UC093, UC094, UC096: creator or Trip Owner (also checked in ChecklistService) -->
-            <div class="cn-tools" th:if="${i.canManage}">
-              <form th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
-                <select name="assigneeId" aria-label="Người phụ trách">
-                  <option value="" th:selected="${i.assigneeId == null}">Chưa giao</option>
-                  <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}" th:selected="${m.id == i.assigneeId}">An</option>
-                </select>
-                <button class="cn-link" type="submit">Giao</button>
+            <!-- UC094 (17/11): members take an item first; the Trip Owner names someone only for an item nobody took -->
+            <div class="cn-tools" th:if="${i.canClaim or i.canRelease or i.canDesignate}">
+              <form th:if="${i.canClaim}" th:action="@{/trips/{t}/group/checklist/{id}/claim(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">🙋 Nhận mang</button>
               </form>
+              <form th:if="${i.canRelease}" th:action="@{/trips/{t}/group/checklist/{id}/release(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">Bỏ nhận</button>
+              </form>
+              <form th:if="${i.canDesignate}" th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
+                <select name="assigneeId" aria-label="Chỉ định người mang" required>
+                  <option value="">Chỉ định người mang…</option>
+                  <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}">An</option>
+                </select>
+                <button class="cn-link" type="submit">Chỉ định</button>
+              </form>
+            </div>
+            <!-- UC093, UC096: creator or Trip Owner (also checked in ChecklistService) -->
+            <div class="cn-tools" th:if="${i.canManage}">
               <details>
                 <summary class="cn-link">Đổi tên</summary>
                 <form th:action="@{/trips/{t}/group/checklist/{id}/rename(t=${tripId},id=${i.id})}" method="post" style="margin-top: 6px;">
@@ -133,7 +159,7 @@
         <div class="cn-box">
           <h2>Ghi chú nhóm</h2>
           <details th:open="${openNoteForm != null}" th:if="${editNoteId == null}">
-            <summary style="cursor: pointer; font-weight: 600; margin-top: 8px;">+ Thêm ghi chú</summary>
+            <summary class="vm-add" style="margin-top: 8px;">Thêm ghi chú</summary>
             <form class="cn-form" th:action="@{/trips/{t}/group/notes(t=${tripId})}" method="post" th:object="${noteForm}">
               <label for="title">Tiêu đề</label>
               <input id="title" type="text" th:field="*{title}" maxlength="150" required placeholder="Ví dụ: Mật khẩu Wi-Fi homestay">

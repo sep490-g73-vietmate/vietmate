@@ -8,10 +8,12 @@
 <section class="ts" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
          isDraft=${h != null ? h.draft : draft},
          moments=${active == 'posts' or active == 'album'},
-         more=${active == 'review' or active == 'publish' or moments or active == 'polls' or active == 'checklist' or active == 'suggestions' or active == 'map'}">
+         more=${active == 'budget' or active == 'review' or active == 'publish' or moments or active == 'polls' or active == 'checklist' or active == 'suggestions' or active == 'map'}">
   <style>
     .ts { margin: 0 0 20px; }
     main > .ts { width: 100%; max-width: 1264px; box-sizing: border-box; margin: 16px auto 4px; padding: 0 16px; align-self: center; }
+    main > .ts ~ .vm-container { max-width: 1264px; padding-left: 16px; padding-right: 16px; }
+    .vm-container:has(.ts) { max-width: 1264px; padding-left: 16px; padding-right: 16px; }
     /* The trip header already names the trip and the tab: page breadcrumbs and repeated page titles are not shown. */
     body:has(.ts) .vm-breadcrumb, body:has(.ts) .vm-grouphead { display: none; }
     main > .ts .ts-tabs { background: transparent; }
@@ -82,6 +84,7 @@
 
   <th:block th:if="${h != null}">
   <div class="ts-cover vm-cover" th:classappend="'vm-cover-' + ${h.cover}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${h.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
     <div class="ts-cover__map" th:if="${h.tileUrl != null}" th:style="|background-image: url('@{${h.tileUrl}}')|"></div>
     <div class="ts-top">
       <a th:href="@{/itineraries}">← Chuyến của tôi</a>
@@ -120,6 +123,7 @@
     <details class="ts-more">
       <summary class="ts-tab" th:classappend="${more} ? 'on'">⋯ Thêm ▾</summary>
       <div class="ts-more__menu">
+        <a th:href="@{/trips/{id}/budget(id=${tripId})}" th:classappend="${active == 'budget'} ? 'on'"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
         <a th:href="@{/trips/{id}/review(id=${tripId})}" th:classappend="${active == 'review'} ? 'on'"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
         <a th:href="@{/trips/{id}/publish(id=${tripId})}" th:classappend="${active == 'publish'} ? 'on'"><span class="vm-ic vm-ic--users"></span>Công khai tìm bạn đồng hành</a>
         <th:block th:unless="${isDraft}">
@@ -152,6 +156,7 @@
       <summary><span class="vm-ic vm-ic--list"></span>Thêm</summary>
       <div class="ts-more__menu">
         <a th:unless="${isDraft}" th:href="@{/trips/{id}/members(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Thành viên</a>
+        <a th:href="@{/trips/{id}/budget(id=${tripId})}"><span class="vm-ic vm-ic--wallet"></span>Ngân sách theo hạng mục</a>
         <a th:href="@{/trips/{id}/review(id=${tripId})}"><span class="vm-ic vm-ic--check"></span>Nhóm duyệt lịch trình</a>
         <a th:href="@{/trips/{id}/publish(id=${tripId})}"><span class="vm-ic vm-ic--users"></span>Công khai tìm bạn đồng hành</a>
         <th:block th:unless="${isDraft}">

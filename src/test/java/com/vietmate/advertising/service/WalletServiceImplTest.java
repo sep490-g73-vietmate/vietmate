@@ -24,7 +24,7 @@ import static com.vietmate.advertising.service.AdTestData.*;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /** UC141 – UC143 (BR-28, MSG106, MSG107, MSG109). */
 @ExtendWith(MockitoExtension.class)
@@ -62,6 +62,15 @@ class WalletServiceImplTest {
         assertThatThrownBy(() -> service.createTopUp(USER, BigDecimal.valueOf(199_999))).hasMessage(AdRules.MSG106);
         partner.setStatus(AdEnums.PartnerStatus.LOCKED);
         assertThatThrownBy(() -> service.createTopUp(USER, BigDecimal.valueOf(500_000))).hasMessage(AdRules.MSG109);
+    }
+
+    @Test
+    void aPartnerWaitingForTheDocumentCheckCannotTopUp() {
+        partner.setVerificationStatus(AdEnums.PartnerVerification.PENDING);
+        assertThatThrownBy(() -> service.createTopUp(USER, BigDecimal.valueOf(500_000))).hasMessage(AdRules.MSG116);
+        partner.setVerificationStatus(AdEnums.PartnerVerification.REJECTED);
+        assertThatThrownBy(() -> service.createTopUp(USER, BigDecimal.valueOf(500_000))).hasMessage(AdRules.MSG116);
+        verify(topUps, never()).save(any());
     }
 
     private AdTopUp pending() {
