@@ -309,4 +309,35 @@ class AiModelClientTest {
         assertThat(et1).isAfter(st1);
         server.verify();
     }
+
+    @Test
+    void chatWithRetryFallsBackToOpenRouterImmediatelyWhenOllamaTimesOutOrErrors() throws Exception {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+
+        String planJson = """
+                {"title":"Hội An Nhanh","summary":"OpenRouter fallback","days":[{"day":1,"theme":"Phố cổ","activities":[{"session":"MORNING","start_time":"10:00","end_time":"11:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mở đầu"}]}],"total_estimated_cost":0,"notes":[]}
+                """;
+        String openRouterResponse = "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":"
+                + new ObjectMapper().valueToTree(planJson) + "}}]}";
+
+        // Ollama tunnel returns 524 / 504 -> must fall back immediately to OpenRouter without retrying Ollama
+        server.expect(once(), requestTo("http://localhost:11434/api/chat"))
+                .andRespond(withStatus(HttpStatus.GATEWAY_TIMEOUT));
+        server.expect(once(), requestTo(AiModelClient.OPENROUTER_CHAT_URL))
+                .andExpect(method(HttpMethod.POST))
+                .andExpect(header("Authorization", "Bearer test-or-key"))
+                .andRespond(withSuccess(openRouterResponse, MediaType.APPLICATION_JSON));
+
+        AiModelClient client = new AiModelClient(
+                builder.build(), "test-or-key", "google/gemini-2.5-flash-lite",
+                "test-gemini-key", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
+
+        AiItineraryPlan plan = client.generateItinerary(
+                "Hội An bắt đầu lúc 10h", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
+
+        assertThat(plan.title()).isEqualTo("Hội An Nhanh");
+        assertThat(plan.days().get(0).activities().get(0).startTime()).isEqualTo("10:00");
+        server.verify();
+    }
 }

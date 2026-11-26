@@ -1,5 +1,6 @@
 package com.vietmate.ai.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -14,7 +15,7 @@ public record AiItineraryPlan(
         String summary,
         List<PlanDay> days,
         @JsonProperty("total_estimated_cost") Long totalEstimatedCost,
-        List<String> notes
+        @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY) List<String> notes
 ) {
 
     public AiItineraryPlan {

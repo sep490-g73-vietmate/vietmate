@@ -61,6 +61,7 @@ public class AiModelClient {
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final RestClient restClient;
+    private final RestClient ollamaRestClient;
     private final String openRouterApiKey;
     private final String openRouterModel;
     private final String geminiApiKey;
@@ -83,6 +84,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
             @Value("${vietmate.ai.timeout-seconds:180}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
+                buildOllamaRestClientForConfig(openRouterApiKey, geminiApiKey, timeoutSeconds),
                 openRouterApiKey, openRouterModel,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
     }
@@ -96,7 +98,7 @@ public class AiModelClient {
             String ollamaUrl,
             String ollamaModel,
             int timeoutSeconds) {
-        this(restClient, "", DEFAULT_OPENROUTER_MODEL,
+        this(restClient, restClient, "", DEFAULT_OPENROUTER_MODEL,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
     }
 
@@ -111,7 +113,24 @@ public class AiModelClient {
             String ollamaUrl,
             String ollamaModel,
             int timeoutSeconds) {
+        this(restClient, restClient, openRouterApiKey, openRouterModel,
+                geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
+    }
+
+    private AiModelClient(
+            RestClient restClient,
+            RestClient ollamaRestClient,
+            String openRouterApiKey,
+            String openRouterModel,
+            String geminiApiKey,
+            String geminiModel,
+            String serviceUrl,
+            String serviceKey,
+            String ollamaUrl,
+            String ollamaModel,
+            int timeoutSeconds) {
         this.restClient = restClient;
+        this.ollamaRestClient = ollamaRestClient != null ? ollamaRestClient : restClient;
         this.openRouterApiKey = openRouterApiKey == null ? "" : openRouterApiKey.trim();
         this.openRouterModel = normalizeOpenRouterModel(openRouterModel);
         this.geminiApiKey = geminiApiKey == null ? "" : geminiApiKey.trim();
@@ -148,6 +167,26 @@ public class AiModelClient {
         factory.setConnectTimeout(Duration.ofSeconds(Math.min(15, secs)));
         factory.setReadTimeout(Duration.ofSeconds(secs));
         return RestClient.builder().requestFactory(factory).build();
+    }
+
+    private static RestClient buildOllamaRestClientForConfig(
+            String openRouterApiKey, String geminiApiKey, int timeoutSeconds) {
+        int effTimeout = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
+        boolean hasCloud = (openRouterApiKey != null && !openRouterApiKey.isBlank())
+                || (geminiApiKey != null && !geminiApiKey.isBlank());
+        return hasCloud ? buildOllamaRestClient(Math.min(effTimeout, 75)) : buildDefaultRestClient(effTimeout);
+    }
+
+    private static RestClient buildOllamaRestClient(int timeoutSeconds) {
+        int secs = Math.max(10, timeoutSeconds);
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(8));
+        factory.setReadTimeout(Duration.ofSeconds(secs));
+        return RestClient.builder().requestFactory(factory).build();
+    }
+
+    private boolean hasCloudFallback() {
+        return !openRouterApiKey.isBlank() || !geminiApiKey.isBlank();
     }
 
     public boolean isConfigured() {
@@ -193,7 +232,8 @@ public class AiModelClient {
 
         long t0 = System.currentTimeMillis();
         String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, promptCandidates);
-        String firstRaw = chatWithRetry(List.of(new ChatMessage("user", userPrompt)), maxPredict, numCtx);
+        boolean[] ollamaFailed = new boolean[]{false};
+        String firstRaw = chatWithRetry(List.of(new ChatMessage("user", userPrompt)), maxPredict, numCtx, false, ollamaFailed);
         AiItineraryPlan firstPlan;
         List<String> firstErrors;
         try {
@@ -215,7 +255,8 @@ public class AiModelClient {
                 String secondRaw = chatWithRetry(List.of(
                         new ChatMessage("user", userPrompt),
                         new ChatMessage("model", firstRaw),
-                        new ChatMessage("user", repairPrompt)), maxPredict, Math.max(numCtx, 3072));
+                        new ChatMessage("user", repairPrompt)), maxPredict, Math.max(numCtx, 3072),
+                        ollamaFailed[0], null);
                 AiItineraryPlan secondPlan = AiPromptBuilder.parsePlan(secondRaw);
                 secondPlan = AiPromptBuilder.autoNormalizePlan(secondPlan, days, candidates);
                 List<String> secondErrors = AiPromptBuilder.validatePlan(secondPlan, days, budgetVnd, pace, candidates);
@@ -292,28 +333,44 @@ public class AiModelClient {
     }
 
     public String chatWithRetry(List<ChatMessage> messages, int maxPredictTokens, int numCtx) {
-        if (!ollamaUrl.isBlank()) {
+        return chatWithRetry(messages, maxPredictTokens, numCtx, false, null);
+    }
+
+    private String chatWithRetry(
+            List<ChatMessage> messages, int maxPredictTokens, int numCtx,
+            boolean skipOllama, boolean[] ollamaFailedOut) {
+        if (!skipOllama && !ollamaUrl.isBlank()) {
             AiServiceException lastException = null;
-            for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            int ollamaAttempts = hasCloudFallback() ? 1 : MAX_ATTEMPTS;
+            for (int attempt = 1; attempt <= ollamaAttempts; attempt++) {
                 try {
                     return callOllama(messages, maxPredictTokens, numCtx);
                 } catch (AiTimeoutException te) {
                     log.warn("Ollama call timed out after {}s on attempt {}/{}: {}",
-                            timeoutSeconds, attempt, MAX_ATTEMPTS, te.getMessage());
-                    throw te;
+                            effectiveOllamaTimeoutSeconds(), attempt, ollamaAttempts, te.getMessage());
+                    lastException = te;
+                    break;
                 } catch (Exception e) {
                     lastException = (e instanceof AiServiceException ase)
                             ? ase
                             : new AiServiceException("AI call attempt " + attempt + " failed: " + e.getMessage(), e);
-                    log.warn("AI model call attempt {}/{} failed: {}", attempt, MAX_ATTEMPTS, e.getMessage());
+                    log.warn("AI model call attempt {}/{} failed: {}", attempt, ollamaAttempts, e.getMessage());
                 }
             }
-            throw lastException != null ? lastException
-                    : new AiServiceException("AI model failed after " + MAX_ATTEMPTS + " attempts");
+            if (ollamaFailedOut != null && ollamaFailedOut.length > 0) {
+                ollamaFailedOut[0] = true;
+            }
+            if (hasCloudFallback()) {
+                log.warn("Ollama failed/timed out ({}); falling back immediately to cloud API (OpenRouter/Gemini)",
+                        lastException != null ? lastException.getMessage() : "unknown");
+            } else {
+                throw lastException != null ? lastException
+                        : new AiServiceException("AI model failed after " + ollamaAttempts + " attempts");
+            }
         }
         if (!openRouterApiKey.isBlank()) {
             try {
-                return callOpenRouter(messages);
+                return callOpenRouter(messages, maxPredictTokens);
             } catch (AiServiceException e) {
                 if (!geminiApiKey.isBlank()) {
                     log.warn("OpenRouter failed ({}), falling back to Gemini direct API", e.getMessage());
@@ -457,7 +514,7 @@ public class AiModelClient {
         if (candidates == null) {
             return List.of();
         }
-        int target = Math.min(candidates.size(), Math.max(10, Math.max(1, days) * 4 + 3));
+        int target = Math.min(candidates.size(), Math.max(8, Math.max(1, days) * 3 + 3));
         if (candidates.size() <= target) {
             return candidates;
         }
@@ -572,12 +629,13 @@ public class AiModelClient {
                         "num_ctx", effectiveCtx,
                         "num_predict", effectivePredict));
 
+        int ollamaTimeoutSecs = effectiveOllamaTimeoutSeconds();
         long startMs = System.currentTimeMillis();
         log.info("Calling Ollama model '{}' at {}/api/chat (stream=true, num_ctx={}, num_predict={}, timeout={}s)",
-                ollamaModel, ollamaUrl, effectiveCtx, effectivePredict, timeoutSeconds);
+                ollamaModel, ollamaUrl, effectiveCtx, effectivePredict, ollamaTimeoutSecs);
         try {
             int[] chunkCounter = new int[]{0};
-            String content = restClient.post()
+            String content = ollamaRestClient.post()
                     .uri(ollamaUrl + "/api/chat")
                     .contentType(MediaType.APPLICATION_JSON)
                     .accept(MediaType.APPLICATION_NDJSON, MediaType.APPLICATION_JSON)
@@ -639,8 +697,8 @@ public class AiModelClient {
                                 // The read timeout only limits the gap between two chunks of a stream,
                                 // so the whole answer gets its own deadline (AI_TIMEOUT_SECONDS).
                                 long elapsed = System.currentTimeMillis() - startMs;
-                                if (elapsed > timeoutSeconds * 1000L) {
-                                    throw new AiTimeoutException("Ollama stream exceeded " + timeoutSeconds
+                                if (elapsed > ollamaTimeoutSecs * 1000L) {
+                                    throw new AiTimeoutException("Ollama stream exceeded " + ollamaTimeoutSecs
                                             + "s (" + chunkCounter[0] + " chunks received)");
                                 }
                             }
@@ -659,15 +717,19 @@ public class AiModelClient {
             throw e;
         } catch (RestClientException e) {
             if (isSocketTimeout(e)) {
-                throw new AiTimeoutException("Ollama call timed out after " + timeoutSeconds + "s: " + e.getMessage(),
+                throw new AiTimeoutException("Ollama call timed out after " + ollamaTimeoutSecs + "s: " + e.getMessage(),
                         e);
             }
             throw new AiServiceException("Ollama call failed: " + e.getMessage(), e);
         }
     }
 
+    private int effectiveOllamaTimeoutSeconds() {
+        return hasCloudFallback() ? Math.min(timeoutSeconds, 75) : timeoutSeconds;
+    }
+
     @SuppressWarnings("unchecked")
-    private String callOpenRouter(List<ChatMessage> messages) {
+    private String callOpenRouter(List<ChatMessage> messages, int maxPredictTokens) {
         if (openRouterApiKey.isBlank()) {
             throw new AiServiceException("OPEN_ROUTER_KEY is not set");
         }
@@ -684,13 +746,14 @@ public class AiModelClient {
             modelChain.add(FALLBACK_OPENROUTER_MODEL);
         }
 
+        int effectiveMaxTokens = Math.min(8192, Math.max(3200, maxPredictTokens));
         AiServiceException lastErr = null;
         for (String modelName : modelChain) {
             Map<String, Object> body = Map.of(
                     "model", modelName,
                     "messages", oaMsgs,
                     "temperature", 0.25,
-                    "max_tokens", 1600,
+                    "max_tokens", effectiveMaxTokens,
                     "response_format", Map.of("type", "json_object"));
             try {
                 Map<String, Object> res = restClient.post()

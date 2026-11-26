@@ -252,7 +252,9 @@
       background: #f5f8ff;
     }
 
-    .nw-quickbar[hidden] { display: none !important; }
+    .nw-quickbar[hidden] {
+      display: none !important;
+    }
     .nw-quickbar {
       display: flex;
       flex-wrap: wrap;
@@ -348,6 +350,7 @@
         opacity: 0;
         transform: translateY(10px) scale(0.97);
       }
+
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -649,15 +652,36 @@
         <div>
           <a class="nw-hero__back" th:href="@{/itineraries}">← Chuyến của tôi</a>
           <h1>Chuyến tiếp theo đi đâu? ✈️</h1>
-          <p class="it-sub">Tự xếp từng điểm dừng hoặc để AI lên lịch trong vài giây. Tạo xong bạn là chủ chuyến và rủ bạn bè vào sau.</p>
+          <p class="it-sub">Tự xếp từng điểm dừng hoặc để AI lên lịch trong vài giây. Tạo xong bạn là chủ chuyến và rủ
+            bạn bè vào sau.</p>
         </div>
       </div>
       <style>
-        .nw-hero { padding: 22px 24px; border-radius: 22px; color: #fff; margin-bottom: 18px;
-                   background: linear-gradient(120deg, #6366f1 0%, #0ea5e9 50%, #ff7a59 100%); box-shadow: 0 12px 30px rgba(99,102,241,.2); }
-        .nw-hero h1 { color: #fff; margin: 6px 0 4px; }
-        .nw-hero .it-sub { color: rgba(255,255,255,.92); margin: 0; }
-        .nw-hero__back { color: #fff; opacity: .9; text-decoration: none; font-size: 14px; }
+        .nw-hero {
+          padding: 22px 24px;
+          border-radius: 22px;
+          color: #fff;
+          margin-bottom: 18px;
+          background: linear-gradient(120deg, #6366f1 0%, #0ea5e9 50%, #ff7a59 100%);
+          box-shadow: 0 12px 30px rgba(99, 102, 241, .2);
+        }
+
+        .nw-hero h1 {
+          color: #fff;
+          margin: 6px 0 4px;
+        }
+
+        .nw-hero .it-sub {
+          color: rgba(255, 255, 255, .92);
+          margin: 0;
+        }
+
+        .nw-hero__back {
+          color: #fff;
+          opacity: .9;
+          text-decoration: none;
+          font-size: 14px;
+        }
       </style>
 
       <div class="nw-modes">
@@ -763,12 +787,15 @@
         <div class="nw-row">
           <div>
             <label class="l" for="startDate">
-              <span id="nwStartLabel" th:text="${aiMode == true} ? 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)' : 'Ngày đi (không bắt buộc)'">Ngày đi (không bắt buộc)</span>
+              <span id="nwStartLabel"
+                th:text="${aiMode == true} ? 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)' : 'Ngày đi (không bắt buộc)'">Ngày
+                đi (không bắt buộc)</span>
               <span class="nw-chip-tag" id="nwNights" hidden></span>
             </label>
             <input type="date" id="startDate" th:field="*{startDate}">
             <input type="hidden" id="endDate" th:field="*{endDate}">
-            <small class="nw-sub" style="display:block;margin:4px 0 0;">Để trống nếu chưa chốt ngày; ngày về được tính tự động theo số ngày.</small>
+            <small class="nw-sub" style="display:block;margin:4px 0 0;">Để trống nếu chưa chốt ngày; ngày về được tính
+              tự động theo số ngày.</small>
             <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
             <div class="it-err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
           </div>
@@ -794,7 +821,8 @@
               <span class="nw-budget-val" id="budgetSliderLabel">Tự do (AI tự cân đối)</span>
               <small class="nw-sub" id="nwPerPerson" style="margin: 0; font-weight: 600; color: #334155;"></small>
             </div>
-            <input type="range" class="nw-budget-slider" id="budgetSlider" min="0" max="15000000" step="250000" value="0">
+            <input type="range" class="nw-budget-slider" id="budgetSlider" min="0" max="15000000" step="250000"
+              value="0">
             <div class="nw-budget-ticks">
               <span>Tự do</span>
               <span>3 triệu</span>
@@ -814,17 +842,24 @@
               <button type="button" class="nw-qbtn" data-budget="8000000">8 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="10000000">10 triệu</button>
               <button type="button" class="nw-qbtn" data-budget="15000000">15 triệu</button>
-              <button type="button" class="nw-qbtn" id="nwCustomBudgetBtn" style="font-weight: 700; color: #1d4ed8; border-color: #93c5fd; background: #eff6ff;">✏️ Tự nhập số tiền</button>
+              <button type="button" class="nw-qbtn" id="nwCustomBudgetBtn"
+                style="font-weight: 700; color: #1d4ed8; border-color: #93c5fd; background: #eff6ff;">✏️ Tự nhập số
+                tiền</button>
             </div>
-            <div id="nwCustomBudgetBox" hidden style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
+            <div id="nwCustomBudgetBox" hidden
+              style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
               <div class="nw-row" style="gap: 12px;">
                 <div>
-                  <label class="l" for="nwCustomBudgetMax" style="margin: 0 0 4px; font-size: 12.5px;">Ngân sách tối đa / người (VNĐ — không giới hạn 15 triệu)</label>
-                  <input type="number" id="nwCustomBudgetMax" min="0" step="100000" placeholder="VD: 20000000, 35000000..." style="height: 40px;">
+                  <label class="l" for="nwCustomBudgetMax" style="margin: 0 0 4px; font-size: 12.5px;">Ngân sách tối đa
+                    / người (VNĐ — không giới hạn 15 triệu)</label>
+                  <input type="number" id="nwCustomBudgetMax" min="0" step="100000"
+                    placeholder="VD: 20000000, 35000000..." style="height: 40px;">
                 </div>
                 <div>
-                  <label class="l" for="nwCustomBudgetMin" style="margin: 0 0 4px; font-size: 12.5px;">Mức tối thiểu / người (tùy chọn)</label>
-                  <input type="number" id="nwCustomBudgetMin" min="0" step="100000" placeholder="Để trống nếu không cần" style="height: 40px;">
+                  <label class="l" for="nwCustomBudgetMin" style="margin: 0 0 4px; font-size: 12.5px;">Mức tối thiểu /
+                    người (tùy chọn)</label>
+                  <input type="number" id="nwCustomBudgetMin" min="0" step="100000" placeholder="Để trống nếu không cần"
+                    style="height: 40px;">
                 </div>
               </div>
               <div class="nw-quickbar" style="margin-top: 8px;">
@@ -834,7 +869,8 @@
                 <button type="button" class="nw-qbtn" data-budget="50000000">50 triệu</button>
               </div>
             </div>
-            <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}"></div>
+            <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}">
+            </div>
             <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
             <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
           </div>
@@ -879,11 +915,15 @@
 
         <!-- Simplified AI Box: 1 ô duy nhất nhập mong muốn tự nhiên -->
         <div class="nw-aibox" id="nwAiExtra" th:hidden="${aiMode != true}">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
             <div class="nw-aibox__badge" style="margin-bottom: 0;">🤖 VietMate AI</div>
             <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;">
-              <span style="padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 700;" id="nwAiCoinCostBadge">🪙 Chi phí: 10 Xu</span>
-              <a th:href="@{/ai/coins}" style="padding: 3px 10px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; text-decoration: none;">
+              <span
+                style="padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 700;"
+                id="nwAiCoinCostBadge">🪙 Chi phí: 10 Xu</span>
+              <a th:href="@{/ai/coins}"
+                style="padding: 3px 10px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; text-decoration: none;">
                 Số dư: <span th:text="${aiCoinBalance != null ? aiCoinBalance : 30}">30</span> Xu · Kiếm thêm →
               </a>
             </div>
@@ -895,7 +935,8 @@
             th:text="${aiPrompt}"></textarea>
           <div class="nw-quickbar" style="margin-top: 8px;">
             <button type="button" class="nw-qbtn" data-prompt="Tôi muốn bắt đầu lúc 11h">🕚 Ngày đầu từ 11:00</button>
-            <button type="button" class="nw-qbtn" data-prompt="Ngày cuối kết thúc trước 16h">🕓 Ngày cuối về trước 16:00</button>
+            <button type="button" class="nw-qbtn" data-prompt="Ngày cuối kết thúc trước 16h">🕓 Ngày cuối về trước
+              16:00</button>
             <button type="button" class="nw-qbtn" data-prompt="Ẩm thực địa phương nổi tiếng">🍜 Ẩm thực địa
               phương</button>
             <button type="button" class="nw-qbtn" data-prompt="Thiên nhiên &amp; cảnh đẹp">🌿 Thiên nhiên &amp; cảnh
@@ -955,13 +996,18 @@
           <span>Rà soát giờ mở cửa, tổng hợp chi phí &amp; lưu lịch trình</span>
         </div>
       </div>
-      <p class="nw-ai-timer" id="aiTimerLine">⏱ Đã xử lý: <strong id="aiElapsedSec">0s</strong> · Vui lòng giữ trang mở trong lúc AI hoàn tất</p>
-      <div id="aiOvertimeNotice" style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.5px; line-height: 1.45; text-align: left;">
-        <strong id="aiOvertimeTitle" style="display: block; color: #b45309; margin-bottom: 2px;">⏳ Đã vượt thời gian ước tính ban đầu</strong>
-        <span id="aiOvertimeDesc">Mô hình AI đang kiểm tra kỹ khoảng cách di chuyển và lọc nhà hàng lân cận. Vui lòng đợi thêm giây lát...</span>
+      <p class="nw-ai-timer" id="aiTimerLine">⏱ Đã xử lý: <strong id="aiElapsedSec">0s</strong> · Vui lòng giữ trang mở
+        trong lúc AI hoàn tất</p>
+      <div id="aiOvertimeNotice"
+        style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.5px; line-height: 1.45; text-align: left;">
+        <strong id="aiOvertimeTitle" style="display: block; color: #b45309; margin-bottom: 2px;">⏳ Đã vượt thời gian ước
+          tính ban đầu</strong>
+        <span id="aiOvertimeDesc">Mô hình AI đang kiểm tra kỹ khoảng cách di chuyển và lọc nhà hàng lân cận. Vui lòng
+          đợi thêm giây lát...</span>
       </div>
       <div class="nw-ai-cancel" id="aiTimeoutActions">
-        <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="aiCancelWaitBtn">✕ Hủy chờ &amp; Thử lại</button>
+        <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="aiCancelWaitBtn">✕ Hủy chờ &amp; Thử
+          lại</button>
       </div>
     </div>
   </div>
@@ -1236,7 +1282,7 @@
             submitBtn.disabled = false;
           }
           syncNightsAndRefresh();
-          try { window.stop(); } catch (e) {}
+          try { window.stop(); } catch (e) { }
         });
       }
 
@@ -1272,8 +1318,8 @@
           }
 
           const daysVal = clampDays(dayCount.value || 3);
-          const estMin = daysVal <= 2 ? 12 : (daysVal === 3 ? 16 : 22);
-          const estMax = daysVal <= 2 ? 25 : (daysVal === 3 ? 32 : 42);
+          const estMin = daysVal <= 2 ? 45 : (daysVal === 3 ? 70 : 95);
+          const estMax = daysVal <= 2 ? 85 : (daysVal === 3 ? 120 : 150);
           const estTarget = Math.round((estMin + estMax) / 2);
 
           const overlay = document.getElementById('aiLoadingOverlay');
@@ -1345,9 +1391,10 @@
 
             if (sec > estMax) {
               const extra = sec - estMax;
+              const hardWarnSec = estMax + 30;
               if (overtimeBox) overtimeBox.style.display = 'block';
               if (progBar) progBar.style.background = 'linear-gradient(90deg, #2563eb, #f59e0b)';
-              if (sec < 65) {
+              if (sec < hardWarnSec) {
                 if (overtimeTitle) overtimeTitle.textContent = '⏳ Đã vượt thời gian ước tính ' + extra + ' giây — AI vẫn đang xử lý';
                 if (overtimeDesc) {
                   overtimeDesc.textContent = extra <= 20
@@ -1360,8 +1407,8 @@
                 if (overtimeDesc) overtimeDesc.textContent = 'Máy chủ AI có thể đang quá tải — bạn có thể đóng hộp thoại để thử lại.';
                 if (timeoutActions) timeoutActions.style.display = 'block';
               }
-            }
-          }, 1000);
+              }
+            }, 1000);
         }
       });
 

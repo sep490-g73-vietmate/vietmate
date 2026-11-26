@@ -19,18 +19,26 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Deterministic quality rules around the AI itinerary (UC041, UC042, BR-04): what the model may choose from and
- * what is kept from its answer. The fine-tuned model still repeats restaurants, puts a restaurant or a hotel in a
- * sightseeing slot and picks a city name as a "place"; these rules fix that without another (slow) model call.
+ * Deterministic quality rules around the AI itinerary (UC041, UC042, BR-04):
+ * what the model may choose from and
+ * what is kept from its answer. The fine-tuned model still repeats restaurants,
+ * puts a restaurant or a hotel in a
+ * sightseeing slot and picks a city name as a "place"; these rules fix that
+ * without another (slow) model call.
  *
  * <ul>
- *   <li>{@link #cleanCandidates}: no city / ward / district names, no generic "Khách sạn / Nhà nghỉ khu vực …"
- *       placeholders, one entry per name, one sight per map point, and no place without coordinates while enough
- *       places with coordinates are left.</li>
- *   <li>{@link #enforce}: a sight at most once per trip, a restaurant only in a meal slot (breakfast / lunch / dinner, at
- *       most {@value #MEAL_MAX_MINUTES} minutes, at most 3 a day) and not twice when another restaurant is free, a hotel
- *       only as the last stop of a day. A broken slot gets the nearest unused candidate of the right kind, otherwise
- *       it is removed.</li>
+ * <li>{@link #cleanCandidates}: no city / ward / district names, no generic
+ * "Khách sạn / Nhà nghỉ khu vực …"
+ * placeholders, one entry per name, one sight per map point, and no place
+ * without coordinates while enough
+ * places with coordinates are left.</li>
+ * <li>{@link #enforce}: a sight at most once per trip, a restaurant only in a
+ * meal slot (breakfast / lunch / dinner, at
+ * most {@value #MEAL_MAX_MINUTES} minutes, at most 3 a day) and not twice when
+ * another restaurant is free, a hotel
+ * only as the last stop of a day. A broken slot gets the nearest unused
+ * candidate of the right kind, otherwise
+ * it is removed.</li>
  * </ul>
  */
 public final class PlanQualityGuard {
@@ -38,7 +46,8 @@ public final class PlanQualityGuard {
     public static final int MEAL_MAX_MINUTES = 90;
     private static final double SAME_POINT_KM = 0.04;
 
-    // Checked on the lower-case name WITH marks: without them "Quán …" (eatery) and "Quận …" (district) look alike.
+    // Checked on the lower-case name WITH marks: without them "Quán …" (eatery) and
+    // "Quận …" (district) look alike.
     private static final Pattern ADMIN_PREFIX = Pattern.compile(
             "^(thành phố|tp\\.?|tỉnh|huyện|quận|phường|xã|thị xã|thị trấn|đặc khu)\\s+\\S.*");
     private static final Pattern GENERIC_STAY = Pattern.compile("^khach san\\s*/\\s*nha nghi khu vuc.*");
@@ -46,13 +55,19 @@ public final class PlanQualityGuard {
             ".*\\b(khach san|nha nghi|homestay|hotel|resort|hostel|villa|motel|guest ?house|can ho dich vu)\\b.*");
     private static final Pattern FOOD_WORDS = Pattern.compile(
             ".*\\b(nha hang|quan an|quan nuong|quan lau|buffet|com nieu|bbq|restaurant|quan bun|quan pho|quan com)\\b.*");
+    private static final Pattern DAYTIME_ONLY_SIGHT_WORDS = Pattern.compile(
+            ".*\\b(ba na|nui than tai|cu lao cham|fansipan|ma pi leng|vinwonders|safari|hon tam|hon mun|cap treo|suoi khoang|vuon quoc gia|khu bao ton|khu du lich sinh thai|thac |deo |nui |dao |rung |bai bien|bai sao|bai dai).*");
+    private static final double EVENING_MAX_DISTANCE_KM = 15.0;
 
     private PlanQualityGuard() {
     }
 
     // ------------------------------------------------------------------ names
 
-    /** Lower case, no Vietnamese marks, single spaces: "Thành phố Đà Lạt" gives "thanh pho da lat". */
+    /**
+     * Lower case, no Vietnamese marks, single spaces: "Thành phố Đà Lạt" gives
+     * "thanh pho da lat".
+     */
     public static String plain(String s) {
         if (s == null) {
             return "";
@@ -62,14 +77,18 @@ public final class PlanQualityGuard {
         return n.replaceAll("\\s+", " ").trim();
     }
 
-    /** A city, province, district, ward or the destination itself, not a place to visit or to stay at. */
+    /**
+     * A city, province, district, ward or the destination itself, not a place to
+     * visit or to stay at.
+     */
     public static boolean isAdministrativeName(String name, String destination) {
         String n = plain(name);
         if (n.isEmpty()) {
             return true;
         }
         String d = plain(destination);
-        if (!d.isEmpty() && (n.equals(d) || n.equals("thanh pho " + d) || n.equals("tp " + d) || n.equals("tinh " + d))) {
+        if (!d.isEmpty()
+                && (n.equals(d) || n.equals("thanh pho " + d) || n.equals("tp " + d) || n.equals("tinh " + d))) {
             return true;
         }
         String lower = Normalizer.normalize(name, Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
@@ -77,7 +96,10 @@ public final class PlanQualityGuard {
         return ADMIN_PREFIX.matcher(lower).matches();
     }
 
-    /** The "Khách sạn / Nhà nghỉ khu vực …" placeholder made when no real hotel was found. */
+    /**
+     * The "Khách sạn / Nhà nghỉ khu vực …" placeholder made when no real hotel was
+     * found.
+     */
     public static boolean isGenericStay(String name) {
         return GENERIC_STAY.matcher(plain(name)).matches();
     }
@@ -98,10 +120,12 @@ public final class PlanQualityGuard {
     // ------------------------------------------------------------------ candidates
 
     /**
-     * Cleans the candidate list before it goes into the prompt. Keeps the input order (the ranking of
+     * Cleans the candidate list before it goes into the prompt. Keeps the input
+     * order (the ranking of
      * {@link PlaceCandidateService}).
      *
-     * @param days number of days of the trip, used to decide whether places without coordinates can be dropped
+     * @param days number of days of the trip, used to decide whether places without
+     *             coordinates can be dropped
      */
     public static List<CandidatePlace> cleanCandidates(List<CandidatePlace> input, String destination, int days) {
         if (input == null || input.isEmpty()) {
@@ -123,7 +147,7 @@ public final class PlanQualityGuard {
                         .filter(k -> !k.isRestaurant() && !k.isLodging() && hasPoint(k))
                         .anyMatch(k -> point(k).haversineKm(p) < SAME_POINT_KM);
                 if (samePoint) {
-                    continue;   // two names on one map point: a duplicate or a wrong geocode
+                    continue; // two names on one map point: a duplicate or a wrong geocode
                 }
             }
             kept.add(c);
@@ -142,11 +166,12 @@ public final class PlanQualityGuard {
     /**
      * Applies the slot rules to the model's answer.
      *
-     * @param alreadyUsed plain names of places already used on days that are not part of this plan (partial
+     * @param alreadyUsed plain names of places already used on days that are not
+     *                    part of this plan (partial
      *                    regeneration); empty for a new itinerary
      */
     public static AiItineraryPlan enforce(AiItineraryPlan plan, List<CandidatePlace> candidates, String destination,
-                                          Collection<String> alreadyUsed) {
+            Collection<String> alreadyUsed) {
         if (plan == null || plan.days().isEmpty()) {
             return plan;
         }
@@ -177,36 +202,41 @@ public final class PlanQualityGuard {
             for (int i = 0; i < acts.size(); i++) {
                 AiItineraryPlan.PlanActivity a = acts.get(i);
                 CandidatePlace c = a.placeId() != null && byId.containsKey(a.placeId())
-                        ? byId.get(a.placeId()) : byName.get(plain(a.placeName()));
+                        ? byId.get(a.placeId())
+                        : byName.get(plain(a.placeName()));
                 String name = a.placeName() != null ? a.placeName() : (c != null ? c.name() : null);
                 // a hotel may close a day with a night after it; the final day has no night
                 boolean lastOfDay = i == acts.size() - 1 && !finalDay;
                 LocalTime start = time(a.startTime());
                 LocalTime end = time(a.endTime());
 
+                boolean eveningSlot = start != null && !start.isBefore(LocalTime.of(17, 30));
                 AiItineraryPlan.PlanActivity chosen = a;
                 if (looksLikeLodging(c, name) && !isAdministrativeName(name, destination)) {
                     if (!lastOfDay) {
-                        // a hotel is not a sightseeing stop; the overnight stay is added after the last stop
-                        chosen = replaceWithSight(a, pool, usedSights, last, destination);
+                        // a hotel is not a sightseeing stop; the overnight stay is added after the last
+                        // stop
+                        chosen = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
                     }
                 } else if (isAdministrativeName(name, destination) || isGenericStay(name)) {
-                    chosen = replaceWithSight(a, pool, usedSights, last, destination);
+                    chosen = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
                 } else if (looksLikeRestaurant(c, name, a.placeType())) {
                     String key = plain(name);
                     if (!inMealWindow(start) || mealsToday >= 3 || mealSlotsToday.contains(mealSlot(start))) {
-                        chosen = replaceWithSight(a, pool, usedSights, last, destination);
+                        chosen = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
                     } else if (mealUse.getOrDefault(key, 0) > 0) {
                         AiItineraryPlan.PlanActivity other = replaceWithMeal(a, pool, mealUse, last, destination);
                         chosen = other != null ? other : a;
                     }
                 } else {
                     if (usedSights.contains(plain(name))) {
-                        chosen = replaceWithSight(a, pool, usedSights, last, destination);
+                        chosen = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
+                    } else if (eveningSlot && isDaytimeOnlyOrFarSight(c, name, last)) {
+                        chosen = replaceWithSight(a, pool, usedSights, last, destination, true);
                     }
                 }
                 if (chosen == null) {
-                    continue;   // nothing suitable left: drop the slot, the travel-time step closes the gap
+                    continue; // nothing suitable left: drop the slot, the travel-time step closes the gap
                 }
                 CandidatePlace cc = byId.getOrDefault(chosen.placeId(), byName.get(plain(chosen.placeName())));
                 boolean meal = looksLikeRestaurant(cc, chosen.placeName(), chosen.placeType())
@@ -223,7 +253,8 @@ public final class PlanQualityGuard {
                 }
                 LatLng p = cc != null && hasPoint(cc) ? point(cc)
                         : (chosen.latitude() != null && chosen.longitude() != null
-                        ? new LatLng(chosen.latitude(), chosen.longitude()) : null);
+                                ? new LatLng(chosen.latitude(), chosen.longitude())
+                                : null);
                 if (p != null) {
                     last = p;
                 }
@@ -234,7 +265,9 @@ public final class PlanQualityGuard {
         return new AiItineraryPlan(plan.title(), plan.summary(), outDays, plan.totalEstimatedCost(), plan.notes());
     }
 
-    /** Breakfast starts 06:00 – 09:30, lunch 10:30 – 14:30, dinner 17:00 – 21:30. */
+    /**
+     * Breakfast starts 06:00 – 09:30, lunch 10:30 – 14:30, dinner 17:00 – 21:30.
+     */
     public static boolean inMealWindow(LocalTime start) {
         if (start == null) {
             return true;
@@ -245,7 +278,10 @@ public final class PlanQualityGuard {
         return breakfast || lunch || dinner;
     }
 
-    /** 0 breakfast, 1 lunch, 2 dinner, -1 outside the meal windows or unknown time. One restaurant per slot a day. */
+    /**
+     * 0 breakfast, 1 lunch, 2 dinner, -1 outside the meal windows or unknown time.
+     * One restaurant per slot a day.
+     */
     static int mealSlot(LocalTime start) {
         if (start == null) {
             return -1;
@@ -258,13 +294,50 @@ public final class PlanQualityGuard {
 
     private static AiItineraryPlan.PlanActivity replaceWithSight(AiItineraryPlan.PlanActivity slot,
             List<CandidatePlace> pool, Set<String> usedSights, LatLng near, String destination) {
+        return replaceWithSight(slot, pool, usedSights, near, destination, false);
+    }
+
+    private static AiItineraryPlan.PlanActivity replaceWithSight(AiItineraryPlan.PlanActivity slot,
+            List<CandidatePlace> pool, Set<String> usedSights, LatLng near, String destination, boolean eveningSlot) {
         CandidatePlace best = nearest(pool.stream()
                 .filter(c -> !c.isRestaurant() && !c.isLodging())
                 .filter(c -> !isAdministrativeName(c.name(), destination))
                 .filter(c -> !usedSights.contains(plain(c.name())))
+                .filter(c -> !eveningSlot || !isDaytimeOnlyOrFarSight(c, c.name(), near))
                 .toList(), near);
-        return best == null ? null : fromCandidate(slot, best, best.ticketPrice() == null ? 0L : best.ticketPrice().longValue(),
-                "Điểm " + (best.typeLabel() != null ? best.typeLabel() : "tham quan") + " gần các điểm khác trong ngày.");
+        return best == null ? null
+                : fromCandidate(slot, best, best.ticketPrice() == null ? 0L : best.ticketPrice().longValue(),
+                        "Điểm " + (best.typeLabel() != null ? best.typeLabel() : "tham quan")
+                                + " gần các điểm khác trong ngày.");
+    }
+
+    /**
+     * Returns true when a sight is unsuitable for an evening slot (>= 17:30):
+     * mountain/island/theme-park/ecotourism
+     * attractions (e.g., Bà Nà Hills), places closing by 18:30, or sights >= 15 km
+     * from the preceding stop.
+     */
+    public static boolean isDaytimeOnlyOrFarSight(CandidatePlace c, String name, LatLng near) {
+        String p = " " + plain(name) + " ";
+        if (DAYTIME_ONLY_SIGHT_WORDS.matcher(p).matches()) {
+            return true;
+        }
+        if (c != null && closesByEvening(c.openHours())) {
+            return true;
+        }
+        return near != null && c != null && hasPoint(c) && point(c).haversineKm(near) >= EVENING_MAX_DISTANCE_KM;
+    }
+
+    private static boolean closesByEvening(String openingHours) {
+        if (openingHours == null || openingHours.isBlank()) {
+            return false;
+        }
+        String[] parts = openingHours.trim().split("\\s*[-–]\\s*");
+        if (parts.length != 2) {
+            return false;
+        }
+        LocalTime close = time(parts[1]);
+        return close != null && !close.isAfter(LocalTime.of(18, 30)) && close.isAfter(LocalTime.of(6, 0));
     }
 
     private static AiItineraryPlan.PlanActivity replaceWithMeal(AiItineraryPlan.PlanActivity slot,
@@ -274,8 +347,9 @@ public final class PlanQualityGuard {
                 .filter(c -> !isAdministrativeName(c.name(), destination))
                 .filter(c -> mealUse.getOrDefault(plain(c.name()), 0) == 0)
                 .toList(), near);
-        return best == null ? null : fromCandidate(slot, best, slot.estimatedCost() == null ? 0L : slot.estimatedCost(),
-                "Đổi sang quán khác để bữa ăn không lặp lại.");
+        return best == null ? null
+                : fromCandidate(slot, best, slot.estimatedCost() == null ? 0L : slot.estimatedCost(),
+                        "Đổi sang quán khác để bữa ăn không lặp lại.");
     }
 
     private static CandidatePlace nearest(List<CandidatePlace> options, LatLng near) {
@@ -291,7 +365,7 @@ public final class PlanQualityGuard {
     }
 
     private static AiItineraryPlan.PlanActivity fromCandidate(AiItineraryPlan.PlanActivity slot, CandidatePlace c,
-                                                              long cost, String reason) {
+            long cost, String reason) {
         return new AiItineraryPlan.PlanActivity(slot.session(), slot.startTime(), slot.endTime(), c.placeId(), c.name(),
                 cost, reason, c.address(), c.typeLabel(), c.latitude(), c.longitude());
     }
