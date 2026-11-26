@@ -55,7 +55,7 @@ public class AiModelClient {
     public static final String OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
-    public static final int DEFAULT_TIMEOUT_SECONDS = 65;
+    public static final int DEFAULT_TIMEOUT_SECONDS = 180;
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -81,7 +81,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.service-key:}") String serviceKey,
             @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
-            @Value("${vietmate.ai.timeout-seconds:65}") int timeoutSeconds) {
+            @Value("${vietmate.ai.timeout-seconds:180}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
                 openRouterApiKey, openRouterModel,
                 geminiApiKey, geminiModel, serviceUrl, serviceKey, ollamaUrl, ollamaModel, timeoutSeconds);
