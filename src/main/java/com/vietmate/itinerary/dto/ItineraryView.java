@@ -95,17 +95,43 @@ public record ItineraryView(Long id, String title, String description, String de
         }
     }
 
-    public record Item(Long id, int sequence, String placeName, String address, BigDecimal latitude,
+    public record Item(Long id, int sequence, String placeId, String placeName, String address, BigDecimal latitude,
             BigDecimal longitude,
             LocalTime startTime, LocalTime endTime,
             BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
             TransportInfo transport) {
 
+        public Item(Long id, int sequence, String placeName, String address, BigDecimal latitude,
+                BigDecimal longitude,
+                LocalTime startTime, LocalTime endTime,
+                BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
+                TransportInfo transport) {
+            this(id, sequence, null, placeName, address, latitude, longitude, startTime, endTime, estimatedCost,
+                    details, reason, locked, custom, transport);
+        }
+
         public Item(Long id, int sequence, String placeName, String address, LocalTime startTime, LocalTime endTime,
                 BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
                 TransportInfo transport) {
-            this(id, sequence, placeName, address, null, null, startTime, endTime, estimatedCost, details, reason,
+            this(id, sequence, null, placeName, address, null, null, startTime, endTime, estimatedCost, details, reason,
                     locked, custom, transport);
+        }
+
+        public boolean isPendingChoice() {
+            return com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(placeId, placeName);
+        }
+
+        public String slotKind() {
+            return com.vietmate.ai.service.FixedSlotScheduleHelper.slotKindOf(
+                    placeId, placeName, details, reason, startTime);
+        }
+
+        public boolean isMealOrLodgingSlot() {
+            return slotKind() != null;
+        }
+
+        public boolean isLodgingSlot() {
+            return "LODGING".equals(slotKind());
         }
 
         public boolean hasCoordinates() {

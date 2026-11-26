@@ -224,9 +224,11 @@ public class AiModelClient {
             return callPythonService(requestText, province, days, budgetVnd, pace, candidates);
         }
 
+        // Requirement 2.8: Always cap candidate chunks injected into LLM prompt (tighter for local Ollama,
+        // up to max(12, days*4+4) <= 20 for cloud APIs) so RAG adds minimal prompt latency
         List<CandidatePlace> promptCandidates = !ollamaUrl.isBlank()
                 ? selectPromptCandidates(candidates, days)
-                : candidates;
+                : selectPromptCandidates(candidates, Math.min(5, days + 1));
         int maxPredict = maxPredictForDays(days);
         int numCtx = days <= 1 ? 2048 : (days <= 3 ? 2560 : 3584);
 

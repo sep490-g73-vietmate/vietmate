@@ -29,7 +29,7 @@ final class ItineraryViews {
                 ItineraryView.TransportInfo info = tr == null ? null : new ItineraryView.TransportInfo(tr.getVehicleType(),
                         tr.getDepartureTime(), tr.getArrivalTime(), tr.getNote(),
                         tr.getVehiclePhotoPath() != null, tr.getReceiptPath() != null);
-                items.add(new ItineraryView.Item(a.getId(), a.getSequence(), a.getPlaceName(), a.getAddress(),
+                items.add(new ItineraryView.Item(a.getId(), a.getSequence(), a.getPlaceId(), a.getPlaceName(), a.getAddress(),
                         a.getLatitude(), a.getLongitude(), a.getStartTime(), a.getEndTime(), a.getEstimatedCost(),
                         a.getDetails(), a.getReason(), a.isLocked(), a.getActivityType() == ActivityType.CUSTOM, info));
             }

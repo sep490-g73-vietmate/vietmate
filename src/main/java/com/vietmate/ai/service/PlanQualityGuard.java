@@ -178,11 +178,16 @@ public final class PlanQualityGuard {
         List<CandidatePlace> pool = candidates == null ? List.of() : candidates;
         Map<String, CandidatePlace> byId = new HashMap<>();
         Map<String, CandidatePlace> byName = new HashMap<>();
+        Map<String, CandidatePlace> byCanonical = new HashMap<>();
         for (CandidatePlace c : pool) {
             if (c.placeId() != null) {
                 byId.putIfAbsent(c.placeId(), c);
             }
             byName.putIfAbsent(plain(c.name()), c);
+            String canon = VietnameseTextNormalizer.canonicalPlaceKey(c.name());
+            if (!canon.isEmpty()) {
+                byCanonical.putIfAbsent(canon, c);
+            }
         }
         Set<String> usedSights = new HashSet<>();
         Map<String, Integer> mealUse = new LinkedHashMap<>();
@@ -204,7 +209,15 @@ public final class PlanQualityGuard {
                 CandidatePlace c = a.placeId() != null && byId.containsKey(a.placeId())
                         ? byId.get(a.placeId())
                         : byName.get(plain(a.placeName()));
+                if (c == null && a.placeName() != null) {
+                    c = byCanonical.get(VietnameseTextNormalizer.canonicalPlaceKey(a.placeName()));
+                }
                 String name = a.placeName() != null ? a.placeName() : (c != null ? c.name() : null);
+                // Requirement 2.9: Strict Grounding Guard — reject/replace any place not grounded in the RAG candidate pool
+                boolean ungroundedPlace = !pool.isEmpty()
+                        && c == null
+                        && !FixedSlotScheduleHelper.isPendingPlaceId(a.placeId())
+                        && !(a.placeId() != null && a.placeId().startsWith("stay_"));
                 // a hotel may close a day with a night after it; the final day has no night
                 boolean lastOfDay = i == acts.size() - 1 && !finalDay;
                 LocalTime start = time(a.startTime());
@@ -212,7 +225,14 @@ public final class PlanQualityGuard {
 
                 boolean eveningSlot = start != null && !start.isBefore(LocalTime.of(17, 30));
                 AiItineraryPlan.PlanActivity chosen = a;
-                if (looksLikeLodging(c, name) && !isAdministrativeName(name, destination)) {
+                if (ungroundedPlace) {
+                    if (looksLikeRestaurant(null, name, a.placeType()) && inMealWindow(start)
+                            && mealsToday < 3 && !mealSlotsToday.contains(mealSlot(start))) {
+                        chosen = replaceWithMeal(a, pool, mealUse, last, destination);
+                    } else {
+                        chosen = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
+                    }
+                } else if (looksLikeLodging(c, name) && !isAdministrativeName(name, destination)) {
                     if (!lastOfDay) {
                         // a hotel is not a sightseeing stop; the overnight stay is added after the last
                         // stop
@@ -238,7 +258,14 @@ public final class PlanQualityGuard {
                 if (chosen == null) {
                     continue; // nothing suitable left: drop the slot, the travel-time step closes the gap
                 }
-                CandidatePlace cc = byId.getOrDefault(chosen.placeId(), byName.get(plain(chosen.placeName())));
+                CandidatePlace cc = byId.getOrDefault(chosen.placeId(),
+                        byName.getOrDefault(plain(chosen.placeName()),
+                                byCanonical.get(VietnameseTextNormalizer.canonicalPlaceKey(chosen.placeName()))));
+                if (cc != null && (chosen.placeId() == null || !cc.placeId().equals(chosen.placeId()))) {
+                    chosen = fromCandidate(chosen, cc,
+                            chosen.estimatedCost() != null ? chosen.estimatedCost() : 0L,
+                            chosen.reason());
+                }
                 boolean meal = looksLikeRestaurant(cc, chosen.placeName(), chosen.placeType())
                         && !looksLikeLodging(cc, chosen.placeName());
                 if (meal) {

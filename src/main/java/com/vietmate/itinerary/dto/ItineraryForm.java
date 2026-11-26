@@ -7,6 +7,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Basic itinerary information (UC027, UC029, DR-08, DR-11): number of days / nights, optional travel dates
@@ -69,6 +71,9 @@ public class ItineraryForm {
 
     @Size(max = 500, message = "Sở thích tối đa 500 ký tự.")
     private String interests;
+
+    /** Optional fixed special-requirement codes selected from the quick-pick popup (Việc 1). */
+    private List<String> specialRequestCodes = new ArrayList<>();
 
     /** Number of days to store: the given value, else the length of the given dates. */
     public int days() {
@@ -137,4 +142,8 @@ public class ItineraryForm {
     public void setTravelStyle(TripTravelStyle travelStyle) { this.travelStyle = travelStyle; }
     public String getInterests() { return interests; }
     public void setInterests(String interests) { this.interests = interests; }
+    public List<String> getSpecialRequestCodes() { return specialRequestCodes; }
+    public void setSpecialRequestCodes(List<String> specialRequestCodes) {
+        this.specialRequestCodes = specialRequestCodes == null ? new ArrayList<>() : new ArrayList<>(specialRequestCodes);
+    }
 }
