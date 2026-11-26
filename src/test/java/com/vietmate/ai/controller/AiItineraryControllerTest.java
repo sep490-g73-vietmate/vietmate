@@ -73,9 +73,11 @@ class AiItineraryControllerTest {
         Model model = new ConcurrentModel();
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
 
-        when(aiItineraryService.generateItinerary(1L, form, "Ưu tiên cafe")).thenReturn(10L);
+        when(aiItineraryService.generateItinerary(1L, form, "Ăn chay, ưu tiên quán chay. Ưu tiên cafe")).thenReturn(10L);
 
-        String res = controller.generateWithAi(form, br, "Ưu tiên cafe", auth, model, ra);
+        // a checked suggestion comes first, then the free text of the "Yêu cầu nâng cao" box
+        String res = controller.generateWithAi(form, br, "Ưu tiên cafe", List.of("VEGETARIAN", "BOGUS"), null, null, true,
+                auth, model, ra);
 
         assertThat(res).isEqualTo("redirect:/itineraries/10");
         assertThat(ra.getFlashAttributes()).containsKey("successMessage");
@@ -96,7 +98,8 @@ class AiItineraryControllerTest {
         when(aiItineraryService.generateItinerary(1L, form, null))
                 .thenThrow(new AiRuleException("Không kết nối được dịch vụ AI lúc này."));
 
-        String res = controller.generateWithAi(form, br, null, auth, model, ra);
+        // the free text is ignored while the "Yêu cầu nâng cao" switch is off
+        String res = controller.generateWithAi(form, br, "bỏ qua", null, null, null, false, auth, model, ra);
 
         assertThat(res).isEqualTo("itinerary/new-itinerary");
         assertThat(model.getAttribute("errorMessage")).isEqualTo("Không kết nối được dịch vụ AI lúc này.");

@@ -644,6 +644,26 @@
       margin-top: 12px;
       display: none;
     }
+
+    /* UC041 suggested requests */
+    .nw-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 6px 0 12px; }
+    .nw-optgroup { border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px 10px; margin: 0; background: #fff; }
+    .nw-optgroup legend { font-size: 12px; font-weight: 700; color: #475569; padding: 0 4px; text-transform: uppercase; letter-spacing: .03em; }
+    .nw-opt { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; cursor: pointer; }
+    .nw-opt input { margin-top: 3px; accent-color: var(--vm-primary); }
+    .nw-opt b { display: block; font-size: 13.5px; font-weight: 600; color: #0f172a; }
+    .nw-opt small { display: block; font-size: 12px; color: #64748b; line-height: 1.35; }
+    .nw-opt-hours { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 4px 0 2px 24px; font-size: 12.5px; color: #334155; }
+    .nw-opt-hours select { margin-left: 4px; height: 30px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 6px; font: inherit; }
+    .nw-opt-hours[hidden] { display: none; }
+    .nw-adv { display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 8px; cursor: pointer; font-size: 13.5px; }
+    .nw-adv input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .nw-adv__switch { width: 38px; height: 22px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .2s; flex: none; }
+    .nw-adv__switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+    .nw-adv input:checked + .nw-adv__switch { background: var(--vm-primary); }
+    .nw-adv input:checked + .nw-adv__switch::after { transform: translateX(16px); }
+    .nw-adv input:focus-visible + .nw-adv__switch { outline: 2px solid var(--vm-primary); outline-offset: 2px; }
+    #nwAdvancedBox[hidden] { display: none; }
   </style>
 
   <main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
@@ -814,7 +834,7 @@
         <div>
           <label class="l" for="budgetSlider">
             <span>Ngân sách dự kiến mỗi người</span>
-            <small style="font-weight: 400; color: var(--vm-text-3);">Chưa gồm vé máy bay &amp; khách sạn</small>
+            <small style="font-weight: 400; color: var(--vm-text-3);">Gồm vé tham quan, ăn uống, chỗ nghỉ; chưa gồm chi phí đi lại / di chuyển</small>
           </label>
           <div class="nw-budget-box">
             <div class="nw-budget-head">
@@ -928,28 +948,50 @@
               </a>
             </div>
           </div>
-          <label class="l" for="aiPrompt" style="margin-top: 0;">Mong muốn của bạn cho chuyến đi (không bắt
-            buộc)</label>
-          <textarea id="aiPrompt" name="aiPrompt" maxlength="300"
-            placeholder="Chỉ cần gõ tự nhiên, ví dụ: Ngày đầu bắt đầu lúc 11h, ngày cuối về trước 16h, đi cùng gia đình thích ăn đặc sản, không đi chùa..."
-            th:text="${aiPrompt}"></textarea>
-          <div class="nw-quickbar" style="margin-top: 8px;">
-            <button type="button" class="nw-qbtn" data-prompt="Tôi muốn bắt đầu lúc 11h">🕚 Ngày đầu từ 11:00</button>
-            <button type="button" class="nw-qbtn" data-prompt="Ngày cuối kết thúc trước 16h">🕓 Ngày cuối về trước
-              16:00</button>
-            <button type="button" class="nw-qbtn" data-prompt="Ẩm thực địa phương nổi tiếng">🍜 Ẩm thực địa
-              phương</button>
-            <button type="button" class="nw-qbtn" data-prompt="Thiên nhiên &amp; cảnh đẹp">🌿 Thiên nhiên &amp; cảnh
-              đẹp</button>
-            <button type="button" class="nw-qbtn" data-prompt="Quán cà phê view đẹp">☕ Cà phê view đẹp</button>
-            <button type="button" class="nw-qbtn" data-prompt="Văn hóa &amp; lịch sử">🏛️ Văn hóa &amp; lịch sử</button>
-            <button type="button" class="nw-qbtn" data-prompt="Lịch trình thư thả, nghỉ dưỡng">🧘 Thư thả, nghỉ
-              dưỡng</button>
-            <button type="button" class="nw-qbtn" data-prompt="Phù hợp gia đình có trẻ nhỏ">👨‍👩‍👧 Đi cùng gia
-              đình</button>
+          <!-- UC041: suggested requests (codes enforced by the AI module) + optional free text -->
+          <p class="l" style="margin-top: 0;">Gợi ý mà bạn có thể chưa nghĩ tới <small style="font-weight: 400; color: var(--vm-text-3);">(tích những ý hợp với nhóm bạn)</small></p>
+          <div class="nw-opts">
+            <fieldset class="nw-optgroup" th:each="g : ${@aiRequestOptions.groups()}">
+              <legend th:text="${g.key}">Người đi cùng</legend>
+              <th:block th:each="o : ${g.value}">
+              <label class="nw-opt">
+                <input type="checkbox" name="aiOptions" th:value="${o.code}"
+                       th:checked="${aiOptions != null and #lists.contains(aiOptions, o.code)}"
+                       th:attr="data-opt=${o.code}">
+                <span><b th:text="${o.label}">Có người hay say xe</b><small th:text="${o.hint}">Gợi ý</small></span>
+              </label>
+              <div class="nw-opt-hours" th:if="${o.code == 'DAY_LIMITS'}" id="nwDayLimits"
+                   th:hidden="${aiOptions == null or !#lists.contains(aiOptions, 'DAY_LIMITS')}">
+                <label>Ngày đầu bắt đầu từ
+                  <select name="firstDayStart">
+                    <option value="">Không giới hạn</option>
+                    <option th:each="h : ${@aiRequestOptions.hours()}" th:value="${h}" th:text="${h} + ':00'"
+                            th:selected="${firstDayStart != null and firstDayStart == h}">11:00</option>
+                  </select></label>
+                <label>Ngày cuối kết thúc trước
+                  <select name="lastDayEnd">
+                    <option value="">Không giới hạn</option>
+                    <option th:each="h : ${@aiRequestOptions.hours()}" th:value="${h}" th:text="${h} + ':00'"
+                            th:selected="${lastDayEnd != null and lastDayEnd == h}">16:00</option>
+                  </select></label>
+              </div>
+              </th:block>
+            </fieldset>
+          </div>
+
+          <label class="nw-adv">
+            <input type="checkbox" name="advanced" value="true" id="nwAdvanced"
+                   th:checked="${advanced == true or (aiPrompt != null and !#strings.isEmpty(aiPrompt))}">
+            <span class="nw-adv__switch" aria-hidden="true"></span>
+            <span><b>Yêu cầu nâng cao</b> – tự mô tả thêm mong muốn của bạn</span>
+          </label>
+          <div id="nwAdvancedBox" th:hidden="${advanced != true and (aiPrompt == null or #strings.isEmpty(aiPrompt))}">
+            <textarea id="aiPrompt" name="aiPrompt" maxlength="300"
+              placeholder="Ví dụ: thích ăn đặc sản, không đi chùa, muốn chụp ảnh ở quán cà phê view đẹp..."
+              th:text="${aiPrompt}"></textarea>
           </div>
           <small class="nw-sub" style="display:block; margin: 10px 0 0;">
-            ✓ AI tự đặt tên chuyến đi &amp; tóm tắt · ✓ Tự chọn điểm tham quan + nhà hàng trưa/tối · ✓ Tự kiểm tra giờ
+            ✓ AI chọn điểm tham quan và xếp giờ · ✓ Bữa ăn, chỗ nghỉ có khoảng giá theo ngân sách · ✓ Tự kiểm tra giờ
             mở cửa &amp; quãng đường.
           </small>
         </div>
@@ -1451,6 +1493,19 @@
           aiPrompt.focus();
         });
       });
+
+      // UC041: "Yêu cầu nâng cao" shows the free-text box; the day-limits option shows its hour selects
+      const adv = document.getElementById('nwAdvanced'), advBox = document.getElementById('nwAdvancedBox');
+      if (adv && advBox) {
+        adv.addEventListener('change', function () {
+          advBox.hidden = !adv.checked;
+          if (adv.checked && aiPrompt) aiPrompt.focus();
+        });
+      }
+      const dayLimits = document.querySelector('[data-opt="DAY_LIMITS"]'), dayHours = document.getElementById('nwDayLimits');
+      if (dayLimits && dayHours) {
+        dayLimits.addEventListener('change', function () { dayHours.hidden = !dayLimits.checked; });
+      }
     })();
   </script>
 

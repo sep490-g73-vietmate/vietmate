@@ -842,4 +842,109 @@ class ItineraryServiceImplTest {
         assertThat(d2.getActivities()).contains(a3);
         assertThat(a3.getEndTime()).isAfter(a3.getStartTime());
     }
+
+    // ---- UC044: real places for the meal / overnight cards ----
+
+    private static Activity slot(ItineraryDay day, long id, int seq, ActivityType type, String name) {
+        Activity a = activity(day, id, seq, null, null);
+        a.setActivityType(type);
+        a.setPlaceName(name);
+        a.setEstimatedCost(new BigDecimal("560000"));
+        return a;
+    }
+
+    private static void at(Activity a, String lat, String lng, String placeId) {
+        a.setLatitude(new BigDecimal(lat));
+        a.setLongitude(new BigDecimal(lng));
+        a.setPlaceId(placeId);
+    }
+
+    @Test
+    void slotAnchorIsTheStopBeforeTheCardAndListsTheUsedPlaces() {
+        Trip t = trip(2);
+        ItineraryDay d1 = t.getDays().get(0);
+        Activity sight = activity(d1, 1L, 1, "08:00", "11:00");
+        at(sight, "11.9404", "108.4583", "place-ho-xuan-huong");
+        Activity lunch = slot(d1, 2L, 2, ActivityType.MEAL, "Ăn trưa");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(lunch));
+
+        var anchor = service.slotAnchor(TRIP, 2L, OWNER);
+
+        assertThat(anchor.kind()).isEqualTo(ActivityType.MEAL);
+        assertThat(anchor.slotLabel()).isEqualTo("Ăn trưa");
+        assertThat(anchor.anchorName()).isEqualTo("Stop 1");
+        assertThat(anchor.latitude()).isEqualByComparingTo("11.9404");
+        assertThat(anchor.usedPlaceIds()).containsExactly("place-ho-xuan-huong");
+    }
+
+    @Test
+    void breakfastOfDayTwoIsAnchoredOnTheLastStopOfDayOne() {
+        Trip t = trip(2);
+        Activity stay = slot(t.getDays().get(0), 1L, 1, ActivityType.STAY, "Về chỗ nghỉ – Khách sạn Hoa");
+        at(stay, "11.95", "108.44", "hotel-hoa");
+        Activity breakfast = slot(t.getDays().get(1), 2L, 1, ActivityType.MEAL, "Ăn sáng");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(breakfast));
+
+        var anchor = service.slotAnchor(TRIP, 2L, OWNER);
+
+        assertThat(anchor.anchorName()).isEqualTo("Về chỗ nghỉ – Khách sạn Hoa");
+        assertThat(anchor.hasAnchor()).isTrue();
+    }
+
+    @Test
+    void choosingAPlaceKeepsTheCardTypeAndPriceAndClearingRestoresTheGenericCard() {
+        Trip t = trip(1);
+        Activity lunch = slot(t.getDays().get(0), 2L, 1, ActivityType.MEAL, "Ăn trưa");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(lunch));
+
+        service.chooseSlotPlace(TRIP, 2L, OWNER, new com.vietmate.itinerary.dto.NearbyPlace("geo-1", "Quán Bà Ba",
+                "12 Phan Đình Phùng", new BigDecimal("11.94"), new BigDecimal("108.43"), "Quán ăn", 0.6, null));
+
+        assertThat(lunch.getActivityType()).isEqualTo(ActivityType.MEAL);
+        assertThat(lunch.getPlaceName()).isEqualTo("Ăn trưa – Quán Bà Ba");
+        assertThat(lunch.getPlaceId()).isEqualTo("geo-1");
+        assertThat(lunch.getLatitude()).isEqualByComparingTo("11.94");
+        assertThat(lunch.getEstimatedCost()).isEqualByComparingTo("560000");
+
+        service.clearSlotPlace(TRIP, 2L, OWNER);
+
+        assertThat(lunch.getPlaceName()).isEqualTo("Ăn trưa");
+        assertThat(lunch.getPlaceId()).isNull();
+        assertThat(lunch.getLatitude()).isNull();
+        assertThat(lunch.getActivityType()).isEqualTo(ActivityType.MEAL);
+    }
+
+    @Test
+    void nearbySuggestionsAreOnlyForMealAndOvernightCardsOfTheOwner() {
+        Trip t = trip(1);
+        Activity sight = activity(t.getDays().get(0), 1L, 1, "08:00", "10:00");
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(sight));
+
+        assertThatThrownBy(() -> service.slotAnchor(TRIP, 1L, OWNER)).isInstanceOf(ItineraryRuleException.class);
+
+        doThrow(new AccessDeniedException("owner only")).when(permissionService).requireOwner(TRIP, MEMBER);
+        assertThatThrownBy(() -> service.clearSlotPlace(TRIP, 1L, MEMBER)).isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    void editingAMealCardKeepsItAMealCard() {
+        Trip t = trip(1);
+        Activity lunch = slot(t.getDays().get(0), 2L, 1, ActivityType.MEAL, "Ăn trưa");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(lunch));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("Ăn trưa");
+        f.setStartTime(LocalTime.of(11, 30));
+        f.setEndTime(LocalTime.of(12, 30));
+        f.setEstimatedCost(new BigDecimal("600000"));
+
+        service.updateActivity(TRIP, 2L, OWNER, f);
+
+        assertThat(lunch.getActivityType()).isEqualTo(ActivityType.MEAL);
+        assertThat(lunch.getEstimatedCost()).isEqualByComparingTo("600000");
+    }
 }

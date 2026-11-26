@@ -39,11 +39,13 @@
       <tr th:each="a : ${d.activities}">
         <td th:text="${a.startTime != null} ? ${#temporals.format(a.startTime, 'HH:mm')} + (${a.endTime != null} ? ' – ' + ${#temporals.format(a.endTime, 'HH:mm')} : '') : '–'">08:00</td>
         <td><b th:text="${a.placeName}">Hồ Xuân Hương</b><div class="it-sub" th:if="${a.address != null}" th:text="${a.address}">Địa chỉ</div></td>
-        <td th:text="${a.estimatedCost.signum() > 0} ? ${#numbers.formatInteger(a.estimatedCost, 1, 'POINT')} + ' đ' : '–'">150.000 đ</td>
+        <td th:unless="${a.slot()}" th:text="${a.estimatedCost.signum() > 0} ? ${#numbers.formatInteger(a.estimatedCost, 1, 'POINT')} + ' đ' : '–'">150.000 đ</td>
+        <td th:if="${a.slot()}" th:text="${a.priceRangePerPerson(it.partySize) != null} ? ${a.priceRangePerPerson(it.partySize)} : '–'">110.000 – 170.000 đ / người</td>
       </tr>
     </table>
   </section>
   <p class="it-sub" style="margin-top: 18px;" th:text="'Tổng dự kiến: ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Tổng dự kiến</p>
+  <p th:replace="~{itinerary/fragments/price :: note}"></p>
 </main>
 </body>
 </html>

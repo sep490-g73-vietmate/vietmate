@@ -26,6 +26,11 @@
             <small>🧾 Dự kiến chi / người</small>
             <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ</b>
             <span th:text="'Tổng nhóm: ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Cả nhóm</span>
+            <span class="it-pricesplit" th:if="${it.hasSlots()}">
+              <span>Vé: <b th:text="${#numbers.formatInteger(it.perPerson(it.ticketTotal()), 1, 'POINT')} + ' đ'">200.000 đ</b></span>
+              <span>Ăn uống: <b th:text="${#numbers.formatInteger(it.perPerson(it.mealTotal()), 1, 'POINT')} + ' đ'">800.000 đ</b></span>
+              <span>Chỗ nghỉ: <b th:text="${#numbers.formatInteger(it.perPerson(it.stayTotal()), 1, 'POINT')} + ' đ'">720.000 đ</b></span>
+            </span>
           </div>
           <div class="it-fact">
             <small>✨ Nhịp độ &amp; Quy mô</small>
@@ -57,6 +62,9 @@
           </details>
         </div>
       </div>
+      <p th:replace="~{itinerary/fragments/price :: note}"></p>
+      <p class="it-lowbudget" th:if="${it.perPersonMax() != null and it.perPerson(it.totalCost).compareTo(it.perPersonMax()) > 0}"
+         th:text="'Dự kiến chi mỗi người vượt ngân sách ' + ${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')} + ' đ.'">Vượt ngân sách</p>
       <p class="it-quick__desc" th:if="${it.description != null and !#strings.isEmpty(it.description)}" th:text="${it.description}">Mô tả</p>
     </section>
 
@@ -249,11 +257,18 @@
                     <strong th:text="${a.placeName}">Hồ Xuân Hương</strong>
                     <span class="it-tag it-tag--lock" th:if="${a.locked}">🔒 Đã khóa</span>
                     <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Địa điểm tự thêm</span>
+                    <span class="it-tag it-tag--slot" th:if="${a.meal()}">🍽️ Bữa ăn</span>
+                    <span class="it-tag it-tag--slot" th:if="${a.stay()}">🛏️ Chỗ nghỉ</span>
                   </div>
-                  <div>
+                  <div th:unless="${a.slot()}">
                     <span class="it-cost" th:if="${a.estimatedCost != null and a.estimatedCost.signum() > 0}"
                           th:text="${#numbers.formatInteger(a.estimatedCost, 1, 'POINT')} + ' đ'">150.000 đ</span>
                     <span class="it-cost it-cost--free" th:if="${a.estimatedCost == null or a.estimatedCost.signum() == 0}">Miễn phí / Tự túc</span>
+                  </div>
+                  <div th:if="${a.slot()}">
+                    <span class="it-cost it-cost--range" th:if="${a.priceRangePerPerson(it.partySize) != null}"
+                          th:text="'Dự kiến ' + ${a.priceRangePerPerson(it.partySize)}">Dự kiến 110.000 – 170.000 đ / người</span>
+                    <span class="it-cost it-cost--free" th:if="${a.priceRangePerPerson(it.partySize) == null}">Tự túc</span>
                   </div>
                 </div>
 
@@ -283,15 +298,21 @@
 
                 <div class="it-act__footer">
                   <div class="it-tools it-tools--act">
-                    <a class="it-gmap-chip" target="_blank" rel="noopener"
+                    <a class="it-gmap-chip" target="_blank" rel="noopener" th:unless="${a.genericSlot()}"
                        th:href="${a.googleMapsPlaceUrl()}"
                        title="Xem địa điểm này trên Google Maps">📍 Mở trong Google Maps ↗</a>
 
                     <th:block th:if="${it.canEdit}">
                       <a class="it-chipbtn" th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
-                      <form th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
+                      <form th:unless="${a.slot()}" th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
                         <input type="hidden" name="activityId" th:value="${a.id}">
                         <button class="it-chipbtn" type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
+                      </form>
+                      <a class="it-chipbtn" th:if="${a.slot() and nearbyEnabled == true}"
+                         th:href="@{/itineraries/{id}/activities/{aid}/nearby(id=${it.id},aid=${a.id})}"
+                         th:text="${a.meal()} ? '🍜 Gợi ý quán gần đây' : '🏨 Gợi ý chỗ nghỉ gần đây'">🍜 Gợi ý quán gần đây</a>
+                      <form th:if="${a.slot() and !a.genericSlot()}" th:action="@{/itineraries/{id}/activities/{aid}/nearby/clear(id=${it.id},aid=${a.id})}" method="post">
+                        <button class="it-chipbtn" type="submit" title="Trở về dạng ghi chung">↺ Bỏ chọn</button>
                       </form>
                       <details class="it-more it-pop">
                         <summary class="it-chipbtn" aria-label="Thao tác khác">⋯</summary>

@@ -773,6 +773,114 @@ public class ItineraryServiceImpl implements ItineraryService {
         return new TransportFile(fileStore.load(p), contentType(p), kind.slug() + extensionOf(p));
     }
 
+    // ---- UC044: real places for the meal / overnight cards ----
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.vietmate.itinerary.dto.SlotAnchor slotAnchor(Long tripId, Long activityId, Long userId) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        if (a.getActivityType() == null || !a.getActivityType().isSlot()) {
+            throw new ItineraryRuleException("Chỉ bữa ăn và chỗ nghỉ mới có gợi ý quán / chỗ nghỉ gần đây.");
+        }
+        Trip trip = a.getDay().getTrip();
+        Activity anchor = anchorOf(trip, a);
+        java.util.Set<String> used = new HashSet<>();
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity x : d.getActivities()) {
+                if (x.getPlaceId() != null && !x.getId().equals(a.getId())) {
+                    used.add(x.getPlaceId());
+                }
+            }
+        }
+        String text = ((trip.getInterests() == null ? "" : trip.getInterests()) + " "
+                + (trip.getDescription() == null ? "" : trip.getDescription())).toLowerCase(Locale.ROOT);
+        return new com.vietmate.itinerary.dto.SlotAnchor(trip.getId(), a.getId(), a.getActivityType(),
+                slotLabel(a.getPlaceName()), trip.getDestination(),
+                anchor == null ? null : anchor.getPlaceName(),
+                anchor == null ? null : anchor.getLatitude(), anchor == null ? null : anchor.getLongitude(),
+                java.util.Set.copyOf(used), text.contains("chay"));
+    }
+
+    @Override
+    @Transactional
+    public void chooseSlotPlace(Long tripId, Long activityId, Long userId, com.vietmate.itinerary.dto.NearbyPlace p) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        if (a.getActivityType() == null || !a.getActivityType().isSlot()) {
+            throw new ItineraryRuleException("Chỉ bữa ăn và chỗ nghỉ mới chọn được quán / chỗ nghỉ gần đây.");
+        }
+        if (p == null || p.name() == null || p.name().isBlank() || p.latitude() == null || p.longitude() == null) {
+            throw new ItineraryRuleException("Địa điểm đã chọn không hợp lệ.");
+        }
+        checkCoordinates(p.latitude(), p.longitude());
+        String name = slotLabel(a.getPlaceName()) + " – " + p.name().trim();
+        a.setPlaceName(name.length() > 200 ? name.substring(0, 200) : name);
+        a.setPlaceId(blankToNull(p.placeId()));
+        String address = blankToNull(p.address());
+        a.setAddress(address == null ? null : (address.length() > 300 ? address.substring(0, 300) : address));
+        a.setLatitude(p.latitude().setScale(7, RoundingMode.HALF_UP));
+        a.setLongitude(p.longitude().setScale(7, RoundingMode.HALF_UP));
+    }
+
+    @Override
+    @Transactional
+    public void clearSlotPlace(Long tripId, Long activityId, Long userId) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        if (a.getActivityType() == null || !a.getActivityType().isSlot()) {
+            throw new ItineraryRuleException("Chỉ bữa ăn và chỗ nghỉ mới bỏ chọn được.");
+        }
+        a.setPlaceName(slotLabel(a.getPlaceName()));
+        a.setPlaceId(null);
+        a.setAddress(null);
+        a.setLatitude(null);
+        a.setLongitude(null);
+    }
+
+    /** "Ăn trưa – Quán Bà Ba" → "Ăn trưa". */
+    static String slotLabel(String placeName) {
+        if (placeName == null) {
+            return "";
+        }
+        int i = placeName.indexOf(" – ");
+        return (i > 0 ? placeName.substring(0, i) : placeName).trim();
+    }
+
+    /**
+     * The stop with coordinates right before the card in its day; for the first card of a day the last stop with
+     * coordinates of the day before (the chosen lodging); otherwise the first stop with coordinates after it.
+     */
+    private static Activity anchorOf(Trip trip, Activity card) {
+        List<Activity> today = card.getDay().getActivities().stream()
+                .sorted(Comparator.comparingInt(Activity::getSequence)).toList();
+        int idx = today.indexOf(card);
+        for (int i = idx - 1; i >= 0; i--) {
+            if (hasPoint(today.get(i))) {
+                return today.get(i);
+            }
+        }
+        int dayNumber = card.getDay().getDayNumber();
+        for (ItineraryDay d : trip.getDays()) {
+            if (d.getDayNumber() == dayNumber - 1) {
+                List<Activity> prev = d.getActivities().stream()
+                        .sorted(Comparator.comparingInt(Activity::getSequence)).toList();
+                for (int i = prev.size() - 1; i >= 0; i--) {
+                    if (hasPoint(prev.get(i))) {
+                        return prev.get(i);
+                    }
+                }
+            }
+        }
+        for (int i = idx + 1; i < today.size(); i++) {
+            if (hasPoint(today.get(i))) {
+                return today.get(i);
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasPoint(Activity a) {
+        return a.getLatitude() != null && a.getLongitude() != null;
+    }
+
     // ---- helpers ----
 
     private Trip load(Long tripId) {
@@ -882,7 +990,10 @@ public class ItineraryServiceImpl implements ItineraryService {
     private static void copy(ActivityForm f, Activity a) {
         String placeId = blankToNull(f.getPlaceId());
         a.setPlaceId(placeId);
-        a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
+        if (a.getActivityType() == null || !a.getActivityType().isSlot()) {
+            // a meal / overnight card stays a meal / overnight card when the owner picks a real place for it
+            a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
+        }
         a.setPlaceName(f.getPlaceName().trim());
         a.setAddress(blankToNull(f.getAddress()));
         a.setLatitude(f.getLatitude() == null ? null : f.getLatitude().setScale(7, RoundingMode.HALF_UP));

@@ -1,5 +1,6 @@
 package com.vietmate.ai.controller;
 
+import com.vietmate.ai.dto.AiRequestOption;
 import com.vietmate.ai.dto.FeasibilityReportView;
 import com.vietmate.ai.dto.FixSuggestion;
 import com.vietmate.ai.dto.RegenerateForm;
@@ -54,10 +55,23 @@ public class AiItineraryController {
     public String generateWithAi(@ModelAttribute("form") ItineraryForm form,
                                  BindingResult result,
                                  @RequestParam(value = "aiPrompt", required = false) String aiPrompt,
+                                 @RequestParam(value = "aiOptions", required = false) List<String> aiOptions,
+                                 @RequestParam(value = "firstDayStart", required = false) Integer firstDayStart,
+                                 @RequestParam(value = "lastDayEnd", required = false) Integer lastDayEnd,
+                                 @RequestParam(value = "advanced", required = false) boolean advanced,
                                  Authentication auth,
                                  Model model,
                                  RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
+        // Suggested requests (checkboxes) first, then the free text of the "Yêu cầu nâng cao" box (UC041)
+        List<AiRequestOption> options = AiRequestOption.parse(aiOptions);
+        String freeText = advanced ? aiPrompt : null;
+        String built = AiRequestOption.buildRequest(options, firstDayStart, lastDayEnd, freeText);
+        String request = built.isEmpty() ? null : built;
+        model.addAttribute("aiOptions", options.stream().map(AiRequestOption::name).toList());
+        model.addAttribute("firstDayStart", firstDayStart);
+        model.addAttribute("lastDayEnd", lastDayEnd);
+        model.addAttribute("advanced", advanced);
         String validationError = validateAiForm(form);
         if (validationError != null) {
             model.addAttribute("errorMessage", validationError);
@@ -72,7 +86,7 @@ public class AiItineraryController {
                         .orElse("Dữ liệu nhập chưa hợp lệ."));
             } else {
                 try {
-                    Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt);
+                    Long tripId = aiItineraryService.generateItinerary(userId, form, request);
                     ra.addFlashAttribute("successMessage", "✨ Đã tạo lịch trình bằng AI thành công! Bạn có thể tùy chỉnh thêm các điểm dừng bên dưới.");
                     return "redirect:/itineraries/" + tripId;
                 } catch (AiRuleException | ItineraryRuleException e) {

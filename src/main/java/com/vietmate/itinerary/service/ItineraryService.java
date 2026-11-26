@@ -37,6 +37,21 @@ public interface ItineraryService {
 
     Long addActivity(Long tripId, Long dayId, Long userId, ActivityForm form);
 
+    /**
+     * UC044: where to look for real places for a meal / overnight card; Trip Owner only (GBR-02).
+     * Throws {@link ItineraryRuleException} when the activity is not a meal / overnight card.
+     */
+    com.vietmate.itinerary.dto.SlotAnchor slotAnchor(Long tripId, Long activityId, Long userId);
+
+    /**
+     * UC044: the owner picks a real restaurant / hotel for a meal / overnight card. The card stays MEAL / STAY,
+     * keeps its estimated price and gets the name ("Ăn trưa – Quán …"), address and coordinates.
+     */
+    void chooseSlotPlace(Long tripId, Long activityId, Long userId, com.vietmate.itinerary.dto.NearbyPlace place);
+
+    /** UC044: back to the generic card ("Ăn trưa", "Về chỗ nghỉ") without a place. */
+    void clearSlotPlace(Long tripId, Long activityId, Long userId);
+
     ActivityForm activityForm(Long tripId, Long activityId, Long userId);
 
     void updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form);

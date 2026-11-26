@@ -31,7 +31,8 @@ final class ItineraryViews {
                         tr.getVehiclePhotoPath() != null, tr.getReceiptPath() != null);
                 items.add(new ItineraryView.Item(a.getId(), a.getSequence(), a.getPlaceName(), a.getAddress(),
                         a.getLatitude(), a.getLongitude(), a.getStartTime(), a.getEndTime(), a.getEstimatedCost(),
-                        a.getDetails(), a.getReason(), a.isLocked(), a.getActivityType() == ActivityType.CUSTOM, info));
+                        a.getDetails(), a.getReason(), a.isLocked(), a.getActivityType() == ActivityType.CUSTOM, info,
+                        a.getActivityType()));
             }
             total = total.add(dayTotal);
             days.add(new ItineraryView.Day(d.getId(), d.getDayNumber(), d.getDate(), d.getNote(), dayTotal, items));
