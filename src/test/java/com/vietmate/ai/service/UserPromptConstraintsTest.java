@@ -86,4 +86,63 @@ class UserPromptConstraintsTest {
         assertThat(c.earliestStartForDay(2, 3, null)).contains(LocalTime.of(10, 30));
         assertThat(c.earliestStartForDay(3, 3, null)).contains(LocalTime.of(10, 30));
     }
+
+    @Test
+    void parseSupportsNaturalStart10hVariants() {
+        assertThat(UserPromptConstraints.parse("bắt đầu lúc 10h").earliestStartForDay(1, 3, null))
+                .contains(LocalTime.of(10, 0));
+        assertThat(UserPromptConstraints.parse("bắt đầu, lúc 10h").earliestStartForDay(1, 3, null))
+                .contains(LocalTime.of(10, 0));
+        assertThat(UserPromptConstraints.parse("đi lúc 10h").earliestStartForDay(1, 3, null))
+                .contains(LocalTime.of(10, 0));
+        assertThat(UserPromptConstraints.parse("từ 10h").earliestStartForDay(1, 3, null))
+                .contains(LocalTime.of(10, 0));
+    }
+
+    @Test
+    void enforceOnPlanPulls1100ModelOutputToRequested1000Start() {
+        UserPromptConstraints c = UserPromptConstraints.parse("bắt đầu lúc 10h");
+        AiItineraryPlan lateStartPlan = new AiItineraryPlan(
+                "Đà Lạt 1 ngày",
+                "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "11:00", "12:30", "dl_02", "Quảng trường Lâm Viên", 0L, "Sáng"),
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "13:00", "14:15", "dl_04", "Nhà hàng Cơm Niêu Hương Việt", 300000L, "Trưa")
+                ))),
+                300000L,
+                List.of()
+        );
+        AiItineraryPlan enforced = c.enforceOnPlan(lateStartPlan, 1, null, sampleCandidates());
+        assertThat(enforced.days().get(0).activities().get(0).startTime()).isEqualTo("10:00");
+    }
+
+    @Test
+    void planQualityGuardReplacesFarDaytimeSightInEveningAndHotelOnFinalDay() {
+        List<CandidatePlace> dnCands = List.of(
+                new CandidatePlace("dn_01", "Cầu Rồng Đà Nẵng", "điểm tham quan", "ATTRACTION", "Đà Nẵng",
+                        "Hải Châu, Đà Nẵng", "Cầu biểu tượng", "00:00-23:59", 16.0611, 108.2275, BigDecimal.ZERO, new BigDecimal("4.8")),
+                new CandidatePlace("dn_02", "Bà Nà Hills", "khu du lịch", "ATTRACTION", "Đà Nẵng",
+                        "Hòa Vang, Đà Nẵng", "Khu du lịch trên núi", "07:00-17:30", 15.9977, 107.9881, new BigDecimal("900000"), new BigDecimal("4.7")),
+                new CandidatePlace("dn_03", "Chợ đêm Sơn Trà", "chợ đêm", "ATTRACTION", "Đà Nẵng",
+                        "Sơn Trà, Đà Nẵng", "Chợ đêm trung tâm", "18:00-23:30", 16.0620, 108.2320, BigDecimal.ZERO, new BigDecimal("4.6")),
+                new CandidatePlace("dn_04", "Khách sạn Novotel Đà Nẵng", "khách sạn", "HOTEL", "Đà Nẵng",
+                        "Hải Châu, Đà Nẵng", "Khách sạn trung tâm", "00:00-23:59", 16.0770, 108.2240, BigDecimal.ZERO, new BigDecimal("4.7"))
+        );
+        AiItineraryPlan badPlan = new AiItineraryPlan(
+                "Đà Nẵng 1 ngày",
+                "Tóm tắt",
+                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "09:00", "11:00", "dn_01", "Cầu Rồng Đà Nẵng", 0L, "Sáng"),
+                        new AiItineraryPlan.PlanActivity("EVENING", "19:00", "20:30", "dn_02", "Bà Nà Hills", 900000L, "Tối"),
+                        new AiItineraryPlan.PlanActivity("EVENING", "21:00", "21:30", "dn_04", "Khách sạn Novotel Đà Nẵng", 0L, "Nghỉ")
+                ))),
+                900000L,
+                List.of()
+        );
+        AiItineraryPlan cleaned = PlanQualityGuard.enforce(badPlan, dnCands, "Đà Nẵng", List.of());
+        List<AiItineraryPlan.PlanActivity> acts = cleaned.days().get(0).activities();
+        assertThat(acts).extracting(AiItineraryPlan.PlanActivity::placeName)
+                .doesNotContain("Bà Nà Hills", "Khách sạn Novotel Đà Nẵng")
+                .contains("Chợ đêm Sơn Trà");
+    }
 }

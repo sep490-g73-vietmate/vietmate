@@ -146,13 +146,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     @Transactional
     public Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt) {
         LocalDate start = form.getStartDate();
-        LocalDate end = form.getEndDate();
-        if (start == null || end == null || end.isBefore(start)) {
-            throw new AiRuleException("Ngày kết thúc không được trước ngày bắt đầu.");
-        }
-        int dayCount = (int) (end.toEpochDay() - start.toEpochDay()) + 1;
-        if (dayCount > MAX_AI_DAYS) {
-            throw new AiRuleException("Tạo bằng AI hỗ trợ tối đa " + MAX_AI_DAYS + " ngày mỗi chuyến.");
+        LocalDate end = form.computedEndDate();
+        int dayCount = form.days();
+        if (dayCount < 1 || dayCount > MAX_AI_DAYS) {
+            throw new AiRuleException("Tạo bằng AI hỗ trợ chuyến từ 1 đến " + MAX_AI_DAYS + " ngày.");
         }
         int coinCost = AiCoinPricing.costForGenerate(dayCount);
         if (aiCoinService != null) {
@@ -244,7 +241,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         List<ItineraryDay> builtDays = new ArrayList<>(dayCount);
         for (int i = 0; i < dayCount; i++) {
             int dayNum = i + 1;
-            ItineraryDay day = new ItineraryDay(dayNum, start.plusDays(i));
+            ItineraryDay day = new ItineraryDay(dayNum, start == null ? null : start.plusDays(i));
             AiItineraryPlan.PlanDay pd = i < planDays.size() ? planDays.get(i) : null;
             if (pd != null && StringUtils.hasText(pd.theme())) {
                 day.setNote(limit(pd.theme().trim(), 500));
@@ -1484,9 +1481,13 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         return ids;
     }
 
-    private void ensureCandidatePlacesInDb(List<CandidatePlace> candidates) {
+    private synchronized void ensureCandidatePlacesInDb(List<CandidatePlace> candidates) {
+        if (candidates == null || candidates.isEmpty()) {
+            return;
+        }
+        Set<String> seenIds = new HashSet<>();
         for (CandidatePlace cp : candidates) {
-            if (!StringUtils.hasText(cp.placeId())) {
+            if (cp == null || !StringUtils.hasText(cp.placeId()) || !seenIds.add(cp.placeId())) {
                 continue;
             }
             try {
@@ -1507,7 +1508,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     if (StringUtils.hasText(cp.openHours())) {
                         p.refreshHours(cp.openHours(), "OPERATIONAL");
                     }
-                    placeRepository.save(p);
+                    placeRepository.saveAndFlush(p);
                 }
             } catch (Exception e) {
                 log.debug("Could not persist candidate place {}: {}", cp.placeId(), e.getMessage());
@@ -1932,7 +1933,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
 
             if (bestFood != null) {
-                ensureCandidatePlacesInDb(List.of(bestFood));
                 cur.setPlaceId(bestFood.placeId());
                 cur.setPlaceName(limit(bestFood.name(), 200));
                 cur.setAddress(limit(bestFood.address(), 300));
@@ -1993,9 +1993,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     || FeasibilityServiceImpl.isRestActivity(cur, null);
             int origSt = startMin[i];
             int prevOrigEnd = startMin[i - 1] + visitDur[i - 1];
-            if (isRest && origSt >= 19 * 60) {
-                naturalFloor[i] = 20 * 60;
-            } else if (isMeal && origSt >= 17 * 60) {
+            if (isMeal && origSt >= 17 * 60) {
                 naturalFloor[i] = 17 * 60 + 30;
             } else if (isMeal && origSt >= 11 * 60 && origSt <= 14 * 60) {
                 naturalFloor[i] = 11 * 60 + 30;
@@ -2061,7 +2059,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             int sm = startMin[i];
             if (prevEndMin >= 0) {
                 int exactNext = prevEndMin + reqGap[i];
-                sm = naturalFloor[i] > exactNext ? naturalFloor[i] : exactNext;
+                // Cap natural meal floor to at most +30 min over exactNext so we never create huge dead gaps
+                int cappedFloor = naturalFloor[i] > exactNext ? Math.min(naturalFloor[i], exactNext + 30) : exactNext;
+                sm = cappedFloor;
             }
             // Respect next locked stop if immediately following
             if (i + 1 < n && acts.get(i + 1).isLocked() && acts.get(i + 1).getStartTime() != null) {
@@ -2228,7 +2228,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     }
                 }
 
-                int startMin = Math.max(20 * 60 + 30, prevEndMin + travelGap);
+                int startMin = prevEndMin + travelGap;
                 if (startMin > 23 * 60 + 30) {
                     // Never set startMin < prevEndMin!
                     startMin = Math.min(23 * 60 + 40, Math.max(prevEndMin + Math.min(travelGap, 5), prevEndMin));
@@ -2320,6 +2320,25 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 nextDay.addActivity(depart);
                 renumberDaySequences(nextDay);
                 alignDayActivitiesForTravelTime(nextDay, destination, List.of(), Map.of(), nextMinStart);
+            }
+        }
+
+        // Enforce rule: non-overnight final day(s) (dNum > nights) must NOT end at a hotel/lodging
+        for (int i = overnightDays; i < totalDays; i++) {
+            ItineraryDay nonOvernightDay = days.get(i);
+            List<Activity> dayActs = new ArrayList<>(nonOvernightDay.getActivities());
+            dayActs.sort(Comparator
+                    .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
+                    .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+            while (dayActs.size() > 1) {
+                Activity tail = dayActs.get(dayActs.size() - 1);
+                if (!tail.isLocked() && FeasibilityServiceImpl.isRestActivity(tail, null)) {
+                    nonOvernightDay.getActivities().remove(tail);
+                    dayActs.remove(dayActs.size() - 1);
+                    renumberDaySequences(nonOvernightDay);
+                } else {
+                    break;
+                }
             }
         }
     }

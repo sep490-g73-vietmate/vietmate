@@ -39,15 +39,23 @@ public record UserPromptConstraints(
     public static final UserPromptConstraints NONE =
             new UserPromptConstraints(null, false, null, null, false, null, List.of(), null);
 
-    // Matches: "bắt đầu lúc 11h", "bắt đầu từ 11:30", "xuất phát 10h", "tới nơi lúc 13h15", "sau 10h30", "từ 11h mới đi"
+    // Matches: "bắt đầu lúc 11h", "bắt đầu từ 11:30", "xuất phát 10h", "đi lúc 10h", "tới nơi lúc 13h15", "từ 11h mới đi"
     private static final Pattern START_TIME_CUE = Pattern.compile(
-            "(?:bắt\\s*đầu|khởi\\s*hành|xuất\\s*phát|đi\\s*chơi|đi\\s*tham\\s*quan|lịch\\s*trình|tới\\s*nơi|đến\\s*nơi|hạ\\s*cánh|nhận\\s*phòng|dậy\\s*muộn)"
-                    + "[^.,;\\n]{0,25}?(?:lúc|từ|sau|vào|khoảng)?\\s*(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?",
+            "(?:bắt\\s*đầu|khởi\\s*hành|xuất\\s*phát|mở\\s*đầu|đi\\s*chơi|đi\\s*tham\\s*quan|lịch\\s*trình|tới\\s*nơi|đến\\s*nơi|hạ\\s*cánh|nhận\\s*phòng|dậy\\s*muộn|(?<!không\\s)(?<!tránh\\s)đi\\s+(?:lúc|từ|sau))"
+                    + "[^.;\\n]{0,25}?(?:lúc|từ|sau|vào|khoảng)?\\s*(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
+    // Matches: "từ 10h mới đi chơi", "10 giờ mới bắt đầu", "10h mới đi", "9h30 sáng thì xuất phát", or standalone "từ 10h" at start of clause
     private static final Pattern TIME_BEFORE_START_VERB = Pattern.compile(
-            "(?:từ|sau|lúc|khoảng)\\s*(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?\\s*"
-                    + "(?:mới\\s*)?(?:bắt\\s*đầu|khởi\\s*hành|xuất\\s*phát|đi\\s*chơi|tới\\s*nơi|đến\\s*nơi)",
+            "(?:(?:từ|sau|lúc|khoảng)\\s*)?(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?\\s*"
+                    + "(?:(?:mới|thì|là)\\s*)?(?:bắt\\s*đầu|khởi\\s*hành|xuất\\s*phát|đi\\s*chơi|tới\\s*nơi|đến\\s*nơi"
+                    + "|(?<=mới\\s)đi|(?<=thì\\s)đi)"
+                    + "|(?:^|[.,;\\n]\\s*)(?:từ|sau)\\s*(\\d{1,2})\\s*(?:h|giờ|:)\\s*(\\d{1,2})?\\s*(sáng|trưa|chiều|tối)?",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /** A start time tied to arriving (flight, coach, check-in) only concerns the first day. */
+    private static final Pattern ARRIVAL_CUE = Pattern.compile(
+            "tới\\s*nơi|đến\\s*nơi|hạ\\s*cánh|nhận\\s*phòng|máy\\s*bay|xe\\s*tới|tàu\\s*tới",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     // Matches: "kết thúc trước 16h", "về lúc 15:30", "ra sân bay lúc 17h", "xong trước 16h30", "chơi đến 17h"
@@ -104,7 +112,10 @@ public record UserPromptConstraints(
         } else {
             Matcher mBefore = TIME_BEFORE_START_VERB.matcher(text);
             if (mBefore.find()) {
-                earliest = toLocalTime(mBefore.group(1), mBefore.group(2), mBefore.group(3), false);
+                String h = mBefore.group(1) != null ? mBefore.group(1) : mBefore.group(4);
+                String min = mBefore.group(1) != null ? mBefore.group(2) : mBefore.group(5);
+                String mer = mBefore.group(1) != null ? mBefore.group(3) : mBefore.group(6);
+                earliest = toLocalTime(h, min, mer, false);
                 startDay = detectNearbyDayNumber(text, mBefore.start());
             }
         }
@@ -425,17 +436,20 @@ public record UserPromptConstraints(
         int ceilMin = maxEnd != null ? (maxEnd.getHour() * 60 + maxEnd.getMinute()) : 22 * 60 + 30;
 
         boolean needsShiftForward = floorMin >= 0 && stMins[0] < floorMin;
+        boolean needsPullToRequestedStart = floorMin >= 0 && stMins[0] > floorMin + 15;
         boolean needsFitBeforeCeil = (stMins[n - 1] + durMins[n - 1]) > ceilMin;
 
-        if (!needsShiftForward && !needsFitBeforeCeil) {
+        if (!needsShiftForward && !needsPullToRequestedStart && !needsFitBeforeCeil) {
             return acts;
         }
 
-        if (needsShiftForward) {
+        if (needsShiftForward || needsPullToRequestedStart) {
             stMins[0] = floorMin;
             for (int i = 1; i < n; i++) {
                 int minNext = roundUp5(stMins[i - 1] + durMins[i - 1] + gaps[i]);
-                if (stMins[i] < minNext) {
+                if (needsPullToRequestedStart) {
+                    stMins[i] = minNext;
+                } else if (stMins[i] < minNext) {
                     stMins[i] = minNext;
                 }
             }

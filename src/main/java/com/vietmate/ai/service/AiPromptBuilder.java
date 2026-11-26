@@ -31,6 +31,7 @@ public final class AiPromptBuilder {
             + "Giờ kết thúc của mỗi hoạt động phải sau giờ bắt đầu và các hoạt động trong cùng ngày không được chồng giờ nhau. "
             + "Tôn trọng giờ mở cửa và mọi yêu cầu riêng của khách. Mỗi ngày chỉ di chuyển giữa tối đa 2 khu vực (area). "
             + "estimated_cost là chi phí ước tính bằng VND cho cả nhóm; tổng không vượt ngân sách. "
+            + "Viết summary tối đa 1 câu ngắn, mỗi reason tối đa 10 từ, notes để [] (hệ thống sẽ tự tính chi tiết giờ di chuyển và nơi lưu trú). "
             + "Chỉ trả về một đối tượng JSON đúng cấu trúc: {\"title\", \"summary\", \"days\": [{\"day\", \"theme\", "
             + "\"activities\": [{\"session\", \"start_time\", \"end_time\", \"place_id\", \"place_name\", \"estimated_cost\", "
             + "\"reason\"}]}], \"total_estimated_cost\", \"notes\"}. Không viết gì ngoài JSON.";
