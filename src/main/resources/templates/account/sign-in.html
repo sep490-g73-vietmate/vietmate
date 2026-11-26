@@ -32,7 +32,7 @@
           </th:block>
           <th:block th:if="${param.error[0] == 'banned'}">
             <strong>Tài khoản đã bị khóa</strong>
-            <span>Tài khoản của bạn đã bị vô hiệu hóa bởi quản trị viên. Vui lòng liên hệ ban quản trị.</span>
+            <span th:text="#{MSG20}">Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.</span>
           </th:block>
           <th:block th:if="${param.error[0] == 'locked'}">
             <strong>Tài khoản bị tạm khóa</strong>
