@@ -38,6 +38,30 @@ class AiModelClientTest {
     }
 
     @Test
+    void cloudCallThatOutlivesTheRequestDeadlineEndsAsTimeout() {
+        // AI_TIMEOUT_SECONDS bounds the whole request: a cloud model that answers too late is abandoned
+        RestClient.Builder builder = RestClient.builder().requestInterceptor((req, body, exec) -> {
+            try {
+                Thread.sleep(6000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return exec.execute(req, body);
+        });
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(org.springframework.test.web.client.ExpectedCount.manyTimes(),
+                        org.springframework.test.web.client.match.MockRestRequestMatchers.anything())
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        AiModelClient client = new AiModelClient(
+                builder.build(), "gemini-key", "gemini-3.8-flash", "", "", "", "vietmate-itinerary", 3);
+
+        long t0 = System.currentTimeMillis();
+        assertThatThrownBy(() -> client.chatWithRetry(List.of(new AiModelClient.ChatMessage("user", "xin chào"))))
+                .isInstanceOf(AiTimeoutException.class);
+        assertThat(System.currentTimeMillis() - t0).isLessThan(5500);
+    }
+
+    @Test
     void generateItineraryRetriesOnceOnServerErrorAndParsesJson() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

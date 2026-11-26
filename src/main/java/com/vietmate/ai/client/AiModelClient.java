@@ -18,6 +18,11 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -56,6 +61,10 @@ public class AiModelClient {
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
     public static final int DEFAULT_TIMEOUT_SECONDS = 180;
+    /** Share of AI_TIMEOUT_SECONDS given to the fine-tuned model on Colab when a cloud fallback exists; the rest goes to OpenRouter / Gemini. */
+    public static final int OLLAMA_SHARE_SECONDS = 130;
+    /** Moment by which the whole request (all models, retries and the self-repair round) must end (API-01). */
+    private static final ThreadLocal<Long> DEADLINE = new ThreadLocal<>();
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -174,7 +183,7 @@ public class AiModelClient {
         int effTimeout = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
         boolean hasCloud = (openRouterApiKey != null && !openRouterApiKey.isBlank())
                 || (geminiApiKey != null && !geminiApiKey.isBlank());
-        return hasCloud ? buildOllamaRestClient(Math.min(effTimeout, 75)) : buildDefaultRestClient(effTimeout);
+        return hasCloud ? buildOllamaRestClient(Math.min(effTimeout, OLLAMA_SHARE_SECONDS)) : buildDefaultRestClient(effTimeout);
     }
 
     private static RestClient buildOllamaRestClient(int timeoutSeconds) {
@@ -204,6 +213,26 @@ public class AiModelClient {
      * ({@code service.py::itinerary}).
      */
     public AiItineraryPlan generateItinerary(
+            String requestText,
+            String province,
+            int days,
+            long budgetVnd,
+            String pace,
+            List<CandidatePlace> candidates) {
+        boolean own = DEADLINE.get() == null;
+        if (own) {
+            DEADLINE.set(System.currentTimeMillis() + timeoutSeconds * 1000L);
+        }
+        try {
+            return generateItineraryWithinDeadline(requestText, province, days, budgetVnd, pace, candidates);
+        } finally {
+            if (own) {
+                DEADLINE.remove();
+            }
+        }
+    }
+
+    private AiItineraryPlan generateItineraryWithinDeadline(
             String requestText,
             String province,
             int days,
@@ -339,6 +368,55 @@ public class AiModelClient {
     private String chatWithRetry(
             List<ChatMessage> messages, int maxPredictTokens, int numCtx,
             boolean skipOllama, boolean[] ollamaFailedOut) {
+        boolean own = DEADLINE.get() == null;
+        if (own) {
+            DEADLINE.set(System.currentTimeMillis() + timeoutSeconds * 1000L);
+        }
+        try {
+            return chatWithinDeadline(messages, maxPredictTokens, numCtx, skipOllama, ollamaFailedOut);
+        } finally {
+            if (own) {
+                DEADLINE.remove();
+            }
+        }
+    }
+
+    /** Seconds left before the deadline of the current request (AI_TIMEOUT_SECONDS for the whole request). */
+    private int remainingSeconds() {
+        Long d = DEADLINE.get();
+        if (d == null) {
+            return timeoutSeconds;
+        }
+        return (int) Math.max(0, (d - System.currentTimeMillis()) / 1000);
+    }
+
+    /** Runs a cloud call but gives up when the request deadline passes, so the user never waits beyond AI_TIMEOUT_SECONDS. */
+    private String withinDeadline(String what, Supplier<String> call) {
+        int left = remainingSeconds();
+        if (left < 3) {
+            throw new AiTimeoutException("No time left for " + what + " (AI_TIMEOUT_SECONDS=" + timeoutSeconds + ")");
+        }
+        CompletableFuture<String> f = CompletableFuture.supplyAsync(call);
+        try {
+            return f.get(left, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            f.cancel(true);
+            throw new AiTimeoutException(what + " did not answer within the remaining " + left + "s");
+        } catch (ExecutionException e) {
+            Throwable c = e.getCause();
+            if (c instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new AiServiceException(what + " failed: " + c, c);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AiServiceException(what + " was interrupted", e);
+        }
+    }
+
+    private String chatWithinDeadline(
+            List<ChatMessage> messages, int maxPredictTokens, int numCtx,
+            boolean skipOllama, boolean[] ollamaFailedOut) {
         if (!skipOllama && !ollamaUrl.isBlank()) {
             AiServiceException lastException = null;
             int ollamaAttempts = hasCloudFallback() ? 1 : MAX_ATTEMPTS;
@@ -370,16 +448,16 @@ public class AiModelClient {
         }
         if (!openRouterApiKey.isBlank()) {
             try {
-                return callOpenRouter(messages, maxPredictTokens);
+                return withinDeadline("OpenRouter", () -> callOpenRouter(messages, maxPredictTokens));
             } catch (AiServiceException e) {
                 if (!geminiApiKey.isBlank()) {
                     log.warn("OpenRouter failed ({}), falling back to Gemini direct API", e.getMessage());
-                    return callGemini(messages);
+                    return withinDeadline("Gemini", () -> callGemini(messages));
                 }
                 throw e;
             }
         }
-        return callGemini(messages);
+        return withinDeadline("Gemini", () -> callGemini(messages));
     }
 
     @SuppressWarnings("unchecked")
@@ -725,7 +803,8 @@ public class AiModelClient {
     }
 
     private int effectiveOllamaTimeoutSeconds() {
-        return hasCloudFallback() ? Math.min(timeoutSeconds, 75) : timeoutSeconds;
+        int share = hasCloudFallback() ? Math.min(timeoutSeconds, OLLAMA_SHARE_SECONDS) : timeoutSeconds;
+        return Math.max(1, Math.min(share, remainingSeconds()));
     }
 
     @SuppressWarnings("unchecked")
