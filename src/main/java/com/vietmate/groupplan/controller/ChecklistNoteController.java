@@ -121,12 +121,26 @@ public class ChecklistNoteController {
         return run(tripId, "#checklist", ra, "Đã đổi tên mục.", () -> checklistService.rename(tripId, itemId, userId, name));
     }
 
-    /** UC094 Assign (empty = take the assignment away). */
+    /** UC094: a member takes an item nobody has taken ("Nhận"). */
+    @PostMapping("/trips/{tripId}/group/checklist/{itemId}/claim")
+    public String claimItem(@PathVariable Long tripId, @PathVariable Long itemId, Authentication auth, RedirectAttributes ra) {
+        Long userId = userId(auth);
+        return run(tripId, "#checklist", ra, "Bạn đã nhận mang mục này.", () -> checklistService.claim(tripId, itemId, userId));
+    }
+
+    /** UC094: the member in charge gives the item back ("Bỏ nhận"). */
+    @PostMapping("/trips/{tripId}/group/checklist/{itemId}/release")
+    public String releaseItem(@PathVariable Long tripId, @PathVariable Long itemId, Authentication auth, RedirectAttributes ra) {
+        Long userId = userId(auth);
+        return run(tripId, "#checklist", ra, "Đã bỏ nhận mục này.", () -> checklistService.release(tripId, itemId, userId));
+    }
+
+    /** UC094: the Trip Owner names a member for an item nobody has taken. */
     @PostMapping("/trips/{tripId}/group/checklist/{itemId}/assign")
     public String assignItem(@PathVariable Long tripId, @PathVariable Long itemId,
                              @RequestParam(required = false) Long assigneeId, Authentication auth, RedirectAttributes ra) {
         Long userId = userId(auth);
-        String done = assigneeId == null ? "Đã bỏ giao người phụ trách." : "Đã giao người phụ trách.";
+        String done = "Đã giao người phụ trách.";
         return run(tripId, "#checklist", ra, done, () -> checklistService.assign(tripId, itemId, userId, assigneeId));
     }
 

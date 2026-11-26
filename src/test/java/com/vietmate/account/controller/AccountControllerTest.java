@@ -64,7 +64,7 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("/register")))
                 .andExpect(content().string(containsString("Chào mừng trở lại")))
-                .andExpect(content().string(containsString("traveler@vietmate.vn")))
+                .andExpect(content().string(containsString("ten.ban@gmail.com")))
                 .andExpect(content().string(containsString("Quên mật khẩu?")))
                 .andExpect(content().string(containsString("Ghi nhớ đăng nhập trên thiết bị này")))
                 .andExpect(content().string(not(containsString("Tiếp tục với Google"))))

@@ -13,8 +13,8 @@ import com.vietmate.account.repository.ProfileFactsQuery.PastTrip;
 import com.vietmate.account.repository.UserSettingsRepository;
 import com.vietmate.account.service.impl.ProfilePrivacyServiceImpl;
 import com.vietmate.account.service.impl.UserSettingsServiceImpl;
-import com.vietmate.common.exception.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -152,14 +151,46 @@ class UserSettingsAndPrivacyTest {
     }
 
     @Test
-    void lockedAndDeactivatedAccounts() {
+    @DisplayName("W9 3.7: a LOCKED account shows only MSG27, no details")
+    void lockedAccountIsUnavailable() {
         facts("LOCKED");
-        ProfilePrivacyView locked = privacyService.view(OWNER, VIEWER, false);
-        assertThat(locked.access()).isEqualTo(Access.LOCKED);
-        assertThat(locked.phone()).isNull();
+        ProfilePrivacyView v = privacyService.view(OWNER, VIEWER, false);
+        assertThat(v.access()).isEqualTo(Access.UNAVAILABLE);
+        assertThat(v.available()).isFalse();
+        assertThat(v.message()).isEqualTo(ProfilePrivacyView.MSG27_UNAVAILABLE);
+        assertThat(v.phone()).isNull();
+        assertThat(v.dateOfBirth()).isNull();
+        assertThat(v.age()).isNull();
+        assertThat(v.pastTrips()).isNull();
+        assertThat(privacyService.view(OWNER, null, false).access()).isEqualTo(Access.UNAVAILABLE);   // guest too
+        assertThat(privacyService.view(OWNER, 1L, true).access()).isEqualTo(Access.FULL);              // the Admin still sees it
+    }
 
+    @Test
+    @DisplayName("W9 3.7: a DEACTIVATED account shows the same MSG27 page (DR-54)")
+    void deactivatedAccountIsUnavailable() {
         facts("DEACTIVATED");
-        assertThatThrownBy(() -> privacyService.view(OWNER, VIEWER, false)).isInstanceOf(NotFoundException.class);
-        assertThat(privacyService.view(OWNER, 1L, true).access()).isEqualTo(Access.FULL);   // the Admin still sees it
+        ProfilePrivacyView v = privacyService.view(OWNER, VIEWER, false);
+        assertThat(v).isEqualTo(ProfilePrivacyView.unavailable());
+        assertThat(privacyService.view(OWNER, 1L, true).access()).isEqualTo(Access.FULL);
+    }
+
+    @Test
+    @DisplayName("W9 3.7: an id that does not exist shows MSG27 too, not an error")
+    void unknownIdIsUnavailable() {
+        when(factsQuery.facts(404L)).thenReturn(Optional.empty());
+        assertThat(privacyService.view(404L, VIEWER, false)).isEqualTo(ProfilePrivacyView.unavailable());
+        assertThat(privacyService.view(404L, 1L, true).access()).isEqualTo(Access.UNAVAILABLE);
+    }
+
+    @Test
+    @DisplayName("W9 3.7: a normal account is still shown by its privacy settings")
+    void activeAccountFollowsPrivacy() {
+        facts("ACTIVE");
+        ProfilePrivacyView v = privacyService.view(OWNER, VIEWER, false);
+        assertThat(v.available()).isTrue();
+        assertThat(v.access()).isEqualTo(Access.FULL);
+        assertThat(v.phone()).isNull();                // hidden by default (UC014)
+        assertThat(v.pastTrips()).isNotNull();
     }
 }

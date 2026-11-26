@@ -8,5 +8,7 @@ public enum NotificationType {
     INVITATION, JOIN_REQUEST, REVIEW, OWNER_ELECTION, POLL, MESSAGE, EXPENSE, SETTLEMENT,
     VERIFICATION, REPORT, BANNER, AD_STATEMENT, AD_PAYMENT, SYSTEM,
     /** A checklist item was assigned to the user (UC094). */
-    CHECKLIST
+    CHECKLIST,
+    /** The trip starts in 3 days or tomorrow (JOB-03). */
+    TRIP_REMINDER
 }

@@ -8,6 +8,7 @@ import com.vietmate.common.storage.FileRules;
 import com.vietmate.common.storage.FileStorageException;
 import com.vietmate.common.storage.FileStorageService;
 import com.vietmate.common.storage.StoredFile;
+import com.vietmate.community.dto.AlbumFolderViewDto;
 import com.vietmate.community.dto.AlbumPageViewDto;
 import com.vietmate.community.dto.ChatMemberViewDto;
 import com.vietmate.community.dto.ChatMessageDto;
@@ -18,10 +19,12 @@ import com.vietmate.community.dto.EditPostForm;
 import com.vietmate.community.dto.FeedPageViewDto;
 import com.vietmate.community.dto.PhotoViewDto;
 import com.vietmate.community.dto.PostViewDto;
+import com.vietmate.community.entity.AlbumFolder;
 import com.vietmate.community.entity.Comment;
 import com.vietmate.community.entity.Photo;
 import com.vietmate.community.entity.Post;
 import com.vietmate.community.entity.PostStatus;
+import com.vietmate.community.repository.AlbumFolderRepository;
 import com.vietmate.community.repository.CommentRepository;
 import com.vietmate.community.repository.PhotoRepository;
 import com.vietmate.community.repository.PostRepository;
@@ -95,6 +98,7 @@ public class GroupPostServiceImpl implements GroupPostService {
     private final TripRepository tripRepository;
     private final EntityManager entityManager;
     private final MessageSource messageSource;
+    private final AlbumFolderRepository albumFolderRepository;
 
     public GroupPostServiceImpl(PostRepository postRepository,
                                 CommentRepository commentRepository,
@@ -103,7 +107,20 @@ public class GroupPostServiceImpl implements GroupPostService {
                                 TripPermissionService tripPermissionService,
                                 FileStorageService fileStorageService) {
         this(postRepository, commentRepository, photoRepository, userRepository,
-                tripPermissionService, fileStorageService, null, null, null);
+                tripPermissionService, fileStorageService, null, null, null, null);
+    }
+
+    public GroupPostServiceImpl(PostRepository postRepository,
+                                CommentRepository commentRepository,
+                                PhotoRepository photoRepository,
+                                UserRepository userRepository,
+                                TripPermissionService tripPermissionService,
+                                FileStorageService fileStorageService,
+                                TripRepository tripRepository,
+                                EntityManager entityManager,
+                                MessageSource messageSource) {
+        this(postRepository, commentRepository, photoRepository, userRepository,
+                tripPermissionService, fileStorageService, tripRepository, entityManager, messageSource, null);
     }
 
     @Autowired
@@ -115,7 +132,8 @@ public class GroupPostServiceImpl implements GroupPostService {
                                 FileStorageService fileStorageService,
                                 TripRepository tripRepository,
                                 EntityManager entityManager,
-                                MessageSource messageSource) {
+                                MessageSource messageSource,
+                                @Autowired(required = false) AlbumFolderRepository albumFolderRepository) {
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.photoRepository = photoRepository;
@@ -125,6 +143,7 @@ public class GroupPostServiceImpl implements GroupPostService {
         this.tripRepository = tripRepository;
         this.entityManager = entityManager;
         this.messageSource = messageSource != null ? messageSource : buildDefaultMessageSource();
+        this.albumFolderRepository = albumFolderRepository;
     }
 
     private static MessageSource buildDefaultMessageSource() {
@@ -599,6 +618,12 @@ public class GroupPostServiceImpl implements GroupPostService {
     @Override
     @Transactional(readOnly = true)
     public AlbumPageViewDto getAlbumPage(Long tripId, String currentUserEmail) {
+        return getAlbumPage(tripId, null, currentUserEmail);
+    }
+
+    @Override
+    @Transactional
+    public AlbumPageViewDto getAlbumPage(Long tripId, Long folderId, String currentUserEmail) {
         User currentUser = getCurrentUser(currentUserEmail);
         requireActiveMember(tripId, currentUser.getId());
 
@@ -671,8 +696,57 @@ public class GroupPostServiceImpl implements GroupPostService {
             view.setCurrentUserRoleLabel(ownerRoleLabel);
         }
 
-        // Load all trip photos ordered newest first (UC088)
-        List<Photo> rawPhotos = photoRepository.findByTripIdOrderByCreatedAtDescIdDesc(tripId);
+        // Folder management (UC157)
+        AlbumFolder defaultFolder = null;
+        Map<Long, String> folderNames = new HashMap<>();
+        if (albumFolderRepository != null) {
+            defaultFolder = getOrCreateDefaultFolder(tripId, tripOwnerId != null ? tripOwnerId : currentUser.getId());
+            if (defaultFolder != null && defaultFolder.getId() != null) {
+                try {
+                    photoRepository.assignNullFolderPhotos(tripId, defaultFolder.getId());
+                } catch (Exception ignored) {
+                }
+            }
+
+            List<AlbumFolder> folderEntities = albumFolderRepository.findByTripIdOrderByIsDefaultDescCreatedAtAscIdAsc(tripId);
+            List<AlbumFolderViewDto> folderDtos = new ArrayList<>();
+            for (AlbumFolder f : folderEntities) {
+                folderNames.put(f.getId(), f.getName());
+                long pCount = photoRepository.countByTripIdAndFolderId(tripId, f.getId());
+                boolean canEdit = !f.isDefault() && (isCurrentUserOwner || Objects.equals(f.getCreatedBy(), currentUser.getId()));
+                boolean canDelete = !f.isDefault() && (isCurrentUserOwner || Objects.equals(f.getCreatedBy(), currentUser.getId()));
+                folderDtos.add(new AlbumFolderViewDto(
+                        f.getId(),
+                        f.getTripId(),
+                        f.getName(),
+                        f.getCreatedBy(),
+                        "",
+                        f.isDefault(),
+                        pCount,
+                        canEdit,
+                        canDelete,
+                        f.getCreatedAt()
+                ));
+            }
+            view.setFolders(folderDtos);
+        }
+
+        long totalPhotos = photoRepository.countByTripId(tripId);
+        view.setTotalPhotoCount(totalPhotos);
+
+        // Determine photos to load based on folder filter
+        List<Photo> rawPhotos;
+        if (folderId != null) {
+            rawPhotos = photoRepository.findByTripIdAndFolderIdOrderByCreatedAtDescIdDesc(tripId, folderId);
+            view.setSelectedFolderId(folderId);
+            view.setSelectedFolderName(folderNames.getOrDefault(folderId, ""));
+            view.setViewingAll(false);
+        } else {
+            rawPhotos = photoRepository.findByTripIdOrderByCreatedAtDescIdDesc(tripId);
+            view.setViewingAll(true);
+            view.setSelectedFolderName(msg("album.folder.all"));
+        }
+
         List<Photo> albumPhotos = rawPhotos == null
                 ? List.of()
                 : rawPhotos.stream().filter(Objects::nonNull).toList();
@@ -733,7 +807,7 @@ public class GroupPostServiceImpl implements GroupPostService {
             boolean uploaderOwner = ownerUserIds.contains(photo.getUploadedBy());
             boolean canDelete = isCurrentUserOwner || Objects.equals(photo.getUploadedBy(), currentUser.getId());
 
-            photoDtos.add(new PhotoViewDto(
+            PhotoViewDto pDto = new PhotoViewDto(
                     photo.getId(),
                     photo.getTripId(),
                     photo.getPostId(),
@@ -747,7 +821,12 @@ public class GroupPostServiceImpl implements GroupPostService {
                     photo.getCaption(),
                     photo.getCreatedAt(),
                     canDelete
-            ));
+            );
+            pDto.setFolderId(photo.getFolderId());
+            if (photo.getFolderId() != null) {
+                pDto.setFolderName(folderNames.get(photo.getFolderId()));
+            }
+            photoDtos.add(pDto);
         }
 
         view.setPhotos(photoDtos);
@@ -759,6 +838,12 @@ public class GroupPostServiceImpl implements GroupPostService {
     @Override
     @Transactional
     public List<PhotoViewDto> uploadAlbumPhotos(Long tripId, String currentUserEmail, List<MultipartFile> photos) {
+        return uploadAlbumPhotos(tripId, null, currentUserEmail, photos);
+    }
+
+    @Override
+    @Transactional
+    public List<PhotoViewDto> uploadAlbumPhotos(Long tripId, Long folderId, String currentUserEmail, List<MultipartFile> photos) {
         User currentUser = getCurrentUser(currentUserEmail);
         requireActiveMember(tripId, currentUser.getId());
 
@@ -776,6 +861,15 @@ public class GroupPostServiceImpl implements GroupPostService {
         // Validate ALL files first (all-or-nothing batch validation: if any file is invalid, nothing is saved)
         for (MultipartFile photo : selectedPhotos) {
             validatePostPhoto(photo);
+        }
+
+        // Resolve target folder (UC157)
+        Long targetFolderId = folderId;
+        if (targetFolderId == null && albumFolderRepository != null) {
+            AlbumFolder defaultFolder = getOrCreateDefaultFolder(tripId, currentUser.getId());
+            if (defaultFolder != null) {
+                targetFolderId = defaultFolder.getId();
+            }
         }
 
         String folder = "trips/" + tripId + "/album";
@@ -800,14 +894,14 @@ public class GroupPostServiceImpl implements GroupPostService {
 
         List<PhotoViewDto> savedDtos = new ArrayList<>(storedFiles.size());
         for (StoredFile stored : storedFiles) {
-            Photo photoEntity = new Photo(tripId, currentUser.getId(), null, stored.path(), null);
+            Photo photoEntity = new Photo(tripId, currentUser.getId(), null, targetFolderId, stored.path(), null);
             Photo savedPhoto = photoRepository.save(photoEntity);
             Photo target = savedPhoto != null ? savedPhoto : photoEntity;
             if (target.getCreatedAt() == null) {
                 target.setCreatedAt(LocalDateTime.now());
             }
             Long photoId = target.getId();
-            savedDtos.add(new PhotoViewDto(
+            PhotoViewDto pDto = new PhotoViewDto(
                     photoId,
                     tripId,
                     null,
@@ -821,10 +915,143 @@ public class GroupPostServiceImpl implements GroupPostService {
                     null,
                     target.getCreatedAt(),
                     true
-            ));
+            );
+            pDto.setFolderId(targetFolderId);
+            savedDtos.add(pDto);
         }
 
         return savedDtos;
+    }
+
+    @Override
+    @Transactional
+    public AlbumFolderViewDto createFolder(Long tripId, String currentUserEmail, String name) {
+        User currentUser = getCurrentUser(currentUserEmail);
+        requireActiveMember(tripId, currentUser.getId());
+
+        if (!StringUtils.hasText(name) || name.trim().length() > 50) {
+            throw new BusinessException(msg("community.MSG02"));
+        }
+        String cleanName = name.trim();
+
+        if (albumFolderRepository != null && albumFolderRepository.existsByTripIdAndName(tripId, cleanName)) {
+            throw new BusinessException(msg("album.folder.exists"));
+        }
+
+        AlbumFolder folder = new AlbumFolder(tripId, cleanName, currentUser.getId(), false);
+        if (albumFolderRepository != null) {
+            folder = albumFolderRepository.save(folder);
+        }
+        return new AlbumFolderViewDto(
+                folder.getId(),
+                folder.getTripId(),
+                folder.getName(),
+                folder.getCreatedBy(),
+                currentUser.getFullName(),
+                folder.isDefault(),
+                0,
+                true,
+                true,
+                folder.getCreatedAt()
+        );
+    }
+
+    @Override
+    @Transactional
+    public AlbumFolderViewDto renameFolder(Long tripId, Long folderId, String currentUserEmail, String newName) {
+        User currentUser = getCurrentUser(currentUserEmail);
+        requireActiveMember(tripId, currentUser.getId());
+
+        if (albumFolderRepository == null) {
+            throw new NotFoundException("Album folder repository not available");
+        }
+
+        AlbumFolder folder = albumFolderRepository.findByIdAndTripId(folderId, tripId)
+                .orElseThrow(() -> new NotFoundException(msg("community.MSG01")));
+
+        if (folder.isDefault()) {
+            throw new BusinessException(msg("album.folder.default.cannot_modify"));
+        }
+
+        boolean isOwner = isTripOwner(tripId, currentUser.getId());
+        boolean isCreator = Objects.equals(folder.getCreatedBy(), currentUser.getId());
+        if (!isOwner && !isCreator) {
+            throw new AccessDeniedException(msg("community.MSG07"));
+        }
+
+        if (!StringUtils.hasText(newName) || newName.trim().length() > 50) {
+            throw new BusinessException(msg("community.MSG02"));
+        }
+        String cleanName = newName.trim();
+
+        if (!cleanName.equalsIgnoreCase(folder.getName()) && albumFolderRepository.existsByTripIdAndName(tripId, cleanName)) {
+            throw new BusinessException(msg("album.folder.exists"));
+        }
+
+        folder.setName(cleanName);
+        albumFolderRepository.save(folder);
+
+        long pCount = photoRepository.countByTripIdAndFolderId(tripId, folder.getId());
+        return new AlbumFolderViewDto(
+                folder.getId(),
+                folder.getTripId(),
+                folder.getName(),
+                folder.getCreatedBy(),
+                currentUser.getFullName(),
+                folder.isDefault(),
+                pCount,
+                true,
+                true,
+                folder.getCreatedAt()
+        );
+    }
+
+    @Override
+    @Transactional
+    public void deleteFolder(Long tripId, Long folderId, String currentUserEmail) {
+        User currentUser = getCurrentUser(currentUserEmail);
+        requireActiveMember(tripId, currentUser.getId());
+
+        if (albumFolderRepository == null) {
+            return;
+        }
+
+        AlbumFolder folder = albumFolderRepository.findByIdAndTripId(folderId, tripId)
+                .orElseThrow(() -> new NotFoundException(msg("community.MSG01")));
+
+        if (folder.isDefault()) {
+            throw new BusinessException(msg("album.folder.default.cannot_modify"));
+        }
+
+        boolean isOwner = isTripOwner(tripId, currentUser.getId());
+        boolean isCreator = Objects.equals(folder.getCreatedBy(), currentUser.getId());
+        if (!isOwner && !isCreator) {
+            throw new AccessDeniedException(msg("community.MSG07"));
+        }
+
+        // Migrate all photos in this folder to the default 'Chung' folder (Safe deletion rule)
+        AlbumFolder defaultFolder = getOrCreateDefaultFolder(tripId, currentUser.getId());
+        if (defaultFolder != null && defaultFolder.getId() != null) {
+            photoRepository.movePhotosToFolder(tripId, folderId, defaultFolder.getId());
+        }
+
+        albumFolderRepository.delete(folder);
+    }
+
+    @Transactional
+    public AlbumFolder getOrCreateDefaultFolder(Long tripId, Long userId) {
+        if (albumFolderRepository == null) {
+            return new AlbumFolder(tripId, "Chung", userId, true);
+        }
+        return albumFolderRepository.findByTripIdAndIsDefaultTrue(tripId)
+                .orElseGet(() -> {
+                    AlbumFolder folder = new AlbumFolder(tripId, "Chung", userId, true);
+                    try {
+                        return albumFolderRepository.save(folder);
+                    } catch (Exception e) {
+                        return albumFolderRepository.findByTripIdAndIsDefaultTrue(tripId).orElse(folder);
+                    }
+                });
     }
 
     @Override

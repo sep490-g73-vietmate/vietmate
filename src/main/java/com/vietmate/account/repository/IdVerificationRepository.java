@@ -21,6 +21,6 @@ public interface IdVerificationRepository extends JpaRepository<IdVerification, 
 
     /** Decided requests whose photos were not deleted yet (JOB-05, GBR-17). */
     @Query("select v from IdVerification v where v.status <> com.vietmate.account.entity.VerificationStatus.PENDING"
-            + " and (v.idCardImagePath is not null or v.portraitImagePath is not null)")
+            + " and (v.idCardImagePath is not null or v.idCardBackImagePath is not null or v.portraitImagePath is not null)")
     List<IdVerification> findDecidedWithPhotos();
 }

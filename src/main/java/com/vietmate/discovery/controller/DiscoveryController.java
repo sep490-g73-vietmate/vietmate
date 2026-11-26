@@ -1,6 +1,8 @@
 package com.vietmate.discovery.controller;
 
+import com.vietmate.common.exception.NotFoundException;
 import com.vietmate.discovery.dto.DiscoveryViews;
+import com.vietmate.discovery.service.DiscoveryMessages;
 import com.vietmate.discovery.service.DiscoveryRuleException;
 import com.vietmate.discovery.service.JoinRequestService;
 import com.vietmate.discovery.service.PublicTripService;
@@ -47,12 +49,14 @@ public class DiscoveryController {
                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                            @RequestParam(required = false) TripTravelStyle style,
+                           @RequestParam(required = false) BigDecimal minBudget,
                            @RequestParam(required = false) BigDecimal maxBudget,
+                           @RequestParam(required = false) Double minRating,
                            @RequestParam(required = false, defaultValue = "soon") String sort,
                            @RequestParam(defaultValue = "0") int page,
                            Authentication auth, Model model) {
         Long userId = viewerId(auth);
-        DiscoveryViews.Filter filter = new DiscoveryViews.Filter(q, from, to, style, maxBudget, sort);
+        DiscoveryViews.Filter filter = new DiscoveryViews.Filter(q, from, to, style, minBudget, maxBudget, minRating, sort);
         model.addAttribute("filter", filter);
         model.addAttribute("styles", TripTravelStyle.values());
         try {
@@ -93,8 +97,12 @@ public class DiscoveryController {
     @PostMapping("/discover/{tripId}/favorite")
     public String toggleFavorite(@PathVariable Long tripId, @RequestParam(required = false) String back,
                                  Authentication auth, RedirectAttributes ra) {
-        boolean now = tripService.toggleFavorite(tripId, currentUserService.requireUserId(auth.getName()));
-        ra.addFlashAttribute("successMessage", now ? "Đã thêm vào chuyến đi yêu thích." : "Đã bỏ khỏi chuyến đi yêu thích.");
+        try {
+            boolean now = tripService.toggleFavorite(tripId, currentUserService.requireUserId(auth.getName()));
+            ra.addFlashAttribute("successMessage", now ? DiscoveryMessages.MSG93_FAVOURITE_ADDED : DiscoveryMessages.MSG94_FAVOURITE_REMOVED);
+        } catch (DiscoveryRuleException e) {
+            ra.addFlashAttribute("errorMessage", e.getMessage());   // MSG87: the trip is no longer public
+        }
         return "redirect:" + safeBack(back, "/discover/" + tripId);
     }
 
@@ -103,11 +111,25 @@ public class DiscoveryController {
                        Authentication auth, RedirectAttributes ra) {
         try {
             joinRequestService.send(tripId, currentUserService.requireUserId(auth.getName()), message);
-            ra.addFlashAttribute("successMessage", "Đã gửi yêu cầu tham gia. Trưởng nhóm có 72 giờ để phản hồi.");
+            ra.addFlashAttribute("successMessage", DiscoveryMessages.MSG86_SENT);
         } catch (DiscoveryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
+            // DEF-48: a trip that is no longer public, has started or is full has no detail page (404),
+            // so the refusal is shown on the trip list instead of being lost
+            if (!publicTripVisible(tripId, auth)) {
+                return "redirect:/discover";
+            }
         }
         return "redirect:/discover/" + tripId;
+    }
+
+    private boolean publicTripVisible(Long tripId, Authentication auth) {
+        try {
+            tripService.detail(tripId, viewerId(auth));
+            return true;
+        } catch (NotFoundException e) {
+            return false;
+        }
     }
 
     /** The signed-in user, or null for a guest (UC006 – UC009: guests see public trips without match score). */

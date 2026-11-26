@@ -105,9 +105,23 @@
 
   function status(text) { const el = document.getElementById('share-status'); if (el) el.textContent = text; }
 
+  function geoErrorMessage(err) {
+    // Desktops have no GPS: PERMISSION_DENIED, POSITION_UNAVAILABLE (location services off) and
+    // TIMEOUT (slow Wi-Fi-based fix) all happen far more often than on a phone.
+    if (err.code === err.PERMISSION_DENIED) return 'Trình duyệt chưa được cấp quyền truy cập vị trí.';
+    if (err.code === err.POSITION_UNAVAILABLE) return 'Không xác định được vị trí. Hãy bật dịch vụ định vị của máy tính.';
+    if (err.code === err.TIMEOUT) return 'Lấy vị trí quá lâu, đang thử lại với độ chính xác thấp hơn…';
+    return 'Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí.';
+  }
+
   function startSharing() {
     if (!navigator.geolocation) { status('Trình duyệt không hỗ trợ định vị.'); return; }
     status('Đang lấy vị trí…');
+    watch(true);
+  }
+
+  function watch(highAccuracy) {
+    stopWatch();
     watchId = navigator.geolocation.watchPosition(async pos => {
       if (Date.now() - lastSent < 15000) return;   // at most one update every 15 seconds
       lastSent = Date.now();
@@ -117,8 +131,13 @@
       document.getElementById('share-on').hidden = true;
       document.getElementById('share-off').hidden = false;
       refresh();
-    }, () => status('Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí.'),
-       { enableHighAccuracy: true, maximumAge: 10000 });
+    }, err => {
+      status(geoErrorMessage(err));
+      // A desktop/laptop often has no GPS: a high-accuracy fix can time out even though a
+      // coarser, network-based position is available, so fall back once before giving up.
+      if (highAccuracy && err.code === err.TIMEOUT) { watch(false); return; }
+      stopWatch();
+    }, { enableHighAccuracy: highAccuracy, timeout: 10000, maximumAge: 10000 });
   }
 
   function stopWatch() { if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }

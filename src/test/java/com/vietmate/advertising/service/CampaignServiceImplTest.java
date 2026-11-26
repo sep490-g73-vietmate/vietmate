@@ -91,6 +91,13 @@ class CampaignServiceImplTest {
     }
 
     @Test
+    void aPartnerWaitingForTheDocumentCheckCannotCreateACampaign() {
+        partner.setVerificationStatus(AdEnums.PartnerVerification.PENDING);
+        assertThatThrownBy(() -> service.create(USER, form(30_000, 300_000L), oneBanner())).hasMessage(AdRules.MSG116);
+        verify(campaigns, never()).save(any());
+    }
+
+    @Test
     void budgetsFollowMsg108() {
         assertThatThrownBy(() -> service.create(USER, form(19_999, null), oneBanner())).hasMessage(AdRules.MSG108);
         assertThatThrownBy(() -> service.create(USER, form(30_000, 20_000L), oneBanner())).hasMessage(AdRules.MSG108);

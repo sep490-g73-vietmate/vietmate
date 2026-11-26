@@ -100,11 +100,21 @@
       </form>
 
       <aside class="it-box">
-        <h2 th:text="${trip.title}">Đà Lạt cuối tuần</h2>
-        <p class="it-sub" th:text="${trip.destination}">Đà Lạt</p>
-        <p class="it-sub" th:if="${trip.startDate != null}" th:text="${#temporals.format(trip.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(trip.endDate, 'dd/MM/yyyy')}">01/11 – 03/11</p>
-        <p class="it-sub" th:if="${trip.startDate == null}" th:text="${trip.durationLabel()} + ' · chưa chốt ngày đi'">3 ngày 2 đêm</p>
-        <p class="it-sub"><span class="it-tag" th:text="${trip.published} ? 'Đang công khai' : 'Chưa công khai'">Chưa công khai</span></p>
+        <p class="pv-label">Xem trước thẻ trên trang Khám phá</p>
+        <div class="pv-card">
+          <div class="pv-cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(trip.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${trip.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+            <span class="pv-dest" th:text="'📍 ' + ${trip.destination}">📍 Đà Lạt</span>
+            <span class="pv-slots" id="pvSlots">2 chỗ trống</span>
+          </div>
+          <div class="pv-body">
+            <h3 th:text="${trip.title}">Đà Lạt cuối tuần</h3>
+            <p class="pv-when" id="pvWhen" th:data-days="${trip.durationLabel()}" th:text="${trip.durationLabel()}">3 ngày 2 đêm</p>
+            <p class="pv-money" id="pvMoney">Ngân sách linh hoạt</p>
+            <div class="pv-chips" id="pvChips"></div>
+          </div>
+        </div>
+        <p class="it-sub" style="margin-top: 12px;"><span class="it-tag" th:text="${trip.published} ? 'Đang công khai' : 'Chưa công khai'">Chưa công khai</span></p>
         <p class="it-note">Khi hết chỗ, chuyến đi tự rời khỏi danh sách công khai. Yêu cầu tham gia được chủ chuyến duyệt ở trang yêu cầu.</p>
         <a class="it-link" th:if="${trip.published}" th:href="@{/trips/{id}/join-requests(id=${trip.id})}">Xem yêu cầu tham gia</a>
       </aside>
@@ -113,5 +123,48 @@
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
+<style>
+  .pv-label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--vm-text-3); margin: 0 0 10px; }
+  .pv-card { border: 1px solid var(--vm-border); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 12px 28px -18px rgba(15, 23, 42, .45); }
+  .pv-cover { height: 120px; position: relative; display: flex; align-items: flex-end; justify-content: space-between; padding: 12px; }
+  .pv-dest, .pv-slots { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .pv-dest { background: rgba(255, 255, 255, .92); color: #0f172a; }
+  .pv-slots { background: #ff7a59; color: #fff; }
+  .pv-body { padding: 14px 16px 16px; }
+  .pv-body h3 { margin: 0 0 4px; font-size: 17px; overflow-wrap: anywhere; }
+  .pv-when { margin: 0; color: var(--vm-text-3); font-size: 13px; }
+  .pv-money { margin: 8px 0 10px; font-weight: 700; color: var(--vm-primary-dark); }
+  .pv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pv-chips span { font-size: 12px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); padding: 3px 10px; border-radius: 999px; }
+</style>
+<script>
+  // Live preview of the public card while the owner fills the criteria (display only, the server checks everything).
+  (function () {
+    var f = function (id) { return document.getElementById(id); };
+    var money = function (v) { return Number(v).toLocaleString('vi-VN'); };
+    var dateText = function (iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; };
+    function render() {
+      var slots = f('openSlots').value;
+      f('pvSlots').textContent = slots ? slots + ' chỗ trống' : 'Chưa nhập số chỗ';
+      var when = f('pvWhen'), days = when.dataset.days;
+      when.textContent = f('startDate').value ? 'Khởi hành ' + dateText(f('startDate').value) + ' · ' + days : days + ' · chưa chốt ngày đi';
+      var lo = f('minBudget').value, hi = f('maxBudget').value;
+      f('pvMoney').textContent = lo && hi ? money(lo) + ' – ' + money(hi) + ' đ / người'
+        : hi ? 'Đến ' + money(hi) + ' đ / người' : lo ? 'Từ ' + money(lo) + ' đ / người' : 'Ngân sách linh hoạt';
+      var chips = [];
+      var g = f('gender'); if (g.value && g.value !== 'ANY') chips.push(g.options[g.selectedIndex].text);
+      var a1 = f('minAge').value, a2 = f('maxAge').value;
+      if (a1 || a2) chips.push((a1 || '?') + ' – ' + (a2 || '?') + ' tuổi');
+      var st = f('travelStyle'); if (st.value) chips.push(st.options[st.selectedIndex].text);
+      f('interests').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3)
+        .forEach(function (s) { chips.push('#' + s); });
+      var box = f('pvChips'); box.textContent = '';
+      chips.forEach(function (c) { var s = document.createElement('span'); s.textContent = c; box.appendChild(s); });
+    }
+    ['openSlots', 'startDate', 'minBudget', 'maxBudget', 'gender', 'minAge', 'maxAge', 'travelStyle', 'interests']
+      .forEach(function (id) { var el = f(id); if (el) { el.addEventListener('input', render); el.addEventListener('change', render); } });
+    render();
+  })();
+</script>
 </body>
 </html>

@@ -20,6 +20,9 @@ public class IdVerification {
     @Column(name = "id_card_image_path", length = 255)
     private String idCardImagePath;
 
+    @Column(name = "id_card_back_image_path", length = 255)
+    private String idCardBackImagePath;
+
     @Column(name = "portrait_image_path", length = 255)
     private String portraitImagePath;
 
@@ -59,6 +62,8 @@ public class IdVerification {
     public void setUserId(Long userId) { this.userId = userId; }
     public String getIdCardImagePath() { return idCardImagePath; }
     public void setIdCardImagePath(String idCardImagePath) { this.idCardImagePath = idCardImagePath; }
+    public String getIdCardBackImagePath() { return idCardBackImagePath; }
+    public void setIdCardBackImagePath(String idCardBackImagePath) { this.idCardBackImagePath = idCardBackImagePath; }
     public String getPortraitImagePath() { return portraitImagePath; }
     public void setPortraitImagePath(String portraitImagePath) { this.portraitImagePath = portraitImagePath; }
     public VerificationStatus getStatus() { return status; }

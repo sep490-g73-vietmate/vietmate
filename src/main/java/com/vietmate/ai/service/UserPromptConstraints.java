@@ -69,7 +69,7 @@ public record UserPromptConstraints(
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern SPECIFIC_DAY_PATTERN = Pattern.compile(
-            "ngày\\s*(?:thứ\\s*)?(\\d{1,2})",
+            "ngày\\s*(?:thứ\\s*)?(\\d{1,2})(?!\\d|\\s*(?:h|giờ|:))",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Pattern SKIP_MORNING = Pattern.compile(
@@ -105,10 +105,13 @@ public record UserPromptConstraints(
 
         LocalTime earliest = null;
         Integer startDay = null;
+        boolean startAllDays = allDays;
+        String startClause = null;
         Matcher mStart = START_TIME_CUE.matcher(text);
         if (mStart.find()) {
             earliest = toLocalTime(mStart.group(1), mStart.group(2), mStart.group(3), false);
             startDay = detectNearbyDayNumber(text, mStart.start());
+            startClause = mStart.group();
         } else {
             Matcher mBefore = TIME_BEFORE_START_VERB.matcher(text);
             if (mBefore.find()) {
@@ -117,7 +120,14 @@ public record UserPromptConstraints(
                 String mer = mBefore.group(1) != null ? mBefore.group(3) : mBefore.group(6);
                 earliest = toLocalTime(h, min, mer, false);
                 startDay = detectNearbyDayNumber(text, mBefore.start());
+                startClause = mBefore.group();
             }
+        }
+        // "10 giờ mới bắt đầu" without a day means every day; an arrival time ("hạ cánh 13h") only Day 1.
+        if (earliest != null && startDay == null && !startAllDays
+                && !ARRIVAL_CUE.matcher(startClause == null ? "" : startClause).find()
+                && !text.toLowerCase(Locale.ROOT).contains("ngày đầu")) {
+            startAllDays = true;
         }
         if (earliest == null) {
             if (ONLY_EVENING.matcher(text).find()) {
@@ -160,7 +170,7 @@ public record UserPromptConstraints(
 
         return new UserPromptConstraints(
                 earliest,
-                allDays,
+                allDays || startAllDays,
                 startDay,
                 latest,
                 endAllDays,

@@ -55,7 +55,7 @@ public class AiModelClient {
     public static final String OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions";
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
-    public static final int DEFAULT_TIMEOUT_SECONDS = 65;
+    public static final int DEFAULT_TIMEOUT_SECONDS = 180;
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -82,7 +82,7 @@ public class AiModelClient {
             @Value("${vietmate.ai.service-key:}") String serviceKey,
             @Value("${vietmate.ai.ollama-url:}") String ollamaUrl,
             @Value("${vietmate.ai.ollama-model:vietmate-itinerary}") String ollamaModel,
-            @Value("${vietmate.ai.timeout-seconds:65}") int timeoutSeconds) {
+            @Value("${vietmate.ai.timeout-seconds:180}") int timeoutSeconds) {
         this(buildDefaultRestClient(timeoutSeconds),
                 buildOllamaRestClientForConfig(openRouterApiKey, geminiApiKey, timeoutSeconds),
                 openRouterApiKey, openRouterModel,
@@ -230,7 +230,7 @@ public class AiModelClient {
                 ? selectPromptCandidates(candidates, days)
                 : selectPromptCandidates(candidates, Math.min(5, days + 1));
         int maxPredict = maxPredictForDays(days);
-        int numCtx = days <= 1 ? 2048 : (days <= 3 ? 2560 : 3584);
+        int numCtx = numCtxForDays(days);
 
         long t0 = System.currentTimeMillis();
         String userPrompt = AiPromptBuilder.buildUserPrompt(requestText, days, budgetVnd, promptCandidates);
@@ -249,7 +249,7 @@ public class AiModelClient {
 
         AiItineraryPlan bestPlan = firstPlan;
         long elapsedFirstMs = System.currentTimeMillis() - t0;
-        if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 650L)) {
+        if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 400L)) {
             log.info("AI itinerary first pass ({} ms) had {} critical validation issue(s): {}; running 1 self-repair round",
                     elapsedFirstMs, firstErrors.size(), firstErrors);
             String repairPrompt = AiPromptBuilder.buildRepairPrompt(firstErrors);
@@ -493,9 +493,19 @@ public class AiModelClient {
         return false;
     }
 
+    /**
+     * Output token budget for the fine-tuned model. A full day of the trained JSON format takes
+     * about 450 tokens; the old budget (260 + 220 per day) cut 3-day plans in the middle of the JSON,
+     * so every Ollama answer was dropped and the fallback planner ran instead.
+     */
     static int maxPredictForDays(int days) {
         int d = Math.max(1, days);
-        return Math.min(1350, 260 + d * 220);
+        return Math.min(5000, 400 + d * 480);
+    }
+
+    /** Context window: prompt (about 1,500 – 2,000 tokens with the trimmed candidate list) plus the output budget. */
+    static int numCtxForDays(int days) {
+        return Math.min(8192, 2048 + maxPredictForDays(days));
     }
 
     /**
@@ -680,6 +690,10 @@ public class AiModelClient {
                                     chunkCounter[0]++;
                                 }
                                 if (Boolean.TRUE.equals(frame.get("done"))) {
+                                    if ("length".equals(frame.get("done_reason"))) {
+                                        log.warn("Ollama stopped at num_predict={} before the JSON was complete",
+                                                effectivePredict);
+                                    }
                                     break;
                                 }
                                 // The read timeout only limits the gap between two chunks of a stream,

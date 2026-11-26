@@ -106,7 +106,7 @@
 
             <!-- Add to itinerary panel (UC031 / SCR-14) -->
             <details class="pl-add" th:if="${editableTrips != null and !#lists.isEmpty(editableTrips)}">
-              <summary>+ Thêm vào lịch trình</summary>
+              <summary class="vm-add">Thêm vào lịch trình</summary>
               <form class="pl-add__grid" th:action="@{/places/add-to-itinerary}" method="post">
                 <input type="hidden" name="placeId" th:value="${p.placeId}">
                 <input type="hidden" name="placeName" th:value="${p.name}">

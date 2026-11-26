@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!-- UC048 print page (Save as PDF) and UC049 view-only link: only the plan, nothing to edit. Owner: Bắc. -->
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/main :: head(${it.title})}"></head>
 <body>
+<header th:if="${recommendedTripId != null}" th:replace="~{layout/main :: header('recommended')}"></header>
 <style th:replace="~{itinerary/fragments/style :: style}"></style>
 <style>
   .it-print { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -16,7 +17,16 @@
 <main class="it-print">
   <div class="it-noprint it-tools" style="margin-bottom: 16px;">
     <button class="vm-btn vm-btn--primary vm-btn--sm" type="button" th:if="${printable}" onclick="window.print()">Lưu thành PDF</button>
-    <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/}">VietMate</a>
+    <th:block th:if="${recommendedTripId != null}">
+      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/recommended-trips}">← Chuyến đi đề xuất</a>
+      <form th:action="@{/recommended-trips/{id}/copy(id=${recommendedTripId})}" method="post" style="display:inline;" sec:authorize="isAuthenticated()">
+        <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">📋 Sao chép về lịch trình của tôi</button>
+      </form>
+      <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/sign-in}" sec:authorize="!isAuthenticated()">Đăng nhập để sao chép lịch trình này</a>
+      <a class="vm-btn vm-btn--ghost vm-btn--sm" th:if="${canReport}" th:href="@{/reports/new(type='TRIP',id=${recommendedTripId})}"
+         title="Báo cáo chuyến đi đề xuất vi phạm">⚑ Báo cáo</a>
+    </th:block>
+    <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/}" th:if="${recommendedTripId == null}">VietMate</a>
   </div>
   <h1 th:text="${it.title}">Đà Lạt cuối tuần</h1>
   <p class="it-sub" th:text="${it.destination} + ' · ' + (${it.hasDates()} ? ${#temporals.format(it.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')} : ${it.durationLabel()})">Đà Lạt</p>

@@ -31,7 +31,7 @@ class AdvertisingPagesTest {
     void everyAdminPageRenders() throws Exception {
         for (String page : new String[] {"/admin/advertising/banners", "/admin/advertising/top-ups", "/admin/advertising/campaigns",
                 "/admin/advertising/partners", "/admin/advertising/disputes", "/admin/advertising/prices", "/admin/revenue",
-                "/admin/revenue?months=12", "/admin/analytics", "/admin?days=90"}) {
+                "/admin/revenue?months=12", "/admin/analytics", "/admin?days=90", "/admin/advertising/partners/1"}) {
             mockMvc.perform(get(page).with(admin())).andExpect(status().isOk());
         }
     }
@@ -58,11 +58,14 @@ class AdvertisingPagesTest {
 
     @Test
     void aTravelerAndAGuestCannotOpenThem() throws Exception {
-        for (String page : new String[] {"/admin/revenue", "/admin/revenue/export.csv", "/admin/advertising/banners", "/admin/advertising/top-ups"}) {
+        for (String page : new String[] {"/admin/revenue", "/admin/revenue/export.csv", "/admin/advertising/banners", "/admin/advertising/top-ups",
+                "/admin/advertising/partners/1/licence"}) {
             mockMvc.perform(get(page).with(user("a@b.vn").roles("TRAVELER"))).andExpect(status().isForbidden());
             mockMvc.perform(get(page)).andExpect(status().is3xxRedirection());
         }
         mockMvc.perform(post("/admin/advertising/banners/1/approve").with(user("a@b.vn").roles("TRAVELER")).with(csrf()))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/advertising/partners/1/approve").with(user("a@b.vn").roles("TRAVELER")).with(csrf()))
                 .andExpect(status().isForbidden());
     }
 

@@ -69,27 +69,35 @@ public class PartnerAdsController {
     }
 
     @PostMapping("/partner-profile")
-    public String saveProfile(@Valid @ModelAttribute("form") PartnerForm form, BindingResult result, Authentication auth,
+    public String saveProfile(@Valid @ModelAttribute("form") PartnerForm form, BindingResult result,
+                              @RequestParam(value = "licence", required = false) MultipartFile licence, Authentication auth,
                               Model model, RedirectAttributes ra) {
         Long userId = userId(auth);
         if (result.hasErrors()) {
             return profilePage(userId, model);
         }
         boolean isNew = partners.partnerOf(userId).isEmpty();
+        boolean resubmitted = false;
         try {
             if (isNew) {
-                partners.register(userId, form);
+                partners.register(userId, form, licence);
             } else {
-                partners.update(userId, form);
+                resubmitted = partners.update(userId, form, licence);
             }
         } catch (AdRuleException e) {
             model.addAttribute("errorMessage", e.getMessage());
             return profilePage(userId, model);
         }
         ra.addFlashAttribute("successMessage", isNew
-                ? "Đăng ký đối tác thành công. Hãy nạp tiền vào ví rồi tạo chiến dịch đầu tiên."
+                ? "Đã gửi hồ sơ đối tác. Quản trị viên sẽ kiểm tra mã số thuế và giấy phép kinh doanh; sau khi được duyệt bạn nạp tiền và tạo chiến dịch."
+                : resubmitted ? "Đã lưu hồ sơ. Giấy tờ thay đổi nên hồ sơ được gửi lại cho quản trị viên duyệt; chiến dịch đang chạy vẫn tiếp tục."
                 : "Đã lưu hồ sơ đối tác.");
-        return isNew ? "redirect:/wallet" : "redirect:/partner-profile";
+        return "redirect:/partner-profile";
+    }
+
+    @GetMapping("/partner-profile/licence")
+    public ResponseEntity<Resource> licence(Authentication auth) {
+        return AdvertisingAdminController.file(partners.licence(userId(auth)));
     }
 
     private String profilePage(Long userId, Model model) {
@@ -97,6 +105,7 @@ public class PartnerAdsController {
         model.addAttribute("canRegister", partners.canRegister(userId));
         model.addAttribute("types", AdEnums.BusinessType.values());
         model.addAttribute("msg113", AdRules.MSG113);
+        model.addAttribute("msg116", AdRules.MSG116);
         return "advertising/partner-profile";
     }
 

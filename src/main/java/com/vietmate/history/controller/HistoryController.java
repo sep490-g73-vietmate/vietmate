@@ -3,6 +3,8 @@ package com.vietmate.history.controller;
 import com.vietmate.common.exception.BusinessException;
 import com.vietmate.history.dto.*;
 import com.vietmate.history.service.HistoryService;
+import com.vietmate.itinerary.service.TripPublishService;
+import com.vietmate.member.service.CurrentUserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
@@ -32,11 +34,16 @@ public class HistoryController {
 
     private final HistoryService historyService;
     private final MessageSource messageSource;
+    private final TripPublishService tripPublishService;
+    private final CurrentUserService currentUserService;
 
     @Autowired
     public HistoryController(HistoryService historyService,
-            @Autowired(required = false) MessageSource messageSource) {
+            @Autowired(required = false) MessageSource messageSource,
+            TripPublishService tripPublishService, CurrentUserService currentUserService) {
         this.historyService = historyService;
+        this.tripPublishService = tripPublishService;
+        this.currentUserService = currentUserService;
         this.messageSource = messageSource;
     }
 
@@ -150,6 +157,39 @@ public class HistoryController {
         model.addAttribute("recommendedTrips", recommendedTrips);
         model.addAttribute("totalCount", recommendedTrips.size());
         return "history/recommended-trips";
+    }
+
+    /** UC117: anyone (also a Guest) reads the itinerary of a visible recommended trip; no expenses, members or contacts. */
+    @GetMapping("/recommended-trips/{tripId}")
+    public String recommendedTrip(@PathVariable Long tripId, Model model, Principal principal, RedirectAttributes ra) {
+        if (!historyService.isRecommendedVisible(tripId)) {
+            ra.addFlashAttribute("errorMessage", "Chuyến đi đề xuất này không còn được chia sẻ.");
+            return "redirect:/recommended-trips";
+        }
+        model.addAttribute("it", tripPublishService.viewRecommended(tripId));
+        model.addAttribute("recommendedTripId", tripId);
+        // UC025: a signed-in user other than the person who shared it may report the recommended trip
+        Long viewerId = principal == null ? null : currentUserService.requireUserId(principal.getName());
+        Long sharedBy = historyService.getRecommendedTrips().stream()
+                .filter(r -> tripId.equals(r.getTripId())).map(RecommendedTripDto::getSharedBy).findFirst().orElse(null);
+        model.addAttribute("canReport", viewerId != null && !viewerId.equals(sharedBy));
+        model.addAttribute("printable", false);
+        return "itinerary/itinerary-shared";
+    }
+
+    /** UC050 from a recommended trip: a signed-in user copies it into a new draft itinerary of their own. */
+    @PostMapping("/recommended-trips/{tripId}/copy")
+    public String copyRecommendedTrip(@PathVariable Long tripId, Principal principal, RedirectAttributes ra) {
+        if (principal == null) {
+            return "redirect:/sign-in";
+        }
+        if (!historyService.isRecommendedVisible(tripId)) {
+            ra.addFlashAttribute("errorMessage", "Chuyến đi đề xuất này không còn được chia sẻ.");
+            return "redirect:/recommended-trips";
+        }
+        Long copyId = tripPublishService.copyRecommended(tripId, currentUserService.requireUserId(principal.getName()));
+        ra.addFlashAttribute("successMessage", "Đã sao chép vào lịch trình của bạn. Hãy sửa lại cho hợp với nhóm mình.");
+        return "redirect:/itineraries/" + copyId;
     }
 
     /**

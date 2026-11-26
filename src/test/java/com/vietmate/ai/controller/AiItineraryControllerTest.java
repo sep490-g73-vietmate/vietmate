@@ -237,6 +237,7 @@ class AiItineraryControllerTest {
         ctx.setVariable("feasibility", report);
         String html = engine.process(
                 "<div th:replace=\"~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}\"></div>", ctx);
+        // The page button is hidden while the panel is shown, so the panel carries its own re-check button
         assertThat(html).contains("feasibility-panel").contains("95").contains("/itineraries/10/feasibility/check");
     }
 
@@ -359,7 +360,7 @@ class AiItineraryControllerTest {
                     .contains("Mở trong Google Maps")
                     .contains("Hồ Xuân Hương")
                     .contains("Xe khách")
-                    .contains("+ Thêm địa điểm")
+                    .contains("class=\"vm-add\">Thêm địa điểm</summary>")
                     .contains("Mở khóa")
                     .contains("Tạo lại toàn bộ các ngày")
                     .contains("/itineraries/10/feasibility/check")
@@ -375,7 +376,7 @@ class AiItineraryControllerTest {
             assertThat(memberHtml)
                     .contains("Chỉ chủ chuyến được sửa lịch trình")
                     .contains("Mở trong Google Maps")
-                    .doesNotContain("+ Thêm địa điểm");
+                    .doesNotContain("class=\"vm-add\">Thêm địa điểm</summary>");
 
             // 2. Render /itineraries/{id}/route
             var rStop1 = new com.vietmate.place.dto.TripRouteView.Stop(1, 1, "Hồ Xuân Hương", "Đà Lạt", 11.9416, 108.4383,

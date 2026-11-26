@@ -81,6 +81,9 @@ public class WalletServiceImpl implements WalletService {
         if (!p.isActive()) {
             throw new AdRuleException(AdRules.MSG109);
         }
+        if (!p.isApproved()) {
+            throw new AdRuleException(AdRules.MSG116);
+        }
         if (amount == null || amount.compareTo(AdRules.MIN_TOP_UP) < 0) {
             throw new AdRuleException(AdRules.MSG106);
         }

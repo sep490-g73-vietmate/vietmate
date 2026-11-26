@@ -6,6 +6,7 @@ import com.vietmate.ai.dto.PlaceChoiceOption;
 import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
+import com.vietmate.ai.service.AiCoinPricing;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiRuleException;
 import com.vietmate.ai.service.FeasibilityService;
@@ -94,7 +95,8 @@ public class AiItineraryController {
                 } catch (AiRuleException | ItineraryRuleException e) {
                     model.addAttribute("errorMessage", e.getMessage());
                 } catch (Exception e) {
-                    model.addAttribute("errorMessage", "Không thể tạo lịch trình bằng AI lúc này: " + e.getMessage());
+                    org.slf4j.LoggerFactory.getLogger(AiItineraryController.class).warn("AI itinerary failed", e);
+                    model.addAttribute("errorMessage", "Chưa tạo được lịch trình bằng AI lúc này. Vui lòng thử lại sau ít phút, Xu AI của bạn chưa bị trừ.");
                 }
             }
         }
@@ -110,14 +112,18 @@ public class AiItineraryController {
         if (form.getDestination() == null || form.getDestination().isBlank()) {
             return "Vui lòng nhập điểm đến.";
         }
-        if (form.getStartDate() == null) {
-            return "Vui lòng chọn ngày đi.";
+        // DR-08: the number of days is required, the start date is optional (fixed when the trip is published).
+        int days = form.days();
+        if (days < 1 || days > AiCoinPricing.MAX_AI_DAYS) {
+            return "Tạo bằng AI hỗ trợ chuyến từ 1 đến " + AiCoinPricing.MAX_AI_DAYS + " ngày.";
         }
-        if (form.getEndDate() == null) {
-            return "Vui lòng chọn ngày về.";
+        int nights = form.nights();
+        if (nights != days && nights != days - 1) {
+            return "Số đêm phải bằng số ngày hoặc ít hơn một (ví dụ 3 ngày 2 đêm).";
         }
-        if (form.getEndDate().isBefore(form.getStartDate())) {
-            return "Ngày về không được trước ngày đi.";
+        if (form.getBudgetMinPerPerson() != null && form.getBudgetPerPerson() != null
+                && form.getBudgetPerPerson().compareTo(form.getBudgetMinPerPerson()) < 0) {
+            return "Ngân sách mỗi người: mức \"đến\" không được nhỏ hơn mức \"từ\".";
         }
         if (form.getPartySize() == null || form.getPartySize() < 1 || form.getPartySize() > 50) {
             return "Số người đi phải từ 1 đến 50.";

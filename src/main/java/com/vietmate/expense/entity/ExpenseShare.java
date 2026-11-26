@@ -56,4 +56,5 @@ public class ExpenseShare {
     void setExpense(Expense expense) { this.expense = expense; }
     public Long getUserId() { return userId; }
     public BigDecimal getShareAmount() { return shareAmount; }
+    void setShareAmount(BigDecimal shareAmount) { this.shareAmount = shareAmount; }
 }

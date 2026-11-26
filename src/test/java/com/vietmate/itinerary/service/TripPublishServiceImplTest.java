@@ -231,4 +231,23 @@ class TripPublishServiceImplTest {
 
         assertThatThrownBy(() -> service.copy(TRIP, OTHER)).isInstanceOf(AccessDeniedException.class);
     }
+
+    @Test
+    void aRecommendedTripIsCopiedByAStrangerWithoutTheMemberCheck() {
+        // UC050 from a recommended trip (UC117): the history module checked the trip is a visible recommended trip
+        Trip source = trip(LocalDate.now().minusDays(10));
+        source.addDay(new ItineraryDay(1, source.getStartDate()));
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(source));
+        when(tripRepository.save(any(Trip.class))).thenAnswer(i -> {
+            Trip saved = i.getArgument(0);
+            saved.setId(98L);
+            return saved;
+        });
+
+        Long id = service.copyRecommended(TRIP, OTHER);
+
+        assertThat(id).isEqualTo(98L);
+        verify(permissionService).addOwner(98L, OTHER);
+        verify(permissionService, never()).isActiveMember(TRIP, OTHER);
+    }
 }

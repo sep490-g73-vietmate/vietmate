@@ -22,7 +22,8 @@ import java.util.regex.Pattern;
  * <p>
  * ERROR (-15): TIME_OVERLAP, TRAVEL_TIME (gap shorter than the travel time), OPENING_HOURS, PLACE_CLOSED, OVER_BUDGET.<br>
  * WARNING (-5): CUSTOM_PLACE, PACE_DENSITY (more than 4 / 5 / 6 activities a day without meals and rest for a
- * relaxed / balanced / adventurous pace), MISSING_MEALS (fewer than 2 meals a day).<br>
+ * relaxed / balanced / adventurous pace), MISSING_MEALS (fewer than 2 meals a day), REPEATED_PLACE (a sight
+ * twice in the trip or a restaurant 3 times).<br>
  * INFO (no points): MAPS_UNAVAILABLE (MSG72) on each activity whose travel time or opening hours could not be checked.
  * Overlaps, budget and pace are always checked, also without map data.
  */
@@ -40,6 +41,8 @@ public final class FeasibilityRules {
     public static final String CUSTOM_PLACE = "CUSTOM_PLACE";
     public static final String PACE_DENSITY = "PACE_DENSITY";
     public static final String MISSING_MEALS = "MISSING_MEALS";
+    /** WARNING: the same sight twice in the trip, or the same restaurant 3 times or more. */
+    public static final String REPEATED_PLACE = "REPEATED_PLACE";
     public static final String MAPS_UNAVAILABLE = "MAPS_UNAVAILABLE";
 
     public static final int ERROR_POINTS = 15;
@@ -102,6 +105,8 @@ public final class FeasibilityRules {
         BigDecimal total = BigDecimal.ZERO;
         int maxSights = maxActivitiesPerDay(plan.pace());
         boolean checkedWithMaps = true;
+        java.util.Set<String> sightsSeen = new java.util.HashSet<>();
+        java.util.Map<String, Integer> mealsSeen = new java.util.HashMap<>();
 
         for (Day day : plan.days()) {
             if (day.stops().isEmpty()) {
@@ -121,6 +126,14 @@ public final class FeasibilityRules {
                     meals++;
                 } else if (s.kind() != StopKind.REST) {
                     sights++;
+                }
+                String key = PlanQualityGuard.plain(s.name());
+                if (!key.isEmpty() && s.kind() == StopKind.SIGHT && !sightsSeen.add(key)) {
+                    issues.add(issue(WARNING, REPEATED_PLACE, n, s, "\"" + s.name()
+                            + "\" đã có trong lịch trình ở ngày trước, nên đổi sang điểm khác."));
+                } else if (!key.isEmpty() && s.kind() == StopKind.MEAL && mealsSeen.merge(key, 1, Integer::sum) == 3) {
+                    issues.add(issue(WARNING, REPEATED_PLACE, n, s, "Quán \"" + s.name()
+                            + "\" lặp lại lần thứ 3 trong chuyến, nên đổi sang quán khác."));
                 }
 
                 boolean noteMaps = false;

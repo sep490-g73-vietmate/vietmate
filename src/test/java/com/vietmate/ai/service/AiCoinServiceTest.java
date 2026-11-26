@@ -26,7 +26,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.jdbc.core.JdbcTemplate;
+import com.vietmate.ai.repository.AiCoinRewardQuery;
+import com.vietmate.member.service.TripPermissionService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -56,7 +57,8 @@ class AiCoinServiceTest {
     @Mock TripRepository tripRepository;
     @Mock FeasibilityCheckRepository checkRepository;
     @Mock PlaceRepository placeRepository;
-    @Mock JdbcTemplate jdbc;
+    @Mock AiCoinRewardQuery rewardQuery;
+    @Mock TripPermissionService permissionService;
 
     private AiCoinServiceImpl coinService;
 
@@ -64,7 +66,7 @@ class AiCoinServiceTest {
     void setUp() {
         coinService = new AiCoinServiceImpl(
                 walletRepository, txRepository, ratingRepository, placeReviewRepository,
-                tripRepository, checkRepository, placeRepository, jdbc);
+                tripRepository, checkRepository, placeRepository, rewardQuery, permissionService);
     }
 
     @Test
@@ -96,8 +98,7 @@ class AiCoinServiceTest {
         assertThat(stored.get().getLifetimeSpent()).isEqualTo(10);
 
         // 3. Account identity verification succeeds -> automatically credits +30 Xu (REWARD_ID_VERIFY) once!
-        when(jdbc.queryForObject(contains("FROM users WHERE id = ? AND is_verified = TRUE"), eq(Integer.class), eq(USER_ID)))
-                .thenReturn(1);
+        when(rewardQuery.isAccountVerified(USER_ID)).thenReturn(true);
         int afterVerified = coinService.getBalance(USER_ID);
         assertThat(afterVerified).isEqualTo(35);
         assertThat(stored.get().getLifetimeEarned()).isEqualTo(45);
@@ -167,6 +168,7 @@ class AiCoinServiceTest {
         aiCheck.setTriggerType(FeasibilityTriggerType.AI_GENERATE);
         lenient().when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID))
                 .thenReturn(Optional.of(aiCheck));
+        when(checkRepository.existsByTripIdAndTriggerTypeIn(eq(TRIP_ID), any())).thenReturn(true);
 
         AiWallet wallet = new AiWallet();
         wallet.setId(1L);
@@ -268,10 +270,10 @@ class AiCoinServiceTest {
         wallet.setLifetimeEarned(30);
         when(walletRepository.findByUserIdForUpdate(USER_ID)).thenReturn(Optional.of(wallet));
 
-        when(jdbc.queryForList(contains("FROM companion_reviews"), eq(USER_ID)))
-                .thenReturn(List.of(Map.of("id", 11L, "trip_id", TRIP_ID)));
-        when(jdbc.queryForList(contains("FROM recommended_trips"), eq(USER_ID)))
-                .thenReturn(List.of(Map.of("trip_id", TRIP_ID, "title", "Hà Giang mùa hoa", "day_count", 3)));
+        when(rewardQuery.companionRatingsOnCompletedTrips(USER_ID))
+                .thenReturn(List.of(new AiCoinRewardQuery.CompanionRating(11L, TRIP_ID)));
+        when(rewardQuery.sharedCompletedTrips(USER_ID))
+                .thenReturn(List.of(new AiCoinRewardQuery.SharedTrip(TRIP_ID, "Hà Giang mùa hoa", 3)));
 
         FeasibilityCheck goodCheck = new FeasibilityCheck();
         goodCheck.setScore((byte) 90);
@@ -281,5 +283,38 @@ class AiCoinServiceTest {
         int claimed = coinService.claimPendingCommunityRewards(USER_ID);
         assertThat(claimed).isEqualTo(20); // +5 companion + 15 share trip
         assertThat(wallet.getBalance()).isEqualTo(30);
+    }
+
+    @Test
+    void walletPreviewShowsExactlyTheRewardsThatClaimingCredits() {
+        AiWallet wallet = new AiWallet();
+        wallet.setId(1L);
+        wallet.setUserId(USER_ID);
+        wallet.setBalance(10);
+        wallet.setLifetimeEarned(30);
+        lenient().when(walletRepository.findByUserId(USER_ID)).thenReturn(Optional.of(wallet));
+        when(walletRepository.findByUserIdForUpdate(USER_ID)).thenReturn(Optional.of(wallet));
+
+        // Two ratings on trip 88 (5 + 5), a shared 3-day trip 88 scored 90 (+15),
+        // a shared trip 89 whose latest check scored 60 (no reward) and a 1-day shared trip 90 (no reward).
+        when(rewardQuery.companionRatingsOnCompletedTrips(USER_ID)).thenReturn(List.of(
+                new AiCoinRewardQuery.CompanionRating(11L, TRIP_ID), new AiCoinRewardQuery.CompanionRating(12L, TRIP_ID)));
+        when(rewardQuery.sharedCompletedTrips(USER_ID)).thenReturn(List.of(
+                new AiCoinRewardQuery.SharedTrip(TRIP_ID, "Hà Giang mùa hoa", 3),
+                new AiCoinRewardQuery.SharedTrip(89L, "Sapa", 3),
+                new AiCoinRewardQuery.SharedTrip(90L, "Hội An trong ngày", 1)));
+        FeasibilityCheck good = new FeasibilityCheck();
+        good.setScore((byte) 90);
+        FeasibilityCheck weak = new FeasibilityCheck();
+        weak.setScore((byte) 60);
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(TRIP_ID)).thenReturn(Optional.of(good));
+        when(checkRepository.findTopByTripIdOrderByCreatedAtDescIdDesc(89L)).thenReturn(Optional.of(weak));
+
+        int preview = coinService.walletSummary(USER_ID).claimableCommunityCoins();
+        int claimed = coinService.claimPendingCommunityRewards(USER_ID);
+
+        assertThat(preview).isEqualTo(25);
+        assertThat(claimed).isEqualTo(preview);
+        assertThat(wallet.getBalance()).isEqualTo(35);
     }
 }

@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/** UC145 – UC149, UC152, UC154 (BR-26 – BR-28, BR-32). */
+/** UC145 – UC149, UC152, UC154 – UC156 (BR-26 – BR-28, BR-32, BR-34). */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class AdvertisingAdminServiceImplTest {
@@ -69,6 +69,28 @@ class AdvertisingAdminServiceImplTest {
         when(partners.findById(1L)).thenReturn(Optional.of(partner));
         when(ledger.lock(1L)).thenReturn(partner);
         when(campaigns.findById(5L)).thenReturn(Optional.of(campaign));
+    }
+
+    @Test
+    void approvingAPartnerOpensTopUpsAndCampaigns() {
+        partner.setVerificationStatus(AdEnums.PartnerVerification.PENDING);
+        service.approvePartner(ADMIN, 1L);
+        assertThat(partner.isApproved()).isTrue();
+        assertThat(partner.getReviewedBy()).isEqualTo(ADMIN);
+        assertThat(partner.getReviewedAt()).isNotNull();
+        verify(notifications).notify(eq(3L), any(), anyString(), anyString(), eq("/wallet"));
+        assertThatThrownBy(() -> service.approvePartner(ADMIN, 1L)).isInstanceOf(AdRuleException.class);
+    }
+
+    @Test
+    void rejectingAPartnerNeedsAReason() {
+        partner.setVerificationStatus(AdEnums.PartnerVerification.PENDING);
+        assertThatThrownBy(() -> service.rejectPartner(ADMIN, 1L, " ")).isInstanceOf(AdRuleException.class);
+        service.rejectPartner(ADMIN, 1L, "Giấy phép không khớp tên doanh nghiệp");
+        assertThat(partner.getVerificationStatus()).isEqualTo(AdEnums.PartnerVerification.REJECTED);
+        assertThat(partner.getRejectReason()).isEqualTo("Giấy phép không khớp tên doanh nghiệp");
+        verify(notifications).notify(eq(3L), any(), anyString(), anyString(), eq("/partner-profile"));
+        assertThatThrownBy(() -> service.rejectPartner(ADMIN, 1L, "x")).isInstanceOf(AdRuleException.class);
     }
 
     @Test

@@ -53,8 +53,19 @@
           </select>
         </div>
         <div>
-          <label for="maxBudget">Tối đa mỗi người (đ)</label>
-          <input form="dcSearch" id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="VD 3000000">
+          <label for="minBudget">Ngân sách mỗi người từ (đ)</label>
+          <input form="dcSearch" id="minBudget" type="number" min="0" step="100000" name="minBudget" th:value="${filter.minBudget}" placeholder="Ví dụ: 1000000">
+        </div>
+        <div>
+          <label for="maxBudget">Ngân sách mỗi người đến (đ)</label>
+          <input form="dcSearch" id="maxBudget" type="number" min="0" step="100000" name="maxBudget" th:value="${filter.maxBudget}" placeholder="Ví dụ: 3000000">
+        </div>
+        <div>
+          <label for="minRating">Đánh giá chủ chuyến từ</label>
+          <select form="dcSearch" id="minRating" name="minRating">
+            <option value="">Bất kỳ</option>
+            <option th:each="v : ${ {3.0, 3.5, 4.0, 4.5} }" th:value="${v}" th:selected="${filter.minRating == v}" th:text="${v} + ' ★'">4 ★</option>
+          </select>
         </div>
         <div>
           <label for="sort">Sắp xếp</label>
@@ -62,15 +73,16 @@
             <option value="soon" th:selected="${filter.sort == 'soon'}">Sắp khởi hành</option>
             <option value="new" th:selected="${filter.sort == 'new'}">Mới đăng</option>
             <option value="budget" th:selected="${filter.sort == 'budget'}">Rẻ nhất mỗi người</option>
+            <option value="match" th:selected="${filter.sort == 'match'}" sec:authorize="isAuthenticated()">Phù hợp nhất</option>
           </select>
         </div>
-        <button form="dcSearch" class="pg-btn pg-btn--blue" type="submit">Lọc</button>
+        <button form="dcSearch" class="pg-btn pg-btn--blue" type="submit">Áp dụng bộ lọc</button>
       </div>
 
       <th:block th:if="${trips != null}">
         <div class="pg-result">
           <span><b th:text="${trips.totalElements}">0</b> chuyến đi phù hợp</span>
-          <a th:if="${filter.q != null or filter.from != null or filter.to != null or filter.style != null or filter.maxBudget != null}"
+          <a th:if="${filter.q != null or filter.from != null or filter.to != null or filter.style != null or filter.minBudget != null or filter.maxBudget != null or filter.minRating != null}"
              th:href="@{/discover}" style="font-weight: 600; color: var(--vm-primary); text-decoration: none;">✕ Bỏ bộ lọc</a>
         </div>
         <div class="pg-empty" th:if="${trips.empty}">
@@ -84,10 +96,10 @@
         </div>
         <div class="pg-pager" th:if="${trips.totalPages > 1}">
           <a th:if="${trips.hasPrevious()}"
-             th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},maxBudget=${filter.maxBudget},sort=${filter.sort},page=${trips.number - 1})}">← Trước</a>
+             th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},minRating=${filter.minRating},sort=${filter.sort},page=${trips.number - 1})}">← Trước</a>
           <span th:text="'Trang ' + ${trips.number + 1} + ' / ' + ${trips.totalPages}">Trang 1 / 2</span>
           <a th:if="${trips.hasNext()}"
-             th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},maxBudget=${filter.maxBudget},sort=${filter.sort},page=${trips.number + 1})}">Sau →</a>
+             th:href="@{/discover(q=${filter.q},from=${filter.from},to=${filter.to},style=${filter.style},minBudget=${filter.minBudget},maxBudget=${filter.maxBudget},minRating=${filter.minRating},sort=${filter.sort},page=${trips.number + 1})}">Sau →</a>
         </div>
       </th:block>
     </div>

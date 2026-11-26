@@ -2,6 +2,9 @@ package com.vietmate.community.repository;
 
 import com.vietmate.community.entity.Photo;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -30,6 +33,43 @@ public interface PhotoRepository extends JpaRepository<Photo, Long> {
      * Counts all photos in a trip album.
      */
     long countByTripId(Long tripId);
+
+    /**
+     * Retrieves photos in a specific folder of a trip, ordered newest first.
+     */
+    List<Photo> findByTripIdAndFolderIdOrderByCreatedAtDescIdDesc(Long tripId, Long folderId);
+
+    /**
+     * Counts photos in a specific folder.
+     */
+    long countByTripIdAndFolderId(Long tripId, Long folderId);
+
+    /**
+     * Retrieves photos without a folder assigned (assigned to default folder).
+     */
+    List<Photo> findByTripIdAndFolderIdIsNullOrderByCreatedAtDescIdDesc(Long tripId);
+
+    /**
+     * Counts photos without a folder.
+     */
+    long countByTripIdAndFolderIdIsNull(Long tripId);
+
+    /**
+     * Moves all photos from a source folder to a target folder (used when deleting a folder).
+     */
+    @Modifying
+    @Query("UPDATE Photo p SET p.folderId = :targetFolderId WHERE p.tripId = :tripId AND p.folderId = :sourceFolderId")
+    int movePhotosToFolder(@Param("tripId") Long tripId,
+                           @Param("sourceFolderId") Long sourceFolderId,
+                           @Param("targetFolderId") Long targetFolderId);
+
+    /**
+     * Assigns legacy photos with null folder_id to the default folder.
+     */
+    @Modifying
+    @Query("UPDATE Photo p SET p.folderId = :targetFolderId WHERE p.tripId = :tripId AND p.folderId IS NULL")
+    int assignNullFolderPhotos(@Param("tripId") Long tripId,
+                               @Param("targetFolderId") Long targetFolderId);
 
     /**
      * Finds a photo belonging to a specific trip.

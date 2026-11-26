@@ -3,6 +3,7 @@ package com.vietmate.discovery.service;
 import com.vietmate.discovery.dto.DiscoveryViews;
 import org.springframework.data.domain.Page;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -26,7 +27,11 @@ public interface PublicTripService {
 
     /** Adds the trip to the favourites, or removes it when it is already there. Returns true when it is now a favourite. */
     boolean toggleFavorite(Long tripId, Long userId);
-
-    /** JOB-04: unpublishes trips that started, are no longer UPCOMING or have no open places (DR-12). */
-    int unpublishStarted();
+    /**
+     * JOB-04 (UC047): published trips with a start date on or before {@code today} are unpublished, one transaction per
+     * batch. Their PENDING join requests are expired by JOB-02.
+     *
+     * @return how many trips were unpublished
+     */
+    int unpublishStarted(LocalDate today);
 }

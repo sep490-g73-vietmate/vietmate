@@ -1007,8 +1007,8 @@
           th:text="${aiMode == true} ? '✨ Tạo nhanh lịch trình cùng VietMate AI' : 'Thông tin cơ bản chuyến đi'">Thông
           tin cơ bản chuyến đi</h2>
         <p class="nw-sub" id="nwCardSub"
-          th:text="${aiMode == true} ? 'Chỉ cần điền vài thông tin cốt lõi bên dưới — AI sẽ tự đặt tên chuyến đi, viết tóm tắt và lên lịch trình chi tiết.' : 'Hệ thống tạo sẵn từng ngày từ ngày đi đến ngày về.'">
-          Hệ thống tạo sẵn từng ngày từ ngày đi đến ngày về.</p>
+          th:text="${aiMode == true} ? 'Chỉ cần điền vài thông tin cốt lõi bên dưới — AI sẽ tự đặt tên chuyến đi, viết tóm tắt và lên lịch trình chi tiết.' : 'Hệ thống tạo sẵn Ngày 1, Ngày 2… theo số ngày bạn chọn.'">
+          Hệ thống tạo sẵn Ngày 1, Ngày 2… theo số ngày bạn chọn.</p>
 
         <!-- Manual-only: Tên chuyến (AI tự sinh tiêu đề nếu tạo bằng AI) -->
         <div id="manualTitleBlock" th:hidden="${aiMode == true}">
@@ -1465,7 +1465,7 @@
           if (aiDestQuick) aiDestQuick.hidden = false;
           if (aiDaysQuick) aiDaysQuick.hidden = false;
           const startLabelAi = document.getElementById('nwStartLabel');
-          if (startLabelAi) startLabelAi.textContent = 'Ngày đi (để trống = bắt đầu từ ngày mai)';
+          if (startLabelAi) startLabelAi.textContent = 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)';
           if (aiBudgetQuick) aiBudgetQuick.hidden = false;
           if (aiExtra) aiExtra.hidden = false;
           if (submitBtn) submitBtn.textContent = '✨ Tạo lịch trình bằng AI';
@@ -1710,11 +1710,7 @@
             e.preventDefault();
             return;
           }
-          if (!start.value) {
-            const t = new Date();
-            t.setDate(t.getDate() + 1);
-            start.value = isoDay(t);
-          }
+          // No start date: the draft keeps Ngày 1, Ngày 2… and the dates are fixed when the trip is published (DR-08).
           syncNightsAndRefresh();
           const titleInput = document.getElementById('title');
           if (titleInput && !titleInput.value.trim()) {
