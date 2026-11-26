@@ -1,94 +1,101 @@
-# Unit test – Tỉnh (Week 11-12): 7 hàm core, mỗi sheet 1 hàm
+# Unit test – Tỉnh (Report 5.1, bản 2.1 ngày 25/11/2026): 6 hàm lõi, mỗi sheet 1 hàm
 
-Theo góp ý W11-2.4 (mỗi sheet test một hàm): rút gọn về 7 hàm nghiệp vụ core nhất của các module Tỉnh giữ
-(đối tác – quảng cáo, checklist đồ mang theo, % phù hợp, JOB-03), mỗi hàm là một sheet riêng, không trộn hàm.
+Nguồn: `Report-5.1_Unit_Test_VietMate_Tinh.xlsx` (Test\Tinh). Mọi ca đều là test JUnit 5 + Mockito có thật trong repo; vòng 1 chạy ngày 25/11/2026: 34 / 34 ca đạt.
 
-Chạy:
+Chạy lại toàn bộ:
+
 ```
-./mvnw test -Dtest="MatchScoreServiceImplTest#gbr21Example+perfect+budgetLinear+allOrNothing+leftOut+tripRangeWhenCriteriaHaveNoBudget+criteriaBudgetWins+noRangeAtAll,ChecklistServiceImplTest#claimFreeItem+claimTakenItem+ownerNamesAMember+assignRefused+assignTakenItem,PartnerProfileServiceImplTest#register+registerTwice+prices+pricesPartnerOnly,PartnerBillingServiceImplTest#submit+overdue+notPayable+duplicates+raceOnBankCode,TripReminderJobTest#due+notDueAndNoDuplicates+emailFailureStillCounts+oneBatchFails+job"
+./mvnw test -Dtest="ChecklistServiceImplTest#assignRefused+assignTakenItem+claimFreeItem+claimTakenItem+ownerNamesAMember,ExpenseServiceImplTest#customPartsMustAddUpToTheAmount+fractionsOfADongAreRefused+hundredThousandByThree+onlyTheOwnerRecordsExpenses+ownerAddsAnEqualExpense+payerAndParticipantsMustBeActiveMembers+theExpensesOfACompletedTripAreFrozen+theRemainderOfAnEqualSplitGoesToThePayer,JoinRequestServiceImplTest$Accept,MatchScoreServiceImplTest#allOrNothing+budgetLinear+criteriaBudgetWins+gbr21Example+leftOut+noRangeAtAll+perfect+tripRangeWhenCriteriaHaveNoBudget,TripReminderJobTest#due+emailFailureStillCounts+job+notDueAndNoDuplicates+oneBatchFails"
 ```
-Ngày chạy: 23/11/2026 · JUnit 5 + Mockito + AssertJ · Kết quả: **27/27 Pass**
 
 ## Tổng hợp (mỗi dòng = 1 sheet = 1 hàm)
 
-| Sheet | WBS | Hàm (lớp) | Số test | Pass | Fail |
+| # | Sheet | Hàm | Số ca | Đạt | Lỗi |
 |---|---|---|---|---|---|
-| 1 | 3.4 | `score` (`discovery.service.impl.MatchScoreServiceImpl`) | 8 | 8 | 0 |
-| 2 | 3.6 | `claim` (`groupplan.service.impl.ChecklistServiceImpl`) | 2 | 2 | 0 |
-| 3 | 3.6 | `assign` (`groupplan.service.impl.ChecklistServiceImpl`) | 3 | 3 | 0 |
-| 4 | 4.1 | `register` (`advertising.service.impl.PartnerProfileServiceImpl`) | 2 | 2 | 0 |
-| 5 | 4.1 | `prices` (`advertising.service.impl.PartnerProfileServiceImpl`) | 2 | 2 | 0 |
-| 6 | 4.4 | `submitPayment` (`advertising.service.impl.PartnerBillingServiceImpl`) | 5 | 5 | 0 |
-| 7 | 4.7 | `remindUpcomingTrips` + `TripReminderJob.run` (`notification.service.impl.TripReminderServiceImpl`) | 5 | 5 | 0 |
-| | | **Tổng** | **27** | **27** | **0** |
+| 1 | MatchScore.score | `MatchScoreServiceImpl.score(profile, criteria, tripRange, today)` | 8 | 8 | 0 |
+| 2 | Checklist.claim | `ChecklistServiceImpl.claim(tripId, itemId, userId)` | 2 | 2 | 0 |
+| 3 | Checklist.assign | `ChecklistServiceImpl.assign(tripId, itemId, ownerId, assigneeId)` | 3 | 3 | 0 |
+| 4 | TripReminder.remindUpcoming | `TripReminderServiceImpl.remindUpcomingTrips(now) (JOB-03)` | 5 | 5 | 0 |
+| 5 | JoinRequest.accept | `JoinRequestServiceImpl.accept(tripId, requestId, ownerId)` | 8 | 8 | 0 |
+| 6 | Expense.add | `ExpenseServiceImpl.add(tripId, userId, form)` | 8 | 8 | 0 |
 
-## Sheet 1 – `score` (BR-21, % phù hợp)
+## Sheet 1 – `MatchScore.score`
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `gbr21Example` | Ngân sách 3.5M cho khoảng 2-3M, cùng phong cách, 1/2 sở thích, không có tuổi/giới tính | 73%; `budget` PARTIAL "17%"; `style` MATCH; `interests` PARTIAL; `age`/`gender` SKIPPED | Pass |
-| 2 | `perfect` | Mọi tiêu chí khớp hoàn toàn | 100%, tất cả MATCH | Pass |
-| 3 | `budgetLinear` | Ngân sách giảm dần tuyến tính, 0 điểm khi lệch ≥ 50% hoặc dưới mức tối thiểu | Điểm giảm đúng tuyến tính | Pass |
-| 4 | `allOrNothing` | Tiêu chí dạng tất cả-hoặc-không (giới tính, độ tuổi) | MATCH hoặc 0, không có mức giữa | Pass |
-| 5 | `leftOut` | Chủ chuyến không đặt tiêu chí nào đó | Tiêu chí đó bị loại khỏi mẫu số | Pass |
-| 6 | `tripRangeWhenCriteriaHaveNoBudget` | Tiêu chí không có ngân sách riêng | Dùng khoảng ngân sách của chuyến | Pass |
-| 7 | `criteriaBudgetWins` | Tiêu chí có khoảng ngân sách riêng khác chuyến | Dùng khoảng của tiêu chí, không dùng của chuyến | Pass |
-| 8 | `noRangeAtAll` | Không có khoảng ngân sách ở cả chuyến và tiêu chí | Bỏ qua tiêu chí ngân sách | Pass |
+`MatchScoreServiceImpl.score(profile, criteria, tripRange, today)`
 
-## Sheet 2 – `claim` (UC094 – tự nhận đồ)
+| ID | Đầu vào | Kết quả mong đợi | Loại | Vòng 1 | Test JUnit |
+|---|---|---|---|---|---|
+| UTC001 | Tiêu chí: ngân sách 2.000.000 – 3.000.000 đ, phong cách ADVENTUROUS, sở thích Thiên nhiên, Ẩm thực; không đặt tuổi, giới tính Người xem: 25 tuổi, nam, ngân sách 3.500.000 đ, ADVENTUROUS, sở thích Thiên nhiên | Return: 73 %; ngân sách khớp một phần (17 %), phong cách khớp, sở thích khớp một phần, tuổi và giới tính không tính | Normal | Passed 25/11/2026 | `MatchScoreServiceImplTest.gbr21Example` |
+| UTC002 | Tiêu chí: tuổi 20 – 30, nữ, ngân sách 1.000.000 – 2.000.000 đ, sở thích "Biển, Ẩm thực", RELAXED Người xem: 25 tuổi, nữ, 1.500.000 đ, RELAXED, sở thích "ẩm thực, biển" (khác thứ tự, khác chữ hoa) | Return: 100 %; mọi tiêu chí khớp | Normal | Passed 25/11/2026 | `MatchScoreServiceImplTest.perfect` |
+| UTC003 | Tiêu chí chỉ có ngân sách 2.000.000 – 3.000.000 đ; ngân sách người xem lần lượt 3.000.000, 3.750.000, 4.500.000, 1.500.000, 1.000.000 đ | Return: 100 %, 50 %, 0 %, 50 %, không khớp (điểm giảm đều theo độ lệch, bằng 0 khi lệch từ 50 % trở lên) | Boundary | Passed 25/11/2026 | `MatchScoreServiceImplTest.budgetLinear` |
+| UTC004 | Tiêu chí: tuổi 20 – 30, nam, phong cách BALANCED Người xem: 31 tuổi, nữ, RELAXED | Return: 0 %; tuổi, giới tính, phong cách đều không khớp (chỉ có khớp hoặc không, không có mức giữa) | Boundary | Passed 25/11/2026 | `MatchScoreServiceImplTest.allOrNothing` |
+| UTC005 | (1) Tiêu chí chỉ đặt phong cách ADVENTUROUS, giới tính bất kỳ; người xem 40 tuổi, nam, ADVENTUROUS (2) Tiêu chí không đặt gì (3) Người xem và tiêu chí đều trống | Return: (1) 100 % (chỉ tính phong cách); (2), (3) không có điểm để hiện (không hiện 0 %) | Boundary | Passed 25/11/2026 | `MatchScoreServiceImplTest.leftOut` |
+| UTC006 | Tiêu chí không đặt ngân sách; khoảng ngân sách của chuyến 2.000.000 – 3.000.000 đ; người xem (1) 3.500.000 đ, (2) 2.500.000 đ | Return: (1) 67 %, ngân sách khớp một phần theo khoảng của chuyến; (2) 100 % | Normal | Passed 25/11/2026 | `MatchScoreServiceImplTest.tripRangeWhenCriteriaHaveNoBudget` |
+| UTC007 | Tiêu chí ngân sách 1.000.000 – 2.000.000 đ; khoảng của chuyến 2.500.000 – 3.000.000 đ; người xem 3.000.000 đ | Return: 0 % (khoảng của tiêu chí được dùng, không dùng khoảng của chuyến) | Normal | Passed 25/11/2026 | `MatchScoreServiceImplTest.criteriaBudgetWins` |
+| UTC008 | Tiêu chí chỉ có phong cách BALANCED; chuyến không có khoảng ngân sách; người xem 9.000.000 đ, BALANCED | Return: 100 %; ngân sách không được tính | Boundary | Passed 25/11/2026 | `MatchScoreServiceImplTest.noRangeAtAll` |
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `claimFreeItem` | Thành viên ACTIVE nhận món chưa ai nhận; nhận lại lần 2 | Gán cho người nhận; không báo ai; nhận lại không đổi gì | Pass |
-| 2 | `claimTakenItem` | Món người khác đã nhận; món của người đã rời nhóm; người ngoài nhận | Từ chối (UC094_TAKEN); món của người rời nhóm nhận được; người ngoài bị AccessDeniedException | Pass |
+## Sheet 2 – `Checklist.claim`
 
-## Sheet 3 – `assign` (UC094 – chủ chuyến chỉ định)
+`ChecklistServiceImpl.claim(tripId, itemId, userId)`
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `ownerNamesAMember` | Trip Owner chỉ định món chưa ai nhận cho một thành viên ACTIVE | Gán đúng người; người đó được thông báo | Pass |
-| 2 | `assignRefused` | Không phải Trip Owner; không chọn ai; chọn người ngoài hoặc đã rời nhóm | Từ chối với đúng mã lỗi tương ứng (MSG07 / UC094_CHOOSE_MEMBER / DR34_NOT_MEMBER) | Pass |
-| 3 | `assignTakenItem` | Món đã có người nhận | Không chỉ định cho người khác; chỉ định lại đúng người đó thì không báo lại | Pass |
+| ID | Đầu vào | Kết quả mong đợi | Loại | Vòng 1 | Test JUnit |
+|---|---|---|---|---|---|
+| UTC009 | Món chưa ai nhận; Chi nhận, rồi nhận lại lần nữa | Return: món giao cho Chi; lần nhận thứ hai không đổi gì; không gửi thông báo nào | Normal | Passed 25/11/2026 | `ChecklistServiceImplTest.claimFreeItem` |
+| UTC010 | (1) Món Bình đã nhận, Chi nhận (2) Món của người đã rời nhóm, Chi nhận (3) Người ngoài chuyến nhận | Return: (1) món vẫn của Bình; (2) món giao cho Chi Exception: (1) GroupPlanRuleException "Mục này đã có người nhận mang theo."; (3) AccessDeniedException Log Message: N/A | Abnormal | Passed 25/11/2026 | `ChecklistServiceImplTest.claimTakenItem` |
 
-## Sheet 4 – `register` (UC133 – đăng ký đối tác)
+## Sheet 3 – `Checklist.assign`
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `register` | Đăng ký với tên có khoảng trắng dư, SĐT có dấu cách/chấm, email viết hoa | Lưu ACTIVE, các trường được chuẩn hóa (trim, bỏ khoảng trắng SĐT, email chữ thường) | Pass |
-| 2 | `registerTwice` | Người đã là đối tác đăng ký lại; hai tab cùng lúc trùng khóa duy nhất | Từ chối với cùng thông báo `ALREADY_PARTNER` | Pass |
+`ChecklistServiceImpl.assign(tripId, itemId, ownerId, assigneeId)`
 
-## Sheet 5 – `prices` (UC135 – xem bảng giá quảng cáo)
+| ID | Đầu vào | Kết quả mong đợi | Loại | Vòng 1 | Test JUnit |
+|---|---|---|---|---|---|
+| UTC011 | Chủ chuyến giao món "Áo khoác" chưa ai nhận cho Chi | Return: món giao cho Chi; Chi nhận thông báo loại CHECKLIST có chữ "Áo khoác", liên kết /trips/10/group/checklist | Normal | Passed 25/11/2026 | `ChecklistServiceImplTest.ownerNamesAMember` |
+| UTC012 | (1) Bình (không phải chủ chuyến) giao cho Chi (2) Chủ chuyến không chọn ai (3) Chủ chuyến giao cho người ngoài chuyến (4) giao cho người đã rời nhóm | Return: món vẫn chưa có ai nhận; không gửi thông báo Exception: GroupPlanRuleException (1) "Bạn không có quyền thực hiện thao tác này."; (2) "Hãy chọn thành viên phụ trách mục này."; (3), (4) "Chỉ giao được cho thành viên đang tham gia chuyến đi." Log Message: N/A | Abnormal | Passed 25/11/2026 | `ChecklistServiceImplTest.assignRefused` |
+| UTC013 | Món Bình đã nhận; chủ chuyến giao cho Chi, rồi giao lại cho chính Bình | Return: món vẫn của Bình; giao lại cho Bình không đổi gì và không báo lại Exception: lần giao cho Chi: GroupPlanRuleException "Mục này đã có người nhận mang theo." Log Message: N/A | Boundary | Passed 25/11/2026 | `ChecklistServiceImplTest.assignTakenItem` |
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `prices` | Nhiều mức giá theo vị trí, có giá tương lai và giá cũ | Giá hiện tại đúng mỗi vị trí; giá sắp tới xếp theo ngày gần nhất; giá cũ vào lịch sử | Pass |
-| 2 | `pricesPartnerOnly` | Người chưa là đối tác xem bảng giá; chưa có giá nào | Từ chối (`NOT_PARTNER`); danh sách rỗng khi chưa có giá | Pass |
+## Sheet 4 – `TripReminder.remindUpcoming`
 
-## Sheet 6 – `submitPayment` (UC142 – nộp thanh toán)
+`TripReminderServiceImpl.remindUpcomingTrips(now) (JOB-03)`
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `submit` | Nộp thanh toán cho bảng kê UNPAID, có ảnh biên lai | Lưu PENDING, mã ngân hàng trim, biên lai lưu ở thư mục riêng tư | Pass |
-| 2 | `overdue` | Bảng kê đã OVERDUE, không có biên lai | Vẫn nộp được (BF-05 bước 9), không gọi lưu file | Pass |
-| 3 | `notPayable` | Bảng kê đang OPEN hoặc đã PAID; bảng kê của đối tác khác | Từ chối (`NOT_PAYABLE`) hoặc không tìm thấy | Pass |
-| 4 | `duplicates` | Đã có thanh toán PENDING chờ xử lý | Từ chối (`WAITING`), không lưu thêm | Pass |
-| 5 | `raceOnBankCode` | Hai yêu cầu nộp cùng mã ngân hàng gần như đồng thời | Chỉ một được lưu, cái sau bị từ chối | Pass |
+| ID | Đầu vào | Kết quả mong đợi | Loại | Vòng 1 | Test JUnit |
+|---|---|---|---|---|---|
+| UTC014 | Chuyến 10 khởi hành 15/11 (thành viên 1, 2); chuyến 11 khởi hành 13/11 (thành viên 3) | Return: 3 thông báo; thành viên 1 nhận "… sau 3 ngày" với liên kết /itineraries/10?nhac=3; thành viên 3 nhận "… ngày mai" với /itineraries/11?nhac=1 | Normal | Passed 25/11/2026 | `TripReminderJobTest.due` |
+| UTC015 | (1) Không có chuyến nào khởi hành sau 3 ngày hoặc ngày mai (2) Chuyến 11 khởi hành 13/11, thành viên 3 đã có nhắc nhở này, thành viên 4 chưa có | Return: (1) 0; (2) 1 (chỉ thành viên 4 được nhắc, không nhắc trùng) | Boundary | Passed 25/11/2026 | `TripReminderJobTest.notDueAndNoDuplicates` |
+| UTC016 | Chuyến 11 khởi hành 13/11, thành viên 3; gửi email bị lỗi | Return: 1 (thông báo trong ứng dụng vẫn được lưu, lỗi email chỉ ghi log) | Abnormal | Passed 25/11/2026 | `TripReminderJobTest.emailFailureStillCounts` |
+| UTC017 | 60 chuyến khởi hành 13/11 (lô 1: 50 chuyến, lô 2: 10 chuyến); đọc thành viên của chuyến 1 bị lỗi "db timeout" | Return: 10 (lô 1 bị bỏ, lô 2 vẫn chạy) Exception: N/A Log Message: lỗi của lô 1 được ghi log | Abnormal | Passed 25/11/2026 | `TripReminderJobTest.oneBatchFails` |
+| UTC018 | TripReminderJob.run(now): service trả 5; lần sau service ném lỗi "db down" | Return: 5; lần lỗi trả 0, job không dừng hẳn Exception: N/A Log Message: lỗi JOB-03 được ghi log, chạy lại ngày hôm sau | Abnormal | Passed 25/11/2026 | `TripReminderJobTest.job` |
 
-## Sheet 7 – `remindUpcomingTrips` + `TripReminderJob.run` (JOB-03 – nhắc chuyến sắp đi)
+## Sheet 5 – `JoinRequest.accept`
 
-| # | Hàm test | Mục đích / đầu vào | Kết quả mong đợi | Kết quả |
-|---|---|---|---|---|
-| 1 | `due` | Chuyến đi trong 3 ngày và chuyến đi ngày mai | Mọi thành viên ACTIVE được nhắc, đúng nội dung và link mỗi mốc | Pass |
-| 2 | `notDueAndNoDuplicates` | Không có chuyến đến hạn; thành viên đã được nhắc trước đó | Không nhắc; không nhắc lại | Pass |
-| 3 | `emailFailureStillCounts` | Gửi email thất bại | Thông báo trong app vẫn được lưu, không coi là lỗi | Pass |
-| 4 | `oneBatchFails` | Một lô 50 chuyến lỗi khi lấy danh sách thành viên | Lô lỗi bị bỏ qua, lô còn lại (10 chuyến) vẫn được nhắc | Pass |
-| 5 | `job` | `TripReminderJob.run` gọi service bình thường và khi service lỗi | Trả đúng số lượng; khi lỗi thì ghi log và trả 0 thay vì ném lỗi | Pass |
+`JoinRequestServiceImpl.accept(tripId, requestId, ownerId)`
+
+| ID | Đầu vào | Kết quả mong đợi | Loại | Vòng 1 | Test JUnit |
+|---|---|---|---|---|---|
+| UTC019 | Yêu cầu 5 của khách (gửi 10 giờ trước), chuyến còn chỗ | Return: tên người gửi "Người 2"; yêu cầu APPROVED, thời điểm trả lời = now; yêu cầu được đọc có khóa ghi; người gửi thành thành viên; trừ 1 chỗ trống; người gửi nhận thông báo JOIN_REQUEST | Normal | Passed 25/11/2026 | `JoinRequestServiceImplTest.acceptRequest` |
+| UTC020 | Chuyến đang DRAFT, còn đúng 1 chỗ; duyệt yêu cầu 5 | Return: chuyến thành UPCOMING và không còn công khai vì đã hết chỗ (DR-12, DR-52) | Boundary | Passed 25/11/2026 | `JoinRequestServiceImplTest.draftAndLastPlace` |
+| UTC021 | Còn 1 chỗ, 2 yêu cầu 5 và 6; duyệt 5 rồi duyệt 6 | Return: yêu cầu 5 APPROVED, yêu cầu 6 vẫn PENDING; chỉ một người được thêm Exception: với yêu cầu 6: DiscoveryRuleException "Chuyến đi đã hết chỗ trống." Log Message: N/A | Boundary | Passed 25/11/2026 | `JoinRequestServiceImplTest.oneSlotTwoRequests` |
+| UTC022 | (1) Yêu cầu 5 đã bị người gửi hủy (2) Yêu cầu 6 gửi 73 giờ trước | Return: không trừ chỗ, không thêm thành viên Exception: DiscoveryRuleException "Mục này đã được xử lý. Danh sách đã được tải lại." Log Message: N/A | Abnormal | Passed 25/11/2026 | `JoinRequestServiceImplTest.notPending` |
+| UTC023 | Chuyến khởi hành hôm nay; duyệt yêu cầu 5 | Return: không thêm ai Exception: DiscoveryRuleException "Chuyến đi này không còn nhận thành viên mới." Log Message: N/A | Abnormal | Passed 25/11/2026 | `JoinRequestServiceImplTest.started` |
+| UTC024 | Yêu cầu 5 là đề xuất thành viên (SUGGESTION) của một thành viên cho "user3" | Return: "Người 3"; tạo lời mời cho user3; yêu cầu APPROVED; không trừ chỗ, chưa thêm thành viên; người đề xuất nhận thông báo (BR-18) | Normal | Passed 25/11/2026 | `JoinRequestServiceImplTest.acceptSuggestion` |
+| UTC025 | Đề xuất thành viên, nhưng người này đang có lời mời chưa trả lời | Return: yêu cầu vẫn PENDING Exception: DiscoveryRuleException "Người này đang có lời mời chưa trả lời." Log Message: N/A | Abnormal | Passed 25/11/2026 | `JoinRequestServiceImplTest.suggestionInvitationRefused` |
+| UTC026 | Người không phải chủ chuyến duyệt hoặc từ chối yêu cầu 5 | Return: N/A Exception: AccessDeniedException (BR-02) Log Message: N/A | Abnormal | Passed 25/11/2026 | `JoinRequestServiceImplTest.ownerOnly` |
+
+## Sheet 6 – `Expense.add`
+
+`ExpenseServiceImpl.add(tripId, userId, form)`
+
+| ID | Đầu vào | Kết quả mong đợi | Loại | Vòng 1 | Test JUnit |
+|---|---|---|---|---|---|
+| UTC027 | An ghi khoản "Ăn tối" 100.000 đ, An trả, chia đều cho An và Bình | Return: khoản chi được lưu, người ghi là An; phần chia An 50.000 đ, Bình 50.000 đ; Bình nhận thông báo EXPENSE có chữ "Ăn tối", liên kết /trips/10/group/expenses | Normal | Passed 25/11/2026 | `ExpenseServiceImplTest.ownerAddsAnEqualExpense` |
+| UTC028 | 100.000 đ do Bình trả, chia đều cho An, Bình, thành viên thứ ba | Return: An 33.333 đ, Bình 33.334 đ, thành viên thứ ba 33.333 đ (đồng lẻ tính cho người trả) | Boundary | Passed 25/11/2026 | `ExpenseServiceImplTest.hundredThousandByThree` |
+| UTC029 | 100.001 đ do Bình trả, chia đều cho An và Bình | Return: An 50.000 đ, Bình 50.001 đ | Boundary | Passed 25/11/2026 | `ExpenseServiceImplTest.theRemainderOfAnEqualSplitGoesToThePayer` |
+| UTC030 | Chuyến đã COMPLETED; An ghi 100.000 đ | Return: không lưu Exception: ExpenseRuleException "Chuyến đi đã kết thúc nên không thể thay đổi khoản chi." Log Message: N/A | Abnormal | Passed 25/11/2026 | `ExpenseServiceImplTest.theExpensesOfACompletedTripAreFrozen` |
+| UTC031 | Bình (không phải chủ chuyến) ghi 100.000 đ | Return: không lưu Exception: AccessDeniedException Log Message: N/A | Abnormal | Passed 25/11/2026 | `ExpenseServiceImplTest.onlyTheOwnerRecordsExpenses` |
+| UTC032 | (1) Người trả là Chi (đã rời nhóm) (2) Chia cho An và một người ngoài chuyến | Return: không lưu Exception: ExpenseRuleException (1) "Người trả tiền phải là thành viên đang tham gia chuyến đi."; (2) "Chỉ chia khoản chi cho thành viên đang tham gia chuyến đi." Log Message: N/A | Abnormal | Passed 25/11/2026 | `ExpenseServiceImplTest.payerAndParticipantsMustBeActiveMembers` |
+| UTC033 | Chia theo số tiền: 100.000 đ với An 30.000 đ, Bình 60.000 đ; sau đó An 30.000 đ, Bình 70.000 đ | Return: lần hai được lưu Exception: lần một: ExpenseRuleException "Tổng các phần chia phải bằng 100.000 đ." Log Message: N/A | Abnormal | Passed 25/11/2026 | `ExpenseServiceImplTest.customPartsMustAddUpToTheAmount` |
+| UTC034 | (1) Số tiền 0 đ (2) Số tiền 1.000,5 đ | Return: không lưu Exception: ExpenseRuleException (1) "Số tiền phải lớn hơn 0."; (2) số tiền phải là số nguyên đồng Log Message: N/A | Boundary | Passed 25/11/2026 | `ExpenseServiceImplTest.fractionsOfADongAreRefused` |
 
 ## Ghi chú
 
-- Toàn bộ các lớp test gốc (`PartnerBillingControllerTest`, `PartnerControllerTest`, `PartnerBillingServiceImplTest`,
-  `PartnerProfileServiceImplTest`, `PartnerBannerServiceImplTest`, `ChecklistServiceImplTest`,
-  `MatchScoreServiceImplTest`, `TripReminderJobTest`) vẫn giữ nguyên, chạy đầy đủ **58/58 Pass** (23/11/2026) –
-  bảng trên chỉ trích 7 hàm core theo yêu cầu rút gọn, không xóa các test khác trong các lớp này.
-- Bản Week 8 trước đó (Spring Security, 404/403/500, lưu file, thông báo, quyền riêng tư hồ sơ) đã được thay
-  bằng bản này theo đúng phạm vi module Tỉnh đang giữ ở Week 11-12 (đối tác quảng cáo, checklist, % phù hợp, JOB-03).
+- Bản trước (08/11 – 23/11) có 2 sheet `PartnerProfile` / `PartnerBilling` của mô hình quảng cáo theo kỳ cũ; mô hình này đã bỏ (ví trả trước, Bắc code 19/11) nên các sheet và test đó không còn.
+- Tester của mọi ca: Hoàng Ngọc Tỉnh. Vòng 2, 3 chưa chạy.
