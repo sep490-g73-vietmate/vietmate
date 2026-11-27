@@ -48,7 +48,7 @@ SHEET_TO_PROVINCE = {
     "Phú Quốc": "Kiên Giang",
     "Hà Nội": "Hà Nội",
     "Ninh Bình": "Ninh Bình",
-    "Huế": "Thừa Thiên Huế",
+    "Huế": "Huế",
 }
 
 
@@ -253,6 +253,8 @@ def main():
             by_id[pid] = entry
             added_json += 1
 
+    if any(r.get("sheet_dest") == "Đà Nẵng – Hội An" for r in xong_rows):
+        sql_lines.append("UPDATE places SET business_status = 'CLOSED_TEMPORARILY' WHERE google_place_id = 'VNT-DEST-955';")
     sql_lines.append("COMMIT;\n")
     with open(args.sql_out, "w", encoding="utf-8") as sf:
         sf.write("\n".join(sql_lines))
