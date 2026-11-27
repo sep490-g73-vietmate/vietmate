@@ -72,9 +72,10 @@ public final class RagQueryRewriter {
                 case "culture_history" -> preferredTypes.addAll(List.of("HISTORIC_SITE", "MUSEUM", "CULTURE"));
                 case "nature" -> preferredTypes.addAll(List.of("NATURE", "PARK"));
                 case "beach" -> preferredTypes.add("BEACH");
-                case "spiritual" -> preferredTypes.add("RELIGIOUS_SITE");
+                case "spiritual", "dress_code" -> preferredTypes.add("RELIGIOUS_SITE");
                 case "shopping" -> preferredTypes.add("MARKET");
-                case "indoor_rain" -> preferredTypes.addAll(List.of("MUSEUM", "CULTURE", "CAFE"));
+                case "indoor_rain", "avoid_noon_sun" -> preferredTypes.addAll(List.of("MUSEUM", "CULTURE"));
+                case "sunrise_sunset" -> preferredTypes.addAll(List.of("BEACH", "NATURE", "PARK"));
                 default -> { }
             }
         }
@@ -128,7 +129,7 @@ public final class RagQueryRewriter {
     }
 
     private static double resolveDefaultRadiusKm(String destination, int days, Set<String> codes) {
-        if (codes.contains("nearby_cluster")) {
+        if (codes.contains("nearby_cluster") || codes.contains("motion_sick")) {
             return 18.0;
         }
         String d = VietnameseTextNormalizer.normalizeAscii(destination);
