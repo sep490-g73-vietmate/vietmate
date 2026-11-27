@@ -79,6 +79,11 @@ public final class FixedSlotScheduleHelper {
         if (PENDING_LODGING.equals(placeId) || (placeId != null && placeId.startsWith("stay_"))) {
             return "LODGING";
         }
+        // a whole-day place notes "ăn trưa ngay trong khu" but is not a lunch card (Tràng An was squeezed into
+        // 12:00 – 13:00 = 60 minutes by this word)
+        if (SightTiming.isFullDay(null, placeName)) {
+            return null;
+        }
         String hay = " " + plain((placeName == null ? "" : placeName) + " "
                 + (details == null ? "" : details) + " "
                 + (reason == null ? "" : reason)) + " ";
@@ -156,10 +161,32 @@ public final class FixedSlotScheduleHelper {
             String scopeName,
             List<CandidatePlace> candidates,
             boolean longNoonRest) {
+        return enforceFixedMealAndLodgingSlots(plan, destination, totalDays, nightCount, constraints,
+                singleRegenDay, scopeName, candidates, longNoonRest, List.of());
+    }
+
+    /**
+     * @param specialCodes special-request codes of the trip: places added to fill an idle session must respect
+     *                     them ({@link SpecialRequestCatalog#allowsFill})
+     */
+    public static AiItineraryPlan enforceFixedMealAndLodgingSlots(
+            AiItineraryPlan plan,
+            String destination,
+            int totalDays,
+            int nightCount,
+            UserPromptConstraints constraints,
+            Integer singleRegenDay,
+            String scopeName,
+            List<CandidatePlace> allCandidates,
+            boolean longNoonRest,
+            java.util.Collection<String> specialCodes) {
 
         if (plan == null || plan.days() == null || plan.days().isEmpty()) {
             return plan;
         }
+        List<CandidatePlace> candidates = allCandidates == null ? List.of() : allCandidates;
+        List<CandidatePlace> fillPool = specialCodes == null || specialCodes.isEmpty() ? candidates
+                : candidates.stream().filter(c -> SpecialRequestCatalog.allowsFill(c, specialCodes)).toList();
         UserPromptConstraints eff = constraints == null ? UserPromptConstraints.NONE : constraints;
         LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
 
@@ -361,7 +388,7 @@ public final class FixedSlotScheduleHelper {
                 }
             } else {
                 int mEnd = includeLunch ? 11 * 60 + 45 : Math.min(12 * 60 + 30, dayCeilMin);
-                fillIdleWindow(morningSights, mEnd - mStart, candidates, usedKeys, destination);
+                fillIdleWindow(morningSights, mEnd - mStart, fillPool, usedKeys, destination);
                 placeSightsInWindow(dayActs, morningSights, mStart, mEnd, "MORNING", candidates);
             }
 
@@ -394,7 +421,7 @@ public final class FixedSlotScheduleHelper {
             int aStart = includeLunch ? afterLunchMin : Math.max(dayFloorMin, 13 * 60);
             int aEnd = includeDinner ? 18 * 60 + 15 : dayCeilMin;
             if (fullDaySight == null && !onlyMorning && !onlyEvening) {
-                fillIdleWindow(afternoonSights, aEnd - aStart, candidates, usedKeys, destination);
+                fillIdleWindow(afternoonSights, aEnd - aStart, fillPool, usedKeys, destination);
             }
             placeSightsInWindow(dayActs, afternoonSights, aStart, aEnd, "AFTERNOON", candidates);
 
@@ -497,6 +524,16 @@ public final class FixedSlotScheduleHelper {
      * Adds unused sights from the candidate list while a session would stay idle for an hour or more,
      * preferring the place nearest to the sights already in the session (at most 5 km away).
      */
+    static final double FILL_RADIUS_KM = 5.0;
+    static final double FILL_RADIUS_WIDE_KM = 10.0;
+
+    private static boolean fillable(CandidatePlace cp, String destination, java.util.Set<String> usedKeys) {
+        return !cp.isRestaurant() && !cp.isLodging() && cp.latitude() != null && cp.longitude() != null
+                && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                && !SightTiming.isFullDay(cp.placeTypeCode(), cp.name())
+                && !usedKeys.contains(placeKey(cp.placeId(), cp.name()));
+    }
+
     static void fillIdleWindow(
             List<AiItineraryPlan.PlanActivity> session,
             int windowMinutes,
@@ -517,6 +554,12 @@ public final class FixedSlotScheduleHelper {
             LatLng anchor = lastCoord(session, candidates, null);
             CandidatePlace best = null;
             double bestKm = Double.MAX_VALUE;
+            // nearest place within 5 km; outer sights (a lake or a pagoda out of town) often have none, then 10 km
+            double limitKm = FILL_RADIUS_KM;
+            if (anchor != null && candidates.stream().noneMatch(cp -> fillable(cp, destination, usedKeys)
+                    && cp.latitude() != null && anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude())) <= FILL_RADIUS_KM)) {
+                limitKm = FILL_RADIUS_WIDE_KM;
+            }
             for (CandidatePlace cp : candidates) {
                 if (cp.isRestaurant() || cp.isLodging() || cp.latitude() == null || cp.longitude() == null
                         || PlanQualityGuard.isAdministrativeName(cp.name(), destination)
@@ -528,7 +571,7 @@ public final class FixedSlotScheduleHelper {
                     continue;
                 }
                 double km = anchor == null ? 0 : anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
-                if (anchor != null && km > 5.0) {
+                if (anchor != null && km > limitKm) {
                     continue;
                 }
                 if (km < bestKm) {

@@ -255,6 +255,10 @@
     .nw-quickbar[hidden] {
       display: none !important;
     }
+    .nw-second { margin-top: 4px; padding: 12px 14px; border: 1px dashed var(--vm-border, #d9dee8); border-radius: 14px; }
+    .nw-second__hint { margin: 6px 0 8px; font-size: 13px; color: var(--vm-text-3, #6b7280); }
+    .nw-second__check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+    .nw-second__check input { margin-top: 3px; }
     .nw-quickbar {
       display: flex;
       flex-wrap: wrap;
@@ -1036,6 +1040,41 @@
           </div>
         </div>
 
+        <!-- UC041: điểm đến thứ hai (các ngày cuối) hoặc 1 ngày đi điểm lân cận – chỉ khi tạo bằng AI -->
+        <div id="aiSecondBlock" class="nw-second" th:hidden="${aiMode != true}">
+          <div class="nw-row">
+            <div>
+              <label class="l" for="secondDestination"><span>Điểm đến thứ hai (không bắt buộc)</span></label>
+              <input type="text" id="secondDestination" th:field="*{secondDestination}" maxlength="100"
+                list="nwKnownDest" placeholder="Ví dụ: Ninh Bình">
+              <datalist id="nwKnownDest">
+                <!-- same names as TripLegs.KNOWN_DESTINATIONS -->
+                <option value="Hà Nội"></option><option value="Ninh Bình"></option><option value="Hạ Long"></option>
+                <option value="Hải Phòng"></option><option value="Sa Pa"></option><option value="Hà Giang"></option>
+                <option value="Cao Bằng"></option><option value="Tuyên Quang"></option><option value="Mộc Châu"></option>
+                <option value="Điện Biên"></option><option value="Huế"></option><option value="Đà Nẵng"></option>
+                <option value="Hội An"></option><option value="Quảng Bình"></option><option value="Quy Nhơn"></option>
+                <option value="Phú Yên"></option><option value="Nha Trang"></option><option value="Đà Lạt"></option>
+                <option value="Buôn Ma Thuột"></option><option value="Gia Lai"></option><option value="Phan Thiết"></option>
+                <option value="Vũng Tàu"></option><option value="TP. Hồ Chí Minh"></option><option value="Cần Thơ"></option>
+                <option value="Phú Quốc"></option>
+              </datalist>
+              <div class="it-err" th:if="${#fields.hasErrors('secondDestination')}" th:errors="*{secondDestination}"></div>
+            </div>
+            <div>
+              <label class="l" for="secondDays"><span>Số ngày ở điểm thứ hai</span></label>
+              <input type="number" id="secondDays" th:field="*{secondDays}" min="1" max="29"
+                placeholder="Mặc định: nửa chuyến">
+            </div>
+          </div>
+          <p class="nw-second__hint">Các ngày cuối của chuyến sẽ ở điểm đến thứ hai; sáng ngày chuyển có thẻ
+            “Di chuyển” và đêm nghỉ theo nơi của ngày đó.</p>
+          <label class="nw-second__check">
+            <input type="checkbox" id="nearbyDay" th:field="*{nearbyDay}">
+            <span>Gợi ý điểm lân cận: ngày cuối đi một điểm nổi tiếng gần đó (40 – 130 km, chuyến từ 3 ngày)</span>
+          </label>
+        </div>
+
         <!-- UC027: số ngày & số đêm đồng bộ chặt chẽ (chỉ N-1 hoặc N đêm); ngày đi không bắt buộc khi tự tạo -->
         <div class="nw-row">
           <div>
@@ -1440,6 +1479,7 @@
       const manualDescBlock = document.getElementById('manualDescBlock');
       const manualPrefsBlock = document.getElementById('manualPrefsBlock');
       const aiDestQuick = document.getElementById('aiDestQuick');
+      const aiSecondBlock = document.getElementById('aiSecondBlock');
       const aiDaysQuick = document.getElementById('aiDaysQuick');
       const aiBudgetQuick = document.getElementById('aiBudgetQuick');
       const aiExtra = document.getElementById('nwAiExtra');
@@ -1463,6 +1503,7 @@
           if (manualDescBlock) manualDescBlock.hidden = true;
           if (manualPrefsBlock) manualPrefsBlock.hidden = true;
           if (aiDestQuick) aiDestQuick.hidden = false;
+          if (aiSecondBlock) aiSecondBlock.hidden = false;
           if (aiDaysQuick) aiDaysQuick.hidden = false;
           const startLabelAi = document.getElementById('nwStartLabel');
           if (startLabelAi) startLabelAi.textContent = 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)';
@@ -1487,6 +1528,7 @@
           if (manualDescBlock) manualDescBlock.hidden = false;
           if (manualPrefsBlock) manualPrefsBlock.hidden = false;
           if (aiDestQuick) aiDestQuick.hidden = true;
+          if (aiSecondBlock) aiSecondBlock.hidden = true;
           const startLabel = document.getElementById('nwStartLabel');
           if (startLabel) startLabel.textContent = 'Ngày đi (không bắt buộc)';
           if (aiExtra) aiExtra.hidden = true;

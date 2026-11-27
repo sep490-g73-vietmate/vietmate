@@ -57,7 +57,7 @@ public class PlacesClient {
                 .queryParam("text", text)
                 .queryParam("lang", "vi")
                 .queryParam("filter", "countrycode:vn")
-                .queryParam("limit", 1)
+                .queryParam("limit", 5)
                 .queryParam("format", "json")
                 .queryParam("apiKey", properties.apiKey());
         if (center != null) {
@@ -76,7 +76,17 @@ public class PlacesClient {
         if (response == null || response.results() == null || response.results().isEmpty()) {
             return Optional.empty();
         }
-        GeocodeResult first = response.results().get(0);
+        // Geoapify always answers something: "Núi Lang Bian, Đà Lạt" came back as the street "Chi Lăng" in the
+        // city centre with confidence 0. Only a confident match or one whose name matches the query is used.
+        GeocodeResult first = response.results().stream()
+                .filter(r -> trustworthy(r, query))
+                .findFirst()
+                .orElse(null);
+        if (first == null) {
+            GeocodeResult top = response.results().get(0);
+            PlaceInfo unsure = toPlaceInfo(top, query);
+            return Optional.of(new PlaceInfo(unsure.placeId(), query, text, null, unsure.businessStatus(), List.of()));
+        }
         PlaceInfo info = toPlaceInfo(first, query);
         // Reject coarse administrative centroids (city/county/state/country/postcode) when searching a specific POI,
         // preventing multiple unfound restaurants/sights from collapsing onto the city center (0m) or jumping 80km away.
@@ -245,6 +255,55 @@ public class PlacesClient {
         return null;
     }
 
+    /** Lowest Geoapify confidence accepted when the result name does not match the query. */
+    static final double MIN_CONFIDENCE = 0.6;
+
+    /** Words that name a kind of place, not the place itself ("Thác Prenn" → "prenn"). */
+    private static final java.util.regex.Pattern GENERIC_WORDS = java.util.regex.Pattern.compile(
+            "\\b(khu du lich sinh thai|khu du lich|khu di tich|di tich|thang canh|danh thang|quan the|doi che|doi"
+                    + "|nui|thac|ho|chua|den|dinh|nha tho|lang|cho|bao tang|cong vien|vuon quoc gia|vuon|bai bien"
+                    + "|bien|bai|hang|dong|deo|canh dong|pho|duong|quan|nha hang|khach san|thon|xa|phuong|tp"
+                    + "|thanh pho|tinh|huyen|quan)\\b");
+
+    /** A result is used when Geoapify is confident or its name shares the specific part of the queried name. */
+    static boolean trustworthy(GeocodeResult r, String query) {
+        if (r == null || r.lat() == null || r.lon() == null) {
+            return false;
+        }
+        double conf = r.rank() == null || r.rank().confidence() == null ? 1.0 : r.rank().confidence();
+        if (conf >= MIN_CONFIDENCE) {
+            return true;
+        }
+        return namesMatch(r.name(), query);
+    }
+
+    static boolean namesMatch(String resultName, String query) {
+        String a = plainName(resultName);
+        String q = plainName(query);
+        if (a.isEmpty() || q.isEmpty()) {
+            return false;
+        }
+        String coreQ = GENERIC_WORDS.matcher(q).replaceAll(" ").replaceAll("\\s+", " ").trim();
+        String coreA = GENERIC_WORDS.matcher(a).replaceAll(" ").replaceAll("\\s+", " ").trim();
+        if (coreQ.length() < 3 || coreA.length() < 3) {
+            return a.equals(q);
+        }
+        return coreA.contains(coreQ) || coreQ.contains(coreA);
+    }
+
+    private static String plainName(String s) {
+        if (s == null) {
+            return "";
+        }
+        String n = java.text.Normalizer.normalize(s.toLowerCase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").replace('đ', 'd');
+        int comma = n.indexOf(',');
+        if (comma > 0) {
+            n = n.substring(0, comma);   // only the name part of "Thác Prenn, Đà Lạt"
+        }
+        return n.replaceAll("[^a-z0-9 ]", " ").replaceAll("\\s+", " ").trim();
+    }
+
     static PlaceInfo toPlaceInfo(GeocodeResult r, String fallbackName) {
         LatLng location = (r.lat() == null || r.lon() == null) ? null : new LatLng(r.lat(), r.lon());
         String name = (r.name() != null && !r.name().isBlank())
@@ -286,7 +345,18 @@ public class PlacesClient {
             Double lon,
             String category,
             String businessStatus,
-            List<Period> periods) {
+            List<Period> periods,
+            Rank rank) {
+
+        GeocodeResult(String placeId, String resultType, String name, String addressLine1, String formatted,
+                      Double lat, Double lon, String category, String businessStatus, List<Period> periods) {
+            this(placeId, resultType, name, addressLine1, formatted, lat, lon, category, businessStatus, periods, null);
+        }
+    }
+
+    /** Geoapify rank: confidence 0 – 1 of the match. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Rank(Double confidence) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

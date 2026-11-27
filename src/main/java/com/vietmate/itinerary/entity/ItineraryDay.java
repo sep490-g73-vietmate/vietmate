@@ -29,6 +29,10 @@ public class ItineraryDay {
     @Column(name = "note", length = 500)
     private String note;
 
+    /** Area of this day when the trip covers two destinations (UC041); null = the trip destination. */
+    @Column(name = "destination", length = 150)
+    private String destination;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -76,5 +80,12 @@ public class ItineraryDay {
     public void setDate(LocalDate date) { this.date = date; }
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }
+    public String getDestination() { return destination; }
+    public void setDestination(String destination) { this.destination = destination; }
+
+    /** Destination of this day: its own area on a two-destination trip, otherwise {@code tripDestination}. */
+    public String destinationOr(String tripDestination) {
+        return destination != null && !destination.isBlank() ? destination : tripDestination;
+    }
     public List<Activity> getActivities() { return activities; }
 }

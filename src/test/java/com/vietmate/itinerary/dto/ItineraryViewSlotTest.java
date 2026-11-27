@@ -13,7 +13,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ItineraryViewSlotTest {
 
     private static ItineraryView.Item item(long id, ActivityType type, String cost, boolean withPoint) {
-        return new ItineraryView.Item(id, (int) id, null, "Thẻ " + id, null,
+        // a generic meal / overnight card has a pending place id until the owner picks a real place
+        String placeId = type.isSlot() && !withPoint
+                ? (type == ActivityType.MEAL ? "PENDING_MEAL_LUNCH" : "PENDING_LODGING") : null;
+        return new ItineraryView.Item(id, (int) id, placeId, "Thẻ " + id, null,
                 withPoint ? new BigDecimal("11.94") : null, withPoint ? new BigDecimal("108.43") : null,
                 null, null, new BigDecimal(cost), null, null, false, type == ActivityType.CUSTOM, null, type);
     }

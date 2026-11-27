@@ -122,12 +122,18 @@ public final class FeasibilityRules {
                 if (s.cost() != null) {
                     total = total.add(s.cost());
                 }
+                boolean transfer = TripLegs.isTransferCard(s.name());
                 if (s.kind() == StopKind.MEAL) {
                     meals++;
-                } else if (s.kind() != StopKind.REST) {
+                } else if (s.kind() != StopKind.REST && !transfer) {
                     sights++;
+                    if (SightTiming.isFullDay(null, s.name())) {
+                        meals++;   // lunch is eaten inside a whole-day place
+                    }
                 }
-                String key = PlanQualityGuard.plain(s.name());
+                // a generic meal / overnight card ("Ăn trưa (Chưa chọn nhà hàng)") is not a place, so it never repeats
+                String key = FixedSlotScheduleHelper.isPendingChoice(null, s.name())
+                        ? "" : PlanQualityGuard.plain(s.name());
                 if (!key.isEmpty() && s.kind() == StopKind.SIGHT && !sightsSeen.add(key)) {
                     issues.add(issue(WARNING, REPEATED_PLACE, n, s, "\"" + s.name()
                             + "\" đã có trong lịch trình ở ngày trước, nên đổi sang điểm khác."));
@@ -137,7 +143,9 @@ public final class FeasibilityRules {
                 }
 
                 boolean noteMaps = false;
-                if (s.custom()) {
+                if (transfer) {
+                    // the drive between two destinations is not a place: nothing to check on the map
+                } else if (s.custom()) {
                     issues.add(issue(WARNING, CUSTOM_PLACE, n, s, "Địa điểm tự thêm (\"" + s.name()
                             + "\") không có trên bản đồ nên không kiểm tra được giờ mở cửa."));
                 } else {

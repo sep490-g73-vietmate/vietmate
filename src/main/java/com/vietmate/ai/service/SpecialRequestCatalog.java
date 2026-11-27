@@ -242,6 +242,25 @@ public final class SpecialRequestCatalog {
      * Usage (b): Checks whether a candidate place satisfies hard suitability pre-filters for the selected codes
      * during RAG retrieval.
      */
+    /**
+     * May this place be added by code to fill an idle session (FixedSlotScheduleHelper)? Same filter as the
+     * candidate search, and no steep / stair place for elderly, stairs, wheelchair, stroller or pregnancy requests
+     * (enforceOnPlan already removed such places from the AI plan; filling must not bring them back).
+     */
+    public static boolean allowsFill(CandidatePlace candidate, Collection<String> codes) {
+        Set<String> set = toSet(codes);
+        if (set.isEmpty() || candidate == null) {
+            return true;
+        }
+        if (!passesRagPreFilter(candidate, null, codes)) {
+            return false;
+        }
+        boolean limitedMobility = set.contains("elderly") || set.contains("avoid_stairs")
+                || set.contains("wheelchair") || set.contains("baby_stroller") || set.contains("pregnant");
+        PlaceDocument meta = PlaceMetadataExtractor.fromCandidate(candidate);
+        return !(limitedMobility && meta.hasAttribute("steep_or_stairs") && !meta.hasAttribute("cable_car"));
+    }
+
     public static boolean passesRagPreFilter(CandidatePlace candidate, PlaceDocument doc, Collection<String> codes) {
         Set<String> set = toSet(codes);
         if (set.isEmpty() || candidate == null) {

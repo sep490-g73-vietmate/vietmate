@@ -75,6 +75,16 @@ public class ItineraryForm {
     /** Optional fixed special-requirement codes selected from the quick-pick popup (Việc 1). */
     private List<String> specialRequestCodes = new ArrayList<>();
 
+    /** AI only (UC041): optional second destination; the last {@link #secondDays} days are spent there. */
+    @Size(max = 100, message = "Điểm đến thứ hai tối đa 100 ký tự.")
+    private String secondDestination;
+
+    /** AI only: number of days at the second destination (default: half of the trip, at least 1). */
+    private Integer secondDays;
+
+    /** AI only: let the last day go to a well-known destination near the first one (trips of 3 days or more). */
+    private boolean nearbyDay;
+
     /** Number of days to store: the given value, else the length of the given dates. */
     public int days() {
         if (dayCount != null) {
@@ -145,5 +155,29 @@ public class ItineraryForm {
     public List<String> getSpecialRequestCodes() { return specialRequestCodes; }
     public void setSpecialRequestCodes(List<String> specialRequestCodes) {
         this.specialRequestCodes = specialRequestCodes == null ? new ArrayList<>() : new ArrayList<>(specialRequestCodes);
+    }
+
+    public String getSecondDestination() {
+        return secondDestination;
+    }
+
+    public void setSecondDestination(String secondDestination) {
+        this.secondDestination = secondDestination;
+    }
+
+    public Integer getSecondDays() {
+        return secondDays;
+    }
+
+    public void setSecondDays(Integer secondDays) {
+        this.secondDays = secondDays;
+    }
+
+    public boolean isNearbyDay() {
+        return nearbyDay;
+    }
+
+    public void setNearbyDay(boolean nearbyDay) {
+        this.nearbyDay = nearbyDay;
     }
 }

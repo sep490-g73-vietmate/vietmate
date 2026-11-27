@@ -328,6 +328,7 @@ CREATE TABLE itinerary_days (
   day_number SMALLINT     NOT NULL,
   date       DATE         NULL COMMENT 'A day of the trip (DR-08); NULL until the travel dates are fixed (shown as Day 1, Day 2 ...)',
   note       VARCHAR(500) NULL,
+  destination VARCHAR(150) NULL COMMENT 'Area of this day when the trip covers two destinations (UC041); NULL = trips.destination',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

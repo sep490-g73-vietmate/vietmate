@@ -147,7 +147,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             for (Activity act : activities) {
                 Place cached = resolveCachedPlace(act);
                 boolean custom = act.getActivityType() == ActivityType.CUSTOM && !StringUtils.hasText(act.getPlaceId());
-                ResolvedPlace place = resolvePlace(act, cached, trip.getDestination(), custom);
+                ResolvedPlace place = resolvePlace(act, cached, day.destinationOr(trip.getDestination()), custom);
                 LatLng loc = place.location();
                 if (loc != null && (act.getLatitude() == null || act.getLongitude() == null)
                         && !com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
@@ -323,6 +323,10 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         if (cachedPlace != null && ("RESTAURANT".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "FOOD".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
+        }
+        // a whole-day place (Tràng An, Bà Nà…) says "ăn trưa ngay trong khu" in its note but is not a meal
+        if (a != null && com.vietmate.ai.service.SightTiming.isFullDay(null, a.getPlaceName())) {
+            return false;
         }
         String text = ((a.getPlaceName() == null ? "" : a.getPlaceName()) + " "
                 + (a.getDetails() == null ? "" : a.getDetails()) + " "
