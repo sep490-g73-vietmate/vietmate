@@ -3,7 +3,12 @@
 Settings come from the environment or the project .env: OPEN_ROUTER_KEY (or OPENROUTER_API_KEY), GEMINI_API_KEY,
 and for the service QDRANT_URL / QDRANT_API_KEY.
 """
-import json, os, re, time, urllib.error, urllib.request
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.request
 
 from common import HERE, SYSTEM_PROMPT
 
@@ -11,7 +16,8 @@ BASE = "https://generativelanguage.googleapis.com/v1beta/models/"
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite"
 FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite"
-SCHEMA = json.load(open(os.path.join(HERE, "itinerary_schema.json"), encoding="utf-8"))
+with open(os.path.join(HERE, "itinerary_schema.json"), encoding="utf-8") as _sf:
+    SCHEMA = json.load(_sf)
 for _k in ("$schema", "$id", "title", "description"):
     SCHEMA.pop(_k, None)
 
@@ -22,11 +28,12 @@ def setting(name, default=None):
     for rel in (("..", ".env"), ("..", "..", ".env")):
         env = os.path.join(HERE, *rel)
         if os.path.exists(env):
-            for line in open(env, encoding="utf-8"):
-                if line.startswith(name + "="):
-                    val = line.split("=", 1)[1].strip()
-                    if val:
-                        return val
+            with open(env, encoding="utf-8") as ef:
+                for line in ef:
+                    if line.startswith(name + "="):
+                        val = line.split("=", 1)[1].strip()
+                        if val:
+                            return val
     return default
 
 
@@ -172,9 +179,38 @@ class Gemini:
         raise GeminiError("Gemini kept failing, try again later")
 
 
+def _l2_normalize(vec, dims=768):
+    sliced = vec[:dims] if dims and len(vec) > dims else vec
+    norm = sum(float(v) ** 2 for v in sliced) ** 0.5
+    return [float(v) / norm if norm > 0 else 0.0 for v in sliced]
+
+
+def embed_texts(texts, model="gemini-embedding-001", dims=768, task_type="RETRIEVAL_DOCUMENT"):
+    """Batch-embed texts into 768-dim L2-normalized vectors. Prefers paid OPEN_ROUTER_KEY over free GEMINI_API_KEY."""
+    or_key = openrouter_key()
+    if or_key:
+        or_model = model if "/" in model else f"google/{model}"
+        body = {"model": or_model, "input": list(texts), "encoding_format": "float", "dimensions": dims}
+        try:
+            res = post_json("https://openrouter.ai/api/v1/embeddings", body,
+                            {"Authorization": f"Bearer {or_key}"}, timeout=60)
+        except urllib.error.HTTPError as e:
+            if e.code == 400:
+                body.pop("dimensions", None)
+                res = post_json("https://openrouter.ai/api/v1/embeddings", body,
+                                {"Authorization": f"Bearer {or_key}"}, timeout=60)
+            else:
+                raise
+        items = sorted(res["data"], key=lambda d: d.get("index", 0))
+        return [_l2_normalize(d["embedding"], dims) for d in items]
+
+    reqs = [{"model": f"models/{model}", "content": {"parts": [{"text": t}]},
+             "taskType": task_type, "outputDimensionality": dims} for t in texts]
+    res = post_json(f"{BASE}{model}:batchEmbedContents", {"requests": reqs},
+                    {"x-goog-api-key": setting("GEMINI_API_KEY")}, timeout=120)
+    return [_l2_normalize(e["values"], dims) for e in res["embeddings"]]
+
+
 def embed_query(text, model="gemini-embedding-001", dims=768):
     """Same settings as the app's EmbeddingService.embedQuery, so the vectors match the Qdrant collection."""
-    res = post_json(f"{BASE}{model}:embedContent",
-                    {"content": {"parts": [{"text": text}]}, "taskType": "RETRIEVAL_QUERY", "outputDimensionality": dims},
-                    {"x-goog-api-key": setting("GEMINI_API_KEY")}, timeout=30)
-    return res["embedding"]["values"]
+    return embed_texts([text], model=model, dims=dims, task_type="RETRIEVAL_QUERY")[0]

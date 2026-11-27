@@ -6,12 +6,22 @@ free tier (100 embeddings per minute). Same structured document metadata as Plac
 
 Usage: python3 index_places.py [--per-minute 90] [--sights-only]
 """
-import argparse, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from gemini import BASE, post_json, setting
+from gemini import embed_texts, openrouter_key, setting
 
 COLLECTION = "vietmate_places"
 SQL = ("SELECT JSON_OBJECT('id', id, 'google_place_id', google_place_id, 'name', name, 'address', address, "
@@ -104,6 +114,20 @@ def text_of(r):
     return s
 
 
+def content_hash_of(r):
+    basis = {}
+    for k in ("name", "address", "province", "place_type", "description"):
+        if r.get(k) and str(r[k]).strip():
+            basis[k] = str(r[k])
+    for k in ("ticket_price", "rating", "latitude", "longitude"):
+        if r.get(k) is not None:
+            basis[k] = float(r[k])
+    if r.get("opening_hours") and str(r["opening_hours"]).strip():
+        basis["opening_hours"] = str(r["opening_hours"]).strip()
+    ordered = "{" + ", ".join(f"{k}={basis[k]}" for k in sorted(basis)) + "}"
+    return hashlib.sha256(ordered.encode()).hexdigest()
+
+
 def payload_of(r):
     p = {k: str(r[k]) for k in ("name", "address", "province", "place_type", "description", "google_place_id", "opening_hours") if r.get(k)}
     if "opening_hours" in p:
@@ -122,6 +146,7 @@ def payload_of(r):
     if inferred:
         p["inferred_attributes"] = inferred
         p["attribute_source"] = "INFERRED"
+    p["content_hash"] = content_hash_of(r)
     return p
 
 
@@ -135,61 +160,79 @@ class Qdrant:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.load(r)["result"]
 
-    def existing_ids(self):
-        ids, offset = set(), None
+    def existing_points(self):
+        hashes, offset = {}, None
         while True:
             res = self.call("POST", f"/collections/{COLLECTION}/points/scroll",
-                            {"limit": 1000, "offset": offset, "with_payload": False, "with_vector": False})
-            ids.update(p["id"] for p in res["points"])
+                            {"limit": 1000, "offset": offset, "with_payload": ["content_hash"], "with_vector": False})
+            for p in res["points"]:
+                pl = p.get("payload") or {}
+                hashes[p["id"]] = pl.get("content_hash")
             offset = res.get("next_page_offset")
             if offset is None:
-                return ids
+                return hashes
 
 
 def embed_documents(texts, tries=6):
-    body = {"requests": [{"model": "models/gemini-embedding-001", "content": {"parts": [{"text": t}]},
-                          "taskType": "RETRIEVAL_DOCUMENT", "outputDimensionality": 768} for t in texts]}
     for attempt in range(tries):
         try:
-            res = post_json(f"{BASE}gemini-embedding-001:batchEmbedContents", body,
-                            {"x-goog-api-key": setting("GEMINI_API_KEY")}, timeout=120)
-            return [e["values"] for e in res["embeddings"]]
+            return embed_texts(texts, model="gemini-embedding-001", dims=768, task_type="RETRIEVAL_DOCUMENT")
         except urllib.error.HTTPError as e:
             text = e.read().decode(errors="replace")
-            if e.code == 429 and "PerDay" in text:
+            if e.code == 429 and "PerDay" in text and not openrouter_key():
                 raise SystemExit("daily embedding quota used up – run again tomorrow, finished points are kept")
-            if e.code not in (429, 500, 503):
-                raise SystemExit(f"Gemini {e.code}: {text[:300]}")
-            print(f"  Gemini {e.code}, waiting 65s", flush=True)
-            time.sleep(65)
-    raise SystemExit("Gemini kept failing")
+            if e.code not in (429, 500, 502, 503, 504):
+                raise SystemExit(f"Embedding HTTP {e.code}: {text[:300]}")
+            wait = 5 * (attempt + 1) if openrouter_key() else 65
+            print(f"  Embedding {e.code}, waiting {wait}s", flush=True)
+            time.sleep(wait)
+    raise SystemExit("Embedding API kept failing")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--per-minute", type=int, default=90)
     ap.add_argument("--sights-only", action="store_true")
+    ap.add_argument("--force-embed", action="store_true",
+                    help="Re-embed changed points instead of only refreshing their Qdrant metadata payload")
     args = ap.parse_args()
 
     q = Qdrant()
-    for field in ("province", "city_district", "place_type", "google_place_id", "price_tier", "inferred_attributes"):
+    for field in ("province", "city_district", "place_type", "google_place_id", "price_tier", "open_hours", "inferred_attributes"):
         q.call("PUT", f"/collections/{COLLECTION}/index?wait=true", {"field_name": field, "field_schema": "keyword"})
     for float_field in ("latitude", "longitude", "ticket_price"):
         q.call("PUT", f"/collections/{COLLECTION}/index?wait=true", {"field_name": float_field, "field_schema": "float"})
-    done = q.existing_ids()
-    rows = [r for r in rows_from_mysql() if r["id"] not in done
-            and not (args.sights_only and r["place_type"] == "RESTAURANT")]
-    print(f"{len(done)} points already in Qdrant, {len(rows)} to index", flush=True)
+    existing = q.existing_points()
+    mysql_rows = [r for r in rows_from_mysql() if not (args.sights_only and r["place_type"] == "RESTAURANT")]
 
-    batch = min(args.per_minute, 100)
-    for i in range(0, len(rows), batch):
+    to_embed = []
+    payload_refreshed = 0
+    for r in mysql_rows:
+        pid = r["id"]
+        pl = payload_of(r)
+        if pid not in existing:
+            to_embed.append((r, pl))
+        elif existing[pid] != pl["content_hash"]:
+            if args.force_embed:
+                to_embed.append((r, pl))
+            else:
+                # Coordinates, ticket_price, or opening_hours changed -> update Qdrant payload directly (0 Gemini quota)
+                q.call("POST", f"/collections/{COLLECTION}/points/payload?wait=true",
+                       {"points": [pid], "payload": pl})
+                payload_refreshed += 1
+
+    print(f"{len(existing)} points in Qdrant; {payload_refreshed} metadata payloads synced; {len(to_embed)} new/forced points to embed", flush=True)
+
+    use_or = bool(openrouter_key())
+    batch = 100 if use_or else min(args.per_minute, 100)
+    for i in range(0, len(to_embed), batch):
         t = time.time()
-        part = rows[i:i + batch]
-        vectors = embed_documents([text_of(r) for r in part])
+        part = to_embed[i:i + batch]
+        vectors = embed_documents([text_of(r) for r, _ in part])
         q.call("PUT", f"/collections/{COLLECTION}/points?wait=true",
-               {"points": [{"id": r["id"], "vector": v, "payload": payload_of(r)} for r, v in zip(part, vectors)]})
-        print(f"  {i + len(part)}/{len(rows)}", flush=True)
-        if i + batch < len(rows):
+               {"points": [{"id": r["id"], "vector": v, "payload": pl} for (r, pl), v in zip(part, vectors)]})
+        print(f"  {i + len(part)}/{len(to_embed)}", flush=True)
+        if not use_or and i + batch < len(to_embed):
             time.sleep(max(0.0, 60 * len(part) / args.per_minute - (time.time() - t)))
     print("done")
 
