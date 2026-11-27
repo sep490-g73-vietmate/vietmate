@@ -1,12 +1,12 @@
-"""Import verified rows (status == 'Xong') from ticket_hours_5dest.xlsx / ticket_hours_7dest.xlsx (or exported CSV)
+"""Import verified rows (status == 'Xong') from ticket_hours_7dest.xlsx (or exported CSV)
 using the hidden Row-3 machine column headers, updating database/places/places_import.json and generating SQL
 for the MySQL `places` table (ticket_price, opening_hours, latitude, longitude, place_type, description).
 
 Uses only Python's standard library (zipfile + xml.etree.ElementTree + csv + json) so no extra pip packages are needed.
 
 Usage:
-  python3 ai/rag/import_ticket_hours_xlsx.py ticket_hours_5dest.xlsx
-  python3 ai/rag/import_ticket_hours_xlsx.py ticket_hours_7dest.xlsx --sql-out database/places_ticket_hours_import.sql
+  python3 ai/rag/import_ticket_hours_xlsx.py ticket_hours_7dest.xlsx
+  python3 ai/rag/import_ticket_hours_xlsx.py ticket_hours_7dest.xlsx --sql-out database/places_ticket_hours_7dest.sql
 """
 import argparse
 import csv
@@ -152,9 +152,9 @@ def generated_place_id(sheet_dest: str, name: str) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("input_file", help="Path to ticket_hours_5dest.xlsx / ticket_hours_7dest.xlsx")
-    ap.add_argument("--csv-out", default=os.path.join(os.path.dirname(__file__), "ticket_hours_5dest_xong.csv"))
-    ap.add_argument("--sql-out", default=os.path.join(os.path.dirname(_ROOT), "database", "places_ticket_hours_5dest.sql"))
+    ap.add_argument("input_file", help="Path to ticket_hours_7dest.xlsx")
+    ap.add_argument("--csv-out", default=os.path.join(os.path.dirname(__file__), "ticket_hours_7dest_xong.csv"))
+    ap.add_argument("--sql-out", default=os.path.join(os.path.dirname(_ROOT), "database", "places_ticket_hours_7dest.sql"))
     args = ap.parse_args()
 
     xong_rows = read_xlsx_xong_rows(args.input_file)
