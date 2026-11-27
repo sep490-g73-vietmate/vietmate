@@ -8,8 +8,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Bảo tàng Văn hoá Sa Huỳnh gây ấn tượng bởi kiến trúc hai tầng mang đậm dấu ấn Pháp cổ, vừa thanh lịch, vừa hòa quyện hài hòa trong không gian đô thị cổ kính. Nơi đây hiện lưu giữ và trưng bày hơn 1.000 hiện vật gốc, phản ánh sinh động đời sống vật chất và tinh thần của cư dân Sa Huỳnh. Các hiện vật được trưng bày đa dạng, bao gồm đồ dùng sinh hoạt hằng ngày như nồi niêu, chén đĩa, ấm nước; cùng công cụ lao động gắn với nghề nông, đánh bắt và giao thương cổ xưa như cuốc, thủng, dao, lưỡi liềm…",
   "content": "Đặc biệt, bảo tàng còn lưu giữ đồng tiền thời Ngũ Thù và Vương Mãn thuộc thời Hán (Trung Quốc), cho thấy mối giao lưu kinh tế - văn hóa sớm giữa cư dân Sa Huỳnh và các khu vực lân cận.\nBên cạnh đó, bộ sưu tập đồ trang sức của cư dân Sa Huỳnh thể hiện trình độ thẩm mỹ tinh tế và kỹ thuật chế tác điêu luyện, được làm từ đá, mã não và các loại khoáng vật quý. Nổi bật nhất là khuyên tai ba mấu, khuyên tai vành khăn cùng những chuỗi hạt trang sức mang phong cách nghệ thuật độc đáo.\nĐồ gốm Sa Huỳnh là một điểm nhấn quan trọng của bảo tàng, với nhiều loại hình phong phú với nồi, niêu, chén, đĩa đến ấm nước được trang trí hoa văn khắc chìm, in nổi tinh xảo, phản ánh gu thẩm mỹ và đời sống tâm linh phong phú của cư dân cổ. Đặc biệt, những ngôi mộ chum - hình thức quan tài đặc trưng của người Sa Huỳnh - được trưng bày tại đây với nhiều kiểu dáng khác nhau: hình bầu dục, hình trứng, hình trụ, có nắp đậy hoặc không. Qua đó, người xem có thể nhận thấy dấu hiệu phân hóa xã hội rõ rệt thời bấy giờ - biểu hiện cho sự hình thành của các tầng lớp xã hội và thiết chế quản lý sơ khai.\nTất cả những hiện vật trưng bày tại Bảo tàng Văn hoá Sa Huỳnh không chỉ là bằng chứng thuyết phục về một giai đoạn lịch sử rực rỡ, mà còn góp phần làm sáng tỏ nền văn minh cổ xưa trên đất Hội An nói riêng và miền Trung Việt Nam nói chung - nơi giao thoa, kết tinh những giá trị văn hoá, nghệ thuật và tri thức của cha ông từ hàng nghìn năm trước.",
   "images": [
@@ -21,8 +19,13 @@
   "categories": [
    "Bảo tàng"
   ],
+  "province": "Đà Nẵng",
   "place_type": "MUSEUM",
-  "province": "Đà Nẵng"
+  "latitude": 15.877,
+  "longitude": 108.3268,
+  "ticket_price": 80000,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-1287",
@@ -33,8 +36,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Địa điểm du lịch Hội An này đã hơn 100 năm tuổi. Đây là một trong những ngôi nhà cổ lâu đời nhất ở Hội An. Bước vào nhà cổ Phùng Hưng, bạn sẽ được chiêm ngưỡng kiến trúc với sự kết hợp hài hòa của Nhật Bản - Trung Hoa - Việt Nam tại phố cổ Hội An.",
   "content": "Nhà cổ Phùng Hưng đã trải qua 8 đời con cháu sinh sống. Mỗi người con sống trong ngôi nhà đều luôn mang trong mình ý thức giữ gìn và bảo quản cho ngôi nhà thật tốt. Nếu may mắn, bạn sẽ được chủ nhà giới thiệu về từng kiến trúc, nét đặc sắc trong căn nhà.\nTầng trệt là nơi tiếp khách của gia chủ. Đồng thời, tầng trệt cũng là nơi lưu giữ rất nhiều cổ vật quý giá, sang trọng qua từng năm tháng. Tầng thứ 2 của nhà cổ Phùng Hưng là nơi đặt bàn thờ tổ tiên và bà Thiên Hậu Thánh Mẫu. Trước bàn thờ, chủ nhà đặt bẫy quân xúc xắc để xin ý trước khi làm việc lớn.",
   "images": [
@@ -46,8 +47,13 @@
   "categories": [
    "Du lịch văn hóa"
   ],
+  "province": "Đà Nẵng",
   "place_type": "CULTURE",
-  "province": "Đà Nẵng"
+  "latitude": 15.8772,
+  "longitude": 108.3259,
+  "ticket_price": 80000,
+  "open_time": "08:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-1286",
@@ -493,9 +499,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Đồi chè Cầu Đất (Lâm Đồng) nằm ở độ cao 1.650m so với mực nước biển và có tuổi đời lên đến gần 100 năm. Mùa xuân đến, nơi đây trở thành điểm đến lý tưởng cho du khách khi được hòa mình vào không gian tươi mát với bầu không khí trong trẻo đượm mùi lá trà tươi.\nCách trung tâm thành phố Đà Lạt khoảng chừng 23km về hướng đông nam, đồi chè Cầu Đất thuộc địa bàn thôn Cầu Đất, xã Xuân Trường nay là phường Xuân Trường Đà Lạt. Rời khỏi thành phố, thôn Cầu Đất chào đón du khách bằng những đồi chè xanh nối tiếp nhau trải dài tít tắp, những ngôi nhà nhỏ bé xinh xắn được thiết kế theo lối kiến trúc của nước Pháp, xen kẽ là vườn hoa đang đua nhau khoe sắc và vuờn hồng giòn vàng ươm mọng nước.\nVào những ngày cuối đông, đầu xuân là thời điểm đồi chè đẹp nhất trong năm. Lúc này, đồi chè Cầu Đất khoác lên mình một tấm xiêm y tuyệt đẹp với màu xanh tươi của những búp chè, điểm xuyết màu vàng quyến rũ của hoa dã quỳ. Trong không gian trong trẻo và ấm áp, du khách sẽ cảm nhận được mùi lá chè dịu ngọt, tươi mới. Tại những nương chè xanh bát ngát, du khách cũng có thể chiêm ngưỡng khung cảnh đồi chè rực rỡ dưới ánh bình minh hay đầy lãng mạn dưới làn sương hoàng hôn mờ ảo.\nCùng nhâm nhi một tách trà thơm nóng, hòa mình vào không gian khoáng đạt của trời và đất để cảm nhận sự bình yên, thơ mộng nhé!",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/2026/DiemDL/LamDong/doichecaudat1.jpg",
@@ -507,8 +510,14 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "latitude": 11.8706,
+  "longitude": 108.5583,
+  "ticket_price": 0,
+  "open_time": "06:00",
+  "close_time": "17:30",
+  "summary": "Đồi chè hơn 100 năm tuổi xanh mướt. Điểm săn mây sáng sớm nổi tiếng. Cánh đồng điện gió ấn tượng"
  },
  {
   "google_place_id": "VNT-DEST-1267",
@@ -3568,8 +3577,6 @@
   "phone": null,
   "email": "info@vanmieu.vn",
   "website": "http://vanmieu.gov.vn",
-  "open_time": null,
-  "close_time": null,
   "summary": "Văn Miếu được xây dựng từ năm 1070 (tức năm Thần Vũ thứ hai đời Vua Lý Thánh Tông) để thờ các bậc Tiên thánh, Tiên sư của đạo Nho, đồng thời mang chức năng của một trường học Hoàng gia mà học trò đầu tiên là Thái tử Lý Càn Đức, con trai Vua Lý Thánh Tông. Năm 1076, Vua Lý Nhân Tông cho lập Quốc Tử Giám ở bên cạnh Văn Miếu với vai trò là trường học dành riêng cho con vua và con các bậc đại quyền quý trong triều đình. Năm 1253, Vua Trần Thái Tông đổi Quốc Tử Giám thành Quốc học viện, mở rộng và thu nhận cả con cái các nhà thường dân có học lực xuất sắc. Đến đời Vua Trần Minh Tông (1314 – 1329), nhà giáo Chu Văn An được cử làm quan Quốc Tử Giám Tư nghiệp (hiệu trưởng) và thầy dạy trực tiếp cho các hoàng tử. Năm 1370, sau khi ông mất, Vua Trần Nghệ Tông đã cho thờ ở Văn Miếu bên cạnh Khổng Tử. Năm 1785, Vua Lê Hiển Tông đổi Quốc Tử Giám thành nhà Thái học. Đến đầu thời Nguyễn, Quốc Tử Giám được lập tại Huế, nhà Thái học đổi thành nhà Khải Thánh.",
   "content": "Từ bên ngoài nhìn vào, toàn bộ khu Văn Miếu – Quốc Tử Giám được bao quanh 4 phía bởi một khung tường xây bằng những viên gạch vồ cỡ lớn – loại vật liệu kiến trúc phổ biến thời Hậu Lê, tạo nên một không gian cổ kính, trang nghiêm, đầy hoài niệm. Bên trong khung tường, những mái kiến trúc cổ ẩn hiện dưới cành lá sum suê của những tán cây cổ thụ khiến cho nơi đây mang một cảnh sắc hoàn toàn khác biệt với bên ngoài, tạo sự thu hút đặc biệt đối với du khách.\nPhía trước Văn Miếu, ở bên kia đường Quốc Tử Giám, có một hồ nước khá rộng, gọi là Hồ Văn. Trước đây, giữa hồ có gò Kim Châu, trên dựng một phương đình - “Phán Thuỷ đình”, là nơi diễn ra các buổi bình thơ của Nho sĩ. Nay phương đình đã mất, trên gò vẫn còn tấm bia dựng năm Tự Đức 18 (1865) ghi lại việc tu sửa Văn Miếu.\nTọa lạc trong một khuôn viên rộng lớn, khu nội tự của Văn Miếu – Quốc Tử Giám được chia làm 5 khu vực, ngăn cách bởi những bức tường ngang xây gạch vồ cổ kính.\nKhu vực thứ nhất bắt đầu từ Văn Miếu môn đến Đại Trung môn. Trước khi vào được Văn Miếu môn, du khách sẽ phải đi qua nghi môn ngoại gồm 4 cột lớn (tứ trụ) được xây bằng gạch, trong đó hai trụ giữa xây cao hơn, đỉnh trụ đặt hai tượng nghê chầu; hai trụ ngoài thấp hơn, đỉnh trụ đắp hình chim phượng, đuôi chụm vào nhau, 4 đầu quay về 4 hướng. Thân trụ đắp nổi các đôi câu đối chữ Hán. Hai bên nghi môn có 2 bia “Hạ mã” (xuống ngựa).\nQua nghi môn ngoại, du khách sẽ đi thẳng đến Văn Miếu môn (nghi môn nội) gồm 3 cửa cuốn vòm, trong đó cửa chính giữa xây 2 tầng. Tầng dưới được thiết kế to, rộng, có cầu thang lên tầng trên. Phía bên ngoài tầng dưới chỉ mở một cửa cuốn, 2 cánh bằng gỗ, mi cửa hình bán nguyệt chạm nổi đôi rồng chầu mặt nguyệt. Tầng trên thu nhỏ hơn, được thiết kế như một nghi môn 2 tầng 8 mái gồm 4 mái hiên và 4 mái nóc. Tầng này mở 3 cửa cuốn, cửa giữa có treo chuông khánh, xung quanh có hành lang rộng, 4 mặt có lan can.\nTừ Văn Miếu môn, theo con đường lát gạch thẳng tắp, du khách sẽ tới cổng thứ hai là Đại Trung môn gồm 3 gian dựng trên nền gạch cao, mái lợp ngói, kết cấu ba hàng chân cột, hai bên có 2 cửa nhỏ là Thành Đức môn và Đại Tài môn. Bức tường ngang nối 3 cửa của Đại Trung môn vươn dài ra 2 bên tới tận tường vây dọc bên ngoài, cùng với bức tường ngang nơi Văn Miếu môn tạo thành một khung hình vuông, bên trong có nhiều cây xanh, bóng mát khiến cho du khách có cảm giác thư thái khi dạo bước giữa chốn trang nghiêm, tĩnh mịch.\nCon đường lát gạch từ Văn Miếu môn sẽ tiếp tục đưa du khách tới khu vực thứ hai, từ Đại Trung môn đến Khuê Văn Các. Được dựng năm 1805, Khuê Văn Các là một lầu vuông gồm 2 tầng, 8 mái. Tầng dưới là 4 trụ gạch, 4 phía để trống. Tầng trên có kiến trúc bằng gỗ, mái lợp ngói, 4 mặt bưng ván gỗ, mỗi phía trổ một cửa tròn, có các con tiện tượng trưng cho các tia của sao Khuê đang tỏa sáng trên bầu trời. Hai bên Khuê Văn Các là hai cửa Bí văn và Súc văn – những tên gọi có ý nghĩa ca ngợi vẻ đẹp và giá trị của văn chương. Khuê Văn Các được xem là công trình kiến trúc độc đáo, biểu tượng của văn hóa và văn học Việt Nam.\nBước qua Khuê Văn Các, du khách sẽ đến khu vực thứ ba trong quần thể di tích Văn Miếu – Quốc Tử Giám, đó là giếng Thiên Quang và hệ thống bia Tiến sĩ. Giếng Thiên Quang (Thiên Quang tỉnh) còn được gọi là Văn Trì (Ao Văn) có hình vuông, quanh năm đầy nước. Mặt nước phẳng lặng trở thành tấm gương soi bóng gác Khuê Văn và những cây cổ thụ, tạo nên cảnh sắc lung linh, huyền ảo. Người xưa quan niệm, giếng hình vuông tượng trưng cho đất, cửa tròn gác Khuê Văn tượng trưng cho trời. Tinh hoa của cả trời đất đều được tập trung ở trung tâm văn hóa giáo dục uy nghiêm giữa chốn đô thành này.\nCon đường lát gạch bao quanh giếng Thiên Quang sẽ dẫn du khách tới nhà bia Tiến sĩ được dựng ở 2 bên tả, hữu của giếng. Đây được xem là di tích có giá trị quan trọng trong quần thể di tích Văn Miếu – Quốc Tử Giám, gồm 82 tấm bia đá khắc các bài văn bia ghi danh Tiến sĩ Nho học Việt Nam của các khoa thi Đình thời nhà Hậu Lê và nhà Mạc (1442-1779). Tất cả các tấm bia đều được chế tác theo cùng một phong cách, đó là bia dẹt, trán cong, hình vòm. Các tấm bia được đặt trên lưng rùa để biểu thị sự trường tồn của tinh hoa dân tộc, phản ánh được giá trị văn hóa, lịch sử của đất nước trong suốt hơn 300 năm. Đây là nguồn sử liệu vô cùng quý giá giúp thế hệ sau nghiên cứu về cuộc đời và sự nghiệp của nhiều danh nhân đất Việt. Với những giá trị nổi bật, hiếm có, năm 2010, 82 bia đá các khoa thi tiến sĩ triều Hậu Lê và Mạc ở Văn Miếu - Quốc Tử Giám đã được công nhận là Di sản tư liệu thế giới thuộc Chương trình Ký ức thế giới của UNESCO.\nSau khi tham quan nhà bia Tiến sĩ, qua cửa Đại Thành, du khách sẽ tới một khoảng sân rộng lớn được lát gạch Bát Tràng, mở đầu cho khu vực thứ tư, khu vực chính của Văn Miếu – Quốc Tử Giám. Hai bên trái và phải của sân là hai dãy nhà Tả vu, Hữu vu, mỗi dãy nhà có 9 gian, dựng trên nền cao, mái lợp ngói ta, nóc đắp kiểu bờ đinh, kết cấu vì kèo kiểu “chồng rường”.\nKết nối với đầu hồi của hai dãy nhà Tả vu, Hữu vu, tạo nên cấu trúc hình chữ U truyền thống là tòa Đại bái, nơi xưa kia xuân, thu nhị kỳ, vua cùng hoàng thân và các quan lại đến tế Khổng Tử. Tòa Đại bái gồm 9 gian với 6 hàng chân cột, xây trên nền cao hơn mặt sân 30cm, xung quanh nền bó vỉa gạch, mái lợp ngói mũi hài. Các bộ vì kết cấu kiểu “chồng rường, cốn kẻ chồng, bẩy hiên”, giữa bờ nóc đắp nổi hình lưỡng long chầu nguyệt, trên các bẩy hiên trang trí hình hoa lá cách điệu. Hiện chỉ có gian giữa của tòa Đại bái có hương án thờ, các gian còn lại đều để trống. Xung quanh gian thờ treo nhiều bức hoành phi, câu đối ca ngợi Nho học và các vị hiền triết.\nSong song với tòa Đại bái ở phía sau là điện Đại Thành gồm 9 gian, xây tường 3 mặt, phía trước có cửa bức bàn đóng kín 5 gian, 4 gian đầu hồi có cửa chấn song cố định. Gian chính giữa của điện đặt khám và ngai lớn thờ Khổng Tử.\nKhu vực thứ năm trong quần thể di tích Văn Miếu – Quốc Tử Giám là nhà Thái học, xưa là Quốc Tử Giám, nơi đào tạo nhân tài cho các triều đại. Trải qua thời gian cùng những biến cố lịch sử, tòa nhà cũ đã bị phá hủy. Năm 1999, nhà Thái học đã được khởi dựng lại với quy mô kiến trúc bề thế và hài hoà với cảnh quan của khu Văn Miếu phía trước. Nhà Thái học có kết cấu liên hoàn, mái lợp ngói mũi hài, các bộ vì đỡ mái kiểu “chồng rường, cốn chồng kẻ, bẩy hiên”, nền lát gạch Bát Tràng. Cung thờ phía sau xây kiểu mái chồng diêm, lợp ngói mũi hài, kết cấu bộ vì kiểu “chồng rường giá chiêng”.\nPhần kiến trúc sau cùng là khu Tiền đường và Hậu đường được xây dựng lại năm 1999. Tiền đường có 9 gian với 40 cột gỗ lim chống mái, đầu hồi xây tường bằng gạch. Đây hiện là nơi trưng bày những tư liệu thể hiện truyền thống hiếu học, tôn sư trọng đạo của các thế hệ người Việt. Tiền đường nối với Hậu đường qua ống muống, có hai cửa sang nhà chuông, nhà trống. Hậu đường là kiến trúc gỗ hai tầng, trong đó, tầng 1 gồm 9 gian, 2 chái với 72 cột gỗ lim, là nơi tôn vinh Danh sư Quốc Tử Giám Tư nghiệp Chu Văn An – danh nhân văn hóa thế giới, nhà giáo lỗi lạc của Việt Nam và trưng bày các tư liệu về Văn Miếu – Quốc Tử Giám cũng như nền giáo dục Nho học Việt Nam. Tầng 2 là nơi tôn thờ các vị vua đã có công xây dựng Văn Miếu - Quốc Tử Giám và đóng góp vào sự nghiệp giáo dục Nho học của dân tộc, đó là Vua Lý Thánh Tông, Lý Nhân Tông và Lê Thánh Tông.\nHiện nay, Văn Miếu – Quốc Tử Giám còn là nơi tổ chức các hoạt động văn hóa tiêu biểu như các hội thảo khoa học, triển lãm chuyên đề; tuyên dương các thủ khoa xuất sắc tốt nghiệp các trường đại học, học viện trên địa bàn Hà Nội; trao giấy chứng nhận học hàm Giáo sư, Phó Giáo sư hay tổ chức thường niên Hội sách, Ngày thơ Việt Nam…",
   "images": [
@@ -3596,8 +3603,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Hà Nội",
   "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0281,
+  "longitude": 105.8355,
+  "ticket_price": 70000,
+  "open_time": "08:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-1104",
@@ -5471,8 +5483,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Chỉ nằm cách trung tâm thành phố 10km về phía Nam, thác Prenn nằm ngay dưới chân đèo Prenn. Sở hữu một vị trí đắc địa là ở cửa ngõ đi vào thành phố, thác Prenn là địa điểm đón đầu khách du lịch khi ghé thăm Đà Lạt. Vì vậy, thác Prenn đã được khai thác hiệu quả và hiện đang thuộc khu du lịch thác Prenn rất hấp dẫn du khách.",
   "content": "Tọa lạc ở vị trí cửa ngõ vào thành phố, đường đi đến thác Prenn khá dễ dàng và thuận tiện cho du khách ghé thăm. Chỉ cần chạy thẳng theo quốc lộ 20, dọc cao tốc Liên Khương, bạn sẽ thấy khu du lịch thác Prenn nằm dưới chân ngọn đồi Prenn hùng vỹ.\nCó lẽ cái tên thác Prenn khiến nhiều người đến đây tò mò hơn cả. Tương truyền rằng vào khoảng thế kỷ XV – XVII, khu núi rừng mà thác Prenn tọa lạc là ranh giới của các cuộc chiến tranh. Các bộ tộc tổ chức các cuộc xâm lăng và bảo vệ lãnh thổ. Cái tên Prenn gốc tiếng Chăm có nghĩa là “vùng xâm chiếm” ra đời, ý để chỉ những kẻ xâm lăng đến các dân tộc bản địa như Chi, Sré, Lat.\nTuy nhiên, ngược lại với sự tích gắn với chiến tranh đó, các già làng cho rằng trước đây thác có tên là Prềnh, nghĩa là “cà đắng”, bởi xung quanh thác mọc rất nhiều những cây này. Hai cách giải thích của tên gọi có thể gợi nên vẻ đẹp thu hút của dòng thác này – vừa hùng vĩ, nhưng lại vừa dịu dàng thơ mộng.\nKhác với những dòng thác khác ở Tây Nguyên, thác Prenn mang một màu sắc rất riêng. Nếu Đà Lạt có một Dambri hùng vĩ, một Pongour mạnh mẽ hiên ngang, thì Prenn lại mang một nét duyên ngầm từ sự dịu dàng, cảm giác thanh bình êm đềm đem đến cho du khách. Thác Prenn sở hữu độ cao gần 10m, rộng chừng 20m, nên nơi đây không có một tiếng ào ào thác đổ dứt khoát, mà là âm thanh dịu êm róc rách nhẹ nhàng đổ xuống.\nNhiều người ví thác Prenn như mái tóc của người thiếu nữ miền sơn cước buông lơi tự nhiên trong ánh nắng mặt trời. Du khách đến thăm thác Prenn ở Đà Lạt có thể chạm tay vào làn tóc mềm mại mà sống động ấy, cảm nhận được sự mát lạnh và hơi ẩm ướt chắc chắn sẽ khiến du khách thích thú. Những giọt nước nhỏ bởi tốc độ dòng chảy mà bắn tung bọt trắng xóa, vương vài khách tham quan, tạo cho bạn một cảm giác sảng khoái, mát mẻ như đang lạc vào xứ sở thần tiên.\nKhung cảnh thiên nhiên là sự kết hợp khéo léo của tiếng thác đổ chậm nhẹ, tiếng chim hót líu lo, tiếng gió thổi lay nhẹ cành lá tán thông khiến người ta có được một cảm giác sảng khoái và an yên nhất có thể. Du khách có thể tự do men theo các con đường mòn, các con đường có bậc đá để đến thăm vườn thú, vườn hoa lan hay vườn thông thoáng đãng. Những bức ảnh check-in đậm chất hoang sơ của núi rừng bạt ngàn khiến du khách không khỏi thích thú khi đến đây.\nTrong thời gian khai thác, mở cửa chào đón khách du lịch trong và ngoài nước thì thác Prenn đã được triển khai phát triển nhiều loại hình dịch vụ đáp ứng nhu cầu du khác như bơi thuyền thể thao trên suối Prenn, đi cầu mây treo qua suối, và đặc biệt là đi cáp treo tự hàn xuyên thác. Du khách không chỉ được tận hưởng phong cảnh, mà còn có thể trải nghiệm các trò chơi truyền thống của dân tộc nơi đây.",
   "images": [
@@ -5483,8 +5493,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "latitude": 11.8891,
+  "longitude": 108.4526,
+  "ticket_price": 50000,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-1022",
@@ -5521,8 +5536,6 @@
   "phone": null,
   "email": "langculan@dalatcity.org",
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Làng Cù Lần là một ngôi làng nhỏ xinh đẹp, lãng mạn, nằm lọt thỏm giữa rừng nguyên sinh hoang dã dưới chân đỉnh núi Langbiang thơ mộng tại xã Lát, huyện Lạc Dương, tỉnh Lâm Đồng, cách trung tâm thành phố Đà Lạt cỡ chừng 25km về hướng Tây Bắc.",
   "content": "Đã có nhiều cách giải thích vì sao nơi đây có tên gọi là Làng Cù Lần. Cách nào cũng thú vị, tuy nhiên cách mà dân làng kể vẫn là cách được lưu truyền lâu đời và rộng rãi nhất.\nVào những năm đầu của thế kỷ 20, có một chàng trai ở đồng bằng lên núi, vào rừng với ước mơ nhặt đá xây dựng một thiên đường giữa rừng để tặng cho người mình yêu. Có lẽ, với ước mơ \" nhặt đá vá trời \" và cách làm khác người một cách khờ dại ấy đã khiến người đời gọi chàng trai ấy là Thằng Cù Lần. Lời đồn về một Thằng Cù Lần nhặt đá xây thiên đường trên núi cao, ở giữa rừng sâu để tặng cho người mình yêu đã truyền đến tai người con gái mà Thằng Cù Lần đem lòng yêu quý. Cô gái bỏ phố lặn lội lên núi vào rừng. Choáng ngợp với vẻ đẹp lộng lẫy của thiên nhiên núi rừng hoang dã, cảm động trước tình yêu chân thành của Thằng Cù Lần. Cô gái đã ở lại giữa rừng sâu cùng Thằng Cù Lần. Họ đã mãi mãi không xây dựng được thiên đường mơ ước. Nhưng họ đã xây dựng một ngôi làng nhỏ bên bờ suối vắng giữa những đồi xanh giữa rừng hoa dại. Từ đó người đời gọi tên Làng là Làng Cù Lần.\nNgày nay, dân làng vẫn kể câu chuyện của mình bằng những bài hát: THẰNG CÙ LẦN, TRÁI TIM CÙ LẦN,CÙ LẦN MƠ và LÀNG CÙ LẦN..\nLàng Cù Lần nhìn từ trên cao như một thôn bản tuyệt đẹp giữa núi rừng, từng mái nhà của làng được che phủ thêm một lớp lá thông khô như làng muốn giấu mình trong thiên nhiên. Du khách tùy chọn phương tiện di chuyển. Hoặc dạo bộ rồi leo dốc, thưởng thức... Hoặc theo những chiếc xe jeep lượn trên những con đường ngoằn ngoèo, băng rừng, xuyên qua những khúc suối cạn, ngắm cảnh quan bất ngờ mở ra sau những ngọn đồi, ngắm cánh hoa mua tim tím soi mình xuống suối.\nKhu Trung tâm làng với bãi cỏ xanh mướt rộng lớn là nơi tổ chức các trò chơi teambuilding, cắm trại và đốt lửa trại. Trong làng có rất nhiều địa điểm để tham quan khám phá như là đồi giữ lửa, cầu treo, bảo tàng tượng gỗ, những ngôi nhà gỗ với nội thất đạt chuẩn nhưng vẫn thể hiện được vẻ hoang dã, những con đường đầy hoa và lát đá, nhà rông cổ, phòng tranh nhưng không thể không kể đến xóm K;Ho. Đây là một ngôi làng nhỏ với vài gian nhà, có cồng chiêng, xâu bắp khô treo, thuyền độc mộc, ché rượu... Kết thúc cuộc hành trình là vào Chợ Chồm Hổm. Chợ Chồm Hổm thực ra là một nhà sàn bày bán các vật lưu niệm, rất nhiều món hàng lạ như phiên bản tượng nhà mồ, vỏ cây, gùi, trái bầu khô... ở đây món hàng bán chạy nhất lại chính là các chú Cù Lần nhồi bông, vì tới làng Cù Lần chắc chắn phải mua một con Cù Lần về làm kỷ niệm.\nĐến với làng Cù Lần để có thể thả mình vào tiếng gió vi vu trong sắc xanh thẳm của núi rừng hay ngồi câu bên hồ để thư giãn, xua đi những mệt nhọc, lo toan của đời thường.",
   "images": [
@@ -5535,8 +5548,13 @@
   "categories": [
    "Du lịch văn hóa"
   ],
-  "place_type": "CULTURE",
-  "province": "Lâm Đồng"
+  "province": "Lâm Đồng",
+  "place_type": "TOURIST_AREA",
+  "latitude": 12.0628,
+  "longitude": 108.3742,
+  "ticket_price": 100000,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-1020",
@@ -5547,8 +5565,6 @@
   "phone": null,
   "email": "duonghamdieukhacdl@gmail.com",
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Đường hầm đất sét hay còn gọi là đường hầm điêu khắc, đường hầm đất đỏ. Nhưng với tên gọi nào thì địa điểm du khách mới lạ và độc đáo này vẫn rất thu hút du khách khi đến Đà Lạt. Nằm cách thác Datanla và thiền viện Trúc Lâm Đà Lạt không xa.",
   "content": "Đường hầm đất sét là một trong những công trình kiến trúc mới rất sáng tạo và độc đáo. Điều đặc biệt của công trình này, là nó được thực hiện bằng việc khoét núi và tạo hình bằng nguyên liệu đất bazan tại chỗ. Bên cạnh lịch sử hình thành của thành phố ngàn hoa xinh đẹp, các công trình kiến trúc nổi tiếng cũng được mô phỏng trong công trình.\nTuy với kích thước nhỏ lại nhưng dáng dấp đường nét lại đạt đến độ chính xác so với nguyên mẫu. Dựa trên những chất liệu đa dạng gồm chất liệu văn hoá và kiến trúc, thông qua ngôn ngữ tạo hình và thủ pháp thể hiện riêng, chúng ta bắt gặp nhiều câu chuyện nhỏ nhưng xâu chuỗi và kết nối liền mạch. Khi du khách dạo bước dọc theo đường hầm, du khách sẽ có thể nhìn nhận và cảm nhận rõ nét về nguồn gốc, lịch sử hình thành và phát triển của thành phố Đà Lạt.",
   "images": [
@@ -5563,8 +5579,13 @@
   "categories": [
    "Công viên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "PARK",
-  "province": "Lâm Đồng"
+  "latitude": 11.8834,
+  "longitude": 108.4139,
+  "ticket_price": 120000,
+  "open_time": "07:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-1019",
@@ -5575,8 +5596,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Chùa Linh Phước toạ lạc tại khóm Tự Phước, phường 11, TP. Đà Lạt được xây dựng từ năm 1949, trùng tu với quy mô lớn vào những năm gần đây (1990-1998).",
   "content": "Đặc điểm nổi bật của chùa là phương cách cẩn khắc trang trí tượng rồng bằng các mảnh gốm, sứ, thuỷ tinh theo kiểu cẩn khắc của người xưa tại lăng Khải Định ở Huế. Trong chính điện có tượng Phật Thích Ca cao 4,9m toạ thiền dưới gốc bồ đề và Quan thế âm bồ tất làm bằng bêtông trong chính diện cao nhất Việt Nam.\nNgay cạnh chùa là Long Hoa Viên độc đáo với cổng tam quan hình rồng uốn khúc, dẫn vào trong là một con rồng lớn dài 49m bay lượn trong vườn.",
   "images": [
@@ -5590,8 +5609,13 @@
   "categories": [
    "Chùa, đình, đền, tháp, nhà thờ, lăng mộ"
   ],
+  "province": "Lâm Đồng",
   "place_type": "RELIGIOUS_SITE",
-  "province": "Lâm Đồng"
+  "latitude": 11.9443,
+  "longitude": 108.4995,
+  "ticket_price": 0,
+  "open_time": "07:00",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-1017",
@@ -7123,8 +7147,6 @@
   "phone": null,
   "email": "asiapark@sunworld.vn",
   "website": "https://asiapark.sunworld.vn/",
-  "open_time": null,
-  "close_time": null,
   "summary": "Ngay ngày đầu khai trương, Asia Park đã đưa Đà Nẵng vào sách kỷ lục Guinness của thế giới, với Top 10 vòng quay cao nhất thế giới Sun Wheel cao 115m (tương đương tòa nhà 25 tầng). Từ trên độ cao đó, Đà Nẵng đẹp một cách khoáng đạt với tầm nhìn rộng mở. Cái tên “Tầm nhìn Đà Nẵng” có lẽ bắt nguồn từ đây.",
   "content": "Gọi Asia Park là “công viên của những kỷ lục” bởi tới thời điểm hiện tại, nơi đây hội tụ nhiều cái nhất: Monorail – tàu điện trên cao hiện đại bậc nhất Việt Nam; Queen Cobra – tàu lượn dạng treo lớn nhất Việt Nam với 5 vòng xoắn 360 liên tục trên độ cao 34m; Golden Sky Tower – tháp rơi tự do cao nhất Việt Nam với chiều cao 47 m, tương đương với chiều cao của tòa nhà 13 tầng…\nNhật Bản, Ấn Độ, Campuchia, Indonesia, Singapore, Thái Lan, Hàn Quốc, Trung Quốc, Nepal, Việt Nam- 10 quốc gia châu Á được “thu nhỏ” lại ở Asia Park, trong những công trình kiến trúc mang đặc trưng văn hóa của các quốc gia này.\nMột Cổng thành mang dáng dấp Ngọ môn – Huế khắc họa hình ảnh Việt Nam. Thấy tượng nhân sư Merlion đang phun những tia nước trắng xóa, nghĩa là bạn đã đến… Singapore. Nhà ga tàu điện một ray mô phỏng kiến trúc mái chóp đáy vuông đặc trưng của thánh địa Lumbini ở Nepal- nơi Đức Phật ra đời. Paradise Fall mang kiến trúc Hàn Quốc cổ kính đến Đà Nẵng. Đến khu Nhật Bản, thấy hàng trăm chiếc đèn lồng, đặc biệt là đèn lồng cá chép vốn tượng trưng cho sự mạnh mẽ, bản lĩnh của đàn ông Nhật… Những rễ cây nổi lên mặt đất, xuyên qua tường đá, sắc màu rêu phong và cả những vết nứt thời gian… cứ như thể Angkor Wat nổi tiếng của Campuchia đã mọc lên ở mảnh đất này từ cả vài trăm năm trước.\nNhưng có lẽ khối kiến trúc độc đáo nhất ở đây là Tháp đồng hồ 9 mặt, với diện tích 550m2, cao 29m. Mỗi mặt đồng hồ là biểu tượng kiến trúc của một quốc gia. Mái vòm của những Thánh đường Hồi giáo ở Ấn Độ, tòa tháp nhiều tầng, mái nhỏ dần lên cao huyền bí của Nepal, kiến trúc cung điện hoàng gia đặc trưng của Trung Quốc… Bao nhiêu đam mê, bao nhiêu dấu ấn đặc sắc nhất trong các chuyến đi qua các nước châu Á, Bill Bensley- top 5 kiến trúc sư lừng danh thế giới, người trực tiếp thiết kế công trình, như gói cả vào Tháp đồng hồ này.\nVăn hóa châu Á còn thấm đẫm trong những lễ hội thường xuyên được tổ chức tại Sun World Danang Wonders. Ở Đêm hội sắc màu, du khách sẽ mê mải theo những điệu múa Manipuri nổi tiếng của Ấn Độ. Trung thu trong công viên châu Á, du khách thích thú chứng kiến màn trình diễn carnival của những nhân vật được hóa trang sặc sỡ theo đúng phong cách Lễ hội những nụ cười Masskara được tổ chức tại thành phố Bacolod, đảo Visayas, Phillippines…\nCứ thế, hành trình khám phá châu Á thu nhỏ ở Asia Park mỗi năm lại càng thêm độc đáo, khi những công trình biểu tượng tiếp theo được hoàn thiện, những lễ hội đặc sắc tiếp tục được tổ chức.\nTừ lúc đặt chân đến khu vực cổng thành là đã thấy mỗi bước chân như muốn bay lên, bởi tiếng nhạc rộn rã. Có hẳn một vương quốc trò chơi dành cho bé và gia đình, với vòng đu quay Festival Carousel, đoàn xe dạo trong công viên khủng long Dino Island, ngôi nhà trên cây Tree house Playland hay vùng đất kẹo ở trò Happy Choo Choo, trường đua Angry Motors… Có cả trăm trò chơi tưng bừng náo nhiệt để cả nhà cùng vui ở khu trò chơi trong nhà Soft Play hay Sun Blaster- Khu game bắn súng hơi quy mô lớn nhất Việt Nam với diện tích 250m2…\nỞ khu Nhật Bản, Kabuki Truck đưa du khách nhí phiêu trong cuộc đua xe kỳ thú. Fireflies Fores đem đến cảm giác phiêu lưu thần tốc với từng vòng xoáy trên chiếc tàu lượn siêu tốc dành cho trẻ em.\nĐến với Hàn Quốc là để tận hưởng cảm giác lãng mạn với Love Lock- trò chơi lấy ý tưởng từ những chiếc khóa tình yêu. Ở khu Trung Quốc, Fairy Tea House lại đem tới một cuộc vui thú vị với “những tách trà đầy màu sắc”. Còn The Flying Kirins thì đưa du khách vào hành trình đầy mạo hiểm khi chinh phục đại dương trên con tàu cướp biển.\nQueen Cobra – tàu lượn dạng treo lớn nhất Việt Nam với thiết kế mang hình ảnh Rắn hổ mang chúa tại Kerala Ấn Độ, khiến người chơi khó có thể dừng được ham muốn bước chân vào chiếc ghế treo lơ lửng trên độ cao 34m, để được lao xuống tự do với tốc độ 80km/h và xoắn theo những vòng xoắn 360 độ liên tục.\nCòn Golden Sky Tower- tháp rơi tự do cao nhất Việt Nam lại đem đến một cảm giác mạo hiểm khác, khi nâng người chơi lên khỏi mặt đất tới độ cao 47m, ngắm thành phố từ trên cao trong giây lát để rồi bất thình lình lao vút về mặt đất với vận tốc thần tốc 67,7km/h.\nNhưng đỉnh cao nhất của mọi phấn khích có lẽ vẫn là Singapore Sling – Top 10 trò chơi cảm giác mạnh hàng đầu thế giới. Cảm giác lộn ngược trên không, xoay 360 độ rồi rơi tự do với vận tốc 65km/h khiến bất cứ ai đều cảm thấy tự hào đã vượt qua một thử thách lớn trong đời. Mỗi giây phút ở Asia Park đồng nghĩa với cả triệu niềm vui và sự thư giãn.\nĐến Asia Park, sẽ bắt gặp nhiều gia đình nhỏ, những nhóm bạn, tập thể lớp… chọn nơi này cho một chuyến dã ngoại với nhiều trải nghiệm thú vị. Là bởi, giữa trung tâm thành phố, công viên mang đến những khoảng xanh có thể rũ bỏ những ồn ào, xô bồ, căng thẳng.\nHơn 5000 cây xanh nhiều chủng loại, từ phượng vĩ, sưa, muồng anh đào, muồng hoàng yến, bằng lăng, hoa vô ưu, lộc vừng… có cả những loại đặc trưng như Tùng la hán vốn chỉ xuất hiện trong các khu vườn quý tộc Nhật Bản, Asia Park giống như một công viên thực vật độc đáo dành cho những người ưa khám phá.\nĐến Asia Park cũng có nghĩa là đi một chuyến đi thú vị khắp ba miền Việt Nam, qua hàng trăm món ngon đặc trưng ngay tại khuôn viên các nhà hàng, trong nhà hoặc ngoài trời.\nKhám phá một châu Á ngoạn mục trong từng khu văn hóa, thỏa sức trải nghiệm và thử thách bản thân với những trò chơi hàng đầu thế giới, và tận hưởng cảm giác được nuông chiều bản thân khi đi dạo trên những lối đi xanh mướt, hít hà không khí trong lành của một ốc đảo xanh, quên đi mọi ưu phiền và chiêu đãi vị giác bằng những món ngon khó cưỡng, chỉ cần đến Asia Park thôi cũng đã có một kỳ nghỉ hoàn hảo ở Đà Nẵng rồi.",
   "images": [
@@ -7139,8 +7161,13 @@
   "categories": [
    "Công viên"
   ],
+  "province": "Đà Nẵng",
   "place_type": "PARK",
-  "province": "Đà Nẵng"
+  "latitude": 16.0397,
+  "longitude": 108.2259,
+  "ticket_price": 0,
+  "open_time": "15:00",
+  "close_time": "22:00"
  },
  {
   "google_place_id": "VNT-DEST-954",
@@ -7151,8 +7178,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Chùa Linh Ứng tọa lạc tại khu vực Bãi Bụt, bán đảo Sơn Trà, nằm cách trung tâm thành phố Đà Nẵng 10km về hướng Đông Bắc. Chùa được khởi công xây dựng ngày 04 tháng 7 năm 2004 (nhằm ngày 19 tháng 6 năm Giáp Thân) và khánh thành ngày 30 tháng 7 năm 2010 (nhằm ngày 19 tháng 6 năm Canh Dần).",
   "content": "Toàn cảnh Chùa nằm trên một địa hình vững chãi, một khung cảnh bao la: sau lưng là núi, trước mặt là biển, mang vẻ đẹp thiên nhiên hiếm thấy, khó có ngôi chùa nào có được.\nQuần thể Chùa Linh Ứng- Bãi Bụt được xây dựng trên diện tích đất 20ha bao gồm các hạng mục lớn như Chánh điện, Hậu tổ, Tăng xá, Giảng đường, Nhà khách, Phương trượng, Thư viện, Thánh tượng Bồ Tát Quán Thế Âm, tháp thờ Xá Lợi, tượng Phật Niết Bàn… và các hạng mục nhỏ: vườn Lâm Tỳ Ni, vườn Lộc Uyển…\nTừ cổng Tam quan nhìn vào là 18 vị La Hán uy nghiêm xếp thành 2 hàng bên lối dẫn vào chánh điện. Chánh điện là nơi thờ phụng trang nghiêm, chính giữa là tượng Phật Bổn Sư Thích Ca Mâu Ni, bên phải là tượng Bồ Tát Quán Thế Âm, bên trái là tượng Bồ Tát Địa Tạng Vương và 4 vị Thiên Vương.\nĐiểm độc đáo nổi bật nhất trong quần thể kiến trúc này là thánh tượng Bồ Tát Quán Thế Âm. Đây là công trình kiến trúc mỹ thuật tâm linh độc đáo nhất, thu hút, tập trung nhiều tâm lực, trí lực, tài lực nhất.\nVì dự định kích thước thiết kế ban đầu của tượng là 32m nhưng khi hoàn thành đã cao 67m, với đường kính tòa sen 35m. Điều đó nói lên tính quy mô, sự cải tạo và gia cố vô cùng khó khăn.\nĐây là pho tượng Quán Thế Âm được xem là cao nhất Đông Nam Á ( UNESCO công nhận). Bên trong lòng tượng có 12 tầng, mỗi tầng đều có bệ thờ, tầng trệt thờ Phật A Di Đà, Bồ Tát Quán Thế Âm và Bồ Tát Địa Tạng, từ tầng 2 trở lên thờ 12 ứng thân của Bồ Tát Quán Thế Âm với hình dáng vẻ mặt tư thế khác nhau, tầng trên cùng thờ 7 vị Phật quá khứ.\nChùa Linh Ứng- Bãi Bụt từ lâu đã là một trong những điểm đến tâm linh ưa thích của Phật tử và du khách thập phương trong và ngoài nước khi đến tham quan thành phố Đà Nẵng.\nChùa có một cảnh sắc thiên nhiên hùng vĩ, thơ mộng gắn liền với những câu chuyện truyền thuyết hấp dẫn, đây là một trong những yếu tố thu hút khách thập phương tham quan, chiêm bái. Khi đến chùa Linh Ứng- Bãi Bụt quý khách sẽ có cơ hội khám phá văn hóa Phật giáo cùng cảnh quan thiên nhiên và hệ sinh thái độc đáo nơi đây.",
   "images": [
@@ -7165,8 +7190,13 @@
   "categories": [
    "Chùa, đình, đền, tháp, nhà thờ, lăng mộ"
   ],
+  "province": "Đà Nẵng",
   "place_type": "RELIGIOUS_SITE",
-  "province": "Đà Nẵng"
+  "latitude": 16.1003,
+  "longitude": 108.2778,
+  "ticket_price": 0,
+  "open_time": "06:00",
+  "close_time": "21:00"
  },
  {
   "google_place_id": "VNT-DEST-953",
@@ -7203,8 +7233,6 @@
   "phone": null,
   "email": "btmtdn@danang.gov.vn",
   "website": "https://baotangmythuat.danang.gov.vn/",
-  "open_time": null,
-  "close_time": null,
   "summary": "Tọa lạc tại số 78 Lê Duẩn, phường Thạch Thang, quận Hải Châu, thành phố Đà Nẵng, Bảo tàng Mỹ thuật Đà Nẵng hiện đang lưu giữ và trưng bày, giới thiệu đến công chúng hơn 1000 tác phẩm mỹ thuật hiện đại và các hiện vật mỹ thuật dân gian và sản phẩm thủ công mỹ nghệ truyền thống.",
   "content": "Bảo tàng Mỹ thuật Đà Nẵng được thành lập ngày 29/7/2014, có chức năng bảo tồn, khai thác và phát huy giá trị di sản mỹ thuật của Đà Nẵng và khu vực.\nĐặc biệt, có rất nhiều nghệ sĩ điêu khắc, họa sĩ, nhà sưu tầm trong thành phố và khu vực đã chuyển nhượng, hiến tặng tác phẩm có giá trị hoặc để lại toàn bộ tác phẩm cho Bảo tàng. Do đó, bảo tàng Mỹ Thuật Đà Nẵng không chỉ là nơi lưu giữ, phát huy và tôn vinh giá trị của các tác phẩm mỹ thuật mà còn thể hiện được sự giao lưu ấm áp, thân tình của giới nghệ sĩ mỹ thuật khắp cả nước và nghễ sĩ quốc tế.\nBảo tàng Mỹ thuật Đà Nẵng gồm 3 tầng, có tổng diện tích trưng bày 1.185,5m2 trên diện tích đất 1.875m2, vốn là cơ sở cũ của Bảo tàng Lịch sử Đà Nẵng. Bức tường bên ngoài được xây dựng theo từng khối vuông góc cạnh, khuôn viên trưng bày trồng rất nhiều hoa cỏ, mang đến cảm giác thư thái, thoải mái cho khách trong suốt quá trình tham quan.\nTầng 1 gồm không gian đại sảnh, khu trưng bày chuyên đề ngắn hạn và không gian trưng bày, khám phá nghệ thuật dành cho thiếu nhi.\nKhông gian đại sảnh là nơi trang trọng nhất của bảo tàng được dùng để đón tiếp và cung cấp những thông tin cần thiết cho du khách về lộ trình tham quan. Ở đây còn đặt một bức phù điêu gò đồng có kích thước 5m x 3m được các nghệ nhân chạm khắc tinh xảo với chủ đề về tiến trình phát triển của Mỹ thuật Đà Nẵng và khu vực miền Trung - Tây Nguyên.\nKhông gian trưng bày chuyên đề ngắn hạn là một trong những không gian nghệ thuật hấp dẫn của Bảo tàng vì chủ đề, nội dung, hình thức trưng bày luôn được thay đổi, ít nhất mỗi tháng sẽ có một cuộc triển lãm mới diễn ra tại đây.\nNgoài ra, không gian trưng bày và khám phá nghệ thuật dành cho thiếu nhi là một nơi hấp dẫn để các em nhỏ có thể thưởng thức các tác phẩm có chất lượng cao, từng đạt giải trong các cuộc thi vẽ tranh thiếu nhi trên địa bàn thành phố và cả nước.\nTầng 2 giới thiệu 5 chuyên đề về mỹ thuật hiện đại của Đà Nẵng, khu vực và cả nước, gồm các tác phẩm có giá trị nghệ thuật tiêu biểu trong sưu tập của Bảo tàng về sơn mài, sơn dầu, lụa, đồ họa và điêu khắc… và đề tài đấu tranh cách mạng.\nCác tác phẩm ở đây khá độc đáo và sáng tạo, có nhiều tác phẩm trừu tượng đôi khi khó có thể hiểu ngay và cũng gây kích thích cho trí tò mò của người xem.\nNgoài ra, đây cũng là địa điểm check-in đang được ưa chuộng với giới trẻ bởi không gian tinh tế và cực kỳ “nghệ”.\nTầng 3 trưng bày và giới thiệu về chủ đề mỹ thuật cổ, mỹ thuật dân gian cùng nhiều sản phẩm thủ công mỹ nghệ truyền thống của Đà Nẵng và khu vực miền Trung – Tây Nguyên như nghệ thuật tạo hình hoa văn trên vải, trang sức, y phục dân tộc; điêu khắc gỗ, tranh thờ, tượng thờ, linh vật thờ cúng; mỹ thuật dân gian tượng nhà mồ của các dân tộc Trường Sơn – Tây Nguyên, bộ sưu tập các mặt nạ tuồng và mỹ thuật ứng dụng truyền thống như đá mỹ nghệ, gốm sứ, đồ mộc…\nBảo tàng Mỹ Thuật Đà Nẵng là một địa chỉ văn hóa thú vị cho nhân dân Đà Nẵng, một điểm đến cần thiết cho du khách trong và ngoài nước và là địa chỉ sinh hoạt giao lưu thân tình, ấm áp của giới nghệ sĩ mỹ thuật Đà Nẵng và khu vực.",
   "images": [
@@ -7217,8 +7245,13 @@
   "categories": [
    "Bảo tàng"
   ],
+  "province": "Đà Nẵng",
   "place_type": "MUSEUM",
-  "province": "Đà Nẵng"
+  "latitude": 16.0717,
+  "longitude": 108.2185,
+  "ticket_price": 20000,
+  "open_time": "08:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-951",
@@ -7253,8 +7286,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Rừng dừa Bảy Mẫu Cẩm Thanh Hội An là điểm đến hấp dẫn du khách tham quan trong và ngoài nước. Sở dĩ có cái tên này vì ngày xưa, khu rừng này có khoảng 07 mẫu dừa tự do sinh sôi nảy nở. Tới nay, rừng đã phát triển lên hơn 100 ha nhưng người ta vẫn giữ cái tên rừng dừa Bảy Mẫu vì nó đã quá quen thuộc và thân thương với người dân và khách du lịch Hội An. Vì nằm ngay trong vùng nước lợ nên rất thích hợp cho dừa nước phát triển.",
   "content": "Tới đây, du khách sẽ được thăm quan khu rừng hoàn toàn trên thuyền theo phong cách miền Tây Nam Bộ. Tuy nhiên, điểm đặc trưng để phân biệt rừng dừa này với sông nước miền tây, đó là ở đây người dân không dùng phương tiện di chuyển là những chiếc thuyền thông dụng mà sử dụng thuyền thúng.\nKinh nghiệm là các bạn nên đi vào tầm tháng 08 Âm lịch, khi đó bạn sẽ được chiêm ngưỡng những bụi dừa nước đang vào mùa chín và thưởng thức món cơm dừa rắc dừng thơm ngon bùi bùi. Nên tránh đi vào tháng 11 và tháng 12 vì những cơn mưa có thể sẽ làm bạn bị mắc kẹt trong phòng không thể tận hưởng chuyến hành trình.",
   "images": [
@@ -7267,8 +7298,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "Đà Nẵng"
+  "province": "Đà Nẵng",
+  "place_type": "TOURIST_AREA",
+  "latitude": 15.8758,
+  "longitude": 108.3686,
+  "ticket_price": 30000,
+  "open_time": "07:00",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-949",
@@ -12476,9 +12512,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Hồ Hoàn Kiếm, hay còn gọi là Hồ Gươm được mệnh danh là viên ngọc sáng của Thủ đô Hà Nội. Nơi đây đã trở thành điểm đến nổi tiếng thu hút du khách, gắn liền với đời sống văn hóa của người dân Hà Thành bao đời nay.\nHồ Gươm còn có một số tên gọi khác như hồ Tả Vọng, hồ Lục Thủy (hồ nước xanh) hay hồ Thủy Quân (bởi hồ từng là nơi để huấn luyện thủy binh chiến đấu). Đến thế kỉ XV, hồ được đổi tên thành hồ Hoàn Kiếm (trả gươm), gắn liền với sự tích trả gươm báu cho rùa vàng của vua Lê Thái Tổ. Từ đó đến nay, hồ Hoàn Kiếm được bảo tồn trở thành di tích lịch sử văn hóa có ý nghĩa quan trọng của thủ đô nói riêng và cả nước nói chung.\nHồ Gươm là nơi tụ hội lý tưởng bốn mùa: rực rỡ trong sắc đào và các lễ hội truyền thống vào mùa xuân, khi đón những cơn gió mát xua tan oi bức của mùa hè, say đắm trong khung cảnh thơ mộng bên hàng liễu rủ của mùa thu hay vẻ đẹp mơ màng trong không khí lạnh giá khi mùa đông về.\nNằm trên gò đất trung tâm hồ, Tháp Rùa là điểm nhấn thu hút nhất ở Hồ Gươm. Được xây dựng từ những năm 1884, với lối kiến trúc Pháp kết hợp với kiến trúc phong kiến cổ xưa của Việt Nam, Tháp Rùa nổi lên giữa hồ cổ kính, rêu phong và đầy trầm mặc. Xung quanh hồ còn nhiều di tích nổi tiếng như Tháp Hòa Phong, Tháp Bút, Cầu Thê Húc, Đền Ngọc Sơn, Đền Bà Kiệu…\nĐể tham quan hồ Gươm, du khách có thể lựa chọn nhiều phương tiện di chuyển như xe máy, xích lô, xe điện hoặc đi bộ để khám phá và cảm nhận rõ hơn cảnh sắc tươi đẹp xung quanh hồ.\nNhững năm gần đây, vào các ngày cuối tuần, xung quanh hồ sẽ trở thành phố đi bộ với nhiều hoạt động hấp dẫn như âm nhạc đường phố, các trò chơi dân gian…. thu hút đông đảo du khách. Dạo chơi tại phố đi bộ và dành thời gian thưởng thức các món ẩm thực nổi tiếng ở trung tâm phố cổ sẽ là trải nghiệm đáng nhớ của du khách khi tới Hà Nội.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/CSDLDLVN2019/HaNoi/Hohoankiem/HoGuom11.jpg",
@@ -12497,8 +12530,14 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Hà Nội",
   "place_type": "NATURE",
-  "province": "Hà Nội"
+  "latitude": 21.0288,
+  "longitude": 105.8522,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "summary": "Biểu tượng trái tim Thủ đô với Tháp Rùa cổ kính. Không gian phố đi bộ sôi động tối cuối tuần. Dạo bộ mát mẻ dưới hàng cây cổ thụ"
  },
  {
   "google_place_id": "VNT-DEST-253",
@@ -12535,9 +12574,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Giữa không khí tấp nập và sôi động trên đảo ngọc Phú Quốc, Hòn Một lại mang vẻ đẹp hoang sơ, thanh bình tựa như thiên đường cổ tích.\nNằm về phía Đông Bắc của đảo ngọc, gần bãi Thơm nổi tiếng, Hòn Một phù hợp với du khách yêu thích du lịch khám phá và gần gũi với thiên nhiên. Nơi đây cách đảo Phú Quốc chỉ 200m, vì vậy người dân địa phương đã dựng một cây cầu gỗ nhỏ để ra Hòn Một vào những ngày mùa mưa. Còn vào mùa khô, khi nước biển cạn, du khách có thể trải nghiệm đi bộ trên con đường nổi giữa biển để cảm nhận sự bao la của biển cả cũng như không khí trong lành, dịu mát nơi đây.\nCùng thuộc hệ sinh thái đảo ngọc, nên Hòn Một sở hữu làn nước biển xanh ngọc trong vắt và hệ thực vật phong phú với những tán cây xanh cổ thụ có hình thù đẹp mắt. Tất cả tạo nên một khung cảnh tựa như chốn cổ tích, hấp dẫn bất kỳ du khách nào.\nVì đảo nhỏ nên tại Hòn Một chỉ có một con đường nhựa, men theo lối đi là những túp lều xinh xắn dành cho du khách nghỉ ngơi và tổ chức các hoạt động như chụp ảnh, cắm trại, nướng BBQ… Điểm đặc biệt ở hệ sinh thái Hòn Một là sự phát triển mạnh mẽ của rau muống biển với những cánh hoa tím mỏng manh, vừa thơ mộng, vừa lạ mắt.\nCác hoạt động du lịch tại đây còn hoang sơ và mới mẻ, vì vậy với những du khách có kế hoạch khám phá Hòn Một, hãy chuẩn bị đầy đủ dụng cụ, thức uống và gìn giữ môi trường du lịch xanh, sạch, đẹp.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/KIENGIANG/Honmot/Honmot01.jpg",
@@ -12549,8 +12585,14 @@
   "categories": [
    "Du lịch biển"
   ],
+  "province": "An Giang",
   "place_type": "BEACH",
-  "province": "An Giang"
+  "latitude": 10.3768,
+  "longitude": 104.0352,
+  "ticket_price": 0,
+  "open_time": "07:00",
+  "close_time": "17:30",
+  "summary": "Hòn đảo nhỏ sát bờ Đông Bắc Phú Quốc. Rừng cây xanh mát bao phủ sát biển. Không gian bình yên ít đông đúc"
  },
  {
   "google_place_id": "VNT-DEST-696",
@@ -12561,9 +12603,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Hòn Gầm Ghì (Phú Quốc) với màu nước biển trong vắt, bãi cát trắng trải dài cùng hàng dừa đung đưa trong gió khiến bất cứ du khách đến đây đều ngạc nhiên với khung cảnh tuyệt đẹp tựa như chốn thiên đường.\nHòn Gầm Ghì hay còn gọi là hòn Dăm Ngang, nằm phía Nam thị trấn An Thới (TP Phú Quốc, Kiên Giang), là một phần của quần đảo gồm 17 đảo nhỏ. Hiện tại để ra được hòn Gầm Ghì chỉ có một cách duy nhất là thuê tàu đi từ cảng An Thới. Trên đường đi, du khách có thể chiêm ngưỡng vẻ đẹp của biển cả bao la, bầu trời xanh trong vắt và cảm nhận những cơn sóng đang vỗ nhẹ mơn man ôm lấy mạn tàu.\nĐiểm nổi bật ở hòn Gầm Ghì là các rạn hô tại đây trải dài trên vùng biển rộng lớn, lấp lánh rực rỡ dưới làn nước xanh trong màu ngọc bích. Đây cũng chính là nơi bảo tồn san hô của vùng phía Nam đảo ngọc Phú Quốc. Tại hòn Gầm Ghì có rất nhiều đảo đá với nhiều hình thù lạ mắt, nằm sừng sững giữa biển khơi, khi sóng đánh tung bọt trắng xóa tạo nên khung cảnh ấn tượng và kỳ vĩ.\nĐến nơi đây, du khách có thể rũ bỏ hết những bộn bề cuộc sống thường ngày để thưởng thức trọn vẹn phút giây hòa mình vào thiên nhiên thơ mộng. Bên cạnh đó, nguồn hải sản tại đây rất phong phú và tươi ngon, nên du khách còn có thể tự chuẩn bị tiệc BBQ hải sản do chính mình đánh bắt.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/KIENGIANG/Hongamghi/Hongamghi01.jpg",
@@ -12575,8 +12614,14 @@
   "categories": [
    "Du lịch biển"
   ],
+  "province": "An Giang",
   "place_type": "BEACH",
-  "province": "An Giang"
+  "latitude": 9.9142,
+  "longitude": 104.0195,
+  "ticket_price": 0,
+  "open_time": "07:30",
+  "close_time": "17:00",
+  "summary": "Vương quốc san hô tự nhiên sát mặt nước. Lặn ống thở ngắm cá và hải quỳ. Điểm nhấn trong hành trình cano Nam đảo"
  },
  {
   "google_place_id": "VNT-DEST-695",
@@ -12587,9 +12632,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Là một hòn đảo còn giữ được nét hoang sơ quyến rũ, hòn Mây Rút đang trở thành điểm đến yêu thích của du khách khi đến với đảo Ngọc Phú Quốc. Tại đây, du khách không chỉ được thưởng ngoạn vẻ đẹp trù phú mà còn là dịp nghỉ ngơi, thư giãn và thưởng thức ẩm thực nức tiếng địa phương.\nHòn Mây Rút là hòn đảo nằm ở phía Tây của vịnh An Thới. Đây là một trong những hòn đảo nằm xa nhất của thành phố Phú Quốc (Kiên Giang).\nHòn đảo gây ấn tượng với khách du lịch bởi khung cảnh thanh bình, quyến rũ, những bãi cát trắng mịn màng cùng nước biển trong xanh như ngọc bích. Khí hậu ở hòn Mây Rút quanh năm mát lành, tiết trời dễ chịu hứa hẹn là không gian nghỉ dưỡng tuyệt vời cho du khách.\nBên cạnh thiên nhiên tươi mát, trong lành thì hòn Mây Rút còn sở hữu hệ sinh thái động thực vật vô cùng đa dạng và phong phú. Đến đây, du khách không nên bỏ lỡ hoạt động câu cá trên biển và cùng ngư dân chế biến thành các món ẩm thực hấp dẫn từ nhum, sò quạt, ốc nhảy, cá bớp, cá trích, cá mú…\nVới những nét hoang sơ độc đáo được thiên nhiên ban tặng, hòn Mây Rút mang đến cho du khách những góc chụp ảnh lạ và độc đáo bên bờ cát dài trắng mịn, bãi đá nhiều hình dáng, xích đu, cầu cảng, chiếc võng Mây Rút… Đặc biệt, với vị trí địa lý được bao bọc bởi nhiều hòn đảo lớn nhỏ khác nhau, hòn Mây Rút là địa điểm lý tưởng để du khách trải nghiệm các hoạt động chèo kayak hoặc chèo SUP. Mực nước cạn và nước biển trong xanh như pha lê giúp du khách có thể ngắm nhìn được vẻ đẹp của các rạn san hô đầy màu sắc rực rỡ.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/KIENGIANG/Honmayrut/Honmayrut01.jpg",
@@ -12601,8 +12643,14 @@
   "categories": [
    "Du lịch biển"
   ],
+  "province": "An Giang",
   "place_type": "BEACH",
-  "province": "An Giang"
+  "latitude": 9.9189,
+  "longitude": 104.0056,
+  "ticket_price": 0,
+  "open_time": "07:30",
+  "close_time": "17:30",
+  "summary": "Bãi cát trắng mịn dưới hàng dừa xanh. Nước biển êm và trong vắt. Tắm biển, chèo SUP và thưởng thức hải sản"
  },
  {
   "google_place_id": "VNT-DEST-17",
@@ -12642,9 +12690,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Hòn Móng Tay là một trong những hòn đảo đẹp nhất Phú Quốc. Nơi đây hấp dẫn tín đồ yêu du lịch bởi vẻ đẹp quyến rũ, hoang sơ và thuần khiết không lẫn với bất cứ nơi nào.\nHòn Móng Tay thuộc quần đảo An Thới, tọa lạc ở phía nam của đảo Phú Quốc. Tên gọi Móng Tay xuất phát từ việc cây móng tay hay còn gọi là cây sơn hải tùng rất phát triển và phổ biến ở đây.\nTại hòn Móng Tay, các hoạt động du lịch chưa phát triển nhiều, đảo có vẻ hoang sơ, thuần khiết mà thiên nhiên ban tặng. Tới đây, du khách không khỏi choáng ngợp trước vẻ đẹp thiên đường với làn nước biển xanh trong vắt, bãi cát trắng trải dài cùng những hàng dừa trập trùng nối tiếp nhau trong ánh nắng vàng, tất cả tạo nên một không gian thư giãn, bình yên.\nThời gian đẹp nhất nên tới hòn Móng Tay là từ tháng 11 đến tháng 4 năm sau. Đây là mùa khô tại đảo, khi nhiệt độ dao động từ 25 – 28 độ C nên tiết trời khô ráo, dễ chịu, thích hợp cho việc khám phá và tham gia các hoạt động vui chơi.\nKhông chỉ có thiên nhiên đẹp say đắm, hòn Móng Tay còn thu hút những tín đồ du lịch bởi nhiều trải nghiệm rất thú vị. Lặn ngắm san hô, du khách sẽ được tận mắt chiêm ngưỡng hệ sinh thái biển độc đáo, chạm tay vào những dải san hô đầy màu sắc; tham gia các hoạt động câu cá, câu mực và nhờ người dân địa phương chế biến để thưởng thức thành quả của mình.\nĐặc biệt, hải sản trên đảo nổi tiếng tươi ngon, vì vậy du khách có thể lựa chọn nhiều món như ghẹ, tôm, mực… Trong đó món ăn độc đáo nhất không nên bỏ lỡ là gỏi cá trích, hương vị thơm, bùi và tươi của cá sẽ khiến thực khách phải xuýt xoa và nhớ mãi.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/KIENGIANG/Honmongtay/Honmongtay01.jpg",
@@ -12656,8 +12701,14 @@
   "categories": [
    "Du lịch biển"
   ],
+  "province": "An Giang",
   "place_type": "BEACH",
-  "province": "An Giang"
+  "latitude": 9.9231,
+  "longitude": 104.0228,
+  "ticket_price": 0,
+  "open_time": "07:30",
+  "close_time": "17:00",
+  "summary": "Làn nước biển xanh màu ngọc bích. Bãi biển hoang sơ yên tĩnh. Lý tưởng tắm biển và chụp ảnh ngoài trời"
  },
  {
   "google_place_id": "VNT-DEST-694",
@@ -12668,9 +12719,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Phú Quốc là một trong những điểm đến hấp dẫn hàng đầu đối với du khách, ghé thăm Phú Quốc, du khách không nên bỏ lỡ Hòn Thơm với nhiều hoạt động trải nghiệm thú vị, độc đáo.\nĐảo Hòn Thơm được ví như một viên ngọc quý giá, với vẻ đẹp quyến rũ của bãi cát trắng mịn chạy dài, nước biển trong xanh và mát lạnh cùng với rừng già hoang sơ đã tạo nên vẻ đẹp hài hoà giữa rừng và biển cuốn hút du khách. Đến du lịch hòn Thơm du khách nhớ ghé thăm những bãi biển đẹp nức tiếng ở đảo bãi Nam, bãi Chướng, bãi Chào…\nBên cạnh hoạt động nghỉ dưỡng, du khách cũng có thể thỏa sức vui chơi với những môn thể thao mạo hiểm dưới nước, tham gia chinh phục các dốc đá kỳ thú hay khám phá cuộc sống đơn sơ, mộc mạc của người dân địa phương.\nDưới đây là một số hoạt động giải trí được nhiều du khách lựa chọn khi tới Hòn Thơm:\nCâu cá, câu mực\nCâu cá, câu mực là một trong những hoạt động vô cùng hấp dẫn và thu hút nhiều du khách tham gia. Hoạt động câu mực thường diễn ra vào ban đêm. Du khách cũng có thể nhờ ngư dân nơi đây hướng dẫn cách bắt nhum biển - một trong những đặc sản của đảo Ngọc và được chế biến thành nhiều món như nhum nướng mỡ hành, chả nhum, cơm rang nhum...\nTắm biển và lặn ngắm san hô\nBiển ở hòn Thơm không chỉ sạch, nước trong xanh, mát lạnh mà còn có nhiều rạn san hô màu sắc cùng với thế giới sinh vật vô cùng phong phú. Tham gia lặn ngắm san hô ở đây, du khách cần tuân theo sự hướng dẫn của nhân viên cứu hộ để có chuyến khám phá đại dương thú vị, an toàn.\nMua ngọc trai\nXung quanh đảo hòn Thơm có rất nhiều lồng bè nuôi trồng thủy sản và ngọc trai. Khi đến đây du khách còn được chiêm ngưỡng quá trình khai thác ngọc trai và có thể lựa chọn mua làm quà kỷ niệm người thân, bạn bè.\nĐặc biệt, du khách đừng quên thưởng thức những món đặc sản thơm ngon nổi tiếng tại Hòn Thơm như món gỏi cá trích, gỏi cá hồng, còi biên mai, nhum, cá mú nướng giấy bạc, cá mang ếch chiên xù, tôm tít, bào ngư…",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/KIENGIANG/Honthom/Honthom01.jpg",
@@ -12682,8 +12730,14 @@
   "categories": [
    "Du lịch biển"
   ],
-  "place_type": "BEACH",
-  "province": "An Giang"
+  "province": "An Giang",
+  "place_type": "TOURIST_AREA",
+  "latitude": 9.9547,
+  "longitude": 104.0175,
+  "ticket_price": 850000,
+  "open_time": "08:30",
+  "close_time": "17:30",
+  "summary": "Cáp treo 3 dây vượt biển dài gần 8km. Công viên nước Aquatopia và làng Exotica. Bãi tắm Trào xanh trong cùng trò chơi biển"
  },
  {
   "google_place_id": "VNT-DEST-692",
@@ -13165,9 +13219,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Trải dài trên một vùng rộng lớn, vườn hoa cẩm tú cầu Đà Lạt (tỉnh Lâm Đồng) đang trở thành điểm đến mới mẻ, hấp dẫn thu hút đông đảo du khách đến tham quan và check-in tại “thành phố ngàn hoa”.\nTừ những vườn cẩm tú cầu được trồng để thu hoạch, sau khi có nhiều du khách đến tham quan, nhiều nhà vườn đã mở rộng quy mô và xây dựng nơi đây thành các điểm để quay phim, chụp ảnh… Tại thành phố Đà Lạt có nhiều vườn cẩm tú cầu, trong đó vườn hoa cẩm tú cầu lớn nhất nằm tại xã Xuân Thọ, cách trung tâm thành phố khoảng 15km.\nNằm giữa những đồi thông cao vút, vườn hoa cẩm tú cầu tại đây có diện tích hơn 2.000 m2 được trồng tập trung thành từng luống trải dài đến tận chân đồi. Sau thời gian hơn 3 tháng được chăm sóc cẩn thận, những bông hoa cẩm tú cầu nhiều màu sắc bắt đầu bung nở, tròn đầy và tạo nên một bức tranh tràn đầy nhựa sống. Do phù hợp với điều kiện thổ nhưỡng và khí hậu, cẩm tú cầu tại đây có thân, lá phát triển mạnh, tươi tốt, có những bông hoa với đường kính từ 35 – 40cm.\nĐiểm đặc trưng của hoa cẩm tú cầu là khả năng đổi màu liên tục trong một chu kỳ nở rộ, từ sắc trắng tinh khôi đến sắc xanh dịu mát, hay từ sắc hồng ngọt ngào sang màu tím mộng mơ. Không chỉ mang trong mình vẻ đẹp quyến rũ mà cẩm tú cầu còn có ý nghĩa cao cả là lòng biết ơn và những cảm xúc chân thành.\nDạo bước giữa những luống hoa cẩm tú cầu nên thơ, cảm nhận không khí trong lành mát mẻ và chụp những bức ảnh kỷ niệm bên bạn bè, người thân sẽ là những trải nghiệm thú vị mà du khách không nên bỏ lỡ trong hành trình khám phá thành phố ngàn hoa.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/LAMDONG/Camtucau/Canhdongcamtucau01.jpg",
@@ -13179,8 +13230,14 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "latitude": 11.9465,
+  "longitude": 108.5162,
+  "ticket_price": 30000,
+  "open_time": "07:00",
+  "close_time": "17:30",
+  "summary": "Vườn hoa cẩm tú cầu nở quanh năm. Tiểu cảnh Nấc thang lên thiên đường. Không gian chụp ảnh thoáng rộng"
  },
  {
   "google_place_id": "VNT-DEST-678",
@@ -13819,9 +13876,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Nằm cách trung tâm thành phố Đà Lạt chừng 6 km, Khu du lịch (KDL) Hồ Tuyền Lâm được ví như thiên đường xanh bởi khí hậu trong lành, thiên nhiên hùng vỹ nhưng cũng đầy thơ mộng đủ để níu chân bất kỳ du khách nào khi có dịp đến thành phố ngàn hoa.\nChốn thần tiên nơi cao nguyên nắng gió\nVới những du khách đã đến tham quan hồ Tuyền Lâm đều đồng ý rằng nơi đây đẹp như một bức tranh sơn thủy hữu tình với non xanh nước biếc và sự bình yên đến tuyệt đối. Trốn cái nắng gió khắc nghiệt của vùng cao Tây Nguyên hay sự ồn ào, bụi bặm của những thành phố lớn, du khách đến đây dường như bước chân vào một thế giới khác, nơi chỉ có một màu xanh bạt ngàn của những đồi thông trải dài theo triền núi, tiếng chim lảnh lót mỗi sớm mai và mặt hồ tĩnh lặng mờ sương như chốn bồng lai tiên cảnh.\nĐúng như tên gọi Tuyền Lâm (Tuyền là suối, Lâm là rừng), phong cảnh nơi đây hết sức hùng vỹ bởi có núi cao, rừng thẳm và suối nước hòa quyện gắn bó với nhau đầy thơ mộng. Theo thuyết ngũ hành về tên gọi Tuyền Lâm thì đây là nơi vạn vật bắt đầu sự sống, sinh sôi nảy nở vì thủy sinh mộc.\nNằm ở độ cao trên 1.000m so với mực nước biển, hồ Tuyền Lâm có diện tích 360 ha nằm trọn trong thung lũng được bao bọc bởi những cánh rừng xanh ngát, từng làn gió tươi mát của mặt hồ khiến bầu không khí trong lành, tinh khiết, bao la khoáng đạt đến vô cùng.\nVới nhiều dịch vụ tham quan nghỉ dưỡng trong KDL hồ Tuyền Lâm, du khách có thể chọn nhiều cách để khám phá nơi đây như chèo thuyền tản mạn trên hồ, câu cá, cưỡi voi, leo núi, đốt lửa trại, giao lưu văn hóa tại nhà sàn hay chỉ đơn giản là thưởng thức một ly cà phê nóng bên hồ để chiêm ngưỡng hết vẻ đẹp non nước của vùng đất Đà Lạt thơ mộng.\nSẽ là thiếu sót khi nhắc đến Đà Lạt mà lại thiếu sắc hoa. Thiên nhiên ưu đãi cho Đà Lạt khí hậu ôn hòa và đây cũng là thiên đường của các loại hoa. Từ hoa mimosa, hoa dã quỳ hay hoa anh đào đều là những loài hoa nức tiếng của vùng. Mùa xuân đến, những cánh hoa anh đào phớt hồng nhè nhẹ điểm xuyết cho bức tranh mùa xuân thêm phần vui tươi, ấm áp. Hay du khách có dịp tham quan vào mùa thu, chừng tháng 10-12, trên mọi nẻo đường dẫn đến hồ Tuyền Lâm đều rực rỡ một sắc vàng tươi của hoa dã quỳ - loài hoa đặc trưng của cao nguyên nắng gió.\nBước vào mùa đông, hồ Tuyền Lâm vốn bình yên nay có thêm phần lặng lẽ trong làn sương trắng bồng bềnh. Với bất kỳ du khách nào, quang cảnh bên hồ Tuyền Lâm hẳn là bức tranh thiên nhiên thơ mộng nhất mà không một ống kính, một ngòi bút nào diễn tả hết được.\nKhu du lịch cấp Quốc gia đầu tiên của cả nước\nNgày 15/2/2017, Thủ tướng Chính phủ đã ban hành Quyết định số 205/QĐ-TTg công nhận chính thức Khu du lịch hồ Tuyền Lâm, thành phố Đà Lạt là Khu du lịch cấp Quốc gia. Như vậy, đây là KDL cấp Quốc gia đầu tiên của cả nước.\nVới diện tích rộng 2.900 ha, tại KDL hồ Tuyền Lâm hiện có 10/36 dự án được triển khai và đưa vào sử dụng như Khu nghỉ dưỡng Edensee, Khu du lịch thác Datanla, Sân golf Tuyền Lâm 18 lỗ, Khu nghỉ dưỡng cao cấp Sacom, Đường hầm điêu khắc bằng đất sét, Khu nghỉ dưỡng Terracotta Đà Lạt, Điểm du lịch sinh thái K’Lan, Điểm du lịch Làng Bình An, Điểm du lịch tôn giáo Thiền viện Trúc Lâm, Vườn hoa lan Thanh Quang.\nHoạt động du lịch, dịch vụ tại KDL hồ Tuyền Lâm được đánh giá là phong phú, đa dạng, từ nghỉ dưỡng cao cấp kết hợp hội nghị - hội thảo, vui chơi giải trí, thể thao mạo hiểm đến du lịch sinh thái, văn hóa tâm linh… Bên cạnh đó, sự hiện đại, sang trọng và tiện nghi là những điểm chung trong tất cả các kiến trúc xây dựng cũng như dịch vụ nơi đây.\nTham quan tại hồ Tuyền Lâm, du khách có cơ hội trải nghiệm khí hậu 4 mùa trong 1 ngày: buổi sáng mát mẻ của mùa xuân, buổi trưa nắng rực rỡ như mùa hè, buổi chiều se lạnh của mùa thu và cảm nhận cái lạnh về đêm của mùa đông. Bởi vậy, du lịch hồ Tuyền Lâm nói riêng và thành phố Đà Lạt nói chung được ví như du lịch 4 mùa, không cần ngày, không cần tháng, hồ Tuyền Lâm lúc nào cũng mộng mơ và xinh đẹp như món quà quý mà thiên nhiên ban tặng cho vùng cao nguyên này.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/LAMDONG/Hotuyenlam/Hotuyenlam02.jpg",
@@ -13833,8 +13887,14 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "latitude": 11.8962,
+  "longitude": 108.4278,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "summary": "Hồ nước ngọt lớn nhất Đà Lạt. Bao quanh bởi đồi thông xanh. Chèo thuyền ngắm cảnh yên tĩnh"
  },
  {
   "google_place_id": "VNT-DEST-656",
@@ -13896,8 +13956,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Núi Lang Bian nằm trên địa bàn huyện Lạc Dương, cách trung tâm thành phố Đà Lạt 12km về phía bắc.\nĐặc điểm: Đây là địa điểm thích hợp cho các nhà dân tộc học, cho các du khách yêu văn hoá truyền thống đến nghiên cứu văn hoá của các dân tộc Nam Tây Nguyên.",
   "content": "Langbiang được người ta ví như nóc nhà của Đà Lạt, không chỉ vì độ cao trên 2.000m so với mặt nước biển mà còn bởi những cảnh đẹp tuyệt diệu nơi đây. Từ đỉnh Langbiang, có thể ngắm toàn cảnh thành phố Ðà Lạt hiện ra như một bức tranh thủy mặc, cùng với hồ Đan Kia và Suối Vàng trông như tấm lụa đào khổng lồ nổi bật giữa màu xanh bạt ngàn của núi đồi.\nNăm 2015, khu dự trữ sinh quyển Lang Biang đã được UNESCO công nhận là Khu dự trữ sinh quyển thế giới. Khu dự trữ sinh quyển Lang Biang bao gồm một vùng rừng nguyên sinh rộng lớn với vùng lõi là Vườn quốc gia Bidoup-Núi Bà, nơi được đánh giá là một trong bốn trung tâm đa dạng sinh học của Việt Nam.\nKhu dự trữ sinh quyển thế giới Lang Biang được UNESCO công nhận là tiền đề để Lâm Đồng phát triển bền vững thông qua việc khai thác các giá trị tổng hợp của dịch vụ hệ sinh thái mà trọng tâm là phát triển du lịch và dịch vụ, góp phần xây dựng và phát triển thành phố Đà Lạt trở thành trung tâm du lịch, đào tạo, nghiên cứu khoa học về rừng nhiệt đới.\nDo nằm ở độ cao được xem là một trong những đỉnh núi cao nhất Lạc Dương, núi Langbiang được xem là khu du lịch đặc thù với loại hình du lịch dã ngoại, khám phá thiên nhiên, tìm hiểu nét văn hoá của người dân nơi đây. Ngay dưới chân núi, có một thung lũng khá lớn, nơi tổ chức thành công lễ hội 100 năm Đà Lạt hình thành và phát triển. Do đó, nó được gọi là Thung lũng trăm năm, được thiết kế như một khu du lịch sinh thái, giải trí.\nTại Lang Biang, du khách có thể thưởng thức chương trình giao lưu, đốt lửa trại, uống rượu cần với người dân tộc, nghe họ kể những câu chuyện và văn hoá của dân tộc. Nơi đây còn là điểm thu hút du khách có thú phiêu lưu mạo hiểm với chương trình leo núi, chinh phục đỉnh cao. Nếu du khách không thích đi bằng xe Jeep lên đỉnh đồi Ra-đa, du khách có thể chinh phục đỉnh núi bằng cách đi bộ theo con đường nhựa xuyên qua những cánh rừng thông và những ngôi nhà của người dân tộc nơi đây.\nTại đỉnh đồi Ra-đa, có các dịch vụ như nhà hàng, quán cà phê và các dịch vụ khác như: ống nhòm nhìn thành phố Đà Lạt từ trên cao, cưỡi ngựa chụp hình. Đặc biệt, trên đỉnh đồi còn có vườn hoa, tượng chàng K’lang và nàng Hơbiang, khu bán hàng lưu niệm,... Từ đây, du khách có thể nhìn thấy Suối Vàng và Suối Bạc và toàn cảnh Đà Lạt trên cao với những màn sương mù bay phất phơ trước mặt làm bạn cứ ngỡ như là đang ở trên mây.\nTương truyền cái tên Lang Biang bắt nguồn từ câu truyện tình của chàng K’lang (tù trưởng bộ tộc Lát) và người con gái tên H’biang (con gái tù trưởng bộ tộc Chil) làm xúc động bao du khách đặt chân đến đây. Do khác bộ tộc nên nàng H’biang không cưới được chàng K’lang, vì vậy hai người đành lấy cái chết để giữ trọn tình và phản đối luật tục khắt khe.\nKhi K’lang và H’biang mất, cha của H’biang hối hận đã thống nhất các bộ tộc người Lát, Chil, Sré... thành chung một dân tộc K'Ho. Ngọn núi cao ở làng La Ngư Thượng, nơi chàng K’lang và nàng H’biang chết được đặt lên là Lang Biang - tên ghép của đôi trai gái, để tưởng nhớ hai người và tình yêu của họ.",
   "images": [
@@ -13909,8 +13967,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "latitude": 12.0468,
+  "longitude": 108.4384,
+  "ticket_price": 50000,
+  "open_time": "07:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-644",
@@ -13997,8 +14060,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Cù Lao Chàm thuộc xã đảo Tân Hiệp, thành phố Hội An, tỉnh Quảng Nam, cách Cửa Đại khoảng 15km, cách phố cổ Hội An khoảng 18km về phía đông.\nĐặc điểm: Đây là một trong số rất ít đảo của Việt Nam còn giữ được thảm thực vật có độ che phủ tương đối lớn, là nơi cư trú của nhiều loại động vật quý hiếm trên bờ, dưới biển.",
   "content": "Cù Lao Chàm thuộc xã đảo Tân Hiệp, thành phố Hội An, tỉnh Quảng Nam, nằm cách bờ biển Cửa Đại khoảng 15 km, là một cụm đảo gồm 8 hòn đảo lớn nhỏ: Hòn Lao, Hòn Dài, Hòn Mồ, Hòn Khô mẹ, Hòn Khô con, Hòn Lá, Hòn Tai và Hòn Ông.\nVới hơn 90% diện tích che phủ là rừng nguyên sinh, Cù Lao Chàm lưu giữ nhiều nguồn gen động thực vật quý hiếm. Trên đảo có hàng trăm loài cây thuốc nam mọc xen lẫn với những cây cổ thụ hàng trăm năm tuổi như gõ mật, lim xanh, chò nâu, bời lời đỏ , cùng một số loài thực vật quý hiếm khác như lan nhung, trầm hương... Hệ thực vật và l ớp phủ thực vật đa dạng trên đảo cũng đã trở thành nơi cư trú của hàng trăm loài động vật hoang dã và quý hiếm, trong đó khỉ vàng đuôi dài và chim yến là 2 loài đã được đưa vào Sách Đỏ Động vật Việt Nam. Là nơi chim yến lưu trú, làm tổ, các hang yến nằm trên các đảo đá, trong các khe nứt mở, cao hàng chục mét trở thành điểm tham quan lý thú đối với khách du lịch khi đến với đảo xanh Cù Lao Chàm trong nhiều năm qua.\nRạn san hô là dạng đặc thù của vùng biển nhiệt đới và cũng mang nét điển hình tiêu biểu của vùng biển đảo C ù L ao Chàm , là nguồn tài nguyên quý hiếm của Việt Nam và khu vực. Do đó, khi lưu trú trên đảo Cù Lao Chàm, các hoạt động tắm biển, lặn biển, lặn ngắm san hô... rất được du khách ưa chuộng. Giữa làn nước trong veo, du khách tha hồ nhìn ngắm, chụp ảnh, quay phim, ghi lại những hình ảnh sống động, đầy màu sắc của các rạn san hô và các loài sinh vật quý.\nKhông chỉ tập trung đa dạng sinh học, Cù Lao Chàm còn sở hữu những giá trị văn hóa, lịch sử đặc sắc. Đó là những di tích thuộc các hệ văn hóa Sa Huỳnh, Chămpa, Đại Việt, các di tích liên quan đến quá trình cư trú của cư dân cổ cách đây 3.000 năm, cùng hệ thống hơn 20 công trình kiến trúc cổ của cả người Chăm và người Việt được xây dựng cách đây hàng trăm năm như chùa Hải Tạng, giếng làng, lăng Ông, miếu Bà, miếu Tổ nghề yến... Những thắng cảnh thiên nhiên kỳ thú như hang Bà, hang Tò Vò, hòn Bao Gạo, suối Tình, suối Mơ … cũng là điểm đến lý thú với nhiều du khách.\nĐến với Cù Lao Chàm, du khách còn được hoà mình trong bầu không khí trong lành của biển cả với những bãi cát vàng, làn nước trong xanh , khám phá những nét sinh hoạt dân dã , sự đón tiếp nồng hậu của cư dân các làng chài; tham gia vào đêm lửa trại và thưởng thức các món ăn đặc sản địa phương rất nổi tiếng như tôm hùm, yến sào, ốc hương, cua đá, hải sâm, ốc gai, sò điệp, ốc hương , ốc vú nàng...\nKhông chỉ có cảnh quan sinh thái tuyệt vời, Cù Lao Chàm còn tạo ấn tượng tốt đẹp trong lòng du khách với những điều khác biệt, chưa nơi nào có được: đảo không sử dụng túi ni-lông, cua đá được dán nhãn sinh thái, bên cạnh đó vấn đề sức chứa du lịch cũng được nghiên cứu thực hiện nhằm thỏa mãn nhu cầu thưởng lãm, vui chơi, nghỉ dưỡng ngày càng cao của khách du lịch.\nVới những giá trị nổi trội đặc trưng về tài nguyên thiên nhiên và nhân văn phong phú, Cù Lao Chàm đã được UNESCO công nhận là Khu dự trữ sinh quyển thế giới vào ngày 26/5/2009.",
   "images": [
@@ -14013,8 +14074,13 @@
   "categories": [
    "Du lịch biển"
   ],
+  "province": "Đà Nẵng",
   "place_type": "BEACH",
-  "province": "Đà Nẵng"
+  "latitude": 15.9575,
+  "longitude": 108.5069,
+  "ticket_price": 70000,
+  "open_time": "07:30",
+  "close_time": "16:30"
  },
  {
   "google_place_id": "VNT-DEST-496",
@@ -14975,8 +15041,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Đèo Mã Pì Lèng hay còn gọi là Mả Pí Lèng, Mã Pỉ Lèng (nghĩa là “sống mũi con ngựa”) được mệnh danh là vua của các con đèo ở vùng núi Tây Bắc, là cung đường đèo hiểm trở dài khoảng 20km, thuộc xã Pả Vi và Pải Lủng, huyện Mèo Vạc và xã Tả Lủng huyện Đồng Văn.",
   "content": "Đỉnh Mã Pì Lèng nằm ở độ cao 1.200m thuộc Cao nguyên đá Đồng Văn trên con đường mang tên Hạnh Phúc nối liền thành phố Hà Giang với các huyện Đồng Văn và Mèo Vạc. Từ trên đỉnh Mã Pì Lèng, du khách có thể ngắm nhìn toàn cảnh Cao nguyên đá Đồng Văn. Khung cảnh núi non hùng vĩ với một bên là vách núi dựng đứng, một bên là vực sâu sông Nho Quế nước xanh màu ngọc bích. Du khách có thể đến với Mã Pì Lèng từ tháng 1 đến tháng 3 vì đây là thời điểm của các những mùa hoa như hoa mận, đào, cải, tháng 4 lại thu hút với phiên chợ tình Khâu Vai, tháng 9 hấp dẫn với mùa lúa chín trên Hoàng Su Phì hay tháng 11 và tháng 12 là mùa của hoa tam giác mạch.\nMã Pì Lèng độc đáo, hiểm trở nhưng tuyệt đẹp, đáng để du khách chinh phục trong hành trình đến với mảnh đất Hà Giang xinh đẹp.",
   "images": [],
@@ -14984,8 +15048,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Tuyên Quang",
   "place_type": "NATURE",
-  "province": "Tuyên Quang"
+  "latitude": 23.2414,
+  "longitude": 105.4122,
+  "ticket_price": 0,
+  "open_time": "06:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-518",
@@ -14996,8 +15065,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Di chuyển khoảng 40km từ thành phố Hà Giang về phía Bắc, qua khu vực dốc Bắc Sum, du khách ngỡ ngàng trước thắng cảnh Núi đôi Quản Bạ (còn gọi là núi Cô Tiên) nằm trên quốc lộ 4C, thị trấn Tam Sơn, huyện Quản Bạ. Trường tồn hàng triệu năm, hai quả núi có hình dáng tròn đối xứng, nằm sát nhau, hiện lên độc đáo giữa núi rừng Tây Bắc trùng điệp và những thửa ruộng bậc thang xen lẫn như tô thêm phần sống động cho khung cảnh thiên nhiên vừa tráng lệ, huyền ảo vừa hùng vĩ, hoang sơ. Mỗi mùa, nơi đây lại khoác lên mình một sắc màu quyến rũ: mùa xuân rực rỡ sắc hoa, mùa hè đồng lúa xanh rì, mùa thu lúa chín vàng và sắc hồng thanh khiết của những thảm hoa tam giác mạch. Tháng 1-3 và tháng 8-9 là khoảng thời gian lý tưởng nhất để chiêm ngưỡng vùng đất tràn đầy nhựa sống với những sắc màu rực rỡ, trải dài bất tận.\nDừng chân bên Cổng trời Quản Bạ ở vị trí cao 1.500m so với mực nước biển, du khách thỏa sức chiêm ngưỡng trọn vẹn thị trấn Tam Sơn, xa xa là núi đôi Quản Bạ đẹp huyền diệu, đắm chìm trong tiết trời mát mẻ, không khí trong lành, khung cảnh thiên nhiên thanh bình.",
   "content": "Núi đôi Quản Bạ không chỉ được biết đến là một tuyệt tác thiên nhiên của đất trời Hà Giang, mà còn cuốn hút du khách bởi truyền thuyết cảm động về tình yêu, tình mẫu tử gắn liền với quá trình kiến tạo của ngọn núi “độc nhất vô nhị\" ở Việt Nam. Chuyện kể rằng ngày xửa ngày xưa, ở vùng đất này có chàng trai người H’mông với tài thổi đàn môi đã làm lay động một nàng tiên trên thượng giới tên là Hoa Đào, nàng đã trốn xuống trần gian và tình yêu của họ đơm hoa kết trái với sự ra đời của một bé trai bụ bẫm, dễ thương.\nThế nhưng, hạnh phúc chưa được bao lâu, Ngọc Hoàng đã phát hiện ra chuyện nàng Hoa Đào bỏ trốn xuống trần gian lấy người phàm trần và ra lệnh bắt nàng về. Vì thương con thơ thiếu dòng sữa mẹ, lại không thể trái lệnh, nàng Hoa Đào đã để lại hai bầu sữa dưới hạ giới cho con. Trải qua thời gian đã biến thành hai quả núi dáng hình như bầu sữa mẹ, tròn trịa và đều đặn đến lạ thường mà ngày nay gọi là Núi Đôi Quản Bạ. Và nước mắt của nàng Hoa Đào chảy thành dòng sông Miện xanh trong, mơ màng trôi trên biển đá tai mèo, ôm lấy cả rẻo đất phía sau cổng trời huyền thoại. Tương truyền nhờ dòng sữa của nàng tiên mà vùng đất này có khí hậu vô cùng mát mẻ, các loại hoa trái Đào, Mận, Lê, Hồng, lúa ngô và rau trái luôn tươi tốt, trù phú.\nNúi đôi Quản Bạ mang đến cho du khách những trải nghiệm độc đáo và ấn tượng trong hành trình chinh phục mảnh đất Hà Giang.",
   "images": [
@@ -15007,8 +15074,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Tuyên Quang",
   "place_type": "NATURE",
-  "province": "Tuyên Quang"
+  "latitude": 23.065,
+  "longitude": 104.9922,
+  "ticket_price": 0,
+  "open_time": "06:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-336",
@@ -15173,8 +15245,6 @@
   "phone": null,
   "email": "bqldtnthl_sovhtt@hanoi.gov.vn",
   "website": "http://hoalo.vn/",
-  "open_time": null,
-  "close_time": null,
   "summary": "Tại làng nghề gốm thủ công thuộc làng Vĩnh Khánh, tổng Vĩnh Xương, Thọ Xương, Hà Nội, nơi thực dân Pháp đã lựa chọn để xây dựng nhà tù Hỏa Lò vào năm 1896. Nhà tù Hỏa Lò có tên tiếng Pháp là “Maison Centrale”, nghĩa là “Đề Lao Trung Ương” hay còn gọi là “ Ngục thất Hà Nội”. Đây là nơi thực dân Pháp đã giam cầm và tra tấn cả tinh thần lẫn thể xác của các chiến sĩ yêu nước, của các nhà cách mạng. Rất nhiều vị lãnh đạo Đảng và Nhà nước đã từng bị giam giữ tại đây.",
   "content": "Ngày nay, nhà tù Hỏa Lò nằm ở số 1, đường Hỏa Lò, Quận Hoàn Kiếm, Hà Nội. Đây là khu vực trung tâm nên việc di chuyển cũng khá dễ dàng. Tổng diện tích xây dựng ban đầu của nhà tù Hỏa Lò vào khoảng 12.000 m vuông, là nhà tù rộng và kiên cố nhất khu vực Đông Dương. Ngày nay, Hỏa Lò chỉ rộng hơn 2.400 m vuông, được giữ lại và bảo tồn nhằm phục vụ tham quan du lịch hay những ai muốn tìm hiểu và tận mắt chứng kiến nhà tù thực dân như thế nào.\nNhà tù Hỏa Lò được thiết kế thành 4 khu: A, B, C, D với tường bao quanh cao 4m dày 0.5m được gia cố thêm mảnh thủy tinh và dây thép điện.",
   "images": [
@@ -15187,8 +15257,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Hà Nội",
   "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0253,
+  "longitude": 105.8465,
+  "ticket_price": 50000,
+  "open_time": "08:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-198",
@@ -15199,8 +15274,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "- Vị trí: Xã Bát Tràng, huyện Gia Lâm, Hà Nội, cách trung tâm thủ đô hơn 10km về phía đông nam.\n- Đặc điểm: Đây là làng nghề truyền thống nổi tiếng về các sản phẩm gốm sứ.",
   "content": "Theo Đại Việt sử ký toàn thư và Dư địa chí của Nguyễn Trãi, làng gốm Bát Tràng được hình thành từ thời Lý. Khi Vua Lý Thái Tổ dời đô từ Hoa Lư ra Thăng Long, 5 dòng họ làm nghề gốm nổi tiếng của làng Bồ Bát, huyện Yên Mô, phủ Trường Yên (nay thuộc huyện Yên Mô, tỉnh Ninh Bình) là Trần, Vương, Nguyễn, Lê, Phạm đã quyết định đưa các nghệ nhân làm gốm và gia đình dời làng di cư về kinh thành Thăng Long tìm đất lập nghiệp. Đến Bạch Thổ phường thuộc huyện Gia Lâm, phủ Thuận An (nay là xã Bát Tràng, huyện Gia Lâm, Hà Nội) - nơi có nguồn nguyên liệu tốt để làm đồ gốm là đất sét trắng, 5 dòng họ đã kết hợp với dòng họ Nguyễn ở đây mở lò sản xuất gốm, lập nên làng gốm Bát Tràng.\nGốm Bát Tràng đa phần được sản xuất thủ công, thể hiện tài năng sáng tạo của người thợ. Lớp men trắng ngà, đục cùng kiểu vẽ hoa văn thiên về tả của gốm Bát Tràng được khách hàng đánh giá cao về mặt nghệ thuật. Vì vậy, sản phẩm gốm cổ Bát Tràng có giá trị kinh tế rất cao, được lưu giữ tại một số bảo tàng trong nước và quốc tế.\nĐể tạo ra các sản phẩm gốm, trước tiên các nghệ nhân phải ngâm đất sét trong hệ thống 4 bể chứa ở độ cao khác nhau khoảng 3-4 tháng nhằm loại bỏ một số tạp chất, sau đó dùng đất sét để tạo hình cho sản phẩm rồi đem \"ủ vóc\" và sửa lại hình dáng cho hoàn chỉnh. Tiếp theo, sản phẩm được đem phơi, sấy trong lò sấy để tránh cong, vênh, nứt, vỡ rồi trang trí hoa văn. Người thợ dùng bút lông vẽ trực tiếp lên sản phẩm các hoa văn họa tiết sao cho hài hòa với dáng gốm. Khi đã hoàn chỉnh, sản phẩm phải được làm sạch bụi bằng chổi lông rồi đem nung qua ở nhiệt độ thấp, sau đó tráng men. Kỹ thuật tráng men có nhiều hình thức như phun men, dội men, nhúng men, kìm men, quay men và đúc men. Khâu cuối cùng quyết định sự thành công hay thất bại của một mẻ gốm là nung gốm trong lò theo nguyên tắc nâng dần nhiệt độ và khi gốm chín thì lại hạ dần nhiệt độ. Sau khi nung xong, các cửa lò được bịt kín để làm nguội từ từ. Quá trình làm nguội kéo dài 2 ngày đêm, sau đó mở cửa lò và để tiếp 1 ngày đêm nữa mới cho sản phẩm ra lò.\nSản phẩm gốm Bát Tràng có nhiều kiểu dáng, mẫu mã và chủng loại, được chia thành các nhóm theo chức năng sử dụng là: gốm gia dụng, đồ thờ tự, gốm mỹ thuật, gốm xây dựng và gốm trang trí. Bằng lòng yêu nghề và sự miệt mài lao động, tìm tòi, sáng tạo, các nghệ nhân Bát Tràng đã tạo nên một thế giới gốm sứ đủ màu sắc, đa dạng và sống động. Gốm sứ Bát Tràng nổi tiếng không chỉ trong nước mà còn được xuất khẩu sang nhiều quốc gia khác trên thế giới như liên minh châu Âu, Hàn Quốc, Đài Loan, Nhật Bản, Hoa Kỳ…\nVào tháng 10/2004, chợ gốm Bát Tràng bao gồm các gian hàng của gần 1.000 hộ dân chuyên sản xuất đồ gốm sứ đã được khai trương trên khuôn viên rộng hơn 5.000m². Không chỉ là nơi trưng bày và buôn bán giao thương, chợ gốm còn trở thành một điểm du lịch nổi tiếng của thủ đô Hà Nội, thu hút đông đảo du khách trong và ngoài nước. Bên cạnh đó, Bát Tràng còn lưu giữ nhiều di tích lịch sử, văn hóa như đình, đền, chùa. Những công trình kiến trúc này cùng với sản phẩm gốm sứ và người dân Bát Tràng thân thiện, mến khách đã để lại trong lòng du khách những ấn tượng khó quên.",
   "images": [
@@ -15213,8 +15286,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "CULTURE",
+  "latitude": 20.9772,
+  "longitude": 105.9136,
+  "ticket_price": 0,
+  "open_time": "08:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-503",
@@ -15254,8 +15332,6 @@
   "phone": null,
   "email": "banbientap@baotanglichsu.vn",
   "website": "http://baotanglichsu.vn/vi",
-  "open_time": null,
-  "close_time": null,
   "summary": "Được thành lập theo Quyết định số 1674/QĐ-TTg ngày 26/09/2011 của Thủ tướng Chính phủ Việt Nam trên cơ sở sáp nhập Bảo tàng Lịch sử Việt Nam và Bảo tàng Cách mạng Việt Nam; Bảo tàng Lịch sử quốc gia là công trình văn hóa tọa lạc ở khu vực trung tâm của Thủ đô Hà Nội, gần với nhiều di tích linh thiêng của Thủ đô như Tháp Rùa - Hồ Gươm; Cầu Thê Húc - Đền Ngọc Sơn - Bút tháp… Bảo tàng lưu giữ, trưng bày, giới thiệu lịch sử Việt Nam từ thời Tiền sử đến ngày nay thông qua hệ thống tài liệu, hiện vật vô cùng đồ sộ, quý giá, trong đó có nhiều hiện vật là Bảo vật quốc gia.",
   "content": "Bảo tàng Lịch sử quốc gia là đơn vị sự nghiệp công lập trực thuộc Bộ Văn hóa, Thể thao và Du lịch, đứng đầu hệ thống các bảo tàng lịch sử- xã hội Việt Nam; có chức năng nghiên cứu khoa học, khai quật khảo cổ học, sưu tầm, lưu giữ, kiểm kê, bảo quản, trưng bày, giới thiệu, phát huy giá trị tài liệu, hiện vật về tiến trình lịch sử Việt Nam; tổ chức đào tạo, tư vấn, giám định, thẩm định, quản lý, khai thác dịch vụ thuộc phạm vi hoạt động của bảo tàng. Bảo tàng Lịch sử quốc gia có tư cách pháp nhân, có con dấu, tài khoản riêng, hạch toán độc lập. Tên giao dịch quốc tế: Vietnam National Museum of History (viết tắt là VNMH)\nBảo tàng Lịch sử quốc gia hiện đang lưu giữ và bảo quản khoảng 200.000 hiện vật, tư liệu lịch sử văn hóa Việt Nam, trong đó giai đoạn lịch sử Việt Nam từ thời Tiền sử đến năm 1945 có gần 110.000 tài liệu, hiện vật là di vật, cổ vật và 19 Bảo vật quốc gia; trong đó có nhiều sưu tập quý hiếm vào bậc nhất so với các bảo tàng cùng loại hình ở trong nước và khu vực như: sưu tập hiện vật thuộc các nền văn hóa khảo cổ từ sơ kỳ thời đại đồ đá cũ đến thời đại đồng thau và sắt sớm; Văn hóa Đông Sơn; Gốm men cổ Việt Nam; Đồ đồng thời Lê Nguyễn; Điêu khắc đá Chăm pa; Nghệ thuật trang trí nước ngoài như Trung Quốc, Nhật Bản, Ấn Độ và các nước trong khu vực Đông Nam Á... Giai đoạn lịch sử Việt Nam từ giữa thế kỷ XIX đến ngày nay có khoảng hơn 80.000 tài liệu, hiện vật về lịch sử cách mạng Việt Nam, về Đảng Cộng sản Việt Nam, về Chủ tịch Hồ Chí Minh và các đồng chí lãnh đạo của Đảng Cộng sản Việt Nam qua các thời kỳ.\nBảo tàng Lịch sử quốc gia đang duy trì 2 hệ thống trưng bày cố định tại 2 cơ sở: số 1 Tràng Tiền - Hà Nội, trưng bày lịch sử Việt Nam từ thời Tiền sử đến hết triều Nguyễn (năm 1945); tại cơ sở số 216 Trần Quang Khải - Hà Nội, trưng bày về lịch sử Việt Nam từ giữa thế kỷ 19 đến nay. Với sự quan tâm của Đảng và Chính phủ nước CHXHCN Việt Nam, trong tương lai không xa, Bảo tàng Lịch sử quốc gia được xây dựng là công trình hiện đại, tiên tiến, đáp ứng công năng của bảo tàng hiện đại tầm cỡ khu vực và quốc tế tại khu đô thị Tây Hồ Tây, Hà Nội. Dự án này đã khởi động từ nhiều năm nay và hiện đang tiếp tục triển khai.\nBảo tàng Lịch sử quốc gia là thành viên của Hiệp hội Bảo tàng quốc tế (ICOM), thành viên sáng lập Hiệp hội các bảo tàng quốc gia châu Á (ANMA), thường xuyên trao đổi kinh nghiệm hoạt động chuyên môn, thực hiện các chương trình hợp tác, mở rộng giao lưu với gần 30 bảo tàng trong khu vực và quốc tế. Năm 2013, Bảo tàng Lịch sử quốc gia là đơn vị đăng cai tổ chức và là chủ tịch Hội nghị ANMA lần thứ 4 (diễn ra tại Hà Nội vào tháng 10-2013).\nBảo tàng Lịch sử quốc gia đã vinh dự được nhận nhiều phần thưởng cao quý của Đảng và Nhà nước trao tặng, trong đó có: 1 Huân chương Hồ Chí Minh, 3 Huân chương Độc lập, 5 Huân chương Lao động…\nĐến với Bảo tàng Lịch sử quốc gia, quý khách sẽ có nhiều trải nghiệm thú vị, hiểu biết thêm về lịch sử văn hóa lâu đời và truyền thống đấu tranh anh dũng, kiên cường trong quá trình dựng nước và giữ nước của dân tộc Việt Nam.",
   "images": [
@@ -15268,8 +15344,13 @@
   "categories": [
    "Bảo tàng"
   ],
+  "province": "Hà Nội",
   "place_type": "MUSEUM",
-  "province": "Hà Nội"
+  "latitude": 21.0247,
+  "longitude": 105.8595,
+  "ticket_price": 40000,
+  "open_time": "08:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-55",
@@ -16141,8 +16222,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Bảo tàng nằm ở điểm tiếp giáp của hai con đường Trưng Nữ Vương và Bạch Ðằng, thành phố Ðà Nẵng.\nĐặc điểm: Ðây là bộ sưu tập cuối cùng về nghệ thuật điêu khắc Chămpa trên thế giới được đặt tại Ðà Nẵng, trung tâm cũ của vương quốc Chămpa.",
   "content": "Bảo tàng điêu khắc Chămpa được xây dựng từ năm 1915 dưới sự bảo trợ của Viện nghiên cứu Viễn Ðông Pháp tại Việt Nam. Năm 1936, Bảo tàng được mở rộng thêm và chính thức khánh thành vào năm 1939.\nBảo tàng điêu khắc Chămpa xây phỏng theo mô típ của các kiến trúc Chămpa, khối nhà trưng bày màu trắng có đường nét trang trí tuy nhỏ nhưng đơn giản và duyên dáng.\nHiện nay bảo tàng trưng bày khoảng 300 tác phẩm điêu khắc nguyên bản bằng chất liệu sa thạch, số ít là đất nung được sưu tập từ các đền, tháp Chàm nằm rải rác ở miền Trung từ Quảng Bình đến Bình Thuận. Ðấy là những đài thờ và các phù điêu trang trí trên các kiến trúc. Chúng được trưng bày trong 10 phòng mang tên các địa phương có hiện vật được phát hiện. Kiến trúc có niên đại từ thế kỷ 5 đến thế kỷ 15 theo chế độ mẫu hệ \"Mother of the country\".",
   "images": [
@@ -16161,8 +16240,13 @@
   "categories": [
    "Du lịch văn hóa"
   ],
-  "place_type": "CULTURE",
-  "province": "Đà Nẵng"
+  "province": "Đà Nẵng",
+  "place_type": "MUSEUM",
+  "latitude": 16.0604,
+  "longitude": 108.2235,
+  "ticket_price": 60000,
+  "open_time": "07:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-404",
@@ -16202,8 +16286,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Ngũ Hành Sơn thuộc phường Hoà Hải, quận Ngũ Hành Sơn, cách trung tâm thành phố Đà Nẵng khoảng 7km về phía đông nam.\nĐặc điểm: Ngũ Hành Sơn nằm trên một dải cát vàng chiều dài khoảng 2km, rộng khoảng 800m.",
   "content": "Ngũ Hành Sơn không cao, sườn núi dốc đứng cheo leo, cây cỏ lơ thơ. Đá ở Ngũ Hành Sơn là loại đá cẩm thạch có nhiều màu: sáng đục, trắng sữa, hồng phấn, xám vân đỏ, nâu đen, xanh đậm..., không cứng lắm và là chất liệu rất tốt cho tạc tượng và đồ mỹ nghệ trang trí. Có nhiều truyền thuyết về sự hình thành Ngũ Hành Sơn, trong đó có truyện kể rằng: “Ngày xưa, nơi đây là một vùng biển hoang vu, chỉ có một ông già sống đơn độc trong một túp lều tranh. Một hôm, trời đang sáng bỗng nhiên tối sầm, giông bão nổi lên, một con giao long rất lớn xuất hiện vùng vẫy trên bãi cát và một quả trứng khổng lồ từ từ lăn ra ở dưới bụng. Sau đó giao long quay ra biển đi mất. Lát sau, một con rùa vàng xuất hiện, tự xưng là thần Kim Quy, đào cát vùi quả trứng xuống và giao cho ông già nhiệm vụ bảo vệ giọt máu của Long Quân. Quả trứng càng ngày càng lớn, nhô lên cao chiếm cả một vùng đất rộng lớn. Vỏ trứng ánh lên đủ mầu sắc xanh, đỏ, trắng, vàng, tím lấp lánh như một hòn gạch khổng lồ. Một hôm, ông lão vừa chợp mắt thì nghe có tiếng lửa cháy, ông cầu cứu móng rùa - vật mà thần Kim Quy đã giao lại cho ông lúc ra đi và trong lòng trứng xuất hiện một cái hang rộng rãi, mát mẻ. Ông đặt lưng xuống ngủ thiếp luôn và không biết đang xẩy ra một phép lạ: một cô gái xinh xắn bước ra từ trong trứng và nơi ông nằm là một trong năm hòn đá cẩm thạch vừa được hình thành từ năm mảnh vỏ của quả trứng...”.",
   "images": [
@@ -16214,8 +16296,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Đà Nẵng",
   "place_type": "NATURE",
-  "province": "Đà Nẵng"
+  "latitude": 16.0033,
+  "longitude": 108.2633,
+  "ticket_price": 40000,
+  "open_time": "07:00",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-340",
@@ -16306,8 +16393,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Đèo Hải Vân nằm trải dài theo sườn núi Hải Vân, giữa tỉnh Thừa Thiên – Huế và thành phố Đà Nẵng.Đặc điểm: Đây là đèo cao nhất (khoảng 500m so với mực nước biển), đầy hiểm trở và cũng là đỉnh núi cuối cùng của một mạch Trường Sơn đâm ngang ra biển.",
   "content": "Đèo Hải Vân chênh vênh một bên là núi rừng, một bên là biển cả, đỉnh đèo mây phủ quanh năm nên còn được gọi là “đèo Mây”. Trong Phủ Biên tạp lục, Lê Quý Đôn từng nhận xét: Hải Vân dưới sát bờ biển, trên chọc từng mây là giới hạn của hai xứ Thuận Hóa và Quảng Nam. Trước đây, vào thế kỷ 13, vùng đất này thuộc về 2 châu Ô, Rí của vương quốc Chămpa, được vua Chămpa là Chế Mân cắt làm sính lễ cầu hôn công chúa Huyền Trân đời Trần. Ngay trên đỉnh đèo, dấu vết tiền nhân vẫn còn để lại: những cửa đèo và thành lũy đắp ngang. Cửa trông về phủ Thừa Thiên đề ba chữ “Hải Vân Quan”, cửa trông xuống Quảng Nam đề “Thiên hạ đệ nhất hùng quan” (đây là từ đề tặng của vua Lê Thánh Tôn khi dừng chân ngắm cảnh nơi này).\nTrên con đường xuyên Việt qua dải đất miền Trung đầy nắng gió, đèo Hải Vân lâu nay đã trở thành nơi thưởng ngoạn lý tưởng của du khách vào Nam, ra Bắc. Từ Đà Nẵng theo quốc lộ 1A về phía bắc, sau khi qua vùng Nam Ô, du khách bắt đầu lên đèo Hải Vân. Đường đèo quanh co, khúc khuỷu men theo triền núi, uốn lượn như dải lụa vắt ngang giữa trời mây. Gió như đàn ngựa giong ruổi dặm trường, mây như từ trên trời tuôn xuống. Có những lúc mây nhiều che phủ cả đoạn đèo, quấn quýt níu lấy chân du khách làm bước chân người đến đây như lạc vào cõi nào khác lạ, huyền ảo khói sương. Cũng từ đây, vào những ngày đẹp trời, du khách có thể thấy rõ toàn cảnh thành phố Đà Nẵng, Cảng Tiên Sa - Bán đảo Sơn Trà, Cù Lao Chàm... và những bãi cát vàng chạy dài ôm lấy mặt nước bao la trong xanh của biển.\nNhững gì thiên nhiên ban tặng, qua thời gian và qua bàn tay con người, sẽ trở thành những giá trị nhân văn. Đến Hải Vân là đến với nơi giao thoa giữa hai vùng đất, là thỏa mãn tâm lý chiếm lĩnh đỉnh cao, hòa mình trong âm vọng sử thi của bao dấu chân người Việt xưa đi mở cõi, bồi hồi thương nhớ quá khứ thẳm sâu của khúc ruột miền Trung.",
   "images": [
@@ -16321,8 +16406,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Đà Nẵng",
   "place_type": "NATURE",
-  "province": "Đà Nẵng"
+  "latitude": 16.1882,
+  "longitude": 108.1311,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "23:59"
  },
  {
   "google_place_id": "VNT-DEST-466",
@@ -16676,8 +16766,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Nằm trên đảo Ngọc Sơn thuộc hồ Hoàn Kiếm, thành phố Hà Nội.\nĐặc điểm: Tuy là một ngôi đền kiến trúc mới xong đền Ngọc Sơn lại là một điển hình về không gian và tạo tác kiến trúc.",
   "content": "Đảo Ngọc Sơn xưa được gọi là Tượng Nhĩ (tai voi). Vua Lý Thái Tổ dời đô ra Thăng Long đặt tên đảo là Ngọc Tượng và đến đời Trần thì đảo được đổi tên là Ngọc Sơn. Tại đây đã có một ngôi đền được dựng lên để thờ những người anh hùng liệt sĩ đã hy sinh trong kháng chiến chống quân Nguyên Mông. Về sau lâu ngày ngôi đền bị sụp đổ. Đến thời Vĩnh Hựu nhà Lê (1735 - 1739), chúa Trịnh Giang đã dựng cung Thuỵ Khánh và đắp hai quả núi đất ở trên bờ phía đông đối diện với Ngọc Sơn gọi là núi Đào Tai và Ngọc Bội. Cuối đời Lê, cung Thuỵ Khánh bị Lê Chiêu Thống phá huỷ. Một nhà từ thiện tên là Tín Trai đã lập ra một ngôi chùa gọi là chùa Ngọc Sơn trên nền cung Thuỵ Khánh cũ. Năm Thiệu Trị thứ ba (1843), một hội từ thiện đã bỏ gác chuông, xây lại các gian điện chính, các dãy phòng hai bên, đưa tượng Văn Xương đế quân vào thờ và đổi tên là đền Ngọc Sơn (Văn Xương là nhân vật đời Kiến Vũ, năm 25 - 55 sau công nguyên bên Trung Quốc, sau khi chết được phong là thần chủ về văn chương khoa cử).\nTheo sách \"Hà Thành linh tích cổ lục\" thì ngay từ đời Lê, trên đảo Ngọc Sơn đã có đền thờ Quan Công, người nổi tiếng trung nghĩa đời Tam Quốc (Trung Quốc). Khi vua Lê và chúa Trịnh dùng hồ là nơi duyệt thuỷ quân thì đền được coi như một võ miếu. Dân Hà thành đã đem tượng Đức thánh Trần thờ phối hưởng bên cạnh Quan Công. Nhưng \"Khâm định Việt sử thông giám cương mục\" lại cho đó là tượng Lê Lai, công thần khai quốc đời Lê đã xả thân cứu chúa.\nNăm Tự Đức thứ mười tám (1865), nhà nho Nguyễn Văn Siêu đứng ra tu sửa lại đền. Đền mới sửa được đắp thêm đất và xây kè đá xung quanh, xây đình Trấn Ba, bắc một cây cầu từ bờ đông đi vào gọi là cầu Thê Húc. Trên núi Ngọc Bội cũ, ông cho xây một tháp đá, đỉnh tháp hình ngọn bút lông, thân tháp có khắc ba chữ \"Tả Thanh Thiên\" (viết lên trời xanh), ngày nay thường gọi đó là tháp Bút. Tiếp đến là một cửa cuốn gọi là đài Nghiên, trên có đặt một cái nghiên mực bằng đá hình nửa quả đào bổ đôi theo chiều dọc, có hình ba con ếch đội. Trên nghiên có khắc một bài minh nói về công dụng của cái nghiên mực xét về phương diện triết học. Người đời sau ca ngợi là: Nhất đài Phương Đình bút. Từ cổng ngoài đi vào có hai bức tường hai bên, một bên là bảng rồng, một bên là bảng hổ, tượng trưng cho hai bảng cao quý nêu tên những người thi đỗ, khiến cho các sĩ tử đi qua càng gắng công học hành.\nTên cầu Thê Húc nghĩa là giữ lại ánh sáng đẹp của mặt trời. Cầu Thê Húc dẫn đến cổng đền Ngọc Sơn. Đền chính gồm hai ngôi đền nối liền nhau, ngôi đền thứ nhất về phía bắc thờ Trần Hưng Đạo và Văn Xương. Tượng Văn Xương đứng, tay cầm bút được đặt ở hậu cung trên bệ đá cao khoảng 1m, hai bên có hai cầu thang bằng đá. Phía nam có đình Trấn Ba (đình chắn song - ngụ ý là cột trụ đứng vững giữa làn sóng không lành mạnh trong nền văn hoá đương thời). Đình hình vuông có tám mái, mái hai tầng có 8 cột chống đỡ, bốn cột ngoài bằng đá, bốn cột trong bằng gỗ. Các nhân vật được thờ trong đền ngoài Văn Xương Đế Quân, Lã Động Tân, Quan Vân Trường, Trần Hưng Đạo, còn thờ cả phật A Di Đà. Điều này thể hiện quan niệm Tam giáo đồng nguyên của người Việt.\nSự kết hợp giữa đền Ngọc Sơn và hồ Hoàn Kiếm đã tạo thành một tổng thể kiến trúc Thiên - Nhân hợp nhất, tạo vẻ đẹp cổ kính, hài hoà, đăng đối cho đền và hồ, gợi nên những cảm giác chan hoà giữa con người và thiên nhiên. Đền và hồ đã trở thành những chứng tích gợi lại những kỷ niệm xưa về lịch sử dân tộc, thức tỉnh niềm tự hào, yêu nước chính đáng cũng như tâm linh, ý thức mỗi người Việt Nam trước sự trường tồn của dân tộc.",
   "images": [
@@ -16698,8 +16786,13 @@
   "categories": [
    "Chùa, đình, đền, tháp, nhà thờ, lăng mộ"
   ],
+  "province": "Hà Nội",
   "place_type": "RELIGIOUS_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0307,
+  "longitude": 105.8524,
+  "ticket_price": 50000,
+  "open_time": "07:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-217",
@@ -17753,8 +17846,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí:Số 36 Lý Thường Kiệt, quận Hoàn Kiếm, Hà Nội.\nÐặc điểm:- Nơi trưng bày, gìn giữ bảo quản các tài liệu, hiện vật giới thiệu vai trò, thành tựu của phụ nữ Việt Nam trong quá trình phát triển của dân tộc.\n- Là nơi giao lưu văn hoá giữa phụ nữ Việt Nam và phụ nữ thế giới.",
   "content": "Bảo tàng Phụ nữ Việt Nam khánh thành ngày 20/10/1995 nhân kỷ niệm 65 năm ngày thành lập Hội liên hiệp Phụ nữ Việt Nam\nBảo tàng Phụ nữ Việt Nam không chỉ là nơi nghiên cứu, lưu giữ bảo quản, trưng bày những di sản quí giá của Phụ nữ Việt Nam mà còn là trung tâm hoạt động giao lưu văn hoá của phụ nữ Việt Nam và phụ nữ quốc tế vi mục tiêu Bình đẳng - Phát triển và Hoà bình.\nVới diện tích trưng bày khoảng 1.200m² trong hai khối nhà lớn liên hoàn, bảo tàng giới thiệu 5 chuyên đề: - Phụ nữ Việt Nam trong cộng đồng các dân tộc Việt Nam.\n- Phụ nữ Việt Nam trong sự nghiệp xây dựng và bảo vệ Tổ quốc.\n- Hội Liên hiệp phụ nữ Việt Nam và sự nghiệp đấu tranh giải phóng phụ nữ.\n- Nét văn hoá của phụ nữ Việt Nam qua những sản phẩm thủ công truyền thống.\n- Trang phục phụ nữ các dân tộc Việt Nam.\nGian đầu tiên là bức tượng \"Mẹ Việt Nam dát vàng, cao 3,6m, do nghệ sĩ Phú Cường thực hiện. Hình ảnh người mẹ khoẻ khoắn, tràn đầy sức sống, dịu dàng và nhân hậu. Bàn tay phải của bà mở rộng thể hiện sự vượt qua mọi thử thách khó khăn; tay trái nâng một em bé hai tay đang vươn về phía trước. Trên trần nhà được bố trí những chùm đèn trắng thể hiện cho dòng sữa mẹ, một nguồn sống bất tận nuôi bao thế hệ. Bức tượng là biểu tượng cho sức mạnh, vẻ đẹp và khát vọng cuộc sống của phụ nữ Việt Nam...\nTừ khi mở cửa đến nay bảo tàng Phụ nữ đã tạo được sức hấp dẫn với du khách trong và ngoài nước.",
   "images": [
@@ -17764,8 +17855,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "MUSEUM",
+  "latitude": 21.0235,
+  "longitude": 105.8517,
+  "ticket_price": 40000,
+  "open_time": "08:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-553",
@@ -17845,8 +17941,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Bên bờ hồ Tây, đường Thanh Niên, quận Tây Hồ.\nÐặc điểm: Là ngôi chùa cổ nhất ở Hà Nội, có kiến trúc khá rộng và đẹp, có vườn tháp lớn.",
   "content": "Khởi dựng từ thế kỷ 6, đời Lý Nam Ðế, chùa có tên là Khai Quốc (mở nước) và nằm ở phía ngoài đê Yên Phụ. Năm 1615 bãi sông bị lở sát vào chùa nên đã rời vào trong đê và nằm bên sóng nước Hồ Tây, chùa đổi tên nhiều lần: An Quốc, Trấn Quốc, Trấn Bắc...\nChùa có qui mô bề thế bao gồm ba nếp nhà tiền đường, thiên hướng, thượng điện nối liền thành hình chữ công (I), 2 dãy hành lang, gác chuông, nhà tổ và nhà bia. Trong chùa hiện còn 14 tấm bia đá ghi lại nhiều tư liệu quý và mô tả đầy đủ các quá trình tu tạo chùa.\nĐặc biệt chùa còn có vườn tháp lớn và rất nhiều tháp. Ở khuôn viên chùa có cây bồ đề xum xuê cành lá, đó là quà tặng của Tổng thống Ấn Độ khi ông đến thăm Hà Nội năm 1959.\nChùa Trấn Quốc với qui mô kiến trúc khá rộng, phong cảnh đẹp, một ngôi chùa nổi tiếng, kết hợp được vẻ đẹp cổ kính của công trình kiến trúc với vẻ đẹp thanh nhã của một thắng cảnh ven Hồ Tây hiện đang là điểm du lịch hấp dẫn du khách.",
   "images": [
@@ -17860,8 +17954,13 @@
   "categories": [
    "Chùa, đình, đền, tháp, nhà thờ, lăng mộ"
   ],
+  "province": "Hà Nội",
   "place_type": "RELIGIOUS_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0478,
+  "longitude": 105.8368,
+  "ticket_price": 0,
+  "open_time": "07:30",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-279",
@@ -17872,8 +17971,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Cầu Long Biên bắc qua sông Hồng, nối hai quận Hoàn Kiếm và Long Biên của thành phố Hà Nội.\nĐặc điểm: Long Biên là cây cầu thép đầu tiên bắc qua sông Hồng và được coi như một chứng tích lịch sử chứng kiến biết bao thăng trầm của Thủ đô Hà Nội qua hai cuộc kháng chiến chống Pháp và chống Mỹ.",
   "content": "Dự án xây dựng cầu Long Biên được Toàn quyền Đông Dương Paul Doumer thông qua vào năm 1897 nhằm mục đích nâng cao cơ sở hạ tầng cần thiết cho công cuộc khai thác thuộc địa của thực dân Pháp. Năm 1898, công ty Daydé & Pille của Pháp đã trúng thầu thiết kế và thi công cầu. Việc khởi công xây dựng cầu được tiến hành vào năm 1899 và hoàn thành vào năm 1902, lấy tên là cầu Doumer theo tên của Toàn quyền Đông Dương. Đây là cây cầu lớn nhất Đông Dương thời đó và được người Pháp ca ngợi là “cây cầu nối liền hai thế kỷ”. Cầu gồm đoạn bắc qua sông dài 2.290m với 19 nhịp dầm thép đặt trên 20 trụ cao hơn 40m (cả móng) và 896m đường dẫn lên cầu xây bằng đá. Thiết kế cầu có đường sắt cho xe lửa chạy ở giữa, hai bên là đường dành cho xe thô sơ và người đi bộ. Đường dành cho người đi bộ hai bên cầu là nơi dạo mát, vãn cảnh sông Hồng đẹp nhất Hà Nội thời đó.\nSau ngày giải phóng Thủ đô (10/10/1954), cầu được đổi tên thành Long Biên. Trong cuộc kháng chiến chống Mỹ (1954 – 1975), quân đội Việt Nam đã xây dựng hai trận địa pháo phòng không trên bãi giữa sông Hồng và sử dụng các điểm cao trên thành cầu làm ụ pháo cao xạ bắn phá máy bay Mỹ. Các nhịp cầu bị máy bay Mỹ ném bom đánh hỏng được thay thế bằng các dầm bán vĩnh cửu, có khẩu độ ngắn đặt trên các trụ mới để đảm bảo giao thông qua cầu không bị gián đoạn. Năm 2002, cầu Long Biên được sửa chữa, gia cố lại.\nHiện nay, cầu chỉ dành cho xe lửa, xe máy, xe đạp và người đi bộ. Điểm đặc biệt ở cầu Long Biên là hướng đi của các phương tiện nằm bên trái cầu, trái ngược với luồng giao thông ở Việt Nam. Ở đầu cầu Long Biên vẫn còn gắn tấm biển kim loại khắc thời gian xây dựng cầu và tên nhà thầu thi công.",
   "images": [
@@ -17886,8 +17983,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Hà Nội",
   "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0425,
+  "longitude": 105.8596,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "23:59"
  },
  {
   "google_place_id": "VNT-DEST-556",
@@ -17898,8 +18000,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí:Số 66 phố Nguyễn Thái Học, quận Ba Đình, Hà Nội.\nÐặc điểm: Là một trong những bảo tàng quan trọng trong việc lưu giữ kho tàng di sản văn hóa nghệ thuật của cộng đồng các dân tộc Việt Nam.",
   "content": "Bảo tàng Mỹ thuật Việt Nam nguyên là ngôi nhà được người Pháp xây dựng vào những năm 30 của thế kỷ 20 với chức năng là nơi dành cho con gái của các quan chức người Pháp từ khắp Đông Dương về Hà Nội trọ học. Năm 1962, được sự cho phép của Chính phủ, Bộ Văn hóa đã cải tạo ngôi nhà này từ chỗ mang dáng dấp kiến trúc phương tây được bổ sung những chi tiết trang trí kiến trúc của đình làng Việt Nam để làm nơi trưng bày vĩnh viễn các tác phẩm mỹ thuật của Việt Nam. Năm 1966, Bảo tàng Mỹ thuật Việt Nam chính thức được khánh thành với diện tích mặt bằng là 4200m² và diện tích trưng bày là 1200m². Năm 1997 - 1999, đã được mở rộng với tổng diện tích là 4737m².\nHệ thống trưng bày của Bảo tàng đã nhiều lần được bổ sung, chỉnh lý để thực hiện ngày càng tốt hơn mục đích tôn chỉ là bảo tồn và tôn vinh giá trị thẩm mỹ đặc sắc và tinh hoa của dân tộc trong lịch sử nghệ thuật tạo hình Việt Nam. Bảo tàng Mỹ thuật Việt Nam hiện lưu giữ trên 18.000 hiện vật trong nước tiêu biểu cho nền Mỹ thuật Việt Nam từ thời tiền sử đến nay thể hiện qua các chuyên đề:\n- Mỹ thuật thời Tiền sử - Sơ sử gồm: Mỹ thuật thời kỳ Đồ Đá và mỹ thuật thời kỳ Đồ Sắt.\n- Mỹ thuật từ thế kỷ 11 đến thế kỷ 19 gồm: Mỹ thuật thời Lý - Trần, mỹ thuật thời kỳ Lê Sơ - Mạc - Lê Trung Hưng, mỹ thuật thời Tây Sơn - thời Nguyễn.\n- Mỹ thuật đương đại (tranh tượng thế kỷ 20) gồm: Tranh tượng sáng tác trước Cách Mạng (1925-1945), tranh tượng sáng tác trong giai đoạn kháng chiến chống Pháp (1945-1954), tranh sơn mài và điêu khắc hiện đại, tranh lụa và điêu khắc hiện đại, tranh giấy và điêu khắc hiện đại, tranh sơn dầu và điêu khắc hiện đại.\n- Mỹ thuật ứng dụng.\n- Mỹ thuật dân gian gồm tranh dân gian và tranh thờ miền núi.\n- Gốm nghệ thuật Việt Nam từ thế kỷ 11 đến thế kỷ 20 gồm: gốm thời Lý-Trần (thế kỷ 11 đến thế kỷ 14), gốm từ thế kỷ 15 đến 19, gốm hiện đại (thế kỷ 20).\nTại đây cũng trưng bày tác phẩm hội họa của một số họa sĩ nổi tiếng của Việt Nam như: Nguyễn Gia Trí, Tô Ngọc Vân, Trần Văn Cẩn, Nguyễn Phan Chánh, Lương Xuân Nhị..\nĐể khẳng định vai trò của Bảo tàng là nhịp cầu nối giữa quá khứ với hiện tại cũng như gợi mở hướng đi cho tương lai của nền mỹ thuật nước nhà, từ năm 1997 và đặc biệt vào năm 1999, Bảo tàng đã được mở rộng một cách đáng kể về diện tích trưng bày và số lượng hiện vật – tác phẩm trưng bày. Bảo tàng cũng có sự đổi mới trong việc bảo quản và trưng bày hiện vật: Cấu trúc nội dung trưng bày mạch lạc, khúc triết hơn trước, trong đó chú trọng tới tính đặc thù của nghệ thuật tạo hình, loại bỏ các chuyên đề trùng lặp với bảo tàng khác, đồng thời kết hợp trưng bày theo trục dọc thời gian của lịch sử mỹ thuật, với sự trưng bày theo loại hình, chất liệu: gốm, tranh sơn mài, sơn dầu, lụa. Bảo tàng Mỹ thuật cũng bắt đầu triển khai việc cải tạo nội thất và giải pháp chiếu sáng phù hợp với đặc trưng của mỹ thuật Việt Nam và tiến tới đạt tiêu chuẩn quốc tế.\nNhằm mở rộng việc giới thiệu mỹ thuật Việt Nam đến với bạn bè thế giới và khu vực, Bảo tàng Mỹ thuật Việt Nam đang xúc tiến việc đưa khoảng 50 tác phẩm lên mạng internet và tới đây sẽ tăng cường các hoạt động trao đổi tranh tượng giữa nước ta với các nước bạn. Hoạt động này cũng đặt ra cho Bảo tàng Mỹ thuật Việt Nam vấn đề lưu giữ và trưng bày các tác phẩm mỹ thuật thế giới làm phong phú thêm cho kho tàng mỹ thuật nước nhà.",
   "images": [
@@ -17909,8 +18009,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "MUSEUM",
+  "latitude": 21.0305,
+  "longitude": 105.8371,
+  "ticket_price": 40000,
+  "open_time": "08:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-286",
@@ -17948,8 +18053,6 @@
   "phone": null,
   "email": "hnopera@hanoioperahouse.org.vn",
   "website": "http://www.hanoioperahouse.org.vn",
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: tọa lạc tại số 1 phố Tràng Tiền, quận Hoàn Kiếm, Hà Nội.\nĐặc điểm: đây là một trong các trung tâm văn hóa của thủ đô Hà Nội, nơi diễn ra thường xuyên các hoạt động văn hóa, biểu diễn nghệ thuật, ca múa nhạc, hòa nhạc, giao lưu...",
   "content": "Nhà hát Lớn Hà Nội là một công trình lớn mà người Pháp đã xây dựng tại Việt Nam trong những năm đầu thế kỷ 20. Nhà hát Lớn được khởi công xây dựng ngày 7/6/1901 và hoàn thành năm 1911 theo mẫu của “Nhà hát Opera Paris” (Pháp), do hai kiến trúc sư Harlay và Broyer thiết kế nhưng tầm vóc nhỏ hơn, các vật liệu sử dụng được thay đổi theo những điều kiện kinh tế và khí hậu địa phương, đồng thời mang nhiều màu sắc, đường nét kiến trúc của các Nhà hát ở miền Nam nước Pháp. Cách tổ chức mặt bằng, loại hình móng ngựa cho phòng lớn, lối vào sảnh, cầu thang chính và việc tổ chức các không gian phục vụ sân khấu của Nhà hát lớn Hà Nội đều giống như các nhà hát ở châu Âu đầu thế kỷ 20 .\nKết cấu kiến trúc và cả những họa tiết trang trí trong Nhà hát Lớn đều là phong cách kiến trúc phổ biến ở Pháp cuối thế kỷ 19, đầu thế kỷ 20. Kiểu mái hai mảng lợp ngói đá, đỉnh mái nhọn, mang yếu tố cân xứng hai bên, họa tiết trang trí trên vòm trần, các vòng nguyệt quế và huy chương trên tường đã mang lại một nét độc đáo của kiến trúc nhà hát phương Tây hiện đại giữa những công trình kiến trúc truyền thống của Việt Nam.\nNhà hát lớn Hà Nội có diện tích 2.600m 2 , chiều dài 87m, chiều rộng 30m, điểm cao nhất của công trình so với mặt đường là 34m. Bên trong nhà hát có sân khấu rộng và một phòng khán giả chính. Cầu thang giữa lên tầng hai là một sảnh chính rộng. Cầu thang phụ và hành lang ở hai bên. Đằng sau sân khấu là phòng quản trị, 18 buồng hóa trang, 2 phòng tập hát, 1 thư viện và 1 phòng họp.\nSảnh chính: Là nơi đầu tiên đón khách đến Nhà hát, được lát đá chất lượng cao của Ý, có màu sắc tạo cảm giác như được trải tấm thảm lớn. Hệ thống đèn chùm nhỏ treo trên tường được mạ đồng theo kiểu cổ. Đèn chùm treo trên cao được mạ một lớp vàng theo công nghệ mới.\nPhòng khán giả: Bên trong Nhà hát Lớn Hà Nội có sân khấu rộng và một phòng khán giả rộng 576m 2 , có tổng số ghế cả ba tầng là 900 ghế. Sàn phòng khán giả được lát bằng gạch chất lượng cao và trải thảm chống cháy. Ghế ngồi được thiết kế theo phong cách cổ điển Pháp thế kỷ 19. Trần bên trên phòng khán giả do các hoạ sỹ Pháp vẽ. Đèn chùm được dát một lớp vàng theo công nghệ mới. Đèn gắn trên tường làm bằng đồng theo kiểu cổ.\nPhòng gương: Phòng gương là phòng lễ nghi quan trọng thường xuyên đón tiếp các nhân vật cao cấp của Đảng và Nhà nước, các nguyên thủ quốc gia, nơi diễn ra lễ ký kết các văn kiện quan trọng của Chính phủ. Ngoài ra phòng gương còn là nơi biểu diễn các chương trình nghệ thuật thính phòng, họp báo và tiến hành các Hội nghị có qui mô nhỏ. Sàn Phòng gương được phục chế hoàn toàn theo kỹ thuật Mozaic. Đá lát sàn phòng được đưa từ Ý sang do thợ lành nghề của Ý hướng dẫn ghép từng viên bằng tay để đảm bảo độ tinh tế của công trình. Trần phòng gương được phục chế theo nguyên bản bởi những nghệ nhân từ Vơnidơ. Đèn chùm pha lê và đèn treo các góc mang phong cách cổ điển Pháp.\nKhông chỉ là một không gian văn hoá, Nhà hát Lớn Hà Nội còn là nơi diễn ra nhiều sự kiện chính trị trọng đại của đất nước. Đó là nơi đã chứng kiến những giây phút hoà bình đầu tiên trên đất nước, là một nhân chứng cách mạng của Thủ đô Hà Nội nghìn năm văn hiến. Kể từ đó đến nay, Nhà hát Lớn luôn là trung tâm của các cuộc hội nghị, mít tinh quan trọng và các buổi biểu diễn nghệ thuật của các đoàn nghệ thuật trong và ngoài nước.\nTrải qua những biến cố thăng trầm của lịch sử, cũng như nhiều công trình kiến trúc khác và cả những loại hình văn hoá phi vật thể, Nhà hát Lớn Hà Nội đã trở thành minh chứng cho một thời kỳ mà các nền văn hoá giao thoa nhau, giúp Việt Nam hội nhập với thế giới. Chính vì thế, việc bảo tồn, gìn giữ di sản này, làm cho ý nghĩa công trình có giá trị sâu sắc hơn, phong phú hơn là những gì mà cả nước và nhân dân Thủ đô luôn hướng tới.",
   "images": [
@@ -17961,8 +18064,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "CULTURE",
+  "latitude": 21.0242,
+  "longitude": 105.8576,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "22:00"
  },
  {
   "google_place_id": "VNT-DEST-384",
@@ -17973,8 +18081,6 @@
   "phone": null,
   "email": "information@vme.org.vn",
   "website": "www.vme.org.vn",
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Đường Nguyễn Văn Huyên, quận Cầu Giấy, thành phố Hà Nội.\nÐặc điểm: Bảo tàng là nơi lưu giữ những tư liệu, hiện vật về đời sống sinh hoạt, văn hóa, phong tục tập quán của 54 dân tộc Việt Nam.",
   "content": "Bảo tàng Dân tộc học Việt Nam tọa lạc trên khuôn viên có diện tích hơn 4ha, được khởi công xây dựng vào cuối năm 1987 và khánh thành vào năm 1997. Đây là công trình được thiết kế bởi kiến trúc sư Hà Đức Lịnh (dân tộc Tày) và nữ kiến trúc sư người Pháp Véronique Dollfus, gồm ba khu vực trưng bày chính: khu trưng bày trong tòa Trống Đồng, khu trưng bày ngoài trời và khu trưng bày Đông Nam Á.\nKhu trưng bày trong tòa Trống Đồng có diện tích 2.500m² gồm 2 tầng, được chia làm chín chủ đề: giới thiệu chung; nhóm ngôn ngữ Việt - Mường; nhóm Thái - Kadai; nhóm Mông - Dao; nhóm Hán - Tạng; nhóm Môn - Khmer; nhóm Nam Đảo; các dân tộc Chăm, Hoa, Khmer và giao lưu, hội nhập giữa các dân tộc.\nKhu trưng bày ngoài trời giới thiệu những phong cách kiến trúc nhà ở đặc trưng của các dân tộc Việt Nam (nhà dài Ê-Đê, nhà sàn Tày, nhà mái lợp gỗ pơ-mu của người Mông, nhà lợp ngói của người Kinh, nhà mồ Gia-Rai, nhà rông của người Ba-Na, nhà đất trình tường của người Hà Nhì…).\nKhu trưng bày Đông Nam Á được dành để giới thiệu khái quát bức tranh văn hóa phong phú của các dân tộc Đông Nam Á theo 5 chủ đề: đồ vải, đời sống hàng ngày, đời sống xã hội, nghệ thuật trình diễn và tôn giáo - tín ngưỡng.\nVới 15.000 hiện vật, 42.000 phim và ảnh màu, 2190 phim dương bản, 273 băng ghi âm, âm nhạc, 373 băng video và 25 đĩa CD-Rom, bảo tàng Dân tộc học Việt Nam là một địa chỉ hấp dẫn du khách trong và ngoài nước tới để tham quan, nghiên cứu, trải nghiệm văn hóa các dân tộc Việt Nam. Đây là nơi thường xuyên tổ chức các buổi trình diễn nghề thủ công và các loại hình văn hóa dân gian khác nhau của các dân tộc ở Việt Nam, Đông Nam Á và các khu vực khác trên thế giới.\nTrang web du lịch uy tín thế giới TripAdvisor đã bình chọn bảo tàng Dân tộc học Việt Nam đứng ở vị trí thứ 4 trong số 25 bảo tàng hấp dẫn nhất châu Á năm 2014.\nMở cửa: 8h30-17h30\nĐóng cửa: thứ Hai hằng tuần và Tết Nguyên đán",
   "images": [
@@ -17990,8 +18096,13 @@
   "categories": [
    "Du lịch văn hóa"
   ],
-  "place_type": "CULTURE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "MUSEUM",
+  "latitude": 21.0403,
+  "longitude": 105.7987,
+  "ticket_price": 40000,
+  "open_time": "08:30",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-54",
@@ -18002,8 +18113,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Phố Chùa Một Cột, quận Ba Đình, Hà Nội.\nÐặc điểm: Chùa có kiến trúc độc đáo, được tạo dáng như một bông sen cách điệu từ dưới nước vươn lên.",
   "content": "Chùa Một Cột có tên chữ là Diên Hựu (phúc lành dài lâu) được xây dựng vào năm 1049 thời vua Lý Thái Tông. Tương truyền khi ấy vua Lý Thái Tông đã cao tuổi mà chưa có con trai nên nhà vua thường đến các chùa để cầu tự. Một đêm ông chiêm bao thấy Đức Phật Quan Âm hiện lên đài hoa sen ở một hồ nước hình vuông phía tây thành Thăng Long, tay bế đứa con trai trao cho nhà vua. Ít lâu sau hoàng hậu sinh con trai. Nhà vua cho dựng chùa Một Cột có dáng dấp như đã thấy trong giấc mơ để thờ Phật Quan Âm.\nChùa Một Cột là một Quốc tự, liên quan tới vua sáng lập triều Lý, được xây dựng gần khu vực Tử Cấm thành, hàng tháng cứ rằm, mồng một vua đến đặt lễ cầu phúc.\nTheo sử sách, chùa được xây lần thứ nhất năm 1049: \"Mùa đông tháng 10 dựng chùa Diên Hựu. Trước đây vua chiêm bao thấy Phật Quan Âm ngồi trên toà sen, dắt vua lên toà. Khi tỉnh dậy vua nói với bề tôi, có người cho là điềm không lành. Có nhà sư Thiền Tuệ khuyên vua làm chùa, dựng cột đá ở giữa đất, làm toà sen của phật Quan Âm như đã thấy ở trong mộng. Cho các nhà sư đi xung quanh tụng kinh cầu nhà vua sống lâu. Vì thế gọi là chùa Diên Hựu (phúc lành dài lâu). Năm 1070 mùa xuân tháng giêng năm Thần Võ thứ 2, vua viết chữ Phật dài 1 trượng 6 thước khắc vào phiến đá\".\nLần xây dựng thứ hai vào năm 1105, vua tu bổ chùa Diên Hựu: \"Mùa thu tháng 9 làm hai ngọn tháp chỏm trắng ở chùa Diên Hựu... Bấy giờ vua chữa lại chùa đẹp hơn chùa cũ, đào hồ Liên Hoa Ðài gọi là hồ Linh Chiểu. Ngoài hồ có hành lang chạm vẽ chung quanh, ngoài hành lang lại đào hồ\". Bích trì đều bắc cầu vồng để đi qua. Trước sân chùa xây Bảo Tháp. Trước khi vào chùa còn có một phương đình bằng đá xanh cao 8 trượng (khoảng 26m) trước cổng chùa. Chùa là một cụm kiến trúc bề thế, có ý tưởng độc đáo và thẩm mỹ đẹp đã bị chiến tranh tàn phá, trở thành um tùm rậm rạp thời giặc Minh”.\nThông qua nhiều tài liệu cổ cho biết chiếc cột thần kỳ cao tới 20m, trong đó có bia Sùng Diện Linh ở chùa Long Ðọi Nam Hà do Binh bộ thượng thư Nguyễn Công Bật viết đã mô tả và ghi chép tỷ mỷ việc xây tiếp chùa Một Cột: \"Mở cửa chùa Diên Hựu tại vườn tây. Dấu vết theo quy mô thủa trước, lo toan Thánh ý ngày nay. Ðảo hồ thơm Linh Chiểu, giữa hồ trồi lên cột đá. Trên cột đá có một cánh hoa sen ngàn cánh xoè ra. Trên hoa dựng ngôi đền đỏ sẫm. Trong đền đặt pho tượng sắc vàng, ngoài hồ có hành lang bao bọc. Ngoài hành lang lại có hồ Bích Trì, bắc cầu cong đi lại, ở sân trước hai cầu bên tả hữu xây bảo tháp lưu ly...\".",
   "images": [
@@ -18020,8 +18129,13 @@
   "categories": [
    "Chùa, đình, đền, tháp, nhà thờ, lăng mộ"
   ],
+  "province": "Hà Nội",
   "place_type": "RELIGIOUS_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0359,
+  "longitude": 105.8336,
+  "ticket_price": 0,
+  "open_time": "07:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-142",
@@ -18180,8 +18294,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Nằm ngay cạnh hồ Hoàn Kiếm, khu phố cổ Hà Nội bao gồm 76 tuyến phố, được xác định bởi: phía bắc là phố Hàng Đậu; phía tây là phố Phùng Hưng; phía nam là các phố Hàng Bông, Hàng Gai, Cầu Gỗ và Hàng Thùng; phía đông là đường Trần Quang Khải và Trần Nhật Duật.\nĐặc điểm: Khu phố cổ Hà nội là một di sản kiến trúc quí báu mang đậm bản sắc truyền thống văn hoá của dân tộc, là niềm tự hào và xứng đáng tượng trưng cho cốt cách linh hồn của Thủ đô ngàn năm văn hiến.",
   "content": "Với tổng diện tích khoảng 100ha, khu phố cổ Hà Nội được hình thành từ thế kỷ 11 và có bề dày gần một nghìn năm lịch sử của một khu đô thị buôn bán sầm uất, tập trung dân cư hoạt động tiểu thủ công nghiệp và buôn bán giao thương, hình thành nên những phố nghề đặc trưng mang những nét truyền thống riêng biệt của cư dân thành thị, kinh đô. Thợ thủ công từ các làng nghề quanh kinh thành Thăng Long xưa tụ tập về đây, tập trung theo từng khu vực chuyên làm nghề của mình khiến các phố nghề ngày càng phát triển. Phố nào cũng ồn ào, náo nhiệt cảnh mua bán, lao động như một làng nghề thu nhỏ. Và sản phẩm được buôn bán đã trở thành tên phố, với chữ \"Hàng\" đằng trước như Hàng Gạo, Hàng Đường, Hàng Muối... Chính vì vậy người Việt quen gọi Hà Nội là Hà Nội 36 phố phường với ý nghĩa phường là nơi tập trung những người làm cùng một nghề thủ công, bán cùng mặt hàng theo kiểu “buôn có bạn, bán có phường”.\nMột đặc trưng nữa của khu phố cổ Hà Nội là kiến trúc nhà cổ với nhà dạng ống, mái ngói nghiêng, mặt tiền là cửa hàng buôn bán. Những ngôi nhà này chủ yếu được xây dựng vào thế kỉ 18-19. Người Hà Nội đã bố cục khéo léo hệ thống các phòng, gác lửng, sân trong đáp ứng nhu cầu đa dạng của cuộc sống. Nhờ thế mà tuy không lớn nhưng mỗi ngôi nhà cổ Hà Nội vẫn có diện tích dành làm nơi bán hàng, làm hàng, nơi thờ cúng, tiếp khách, nơi ngủ, hóng mát…\nĐến với khu phố cổ Hà Nội, du khách dù khó tính đến đâu cũng vẫn bị hấp dẫn bởi những giá trị văn hoá chứa đựng trong khoảng 100 công trình kiến trúc lâu đời gồm đình, đền, chùa, hội quán. Điển hình trong các di tích lịch sử và văn hoá này là ngôi đền Bạch Mã ở phố Hàng Buồm, được coi là một trong tứ trấn của kinh thành Thăng Long.\nNhiều người nước ngoài lần đầu tiên tới phố cổ Hà Nội sẽ cảm thấy hơi lo lắng khi đi giữa những dãy phố mang những cái tên na ná, nằm ngang dọc với các cửa hàng bán những sản phẩm cùng chủng loại, những hàng ăn hai bên đường tấp nập kẻ vào người ra, hay hòa vào dòng người và xe cộ đi lại như mắc cửi. Nhưng rồi cảm giác đó dần dần qua đi, thay vào đó là sự yêu mến da diết khi họ nhận ra cuộc sống của con người Hà Nội đầy náo nhiệt, đầy sức sống, không ngừng chuyển động nhưng cũng rất nên thơ. Họ như bị cuốn vào một xứ sở bất tận của các món ăn, từ món ăn truyền thống như bún chả, phở, bún cá…trong các quán nhỏ trên vỉa hè đến các gánh hàng rong bán trứng vịt lộn, bánh rán, bún ốc, bún đậu mắm tôm…\nCứ vào dịp cuối tuần, khi màn đêm buông xuống, tuyến phố đi bộ Hàng Đào - Đồng Xuân kết nối với chợ đêm Đồng Xuân đã tạo thành một không gian đi bộ phố cổ về đêm dài gần 3km. Đây thực sự đã trở thành một điểm du lịch hấp dẫn, khai thác được nét văn hóa phố cổ đồng thời tạo điều kiện cho du khách khám phá Hà Nội về đêm. Hòa vào dòng người đi bộ trong không gian phố cổ và mua sắm hàng lưu niệm, hàng tiêu dùng tại những sạp hàng dựng trong tuyến phố mới cảm nhận được sức hấp dẫn của chợ đêm và phố cổ về đêm.\nNgay cạnh những dãy hàng náo nhiệt người ta vẫn cảm nhận được một đêm phố cổ trầm mặc qua những căn nhà nhỏ lô xô nằm nép mình vào nhau gợi lên cảm giác xa xưa, hoài cổ. Đặc biệt vào tối thứ 7 hàng tuần, các hoạt động văn nghệ dân gian như hát chèo, hát xẩm, ca trù, quan họ… do Hội Nhạc sỹ Việt Nam tái hiện càng làm tăng thêm nét cổ kính và riêng có của phố cổ Hà Nội.\nKhu phố cổ Hà Nội với những ngôi nhà ống nhỏ nhắn xinh xắn, những con đường tấp nập người đi, những đền chùa mái cong mềm mại, cả những không gian, âm thanh hay hương vị độc đáo của các món ăn... tất cả đã làm nên một vẻ đẹp mà chỉ Hà Nội mới có.",
   "images": [
@@ -18193,8 +18305,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "CULTURE",
+  "latitude": 21.0341,
+  "longitude": 105.8508,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "23:30"
  },
  {
   "google_place_id": "VNT-DEST-317",
@@ -18280,8 +18397,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Được bao quanh bởi bốn phố Trần Nhân Tông, Lê Duẩn, Ðại Cồ Việt, Nguyễn Ðình Chiểu, Hà Nội.\nÐặc điểm:Với diện tích trên 50ha, công viên Thống Nhất là một thắng cảnh thiên nhiên tươi đẹp giữa lòng thủ đô Hà Nội.",
   "content": "Được khởi công xây dựng năm 1958 và khánh thành hai năm sau đó, công viên là nơi vui chơi giải trí và thư giãn của người dân thủ đô và du khách bốn phương. Tại đây có đảo Hoà Bình yên tĩnh giữa hồ Bảy Mẫu, có nhiều khu vực trồng hoa, cây cảnh. Khu vui chơi dành cho trẻ em có nhiều trò chơi giải trí hấp dẫn như đu quay, nhà gương, bơi thuyền, tàu hoả, ô tô...\nVào dịp lễ tết, công viên cũng là nơi tổ chức Hội chợ hoa Xuân.",
   "images": [
@@ -18293,8 +18408,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "PARK",
+  "latitude": 21.0132,
+  "longitude": 105.8443,
+  "ticket_price": 0,
+  "open_time": "05:30",
+  "close_time": "22:00"
  },
  {
   "google_place_id": "VNT-DEST-323",
@@ -18379,8 +18499,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Quận Ba Đình, thành phố Hà Nội.\nĐặc điểm: Quảng trường Ba Đình là nơi diễn ra những sự kiện trọng đại của cả nước.",
   "content": "Quảng trường Ba Đình vốn là khu vực cửa Tây của thành cổ Hà Nội. Phía tây Quảng trường Ba Đình giáp Lăng Hồ Chủ tịch, phía bắc giáp Văn phòng Trung ương Đảng Cộng sản Việt Nam, phía đông giáp Hội trường Ba Đình, nơi diễn ra các cuộc họp của Quốc hội, Trung ương Đảng và những buổi họp hoặc mít tinh lớn. Đặc biệt, tại góc tây bắc Quảng trường là Phủ Chủ tịch và tại góc đông nam là trụ sở Bộ Ngoại giao.\nQuảng trường Ba Đình hiện nay là quảng trường lớn nhất Việt Nam, có chiều dài 320m, rộng hơn 100m, đủ chỗ cho 20 vạn người dự mít tinh. Quảng trường có 240 ô cỏ bốn mùa xanh tươi, là hình tượng những chiếc chiếu trải trên sân đình ở các làng quê Việt Nam xưa, nằm ở trung tâm quảng trường là cột cờ cao 30m. Đây là nơi chứng kiến rất nhiều sự kiện trọng đại của đất nước.\nTrước đây, năm 1894, khi chiếm đóng Hà Nội, thực dân Pháp đã phá thành, Quảng trường Ba Đình lúc đó chỉ là một bãi đất hoang và hồ ao mới san lấp rộng tới hàng chục hecta cạnh Phủ Toàn quyền Pháp. Người Pháp cho xây một vườn hoa nhỏ và khu vực này được gọi là Quảng trường Tròn hay còn gọi là Quảng trường Pugininer (tên của một Linh mục người Pháp).\nCách mạng Tháng Tám năm 1945 thành công, Quảng trường Tròn được đặt tên là Vườn hoa Ba Đình hay Quảng trường Ba Đình để tưởng nhớ cuộc khởi nghĩa chống Pháp của nghĩa quân Phạm Bành và Đinh Công Tráng cuối thế kỷ 19, ở vùng Ba Đình, huyện Nga Sơn, Thanh Hoá.\nSau đó, Quảng trường Ba Đình đã được Bác Hồ chọn là nơi tổ chức lễ Tuyên bố độc lập ngày 2/9/1945. Tại đây hàng vạn nhân dân thủ đô Hà Nội đã lắng nghe Chủ tịch Hồ Chí Minh đọc bản “Tuyên ngôn độc lập”, tuyên bố trước toàn thể quốc dân đồng bào và thế giới sự ra đời của nước Việt Nam Dân chủ Cộng hòa, nhà nước dân chủ nhân dân đầu tiên ở Đông Nam Á. Sau đó, Quảng trường Ba Đình còn có tên là Quảng trường Độc Lập.\nTrong thời gian Pháp tạm chiếm Hà Nội (1947-1954), Phủ Toàn quyền Pháp đổi tên quảng trường là Vườn hoa Hồng Bàng. Năm 1954, quân ta về tiếp quản thủ đô và nơi đây lại được trả lại tên Quảng trường Ba Đình; cạnh đó Phủ Toàn quyền trở thành Phủ Chủ tịch.\nNgày 9/9/1969, bảy ngày sau khi Hồ Chủ tịch qua đời, lễ truy điệu Người đã được cử hành trọng thể tại Quảng trường Ba Đình lịch sử. Hàng vạn đồng bào thủ đô và các địa phương cùng 34 đoàn đại biểu quốc tế đã tới đây dự lễ. Sau đó không lâu, Đảng và Nhà nước ta đã quyết định chọn Quảng trường Ba Đình làm nơi yên nghỉ vĩnh hằng của Người và quyết định xây Lăng Chủ tịch Hồ Chí Minh.\nQuảng trường Ba Đình còn là nơi chứng kiến cuộc mít tinh của 400 nghìn người ngày 2/9/1975 mừng đất nước thống nhất với cuộc diễu binh vô cùng long trọng của các lực lượng vũ trang và nhân dân thủ đô.\nTrong suốt những năm qua, Quảng trường Ba Đình lịch sử cũng là nơi thường xuyên được chọn để tổ chức các cuộc mít tinh, lễ kỷ niệm lớn mang tính lịch sử của đất nước. Đặc biệt, ngày 10/10/2010, nhân dịp kỉ niệm Đại lễ 1000 năm Thăng Long – Hà Nội, Quảng trường Ba Đình lại là nơi diễn ra lễ mít tinh, diễu binh, diễu hành có qui mô lớn.\nBên cạnh những kiến trúc cũ, một số công trình được xây dựng thêm xung quanh khu vực Quảng trường Ba Đình đó là: Hội trường Ba Đình (hoàn thành năm 1963) và hiện đang được xây dựng lại, Lăng Chủ tịch Hồ Chí Minh (hoàn thành năm 1975), Bảo tàng Hồ Chí Minh (hoàn thành năm 1990), Đài tưởng niệm các Anh hùng liệt sỹ hy sinh vì Tổ Quốc (hoàn thành năm 1994). Ngoài các công trình lớn như trên, trong quần thể kiến trúc ở Quảng trường Ba Đình có một số công trình cũng rất quan trọng và ý nghĩa như Chùa Một Cột, khu di tích Phủ Chủ tịch. Những công trình này đã góp phần làm cho quần thể kiến trúc khu Quảng trường Ba Đình có ý nghĩa đặc biệt quan trọng. Với việc phát lộ Hoàng Thành Thăng Long ngay gần Quảng trường Ba Đình khiến cho khu vực này càng trở nên thiêng liêng và có giá trị hơn bao giờ hết.\nTrải qua bao biến cố lịch sử, Quảng trường Ba Đình đã trở thành một cái tên gần gũi và thiêng liêng, trở thành niềm tự hào của nhân dân thủ đô và nhân dân cả nước; đó cũng là nơi mà mỗi người dân Việt Nam và khách quốc tế đều mong được một lần đến thăm.",
   "images": [
@@ -18391,8 +18509,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Hà Nội",
   "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "latitude": 21.0368,
+  "longitude": 105.8346,
+  "ticket_price": 0,
+  "open_time": "05:30",
+  "close_time": "21:00"
  },
  {
   "google_place_id": "VNT-DEST-464",
@@ -18428,8 +18551,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí:Số 3 Ngọc Hà, quận Ba Đình, Hà Nội.\nÐặc điểm: Lưu giữ hiện vật, hình ảnh, phản ánh cuộc đời và sự nghiệp của Hồ Chủ tịch.",
   "content": "Bảo tàng Hồ Chí Minh nằm gần khu vực quảng trường Ba Đình, phía sau Lǎng Chủ tịch Hồ Chí Minh, mặt chính hướng ra đường Hùng Vương, cách đường Hùng Vương 260m. Công trình được khánh thành ngày 19/5/1990, đúng vào dịp kỷ niệm 100 nǎm ngày sinh Chủ tịch Hồ Chí Minh. Bảo tàng cùng với Lǎng Chủ tịch Hồ Chí Minh và khu di tích Phủ Chủ tịch tạo thành một quần thể kiến trúc, lịch sử, vǎn hoá tưởng niệm vị lãnh tụ kính yêu của nhân dân Việt Nam, chiến sĩ xuất sắc của phong trào giải phóng dân tộc, phong trào cộng sản và công nhân quốc tế.\nÐây là tòa nhà cao 20,5m gồm 4 tầng với tổng diện tích sử dụng là 10000m². Công trình được thiết kế như một bông hoa sen nở, tượng trưng cho phẩm chất thanh cao, trong sáng của Hồ Chủ tịch. Bảo tàng Hồ Chí Minh có kho bảo quản hiện vật đảm bảo mọi điều kiện kỹ thuật, có tầng trưng bày, gian triển lãm. Bảo tàng còn có thư viện chuyên đề phục vụ công tác nghiên cứu về Chủ tịch Hồ Chí Minh, có hội trường 400 chỗ ngồi để hội họp và chiếu phim tư liệu về Bác Hồ.\nPhần trưng bày của Bảo tàng rộng gần 4000m 2 giới thiệu hơn 100 nghìn hiện vật gốc, hình ảnh phản ánh cuộc đời và sự nghiệp của Chủ tịch Hồ Chí Minh, gắn liền với các sự kiện lịch sử quan trọng của Việt Nam và thế giới từ cuối thế kỷ thứ 19 đến nay. Tầng trưng bày gồm 3 không gian chính: gian long trọng, phần trưng bày tiểu sử và phần trưng bày các đề mục mở rộng.\nGian long trọng (gian mở đầu) là trung tâm của toà nhà, trang nghiêm và giản dị. Tại đây có bức tượng đồng toàn thân Chủ tịch Hồ Chí Minh ở tư thế đứng giơ tay như chào mọi người đến thǎm. Bức tượng cao 3,5m, đặt trên bệ cao 60cm. Trên bức tường phía sau tượng là những bức phù điêu, khắc hoạ truyền thống lịch sử và vǎn hoá của dân tộc Việt Nam.\nTừ gian long trọng rẽ tay phải, chúng ta sẽ thǎm phần trưng bày tiểu sử Chủ tịch Hồ Chí Minh. Mở đầu cho phần trưng bày tiểu sử là bức bình phong chạm gỗ, bằng hình tượng nghệ thuật thể hiện câu nói của Chủ tịch Hồ Chí Minh \"Các vua Hùng đã có công dựng nước\". Đối xứng qua gian long trọng là bức bình phong thứ hai thể hiện tư tưởng \"Bác cháu ta phải cùng nhau giữ nước\".\nPhần tiểu sử là một thể thống nhất gồm: Vành đai tiểu sử và các tổ hợp không gian hình tượng.\nVành đai tiểu sử trưng bày các tài liệu hiện vật phản ánh cuộc đời và sự nghiệp cách mạng của Chủ tịch Hồ Chí Minh, gồm 9 chủ đề:\nChủ đề 1 (1890-1910) giới thiệu quê hương, gia đình và thời niên thiếu của Chủ tịch Hồ Chí Minh.\nChủ đề 2 (1911-1920) giới thiệu con đường Chủ tịch Hồ Chí Minh qua nhiều nước, cuộc sống và quá trình nghiên cứu học tập tìm con đường giải phóng dân tộc.\nChủ đề 3 (1920-1924) giới thiệu những hoạt động quốc tế của Chủ tịch Hồ Chí Minh trên đất Pháp và Liên Xô, những cống hiến lý luận của Người về vấn đề dân tộc và thuộc địa.\nChủ đề 4 (1924-1930) giới thiệu công lao truyền bá chủ nghĩa Mác - Lê-nin, hoạt động của Chủ tịch Hồ Chí Minh chuẩn bị về tư tưởng chính trị và tổ chức nhằm sáng lập chính đảng của giai cấp công nhân Việt Nam.\nChủ đề 5 (1930-1945) giới thiệu hoạt động của Chủ tịch Hồ Chí Minh xây dựng và rèn luyện Đảng Cộng sản Việt Nam, sáng lập mặt trận Việt Minh và Việt Nam tuyên truyền giải phóng quân, trực tiếp lãnh đạo thành công cuộc cách mạng tháng Tám nǎm 1945, sáng lập nhà nước dân chủ nhân dân đầu tiên ở Đông Nam Á. Chủ đề còn giới thiệu cuộc sống gian khổ của Chủ tịch Hồ Chí Minh lúc Người bị giam cầm ở nhà tù đế quốc Anh ở Hồng Kông và nhà tù của Quốc dân đảng ở Quảng Tây.\nChủ đề 6 (1945-1954) giới thiệu hoạt động của Chủ tịch Hồ Chí Minh cùng Trung ương Đảng Cộng sản Việt Nam, thông qua sách lược đúng đắn và tài tình, xây dựng và củng cố chính quyền non trẻ, tiếp đó lãnh đạo nhân dân Việt Nam tiến hành cuộc kháng chiến anh dũng và chính nghĩa chống thực dân Pháp xâm lược.\nChủ đề 7 (1954-1969) giới thiệu hoạt động của Chủ tịch Hồ Chí Minh về nhiều mặt đồng thời xây dựng miền Bắc, đấu tranh giải phóng miền Nam thống nhất nước nhà, xây dựng tình đoàn kết hữu nghị hợp tác với các nước xã hội chủ nghĩa anh em và bè bạn thế giới.\nChủ đề 8 kết thúc bằng sự kiện đau thương: những ngày cả nước để tang Chủ tịch Hồ Chí Minh và thế giới chia sẻ nỗi đau buồn với nhân dân ta.\nChủ đề 9 với tư tưởng Chủ tịch Hồ Chí Minh sống mãi trong sự nghiệp của nhân dân Việt Nam, giới thiệu sự nghiệp cách mạng của nhân dân Việt Nam theo di huấn thiêng liêng của Chủ tịch Hồ Chí Minh: \"đánh cho Mỹ cút, đánh cho nguỵ nhào\", giải phóng miền Nam, thống nhất đất nước, Bắc Nam sum họp, cùng nhau \"đoàn kết phấn đấu xây dựng một nước Việt Nam hoà bình, thống nhất, độc lập, dân chủ và giàu mạnh\".\nTheo vành đai tiểu sử, mọi người còn được xem 8 phim tư liệu lịch sử giới thiệu những hình ảnh sống động trên những chặng đường hoạt động của Chủ tịch Hồ Chí Minh.\nKết thúc của mỗi chủ đề là những biểu tượng mỹ thuật gợi người xem suy tư về ý nghĩa của từng giai đoạn lịch sử, đó cũng là những điểm ghi dấu những mốc quan trọng trong cuộc đời của Chủ tịch Hồ Chí Minh và của cách mạng Việt Nam: tìm ra đường lối cứu nước nǎm 1920, Đảng Cộng sản ra đời nǎm 1930, đất nước độc lập nǎm 1945, chiến thắng Điện Biên Phủ oanh liệt nǎm 1954, những ngày đau thương nǎm 1969, giải phóng miền Nam nǎm 1975.\nCác tổ hợp không gian hình tượng là một bộ phận không thể tách rời của phần trưng bày tiểu sử. Trong chu trình tham quan, chúng ta gặp 6 tổ hợp không gian hình tượng: Quê hương Chủ tịch Hồ Chí Minh - Xô Viết Nghệ Tĩnh - Mảnh đất cách mạng (Pác Bó) - Mảnh đất chiến đấu (1945-1954) - Tang lễ (1969) - Nước Việt Nam thống nhất.\nTrên tầng trưng bày còn có phần các chuyên đề và đề mục mở rộng (gọi tắt là các chuyên đề) những chuyên đề này được trưng bày ở 8 gian bao quanh phía sau đai tiểu sử với nội dung sau:\nGian 1: Tình hình thế giới và Việt Nam từ giữa thế kỷ 19 đầu thế kỷ 20\nGian 2: Ý nghĩa của cách mạng Tháng Mười vĩ đại và ảnh hưởng đối với cách mạng Việt Nam\nGian 3: Cuộc đấu tranh chống chủ nghĩa phát xít\nGian 4: Sự hình thành và phát triển của hệ thống xã hội chủ nghĩa thế giới.\nGian 5: Việt Nam trong cuộc đấu tranh vì hoà bình, độc lập dân tộc và tiến bộ xã hội.\nGian 6: Chủ tịch Hồ Chí Minh với phong trào cách mạng thế giới\nNgoài ra còn có 2 chuyên đề có tính chất thời sự:\nGian 7: Bác Hồ với thế hệ trẻ\nGian 8: Nước Việt Nam ngày nay\nTừ ngày khánh thành Bảo tàng đã đón tiếp hàng triệu lượt khách trong và ngoài nước đến tham quan, nghiên cứu và học tập. Với chức nǎng, nhiệm vụ của một thiết chế vǎn hoá, Bảo tàng Hồ Chí Minh đã trở thành trung tâm nghiên cứu, giới thiệu về cuộc đời của một vĩ nhân thế kỷ 20, một con người đã cống hiến trọn vẹn cuộc đời cho sự nghiệp giải phóng dân tộc, giải phóng xã hội và giải phóng con người; một con người trọn vẹn trong tư tưởng, đạo đức và phong cách, sống cao thượng và giàu lòng nhân ái.",
   "images": [
@@ -18439,8 +18560,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Hà Nội"
+  "province": "Hà Nội",
+  "place_type": "MUSEUM",
+  "latitude": 21.0357,
+  "longitude": 105.8326,
+  "ticket_price": 40000,
+  "open_time": "08:00",
+  "close_time": "16:30"
  },
  {
   "google_place_id": "VNT-DEST-467",
@@ -19315,8 +19441,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Nhà thờ Đà Lạt nằm trên đường Trần Phú, thành phố Đà Lạt, gần khách sạn Novotel.\nĐặc điểm: Nhà thờ Đà Lạt là một trong những công trình kiến trúc tiêu biểu và cổ xưa nhất của Đà Lạt.",
   "content": "Đây là nhà thờ lớn nhất ở thành phố Đà Lạt, được gọi là nhà thờ Chánh tòa, hay ngoài ra còn cái tên dân gian là nhà thờ Con Gà vì trên đỉnh tháp chuông có tượng một con gà lớn.\nNhà thờ được xây dựng từ năm 1931 đến 1942, có chiều dài 65m, chiều rộng 14m và cao 47m. Với độ cao đó, tháp chuông của nhà thờ có thể được nhìn thấy từ nhiều nơi trong thành phố. Phần phía trên của tường được lắp 70 tấm kính màu mang dấu ấn của kiến trúc nhà thờ châu Âu thời Trung cổ.\nVào dịp Giáng sinh hằng năm, đây là nơi tập trung rất nhiều người cả trong và ngoài đạo đến dự lễ, tham quan. Ngoài ra, ở Đà Lạt còn rất nhiều nhà thờ nhỏ hơn trong đó Domaine de Marie (Lãnh địa Đức Bà) và nhà thờ Cam Ly mang những nét đặc trưng riêng.",
   "images": [
@@ -19326,8 +19450,13 @@
   "categories": [
    "Chùa, đình, đền, tháp, nhà thờ, lăng mộ"
   ],
+  "province": "Lâm Đồng",
   "place_type": "RELIGIOUS_SITE",
-  "province": "Lâm Đồng"
+  "latitude": 11.9365,
+  "longitude": 108.4375,
+  "ticket_price": 0,
+  "open_time": "06:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-221",
@@ -19417,8 +19546,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Chợ Đà Lạt nằm ngay khu vực trung tâm thành phố Đà Lạt.\nĐặc điểm: Chợ Đà Lạt có dáng vẻ vừa bề thế vừa thanh nhã, mỹ thuật.",
   "content": "Được xây dựng từ năm 1958-1960, chợ Đà Lạt có kiến trúc hiện đại nhất thời bấy giờ. Điểm đặc biệt là chợ này nằm ngay chân đồi, thông với đỉnh đồi là khu Hòa Bình qua một chiếc cầu ở tầng 2 và với hồ Xuân Hương bằng con đường dẫn vào tầng trệt. Phía trước chợ là một bùng binh trồng hoa. Bên hông, cạnh bùng binh có bậc tam cấp dẫn lên đường Lê Đại Hành và một con dốc nối khu Hòa Bình với hồ Xuân Hương. Tất cả tạo cho chợ Đà Lạt có một vị trí bố cục ngoạn mục mà chỉ có được ở những thành phố cao nguyên nhiều đồi núi.\nNgoài những mặt hàng bình thường như tất cả những ngôi chợ khác, chợ Đà Lạt còn bán đủ các loại đặc sản, chủ yếu ở khu tầng trệt. Phía ngoài cùng là các sạp bán hoa, kế đó là các sạp trái cây, rồi đến khu vực các đặc sản Đà Lạt được chế biến như: a-ti-sô, xí muội, rượu vang, xi rô…",
   "images": [
@@ -19428,8 +19555,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Lâm Đồng"
+  "province": "Lâm Đồng",
+  "place_type": "MARKET",
+  "latitude": 11.9428,
+  "longitude": 108.437,
+  "ticket_price": 0,
+  "open_time": "06:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-231",
@@ -19440,8 +19572,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Hồ Than Thở nằm cách trung tâm thành phố Đà Lạt khoảng 6km về phía đông, theo trục đường Quang Trung - Hồ Xuân Hương.\nĐặc điểm: Đến thăm nơi đây, du khách sẽ được nghe kể về những chuyện tình cảm động đã mượn nước hồ để giữ mãi mối tình chung thủy.",
   "content": "Từ lâu, tên hồ Than Thở đã trở nên nổi tiếng với 2 câu thơ:\n“Đà Lạt có thác Cam Ly\nCó hồ Than Thở người đi sao đành”\nSở dĩ nổi tiếng là vì hồ nằm gần trường Võ bị quốc gia Đà Lạt (nay là Học viện Lục quân) và gắn liền với một thời hoàng kim của trường vào thập niên 1950, đầu thập niên 1960. Cứ ngày nghỉ, lễ, chủ nhật là gia đình của các học viên và người yêu kéo đến gặp nhau vui chơi ở đây. Và cho đến nay vẫn còn câu chuyện Thảo - Tâm cùng ngôi mộ của người con gái xấu số tên Thảo lạnh lẽo ở Đồi thông 2 mộ (từ ngoài vào phía tay trái khu du lịch).\nHồ Than Thở nằm trên đồi cao giữa một rừng thông tĩnh mịch. Cảnh vật quanh hồ nên thơ, mặt nước hồ luôn phẳng lặng trầm ngâm. Con đường đất ven hồ như mất hút xa xa. Tại đây dường như chỉ còn nghe vi vút tiếng gió nhẹ, tiếng thông reo như thở than, như nức nở. Có một đôi cây thông yêu nhau rất lạ ở phía bắc của hồ tạo thành một đôi “tình nhân” thông quấn quýt bên nhau không rời và du khách có thể đến đó chụp hình lưu niệm. Đồi thông ở hồ Than Thở dường như cũng đẹp hơn các nơi khác vì thông thưa hơn, cao đều hơn nên khi ánh nắng mặt trời rọi xuống ngả bóng trên thảm cỏ rất đẹp.\nXa xưa nữa, nơi đây gắn với câu chuyện tình của Hoàng Tùng và Mai Nương. Chuyện xảy ra vào thế kỷ 18, khi người anh hùng áo vải Nguyễn Huệ dấy binh đánh đuổi bọn xâm lược nhà Thanh, trai tráng khắp nơi hưởng ứng, trong đó có Hoàng Tùng. Trước khi chia tay, hai người rủ nhau ra bên bờ than thở hẹn thề. Chàng hẹn đến mùa xuân - khi Mai anh đào nở sẽ đem tin thắng trận trở về. Ở nhà, Mai Nương được tin Hoàng Tùng tử trận nên nàng đã quyết định gieo mình bên dòng suối tự trầm. Nhưng trớ trêu thay, đến giữa mùa xuân Hoàng Tùng thắng trận trở về, chàng vô cùng đau buồn khi biết người yêu đã chết. Mấy năm sau triều đại Tây Sơn sụp đổ, Gia Long trả thù những người có công với triều Tây Sơn nên Hoàng Tùng đã tự vẫn bên hồ để được hạnh phúc với người yêu nơi chín suối. Từ đó hồ có tên là Than Thở cho đến ngày nay.",
   "images": [
@@ -19453,8 +19583,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Lâm Đồng",
   "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "latitude": 11.9718,
+  "longitude": 108.4744,
+  "ticket_price": 50000,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-46",
@@ -19488,8 +19623,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Vườn hoa Đà Lạt nằm ở số 2 Phù Đổng Thiên Vương, cạnh con đường từ hồ Xuân Hương đến trường Đại Học Đà Lạt.\nĐặc điểm: Vườn hoa Đà Lạt là một bộ sưu tập khá đầy đủ các loại hoa quý của Việt Nam và thế giới.",
   "content": "Vườn hoa Đà Lạt có từ năm 1966, đến năm 1985 thì được khôi phục lại để trồng các loại hoa mới. Ở đây có trên 300 loài hoa, trong đó có tới hàng trăm loài hoa như hồng, cúc, lay ơn, hoa lan, cẩm tú cầu, mimôda...nở quanh năm.",
   "images": [
@@ -19503,8 +19636,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "province": "Lâm Đồng",
+  "place_type": "PARK",
+  "latitude": 11.9488,
+  "longitude": 108.448,
+  "ticket_price": 100000,
+  "open_time": "07:00",
+  "close_time": "18:00"
  },
  {
   "google_place_id": "VNT-DEST-159",
@@ -19515,8 +19653,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Thung lũng Tình yêu nằm cách trung tâm thành phố Đà Lạt chừng 5km về phía bắc\nĐặc điểm: Thung lũng tình yêu chìm sâu bên sườn đồi với những rừng thông quanh năm xanh biếc.",
   "content": "Thoạt đầu người Pháp gọi nơi này là Valley d'Amour; đến thời Bảo Đại làm Quốc trưởng được đổi thành thung lũng Hòa Bình. Năm 1953, khi Chủ tịch Hội đồng thị xã lúc bấy giờ là Nguyễn Vỹ đề xuất chuyển đổi tên gọi các danh từ tiếng Pháp sang tiếng Việt nhằm thể hiện tiếng độc lập của dân tộc thì khi đó cái tên \"Thung lũng Tình yêu\" được ra đời.\nNăm 1972, nhờ đắp một con đập lớn vắt ngang thung lũng đã tạo ra một hồ nước lớn có tên là hồ Ða Thiện. Vì có hồ mà thung lũng này càng thêm thơ mộng, tăng thêm sự hấp dẫn đối với du khách và nhất là đối với những lứa đôi ở khắp miền đất nước. Du khách có thể men theo những lối mòn hoặc leo cả trăm bậc cấp, đi qua những cổng hoa với màu sắc rực rỡ để lên đồi Vọng Cảnh. Từ đây Thung lũng Tình yêu hiện ra trong tầm mắt đẹp tựa như một bức tranh, sinh động với những cánh buồm chấp chới trên hồ.",
   "images": [
@@ -19528,8 +19664,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "Lâm Đồng"
+  "province": "Lâm Đồng",
+  "place_type": "TOURIST_AREA",
+  "latitude": 11.9776,
+  "longitude": 108.4496,
+  "ticket_price": 250000,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-30",
@@ -20134,8 +20275,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Thị trấn An Thới, huyện đảo Phú Quốc, tỉnh Kiên Giang, cách thị trấn Dương Đông khoảng 30km về phía đông nam.\nĐặc điểm: Nhà tù Phú Quốc còn được gọi là “Địa ngục trần gian” do tại nơi đây, chính quyền Mỹ - Ngụy đã sử dụng nhiều hình thức tra tấn dã man như đóng đinh, chuồng cọp kẽm gai, lộn vỉ sắt, chôn sống... nhằm khuất phục ý chí chiến đấu của các chiến sĩ cách mạng.",
   "content": "Năm 1950, thực dân Pháp cho xây dựng tại Phú Quốc trại giam Cây Dừa có diện tích khoảng 40ha, bao gồm bốn khu A, B, C, D, để giam giữ tù binh chống Pháp. Tháng 07/1954, sau Hiệp định Genève, Pháp trao trả cho Việt Nam Dân chủ Cộng hòa hầu hết tù binh ở trại giam này và trại Cây Dừa ngưng hoạt động.\nNăm 1955, Ngô Đình Diệm (Tổng thống đầu tiên của Việt Nam Cộng hòa) cho sửa sang trại Cây Dừa cũ thành trại huấn chính Cây Dừa, còn gọi là nhà lao Cây Dừa với mục đích giam giữ tù binh cộng sản. Năm 1966, chính quyền Việt Nam Cộng Hòa cho mở rộng diện tích nhà lao lên 400ha với 4 khu: A, B, C, D gồm 400 nhà giam và đặt tên là Trại giam tù binh Cộng sản Việt Nam/Phú Quốc (gọi tắt là Nhà tù Phú Quốc). Đến năm 1972, nhà tù Phú Quốc có 14 khu, mỗi khu chia thành 4 phân khu, mỗi phân khu có 11 phòng giam. Tất cả các phòng giam đều có cấu trúc vì kèo sắt, nóc tôn, vách tôn. Nhà tù Phú Quốc trở thành trại giam tù binh lớn nhất của Việt Nam Cộng hòa, được canh giữ rất nghiêm ngặt với hàng rào kẽm gai 10 – 15 lớp bao quanh, 14 pháo đài canh gác có súng đại liên và nhiều vọng gác di động.\nTrong khoảng thời gian từ năm 1967 đến 1973, nơi đây đã giam giữ hơn 40.000 tù binh, trong đó hơn 4.000 tù binh đã thiệt mạng, hàng chục nghìn tù binh bị thương tật, tàn phế. Tuy nhiên, với tinh thần anh dũng và ý chí sắt đá, các tù binh tại nhà tù Phú Quốc đã tổ chức thành công 42 cuộc vượt ngục dưới nhiều hình thức: vượt rào, đánh lính áp giải khi ra ngoài làm việc khổ sai, đào hầm ngầm thoát ra…\nHiện nay, di tích nhà tù Phú Quốc bao gồm các công trình như tượng đài hình nắm tay - biểu tượng cho tinh thần hiên ngang vùng lên phá xiềng của tù binh Phú Quốc, nghĩa trang liệt sĩ, nhà trưng bày hiện vật và khu trưng bày ngoài trời. Đến thăm nhà tù Phú Quốc, du khách sẽ được xem phim tư liệu về nhà tù, quan sát nhiều mô hình, hiện vật, chứng tích mô phỏng cảnh tra tấn dã man các tù binh cộng sản.\nNhà tù Phú Quốc đã được xếp hạng Di tích lịch sử cấp quốc gia vào năm 1996, Di tích quốc gia đặc biệt vào tháng 3/2015.",
   "images": [
@@ -20150,8 +20289,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "An Giang",
   "place_type": "HISTORIC_SITE",
-  "province": "An Giang"
+  "latitude": 10.0442,
+  "longitude": 104.0189,
+  "ticket_price": 0,
+  "open_time": "08:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-513",
@@ -20191,8 +20335,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Vườn Quốc gia Phú Quốc nằm về phía đông bắc đảo Phú Quốc, thuộc địa phận các xã: Bãi Thơm, Cửa Dương và Hàm Ninh của huyện đảo Phú Quốc, tỉnh Kiên Giang.\nĐặc điểm: Đây là một trong những Vườn Quốc gia của Nam Bộ vẫn còn giữ được nguyên vẹn khu rừng già nguyên sinh. Nơi đây còn hội tụ nhiều nét đẹp của thiên nhiên với rừng, biển, suối, thác và núi đồi.",
   "content": "Nói đến đảo Phú Quốc, là du khách nghĩ ngay đến một hòn đảo nằm ở phía tây bắc của tỉnh Kiên Giang với một quần thể các thắng cảnh, di tích lịch sử, trong đó có Vườn Quốc gia Phú Quốc - một địa chỉ hấp dẫn mà du khách không thể không ghé thăm mỗi dịp ra đảo.\nTừ thị trấn Dương Đông (Phú Quốc), theo tuyến đường Dương Đông – Hàm Ninh, du khách sẽ tới xã Hàm Ninh. Từ đây, đi ngược lên phía bắc đảo khoảng 10km, du khách sẽ tới Vườn Quốc gia Phú Quốc.\nVới tổng diện tích trên 31.422ha, Vườn Quốc gia Phú Quốc được chia thành 3 phân khu chức năng, đó là: phân khu bảo vệ nghiêm ngặt (8.786 ha), phân khu phục hồi sinh thái (22.603 ha) và phân khu hành chính - dịch vụ - nghiên cứu khoa học (33ha).\nHệ thực vật ở Vườn Quốc gia Phú Quốc khá phong phú. Thảm thực vật ở đây chủ yếu là rừng thường xanh mọc trên địa hình đồi núi thấp với tổng số lượng lên tới vài trăm loài, bao gồm: các loài cây đại mộc (tràm, đậu, vên vên, dầu song nàng, dầu cát, cầy, dẻ, săng sót, da, bứa,…), các loài phong lan quý (Lan Vân Hài, Ái Lan Lá Đẹp, Âm Lan Núi…), các loài dược thảo quý (hà thủ ô, bí kỳ nam, cam thảo, nhân trần, đỗ trọng, sa nhân…) và một số loài sống ký sinh khác (phong lan, dương xỉ, dây leo bông trắng…).\nBên cạnh một hệ thực vật phong phú, hệ động vật ở đây cũng rất đa dạng bao gồm: 30 loài thú, trong đó 5 loài được ghi vào sách Đỏ Việt Nam như: sói rừng, khỉ bạch, vượn pillê...; 200 loài chim với 4 loài được ghi vào danh mục Đỏ của tổ chức IUCN và 3 loài ghi vào sách Đỏ Việt Nam; 50 loài bò sát, trong đó 9 loài được ghi vào danh mục IUCN và 18 loài ghi vào sách Đỏ trong nước…\nPhần biển của Phú Quốc cũng rất đa dạng với các rạn san hô có hình dáng, kích cỡ khác nhau lung linh, lấp lánh trong nước biển. Nơi đây có gần 100 loài san hô cứng, gần 20 loài san hô mềm và 62 loài rong biển. Thêm vào đó, Khu hệ cá trong các rạn san hô biển cũng rất dồi dào với các loài cá mú, cá bướm và một số loài khác, trong đó, có một số loài rất quan trọng và quí hiếm như: trai tai tượng, ốc đun cái, đồi mồi, bò biển (dugong)…\nVới hệ sinh thái rừng và biển phong phú, Vườn Quốc gia Phú Quốc là một trong những trung tâm đa dạng sinh học của nước ta. Hiện nay, Vườn Quốc gia Phú Quốc đang được bảo tồn, phát triển và tiếp tục nhân giống, sưu tầm những loài động vật hoang dã, quý hiếm đang có nguy cơ tuyệt chủng.\nĐến với Vườn Quốc gia Phú Quốc, du khách đã đến với môi trường du lịch sinh thái hấp dẫn. Du khách sẽ có dịp được tham gia tour du lịch trong vòng 4 tiếng đồng hồ để chinh phục và khám phá đỉnh Núi Chúa ở độ cao 565m - được coi là nóc nhà của Phú Quốc, trên dãy núi Hàm Ninh. Đứng trên đỉnh Núi Chúa, du khách có thể cảm nhận niềm vui chiến thắng và ngắm nhìn không gian mênh mông, bao la và rộng lớn; khung cảnh đầy thơ mộng, trữ tình của thiên nhiên. Từ đây nhìn xuống, Vườn Quốc gia trông giống như một bức tranh thủy mặc: pha lẫn trong màu xanh sẫm của lá rừng, màu xanh ngọc lam của đại dương là những sắc hồng, sắc tím của các loài hoa sim, hoa mua, đặc biệt là sắc màu đỏ tươi của loài hoa hải đường - một loài hoa đặc trưng ở Phú Quốc.\nBên cạnh đó, Vườn còn được tô điểm bởi màu trắng thiên thanh, đầy tinh khiết của những dòng suối nổi tiếng bắt nguồn từ dãy Hàm Ninh như: suối Tranh, suối Đá Bàn và suối Đá Ngọn... Trong đó, ấn tượng và hấp dẫn du khách nhất có lẽ là khung cảnh thiên nhiên tuyệt đẹp nơi có dòng suối Đá Ngọn với ngọn thác cao 7 tầng chảy suốt ngày đêm không mỏi.\nTại đây, ngoài việc du khách được ngắm nhìn khung cảnh thiên nhiên sơn thủy hữu tình, đắm mình dưới làn nước biển trong xanh tại các bãi biển đẹp và hoang sơ như: bãi Dương, bãi Thơm, hay ngả lưng trên những tảng đá bằng phẳng để lắng nghe tiếng suối chảy róc rách, tiếng chim hót líu lo gọi bầy và tận hưởng hương thơm thoang thoảng của loài lan rừng ven suối…, du khách còn có thể du ngoạn, cắm trại, câu cá và thưởng thức các đặc sản nơi đây như: rượu sim rừng Phú Quốc, cùi biên mai nướng, cá suối…",
   "images": [
@@ -20204,8 +20346,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "An Giang",
   "place_type": "NATURE",
-  "province": "An Giang"
+  "latitude": 10.3694,
+  "longitude": 103.9875,
+  "ticket_price": 0,
+  "open_time": "07:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-501",
@@ -20239,8 +20386,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: xã Gành Dầu, huyện đảo Phú Quốc, tỉnh Kiên Giang\nĐặc điểm: là vườn thú đầu tiên tại Việt Nam được xây dựng theo mô hình công viên hoang dã thế giới",
   "content": "Công viên Chăm sóc và Bảo tồn động vật Vinpearl Safari Phú Quốc có tổng diện tích gần 500ha, được xây dựng theo mô hình bán hoang dã, trong đó, các động vật quý hiếm được đảm bảo chăm sóc và bảo tồn trong môi trường thiên nhiên mở. Trong giai đoạn 1, với quy mô 380ha, Vinpearl Safari Phú Quốc được chia thành hai khu vực chính là Vườn thú mở (Open zoo) và Công viên động vật hoang dã (Safari park), quy tụ khoảng 3.000 cá thể, đại diện cho 150 loài động vật quý hiếm từ khắp nơi trên thế giới.\nKhu vực Vườn thú mở hiện đang nuôi dưỡng và bảo tồn khoảng 40 loài bản địa quý hiếm cùng nhiều loài động vật hoang dã đến từ các vùng địa sinh học đặc trưng trên thế giới như Nam Phi, Châu Âu, Ấn Độ, Úc… Xây dựng theo mô hình hiện đại, ngôi nhà của các “cư dân” Vinpearl Safari được thiết kế bán mở với hào nước bao quanh tạo ra môi trường sống hài hòa cùng thiên nhiên cũng như mang lại tầm quan sát chân thực và sống động nhất cho du khách.\nTới đây, du khách sẽ lần lượt khám phá Thế giới Linh trưởng với sự hiện diện của Voọc Bạc, Vượn Pile, Khỉ mặt đỏ, Vượn cáo đuôi khoang…; những chú voi châu Á lững thững dạo bước bên bờ suối; khu vực các loài móng guốc mà đại diện tiêu biểu là Linh dương Ả Rập, Linh dương sừng mác, Linh dương đen, Bò tót..; hay dừng chân chiêm ngưỡng vẻ uy nghi của Hổ trắng Bengal, Sư tử châu Phi…; sự tinh nghịch của Lạc đà một bướu, Linh cẩu sọc hay vẻ lười nhác đáng yêu của các loài Gấu… Đồng thời, với 3 vườn chim được quy hoạch theo chủ đề vườn Công, vườn Cò, vườn Sáo và sự duyên dáng của Hồ hồng hạc, tham quan vườn thú mở là một hành trình đặc biệt thú vị đưa du khách trở về với thiên nhiên để khám phá đời sống sinh động của muôn thú.\nTrải dài trên một diện tích rộng lớn, Công viên động vật hoang dã đáp ứng được những nhu cầu khắt khe của mô hình Safari thế giới. Mỗi phân khu trong công viên là một hệ sinh cảnh khác nhau đảm bảo phù hợp với tập tính sinh học của từng loài. Không có hệ thống chuồng trại ngăn cách, hơn 40 loài động động vật quý hiếm được sinh trưởng và phát triển tự do giữa thiên nhiên hoang dã. Du khách sẽ được di chuyển qua các khu Bảo tồn Hổ Ấn Độ, Bảo tồn Tê giác châu Phi, Bảo tồn Hươu cao cổ Kê-ni-a, Lưu vực sông Công-gô… của Công viên động vật hoang dã bằng xe bus chuyên dụng theo phương thức rất thú vị: “người nhốt, động vật thả tự do”, mang đến những trải nghiệm sinh động và chân thực về đời sống tự nhiên của muôn loài.\nCòn gì thú vị hơn khi du khách được tận mắt quan sát khoảnh khắc những chú Sư tử vờn nhau bên đám cỏ khô, đàn Hươu cao cổ lững thững nối đuôi băng qua đường, bầy Tê giác nhởn nhơ trầm mình dưới vũng bùn non hay hình ảnh những chú Linh dương nước bất chợt vểnh tai ngơ ngác khi nghe tiếng “Chúa tể sơn lâm” gầm vang cả một góc rừng… Chính không gian sống rộng mở tại đây đã tạo điều kiện cho các loài được tự do thể hiện những hành vi bản năng và mang đến cho du khách cơ hội được trải nghiệm chân thực đời sống hoang dã của chúng.\nBên cạnh hai phân khu chính, Vinpearl Safari Phú Quốc còn có các phân khu chức năng khác như: khu chuồng cách ly kiểm dịch, khu phố mua sắm sản phẩm lưu niệm và Bệnh viện thú y lớn nhất Đông Nam Á. Với mục tiêu chăm sóc và bảo tồn động vật không chỉ tại Việt Nam mà còn cho khu vực, Bệnh viện thú y Vinpearl Safari hiện quy tụ nhiều chuyên gia thú y và chăm sóc động vật hoang dã hàng đầu trong nước và quốc tế đến từ Nam Phi, Ốt-xtrây-li-a, Ấn Độ....\nDu khách tới đây cũng sẽ được trải nghiệm nhiều hoạt động biểu diễn định kỳ như: xem biểu diễn và chụp hình cùng động vật, chụp hình cùng linh vật (mascot), nặn tò he cùng nghệ nhân, vẽ mặt hóa trang...\nTrong thời gian tới, công viên Vinpearl Safari Phú Quốc sẽ tiếp tục đón nhận thêm nhiều loài động vật quý hiếm từ các vùng trên thế giới, hứa hẹn sẽ mở rộng quy mô cả về chủng loại và số lượng cá thể.\nSự ra đời của Vinpearl Safari Phú Quốc đã tạo thêm cho du lịch Phú Quốc một điểm nhấn ấn tượng, góp phần đưa Phú Quốc trở thành hòn đảo du lịch nổi tiếng khu vực và thế giới.",
   "images": [
@@ -20252,8 +20397,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "An Giang"
+  "province": "An Giang",
+  "place_type": "PARK",
+  "latitude": 10.3353,
+  "longitude": 103.8906,
+  "ticket_price": 850000,
+  "open_time": "09:00",
+  "close_time": "16:00"
  },
  {
   "google_place_id": "VNT-DEST-238",
@@ -22022,8 +22172,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Thuộc Tp. Hội An, tỉnh Quảng Nam.\nÐặc điểm: Với những giá trị nổi trội mạng tính toàn cầu, tại kỳ họp thứ 23 từ ngày 29/11 đến ngày 4/12/1999 ở Marrakesh (Morocco), Ủy ban Di sản thế giới của UNESCO đã công nhận Đô thị cổ Hội An là Di sản văn hoá thế giới.",
   "content": "Khu phố cổ Hội An là mẫu hình tồn tiêu biểu về một cảng thị truyền thống Đông Nam Á trong giai đoạn thế kỷ 15 - 16. Cảng thị này có mầm mống sơ khai từ trước Công nguyên với nền văn hoá Sa Huỳnh được tiếp tục phát triển dưới thời Chăm (thế kỷ 2 sau CN - thế kỷ 15) và cực thịnh trong thời Đại Việt, Đại Nam (thế kỷ 15 - thế kỷ 19). Bên cạnh các di tích, di chỉ khảo cổ có niên đại trên 2000 - 3000 năm là một số lượng lớn di tích kiến trúc, chủ yếu làm bằng gỗ, có niên đại phổ biến từ thế kỷ 17 - 19.\nNăm 1999, đã có 1360 di tích, danh thắng với nhiều loại hình được thống kê. Đó là những đình, chùa, lăng, miếu, mộ, cầu, giếng, nhà thờ tộc, thánh thất, hội quán, nhà ở ... phân bố theo những trục đường truyền thống nhỏ hẹp, vừa mang đậm sắc thái địa phương Việt Nam, vừa thể hiện rõ sự giao lưu hội nhập văn hoá mạnh mẽ với các nước phương Đông và phương Tây.\nLiên tục trong nhiều thế kỷ, những giá trị văn hoá truyền thống của nhân dân Hội An cùng với phong tục tập quán, các sinh hoạt, vui chơi, giải trí, cũng như các món ăn xưa vẫn được giữ gìn, và phát huy tương đối tốt.",
   "images": [
@@ -22038,8 +22186,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Đà Nẵng",
   "place_type": "HISTORIC_SITE",
-  "province": "Đà Nẵng"
+  "latitude": 15.8775,
+  "longitude": 108.328,
+  "ticket_price": 80000,
+  "open_time": "07:00",
+  "close_time": "22:00"
  },
  {
   "google_place_id": "VNT-DEST-412",
@@ -22102,8 +22255,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Làng gốm Thanh Hà thuộc phường Thanh Hà, thành phố Hội An, tỉnh Quảng Nam.\nÐặc điểm: Các sản phẩm của gốm Thanh Hà mang nhiều hình dáng, màu sắc, độ bền rất riêng biệt.",
   "content": "Nghề gốm của làng có nguồn gốc từ Thanh Hoá, sau khi đã tiếp thu một số kỹ thuật làm gốm của đất Quảng đã hình thành nên một làng nghề với các sản phẩm gốm phục vụ đời sống sinh hoạt hàng ngày như chén, bát, chum, vại, bình hoa, chậu cảnh... Với nguyên liệu chính là đất sét với tài chế tác ở đôi bàn tay khéo léo của các nghệ nhân các sản phẩm gốm có nhiều nét riêng biệt.",
   "images": [
@@ -22116,8 +22267,13 @@
   "categories": [
    "Di tích"
   ],
-  "place_type": "HISTORIC_SITE",
-  "province": "Đà Nẵng"
+  "province": "Đà Nẵng",
+  "place_type": "CULTURE",
+  "latitude": 15.8794,
+  "longitude": 108.3005,
+  "ticket_price": 35000,
+  "open_time": "08:00",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-304",
@@ -22128,8 +22284,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Mỹ Sơn thuộc xã Duy Phú, huyện Duy Xuyên, tỉnh Quảng Nam cách thành phố Ðà Nẵng khoảng 70km về phía tây nam, cách Trà Kiệu khoảng 10km về phía tây trong một thung lũng kín đáo.\nÐặc điểm: Mỹ Sơn là thánh địa Ấn Độ giáo của vương quốc Chămpa. Những đền thờ chính ở Mỹ Sơn thờ một bộ Linga hoặc hình tượng của thần Siva - Ðấng bảo hộ của các dòng vua Chămpa.",
   "content": "Những dòng chữ ghi trên tấm bia sớm nhất ở Mỹ Sơn, có niên đại khoảng thế kỷ thứ 4 cho biết vua Bhadresvara đã xây dựng một ngôi đền để dâng cúng vua thần Siva- Bhadravarman. Hơn hai thế kỷ sau đó, ngôi đền đầu tiên được xây dựng bằng gỗ đã bị thiêu huỷ trong một trận hỏa hoạn lớn.\nVào đầu thế kỷ thứ 7, vua Sambhuvarman đã xây dựng lại ngôi đền bằng những vật liệu bền vững hơn, còn tồn tại đến ngày nay. Các triều vua sau đó đều tu sửa các đền tháp cũ và xây dựng đền tháp mới để dâng lên các vị thần của họ. Với hơn 70 công trình kiến trúc bằng gạch đá, được xây dựng từ thế kỷ thứ 4 đến thế kỷ 13, Mỹ Sơn trở thành trung tâm kiến trúc quan trọng nhất của Vương quốc Chămpa. Vị thần được tôn thờ ở Mỹ Sơn là Bhadravarman, là vị vua đã sáng lập dòng vua đầu tiên của vùng Amaravati vào cuối thế kỷ 4 kết hợp với tên thần Siva, trở thành tín ngưỡng chính thờ thần - vua và tổ tiên hoàng tộc.\nVào năm 1898, di tích Mỹ Sơn được phát hiện bởi một học giả người Pháp tên là M.C Paris. Vào những năm đầu thế kỷ 20 này, 2 nhà nghiên cứu của Viễn Đông Pháp là L.Finot và L.de Lajonquière và nhà kiến trúc sư kiêm khảo cổ học H. Parmentier đã đến Mỹ Sơn để nghiên cứu văn bia và nghệ thuật kiến trúc, điêu khắc Chăm. Cho đến những năm 1903-1904 những tài liệu cơ bản nhất về bia ký và nghệ thuật kiến trúc Mỹ Sơn đã được L.Finot chính thức công bố.\nTiền thân của quần thể kiến trúc Mỹ Sơn cổ kính này, theo văn bia để lại là một ngôi đền làm bằng gỗ để thờ thần Siva Bhadravarman. Nhưng đến khoảng cuối thế kỷ 6, một cơn hoả hoạn đã thiêu cháy ngôi đền gỗ. Bức màn lịch sử đã được các nhà khoa học vén dần lên thông qua những bia ký và lịch sử nhiều triều đại xưa cho ta thấy Mỹ Sơn là khu thánh địa quan trọng nhất của dân tộc Chăm suốt từ cuối thế kỷ 4 đến thế kỷ 15. Bằng vật kiệu gạch nung và đá sa thạch, trong nhiều thế kỷ người Chăm đã dựng lên một quần thể kiến trúc đền tháp độc đáo, liên hoàn: Ðền chính thờ Linga-Yoni biểu tượng của năng lực sáng tạo. Bên cạnh tháp chính (Kalan) là những tháp thờ nhiều vị thần khác hoặc thờ những vị vua đã mất. Mặc dù thời gian cùng chiến tranh đã biến nhiều khu tháp thành phế tích nhưng những hiện vật điêu khắc, kiến trúc còn lại cho đến ngày nay vẫn còn để lại những phong cách giai đoạn lịch sử mỹ thuật dân tộc Chăm, những kiệt tác đánh dấu một thời huy hoàng của văn hoá kiến trúc Chămpa cũng như của Đông Nam Á.\nMỗi thời kỳ lịch sử, kiến trúc mang phong cách riêng, cũng như mỗi đền tháp thờ những vị thần, những triều vua khác nhau tạo nên đường nét kiến trúc đầy dấu ấn, nhưng nhìn chung tháp Chàm đều được xây dựng trên một mặt bằng tứ giác, chia làm 3 phần: Ðế tháp biểu hiện thế giới trần gian, vững chắc. Thân tháp tượng hình của thế giới thần linh, kỳ bí mê hoặc. Phần trên cùng là hình người dâng hoa trái theo nghi lễ hoặc hình cây lá, chim muông, voi, sư tử... động vật gần gũi với tôn giáo và cuộc sống con người.\nTheo các nhà nghiên cứu tháp Chàm cổ, nghệ thuật kiến trúc tháp Chàm tại Mỹ Sơn hội tụ được nhiều phong cách; mang tính liên tục từ phong cách cổ thế kỷ 7 đến thế kỷ 8; phong cách Hoà Lai thế kỷ 8 đến thế kỷ thứ 9; phong cách Ðồng Dương từ giữa thế kỷ 9; phong cách Mỹ Sơn và chuyển tiếp giữa Mỹ Sơn và Bình Ðịnh; phong cách Bình Ðịnh... Trong nhiều công trình kiến trúc còn lại khi phát hiện (1898) có tháp cao tới 24m, trong khu vực Tháp Chùa mà các sách khảo cổ, nghiên cứu về Mỹ Sơn có ký hiệu là tháp cổ Chămpa, có 2 cửa ra vào phía Ðông và phía Tây. Thân tháp cao, thanh tú với một hệ thống cột ốp. Xung quanh có 6 tháp phụ, toàn bộ ngôi tháp 2 tầng toả ra như cánh sen. Tầng trên, chóp đá sa thạch được chạm hình voi, sư tử, tầng dưới, mặt tường là hình những người cưỡi voi, hình các thiên nữ thuỷ quái. Nhưng ngôi tháp giá trị này đã bị không lực Mỹ huỷ hoại trong chiến tranh, năm 1969. Sau khi phát hiện ra khu tháp cổ Mỹ Sơn, nhiều hiện vật tiêu biểu trong đó đặc biệt là những tượng vũ nữ, các thần linh thờ phượng của dân tộc Chăm, những con vật thờ cũng như những cảnh sinh hoạt cộng đồng đã được đưa về thành phố Ðà Nẵng đặt tại bảo tàng kiến trúc Chàm. Tuy không phải là nhiều, nhưng những hiện vật này là những tác phẩm nghệ thuật điêu khắc tiêu biểu, nó có giá trị văn hoá của một dân tộc, nhưng hơn thế nữa, nó là những chứng tích sống động, xác thực lịch sử của một trong những dân tộc trong cộng đồng Việt Nam giàu truyền thống văn hoá.\nMỹ Sơn đã được trùng tu bởi E.F.E.O (Ecole Francaise d’Extreme Orient) trong thời gian từ 1937 đến 1944, nhưng khu vực này đã bị bom Mỹ tàn phá nặng nề trong chiến tranh. Đến năm 1975 , trong số 32 di tích còn lại, chỉ có khoảng 20 đền , tháp còn giữ được dáng vẻ ban đầu. Từ năm 1981 đến 1991, Mỹ Sơn được bảo quản và tu sửa từng phần với sự giúp đỡ về chuyên môn của công ty P.K.Z (Ba Lan). Phần lớn các tác phẩm điêu khắc ở Mỹ Sơn đã được người Pháp thu gom về Đà Nẵng vào những năm đầu thế kỷ 20 và được trưng bày tại bảo tảng Chàm. Khu di tích Mỹ Sơn đã được UNESCO công nhận là Di sản văn hóa thế giới tháng 12 năm 1999.",
   "images": [
@@ -22143,8 +22297,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Đà Nẵng",
   "place_type": "HISTORIC_SITE",
-  "province": "Đà Nẵng"
+  "latitude": 15.7644,
+  "longitude": 108.1242,
+  "ticket_price": 100000,
+  "open_time": "06:00",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-85",
@@ -22178,8 +22337,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Cách trung tâm phố cổ Hội An khoảng 2km về phía Đông Bắc, nằm giữa con sông Đế Võng và đầm rong Trà Quế , Làng rau Trà Quế thuộc thôn Trà Quế, xã Cẩm Hà, thành phố Hội An.\nĐặc điểm: Rau Trà Quế nổi tiếng từ rất lâu với nhiều sản phẩm rau được trồng trên đất đai màu mỡ, bón bằng loại rong lấy từ sông nên có hương vị đặc trưng riêng.",
   "content": "Từ xưa đến nay, làng rau Trà Quế nổi tiếng vì có trên 20 chủng loại rau ăn lá và rau gia vị, đặc biệt là có nhiều loại rau không nơi nào thơm ngon bằng như: húng, é, tía tô... Khi trộn lẫn các loại rau vào nhau sẽ hội đủ 5 vị cay, chua, ngọt, đắng, chát. Nhờ hương vị đặc biệt ấy mà rau Trà Quế đã góp phần làm nổi tiếng các món ăn dân dã riêng có ở Hội An và Quảng Nam.\nVới diện tích đất trồng rau chỉ khoảng vài chục hécta nhưng trồng rau đã trở thành một nghề chính của cư dân trong làng qua nhiều thế hệ. Kể từ khi du lịch Hội An bắt đầu khởi sắc, cũng là lúc làng rau phát triển thịnh vượng nhất.\nĐến với Làng rau Trà Quế, du khách sẽ được trở thành những người nông dân trồng rau thực thụ trong những bộ áo quần nông dân, dép lê, nón lá được người làng rau bày cho cách cuốc đất, trồng, tưới nước và chăm bón rau. Sau khi tắm rửa, nghỉ ngơi, du khách sẽ thưởng thức các món ăn chế biến từ các loại rau xanh đặc hữu Trà Quế và các món ngon của Quảng Nam như: bánh đập, bánh vạc, hến trộn, tôm hữu, mì Quảng, cao lầu Hội An...\nHằng năm, cứ đến mùng 7 tháng giêng âm lịch, người dân Trà Quế tổ chức lễ hội Cầu Bông để cầu mong mưa thuận gió hòa, những mùa rau bội thu.\nDu khách có thể đến Trà Quế bằng xe đạp, bằng du thuyền... và làng rau Trà Quế với những loại rau thơm độc đáo được canh tác theo công nghệ trồng rau sạch là loại hình du lịch mới độc đáo thu hút nhiều du khách trong và ngoài nước.",
   "images": [
@@ -22191,8 +22348,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
-  "place_type": "NATURE",
-  "province": "Đà Nẵng"
+  "province": "Đà Nẵng",
+  "place_type": "CULTURE",
+  "latitude": 15.9036,
+  "longitude": 108.3364,
+  "ticket_price": 35000,
+  "open_time": "07:00",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-182",
@@ -22418,8 +22580,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: xã Lũng Cú, huyện Đồng Văn, tỉnh Hà Giang\nĐặc điểm: là địa danh mang ý nghĩa lịch sử thiêng liêng, đánh dấu chủ quyền lãnh thổ Việt Nam.",
   "content": "Từ trung tâm TP. Hà Giang, vượt qua quãng đường khoảng 160km về phía đông bắc, du khách sẽ tới cột cờ Lũng Cú, xã Lũng Cú - nơi cực Bắc của Tổ quốc. Cột cờ được xây dựng trên đỉnh núi Rồng (còn gọi là Long Sơn), ở độ cao gần 1.700m so với mực nước biển.\nCột cờ Lũng Cú đã có từ rất lâu đời. Sử sách truyền rằng, vào thế kỷ thứ 11, sau khi đẩy lùi quân xâm lược phương Bắc sang tận Ung Châu (Trung Quốc), tướng quân Lý Thường Kiệt khi trở về qua biên ải hội quân đã cắm một lá cờ trên đỉnh núi Rồng và nói đại ý: Đất này là của cha ông ta, nơi đây là máu thịt của Tổ quốc, chúng ta phải giữ gìn. Đến thời Tây Sơn, sau đại thắng quân Thanh, Vua Quang Trung đã cho đặt một chiếc trống đồng lớn tại khu vực này và cứ mỗi canh giờ lại gióng lên ba hồi vang xa như lời khẳng định chủ quyền đất nước. Vì thế, Lũng Cú còn có hàm ý “Long Cổ”, nghĩa là trống của vua; còn theo tiếng Mông nghĩa là “Long Cư” - nơi cư ngụ của rồng.\nNăm 1978, đồn biên phòng Lũng Cú dựng một cột cờ cao trên 10m bằng gỗ sa mộc, trên đỉnh treo lá cờ rộng 1,2m². Trải qua nhiều lần trùng tu, nâng cấp và xây mới, đến năm 2010, sau gần 200 ngày thi công, cột cờ Lũng Cú mới đã hoàn thành với chiều cao 33,15m, trong đó phần chân cột cao 20,25m, cán cờ cao 12,9m, đường kính ngoài thân cột rộng 3,8m. Cột cờ có hình bát giác, 8 mặt ở chân và bệ cột cờ là những phù điêu bằng đá xanh chạm khắc nhiều họa tiết mô phỏng hoa văn trên trống đồng Đông Sơn, các giai đoạn lịch sử của đất nước và tập quán văn hóa của các dân tộc sinh sống tại Hà Giang. Trên đỉnh cột cờ là lá cờ Tổ quốc có diện tích 54m², tượng trưng cho 54 dân tộc anh em cùng sinh sống trên đất nước Việt Nam. Tại chân cột cờ có nhà lưu niệm trưng bày các dụng cụ lao động, trang phục, sản phẩm văn hóa của các dân tộc ở Hà Giang.\nTừ xa, cột cờ Lũng Cú hiện ra thật trang nghiêm giữa một vùng có 3/4 diện tích là đá, xung quanh là phong cảnh núi rừng hùng vĩ nhưng không kém phần nên thơ, trữ tình. Đến chân núi Rồng, du khách tiếp tục chinh phục 389 bậc đá dẫn lên cột cờ Lũng Cú, để rồi ngỡ ngàng trước bức tranh thiên nhiên ngoạn mục. Toàn cảnh cao nguyên đá Đồng Văn trùng điệp hiện ra như một kiệt tác của tạo hóa, chấm phá những bản làng mộc mạc, nằm nép mình bên những ngọn núi. Phía xa ẩn hiện dưới màn sương trắng là những thửa ruộng bậc thang uốn lượn khắp các sườn đồi.\nNhìn xuống dưới chân núi Rồng, du khách sẽ thấy 2 hồ nước lớn nằm gần như đối xứng ở hai bên ngọn núi, được người dân bản địa ví như “mắt rồng” gắn với truyền thuyết cổ xưa, tạo thành một bức họa độc đáo. Ở hai bên hồ nước, một bên là làng Lô Lô Chải, chủ yếu là người Lô Lô sinh sống, một bên là làng Thèn Pả, nơi cư trú của đồng bào Mông với bản sắc văn hóa phong phú, đa dạng.\nTuy nhiên đây chưa phải là điểm ngắm cảnh cao nhất trên cột cờ Lũng Cú bởi trong lòng cột cờ còn có một cầu thang xoắn ốc 140 bậc. Lần theo lối đi hẹp hắt ánh sáng qua ô cửa nhỏ, du khách như bị hút lên cao theo cơn gió lộng từ trên đỉnh đầu. Vòm sáng mở rộng dần, mang theo ánh nhìn mới, cảnh vật như bị thu nhỏ lại, ẩn hiện sau màn sương giăng bảng lảng. Lúc này, lòng người như lắng lại bởi âm thanh của tiếng lá cờ đỏ sao vàng bay phần phật trong gió. Hành trình chinh phục cột cờ Lũng Cú chắc hẳn sẽ là một trải nghiệm đặc biệt, khơi dậy niềm tự hào dân tộc và thôi thúc thế hệ trẻ tiếp bước cha ông, bảo vệ và xây dựng non sông Việt Nam ngày càng phồn vinh, thịnh vượng.",
   "images": [
@@ -22431,8 +22591,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Tuyên Quang",
   "place_type": "HISTORIC_SITE",
-  "province": "Tuyên Quang"
+  "latitude": 23.3633,
+  "longitude": 105.3164,
+  "ticket_price": 40000,
+  "open_time": "07:00",
+  "close_time": "17:30"
  },
  {
   "google_place_id": "VNT-DEST-337",
@@ -22443,8 +22608,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Hang Phương Thiện thuộc huyện Vị Xuyên, tỉnh Hà Giang, cách thị xã Hà Giang 7km xuôi về phía nam.\nĐặc điểm: Là nơi có nhiều phong cảnh đẹp, nhiều hang động tự nhiên rất hấp dẫn.",
   "content": "Tại đây du khách có dịp thưởng thức các loại trái cây đặc sản của vùng như mận, lê, cam, táo… Một thứ đặc sản quý khác là chè tuyết san cổ thụ, giống cây chỉ sống trên độ cao 900m.",
   "images": [
@@ -22454,8 +22617,12 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Tuyên Quang",
   "place_type": "NATURE",
-  "province": "Tuyên Quang"
+  "latitude": 22.7752,
+  "longitude": 104.9628,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-184",
@@ -22466,8 +22633,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: xã Sà Phìn, huyện Đồng Văn, tỉnh Hà Giang\nĐặc điểm: là công trình kiến trúc đẹp, hiếm có và độc đáo của vùng cao nguyên đá Đồng Văn.",
   "content": "Dinh thự họ Vương là khu biệt thự cổ của Vương Chính Đức, người duy nhất được đồng bào dân tộc Hà Giang suy tôn là vua Mèo vào đầu thế kỷ 20, cai quản 4 huyện Quản Bạ, Yên Minh, Mèo Vạc và Đồng Văn.\nĐược xây dựng vào năm 1919, hoàn thành năm 1928, toàn bộ dinh thự có diện tích gần 3.000m 2 , nằm trên một khu đất nổi cao như hình mai rùa giữa thung lũng, xung quanh là một dải núi hình vòng cung, tạo nên địa thế phòng thủ kiên cố. Dinh được bao bọc bởi hai bức tường thành xây bằng đá, dày khoảng 60cm đến gần 1m, cao từ 2,5 đến 3m. Cả hai vòng thành đều bố trí nhiều lỗ châu mai.\nĐoạn đường dẫn vào dinh thự dốc thoai thoải, được lát bằng những phiến đá hoa cương vuông vức, bằng phẳng. Hai bên lối vào là hai hàng cây sa mộc hàng trăm năm tuổi cao vút, thẳng tắp. Bước lên 15 bậc đá vào trong dinh, ngay cổng đầu tiên du khách sẽ thấy tấm hoành phi sơn son, thếp vàng đề chữ “Biên chinh khả phong” (“Chính quyền biên cương này mạnh”) được vua Nguyễn ban phong cho Vương Chính Đức. Vào bên trong, khu dinh thự thu hút du khách bởi kiến trúc độc đáo, có sự ảnh hưởng của 3 nền văn hóa: Trung Quốc, Pháp và dân tộc Mông Việt Nam.\nĐược dựng bằng đá xanh, gỗ thông, gỗ pơmu và \"ngòi\" đất nung, toàn bộ khu dinh thự dài 56m, rộng 20m, cao 10 - 12m, gồm 4 nhà ngang và 6 nhà dọc, đều có kết cấu 2 tầng với 64 phòng dành cho 100 phòng ở. Dinh thự được chia làm 3 khu là tiền dinh, trung dinh và hậu dinh. Tiền dinh là nơi ở của quân lính và người giúp việc, còn trung dinh và hậu dinh là nơi sinh hoạt và làm việc của dòng dõi nhà họ Vương. Tường nhà được xây bằng đá, trong ốp ván, cột kèo gỗ, sàn lát gỗ, mái ngói máng, có hàng hiên lợp ngói ống trang trí hoa văn chữ Thọ. Bố cục khu nhà thấp dần từ ngoài vào trong. Ngôi nhà chính quay mặt ra phía cổng, và còn có các ngôi nhà phụ như: bếp, bể nước, nhà kho và chuồng ngựa... Giữa các dãy nhà là một khoảng sân rộng đầy ánh sáng. Bao quanh khu nhà là vườn cây với nhiều loại cây như sa mộc, quế, đào, lê… Dinh còn có 2 lô cốt để phòng thủ, có kho cất giữ tài sản...\nMột trong những nét đặc sắc của dinh thự là nghệ thuật điêu khắc tinh xảo, nhiều chi tiết được chạm khắc cầu kì, khéo léo mang các biểu tượng thể hiện sự phồn vinh, hưng thịnh.\nNăm 1993, dinh thự họ Vương đã được nhà nước công nhận là di tích kiến trúc nghệ thuật cấp quốc gia, thu hút rất nhiều du khách đến tham quan, tìm hiểu.",
   "images": [
@@ -22480,8 +22645,13 @@
   "categories": [
    "Di tích"
   ],
+  "province": "Tuyên Quang",
   "place_type": "HISTORIC_SITE",
-  "province": "Tuyên Quang"
+  "latitude": 23.2581,
+  "longitude": 105.2631,
+  "ticket_price": 30000,
+  "open_time": "07:30",
+  "close_time": "17:00"
  },
  {
   "google_place_id": "VNT-DEST-519",
@@ -22492,8 +22662,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "Vị trí: Nằm trên địa bàn 4 huyện của tỉnh Hà Giang, bao gồm: Quản Bạ, Yên Minh, Mèo Vạc, Đồng Văn.\nĐặc điểm: Cao nguyên đá Đồng Văn là công viên địa chất đầu tiên của Việt Nam được tổ chức GGN công nhận là thành viên của Mạng lưới Công viên địa chất Toàn cầu.",
   "content": "Từ TP. Hà Giang, du khách đi theo quốc lộ 4C khoảng 43km là tới Quản Bạ. Tiếp tục theo con đường quốc lộ này qua đèo Cán Tỷ hiểm trở, qua những cánh rừng thông đại ngàn, những con dốc quanh co, uốn lượn như những dải lụa, du khách sẽ lần lượt tới Yên Minh, Đồng Văn và Mèo Vạc để khám phá cao nguyên đá.\nNằm ở độ cao trung bình 1.000 - 1.600m so với mực nước biển trên diện tích gần 2.350km², cao nguyên đá Đồng Văn là một trong những vùng đá vôi đặc biệt của cả nước, chứa đựng những dấu ấn tiêu biểu về lịch sử phát triển của vỏ trái đất. Đồng Văn có tới 80% diện lộ đá vôi, được tạo thành từ những điều kiện môi trường và giai đoạn phát triển rất khác nhau.\nTheo khảo sát của các nhà khoa học ở Viện khoa học Địa chất và Khoáng sản thì cao nguyên đá Đồng Văn đã trải qua tất cả các giai đoạn phát triển của vỏ trái đất, từ Đại cổ sinh, Đại trung sinh đến Đại tân sinh với 13 hệ tầng địa chất đã được phân chia, bao gồm Chang Pung, Lut Xia, Si Ka, Bắc Bun, Mia Lé, Si Phai, Tốc Tát, Lũng Nậm, Bắc Sơn, Đồng Đăng, Hồng Ngài, Sông Hiến và Lân Pảng, trong đó Chang Pung là hệ tầng cổ nhất có niên đại khoảng 540 triệu năm.\nĐến nay, các nhà khoa học đã xác định được ở Đồng Văn 139 biểu hiện Di sản địa chất (DSĐC) thuộc đủ loại, trong đó có 15 DSĐC cấp quốc tế, 68 cấp quốc gia và 56 cấp địa phương. Tại các trầm tích đá có tuổi khác nhau ở Đồng Văn, các nhà cổ sinh vật cũng đã phát hiện rất nhiều hóa thạch thuộc 19 nhóm: Tay cuộn, San hô vách đáy, San hô 4 tia, Lỗ tầng, Bọ ba thùy, Cá cổ, Trùng lỗ, Vỏ nón, Răng nón, Chân rìu, Chân bụng, Chân đầu, Động vật dạng rêu, Huệ biển, Vỏ cứng, Giáp xác cổ, Thực vật thủy sinh, Tảo cổ và Chitinozoa. Các cổ sinh vật hóa thạch này đã giúp các nhà khoa học hoàn chỉnh bức tranh lịch sử phát triển địa chất vùng cao nguyên đá Đồng Văn nói riêng và địa chất khu vực đông bắc Việt Nam – nam Trung Quốc nói chung.\nDo cao nguyên Đồng Văn có sự đa dạng địa chất cao cùng với sự thay đổi của khí hậu nên quá trình tiến hóa karst đã tạo ra các “vườn đá”, “rừng đá” rất đa dạng và phong phú như: vườn đá Khâu Vai (Mèo Vạc) có các chóp đá hình bông hoa, nụ hoa, nhành hoa muôn hình muôn vẻ; vườn đá Lũng Pù (Mèo Vạc) có các chóp đá, tảng đá, tháp đá hình rồng cuộn, hổ ngồi…; vườn đá Vần Chải (Đồng Văn) có các phiến đá tròn nhẵn xếp gối lên nhau, trông tựa như đàn hải cẩu hàng nghìn con nằm nghỉ trên bãi biển... Tuy nhiên, những dãy núi có dạng kim tự tháp đỉnh nhọn, sườn dốc nối tiếp nhau cao ngất trời mới là phổ biến nhất, tạo cho cao nguyên đá Đồng Văn một sự uy nghi hùng vĩ. Hệ thống hang động trên cao nguyên đá Đồng Văn cũng là sản phẩm của quá trình tiến hóa karst và là những điểm tham quan du lịch rất kỳ thú như: hang Rồng ở Sảng Tủng (Đồng Văn), hang Khố Mỷ ở Tùng Vài (Quản Bạ), động Én ở Vần Chải (Đồng Văn)…\nCao nguyên đá Đồng Văn còn được các nhà khoa học đánh giá là vùng có hệ địa – sinh thái núi đá độc đáo và đa dạng. Quần xã rừng nguyên sinh ở đây còn tương đối nguyên vẹn, có nhiều gỗ, lâm sản và các loài thuốc quý như: nghiến, thông đỏ, dẻ tùng sọc nâu, đỉnh tùng, thông tre lá ngắn, hoàng đàn rủ… Đặc biệt, trên những hoang mạc đá ở cao nguyên Đồng Văn có tới trên 40 loài lan, điển hình là lan hài. Cao nguyên Đồng Văn còn là môi trường sống của các loài động vật hoang dã với trên 50 loài thú, chim, bò sát như: sơn dương, voọc mũi hếch, hoẵng, lợn rừng, cầy hương, sóc, gà rừng, chim, khướu, hoạ mi… tạo nên nét đẹp tự nhiên, sinh động của vùng cao nguyên đá.\nBên cạnh những giá trị về địa chất, địa mạo, cảnh quan… cao nguyên đá Đồng Văn còn chứa đựng những giá trị văn hoá truyền thống của cộng đồng 17 dân tộc thiểu số như: Mông, Dao, Lô lô, Tày, Nùng… Người dân vùng cao Đồng Văn sống quyện cùng với đá: dọn đá để dựng nhà, để có đất trồng trọt; khoét đá để tìm dòng nước ngọt… Đá dựng thành tường rào bao quanh làng xóm, đá giữ nước, giữ đất để có ruộng bậc thang, đá dựng thành rừng, thành lũy để bảo vệ biên cương Tổ quốc. Ở nơi đây, cúi xuống thấy đá tai mèo, ngẩng lên trời lại thấy đá - một màu đá xám bao phủ. Nhưng xen lẫn với màu xám ngắt của đá là màu xanh của những ruộng ngô, màu vàng của những nương lúa. Ngô trồng trên đá, len lỏi bám chặt vào đá mà ra bắp. Bên cạnh đó, những phiên chợ vùng cao như Phố Bảng, Đồng Văn, Lũng Cú, Sà Phìn… cùng với các phong tục tập quán, các lễ hội đặc sắc của đồng bào dân tộc đã làm bao du khách say đắm khi đến với nơi đây.\nĐến Đồng Văn đẹp nhất là vào mùa xuân, khi hoa cải rực vàng chân núi, hoa đào đỏ thắm những mái ngói rêu phong. Từ thung lũng sâu, tiếng khèn Mông lảnh lót gọi hoa lê, hoa mận thức dậy nở trắng xóa một vùng rừng. Những ngọn núi đá trùng trùng điệp điệp, những cánh đồng đá trải dài bất tận thường ngày xám đen lạnh lẽo nay bỗng trở nên rực rỡ bởi những sắc màu tươi mới của mùa xuân. Tất cả cứ tràn vào nhau, hoà quyện vào nhau thành một bức tranh tuyệt đẹp nơi cực bắc Tổ quốc.\nNgày 3/10/2010, tại Lesvos (Hy Lạp), Hội đồng tư vấn Mạng lưới Công viên Địa chất toàn cầu (GGN) đã chính thức công nhận cao nguyên đá Đồng Văn là thành viên của Mạng lưới Công viên Địa chất toàn cầu, dựa trên những giá trị nổi bật về: cảnh quan; cổ sinh địa tầng; lịch sử phát triển địa chất - địa mạo và truyền thống văn hoá phong phú của cộng đồng cư dân bản địa.",
   "images": [
@@ -22503,8 +22671,13 @@
   "categories": [
    "Du lịch tự nhiên"
   ],
+  "province": "Tuyên Quang",
   "place_type": "NATURE",
-  "province": "Tuyên Quang"
+  "latitude": 23.276,
+  "longitude": 105.358,
+  "ticket_price": 0,
+  "open_time": "00:00",
+  "close_time": "23:59"
  },
  {
   "google_place_id": "VNT-DEST-90",
@@ -26505,8 +26678,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
   "summary": "- Vị trí: xã Hàm Ninh, huyện Phú Quốc, tỉnh Kiên Giang, cách thị trấn Dương Đông 20km về hướng đông bắc\n- Đặc điểm: là ngôi làng cổ với cảnh đẹp hoang sơ và đời sống thanh bình, mộc mạc",
   "content": "Không ai biết làng chài Hàm Ninh có từ bao giờ, chỉ biết rằng, khi đảo Phú Quốc còn hoang vắng, một số cư dân từ xa đã đến đây khai thác hải sản, rồi lập làng sinh sống. Khi cửa biển Dương Ðông vang tiếng sóng thì Hàm Ninh là bến đậu ghe yên tĩnh và an toàn. Các ghe buồm, ghe bầu từ đất liền đến cập bến ở đây để lên hàng hóa rồi chở hải sản đi.\nNằm bên bờ biển phía đông của đảo du lịch Phú Quốc, nép mình dưới chân núi Hàm Ninh, làng chài Hàm Ninh là nơi có phong cảnh thiên nhiên hữu tình, sau lưng là ngọn núi Hàm Ninh cao 300m so với mực nước biển, trước mặt là biển Hàm Ninh nước trong xanh, dốc thoai thoải. Hướng về phía đông nam, hòn Nghệ mờ mờ trên làn nước biếc, phía nam là mũi ông Đội – mũi đất cuối cùng của đảo Phú Quốc.\nTrước khi bước vào làng chài du khách sẽ bắt gặp hình ảnh thơ mộng của chiếc cầu tàu tạm nơi bến cảng Bãi Vòng. Buổi sáng, ngồi ở đây ngắm ánh bình minh dần ló rạng, du khách như bước vào cõi thiên thai với lớp sương giăng mờ và ánh nắng vàng len lỏi dịu nhẹ. Chiều về, nhìn ra xa, màu vàng rực của ánh hoàng hôn như trải một lớp vàng mỏng bao phủ cả một vùng biển yên bình.\nVào sâu trong làng, du khách sẽ bắt gặp hình ảnh quen thuộc của làng quê miền biển với mái nhà tranh, vách tre từ bao đời nay, những chiếc ghe nép mình ngay trước hiên nhà, những cụ già cùng con trẻ nô đùa bên mảnh lưới còn đan dở... Thêm vào đó, nụ cười thân thiện của những cô gái làng chài sẽ làm bạn vương vấn mãi không thôi.\nĐến với làng chài Hàm Ninh, du khách không chỉ được đắm mình trong không gian êm ả, thanh bình, quyến rũ đến kỳ lạ mà còn có cơ hội cùng người dân ra khơi, đánh bắt gần bờ, tìm hiểu về cuộc sống của người dân nơi đây. Làng chài Hàm Ninh được biết đến là nơi có nghề đánh bắt hải sản, ngọc trai được ngư dân gắn bó từ bao đời nay. Đến Hàm Ninh mà chưa thưởng thức ghẹ luộc thì coi như chưa biết đến làng chài này một cách trọn vẹn. Ghẹ là đặc sản vùng này, gần như lúc nào cũng có. Những con ghẹ vừa bắt lên đem luộc, màu đỏ tươi, thịt chắc nịch, chấm muối tiêu chanh, vừa nhâm nhi miếng ghẹ vừa tận hưởng những làn gió mang đậm hương vị biển cả, quả thật là một trải nghiệm vô cùng thú vị.",
   "images": [
@@ -26519,8 +26690,13 @@
   "categories": [
    "Du lịch biển"
   ],
-  "place_type": "BEACH",
-  "province": "An Giang"
+  "province": "An Giang",
+  "place_type": "CULTURE",
+  "latitude": 10.1806,
+  "longitude": 104.0435,
+  "ticket_price": 0,
+  "open_time": "05:30",
+  "close_time": "21:00"
  },
  {
   "google_place_id": "VNT-AREA-23",
@@ -27009,9 +27185,6 @@
   "phone": null,
   "email": "info@thunglungvang.vn",
   "website": "http://www.thunglungvang.vn/",
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": "Thung Lũng Vàng thu hút khách du lịch với phong cảnh bạt ngàn thông xanh, những thảm cỏ mềm mại và cây cảnh được bố trí trên những lối đi uốn lượn. Đến đây, du khách như được hòa mình vào đồi cỏ hồng thơ mộng bên hồ nước trong xanh, xung quanh là những tán cây rủ bóng càng làm khung cảnh trở nên lãng mạn, thơ mộng.\nThung Lũng Vàng là một khu du lịch nổi tiếng nằm cách trung tâm Tp. Đà Lạt khoảng 15km. Nơi này được đưa vào phục vụ khách du lịch từ năm 2005, được dần hoàn thiện và trở thành điểm đến hấp dẫn du khách. Đến đây, du khách sẽ có những trải nghiệm tuyệt vời cùng cơ hội khám phá vẻ đẹp của thiên nhiên với muôn sắc hoa lung linh dưới ánh nắng mai, rực rỡ giữa trưa hè tĩnh lặng và trong lành trong sương chiều bảng lảng.\nĐiểm nhấn của Thung Lũng Vàng là đồi cỏ hồng mơ mộng, là hồ nước phẳng lặng, là rừng thông xanh mát vi vu trong gió và vườn hoa đẹp mê mẩn với những loài hoa đặc hữu của Đà Lạt như mimosa, hoa anh đào, đỗ quyên, hoa hồng, cẩm tú cầu… Những sắc hoa hiện lên với một màu sắc riêng, một vẻ đẹp riêng như tô vẽ cho không gian nơi này một bức tranh tuyệt đẹp và đầy mơ mộng.\nKhông chỉ hấp dẫn du khách, với cảnh đẹp tuyệt vời như vậy Thung Lũng Vàng còn là địa điểm cuốn hút nhiều cặp uyên ương đến để chụp ảnh cưới dưới nhiều góc độ. Đẹp nhất là vào mùa xuân khi hoa anh đào nở rộ, nơi đây lại khiến cho bao du khách phải ngẩn ngơ. Nơi đây vừa có nét kiêu sa, trữ tình, vừa bình dị thu vào trong trong lòng mình những nét đẹp gần gũi, rất cao nguyên và cũng rất tự nhiên.\nCùng với cảnh quan tự nhiên, khu du lịch Thung Lũng Vàng còn gây ấn tượng cho du khách bởi những khu vườn hoa, suối nước, lối đi, những vườn đá độc đáo, mang tính nghệ thuật cao.\nỞ đây còn có những vạt rừng bằng phẳng, rộng rãi phù hợp cho du khách có thể tổ chức sinh hoạt dã ngoại, các trò chơi tập thể, hoặc câu cá bên những hồ nước nhân tạo…\nNếu muốn nghỉ lại, du khách có thể lựa chọn nhà nghỉ theo phong cách Nhật Bản, phòng nghỉ dành cho khách đoàn hoặc cắm trại qua đêm.",
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/01_3/CSDLDIEMDL2021/LAMDONG/Thunglungvang/Thunglungvang01.jpg",
@@ -27023,8 +27196,14 @@
   "categories": [
    "Nghỉ dưỡng"
   ],
+  "province": "Lâm Đồng",
   "place_type": "TOURIST_AREA",
-  "province": "Lâm Đồng"
+  "latitude": 12.0085,
+  "longitude": 108.3822,
+  "ticket_price": 70000,
+  "open_time": "07:00",
+  "close_time": "17:30",
+  "summary": "Đồi thông soi bóng bên hồ Đankia. Vườn bonsai và suối đá cảnh. Không gian dã ngoại rộng thoáng"
  },
  {
   "google_place_id": "VNT-AREA-8",
@@ -27081,9 +27260,6 @@
   "phone": null,
   "email": null,
   "website": null,
-  "open_time": null,
-  "close_time": null,
-  "summary": null,
   "content": null,
   "images": [
    "https://csdl.vietnamtourism.gov.vn/uploads/images/icon/03Hocamson003.jpg",
@@ -27094,8 +27270,14 @@
   "categories": [
    "Nghỉ dưỡng"
   ],
+  "province": "Đà Nẵng",
   "place_type": "TOURIST_AREA",
-  "province": "Đà Nẵng"
+  "latitude": 15.9977,
+  "longitude": 107.9881,
+  "ticket_price": 1000000,
+  "open_time": "07:00",
+  "close_time": "21:00",
+  "summary": "Tuyến cáp treo lên đỉnh Núi Chúa. Check-in Cầu Vàng và Làng Pháp cổ kính. Khu vui chơi trong nhà Fantasy Park"
  },
  {
   "google_place_id": "VNT-REST-2690",
@@ -78670,5 +78852,343 @@
   "categories": [],
   "place_type": "RESTAURANT",
   "province": "Hồ Chí Minh"
+ },
+ {
+  "google_place_id": "seed-place-ho-xuan-huong",
+  "name": "Hồ Xuân Hương",
+  "province": "Lâm Đồng",
+  "place_type": "NATURE",
+  "address": "Phường 1, Thành phố Đà Lạt, Lâm Đồng",
+  "summary": "Hồ nước giữa trung tâm Đà Lạt. Đi dạo và đạp vịt. Đẹp lúc bình minh và hoàng hôn",
+  "latitude": 11.9404,
+  "longitude": 108.438,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "seed-place-cho-dem-da-lat",
+  "name": "Chợ đêm Đà Lạt",
+  "province": "Lâm Đồng",
+  "place_type": "MARKET",
+  "address": "Đường Nguyễn Thị Minh Khai, Phường 1, Thành phố Đà Lạt, Lâm Đồng",
+  "summary": "Phố ẩm thực đêm sôi động. Sữa đậu nành nóng, bánh tráng nướng. Mua quà lưu niệm và đồ len",
+  "latitude": 11.9424,
+  "longitude": 108.4368,
+  "open_time": "17:00",
+  "close_time": "23:30",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-A293190A",
+  "name": "Quảng trường Lâm Viên",
+  "province": "Lâm Đồng",
+  "place_type": "PARK",
+  "address": "Đường Trần Quốc Toản, Phường 10, Thành phố Đà Lạt, Lâm Đồng",
+  "summary": "Khối nụ hoa Atiso và bông Dã Quỳ khổng lồ. Không gian dạo mát ven hồ buổi tối. Điểm tụ họp sôi động trung tâm",
+  "latitude": 11.9403,
+  "longitude": 108.4369,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-419D00B9",
+  "name": "Ga Đà Lạt",
+  "province": "Lâm Đồng",
+  "place_type": "HISTORIC_SITE",
+  "address": "Số 1 Quang Trung, Phường 9, Thành phố Đà Lạt, Lâm Đồng",
+  "summary": "Nhà ga cổ nhất Đông Dương kiến trúc 3 mái nhọn. Đầu máy hơi nước cổ trưng bày. Có chuyến tàu đêm đi Trại Mát",
+  "latitude": 11.9418,
+  "longitude": 108.4547,
+  "open_time": "07:30",
+  "close_time": "21:00",
+  "ticket_price": 50000
+ },
+ {
+  "google_place_id": "seed-place-my-khe",
+  "name": "Bãi biển Mỹ Khê",
+  "province": "Đà Nẵng",
+  "place_type": "BEACH",
+  "address": "Đường Võ Nguyên Giáp, Phường Phước Mỹ, Quận Sơn Trà, Thành phố Đà Nẵng",
+  "summary": "Bãi cát trắng mịn thoai thoải. Tắm biển và dạo mát bờ biển buổi tối. Điểm đón bình minh đẹp tại Đà Nẵng",
+  "latitude": 16.0598,
+  "longitude": 108.2456,
+  "open_time": "05:00",
+  "close_time": "22:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "seed-place-cho-con",
+  "name": "Chợ Cồn",
+  "province": "Đà Nẵng",
+  "place_type": "MARKET",
+  "address": "290 Hùng Vương, Quận Hải Châu, Thành phố Đà Nẵng",
+  "summary": "Khu ẩm thực truyền thống nổi tiếng Đà Nẵng. Đa dạng bánh bèo, mì Quảng, ốc hút. Mua đặc sản khô làm quà",
+  "latitude": 16.0683,
+  "longitude": 108.2144,
+  "open_time": "07:00",
+  "close_time": "19:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-D48A5729",
+  "name": "Cầu Rồng Đà Nẵng",
+  "province": "Đà Nẵng",
+  "place_type": "ATTRACTION",
+  "address": "Đường Nguyễn Văn Linh, Quận Hải Châu, Thành phố Đà Nẵng",
+  "summary": "Cây cầu biểu tượng bắc qua sông Hàn. Phun lửa và phun nước lúc 21:00 cuối tuần. Kết nối đường dạo bộ bờ Đông sông Hàn",
+  "latitude": 16.0611,
+  "longitude": 108.2275,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "seed-place-quan-ba",
+  "name": "Cổng trời Quản Bạ",
+  "province": "Hà Giang",
+  "place_type": "NATURE",
+  "address": "Thị trấn Tam Sơn, Huyện Quản Bạ, Hà Giang",
+  "summary": "Đài ngắm toàn cảnh thung lũng Tam Sơn. Không khí vùng cao mát lạnh. Cửa ngõ bước vào cao nguyên đá Đồng Văn",
+  "latitude": 23.0472,
+  "longitude": 104.9886,
+  "open_time": "06:00",
+  "close_time": "18:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-105C05BE",
+  "name": "Phố cổ Đồng Văn",
+  "province": "Hà Giang",
+  "place_type": "CULTURE",
+  "address": "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang",
+  "summary": "Khu phố cổ nhà trình tường mái ngói âm dương. Cà phê phố cổ và ẩm thực thắng cố buổi tối. Chợ đêm và giao lưu văn hóa cuối tuần",
+  "latitude": 23.2779,
+  "longitude": 105.3629,
+  "open_time": "00:00",
+  "close_time": "23:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-D6B560A0",
+  "name": "Sông Nho Quế – Hẻm vực Tu Sản",
+  "province": "Hà Giang",
+  "place_type": "NATURE",
+  "address": "Xã Pả Vi, Huyện Mèo Vạc, Hà Giang",
+  "summary": "Đi thuyền giữa hẻm vực sâu nhất Đông Nam Á. Dòng nước xanh ngọc bích quanh năm. Giá vé đã gồm xe điện trung chuyển xuống bến",
+  "latitude": 23.2305,
+  "longitude": 105.4178,
+  "open_time": "07:00",
+  "close_time": "17:30",
+  "ticket_price": 150000
+ },
+ {
+  "google_place_id": "VNT-CURATED-AE38AF4F",
+  "name": "Nhà của Pao – Làng văn hóa Lũng Cẩm",
+  "province": "Hà Giang",
+  "place_type": "CULTURE",
+  "address": "Xã Sủng Là, Huyện Đồng Văn, Hà Giang",
+  "summary": "Ngôi nhà trình tường cổ nổi tiếng của người Mông. Thung lũng hoa hồng và tam giác mạch Sủng Là. Kiến trúc bản địa nguyên bản",
+  "latitude": 23.2266,
+  "longitude": 105.2392,
+  "open_time": "07:00",
+  "close_time": "17:30",
+  "ticket_price": 20000
+ },
+ {
+  "google_place_id": "VNT-CURATED-D67DD278",
+  "name": "Thôn Lô Lô Chải",
+  "province": "Hà Giang",
+  "place_type": "CULTURE",
+  "address": "Xã Lũng Cú, Huyện Đồng Văn, Hà Giang",
+  "summary": "Bản văn hóa người Lô Lô ngay dưới chân cột cờ Lũng Cú. Tường rào đá và nhà trình tường cổ. Khung cảnh bình yên lúc chiều tối",
+  "latitude": 23.3629,
+  "longitude": 105.3198,
+  "open_time": "06:30",
+  "close_time": "21:30",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-F433DCBA",
+  "name": "Cột mốc số 0 Hà Giang",
+  "province": "Hà Giang",
+  "place_type": "ATTRACTION",
+  "address": "Đường Nguyễn Trãi, Phường Nguyễn Trãi, Thành phố Hà Giang, Hà Giang",
+  "summary": "Điểm khởi đầu Quốc lộ 4C và đường Hạnh Phúc. Công viên ven sông Lô ngay trung tâm thành phố. Check-in thuận tiện cả ngày và tối",
+  "latitude": 22.8233,
+  "longitude": 104.9839,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-EC747F7A",
+  "name": "Quảng trường 26/3 Hà Giang",
+  "province": "Hà Giang",
+  "place_type": "PARK",
+  "address": "Đường Nguyễn Trãi, Phường Nguyễn Trãi, Thành phố Hà Giang, Hà Giang",
+  "summary": "Quảng trường trung tâm bên cầu Yên Biên. Không gian tản bộ thoáng mát buổi tối. Gần nhiều quán cháo ấu tấu và đặc sản đêm",
+  "latitude": 22.8237,
+  "longitude": 104.9835,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-CDBC8B65",
+  "name": "Làng văn hóa du lịch cộng đồng Pả Vi Hạ",
+  "province": "Hà Giang",
+  "place_type": "CULTURE",
+  "address": "Xã Pả Vi, Huyện Mèo Vạc, Hà Giang",
+  "summary": "Làng văn hóa dân tộc Mông dưới chân đèo Mã Pì Lèng. Kiến trúc xếp hình bông hoa đào độc đáo. Đốt lửa trại và ẩm thực tối vùng cao",
+  "latitude": 23.1992,
+  "longitude": 105.4106,
+  "open_time": "07:00",
+  "close_time": "22:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-26C59EC9",
+  "name": "Hang Lùng Khúy",
+  "province": "Hà Giang",
+  "place_type": "NATURE",
+  "address": "Thôn Lùng Khúy, Xã Quản Bạ, Huyện Quản Bạ, Hà Giang",
+  "summary": "Hang động thạch nhũ đẹp bậc nhất cao nguyên đá. Hệ thống lối đi gỗ dễ tham quan bên trong. Không gian mát mẻ quanh năm",
+  "latitude": 23.0631,
+  "longitude": 105.0219,
+  "open_time": "07:30",
+  "close_time": "17:00",
+  "ticket_price": 50000
+ },
+ {
+  "google_place_id": "VNT-CURATED-0CF35CB3",
+  "name": "Rừng thông Yên Minh",
+  "province": "Hà Giang",
+  "place_type": "NATURE",
+  "address": "Xã Na Khê, Huyện Yên Minh, Hà Giang",
+  "summary": "Đồi thông xanh trải dài bên cung đường Yên Minh. Khí hậu trong lành mát mẻ. Điểm dừng chân chụp ảnh và dã ngoại đẹp",
+  "latitude": 23.1065,
+  "longitude": 105.118,
+  "open_time": "06:00",
+  "close_time": "18:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-8BBF5B39",
+  "name": "Chợ đêm Phú Quốc",
+  "province": "Kiên Giang",
+  "place_type": "MARKET",
+  "address": "Đường Bạch Đằng, Phường Dương Đông, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Phố đi bộ ẩm thực đêm sầm uất nhất Dương Đông. Hải sản tươi nướng tại chỗ, kẹo chỉ, kem cuộn. Quà lưu niệm ngọc trai và hồ tiêu",
+  "latitude": 10.2175,
+  "longitude": 103.9592,
+  "open_time": "17:00",
+  "close_time": "23:30",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-0A40C26C",
+  "name": "Dinh Cậu Phú Quốc",
+  "province": "Kiên Giang",
+  "place_type": "RELIGIOUS_SITE",
+  "address": "Khu phố 2, Phường Dương Đông, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Ngôi miếu cổ trên ghềnh đá hướng thẳng ra biển Tây. Điểm ngắm hoàng hôn biểu tượng của Phú Quốc. Nằm sát bờ biển và chợ đêm Dương Đông",
+  "latitude": 10.2171,
+  "longitude": 103.9562,
+  "open_time": "06:00",
+  "close_time": "20:30",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-FFF502F1",
+  "name": "Grand World Phú Quốc",
+  "province": "Kiên Giang",
+  "place_type": "TOURIST_AREA",
+  "address": "Bãi Dài, Xã Gành Dầu, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Thành phố không ngủ với kênh đào phong cách Venice. Công trình Huyền thoại Tre bằng tầm vông. Xem trình diễn nhạc nước buổi tối miễn phí",
+  "latitude": 10.3268,
+  "longitude": 103.858,
+  "open_time": "00:00",
+  "close_time": "23:59",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-7BEB5E51",
+  "name": "Thị trấn Hoàng Hôn – Cầu Hôn",
+  "province": "Kiên Giang",
+  "place_type": "ATTRACTION",
+  "address": "Phường An Thới, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Khu phố kiến trúc Địa Trung Hải ven biển Nam đảo. Góc ngắm hoàng hôn trên biển ấn tượng. Kết hợp dạo chợ đêm ven biển Vui Phết",
+  "latitude": 10.0326,
+  "longitude": 104.0061,
+  "open_time": "07:00",
+  "close_time": "22:30",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-0C104A87",
+  "name": "Bãi Sao Phú Quốc",
+  "province": "Kiên Giang",
+  "place_type": "BEACH",
+  "address": "Phường An Thới, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Bãi biển cát trắng mịn hình cánh cung dài hơn 7km. Sóng êm và mực nước nông an toàn. Rất phù hợp tắm biển gia đình",
+  "latitude": 10.0563,
+  "longitude": 104.0357,
+  "open_time": "06:00",
+  "close_time": "18:30",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-156AFFCE",
+  "name": "Chùa Hộ Quốc",
+  "province": "Kiên Giang",
+  "place_type": "RELIGIOUS_SITE",
+  "address": "Ấp Suối Lớn, Xã Dương Tơ, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Thiền viện Trúc Lâm lớn nhất đảo thế lưng tựa núi mặt hướng biển. Kiến trúc gỗ lim chạm khắc tinh xảo. Điểm đón bình minh thanh tịnh",
+  "latitude": 10.0897,
+  "longitude": 104.0398,
+  "open_time": "06:00",
+  "close_time": "18:00",
+  "ticket_price": 0
+ },
+ {
+  "google_place_id": "VNT-CURATED-A072B070",
+  "name": "Khu du lịch Suối Tranh",
+  "province": "Kiên Giang",
+  "place_type": "NATURE",
+  "address": "Ấp Suối Mây, Xã Dương Tơ, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Dòng suối tự nhiên chảy qua ghềnh đá dưới tán rừng. Lối đi bộ rợp bóng cây xanh mát. Đẹp nhất từ tháng 5 đến tháng 11",
+  "latitude": 10.1669,
+  "longitude": 104.0175,
+  "open_time": "07:00",
+  "close_time": "17:00",
+  "ticket_price": 30000
+ },
+ {
+  "google_place_id": "VNT-CURATED-ECD31479",
+  "name": "Bảo tàng Cội Nguồn Phú Quốc",
+  "province": "Kiên Giang",
+  "place_type": "MUSEUM",
+  "address": "149 Trần Hưng Đạo, Phường Dương Đông, Thành phố Phú Quốc, Kiên Giang",
+  "summary": "Lưu giữ hơn 3.000 cổ vật và mẫu sinh vật biển đảo. Khu bảo tồn chó xoáy Phú Quốc. Điểm tham quan trong nhà tránh nắng mưa",
+  "latitude": 10.1945,
+  "longitude": 103.9675,
+  "open_time": "07:30",
+  "close_time": "17:00",
+  "ticket_price": 50000
+ },
+ {
+  "google_place_id": "VNT-CURATED-45A58726",
+  "name": "Hoàng thành Thăng Long",
+  "province": "Hà Nội",
+  "place_type": "HISTORIC_SITE",
+  "address": "19C Hoàng Diệu, Quận Ba Đình, Thành phố Hà Nội",
+  "summary": "Di sản văn hóa thế giới UNESCO tại trung tâm Ba Đình. Đoan Môn, nền Điện Kính Thiên và hầm chỉ huy D67. Khu khảo cổ 18 Hoàng Diệu rộng lớn",
+  "latitude": 21.0341,
+  "longitude": 105.8401,
+  "open_time": "08:00",
+  "close_time": "17:00",
+  "ticket_price": 100000
  }
 ]
