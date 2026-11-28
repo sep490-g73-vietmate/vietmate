@@ -1,5 +1,6 @@
 package com.vietmate.itinerary.dto;
 
+import com.vietmate.itinerary.entity.ActivityType;
 import com.vietmate.itinerary.entity.TripStatus;
 import com.vietmate.itinerary.entity.TripTravelStyle;
 import com.vietmate.itinerary.entity.VehicleType;
@@ -61,6 +62,52 @@ public record ItineraryView(Long id, String title, String description, String de
                 : budget.divide(BigDecimal.valueOf(Math.max(1, partySize)), 0, java.math.RoundingMode.HALF_UP);
     }
 
+    /** Group total of the tickets and custom places (everything that is not a meal / overnight card). */
+    public BigDecimal ticketTotal() {
+        return totalOf(false, false);
+    }
+
+    /** Group total of the meal cards. */
+    public BigDecimal mealTotal() {
+        return totalOf(true, false);
+    }
+
+    /** Group total of the overnight cards. */
+    public BigDecimal stayTotal() {
+        return totalOf(false, true);
+    }
+
+    /** Group amount divided by the party size, for the "per person" figures. */
+    public BigDecimal perPerson(BigDecimal groupAmount) {
+        return groupAmount == null ? BigDecimal.ZERO
+                : groupAmount.divide(BigDecimal.valueOf(Math.max(1, partySize)), 0, java.math.RoundingMode.HALF_UP);
+    }
+
+    /** The itinerary has meal / overnight cards, so the price summary shows the split. */
+    public boolean hasSlots() {
+        return days != null && days.stream().anyMatch(d -> d.activities() != null
+                && d.activities().stream().anyMatch(Item::slot));
+    }
+
+    private BigDecimal totalOf(boolean meal, boolean stay) {
+        BigDecimal sum = BigDecimal.ZERO;
+        if (days == null) {
+            return sum;
+        }
+        for (Day d : days) {
+            if (d.activities() == null) {
+                continue;
+            }
+            for (Item a : d.activities()) {
+                boolean match = meal ? a.meal() : (stay ? a.stay() : !a.slot());
+                if (match && a.estimatedCost() != null) {
+                    sum = sum.add(a.estimatedCost());
+                }
+            }
+        }
+        return sum;
+    }
+
     private static String encodeParam(String value) {
         return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8);
     }
@@ -95,21 +142,88 @@ public record ItineraryView(Long id, String title, String description, String de
         }
     }
 
-    public record Item(Long id, int sequence, String placeName, String address, BigDecimal latitude,
+    public record Item(Long id, int sequence, String placeId, String placeName, String address, BigDecimal latitude,
             BigDecimal longitude,
             LocalTime startTime, LocalTime endTime,
             BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
-            TransportInfo transport) {
+            TransportInfo transport, ActivityType type) {
+
+        /** With the place id, without the activity type (PLACE or CUSTOM from the flag). */
+        public Item(Long id, int sequence, String placeId, String placeName, String address, BigDecimal latitude,
+                BigDecimal longitude, LocalTime startTime, LocalTime endTime,
+                BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
+                TransportInfo transport) {
+            this(id, sequence, placeId, placeName, address, latitude, longitude, startTime, endTime, estimatedCost,
+                    details, reason, locked, custom, transport, custom ? ActivityType.CUSTOM : ActivityType.PLACE);
+        }
+
+        public Item(Long id, int sequence, String placeName, String address, BigDecimal latitude,
+                BigDecimal longitude,
+                LocalTime startTime, LocalTime endTime,
+                BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
+                TransportInfo transport) {
+            this(id, sequence, null, placeName, address, latitude, longitude, startTime, endTime, estimatedCost,
+                    details, reason, locked, custom, transport);
+        }
 
         public Item(Long id, int sequence, String placeName, String address, LocalTime startTime, LocalTime endTime,
                 BigDecimal estimatedCost, String details, String reason, boolean locked, boolean custom,
                 TransportInfo transport) {
-            this(id, sequence, placeName, address, null, null, startTime, endTime, estimatedCost, details, reason,
+            this(id, sequence, null, placeName, address, null, null, startTime, endTime, estimatedCost, details, reason,
                     locked, custom, transport);
+        }
+
+        public boolean isPendingChoice() {
+            return com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(placeId, placeName);
+        }
+
+        public String slotKind() {
+            return com.vietmate.ai.service.FixedSlotScheduleHelper.slotKindOf(
+                    placeId, placeName, details, reason, startTime);
+        }
+
+        public boolean isMealOrLodgingSlot() {
+            return slotKind() != null;
+        }
+
+        public boolean isLodgingSlot() {
+            return "LODGING".equals(slotKind());
         }
 
         public boolean hasCoordinates() {
             return latitude != null && longitude != null;
+        }
+
+        /** A meal card ("Ăn sáng / Ăn trưa / Ăn tối / Ăn khuya"). */
+        public boolean meal() {
+            return type == ActivityType.MEAL;
+        }
+
+        /** An overnight card ("Về chỗ nghỉ"). */
+        public boolean stay() {
+            return type == ActivityType.STAY;
+        }
+
+        /** A meal / overnight card: its price is an estimated range per person, not a ticket price. */
+        public boolean slot() {
+            return type != null && type.isSlot();
+        }
+
+        /** A meal / overnight card for which no real restaurant or hotel has been chosen yet. */
+        public boolean genericSlot() {
+            return slot() && isPendingChoice();
+        }
+
+        /**
+         * Estimated price range per person of a meal / overnight card, e.g. "120.000 – 180.000 đ / người"
+         * ({@link CostRange}: middle value ± 20 %, rounded to 10.000 đ); null when there is no price.
+         */
+        public String priceRangePerPerson(int partySize) {
+            if (estimatedCost == null || estimatedCost.signum() <= 0) {
+                return null;
+            }
+            long mid = estimatedCost.longValue() / Math.max(1, partySize);
+            return CostRange.label(mid);
         }
 
         /**

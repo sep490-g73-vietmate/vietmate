@@ -18,6 +18,11 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -56,6 +61,10 @@ public class AiModelClient {
     public static final String DEFAULT_OPENROUTER_MODEL = "google/gemini-2.5-flash";
     public static final String FALLBACK_OPENROUTER_MODEL = "google/gemini-2.5-flash-lite";
     public static final int DEFAULT_TIMEOUT_SECONDS = 180;
+    /** Share of AI_TIMEOUT_SECONDS given to the fine-tuned model on Colab when a cloud fallback exists; the rest goes to OpenRouter / Gemini. */
+    public static final int OLLAMA_SHARE_SECONDS = 130;
+    /** Moment by which the whole request (all models, retries and the self-repair round) must end (API-01). */
+    private static final ThreadLocal<Long> DEADLINE = new ThreadLocal<>();
     public static final int MAX_ATTEMPTS = 2;
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -174,7 +183,7 @@ public class AiModelClient {
         int effTimeout = timeoutSeconds <= 0 ? DEFAULT_TIMEOUT_SECONDS : timeoutSeconds;
         boolean hasCloud = (openRouterApiKey != null && !openRouterApiKey.isBlank())
                 || (geminiApiKey != null && !geminiApiKey.isBlank());
-        return hasCloud ? buildOllamaRestClient(Math.min(effTimeout, 75)) : buildDefaultRestClient(effTimeout);
+        return hasCloud ? buildOllamaRestClient(Math.min(effTimeout, OLLAMA_SHARE_SECONDS)) : buildDefaultRestClient(effTimeout);
     }
 
     private static RestClient buildOllamaRestClient(int timeoutSeconds) {
@@ -210,6 +219,26 @@ public class AiModelClient {
             long budgetVnd,
             String pace,
             List<CandidatePlace> candidates) {
+        boolean own = DEADLINE.get() == null;
+        if (own) {
+            DEADLINE.set(System.currentTimeMillis() + timeoutSeconds * 1000L);
+        }
+        try {
+            return generateItineraryWithinDeadline(requestText, province, days, budgetVnd, pace, candidates);
+        } finally {
+            if (own) {
+                DEADLINE.remove();
+            }
+        }
+    }
+
+    private AiItineraryPlan generateItineraryWithinDeadline(
+            String requestText,
+            String province,
+            int days,
+            long budgetVnd,
+            String pace,
+            List<CandidatePlace> candidates) {
 
         if (!isConfigured()) {
             throw new AiServiceException(
@@ -224,9 +253,10 @@ public class AiModelClient {
             return callPythonService(requestText, province, days, budgetVnd, pace, candidates);
         }
 
+        // Requirement 2.8 & Task 4: Cap prompt candidates while passing more sights (meals/lodging are added by code)
         List<CandidatePlace> promptCandidates = !ollamaUrl.isBlank()
                 ? selectPromptCandidates(candidates, days)
-                : candidates;
+                : selectPromptCandidates(candidates, Math.min(6, days + 1));
         int maxPredict = maxPredictForDays(days);
         int numCtx = numCtxForDays(days);
 
@@ -339,6 +369,55 @@ public class AiModelClient {
     private String chatWithRetry(
             List<ChatMessage> messages, int maxPredictTokens, int numCtx,
             boolean skipOllama, boolean[] ollamaFailedOut) {
+        boolean own = DEADLINE.get() == null;
+        if (own) {
+            DEADLINE.set(System.currentTimeMillis() + timeoutSeconds * 1000L);
+        }
+        try {
+            return chatWithinDeadline(messages, maxPredictTokens, numCtx, skipOllama, ollamaFailedOut);
+        } finally {
+            if (own) {
+                DEADLINE.remove();
+            }
+        }
+    }
+
+    /** Seconds left before the deadline of the current request (AI_TIMEOUT_SECONDS for the whole request). */
+    private int remainingSeconds() {
+        Long d = DEADLINE.get();
+        if (d == null) {
+            return timeoutSeconds;
+        }
+        return (int) Math.max(0, (d - System.currentTimeMillis()) / 1000);
+    }
+
+    /** Runs a cloud call but gives up when the request deadline passes, so the user never waits beyond AI_TIMEOUT_SECONDS. */
+    private String withinDeadline(String what, Supplier<String> call) {
+        int left = remainingSeconds();
+        if (left < 3) {
+            throw new AiTimeoutException("No time left for " + what + " (AI_TIMEOUT_SECONDS=" + timeoutSeconds + ")");
+        }
+        CompletableFuture<String> f = CompletableFuture.supplyAsync(call);
+        try {
+            return f.get(left, TimeUnit.SECONDS);
+        } catch (TimeoutException e) {
+            f.cancel(true);
+            throw new AiTimeoutException(what + " did not answer within the remaining " + left + "s");
+        } catch (ExecutionException e) {
+            Throwable c = e.getCause();
+            if (c instanceof RuntimeException re) {
+                throw re;
+            }
+            throw new AiServiceException(what + " failed: " + c, c);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new AiServiceException(what + " was interrupted", e);
+        }
+    }
+
+    private String chatWithinDeadline(
+            List<ChatMessage> messages, int maxPredictTokens, int numCtx,
+            boolean skipOllama, boolean[] ollamaFailedOut) {
         if (!skipOllama && !ollamaUrl.isBlank()) {
             AiServiceException lastException = null;
             int ollamaAttempts = hasCloudFallback() ? 1 : MAX_ATTEMPTS;
@@ -370,16 +449,16 @@ public class AiModelClient {
         }
         if (!openRouterApiKey.isBlank()) {
             try {
-                return callOpenRouter(messages, maxPredictTokens);
+                return withinDeadline("OpenRouter", () -> callOpenRouter(messages, maxPredictTokens));
             } catch (AiServiceException e) {
                 if (!geminiApiKey.isBlank()) {
                     log.warn("OpenRouter failed ({}), falling back to Gemini direct API", e.getMessage());
-                    return callGemini(messages);
+                    return withinDeadline("Gemini", () -> callGemini(messages));
                 }
                 throw e;
             }
         }
-        return callGemini(messages);
+        return withinDeadline("Gemini", () -> callGemini(messages));
     }
 
     @SuppressWarnings("unchecked")
@@ -507,20 +586,23 @@ public class AiModelClient {
     }
 
     /**
-     * Trims the candidate pool passed to a local/Colab 7B GGUF model so prompt prefill
-     * and KV-cache attention stay fast on Tesla T4 while keeping a balanced sight + restaurant + hotel mix.
+     * Selects candidates passed into the LLM prompt: since meals and overnight lodging are now added
+     * as fixed cards by {@code FixedSlotScheduleHelper}, reserve almost all prompt slots for sightseeing
+     * places (grouped by area) and keep at most 1–2 restaurants.
      */
     static List<CandidatePlace> selectPromptCandidates(List<CandidatePlace> candidates, int days) {
         if (candidates == null) {
             return List.of();
         }
-        int target = Math.min(candidates.size(), Math.max(8, Math.max(1, days) * 3 + 3));
+        int target = Math.min(candidates.size(), Math.max(12, Math.max(1, days) * 5 + 5));
         if (candidates.size() <= target) {
             return candidates;
         }
-        int hotelQuota = candidates.stream().anyMatch(c -> "HOTEL".equalsIgnoreCase(c.placeTypeCode())) ? Math.min(2, Math.max(1, days / 2)) : 0;
-        int foodQuota = Math.max(3, (target - hotelQuota) / 3);
-        int sightQuota = Math.max(4, target - foodQuota - hotelQuota);
+        int hotelQuota = candidates.stream().anyMatch(CandidatePlace::isLodging) ? 1 : 0;
+        int foodQuota = candidates.stream().anyMatch(CandidatePlace::isRestaurant)
+                ? Math.min(2, Math.max(1, target / 10))
+                : 0;
+        int sightQuota = Math.max(8, target - foodQuota - hotelQuota);
         List<CandidatePlace> sights = new ArrayList<>();
         List<CandidatePlace> foods = new ArrayList<>();
         List<CandidatePlace> hotels = new ArrayList<>();
@@ -725,7 +807,8 @@ public class AiModelClient {
     }
 
     private int effectiveOllamaTimeoutSeconds() {
-        return hasCloudFallback() ? Math.min(timeoutSeconds, 75) : timeoutSeconds;
+        int share = hasCloudFallback() ? Math.min(timeoutSeconds, OLLAMA_SHARE_SECONDS) : timeoutSeconds;
+        return Math.max(1, Math.min(share, remainingSeconds()));
     }
 
     @SuppressWarnings("unchecked")

@@ -37,6 +37,7 @@ public interface ItineraryService {
 
     Long addActivity(Long tripId, Long dayId, Long userId, ActivityForm form);
 
+
     ActivityForm activityForm(Long tripId, Long activityId, Long userId);
 
     void updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form);

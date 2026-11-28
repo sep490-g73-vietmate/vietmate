@@ -80,7 +80,11 @@ class AiItineraryServiceImplTest {
                                 new CandidatePlace("dl_02", "Nhà hàng Cơm Niêu", "nhà hàng, quán ăn", "RESTAURANT",
                                                 "Lâm Đồng",
                                                 "Đà Lạt", "Cơm ngon", "10:00-21:00", 11.9420, 108.4400,
-                                                new BigDecimal("150000"), new BigDecimal("4.5")));
+                                                new BigDecimal("150000"), new BigDecimal("4.5")),
+                                new CandidatePlace("dl_03", "Vườn hoa Thành phố", "công viên", "PARK",
+                                                "Lâm Đồng",
+                                                "Phường 8, Đà Lạt", "Vườn hoa lớn", "07:00-18:00", 11.9488, 108.4480,
+                                                new BigDecimal("100000"), new BigDecimal("4.5")));
         }
 
         @Test
@@ -120,7 +124,16 @@ class AiItineraryServiceImplTest {
                 Trip saved = captor.getValue();
                 assertThat(saved.getStatus()).isEqualTo(TripStatus.DRAFT);
                 assertThat(saved.getDays()).hasSize(1);
-                assertThat(saved.getDays().get(0).getActivities()).hasSize(2);
+                // Sightseeing stop + fixed-time unselected lunch slot (12:00 - 13:00)
+                List<Activity> day1Acts = saved.getDays().get(0).getActivities();
+                assertThat(day1Acts).extracting(Activity::getPlaceName)
+                                .contains("Quảng trường Lâm Viên", "Ăn trưa (Chưa chọn nhà hàng)");
+                Activity lunchSlot = day1Acts.stream()
+                                .filter(a -> "PENDING_MEAL_LUNCH".equals(a.getPlaceId()))
+                                .findFirst()
+                                .orElseThrow();
+                assertThat(lunchSlot.getStartTime()).isEqualTo(LocalTime.of(12, 0));
+                assertThat(lunchSlot.getEndTime()).isEqualTo(LocalTime.of(13, 0));
                 verify(feasibilityService).check(TRIP_ID, USER_ID, FeasibilityTriggerType.AI_GENERATE);
         }
 
@@ -260,9 +273,9 @@ class AiItineraryServiceImplTest {
                 AiItineraryPlan aiPlan = new AiItineraryPlan(
                                 "Ngày 1", "Summary",
                                 List.of(new AiItineraryPlan.PlanDay(1, "Sáng mới", List.of(
-                                                new AiItineraryPlan.PlanActivity("MORNING", "09:30", "11:00", "dl_02",
-                                                                "Nhà hàng Cơm Niêu", 200000L, "Mới")))),
-                                200000L, List.of());
+                                                new AiItineraryPlan.PlanActivity("MORNING", "09:30", "11:00", "dl_03",
+                                                                "Vườn hoa Thành phố", 100000L, "Mới")))),
+                                100000L, List.of());
                 when(aiModelClient.generateItinerary(any(), any(), anyInt(), anyLong(), any(), any()))
                                 .thenReturn(aiPlan);
 
@@ -275,7 +288,8 @@ class AiItineraryServiceImplTest {
                 // Apply preview
                 service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, preview.planJson());
                 assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
-                                .contains("Quảng trường Lâm Viên", "Nhà hàng Cơm Niêu");
+                                .contains("Quảng trường Lâm Viên", "Vườn hoa Thành phố")
+                                .doesNotContain("Điểm cũ");
                 verify(feasibilityService).check(TRIP_ID, USER_ID, FeasibilityTriggerType.AI_REGENERATE);
         }
 
@@ -459,9 +473,25 @@ class AiItineraryServiceImplTest {
 
                 ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
                 verify(tripRepository).save(captor.capture());
-                List<Activity> acts = captor.getValue().getDays().get(0).getActivities();
-                assertThat(acts.get(1).getPlaceId()).isEqualTo("r_dv");
-                assertThat(acts.get(1).getPlaceName()).isEqualTo("Quán Bà Tú Lan");
+                Trip savedhg = captor.getValue();
+                List<Activity> acts = savedhg.getDays().get(0).getActivities();
+                // Dinner starts unselected at fixed 18:30-19:30; listing options ranks nearby Đồng Văn restaurant first!
+                assertThat(acts.get(1).getPlaceId()).isEqualTo("PENDING_MEAL_DINNER");
+                assertThat(acts.get(1).getStartTime()).isEqualTo(LocalTime.of(18, 30));
+                assertThat(acts.get(1).getEndTime()).isEqualTo(LocalTime.of(19, 30));
+
+                acts.get(0).setId(501L);
+                acts.get(1).setId(502L);
+                when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(savedhg));
+                when(candidateService.findNearbyMealOptions(eq("Hà Giang"), any(), eq("DINNER"), any(), anyInt()))
+                                .thenReturn(List.of(nearDongVanDinner, farCityDinner));
+
+                var options = service.listPlaceOptionsForActivity(TRIP_ID, 502L, USER_ID);
+                assertThat(options).isNotEmpty();
+                assertThat(options.get(0).placeId()).isEqualTo("r_dv");
+                assertThat(options.get(0).name()).isEqualTo("Quán Bà Tú Lan");
+                assertThat(options.get(0).highlights()).isNotEmpty();
+                assertThat(options.get(0).recommendationReason()).contains("Dinh thự họ Vương");
         }
 
         @Test
@@ -620,18 +650,15 @@ class AiItineraryServiceImplTest {
 
                 service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.ALL_TRIP, preview.planJson());
                 assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
-                                .contains("Điểm khóa Ngày 1", "Nhà hàng Cơm Niêu")
+                                .contains("Điểm khóa Ngày 1", "Ăn trưa (Chưa chọn nhà hàng)")
                                 .doesNotContain("Điểm cũ Ngày 1");
                 assertThat(d2.getActivities()).extracting(Activity::getPlaceName)
                                 .contains("Quảng trường Lâm Viên")
                                 .doesNotContain("Điểm cũ Ngày 2");
-                // Verify Day 1 ends at a hotel/lodging and Day 2 starts from that exact
-                // overnight stop!
+                // Verify Day 1 ends at pending fixed-time lodging (21:00 - 22:00) until user chooses a hotel
                 Activity day1Last = d1.getActivities().get(d1.getActivities().size() - 1);
-                Activity day2First = d2.getActivities().get(0);
                 assertThat(day1Last.getPlaceName()).containsIgnoringCase("Khách sạn");
-                assertThat(day2First.getPlaceId()).isEqualTo(day1Last.getPlaceId());
-                assertThat(day2First.getPlaceName()).isEqualTo(day1Last.getPlaceName());
+                assertThat(day1Last.getPlaceId()).isEqualTo("PENDING_LODGING");
                 verify(feasibilityService).check(TRIP_ID, USER_ID, FeasibilityTriggerType.AI_REGENERATE);
         }
 
@@ -699,15 +726,39 @@ class AiItineraryServiceImplTest {
                 List<Activity> day2Acts = saved.getDays().get(1).getActivities();
 
                 Activity day1Final = day1Acts.get(day1Acts.size() - 1);
-                Activity day2Start = day2Acts.get(0);
+                // 1. Before user chooses: Day 1 ends with unselected PENDING_LODGING at fixed 21:00 - 22:00
+                assertThat(day1Final.getPlaceId()).isEqualTo("PENDING_LODGING");
+                assertThat(day1Final.getStartTime()).isEqualTo(LocalTime.of(21, 0));
+                assertThat(day1Final.getEndTime()).isEqualTo(LocalTime.of(22, 0));
+
+                // 2. User actively chooses "Khách sạn Hoa Cương Đồng Văn" -> recalculates schedule & links Day 2 departure!
+                long idSeq = 900L;
+                for (ItineraryDay d : saved.getDays()) {
+                        for (Activity a : d.getActivities()) {
+                                a.setId(idSeq++);
+                        }
+                }
+                when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(saved));
+                // A choice is accepted only from the list the server offered for this card
+                when(candidateService.findNearbyLodgingOptions(any(), any(), any(), any(), anyInt())).thenReturn(List.of(
+                                new CandidatePlace("hotel_dong_van", "Khách sạn Hoa Cương Đồng Văn", "khách sạn, nhà nghỉ",
+                                                "HOTEL", "Hà Giang", "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang", null,
+                                                null, 23.2785, 105.3625, null, null)));
+                var offered = service.listPlaceOptionsForActivity(TRIP_ID, day1Final.getId(), USER_ID);
+                assertThat(offered).extracting(com.vietmate.ai.dto.PlaceChoiceOption::placeId).contains("hotel_dong_van");
+                service.choosePlaceForActivity(TRIP_ID, day1Final.getId(), USER_ID, new com.vietmate.ai.dto.PlaceChoiceOption(
+                                "hotel_dong_van", "Khách sạn Hoa Cương Đồng Văn", "LODGING", "Khách sạn / Lưu trú",
+                                "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang", 23.2785, 105.3625,
+                                "4.5 ★", "00:00-23:59", 350000L, "~350.000 đ", 0.2, 5,
+                                List.of("Gần phố cổ", "Đánh giá 4.5 ★"),
+                                "Đề xuất lưu trú thuận tiện tại phố cổ Đồng Văn.", null));
 
                 assertThat(day1Final.getPlaceId()).isEqualTo("hotel_dong_van");
                 assertThat(day1Final.getPlaceName()).isEqualTo("Khách sạn Hoa Cương Đồng Văn");
-                assertThat(day1Final.getStartTime()).isAfterOrEqualTo(day1Acts.get(day1Acts.size() - 2).getEndTime());
-
+                Activity day2Start = saved.getDays().get(1).getActivities().get(0);
                 assertThat(day2Start.getPlaceId()).isEqualTo("hotel_dong_van");
                 assertThat(day2Start.getPlaceName()).isEqualTo("Khách sạn Hoa Cương Đồng Văn");
-                assertThat(day2Start.getEndTime()).isBeforeOrEqualTo(day2Acts.get(1).getStartTime());
+                assertThat(day2Start.getEndTime()).isBeforeOrEqualTo(saved.getDays().get(1).getActivities().get(1).getStartTime());
         }
 
         @Test
@@ -772,13 +823,21 @@ class AiItineraryServiceImplTest {
 
                 when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
 
+                // Abnormal: a proposal the server never showed (edited form, BR-04) is refused
+                assertThatThrownBy(
+                                () -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "{broken"))
+                                .isInstanceOf(AiRuleException.class)
+                                .hasMessageContaining("không còn hợp lệ");
+
                 // Abnormal: broken JSON
+                service.rememberPreview(TRIP_ID, USER_ID, "{broken");
                 assertThatThrownBy(
                                 () -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "{broken"))
                                 .isInstanceOf(AiRuleException.class)
                                 .hasMessageContaining("không hợp lệ");
 
                 // Boundary: empty JSON array "[]"
+                service.rememberPreview(TRIP_ID, USER_ID, "[]");
                 assertThatThrownBy(() -> service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, "[]"))
                                 .isInstanceOf(AiRuleException.class)
                                 .hasMessageContaining("Không có hoạt động mới");
@@ -788,6 +847,7 @@ class AiItineraryServiceImplTest {
                 String validMorningJson = """
                                 [{"session":"MORNING","start_time":"08:00","end_time":"09:30","place_id":"dl_01","place_name":"Quảng trường Lâm Viên","estimated_cost":0,"reason":"Mới"}]
                                 """;
+                service.rememberPreview(TRIP_ID, USER_ID, validMorningJson);
                 service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.MORNING, validMorningJson);
                 assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
                                 .containsExactly("Quảng trường Lâm Viên", "Chợ đêm Đà Lạt");
@@ -1216,5 +1276,158 @@ class AiItineraryServiceImplTest {
                 AiItineraryPlan.PlanActivity finalProposed = previewDay2.newActivities()
                                 .get(previewDay2.newActivities().size() - 1);
                 assertThat(finalProposed.placeName()).containsIgnoringCase("Khách sạn");
+        }
+
+        @Test
+        void generateItineraryAppliesSpecialRequestCodesInPromptRagAndPostAiCheck() {
+                ItineraryForm form = new ItineraryForm();
+                form.setDestination("Đà Nẵng");
+                form.setDayCount(1);
+                form.setNightCount(0);
+                form.setPartySize(4);
+                form.setSpecialRequestCodes(List.of("elderly", "long_noon_rest", "vegetarian"));
+
+                List<CandidatePlace> pool = List.of(
+                                new CandidatePlace("dn_steep1", "Ngũ Hành Sơn", "thiên nhiên", "NATURE", "Đà Nẵng",
+                                                "Ngũ Hành Sơn, Đà Nẵng", "Núi đá", "07:00-17:30",
+                                                16.003, 108.263, new BigDecimal("40000"), new BigDecimal("4.7")),
+                                new CandidatePlace("dn_steep2", "Đỉnh Bàn Cờ Núi Sơn Trà", "thiên nhiên", "NATURE", "Đà Nẵng",
+                                                "Sơn Trà, Đà Nẵng", "Leo dốc cao", "07:00-18:00",
+                                                16.118, 108.275, BigDecimal.ZERO, new BigDecimal("4.7")),
+                                new CandidatePlace("dn_flat", "Bảo tàng Điêu khắc Chăm", "bảo tàng", "MUSEUM", "Đà Nẵng",
+                                                "Hải Châu, Đà Nẵng", "Bằng phẳng", "07:30-17:00",
+                                                16.060, 108.223, new BigDecimal("60000"), new BigDecimal("4.8")),
+                                new CandidatePlace("dn_veg", "Quán Chay Hương Sen", "nhà hàng, quán ăn", "RESTAURANT", "Đà Nẵng",
+                                                "Hải Châu, Đà Nẵng", "Món chay", "08:00-21:00",
+                                                16.061, 108.221, BigDecimal.ZERO, new BigDecimal("4.6")));
+
+                when(candidateService.retrieveCandidates(
+                                eq("Đà Nẵng"), eq(1), any(), eq(List.of("elderly", "long_noon_rest", "vegetarian")),
+                                any(), any(), anyInt(), anyLong()))
+                                .thenReturn(pool);
+
+                // AI returns 2 consecutive steep places + lunch
+                AiItineraryPlan aiPlan = new AiItineraryPlan(
+                                "Đà Nẵng gia đình", "Tóm tắt",
+                                List.of(new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                                                new AiItineraryPlan.PlanActivity("MORNING", "08:30", "10:30",
+                                                                "dn_steep1", "Ngũ Hành Sơn", 40000L, "Tham quan"),
+                                                new AiItineraryPlan.PlanActivity("AFTERNOON", "12:00", "13:00",
+                                                                "dn_veg", "Quán Chay Hương Sen", 200000L, "Ăn trưa"),
+                                                new AiItineraryPlan.PlanActivity("AFTERNOON", "14:30", "16:30",
+                                                                "dn_steep2", "Đỉnh Bàn Cờ Núi Sơn Trà", 0L, "Leo núi")))),
+                                240000L, List.of());
+
+                ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+                when(aiModelClient.generateItinerary(promptCaptor.capture(), eq("Đà Nẵng"), eq(1), anyLong(), any(), any()))
+                                .thenReturn(aiPlan);
+                when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+                        Trip t = inv.getArgument(0);
+                        t.setId(TRIP_ID);
+                        return t;
+                });
+
+                service.generateItinerary(USER_ID, form, "Đi thong thả");
+
+                // (a) Prompt contains Vietnamese instructions for selected codes
+                assertThat(promptCaptor.getValue())
+                                .contains("YÊU CẦU ĐẶC BIỆT ĐÃ CHỌN")
+                                .contains("Có người già")
+                                .contains("Ăn chay");
+
+                // (c) Post-AI replaces second consecutive steep stop with accessible museum and enforces 12:00-14:00 rest
+                ArgumentCaptor<Trip> tripCaptor = ArgumentCaptor.forClass(Trip.class);
+                verify(tripRepository).save(tripCaptor.capture());
+                Trip saved = tripCaptor.getValue();
+                assertThat(saved.getTravelStyle()).isEqualTo(com.vietmate.itinerary.entity.TripTravelStyle.RELAXED);
+                List<Activity> acts = saved.getDays().get(0).getActivities();
+                assertThat(acts).extracting(Activity::getPlaceName)
+                                .contains("Bảo tàng Điêu khắc Chăm")
+                                .doesNotContain("Đỉnh Bàn Cờ Núi Sơn Trà");
+                Activity lunchRest = acts.stream()
+                                .filter(a -> FixedSlotScheduleHelper.PENDING_MEAL_LUNCH.equals(a.getPlaceId()))
+                                .findFirst()
+                                .orElseThrow();
+                assertThat(lunchRest.getStartTime()).isEqualTo(LocalTime.of(12, 0));
+                assertThat(lunchRest.getEndTime()).isEqualTo(LocalTime.of(14, 0));
+        }
+
+        @Test
+        void generateItineraryEnforcesLateNightNextDay0930CheckoutAndDressCode() {
+                ItineraryForm form = new ItineraryForm();
+                form.setDestination("Đà Lạt");
+                form.setDayCount(2);
+                form.setNightCount(1);
+                form.setPartySize(2);
+                form.setSpecialRequestCodes(List.of("late_night", "checkout", "dress_code", "avoid_noon_sun"));
+
+                List<CandidatePlace> pool = List.of(
+                                new CandidatePlace("dl_pagoda", "Chùa Linh Phước", "chùa, đền, nhà thờ", "RELIGIOUS_SITE",
+                                                "Lâm Đồng", "120 Tự Phước, Đà Lạt", "Chùa cổ", "07:00-17:30",
+                                                11.944, 108.499, BigDecimal.ZERO, new BigDecimal("4.8")),
+                                new CandidatePlace("dl_night", "Chợ đêm Đà Lạt", "chợ, mua sắm", "MARKET",
+                                                "Lâm Đồng", "Phường 1, Đà Lạt", "Chợ đêm", "17:00-23:30",
+                                                11.942, 108.437, BigDecimal.ZERO, new BigDecimal("4.6")),
+                                new CandidatePlace("dl_museum", "Bảo tàng Lâm Đồng", "bảo tàng", "MUSEUM",
+                                                "Lâm Đồng", "4 Hùng Vương, Đà Lạt", "Trong nhà", "07:30-17:00",
+                                                11.942, 108.458, new BigDecimal("40000"), new BigDecimal("4.6")),
+                                new CandidatePlace("dl_garden", "Vườn hoa Đà Lạt", "công viên", "PARK",
+                                                "Lâm Đồng", "Phường 8, Đà Lạt", "Ngoài trời", "07:00-18:00",
+                                                11.948, 108.448, new BigDecimal("100000"), new BigDecimal("4.6")),
+                                new CandidatePlace("dl_food", "Nhà hàng Cơm Niêu", "nhà hàng, quán ăn", "RESTAURANT",
+                                                "Lâm Đồng", "Phường 2, Đà Lạt", "Cơm ngon", "10:00-22:00",
+                                                11.941, 108.440, BigDecimal.ZERO, new BigDecimal("4.5")));
+
+                when(candidateService.retrieveCandidates(
+                                eq("Đà Lạt"), eq(2), any(), any(), any(), any(), anyInt(), anyLong()))
+                                .thenReturn(pool);
+
+                AiItineraryPlan aiPlan = new AiItineraryPlan(
+                                "Đà Lạt 2N1Đ", "Tóm tắt",
+                                List.of(
+                                                new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                                                                new AiItineraryPlan.PlanActivity("MORNING", "09:00", "10:30",
+                                                                                "dl_pagoda", "Chùa Linh Phước", 0L, "Viếng chùa"),
+                                                                new AiItineraryPlan.PlanActivity("EVENING", "20:00", "22:30",
+                                                                                "dl_night", "Chợ đêm Đà Lạt", 0L, "Đi chơi khuya"))),
+                                                new AiItineraryPlan.PlanDay(2, "Ngày 2", List.of(
+                                                                new AiItineraryPlan.PlanActivity("MORNING", "08:00", "09:30",
+                                                                                "dl_garden", "Vườn hoa Đà Lạt", 100000L, "Dạo sớm"),
+                                                                new AiItineraryPlan.PlanActivity("AFTERNOON", "15:30", "17:00",
+                                                                                "dl_museum", "Bảo tàng Lâm Đồng", 40000L, "Bảo tàng")))),
+                                140000L, List.of());
+
+                when(aiModelClient.generateItinerary(any(), eq("Đà Lạt"), eq(2), anyLong(), any(), any()))
+                                .thenReturn(aiPlan);
+                when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+                        Trip t = inv.getArgument(0);
+                        t.setId(TRIP_ID);
+                        return t;
+                });
+
+                service.generateItinerary(USER_ID, form, null);
+
+                ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+                verify(tripRepository).save(captor.capture());
+                Trip saved = captor.getValue();
+                assertThat(saved.getDays()).hasSize(2);
+
+                // Dress code note on Chùa Linh Phước
+                Activity pagoda = saved.getDays().get(0).getActivities().stream()
+                                .filter(a -> a.getPlaceName().contains("Chùa Linh Phước"))
+                                .findFirst()
+                                .orElseThrow();
+                assertThat(pagoda.getReason()).contains("kín đáo");
+
+                // Late night: Day 2 must start >= 09:30 (>= 8h rest after Day 1)
+                ItineraryDay day2 = saved.getDays().get(1);
+                LocalTime earliestDay2 = day2.getActivities().stream()
+                                .map(Activity::getStartTime)
+                                .min(LocalTime::compareTo)
+                                .orElseThrow();
+                assertThat(earliestDay2).isAfterOrEqualTo(LocalTime.of(9, 30));
+
+                // Checkout: Day 2 has 12:00 check-out reminder
+                assertThat(day2.getNote()).contains("12:00");
         }
 }

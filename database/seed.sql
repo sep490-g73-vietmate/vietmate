@@ -9,17 +9,19 @@
 -- 3.715 places after them (source = PLACE_DB, at the end of this file) come
 -- from csdl.vietnamtourism.gov.vn, see database/places/README.md.
 --
+-- The sample Travelers use plus-aliases of the team mailbox (vietmate.contact+…@gmail.com),
+-- so every email the app sends in a demo goes to the team, never to a stranger.
 -- Every sample account signs in with the password:  Vietmate@123
---   admin@vietmate.vn      ADMIN
---   an.nguyen@gmail.com    TRAVELER, ID verified (can publish trips)
---   binh.tran@gmail.com    TRAVELER, ID verified
---   chi.le@gmail.com       TRAVELER, ID verification waiting for the Admin
---   dung.pham@gmail.com    TRAVELER, partner "Homestay Phố Núi" (advertising)
---   em.vo@gmail.com        TRAVELER, still owes money for the Đà Nẵng trip
---   giang.hoang@gmail.com  TRAVELER
---   hai.dang@gmail.com     TRAVELER
---   khoa.bui@gmail.com     TRAVELER, email NOT verified (sign-in blocked)
---   lan.do@gmail.com       TRAVELER, LOCKED by the Admin (with a reason)
+--   admin@vietmate.vn                 ADMIN
+--   vietmate.contact+an@gmail.com     TRAVELER, ID verified (can publish trips)
+--   vietmate.contact+binh@gmail.com   TRAVELER, ID verified
+--   vietmate.contact+chi@gmail.com    TRAVELER, ID verification waiting for the Admin
+--   vietmate.contact+dung@gmail.com   TRAVELER, partner "Homestay Phố Núi" (advertising)
+--   vietmate.contact+em@gmail.com     TRAVELER, still owes money for the Đà Nẵng trip
+--   vietmate.contact+giang@gmail.com  TRAVELER
+--   vietmate.contact+hai@gmail.com    TRAVELER
+--   vietmate.contact+khoa@gmail.com   TRAVELER, email NOT verified (sign-in blocked)
+--   vietmate.contact+lan@gmail.com    TRAVELER, LOCKED by the Admin (with a reason)
 --
 -- Trip dates are relative to the day the script runs (CURDATE()), so
 -- there is always one COMPLETED, one ONGOING and one UPCOMING public trip,
@@ -97,15 +99,15 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO users (id, email, username, full_name, phone_number, password_hash, avatar_url, role, status, lock_reason, locked_at, email_verified, is_verified, created_at) VALUES
   (1,  'admin@vietmate.vn',     'admin',      'Quản trị viên',   NULL,         @pw, NULL, 'ADMIN',    'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 180 DAY),
-  (2,  'an.nguyen@gmail.com',   'an.nguyen',  'Nguyễn Văn An',   '0901234567', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 150 DAY),
-  (3,  'binh.tran@gmail.com',   'binh.tran',  'Trần Thị Bình',   '0912345678', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 140 DAY),
-  (4,  'chi.le@gmail.com',      'chi.le',     'Lê Minh Chi',     NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 120 DAY),
-  (5,  'dung.pham@gmail.com',   'dung.pham',  'Phạm Quốc Dũng',  '0987654321', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 100 DAY),
-  (6,  'em.vo@gmail.com',       'em.vo',      'Võ Thị Em',       NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 90 DAY),
-  (7,  'giang.hoang@gmail.com', 'giang.hoang','Hoàng Thu Giang', NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 60 DAY),
-  (8,  'hai.dang@gmail.com',    'hai.dang',   'Đặng Văn Hải',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 45 DAY),
-  (9,  'khoa.bui@gmail.com',    'khoa.bui',   'Bùi Anh Khoa',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, FALSE, FALSE, @today - INTERVAL 2 DAY),
-  (10, 'lan.do@gmail.com',      'lan.do',     'Đỗ Ngọc Lan',     NULL,         @pw, NULL, 'TRAVELER', 'LOCKED',
+  (2,  'vietmate.contact+an@gmail.com',   'an.nguyen',  'Nguyễn Văn An',   '0901234567', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 150 DAY),
+  (3,  'vietmate.contact+binh@gmail.com',   'binh.tran',  'Trần Thị Bình',   '0912345678', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 140 DAY),
+  (4,  'vietmate.contact+chi@gmail.com',      'chi.le',     'Lê Minh Chi',     NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 120 DAY),
+  (5,  'vietmate.contact+dung@gmail.com',   'dung.pham',  'Phạm Quốc Dũng',  '0987654321', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 100 DAY),
+  (6,  'vietmate.contact+em@gmail.com',       'em.vo',      'Võ Thị Em',       NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 90 DAY),
+  (7,  'vietmate.contact+giang@gmail.com', 'giang.hoang','Hoàng Thu Giang', NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 60 DAY),
+  (8,  'vietmate.contact+hai@gmail.com',    'hai.dang',   'Đặng Văn Hải',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 45 DAY),
+  (9,  'vietmate.contact+khoa@gmail.com',    'khoa.bui',   'Bùi Anh Khoa',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, FALSE, FALSE, @today - INTERVAL 2 DAY),
+  (10, 'vietmate.contact+lan@gmail.com',      'lan.do',     'Đỗ Ngọc Lan',     NULL,         @pw, NULL, 'TRAVELER', 'LOCKED',
        'Vi phạm: Harassment (báo cáo #2). Nhắn tin xúc phạm thành viên khác.', @today - INTERVAL 30 DAY, TRUE, FALSE, @today - INTERVAL 80 DAY),
   (11, 'bien.dong@example.com',  'biendong.seafood', 'Lê Hải Đông',     '0935112233', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE, TRUE, @today - INTERVAL 70 DAY),
   (12, 'sapa.trek@example.com',  'sapa.trekking',    'Giàng A Páo',     '0915667788', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE, TRUE, @today - INTERVAL 65 DAY),

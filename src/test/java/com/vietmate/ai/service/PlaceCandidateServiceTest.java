@@ -133,13 +133,13 @@ class PlaceCandidateServiceTest {
     }
 
     @Test
-    void retrieveCandidatesUsesDefaultCount20WhenTotalCountIsNonPositive() {
+    void retrieveCandidatesUsesDefaultCountAndPrioritizesSightsOverRestaurants() {
         List<PlaceSearchResult> many = new ArrayList<>();
-        for (int i = 1; i <= 18; i++) {
-            many.add(new PlaceSearchResult(i, 0.90 - i * 0.01, "Điểm tham quan Huế " + i, "Huế", "HISTORIC_SITE",
+        for (int i = 1; i <= 25; i++) {
+            many.add(new PlaceSearchResult(i, 0.95 - i * 0.01, "Điểm tham quan Huế " + i, "Huế", "HISTORIC_SITE",
                     "Thành phố Huế, Huế", "Di tích", BigDecimal.ZERO, new BigDecimal("4.6")));
         }
-        for (int i = 19; i <= 26; i++) {
+        for (int i = 26; i <= 33; i++) {
             many.add(new PlaceSearchResult(i, 0.85, "Quán bún bò Huế " + i, "Huế", "RESTAURANT",
                     "Thành phố Huế, Huế", "Đặc sản", new BigDecimal("50000"), new BigDecimal("4.5")));
         }
@@ -151,5 +151,52 @@ class PlaceCandidateServiceTest {
         assertThat(defaultSized).hasSize(PlaceCandidateService.DEFAULT_CANDIDATE_COUNT);
         assertThat(defaultSized.stream().filter(CandidatePlace::isRestaurant).count())
                 .isEqualTo(PlaceCandidateService.DEFAULT_RESTAURANT_QUOTA);
+        assertThat(defaultSized.stream().filter(c -> !c.isRestaurant()).count()).isGreaterThanOrEqualTo(20);
+    }
+
+    @Test
+    void retrieveCandidatesExcludesCafesUnlessRequestedAndAvoidsMixingBaViWithMyDucInHanoi() {
+        List<PlaceSearchResult> hanoiHits = List.of(
+                new PlaceSearchResult(1L, 0.94, "Văn Miếu - Quốc Tử Giám", "Hà Nội", "HISTORIC_SITE",
+                        "58 Quốc Tử Giám, Quận Đống Đa, Thành phố Hà Nội", "Di tích", new BigDecimal("70000"), new BigDecimal("4.8")),
+                new PlaceSearchResult(2L, 0.93, "Hồ Hoàn Kiếm", "Hà Nội", "NATURE",
+                        "Phường Hàng Trống, Quận Hoàn Kiếm, Thành phố Hà Nội", "Hồ trung tâm", BigDecimal.ZERO, new BigDecimal("4.8")),
+                new PlaceSearchResult(3L, 0.92, "Tiệm cà phê Túi Mơ To", "Hà Nội", "CAFE",
+                        "Quận Hoàn Kiếm, Thành phố Hà Nội", "Quán cà phê", BigDecimal.ZERO, new BigDecimal("4.7")),
+                new PlaceSearchResult(4L, 0.91, "Vườn Quốc gia Ba Vì", "Hà Nội", "NATURE",
+                        "Xã Tản Lĩnh, Huyện Ba Vì, Thành phố Hà Nội", "Núi rừng", new BigDecimal("60000"), new BigDecimal("4.6")),
+                new PlaceSearchResult(5L, 0.90, "Thắng cảnh Hương Sơn", "Hà Nội", "HISTORIC_SITE",
+                        "Xã Hương Sơn, Huyện Mỹ Đức, Thành phố Hà Nội", "Chùa Hương", new BigDecimal("120000"), new BigDecimal("4.6")),
+                new PlaceSearchResult(6L, 0.89, "Bảo tàng Dân tộc học Việt Nam", "Hà Nội", "MUSEUM",
+                        "Đường Nguyễn Văn Huyên, Quận Cầu Giấy, Thành phố Hà Nội", "Bảo tàng", new BigDecimal("40000"), new BigDecimal("4.8")),
+                new PlaceSearchResult(7L, 0.88, "Chùa Trấn Quốc", "Hà Nội", "RELIGIOUS_SITE",
+                        "Đường Thanh Niên, Quận Tây Hồ, Thành phố Hà Nội", "Chùa cổ", BigDecimal.ZERO, new BigDecimal("4.8")),
+                new PlaceSearchResult(8L, 0.87, "Nhà tù Hỏa Lò", "Hà Nội", "HISTORIC_SITE",
+                        "1 Hỏa Lò, Quận Hoàn Kiếm, Thành phố Hà Nội", "Di tích", new BigDecimal("50000"), new BigDecimal("4.8")),
+                new PlaceSearchResult(9L, 0.86, "Hoàng thành Thăng Long", "Hà Nội", "HISTORIC_SITE",
+                        "19C Hoàng Diệu, Quận Ba Đình, Thành phố Hà Nội", "Di sản", new BigDecimal("100000"), new BigDecimal("4.8")),
+                new PlaceSearchResult(10L, 0.85, "Phở Gia Truyền Bát Đàn", "Hà Nội", "RESTAURANT",
+                        "49 Bát Đàn, Quận Hoàn Kiếm, Thành phố Hà Nội", "Phở", new BigDecimal("60000"), new BigDecimal("4.6")),
+                new PlaceSearchResult(11L, 0.84, "Bún chả Hàng Quạt", "Hà Nội", "RESTAURANT",
+                        "74 Hàng Quạt, Quận Hoàn Kiếm, Thành phố Hà Nội", "Bún chả", new BigDecimal("60000"), new BigDecimal("4.6"))
+        );
+
+        when(embeddingService.search(anyString(), anyString(), anyInt())).thenReturn(hanoiHits);
+        when(jdbc.queryForList(contains("SELECT id, google_place_id"), any(Object[].class))).thenReturn(List.of(
+                Map.of("id", 1L, "google_place_id", "hn_vm", "opening_hours", "08:00-17:00", "latitude", 21.0281, "longitude", 105.8355),
+                Map.of("id", 2L, "google_place_id", "hn_hk", "opening_hours", "00:00-23:59", "latitude", 21.0288, "longitude", 105.8522),
+                Map.of("id", 4L, "google_place_id", "hn_bv", "opening_hours", "07:00-17:00", "latitude", 21.0810, "longitude", 105.3620),
+                Map.of("id", 5L, "google_place_id", "hn_md", "opening_hours", "06:00-18:00", "latitude", 20.6190, "longitude", 105.7480)
+        ));
+
+        List<CandidatePlace> picked = service.retrieveCandidates(
+                "Hà Nội", 2, "văn hóa lịch sử", List.of(), null, Set.of(), 8, 1L);
+
+        // Cafe excluded when user did not ask for cafe
+        assertThat(picked).extracting(CandidatePlace::name).doesNotContain("Tiệm cà phê Túi Mơ To");
+        // Never select BOTH Ba Vì (west) and Mỹ Đức (south) together on a 2-day trip
+        boolean hasBaVi = picked.stream().anyMatch(c -> c.name().contains("Ba Vì"));
+        boolean hasMyDuc = picked.stream().anyMatch(c -> c.name().contains("Hương Sơn"));
+        assertThat(hasBaVi && hasMyDuc).isFalse();
     }
 }

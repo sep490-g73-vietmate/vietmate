@@ -10,6 +10,7 @@ import com.vietmate.ai.dto.CandidatePlace;
 import com.vietmate.ai.dto.FeasibilityIssue;
 import com.vietmate.ai.dto.FeasibilityReportView;
 import com.vietmate.ai.dto.FixSuggestion;
+import com.vietmate.ai.dto.PlaceChoiceOption;
 import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
@@ -20,7 +21,13 @@ import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiPromptBuilder;
 import com.vietmate.ai.service.AiRuleException;
 import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.FinalPlanValidator;
+import com.vietmate.ai.service.FixedSlotScheduleHelper;
+import com.vietmate.ai.service.SightTiming;
+import com.vietmate.ai.service.PlanQualityGuard;
 import com.vietmate.ai.service.PlaceCandidateService;
+import com.vietmate.ai.service.SpecialRequestCatalog;
+import com.vietmate.ai.service.TripLegs;
 import com.vietmate.ai.service.PlanQualityGuard;
 import com.vietmate.ai.service.UserPromptConstraints;
 import com.vietmate.itinerary.dto.ItineraryForm;
@@ -65,6 +72,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -105,6 +113,13 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     private RouteDetailsClient routeDetailsClient;
     private PlacesClient placesClient;
     private AiCoinService aiCoinService;
+    /** Splits the budget into estimated price ranges of the meal / overnight cards (itinerary module). */
+    private com.vietmate.itinerary.service.TripCostEstimator costEstimator = new com.vietmate.itinerary.service.TripCostEstimator();
+
+    @Autowired(required = false)
+    public void setCostEstimator(com.vietmate.itinerary.service.TripCostEstimator costEstimator) {
+        this.costEstimator = costEstimator;
+    }
 
     public AiItineraryServiceImpl(
             TripRepository tripRepository,
@@ -164,76 +179,93 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
 
         String destination = form.getDestination().trim();
+        List<String> specialCodes = SpecialRequestCatalog.validateAndNormalize(form.getSpecialRequestCodes());
         String specialNeeds = loadUserSpecialNeeds(userId);
         UserPromptConstraints userConstraints = UserPromptConstraints.parse(
                 (StringUtils.hasText(extraPrompt) ? extraPrompt : "")
                         + (StringUtils.hasText(form.getDescription()) ? ". " + form.getDescription() : ""));
-        if (form.getTravelStyle() == null && userConstraints.inferredStyle() != null) {
-            form.setTravelStyle(userConstraints.inferredStyle());
+        if (form.getTravelStyle() == null) {
+            if (SpecialRequestCatalog.inferredTravelStyle(specialCodes) != null) {
+                form.setTravelStyle(SpecialRequestCatalog.inferredTravelStyle(specialCodes));
+            } else if (userConstraints.inferredStyle() != null) {
+                form.setTravelStyle(userConstraints.inferredStyle());
+            }
         }
         int nightCount = form.nights();
-        String directive = userConstraints.toPromptDirective(dayCount, null);
-        String requestText = buildGenerationRequestText(form, dayCount, nightCount, extraPrompt, specialNeeds)
-                + (directive.isEmpty() ? "" : "\n" + directive);
+        // UC041: one leg per destination (a second destination, or the nearby last day); one leg = as before
+        List<TripLegs.Leg> legs = TripLegs.split(destination, form.getSecondDestination(), form.getSecondDays(),
+                form.isNearbyDay(), dayCount, nightCount);
+        boolean multiLeg = legs.size() > 1;
+        String specialDirective = SpecialRequestCatalog.toPromptDirective(specialCodes);
         long budgetVnd = (form.getBudget() != null && form.getBudget().signum() > 0)
                 ? form.getBudget().longValue()
                 : dayCount * 1_500_000L * Math.max(1, form.getPartySize() == null ? 1 : form.getPartySize());
         String pace = AiModelClient.normalizePace(
                 form.getTravelStyle() != null ? form.getTravelStyle().name() : null);
 
-        List<CandidatePlace> rawCandidates = candidateService.retrieveCandidates(
-                destination,
-                (form.getInterests() == null ? "" : form.getInterests()) + " "
-                        + (extraPrompt == null ? "" : extraPrompt),
-                Set.of(),
-                PlaceCandidateService.DEFAULT_CANDIDATE_COUNT,
-                destination.hashCode() ^ dayCount);
-
-        if (rawCandidates.isEmpty()) {
-            throw new AiRuleException("MSG01",
-                    "Không tìm thấy địa điểm ứng viên nào cho điểm đến \"" + destination + "\".");
-        }
-        List<CandidatePlace> candidates = new ArrayList<>(PlanQualityGuard.cleanCandidates(
-                userConstraints.filterCandidates(rawCandidates), destination, dayCount));
-        if (nightCount > 0) {
-            appendLodgingCandidateIfNeeded(candidates, destination, 1);
-        }
-
-        AiItineraryPlan plan;
+        List<CandidatePlace> candidates = new ArrayList<>();
+        List<AiItineraryPlan.PlanDay> mergedDays = new ArrayList<>();
+        Map<Integer, Transfer> transfers = new HashMap<>();
+        String planTitle = null;
+        String planSummary = null;
         boolean usedRealAi = true;
-        try {
-            plan = aiModelClient.generateItinerary(requestText, destination, dayCount, budgetVnd, pace, candidates);
-        } catch (AiServiceException e) {
-            usedRealAi = false;
-            log.warn(
-                    "AI model timed out, unavailable, or quota exceeded for '{}' ({} days), falling back to grounded candidate planner: {}",
-                    destination, dayCount, e.getMessage());
-            try {
-                plan = AiPromptBuilder.buildGroundedFallbackPlan(
-                        requestText, destination, dayCount, budgetVnd, pace, candidates);
-                mergeFallbackPlanPlacesIntoCandidates(plan, candidates, destination);
-            } catch (Exception fallbackEx) {
-                throw new AiRuleException("MSG78",
-                        "AI không phản hồi kịp thời hoặc đang quá tải. Vui lòng thử lại hoặc tạo lịch trình trống.");
+        for (int li = 0; li < legs.size(); li++) {
+            TripLegs.Leg leg = legs.get(li);
+            String legDest = leg.destination();
+            UserPromptConstraints legConstraints = userConstraints;
+            String legContext = "";
+            if (multiLeg) {
+                if (li == 0) {
+                    legContext = "\nĐây là chặng 1 của chuyến " + TripLegs.label(legs) + ": chỉ chọn địa điểm ở "
+                            + legDest + ".";
+                } else {
+                    String from = legs.get(li - 1).destination();
+                    Transfer t = transferBetween(from, legDest);
+                    transfers.put(leg.firstDay(), t);
+                    legConstraints = startingFrom(userConstraints, leg.firstDay(), dayCount, t.end());
+                    legContext = "\nĐây là chặng tiếp theo của chuyến " + TripLegs.label(legs)
+                            + ": chỉ chọn địa điểm ở " + legDest + ". Sáng Ngày 1 của chặng này di chuyển từ "
+                            + from + " sang " + legDest + ", nên bắt đầu tham quan từ " + t.end() + ".";
+                }
+            }
+            String directive = legConstraints.toPromptDirective(leg.days(), null);
+            String requestText = buildGenerationRequestText(form, legDest, leg.days(), leg.nights(), extraPrompt,
+                    specialNeeds)
+                    + legContext
+                    + (specialDirective.isEmpty() ? "" : "\n" + specialDirective)
+                    + (directive.isEmpty() ? "" : "\n" + directive);
+            long legBudget = multiLeg ? Math.max(500_000L, budgetVnd * leg.days() / dayCount) : budgetVnd;
+            LegPlan lp = planLeg(leg, requestText, dest -> retrieveForCreate(dest, form, specialCodes, extraPrompt,
+                            leg.days()), legConstraints, specialCodes, dayCount, nightCount, legBudget, pace);
+            usedRealAi &= lp.realAi();
+            candidates.addAll(lp.candidates());
+            mergedDays.addAll(lp.plan().days());
+            if (planTitle == null) {
+                planTitle = lp.plan().title();
+                planSummary = lp.plan().summary();
             }
         }
-        plan = userConstraints.enforceOnPlan(plan, dayCount, null, candidates);
-        plan = PlanQualityGuard.enforce(plan, candidates, destination, List.of());
+        // the AI names only its own leg, so a two-destination trip keeps "Khám phá A – B"
+        AiItineraryPlan plan = new AiItineraryPlan(multiLeg ? null : planTitle, planSummary, mergedDays, null,
+                List.of());
+        String tripDestination = multiLeg ? limit(TripLegs.label(legs), 150) : destination;
 
         ensureCandidatePlacesInDb(candidates);
         Map<String, CandidatePlace> candidateById = indexCandidates(candidates);
 
         Trip trip = new Trip();
         trip.setOwnerId(userId);
-        String defaultPrefix = "Khám phá " + destination;
+        String defaultPrefix = "Khám phá " + tripDestination;
+        // the form fills "Khám phá <first destination>" by itself; that is not a title the user chose
         boolean hasCustomTitle = StringUtils.hasText(form.getTitle())
-                && !form.getTitle().trim().equalsIgnoreCase(defaultPrefix);
+                && !form.getTitle().trim().equalsIgnoreCase(defaultPrefix)
+                && !form.getTitle().trim().equalsIgnoreCase("Khám phá " + destination);
         trip.setTitle(hasCustomTitle ? form.getTitle().trim()
                 : (StringUtils.hasText(plan.title()) ? limit(plan.title().trim(), 150) : defaultPrefix));
         String desc = StringUtils.hasText(form.getDescription()) ? form.getDescription().trim()
                 : (StringUtils.hasText(plan.summary()) ? limit(plan.summary().trim(), 1000) : null);
         trip.setDescription(desc);
-        trip.setDestination(destination);
+        trip.setDestination(tripDestination);
         trip.setStartDate(start);
         trip.setEndDate(end);
         trip.setDayCount((byte) dayCount);
@@ -255,6 +287,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             if (pd != null && StringUtils.hasText(pd.theme())) {
                 day.setNote(limit(pd.theme().trim(), 500));
             }
+            if (multiLeg) {
+                day.setDestination(limit(legOf(legs, dayNum).destination(), 150));
+            }
             if (pd != null && pd.activities() != null) {
                 short seq = 1;
                 for (AiItineraryPlan.PlanActivity pa : pd.activities()) {
@@ -271,9 +306,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (builtDays.size() > 1) {
             builtDays.parallelStream().forEach(day -> {
                 int dNum = day.getDayNumber() == null ? 1 : day.getDayNumber();
-                ensureActivityCoordinates(day, destination);
-                LocalTime minDayStart = userConstraints.earliestStartForDay(dNum, dayCount, null).orElse(null);
-                alignDayActivitiesForTravelTime(day, destination, candidates, candidateById, minDayStart);
+                String dayDest = day.destinationOr(destination);
+                ensureActivityCoordinates(day, dayDest);
+                LocalTime minDayStart = transfers.containsKey(dNum) ? transfers.get(dNum).end()
+                        : userConstraints.earliestStartForDay(dNum, dayCount, null).orElse(null);
+                alignDayActivitiesForTravelTime(day, dayDest, candidates, candidateById, minDayStart);
             });
         } else if (!builtDays.isEmpty()) {
             ItineraryDay day = builtDays.get(0);
@@ -282,7 +319,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             alignDayActivitiesForTravelTime(day, destination, candidates, candidateById, minDayStart);
         }
         builtDays.forEach(day -> capMealDurations(day, candidateById));
+        for (ItineraryDay day : builtDays) {
+            Transfer t = transfers.get((int) day.getDayNumber());
+            if (t != null) {
+                addTransferCard(day, t);
+            }
+        }
         applyOvernightLodgingContinuity(trip, userConstraints);
+        finishPlan(trip, specialCodes, userConstraints, candidateById);
+        // UC042 re-plans reuse the options ticked on the form
+        trip.setAiOptions(SpecialRequestCatalog.joinCodes(specialCodes));
 
         Trip saved = tripRepository.save(trip);
         permissionService.addOwner(saved.getId(), userId);
@@ -290,7 +336,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (aiCoinService != null && usedRealAi) {
             aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_GENERATE, saved.getId(),
                     "GEN:" + saved.getId() + ":" + System.nanoTime(),
-                    "Tạo lịch trình AI " + dayCount + " ngày tại " + destination);
+                    "Tạo lịch trình AI " + dayCount + " ngày tại " + tripDestination);
         }
 
         // Automatically run UC043 Check Itinerary Feasibility (GBR-01)
@@ -314,6 +360,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 .filter(d -> d.getDayNumber() != null && d.getDayNumber().intValue() == dayNumber)
                 .findFirst()
                 .orElseThrow(() -> new NoSuchElementException("Day " + dayNumber + " not found in trip " + tripId));
+        String dayDest = destOf(trip, targetDay);
 
         List<Activity> dayActs = new ArrayList<>(targetDay.getActivities());
         dayActs.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
@@ -367,7 +414,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 + (StringUtils.hasText(form.getNote()) ? " " + form.getNote() : "");
         int regenCandidateLimit = scope == RegenerateScope.ALL_DAY ? 12 : 10;
         List<CandidatePlace> rawCandidates = candidateService.retrieveCandidates(
-                trip.getDestination(),
+                dayDest,
                 query,
                 excludePlaceIds,
                 regenCandidateLimit,
@@ -377,20 +424,23 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
         }
         List<CandidatePlace> candidates = new ArrayList<>(PlanQualityGuard.cleanCandidates(
-                regenConstraints.filterCandidates(rawCandidates), trip.getDestination(), 1));
+                regenConstraints.filterCandidates(rawCandidates), dayDest, 1));
         boolean dayRequiresOvernight = dayHasOvernightStay(trip, dayNumber);
         if (dayRequiresOvernight && (scope == RegenerateScope.ALL_DAY || scope == RegenerateScope.EVENING)) {
-            appendLodgingCandidateIfNeeded(candidates, trip.getDestination(), dayNumber);
+            appendLodgingCandidateIfNeeded(candidates, dayDest, dayNumber);
         }
 
         String directive = regenConstraints.toPromptDirective(trip.getDays().size(), dayNumber);
+        List<String> regenCodes = storedCodes(trip);
+        String codeDirective = SpecialRequestCatalog.toPromptDirective(regenCodes);
         String regenRequest = buildRegenerateRequest(trip, dayNumber, scope, form.getNote(), lockedDescriptions,
                 dayRequiresOvernight)
-                + (directive.isEmpty() ? "" : "\n" + directive);
+                + (directive.isEmpty() ? "" : "\n" + directive)
+                + (StringUtils.hasText(codeDirective) ? "\n" + codeDirective : "");
         AiItineraryPlan plan;
         boolean usedRealAi = true;
         try {
-            plan = aiModelClient.generateItinerary(regenRequest, trip.getDestination(), 1, remainingBudget, pace,
+            plan = aiModelClient.generateItinerary(regenRequest, dayDest, 1, remainingBudget, pace,
                     candidates);
         } catch (AiServiceException e) {
             usedRealAi = false;
@@ -399,14 +449,19 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     tripId, dayNumber, scope, e.getMessage());
             try {
                 plan = AiPromptBuilder.buildGroundedFallbackPlan(
-                        regenRequest, trip.getDestination(), 1, remainingBudget, pace, candidates, excludePlaceIds);
-                mergeFallbackPlanPlacesIntoCandidates(plan, candidates, trip.getDestination());
+                        regenRequest, dayDest, 1, remainingBudget, pace, candidates, excludePlaceIds);
+                mergeFallbackPlanPlacesIntoCandidates(plan, candidates, dayDest);
             } catch (Exception fallbackEx) {
                 throw new AiRuleException("MSG78", MSG78_REGENERATE_FAILED);
             }
         }
         plan = regenConstraints.enforceOnPlan(plan, trip.getDays().size(), dayNumber, candidates);
-        plan = PlanQualityGuard.enforce(plan, candidates, trip.getDestination(), placeNamesOutsideDay(trip, dayNumber));
+        plan = PlanQualityGuard.enforce(plan, candidates, dayDest, List.of());
+        plan = SpecialRequestCatalog.enforceOnPlan(plan, regenCodes, candidates, dayDest);
+        plan = FixedSlotScheduleHelper.enforceFixedMealAndLodgingSlots(
+                plan, dayDest, trip.getDays().size(),
+                effectiveNightCount(trip, trip.getDays().size()), regenConstraints, dayNumber, scope.name(), candidates,
+                SpecialRequestCatalog.hasLongNoonRest(regenCodes), regenCodes);
 
         if (aiCoinService != null && usedRealAi) {
             aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_REGENERATE, tripId,
@@ -465,6 +520,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         } catch (Exception e) {
             json = "[]";
         }
+        rememberPreview(tripId, userId, json);
         return new RegeneratePreview(tripId, dayNumber, scope, form.getNote(), existingItems, filteredProposed, json);
     }
 
@@ -514,6 +570,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
         String query = (trip.getInterests() == null ? "" : trip.getInterests())
                 + (StringUtils.hasText(note) ? " " + note : "");
+        List<TripLegs.Leg> tripLegs = legsOf(trip);
+        if (tripLegs.size() > 1) {
+            return fullRegenerateByLegs(trip, userId, note, coinCost, orderedDays, numDays, tripLegs,
+                    lockedPlaceIds, lockedSummary, remainingBudget, fullRegenConstraints, pace, query);
+        }
         List<CandidatePlace> rawCandidates = candidateService.retrieveCandidates(
                 trip.getDestination(), query, lockedPlaceIds,
                 PlaceCandidateService.DEFAULT_CANDIDATE_COUNT, System.nanoTime());
@@ -550,6 +611,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (!directive.isEmpty()) {
             req.append("\n").append(directive);
         }
+        List<String> fullCodes = storedCodes(trip);
+        String fullCodeDirective = SpecialRequestCatalog.toPromptDirective(fullCodes);
+        if (StringUtils.hasText(fullCodeDirective)) {
+            req.append("\n").append(fullCodeDirective);
+        }
 
         AiItineraryPlan plan;
         boolean usedRealAi = true;
@@ -566,8 +632,89 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             mergeFallbackPlanPlacesIntoCandidates(plan, candidates, trip.getDestination());
         }
         plan = fullRegenConstraints.enforceOnPlan(plan, numDays, null, candidates);
-        plan = PlanQualityGuard.enforce(plan, candidates, trip.getDestination(), lockedPlaceNames(trip));
+        plan = PlanQualityGuard.enforce(plan, candidates, trip.getDestination(), List.of());
+        plan = SpecialRequestCatalog.enforceOnPlan(plan, fullCodes, candidates, trip.getDestination());
+        plan = FixedSlotScheduleHelper.enforceFixedMealAndLodgingSlots(
+                plan, trip.getDestination(), numDays, tripNights, fullRegenConstraints, null, "ALL_TRIP", candidates,
+                SpecialRequestCatalog.hasLongNoonRest(fullCodes), fullCodes);
+        return fullRegenTail(trip, userId, note, coinCost, orderedDays, numDays, plan, candidates, usedRealAi,
+                fullRegenConstraints);
+    }
 
+    /** UC042 whole trip on a two-destination trip: every leg is planned again in its own area. */
+    private RegeneratePreview fullRegenerateByLegs(Trip trip, Long userId, String note, int coinCost,
+                                                   List<ItineraryDay> orderedDays, int numDays,
+                                                   List<TripLegs.Leg> legs, Set<String> lockedPlaceIds,
+                                                   List<String> lockedSummary, long remainingBudget,
+                                                   UserPromptConstraints constraints, String pace, String query) {
+        List<String> codes = storedCodes(trip);
+        String codeDirective = SpecialRequestCatalog.toPromptDirective(codes);
+        int tripNights = effectiveNightCount(trip, numDays);
+        List<CandidatePlace> candidates = new ArrayList<>();
+        List<AiItineraryPlan.PlanDay> merged = new ArrayList<>();
+        boolean realAi = true;
+        String title = null;
+        for (int li = 0; li < legs.size(); li++) {
+            TripLegs.Leg leg = legs.get(li);
+            UserPromptConstraints legConstraints = constraints;
+            StringBuilder req = new StringBuilder("Tạo lại lịch trình ").append(leg.days()).append(" ngày tại ")
+                    .append(leg.destination()).append(" (chặng ").append(li + 1).append(" của chuyến ")
+                    .append(TripLegs.label(legs)).append("): chỉ chọn địa điểm ở ").append(leg.destination());
+            if (leg.nights() > 0) {
+                req.append(". Ngày 1 đến Ngày ").append(Math.min(leg.days(), leg.nights()))
+                        .append(" của chặng có đêm lưu trú, kết thúc ở khách sạn/nhà nghỉ");
+            }
+            if (li > 0) {
+                Transfer t = transferBetween(legs.get(li - 1).destination(), leg.destination());
+                legConstraints = startingFrom(constraints, leg.firstDay(), numDays, t.end());
+                req.append(". Sáng Ngày 1 của chặng di chuyển từ ").append(t.from()).append(", bắt đầu tham quan từ ")
+                        .append(t.end());
+            }
+            if (StringUtils.hasText(trip.getInterests())) {
+                req.append(", sở thích: ").append(trip.getInterests().trim());
+            }
+            List<String> lockedHere = lockedSummary.stream()
+                    .filter(s -> {
+                        for (int d = leg.firstDay(); d <= leg.lastDay(); d++) {
+                            if (s.startsWith("Ngày " + d + ":")) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    }).toList();
+            if (!lockedHere.isEmpty()) {
+                req.append(". Giữ nguyên và không trùng giờ với các điểm đã khóa: ").append(String.join("; ", lockedHere));
+            }
+            if (StringUtils.hasText(note)) {
+                req.append(". Yêu cầu thêm: ").append(note.trim());
+            }
+            String directive = legConstraints.toPromptDirective(leg.days(), null);
+            if (!directive.isEmpty()) {
+                req.append("\n").append(directive);
+            }
+            if (StringUtils.hasText(codeDirective)) {
+                req.append("\n").append(codeDirective);
+            }
+            long legBudget = Math.max(500_000L, remainingBudget * leg.days() / Math.max(1, numDays));
+            LegPlan lp = planLeg(leg, req.toString(),
+                    dest -> candidateService.retrieveCandidates(dest, query, lockedPlaceIds,
+                            PlaceCandidateService.DEFAULT_CANDIDATE_COUNT, System.nanoTime()),
+                    legConstraints, codes, numDays, tripNights, legBudget, pace);
+            realAi &= lp.realAi();
+            candidates.addAll(lp.candidates());
+            merged.addAll(lp.plan().days());
+            if (title == null) {
+                title = lp.plan().title();
+            }
+        }
+        AiItineraryPlan plan = new AiItineraryPlan(title, null, merged, null, List.of());
+        return fullRegenTail(trip, userId, note, coinCost, orderedDays, numDays, plan, candidates, realAi, constraints);
+    }
+
+    private RegeneratePreview fullRegenTail(Trip trip, Long userId, String note, int coinCost,
+                                            List<ItineraryDay> orderedDays, int numDays, AiItineraryPlan plan,
+                                            List<CandidatePlace> candidates, boolean usedRealAi,
+                                            UserPromptConstraints fullRegenConstraints) {
         if (aiCoinService != null && usedRealAi) {
             aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_REGENERATE, trip.getId(),
                     "REGEN_ALL:" + trip.getId() + ":" + System.nanoTime(),
@@ -621,6 +768,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         } catch (Exception e) {
             json = "[]";
         }
+        rememberPreview(trip.getId(), userId, json);
         return new RegeneratePreview(trip.getId(), 1, RegenerateScope.ALL_TRIP, note,
                 flatExisting, flatProposed, json, dayComparisons);
     }
@@ -629,6 +777,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     @Transactional
     public void applyRegenerate(Long tripId, Long userId, int dayNumber, RegenerateScope scope, String proposalJson) {
         Trip trip = editableTrip(tripId, userId);
+        requireRememberedPreview(tripId, userId, proposalJson);
 
         if (scope != null && scope.isFullTrip()) {
             List<AiItineraryPlan.PlanDay> proposedDays;
@@ -675,11 +824,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 for (Activity a : d.getActivities()) {
                     a.setSequence(seq++);
                 }
-                ensureActivityCoordinates(d, trip.getDestination());
-                alignDayActivitiesForTravelTime(d, trip.getDestination(), List.of(), Map.of());
+                ensureActivityCoordinates(d, destOf(trip, d));
+                alignDayActivitiesForTravelTime(d, destOf(trip, d), List.of(), Map.of());
                 assertDayHasNoOverlapOrInversion(d);
             }
             applyOvernightLodgingContinuity(trip);
+            finishPlan(trip, storedCodes(trip), UserPromptConstraints.NONE, Map.of());
             tripRepository.save(trip);
             feasibilityService.check(tripId, userId, FeasibilityTriggerType.AI_REGENERATE);
             return;
@@ -725,9 +875,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             a.setSequence(seq++);
         }
 
-        ensureActivityCoordinates(targetDay, trip.getDestination());
-        alignDayActivitiesForTravelTime(targetDay, trip.getDestination(), List.of(), Map.of());
+        ensureActivityCoordinates(targetDay, destOf(trip, targetDay));
+        alignDayActivitiesForTravelTime(targetDay, destOf(trip, targetDay), List.of(), Map.of());
         applyOvernightLodgingContinuity(trip);
+        finishPlan(trip, storedCodes(trip), UserPromptConstraints.NONE, Map.of());
         assertDayHasNoOverlapOrInversion(targetDay);
         tripRepository.save(trip);
         // UC042 Postcondition: Re-run UC043 Check Itinerary Feasibility
@@ -844,7 +995,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             if (StringUtils.hasText(chosen.suggestedAddress())) {
                 act.setAddress(chosen.suggestedAddress());
             }
-            LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(trip.getDestination());
+            LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destOf(trip, act.getDay()));
             Double lat = chosen.latitude();
             Double lng = chosen.longitude();
             if (lat != null && lng != null && destCenter != null
@@ -854,7 +1005,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
             if (lat == null || lng == null) {
                 LatLng fallback = com.vietmate.place.client.PlacesClient
-                        .fallbackCoordinateInDestination(trip.getDestination(), act.getPlaceName());
+                        .fallbackCoordinateInDestination(destOf(trip, act.getDay()), act.getPlaceName());
                 if (fallback != null) {
                     lat = fallback.latitude();
                     lng = fallback.longitude();
@@ -959,7 +1110,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             act.setSequence((short) 1);
             nextDay.addActivity(act);
             renumberDaySequences(nextDay);
-            alignDayActivitiesForTravelTime(nextDay, trip.getDestination(), List.of(), Map.of());
+            alignDayActivitiesForTravelTime(nextDay, destOf(trip, nextDay), List.of(), Map.of());
             applyOvernightLodgingContinuity(trip);
             assertDayHasNoOverlapOrInversion(currentDay);
             assertDayHasNoOverlapOrInversion(nextDay);
@@ -1040,13 +1191,13 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                         ? new LatLng(target.getLatitude().doubleValue(), target.getLongitude().doubleValue())
                         : null);
 
-        LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(trip.getDestination());
+        LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destOf(trip, target.getDay()));
         if (searchNear != null && destCenter != null && searchNear.haversineKm(destCenter) > 70.0) {
             searchNear = destCenter;
         }
 
         List<CandidatePlace> nearby = candidateService.findNearbyAlternatives(
-                trip.getDestination(),
+                destOf(trip, target.getDay()),
                 target.getPlaceName(),
                 placeType,
                 searchNear,
@@ -1063,7 +1214,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (aiModelClient.isConfigured()) {
             try {
                 ranked = aiModelClient.rankAlternatives(
-                        trip.getDestination(), target.getPlaceName(), issueDesc, nearby, maxCount);
+                        destOf(trip, target.getDay()), target.getPlaceName(), issueDesc, nearby, maxCount);
             } catch (AiServiceException e) {
                 log.warn("AI rankAlternatives failed for '{}': {}", target.getPlaceName(), e.getMessage());
                 if (nearby.isEmpty()) {
@@ -1098,7 +1249,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                         ? cp.ticketPrice().multiply(
                                 BigDecimal.valueOf(Math.max(1, trip.getPartySize() == null ? 1 : trip.getPartySize())))
                         : target.getEstimatedCost();
-                String reason = "Cùng loại (" + cp.typeLabel() + ") tại " + trip.getDestination()
+                String reason = "Cùng loại (" + cp.typeLabel() + ") tại " + destOf(trip, target.getDay())
                         + (cp.openHours() != null ? ", mở cửa " + cp.openHours() : ", thuận tiện di chuyển");
                 out.add(toFixSuggestion(target, dayNum, issueRule, cp, prevLoc, cost, reason, idx++));
             }
@@ -1490,8 +1641,27 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 continue;
             }
             CandidatePlace cp = a.getPlaceId() == null ? null : candidateById.get(a.getPlaceId());
-            boolean meal = (cp != null && cp.isRestaurant()) || FeasibilityServiceImpl.isMealActivity(a, null);
-            LocalTime cap = a.getStartTime().plusMinutes(PlanQualityGuard.MEAL_MAX_MINUTES);
+            // Cap cafe sightseeing stops to 45 minutes so a coffee shop never consumes a whole morning session
+            if (!FinalPlanValidator.isCard(a)
+                    && PlanQualityGuard.looksLikeCafe(cp, a.getPlaceName(), cp == null ? null : cp.placeTypeCode())) {
+                LocalTime cafeCap = a.getStartTime().plusMinutes(PlanQualityGuard.CAFE_MAX_MINUTES);
+                if (a.getEndTime().isAfter(cafeCap) && cafeCap.isAfter(a.getStartTime())) {
+                    a.setEndTime(cafeCap);
+                }
+                continue;
+            }
+            // a known sight is never a meal, even when its note says "ăn trưa ngay trong khu" (Tràng An was cut
+            // from a whole day to 60 minutes by the word "ăn trưa")
+            boolean knownSight = (cp != null && !cp.isRestaurant())
+                    || SightTiming.isFullDay(cp == null ? null : cp.placeTypeCode(), a.getPlaceName());
+            boolean meal = !knownSight
+                    && ((cp != null && cp.isRestaurant()) || FeasibilityServiceImpl.isMealActivity(a, null));
+            // Preserve 12:00 – 14:00 (120 minutes) when long_noon_rest created "Ăn trưa & nghỉ ngơi..."
+            boolean isLongNoonRestCard = FixedSlotScheduleHelper.PENDING_MEAL_LUNCH.equals(a.getPlaceId())
+                    && ((a.getPlaceName() != null && a.getPlaceName().contains("nghỉ ngơi"))
+                            || (a.getReason() != null && a.getReason().contains("nghỉ trưa dài")));
+            int maxMealMinutes = isLongNoonRestCard ? 120 : PlanQualityGuard.MEAL_MAX_MINUTES;
+            LocalTime cap = a.getStartTime().plusMinutes(maxMealMinutes);
             if (meal && a.getEndTime().isAfter(cap) && cap.isAfter(a.getStartTime())) {
                 a.setEndTime(cap);
             }
@@ -1549,7 +1719,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
         Set<String> seenIds = new HashSet<>();
         for (CandidatePlace cp : candidates) {
-            if (cp == null || !StringUtils.hasText(cp.placeId()) || !seenIds.add(cp.placeId())) {
+            if (cp == null || !StringUtils.hasText(cp.placeId())
+                    || FixedSlotScheduleHelper.isPendingPlaceId(cp.placeId())
+                    || !seenIds.add(cp.placeId())) {
                 continue;
             }
             try {
@@ -1597,7 +1769,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         Activity a = new Activity();
         a.setSequence(sequence);
         a.setPlaceId(pa.placeId());
-        a.setActivityType(StringUtils.hasText(pa.placeId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
+        a.setActivityType(activityTypeOf(pa.placeId()));
         String name = cp != null ? cp.name() : (StringUtils.hasText(pa.placeName()) ? pa.placeName() : "Địa điểm");
         a.setPlaceName(limit(name.trim(), 200));
         String addr = StringUtils.hasText(pa.address()) ? pa.address() : (cp != null ? cp.address() : null);
@@ -1617,6 +1789,438 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         a.setReason(limit(pa.reason(), 500));
         a.setLocked(false);
         return a;
+    }
+
+    /**
+     * Last step of every AI plan (create, re-plan, apply): the final rule check of each day
+     * ({@link FinalPlanValidator}) and then the estimated price ranges of the meal / overnight cards.
+     */
+    void finishPlan(Trip trip, java.util.Collection<String> codes, UserPromptConstraints constraints,
+                    Map<String, CandidatePlace> candidateById) {
+        UserPromptConstraints eff = constraints == null ? UserPromptConstraints.NONE : constraints;
+        java.util.Collection<String> c = codes == null ? List.of() : codes;
+        applySpecialRequestPostRules(trip, c, candidateById);
+        int total = trip.getDays().size();
+        boolean lateNight = c.contains(SpecialRequestCatalog.LATE_NIGHT);
+        for (ItineraryDay d : trip.getDays()) {
+            int n = d.getDayNumber() == null ? 1 : d.getDayNumber();
+            LocalTime limit = eff.latestEndForDay(n, total, null)
+                    .orElse(lateNight ? SightTiming.LATE_NIGHT_END : SightTiming.DAY_END);
+            for (String note : FinalPlanValidator.validateDay(d, limit, a -> factsOf(a, candidateById))) {
+                log.info("Trip {} day {}: {}", trip.getId(), n, note);
+            }
+        }
+        applyCardCosts(trip, c);
+    }
+
+    /**
+     * Enforces post-schedule rules for the 6 special-request codes (A5):
+     * {@code late_night} (>= 8h rest, next day starts >= 09:30),
+     * {@code avoid_noon_sun} (indoor or shifted outside 11:00 – 15:00),
+     * {@code sunrise_sunset} (scenic stop aligned/annotated for sunrise or sunset),
+     * {@code checkout} (final day 12:00 check-out reminder),
+     * and {@code dress_code} (modest attire note on spiritual stops).
+     */
+    private void applySpecialRequestPostRules(
+            Trip trip,
+            java.util.Collection<String> codes,
+            Map<String, CandidatePlace> candidateById) {
+        if (trip == null || trip.getDays().isEmpty() || codes == null || codes.isEmpty()) {
+            return;
+        }
+        Set<String> set = new HashSet<>(SpecialRequestCatalog.normalizeLenient(codes));
+        if (set.isEmpty()) {
+            return;
+        }
+        List<ItineraryDay> orderedDays = new ArrayList<>(trip.getDays());
+        orderedDays.sort(Comparator.comparingInt(d -> d.getDayNumber() == null ? 1 : d.getDayNumber()));
+        int totalDays = orderedDays.size();
+        int nights = effectiveNightCount(trip, totalDays);
+
+        // 1. late_night: Day d+1 must be at least 8 hours after Day d ended, starting no earlier than 09:30
+        if (set.contains(SpecialRequestCatalog.LATE_NIGHT) && totalDays >= 2) {
+            for (int i = 1; i < totalDays; i++) {
+                ItineraryDay prevDay = orderedDays.get(i - 1);
+                ItineraryDay currDay = orderedDays.get(i);
+                LocalTime prevEnd = prevDay.getActivities().stream()
+                        .map(Activity::getEndTime)
+                        .filter(java.util.Objects::nonNull)
+                        .max(LocalTime::compareTo)
+                        .orElse(LocalTime.of(22, 0));
+                int prevEndMin = prevEnd.getHour() * 60 + prevEnd.getMinute();
+                int reqStartMin = Math.max(9 * 60 + 30, (prevEndMin + 8 * 60) - 24 * 60);
+                LocalTime minNextStart = LocalTime.of(reqStartMin / 60, reqStartMin % 60);
+
+                boolean hasEarlyLockedTransfer = currDay.getActivities().stream()
+                        .anyMatch(a -> a.isLocked() && TripLegs.isTransferCard(a.getPlaceName()));
+                if (hasEarlyLockedTransfer) {
+                    continue;
+                }
+                List<Activity> acts = sortedActivities(currDay);
+                for (Activity a : acts) {
+                    if (a.isLocked() || a.getStartTime() == null) {
+                        continue;
+                    }
+                    // Drop early 07:30 breakfast or early hotel departure before 09:30 so guests sleep in
+                    if (FixedSlotScheduleHelper.PENDING_MEAL_BREAKFAST.equals(a.getPlaceId())
+                            || ("BREAKFAST".equals(slotKindOfCard(a)) && a.getStartTime().isBefore(minNextStart))
+                            || (FeasibilityServiceImpl.isRestActivity(a, null) && a.getStartTime().isBefore(minNextStart))) {
+                        currDay.getActivities().remove(a);
+                    }
+                }
+                List<Activity> remaining = sortedActivities(currDay);
+                int cursorMin = reqStartMin;
+                for (Activity a : remaining) {
+                    if (a.isLocked() || a.getStartTime() == null || a.getEndTime() == null) {
+                        if (a.getEndTime() != null) {
+                            cursorMin = Math.max(cursorMin, a.getEndTime().getHour() * 60 + a.getEndTime().getMinute() + 15);
+                        }
+                        continue;
+                    }
+                    int st = a.getStartTime().getHour() * 60 + a.getStartTime().getMinute();
+                    int et = a.getEndTime().getHour() * 60 + a.getEndTime().getMinute();
+                    if (st >= 12 * 60) {
+                        break;
+                    }
+                    int dur = Math.max(40, et - st);
+                    if (st < cursorMin) {
+                        int newSt = cursorMin;
+                        if (newSt >= 11 * 60 + 25) {
+                            // Second morning sight no longer fits before 12:00 lunch
+                            if (!FinalPlanValidator.isCard(a)) {
+                                currDay.getActivities().remove(a);
+                            }
+                            continue;
+                        }
+                        int newEt = Math.min(11 * 60 + 50, newSt + dur);
+                        a.setStartTime(LocalTime.of(newSt / 60, newSt % 60));
+                        a.setEndTime(LocalTime.of(newEt / 60, newEt % 60));
+                        cursorMin = newEt + 15;
+                    } else {
+                        cursorMin = et + 15;
+                    }
+                }
+                renumberDaySequences(currDay);
+            }
+        }
+
+        // Collect all used place IDs across trip for safe replacements
+        Set<String> usedIds = collectUsedPlaceIds(trip);
+
+        // 2. avoid_noon_sun: between 11:00 and 15:00, swap outdoor sights with indoor sights or shift to >= 15:00
+        if (set.contains(SpecialRequestCatalog.AVOID_NOON_SUN)) {
+            for (ItineraryDay day : orderedDays) {
+                String dayDest = destOf(trip, day);
+                List<Activity> acts = sortedActivities(day);
+                for (Activity a : acts) {
+                    if (!isRegularSight(a) || a.isLocked() || a.getStartTime() == null || a.getEndTime() == null
+                            || SightTiming.isFullDay(null, a.getPlaceName())) {
+                        continue;
+                    }
+                    boolean inNoonSun = a.getStartTime().isBefore(LocalTime.of(14, 45))
+                            && a.getEndTime().isAfter(LocalTime.of(11, 30));
+                    if (!inNoonSun || isIndoorActivity(a, candidateById)) {
+                        continue;
+                    }
+                    // 2a. Try swapping places with an indoor sight outside 11:00 - 15:00 in the same day
+                    Activity indoorOutsideNoon = acts.stream()
+                            .filter(other -> other != a && isRegularSight(other) && !other.isLocked()
+                                    && other.getStartTime() != null && other.getEndTime() != null
+                                    && !(other.getStartTime().isBefore(LocalTime.of(14, 45))
+                                            && other.getEndTime().isAfter(LocalTime.of(11, 30)))
+                                    && isIndoorActivity(other, candidateById))
+                            .findFirst()
+                            .orElse(null);
+                    if (indoorOutsideNoon != null) {
+                        swapActivityPlaces(a, indoorOutsideNoon);
+                        appendActivityReason(a, "Chuyển điểm trong nhà vào khung 11:00 – 15:00 để tránh nắng gắt.");
+                        continue;
+                    }
+                    // 2b. Try replacing with an unused indoor candidate in the same destination
+                    CandidatePlace indoorCand = candidateById == null ? null : candidateById.values().stream()
+                            .filter(c -> !c.isRestaurant() && !c.isLodging() && !usedIds.contains(c.placeId()))
+                            .filter(c -> !PlanQualityGuard.isAdministrativeName(c.name(), dayDest))
+                            .filter(c -> com.vietmate.ai.service.PlaceMetadataExtractor.fromCandidate(c).hasAttribute("indoor"))
+                            .findFirst()
+                            .orElse(null);
+                    if (indoorCand != null) {
+                        a.setPlaceId(indoorCand.placeId());
+                        a.setPlaceName(limit(indoorCand.name(), 200));
+                        a.setAddress(limit(indoorCand.address(), 300));
+                        if (indoorCand.latitude() != null && indoorCand.longitude() != null) {
+                            a.setLatitude(BigDecimal.valueOf(indoorCand.latitude()).setScale(7, RoundingMode.HALF_UP));
+                            a.setLongitude(BigDecimal.valueOf(indoorCand.longitude()).setScale(7, RoundingMode.HALF_UP));
+                        }
+                        a.setEstimatedCost(indoorCand.ticketPrice() != null ? indoorCand.ticketPrice() : BigDecimal.ZERO);
+                        a.setReason("Chọn điểm tham quan trong nhà khung 11:00 – 15:00 để tránh nắng gắt.");
+                        usedIds.add(indoorCand.placeId());
+                        continue;
+                    }
+                    // 2c. If starting in early afternoon (13:00 - 14:45) and 15:00 - 18:00 is free, shift to 15:00
+                    if (!a.getStartTime().isBefore(LocalTime.of(13, 0))) {
+                        boolean hasLaterAfternoonSight = acts.stream()
+                                .anyMatch(other -> other != a && isRegularSight(other)
+                                        && other.getStartTime() != null
+                                        && !other.getStartTime().isBefore(a.getEndTime())
+                                        && other.getStartTime().isBefore(LocalTime.of(18, 15)));
+                        if (!hasLaterAfternoonSight) {
+                            long dur = Math.min(150, Math.max(45, Duration.between(a.getStartTime(), a.getEndTime()).toMinutes()));
+                            a.setStartTime(LocalTime.of(15, 0));
+                            a.setEndTime(LocalTime.of(15, 0).plusMinutes(Math.min(dur, 180)));
+                            appendActivityReason(a, "Lùi sang sau 15:00 để tránh nắng gắt buổi trưa.");
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. sunrise_sunset: ensure scenic stop is annotated & aligned to sunset (16:30 – 18:00) or sunrise when free
+        if (set.contains(SpecialRequestCatalog.SUNRISE_SUNSET)) {
+            Activity bestScenic = null;
+            ItineraryDay bestDay = null;
+            for (ItineraryDay day : orderedDays) {
+                for (Activity a : sortedActivities(day)) {
+                    if (isRegularSight(a) && isScenicActivity(a, candidateById)) {
+                        bestScenic = a;
+                        bestDay = day;
+                        if (a.getStartTime() != null && !a.getStartTime().isBefore(LocalTime.of(15, 0))
+                                && a.getStartTime().isBefore(LocalTime.of(18, 0))) {
+                            break;
+                        }
+                    }
+                }
+            }
+            if (bestScenic != null && bestDay != null) {
+                appendActivityReason(bestScenic, SpecialRequestCatalog.SUNRISE_SUNSET_NOTE);
+                if (!bestScenic.isLocked() && bestScenic.getStartTime() != null && bestScenic.getEndTime() != null
+                        && !bestScenic.getStartTime().isBefore(LocalTime.of(13, 0))
+                        && bestScenic.getEndTime().isBefore(LocalTime.of(16, 45))) {
+                    Activity target = bestScenic;
+                    boolean freeSunsetSlot = bestDay.getActivities().stream()
+                            .noneMatch(o -> o != target && o.getStartTime() != null && o.getEndTime() != null
+                                    && o.getStartTime().isBefore(LocalTime.of(18, 0))
+                                    && o.getEndTime().isAfter(LocalTime.of(16, 30)));
+                    if (freeSunsetSlot) {
+                        bestScenic.setStartTime(LocalTime.of(16, 30));
+                        bestScenic.setEndTime(LocalTime.of(18, 0));
+                        renumberDaySequences(bestDay);
+                    }
+                }
+            }
+        }
+
+        // 4. checkout: on the final day (when nights > 0), add 12:00 check-out reminder
+        if (set.contains(SpecialRequestCatalog.CHECKOUT) && nights > 0 && !orderedDays.isEmpty()) {
+            ItineraryDay finalDay = orderedDays.get(totalDays - 1);
+            String curNote = finalDay.getNote() == null ? "" : finalDay.getNote().trim();
+            if (!curNote.contains("12:00")) {
+                finalDay.setNote(limit(curNote.isEmpty()
+                        ? SpecialRequestCatalog.CHECKOUT_NOTE
+                        : curNote + " • Trả phòng trước 12:00", 500));
+            }
+            List<Activity> finalActs = sortedActivities(finalDay);
+            Activity reminderTarget = finalActs.stream()
+                    .filter(a -> "LUNCH".equals(slotKindOfCard(a)))
+                    .findFirst()
+                    .orElseGet(() -> finalActs.stream()
+                            .filter(a -> a.getStartTime() != null && !a.getStartTime().isAfter(LocalTime.of(12, 30)))
+                            .reduce((first, second) -> second)
+                            .orElse(finalActs.isEmpty() ? null : finalActs.get(0)));
+            if (reminderTarget != null) {
+                appendActivityReason(reminderTarget, SpecialRequestCatalog.CHECKOUT_NOTE);
+            }
+        }
+
+        // 5. dress_code: remind modest attire on every spiritual/religious stop
+        if (set.contains(SpecialRequestCatalog.DRESS_CODE)) {
+            for (ItineraryDay day : orderedDays) {
+                for (Activity a : day.getActivities()) {
+                    if (!FinalPlanValidator.isCard(a) && isSpiritualActivity(a, candidateById)) {
+                        appendActivityReason(a, SpecialRequestCatalog.DRESS_CODE_NOTE);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean isRegularSight(Activity a) {
+        return a != null
+                && !FinalPlanValidator.isCard(a)
+                && !TripLegs.isTransferCard(a.getPlaceName())
+                && !(a.getPlaceName() != null && a.getPlaceName().startsWith("Khởi hành từ "))
+                && !FeasibilityServiceImpl.isRestActivity(a, null);
+    }
+
+    private boolean isIndoorActivity(Activity a, Map<String, CandidatePlace> candidateById) {
+        CandidatePlace cp = (a.getPlaceId() != null && candidateById != null) ? candidateById.get(a.getPlaceId()) : null;
+        String type = cp != null ? cp.placeTypeCode() : factsOf(a, candidateById).placeType();
+        return com.vietmate.ai.service.PlaceMetadataExtractor
+                .fromNameAndType(a.getPlaceName(), type, a.getAddress())
+                .hasAttribute("indoor");
+    }
+
+    private boolean isScenicActivity(Activity a, Map<String, CandidatePlace> candidateById) {
+        CandidatePlace cp = (a.getPlaceId() != null && candidateById != null) ? candidateById.get(a.getPlaceId()) : null;
+        String type = cp != null ? cp.placeTypeCode() : factsOf(a, candidateById).placeType();
+        return com.vietmate.ai.service.PlaceMetadataExtractor
+                .fromNameAndType(a.getPlaceName(), type, a.getAddress())
+                .hasAttribute("scenic_photo");
+    }
+
+    private boolean isSpiritualActivity(Activity a, Map<String, CandidatePlace> candidateById) {
+        CandidatePlace cp = (a.getPlaceId() != null && candidateById != null) ? candidateById.get(a.getPlaceId()) : null;
+        String type = cp != null ? cp.placeTypeCode() : factsOf(a, candidateById).placeType();
+        return SpecialRequestCatalog.isSpiritualPlace(type, a.getPlaceName());
+    }
+
+    private static void swapActivityPlaces(Activity a, Activity b) {
+        String pId = a.getPlaceId();
+        String pName = a.getPlaceName();
+        String addr = a.getAddress();
+        BigDecimal lat = a.getLatitude();
+        BigDecimal lng = a.getLongitude();
+        BigDecimal cost = a.getEstimatedCost();
+        String reason = a.getReason();
+
+        a.setPlaceId(b.getPlaceId());
+        a.setPlaceName(b.getPlaceName());
+        a.setAddress(b.getAddress());
+        a.setLatitude(b.getLatitude());
+        a.setLongitude(b.getLongitude());
+        a.setEstimatedCost(b.getEstimatedCost());
+        a.setReason(b.getReason());
+
+        b.setPlaceId(pId);
+        b.setPlaceName(pName);
+        b.setAddress(addr);
+        b.setLatitude(lat);
+        b.setLongitude(lng);
+        b.setEstimatedCost(cost);
+        b.setReason(reason);
+    }
+
+    private static void appendActivityReason(Activity a, String note) {
+        String cur = a.getReason() == null ? "" : a.getReason().trim();
+        if (cur.contains(note)) {
+            return;
+        }
+        String merged = cur.isEmpty() ? note : (cur.endsWith(".") ? cur + " " + note : cur + ". " + note);
+        a.setReason(limit(merged, 500));
+    }
+
+    /** Last AI proposal shown to each owner (UC042): "Áp dụng" accepts only this exact proposal (BR-04). */
+    private final Map<String, String> previews = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Keeps the proposal just shown (public for the unit tests of apply). */
+    public void rememberPreview(Long tripId, Long userId, String json) {
+        previews.put(tripId + ":" + userId, json == null ? "" : json.trim());
+    }
+
+    /**
+     * The proposal sent back by the page must be the one this server produced, so no place outside the
+     * candidate list can be saved by editing the form. A server restart drops the proposal: re-plan again.
+     */
+    void requireRememberedPreview(Long tripId, Long userId, String proposalJson) {
+        String expected = previews.get(tripId + ":" + userId);
+        if (expected == null || proposalJson == null || !expected.equals(proposalJson.trim())) {
+            throw new AiRuleException("Phương án này đã cũ hoặc không còn hợp lệ. Vui lòng tạo phương án mới rồi áp dụng.");
+        }
+        previews.remove(tripId + ":" + userId);
+    }
+
+    /** Options ticked on the AI form when the trip was created (trips.ai_options), reused by UC042. */
+    static List<String> storedCodes(Trip trip) {
+        return SpecialRequestCatalog.splitCodes(trip.getAiOptions());
+    }
+
+    private FinalPlanValidator.PlaceFacts factsOf(Activity a, Map<String, CandidatePlace> candidateById) {
+        if (!StringUtils.hasText(a.getPlaceId())) {
+            return new FinalPlanValidator.PlaceFacts(null, null);
+        }
+        CandidatePlace cp = candidateById == null ? null : candidateById.get(a.getPlaceId());
+        if (cp != null) {
+            return new FinalPlanValidator.PlaceFacts(cp.placeTypeCode(), cp.openHours());
+        }
+        try {
+            return placeRepository.findByGooglePlaceId(a.getPlaceId())
+                    .map(p -> new FinalPlanValidator.PlaceFacts(p.getPlaceType(), p.getOpeningHours()))
+                    .orElse(new FinalPlanValidator.PlaceFacts(null, null));
+        } catch (RuntimeException e) {
+            return new FinalPlanValidator.PlaceFacts(null, null);
+        }
+    }
+
+    /**
+     * Estimated price of each meal / overnight card from the budget per person (TripCostEstimator: tickets
+     * first, then 40 % lodging, 45 % meals, 15 % reserve). A card the owner priced himself keeps its price.
+     */
+    void applyCardCosts(Trip trip, java.util.Collection<String> codes) {
+        if (costEstimator == null || trip.getDays().isEmpty()) {
+            return;
+        }
+        int party = trip.getPartySize() == null ? 1 : Math.max(1, trip.getPartySize().intValue());
+        int days = trip.getDays().size();
+        int nights = trip.getNightCount() != null ? trip.getNightCount() : Math.max(0, days - 1);
+        long budgetPerPerson = trip.getBudgetMax() != null ? trip.getBudgetMax().longValue()
+                : (trip.getBudget() != null ? trip.getBudget().longValue() / party : 0L);
+        long tickets = 0L;
+        Set<Integer> noBreakfast = new HashSet<>();
+        for (ItineraryDay d : trip.getDays()) {
+            boolean breakfast = false;
+            for (Activity a : d.getActivities()) {
+                if (FinalPlanValidator.isCard(a)) {
+                    breakfast |= "BREAKFAST".equals(slotKindOfCard(a));
+                } else if (a.getEstimatedCost() != null) {
+                    tickets += a.getEstimatedCost().longValue();
+                }
+            }
+            if (!breakfast) {
+                noBreakfast.add(d.getDayNumber() == null ? 1 : d.getDayNumber().intValue());
+            }
+        }
+        var plan = costEstimator.estimate(new com.vietmate.itinerary.service.TripCostEstimator.CostRequest(
+                budgetPerPerson, days, nights, party, tickets / party, noBreakfast,
+                codes != null && codes.contains(SpecialRequestCatalog.EXTRA_RESERVE), Set.of()));
+        for (ItineraryDay d : trip.getDays()) {
+            int n = d.getDayNumber() == null ? 1 : d.getDayNumber();
+            var dc = plan.days().stream().filter(x -> x.dayNumber() == n).findFirst().orElse(null);
+            if (dc == null) {
+                continue;
+            }
+            for (Activity a : d.getActivities()) {
+                if (!FinalPlanValidator.isCard(a) || a.isLocked()) {
+                    continue;
+                }
+                boolean priced = a.getEstimatedCost() != null && a.getEstimatedCost().signum() > 0;
+                if (priced && !FinalPlanValidator.isGenericCard(a)) {
+                    continue;   // a chosen place or a price set by the owner stays as it is
+                }
+                String kind = slotKindOfCard(a);
+                Long mid;
+                switch (kind == null ? "" : kind) {
+                    case "BREAKFAST" -> mid = dc.breakfast() != null ? dc.breakfast() : Long.valueOf(dc.lunch() / 2);
+                    case "LUNCH" -> mid = Long.valueOf(dc.lunch());
+                    case "LODGING" -> mid = plan.stayPerNight() > 0 ? Long.valueOf(plan.stayPerNight()) : null;
+                    default -> mid = Long.valueOf(dc.dinner());
+                }
+                if (mid == null || mid <= 0) {
+                    continue;
+                }
+                a.setEstimatedCost(BigDecimal.valueOf(plan.groupCost(mid)));
+                a.setDetails(limit(com.vietmate.itinerary.service.TripCostEstimator.CostPlan.rangeText(mid), 500));
+            }
+        }
+    }
+
+    /** Meal / overnight cards are MEAL / STAY (generic until a place is chosen); others PLACE or CUSTOM. */
+    static ActivityType activityTypeOf(String placeId) {
+        if (placeId != null && placeId.startsWith("PENDING_MEAL_")) {
+            return ActivityType.MEAL;
+        }
+        if (FixedSlotScheduleHelper.PENDING_LODGING.equals(placeId)) {
+            return ActivityType.STAY;
+        }
+        return StringUtils.hasText(placeId) ? ActivityType.PLACE : ActivityType.CUSTOM;
     }
 
     private static boolean overlapsAnyLocked(LocalTime start, LocalTime end, List<Activity> locked) {
@@ -1644,15 +2248,239 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
     }
 
+    // ------------------------------------------------------------------ UC041 legs (two destinations / nearby day)
+
+    /** Area of a day: its own destination on a two-destination trip, else the trip destination. */
+    static String destOf(Trip trip, ItineraryDay day) {
+        return day == null ? trip.getDestination() : day.destinationOr(trip.getDestination());
+    }
+
+    static String destOf(Trip trip, int dayNumber) {
+        for (ItineraryDay d : trip.getDays()) {
+            if (d.getDayNumber() != null && d.getDayNumber() == dayNumber) {
+                return destOf(trip, d);
+            }
+        }
+        return trip.getDestination();
+    }
+
+    /** Morning drive to the next destination of a two-destination trip. */
+    record Transfer(String from, String to, LocalTime start, LocalTime end, int minutes) {
+    }
+
+    /** Plan of one leg, with the trip's day numbers. */
+    record LegPlan(AiItineraryPlan plan, List<CandidatePlace> candidates, boolean realAi) {
+    }
+
+    static final LocalTime TRANSFER_START = LocalTime.of(7, 30);
+
+    /** Drive between the centres of two destinations (route service, else the estimate); departs at 07:30. */
+    Transfer transferBetween(String from, String to) {
+        LatLng a = PlacesClient.knownDestinationCenter(from);
+        LatLng b = PlacesClient.knownDestinationCenter(to);
+        int minutes = 120;
+        if (a != null && b != null) {
+            Activity x = new Activity();
+            x.setLatitude(BigDecimal.valueOf(a.latitude()));
+            x.setLongitude(BigDecimal.valueOf(a.longitude()));
+            Activity y = new Activity();
+            y.setLatitude(BigDecimal.valueOf(b.latitude()));
+            y.setLongitude(BigDecimal.valueOf(b.longitude()));
+            minutes = computeDisplayedTravelMinutes(x, y);
+        }
+        // rounded up to 15 minutes, between 30 minutes and 5 hours
+        minutes = Math.max(30, Math.min(300, (minutes + 14) / 15 * 15));
+        return new Transfer(from, to, TRANSFER_START, TRANSFER_START.plusMinutes(minutes), minutes);
+    }
+
+    /** Constraints of a later leg: its first day starts after the transfer (or later if the user asked so). */
+    static UserPromptConstraints startingFrom(UserPromptConstraints base, int firstDay, int totalDays,
+                                              LocalTime arrival) {
+        LocalTime asked = base.earliestStartForDay(firstDay, totalDays, null).orElse(null);
+        LocalTime start = asked != null && asked.isAfter(arrival) ? asked : arrival;
+        return new UserPromptConstraints(start, false, firstDay, base.latestEnd(), base.applyEndToAllDays(),
+                base.endSpecificDay(), base.excludedKeywords(), base.inferredStyle());
+    }
+
+    static TripLegs.Leg legOf(List<TripLegs.Leg> legs, int dayNumber) {
+        for (TripLegs.Leg l : legs) {
+            if (dayNumber >= l.firstDay() && dayNumber <= l.lastDay()) {
+                return l;
+            }
+        }
+        return legs.get(legs.size() - 1);
+    }
+
+    /** Legs of a saved trip: consecutive days with the same area. */
+    static List<TripLegs.Leg> legsOf(Trip trip) {
+        List<ItineraryDay> days = new ArrayList<>(trip.getDays());
+        days.sort(Comparator.comparingInt(d -> d.getDayNumber() == null ? 1 : d.getDayNumber()));
+        int nights = trip.getNightCount() == null ? Math.max(0, days.size() - 1) : trip.getNightCount();
+        List<TripLegs.Leg> legs = new ArrayList<>();
+        String dest = null;
+        int first = 1;
+        for (int i = 0; i < days.size(); i++) {
+            String d = days.get(i).destinationOr(trip.getDestination());
+            if (dest != null && !dest.equals(d)) {
+                legs.add(new TripLegs.Leg(dest, first, i, Math.max(0, Math.min(nights, i) - (first - 1))));
+                first = i + 1;
+            }
+            dest = d;
+        }
+        if (dest != null) {
+            legs.add(new TripLegs.Leg(dest, first, days.size(),
+                    Math.max(0, Math.min(nights, days.size()) - (first - 1))));
+        }
+        return legs;
+    }
+
+    /** Puts the drive card in front of the first day of a later leg (breakfast moves before it). */
+    static void addTransferCard(ItineraryDay day, Transfer t) {
+        for (Activity a : day.getActivities()) {
+            if (a.getStartTime() != null && a.getStartTime().isBefore(t.end())
+                    && a.getActivityType() == ActivityType.MEAL) {
+                a.setStartTime(t.start().minusMinutes(45));
+                a.setEndTime(t.start());
+            }
+        }
+        Activity card = new Activity();
+        card.setActivityType(ActivityType.CUSTOM);
+        card.setPlaceName(limit(TripLegs.transferCardName(t.from(), t.to()), 200));
+        card.setStartTime(t.start());
+        card.setEndTime(t.end());
+        card.setEstimatedCost(BigDecimal.ZERO);
+        int h = t.minutes() / 60;
+        int m = t.minutes() % 60;
+        card.setReason(limit("Đi từ " + t.from() + " sang " + t.to() + ", khoảng " + (h > 0 ? h + " giờ " : "")
+                + (m > 0 ? m + " phút" : "").trim() + " đường bộ. Chi phí đi lại chưa tính trong giá dự kiến.", 500));
+        card.setSequence((short) 0);
+        // locked: re-planning a day or the whole trip keeps the drive (the owner can unlock it)
+        card.setLocked(true);
+        day.addActivity(card);
+        renumberDaySequences(day);
+    }
+
+    private List<CandidatePlace> retrieveForCreate(String dest, ItineraryForm form, List<String> specialCodes,
+                                                   String extraPrompt, int legDays) {
+        return specialCodes.isEmpty()
+                ? candidateService.retrieveCandidates(
+                        dest,
+                        (form.getInterests() == null ? "" : form.getInterests()) + " "
+                                + (extraPrompt == null ? "" : extraPrompt),
+                        Set.of(),
+                        PlaceCandidateService.DEFAULT_CANDIDATE_COUNT,
+                        dest.hashCode() ^ legDays)
+                : candidateService.retrieveCandidates(
+                        dest, legDays, form.getInterests(), specialCodes, extraPrompt, Set.of(),
+                        PlaceCandidateService.DEFAULT_CANDIDATE_COUNT, dest.hashCode() ^ legDays);
+    }
+
+    /**
+     * Candidates, AI (or the grounded fallback planner) and the fixed meal / overnight slots for one leg.
+     * Days are renumbered to the trip's day numbers before the post-processing, so day rules
+     * (start times, nights) use the whole trip.
+     */
+    LegPlan planLeg(TripLegs.Leg leg, String requestText,
+                    java.util.function.Function<String, List<CandidatePlace>> retriever,
+                    UserPromptConstraints constraints, List<String> codes, int totalDays, int totalNights,
+                    long budgetVnd, String pace) {
+        String dest = leg.destination();
+        List<CandidatePlace> raw = retriever.apply(dest);
+        if (raw == null || raw.isEmpty()) {
+            throw new AiRuleException("MSG01",
+                    "Không tìm thấy địa điểm ứng viên nào cho điểm đến \"" + dest + "\".");
+        }
+        List<CandidatePlace> candidates = new ArrayList<>(PlanQualityGuard.cleanCandidates(
+                withCoordinates(constraints.filterCandidates(raw), dest), dest, leg.days()));
+        if (leg.nights() > 0) {
+            appendLodgingCandidateIfNeeded(candidates, dest, leg.firstDay());
+        }
+        AiItineraryPlan plan;
+        boolean realAi = true;
+        try {
+            plan = aiModelClient.generateItinerary(requestText, dest, leg.days(), budgetVnd, pace, candidates);
+        } catch (AiServiceException e) {
+            realAi = false;
+            log.warn("AI model timed out, unavailable, or quota exceeded for '{}' ({} days), "
+                    + "falling back to grounded candidate planner: {}", dest, leg.days(), e.getMessage());
+            try {
+                plan = AiPromptBuilder.buildGroundedFallbackPlan(
+                        requestText, dest, leg.days(), budgetVnd, pace, candidates);
+                mergeFallbackPlanPlacesIntoCandidates(plan, candidates, dest);
+            } catch (Exception fallbackEx) {
+                throw new AiRuleException("MSG78",
+                        "AI không phản hồi kịp thời hoặc đang quá tải. Vui lòng thử lại hoặc tạo lịch trình trống.");
+            }
+        }
+        plan = renumberDays(plan, leg);
+        plan = constraints.enforceOnPlan(plan, totalDays, null, candidates);
+        plan = PlanQualityGuard.enforce(plan, candidates, dest, List.of());
+        plan = SpecialRequestCatalog.enforceOnPlan(plan, codes, candidates, dest);
+        plan = FixedSlotScheduleHelper.enforceFixedMealAndLodgingSlots(
+                plan, dest, totalDays, totalNights, constraints, null, "ALL_TRIP",
+                candidates, SpecialRequestCatalog.hasLongNoonRest(codes), codes);
+        return new LegPlan(plan, candidates, realAi);
+    }
+
+    /** At most this many sights are looked up on the map before one plan (each found point is kept in places). */
+    static final int MAX_GEOCODE_PER_PLAN = 20;
+
+    /**
+     * Sights of the place database usually have no coordinates (10 of 167 in Lâm Đồng), so the AI could not
+     * group them by area and empty afternoons could not be filled with a place nearby. They are looked up
+     * before planning (Geoapify, then cached in places); a sight that is not found stays without coordinates.
+     */
+    List<CandidatePlace> withCoordinates(List<CandidatePlace> candidates, String dest) {
+        if (placesClient == null || candidates == null || candidates.isEmpty()) {
+            return candidates;
+        }
+        LatLng center = PlacesClient.knownDestinationCenter(dest);
+        List<CandidatePlace> missing = candidates.stream()
+                .filter(c -> !c.isRestaurant() && !c.isLodging() && (c.latitude() == null || c.longitude() == null))
+                .limit(MAX_GEOCODE_PER_PLAN)
+                .toList();
+        if (missing.isEmpty()) {
+            return candidates;
+        }
+        Map<CandidatePlace, LatLng> found = new java.util.concurrent.ConcurrentHashMap<>();
+        missing.parallelStream().forEach(c -> {
+            LatLng p = lookupCoordinates(c.placeId(), c.name(), c.address(), dest, center);
+            if (p != null) {
+                found.put(c, p);
+            }
+        });
+        log.info("Map points for '{}': {} of {} sights without coordinates found", dest, found.size(), missing.size());
+        List<CandidatePlace> out = new ArrayList<>(candidates.size());
+        for (CandidatePlace c : candidates) {
+            LatLng p = found.get(c);
+            out.add(p == null ? c : new CandidatePlace(c.placeId(), c.name(), c.typeLabel(), c.placeTypeCode(),
+                    c.province(), c.address(), c.description(), c.openHours(), p.latitude(), p.longitude(),
+                    c.ticketPrice(), c.rating()));
+        }
+        return out;
+    }
+
+    /** Exactly {@code leg.days()} days numbered from {@code leg.firstDay()} (missing days stay empty). */
+    static AiItineraryPlan renumberDays(AiItineraryPlan plan, TripLegs.Leg leg) {
+        List<AiItineraryPlan.PlanDay> out = new ArrayList<>(leg.days());
+        for (int i = 0; i < leg.days(); i++) {
+            AiItineraryPlan.PlanDay pd = i < plan.days().size() ? plan.days().get(i) : null;
+            out.add(new AiItineraryPlan.PlanDay(leg.firstDay() + i,
+                    pd == null ? null : pd.theme(), pd == null ? List.of() : pd.activities()));
+        }
+        return new AiItineraryPlan(plan.title(), plan.summary(), out, plan.totalEstimatedCost(), plan.notes());
+    }
+
     private static String buildGenerationRequestText(
             ItineraryForm form,
+            String destination,
             int dayCount,
             int nightCount,
             String extraPrompt,
             String specialNeeds) {
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Đi ").append(form.getDestination().trim()).append(" ").append(dayCount).append(" ngày");
+        sb.append("Đi ").append(destination.trim()).append(" ").append(dayCount).append(" ngày");
         if (nightCount > 0) {
             sb.append(" ").append(nightCount).append(" đêm");
         }
@@ -1702,7 +2530,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             boolean dayRequiresOvernight) {
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Đi ").append(trip.getDestination()).append(" 1 ngày (Ngày ").append(dayNumber)
+        sb.append("Đi ").append(destOf(trip, dayNumber)).append(" 1 ngày (Ngày ").append(dayNumber)
                 .append(", phạm vi: ").append(scope.label()).append(")");
         if (StringUtils.hasText(trip.getInterests())) {
             sb.append(", thích ").append(trip.getInterests().toLowerCase(Locale.ROOT));
@@ -1799,6 +2627,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
     private LatLng lookupCoordinates(
             String placeId, String placeName, String address, String destination, LatLng destCenter) {
+        if (FixedSlotScheduleHelper.isPendingPlaceId(placeId)) {
+            return destCenter;
+        }
         Place cached = null;
         if (StringUtils.hasText(placeId)) {
             try {
@@ -1815,7 +2646,14 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (placesClient == null) {
             return null;
         }
-        List<String> queries = new ArrayList<>(2);
+        List<String> queries = new ArrayList<>(3);
+        // many places share a name ("Hương Sơn" exists in several provinces): the district of the address goes
+        // into the first query, so "Thắng cảnh Hương Sơn, Huyện Mỹ Đức" is not placed in Thái Bình
+        String area = CandidatePlace.areaOf(address);
+        if (StringUtils.hasText(placeName) && StringUtils.hasText(area)
+                && !placeName.toLowerCase(Locale.ROOT).contains(area.toLowerCase(Locale.ROOT))) {
+            queries.add(placeName.trim() + ", " + area.trim());
+        }
         if (StringUtils.hasText(placeName)) {
             queries.add(placeName.trim());
         }
@@ -1916,7 +2754,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
         for (int i = 0; i < acts.size(); i++) {
             Activity cur = acts.get(i);
-            if (cur.isLocked()) {
+            if (cur.isLocked() || FixedSlotScheduleHelper.isPendingChoice(cur.getPlaceId(), cur.getPlaceName())) {
                 continue;
             }
             CandidatePlace cp = cur.getPlaceId() != null ? candidateById.get(cur.getPlaceId()) : null;
@@ -2026,7 +2864,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             LocalTime et = cur.getEndTime() != null && cur.getEndTime().isAfter(st) ? cur.getEndTime()
                     : st.plusMinutes(75);
             startMin[i] = st.getHour() * 60 + st.getMinute();
-            visitDur[i] = (int) Math.max(30, Math.min(150, Duration.between(st, et).toMinutes()));
+            // a whole-day place (Tràng An, Bà Nà…) keeps the day it was given; others at most 150 minutes
+            int maxVisit = SightTiming.isFullDay(null, cur.getPlaceName()) ? 9 * 60 : 150;
+            visitDur[i] = (int) Math.max(30, Math.min(maxVisit, Duration.between(st, et).toMinutes()));
             if (i > 0) {
                 reqGap[i] = computeDisplayedTravelMinutes(acts.get(i - 1), cur);
             }
@@ -2111,6 +2951,40 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
         }
 
+        // Refresh estimated coordinates on any pending meal/lodging slot from its neighboring sights
+        LatLng dayDestCenter = PlacesClient.knownDestinationCenter(destination);
+        for (int i = 0; i < acts.size(); i++) {
+            Activity cur = acts.get(i);
+            if (FixedSlotScheduleHelper.isPendingChoice(cur.getPlaceId(), cur.getPlaceName())) {
+                LatLng prevLoc = null;
+                for (int p = i - 1; p >= 0; p--) {
+                    if (!FixedSlotScheduleHelper.isPendingChoice(acts.get(p).getPlaceId(), acts.get(p).getPlaceName())) {
+                        prevLoc = locOf(acts.get(p));
+                        if (prevLoc != null) {
+                            break;
+                        }
+                    }
+                }
+                LatLng nextLoc = null;
+                for (int q = i + 1; q < acts.size(); q++) {
+                    if (!FixedSlotScheduleHelper.isPendingChoice(acts.get(q).getPlaceId(), acts.get(q).getPlaceName())) {
+                        nextLoc = locOf(acts.get(q));
+                        if (nextLoc != null) {
+                            break;
+                        }
+                    }
+                }
+                LatLng est = (prevLoc != null && nextLoc != null)
+                        ? new LatLng((prevLoc.latitude() + nextLoc.latitude()) / 2.0,
+                                (prevLoc.longitude() + nextLoc.longitude()) / 2.0)
+                        : (prevLoc != null ? prevLoc : (nextLoc != null ? nextLoc : dayDestCenter));
+                if (est != null) {
+                    cur.setLatitude(BigDecimal.valueOf(est.latitude()).setScale(7, RoundingMode.HALF_UP));
+                    cur.setLongitude(BigDecimal.valueOf(est.longitude()).setScale(7, RoundingMode.HALF_UP));
+                }
+            }
+        }
+
         int prevEndMin = -1;
         for (int i = 0; i < n; i++) {
             Activity cur = acts.get(i);
@@ -2118,27 +2992,55 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 prevEndMin = cur.getEndTime().getHour() * 60 + cur.getEndTime().getMinute();
                 continue;
             }
-            int sm = startMin[i];
-            if (prevEndMin >= 0) {
-                int exactNext = prevEndMin + reqGap[i];
-                // Cap natural meal floor to at most +30 min over exactNext so we never create huge dead gaps
-                int cappedFloor = naturalFloor[i] > exactNext ? Math.min(naturalFloor[i], exactNext + 30) : exactNext;
-                sm = cappedFloor;
-            }
-            // Respect next locked stop if immediately following
-            if (i + 1 < n && acts.get(i + 1).isLocked() && acts.get(i + 1).getStartTime() != null) {
-                int nextLockSt = acts.get(i + 1).getStartTime().getHour() * 60
-                        + acts.get(i + 1).getStartTime().getMinute();
-                int nextGap = reqGap[i + 1];
-                int maxEndBeforeLock = nextLockSt - nextGap;
-                if (sm + visitDur[i] > maxEndBeforeLock && maxEndBeforeLock - sm >= 30) {
-                    visitDur[i] = maxEndBeforeLock - sm;
+            String slotKind = FixedSlotScheduleHelper.slotKindOf(
+                    cur.getPlaceId(), cur.getPlaceName(), cur.getDetails(), cur.getReason(), cur.getStartTime());
+            LocalTime fixedSlotSt = FixedSlotScheduleHelper.fixedStartForKind(slotKind);
+            LocalTime fixedSlotEt = FixedSlotScheduleHelper.fixedEndForKind(slotKind);
+
+            int sm;
+            int dur;
+            if (fixedSlotSt != null && fixedSlotEt != null) {
+                int targetSt = fixedSlotSt.getHour() * 60 + fixedSlotSt.getMinute();
+                int targetDur = (int) Duration.between(fixedSlotSt, fixedSlotEt).toMinutes();
+                if ("LUNCH".equals(slotKind) && cur.getStartTime() != null && cur.getEndTime() != null) {
+                    long existingDur = Duration.between(cur.getStartTime(), cur.getEndTime()).toMinutes();
+                    if (existingDur >= 90 && existingDur <= 150) {
+                        targetDur = (int) existingDur; // Preserve 12:00-14:00 long_noon_rest window
+                    }
+                }
+                sm = prevEndMin >= 0 ? Math.max(targetSt, prevEndMin + reqGap[i]) : targetSt;
+                dur = Math.max(45, targetDur);
+            } else {
+                sm = startMin[i];
+                if (prevEndMin >= 0) {
+                    int exactNext = prevEndMin + reqGap[i];
+                    int cappedFloor = naturalFloor[i] > exactNext ? Math.min(naturalFloor[i], exactNext + 30) : exactNext;
+                    sm = cappedFloor;
+                }
+                dur = visitDur[i];
+                // Trim sightseeing end so the next fixed meal/lodging slot (or locked stop) keeps its fixed window
+                if (i + 1 < n) {
+                    Activity nxt = acts.get(i + 1);
+                    String nextKind = FixedSlotScheduleHelper.slotKindOf(
+                            nxt.getPlaceId(), nxt.getPlaceName(), nxt.getDetails(), nxt.getReason(), nxt.getStartTime());
+                    LocalTime nextFixedSt = FixedSlotScheduleHelper.fixedStartForKind(nextKind);
+                    Integer nextAnchorMin = null;
+                    if (nxt.isLocked() && nxt.getStartTime() != null) {
+                        nextAnchorMin = nxt.getStartTime().getHour() * 60 + nxt.getStartTime().getMinute();
+                    } else if (nextFixedSt != null) {
+                        nextAnchorMin = nextFixedSt.getHour() * 60 + nextFixedSt.getMinute();
+                    }
+                    if (nextAnchorMin != null) {
+                        int maxEndBeforeAnchor = nextAnchorMin - reqGap[i + 1];
+                        if (sm + dur > maxEndBeforeAnchor && maxEndBeforeAnchor - sm >= 35) {
+                            dur = maxEndBeforeAnchor - sm;
+                        }
+                    }
                 }
             }
-            int em = sm + visitDur[i];
+            int em = sm + dur;
             if (em > 23 * 60 + 50) {
                 em = 23 * 60 + 50;
-                // Never move sm backwards on top of prevEndMin!
                 int minAllowedSm = prevEndMin >= 0 ? (prevEndMin + Math.max(5, reqGap[i])) : 0;
                 if (em - sm < 25 && em - 25 >= minAllowedSm) {
                     sm = em - 25;
@@ -2180,7 +3082,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             return;
         }
         UserPromptConstraints effConstraints = constraints == null ? UserPromptConstraints.NONE : constraints;
-        String destination = trip.getDestination() == null ? "" : trip.getDestination().trim();
+        String tripDest = trip.getDestination() == null ? "" : trip.getDestination().trim();
 
         Activity prevNightStay = null;
         int overnightDays = Math.min(totalDays, nights);
@@ -2188,6 +3090,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         for (int i = 0; i < overnightDays; i++) {
             ItineraryDay currDay = days.get(i);
             int dNum = currDay.getDayNumber() == null ? (i + 1) : currDay.getDayNumber();
+            // the night is spent in the area of that day (UC041 two destinations)
+            String destination = StringUtils.hasText(currDay.getDestination())
+                    ? currDay.getDestination().trim() : tripDest;
 
             List<Activity> currActs = new ArrayList<>(currDay.getActivities());
             currActs.sort(Comparator
@@ -2233,76 +3138,45 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
             if (stayAct == null) {
                 LatLng anchorLoc = locOf(lastAct);
+                if (anchorLoc == null) {
+                    anchorLoc = PlacesClient.knownDestinationCenter(destination);
+                }
                 String areaHint = CandidatePlace.areaOf(lastAct.getAddress());
-
-                CandidatePlace chosenStay = null;
-                if (prevNightStay != null) {
-                    LatLng prevStayLoc = locOf(prevNightStay);
-                    if (anchorLoc != null && prevStayLoc != null && anchorLoc.haversineKm(prevStayLoc) <= 6.0) {
-                        chosenStay = new CandidatePlace(
-                                prevNightStay.getPlaceId(),
-                                prevNightStay.getPlaceName(),
-                                "khách sạn, nhà nghỉ",
-                                "HOTEL",
-                                destination,
-                                prevNightStay.getAddress(),
-                                null,
-                                "00:00-23:59",
-                                prevStayLoc.latitude(),
-                                prevStayLoc.longitude(),
-                                BigDecimal.ZERO,
-                                new BigDecimal("4.5"));
-                    }
-                }
-                if (chosenStay == null && candidateService != null) {
-                    chosenStay = candidateService.findNearbyLodging(destination, anchorLoc, areaHint, dNum, Set.of());
-                }
-                if (chosenStay == null) {
-                    chosenStay = buildFallbackLodgingCandidate(destination, anchorLoc, areaHint);
-                }
-                ensureCandidatePlacesInDb(List.of(chosenStay));
+                String cleanArea = StringUtils.hasText(areaHint) ? areaHint.trim() : destination;
+                String addr = (!cleanArea.isEmpty() && !cleanArea.equalsIgnoreCase(destination))
+                        ? "Khu vực " + cleanArea + ", " + destination + " (vị trí ước tính trước khi chọn)"
+                        : "Khu vực " + destination + " (vị trí ước tính trước khi chọn)";
 
                 Activity checkIn = new Activity();
-                checkIn.setPlaceId(chosenStay.placeId());
-                checkIn.setActivityType(
-                        StringUtils.hasText(chosenStay.placeId()) ? ActivityType.PLACE : ActivityType.CUSTOM);
-                checkIn.setPlaceName(limit(chosenStay.name(), 200));
-                checkIn.setAddress(limit(chosenStay.address(), 300));
-                if (chosenStay.latitude() != null && chosenStay.longitude() != null) {
-                    checkIn.setLatitude(BigDecimal.valueOf(chosenStay.latitude()).setScale(7, RoundingMode.HALF_UP));
-                    checkIn.setLongitude(BigDecimal.valueOf(chosenStay.longitude()).setScale(7, RoundingMode.HALF_UP));
+                checkIn.setPlaceId(FixedSlotScheduleHelper.PENDING_LODGING);
+                checkIn.setActivityType(ActivityType.PLACE);
+                checkIn.setPlaceName("Nghỉ ngơi tại Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)");
+                checkIn.setAddress(limit(addr, 300));
+                if (anchorLoc != null) {
+                    checkIn.setLatitude(BigDecimal.valueOf(anchorLoc.latitude()).setScale(7, RoundingMode.HALF_UP));
+                    checkIn.setLongitude(BigDecimal.valueOf(anchorLoc.longitude()).setScale(7, RoundingMode.HALF_UP));
                 }
                 int travelGap = computeDisplayedTravelMinutes(lastAct, checkIn);
                 LocalTime prevEnd = lastAct.getEndTime() != null ? lastAct.getEndTime()
                         : (lastAct.getStartTime() != null ? lastAct.getStartTime().plusMinutes(60)
-                                : LocalTime.of(20, 0));
+                                : LocalTime.of(19, 30));
                 int prevEndMin = prevEnd.getHour() * 60 + prevEnd.getMinute();
 
-                // If preceding stop ends too late to fit travelGap + 25m before 23:55, trim
-                // unlocked lastAct back cleanly
-                if (prevEndMin + travelGap + 25 > 23 * 60 + 55 && !lastAct.isLocked()
-                        && lastAct.getStartTime() != null) {
-                    int lastStMin = lastAct.getStartTime().getHour() * 60 + lastAct.getStartTime().getMinute();
-                    int maxPrevEnd = (23 * 60 + 55) - 25 - travelGap;
-                    if (maxPrevEnd - lastStMin >= 35) {
-                        prevEndMin = maxPrevEnd;
-                        lastAct.setEndTime(LocalTime.of(prevEndMin / 60, prevEndMin % 60));
-                    }
+                int fixedStaySt = FixedSlotScheduleHelper.LODGING_START.getHour() * 60
+                        + FixedSlotScheduleHelper.LODGING_START.getMinute(); // 21:00
+                int startMin = Math.max(fixedStaySt, prevEndMin + travelGap);
+                if (startMin > 23 * 60 + 25) {
+                    startMin = Math.min(23 * 60 + 35, Math.max(prevEndMin + Math.min(travelGap, 5), prevEndMin));
                 }
-
-                int startMin = prevEndMin + travelGap;
-                if (startMin > 23 * 60 + 30) {
-                    // Never set startMin < prevEndMin!
-                    startMin = Math.min(23 * 60 + 40, Math.max(prevEndMin + Math.min(travelGap, 5), prevEndMin));
-                }
-                int endMin = Math.min(23 * 60 + 55, startMin + 30);
+                int endMin = Math.min(23 * 60 + 55, startMin + 60);
                 if (endMin <= startMin) {
-                    endMin = Math.min(23 * 60 + 59, startMin + 10);
+                    endMin = Math.min(23 * 60 + 59, startMin + 15);
                 }
                 checkIn.setStartTime(LocalTime.of(startMin / 60, startMin % 60));
                 checkIn.setEndTime(LocalTime.of(endMin / 60, endMin % 60));
                 checkIn.setEstimatedCost(BigDecimal.ZERO);
-                checkIn.setReason("Nhận phòng & nghỉ đêm cuối Ngày " + dNum + " (điểm dừng chân cuối ngày)");
+                checkIn.setReason("Khung giờ nghỉ ngơi cố định 21:00 – 22:00 cuối Ngày " + dNum
+                        + ". Nhấn để so sánh khách sạn, homestay, nhà nghỉ gần lộ trình và chủ động lựa chọn.");
                 checkIn.setSequence((short) (currActs.size() + 1));
                 currDay.addActivity(checkIn);
                 renumberDaySequences(currDay);
@@ -2311,7 +3185,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             prevNightStay = stayAct;
 
             // Link start of Day (d + 1) to depart from stayAct ONLY when a next day exists
-            // in the trip
+            // AND the user has already selected a concrete hotel/lodging (not PENDING_LODGING)
             if (i + 1 >= totalDays) {
                 continue;
             }
@@ -2331,7 +3205,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 if (isMorningRest) {
                     nextDay.getActivities().remove(firstNext);
                     nextActs.remove(0);
+                    renumberDaySequences(nextDay);
                 }
+            }
+
+            if (FixedSlotScheduleHelper.isPendingChoice(stayAct.getPlaceId(), stayAct.getPlaceName())) {
+                continue;
             }
 
             boolean alreadyStartsAtSameStay = !nextActs.isEmpty()
@@ -2381,7 +3260,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 depart.setSequence((short) 0);
                 nextDay.addActivity(depart);
                 renumberDaySequences(nextDay);
-                alignDayActivitiesForTravelTime(nextDay, destination, List.of(), Map.of(), nextMinStart);
+                alignDayActivitiesForTravelTime(nextDay, destOf(trip, nextDay), List.of(), Map.of(), nextMinStart);
             }
         }
 
@@ -2515,7 +3394,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             return List.of();
         }
         Map<String, CandidatePlace> candidateById = indexCandidates(candidates == null ? List.of() : candidates);
-        String destination = trip.getDestination() == null ? "" : trip.getDestination().trim();
+        String destination = destOf(trip, existingDay) == null ? "" : destOf(trip, existingDay).trim();
 
         ItineraryDay tempDay = new ItineraryDay(dayNumber, existingDay != null ? existingDay.getDate() : null);
         // Include locked stops in tempDay so alignment respects them
@@ -2590,6 +3469,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 .comparing((Activity a) -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime())
                 .thenComparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
 
+        List<Activity> lockedInTemp = finalActs.stream().filter(Activity::isLocked).toList();
         List<AiItineraryPlan.PlanActivity> out = new ArrayList<>();
         int prevEnd = -1;
         for (Activity a : finalActs) {
@@ -2607,8 +3487,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 stMin = prevEnd + 10;
                 etMin = Math.min(23 * 60 + 55, stMin + dur);
                 if (etMin - stMin < 20) {
-                    // Drop overflowed non-lodging activity rather than creating invalid/overlapping
-                    // preview
                     if (!FeasibilityServiceImpl.isRestActivity(a, null)) {
                         continue;
                     }
@@ -2617,6 +3495,30 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     if (etMin <= stMin) {
                         continue;
                     }
+                }
+            }
+            // Also ensure unlocked item does not overlap a later locked item (e.g. breakfast before 08:00 locked stop)
+            LocalTime candSt = LocalTime.of(stMin / 60, stMin % 60);
+            LocalTime candEt = LocalTime.of(etMin / 60, etMin % 60);
+            if (overlapsAnyLocked(candSt, candEt, lockedInTemp)) {
+                for (Activity lk : lockedInTemp) {
+                    if (lk.getStartTime() != null && lk.getEndTime() != null
+                            && candSt.isBefore(lk.getEndTime()) && candEt.isAfter(lk.getStartTime())) {
+                        int lkSt = lk.getStartTime().getHour() * 60 + lk.getStartTime().getMinute();
+                        int lkEt = lk.getEndTime().getHour() * 60 + lk.getEndTime().getMinute();
+                        if (lkSt - stMin >= 30) {
+                            etMin = lkSt - 5;
+                        } else {
+                            int dur = Math.max(30, etMin - stMin);
+                            stMin = lkEt + 15;
+                            etMin = Math.min(23 * 60 + 55, stMin + dur);
+                        }
+                        candSt = LocalTime.of(stMin / 60, stMin % 60);
+                        candEt = LocalTime.of(etMin / 60, etMin % 60);
+                    }
+                }
+                if (etMin <= stMin || overlapsAnyLocked(candSt, candEt, lockedInTemp)) {
+                    continue;
                 }
             }
             LocalTime cleanSt = LocalTime.of(stMin / 60, stMin % 60);
@@ -2766,6 +3668,348 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
         }
         return Math.max(5, RouteDetailsClient.estimateRoute(from, to, TravelMode.DRIVE).durationMinutes());
+    }
+
+    // ------------------------------------------------------------------ meal / overnight cards: places nearby
+
+    /** Radius in km: first try, then the wider one when fewer than 3 real places were found. */
+    static final double MEAL_RADIUS_KM = 2.0, MEAL_RADIUS_WIDE_KM = 5.0;
+    static final double STAY_RADIUS_KM = 5.0, STAY_RADIUS_WIDE_KM = 10.0;
+    /** Last try when nothing was found in the wide radius (rural / mountain areas). */
+    static final double RURAL_RADIUS_KM = 20.0;
+    static final int MAX_NEARBY_OPTIONS = 5;
+    private static final java.time.Duration OFFER_TTL = java.time.Duration.ofMinutes(30);
+
+    /** Places last offered for a card: a choice is accepted only from this list (values never come from the page). */
+    private record Offer(List<PlaceChoiceOption> options, java.time.Instant at) {
+    }
+
+    private final Map<String, Offer> offers = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String offerKey(Long tripId, Long activityId) {
+        return tripId + ":" + activityId;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PlaceChoiceOption> listPlaceOptionsForActivity(Long tripId, Long activityId, Long userId) {
+        Trip trip = editableTrip(tripId, userId);   // only the person who edits the itinerary chooses (BR-02)
+        ItineraryDay targetDay = dayOf(trip, activityId);
+        Activity targetAct = activityIn(targetDay, activityId);
+        String slotKind = slotKindOfCard(targetAct);
+        if (slotKind == null) {
+            throw new AiRuleException("Chỉ thẻ bữa ăn hoặc chỗ nghỉ mới có gợi ý quán / chỗ nghỉ gần đây.");
+        }
+        boolean lodging = "LODGING".equals(slotKind);
+        Anchor anchor = anchorOf(trip, targetDay, targetAct);
+        if (anchor == null) {
+            offers.remove(offerKey(tripId, activityId));
+            return List.of();   // the page says "Chưa có vị trí để gợi ý"
+        }
+
+        Set<String> used = new HashSet<>();
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                if (a != targetAct && StringUtils.hasText(a.getPlaceId())
+                        && !FixedSlotScheduleHelper.isPendingPlaceId(a.getPlaceId())) {
+                    used.add(a.getPlaceId());
+                }
+            }
+        }
+        String dest = destOf(trip, targetDay) == null ? "" : destOf(trip, targetDay).trim();
+        List<CandidatePlace> found = new ArrayList<>();
+        if (candidateService != null) {
+            found.addAll(lodging
+                    ? candidateService.findNearbyLodgingOptions(dest, anchor.loc(), CandidatePlace.areaOf(anchor.address()), used, 20)
+                    : candidateService.findNearbyMealOptions(dest, anchor.loc(), slotKind, used, 20));
+        }
+        List<CandidatePlace> near = withinRadius(found, anchor.loc(),
+                lodging ? STAY_RADIUS_KM : MEAL_RADIUS_KM, lodging ? STAY_RADIUS_WIDE_KM : MEAL_RADIUS_WIDE_KM);
+
+        int party = trip.getPartySize() == null ? 1 : Math.max(1, trip.getPartySize().intValue());
+        String costLabel = cardRangeLabel(targetAct, party);
+        List<PlaceChoiceOption> options = new ArrayList<>();
+        for (CandidatePlace cp : near) {
+            LatLng loc = new LatLng(cp.latitude(), cp.longitude());
+            double km = Math.round(anchor.loc().haversineKm(loc) * 10.0) / 10.0;
+            int minutes = computeTravelMinutesBetween(anchor.loc(), loc);
+            String rating = cp.rating() != null ? cp.rating().stripTrailingZeros().toPlainString() + " ★" : null;
+            List<String> highlights = new ArrayList<>();
+            highlights.add("Cách " + anchor.name() + " ~" + km + " km (~" + minutes + " phút)");
+            if (rating != null) {
+                highlights.add("Đánh giá " + rating);
+            }
+            if (StringUtils.hasText(cp.openHours()) && !lodging) {
+                highlights.add("Giờ mở cửa: " + cp.openHours());
+            }
+            String desc = StringUtils.hasText(cp.description()) ? " " + cp.description().trim() : "";
+            String reason = (lodging ? "Chỗ nghỉ gần \"" : "Quán gần \"") + anchor.name() + "\", khoảng " + km
+                    + " km." + desc;
+            String q = cp.latitude() + "," + cp.longitude();
+            options.add(new PlaceChoiceOption(
+                    cp.placeId(), cp.name(), lodging ? "LODGING" : "MEAL",
+                    lodging ? "Khách sạn / chỗ nghỉ" : "Quán ăn / nhà hàng",
+                    cp.address(), cp.latitude(), cp.longitude(), rating,
+                    lodging ? null : cp.openHours(),
+                    targetAct.getEstimatedCost() == null ? 0L : targetAct.getEstimatedCost().longValue(),
+                    costLabel, km, minutes, highlights, limit(reason, 500),
+                    "https://www.openstreetmap.org/?mlat=" + cp.latitude() + "&mlon=" + cp.longitude() + "#map=18/" + q.replace(',', '/')));
+        }
+        offers.put(offerKey(tripId, activityId), new Offer(List.copyOf(options), java.time.Instant.now()));
+        return options;
+    }
+
+    /** Real places with coordinates inside the radius (widened when fewer than 3), nearest first, at most 5. */
+    static List<CandidatePlace> withinRadius(List<CandidatePlace> found, LatLng anchor, double radiusKm, double wideKm) {
+        List<CandidatePlace> withLoc = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (CandidatePlace cp : found) {
+            if (cp == null || cp.latitude() == null || cp.longitude() == null || !StringUtils.hasText(cp.name())
+                    || !seen.add(PlanQualityGuard.plain(cp.name()))) {
+                continue;
+            }
+            withLoc.add(cp);
+        }
+        withLoc.sort(Comparator.comparingDouble(cp -> anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude()))));
+        List<CandidatePlace> out = new ArrayList<>();
+        for (CandidatePlace cp : withLoc) {
+            if (anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude())) <= radiusKm) {
+                out.add(cp);
+            }
+        }
+        if (out.size() < 3) {
+            out.clear();
+            for (CandidatePlace cp : withLoc) {
+                if (anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude())) <= wideKm) {
+                    out.add(cp);
+                }
+            }
+        }
+        if (out.isEmpty()) {
+            // Mountain / rural area (Hà Giang…): the nearest town may be further; the card shows the distance
+            for (CandidatePlace cp : withLoc) {
+                if (anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude())) <= RURAL_RADIUS_KM) {
+                    out.add(cp);
+                }
+            }
+        }
+        return out.size() <= MAX_NEARBY_OPTIONS ? out : new ArrayList<>(out.subList(0, MAX_NEARBY_OPTIONS));
+    }
+
+    /** The place a meal / overnight card is searched around. */
+    private record Anchor(LatLng loc, String name, String address) {
+    }
+
+    /**
+     * The last earlier activity of the day with real coordinates (a generic card does not count). For the
+     * first card of a day (breakfast) it is the lodging chosen for the night before, otherwise the first
+     * sight of the day. Null when no such place exists.
+     */
+    private Anchor anchorOf(Trip trip, ItineraryDay day, Activity target) {
+        List<Activity> acts = sortedActivities(day);
+        int idx = acts.indexOf(target);
+        for (int i = idx - 1; i >= 0; i--) {
+            Activity a = acts.get(i);
+            if (hasRealLocation(a)) {
+                return new Anchor(locOf(a), a.getPlaceName(), a.getAddress());
+            }
+        }
+        int dNum = day.getDayNumber() == null ? 1 : day.getDayNumber();
+        for (ItineraryDay d : trip.getDays()) {
+            if (d.getDayNumber() != null && d.getDayNumber() == dNum - 1) {
+                List<Activity> prev = sortedActivities(d);
+                for (int i = prev.size() - 1; i >= 0; i--) {
+                    Activity a = prev.get(i);
+                    if (a.getActivityType() == ActivityType.STAY && hasRealLocation(a)) {
+                        return new Anchor(locOf(a), a.getPlaceName(), a.getAddress());
+                    }
+                }
+            }
+        }
+        for (int i = idx + 1; i < acts.size(); i++) {
+            Activity a = acts.get(i);
+            if (hasRealLocation(a) && a.getActivityType() != ActivityType.MEAL && a.getActivityType() != ActivityType.STAY) {
+                return new Anchor(locOf(a), a.getPlaceName(), a.getAddress());
+            }
+        }
+        return null;
+    }
+
+    /** Coordinates of a real place: a generic meal / overnight card only has an estimated area point. */
+    private static boolean hasRealLocation(Activity a) {
+        return a.getLatitude() != null && a.getLongitude() != null
+                && !FixedSlotScheduleHelper.isPendingChoice(a.getPlaceId(), a.getPlaceName());
+    }
+
+    private static List<Activity> sortedActivities(ItineraryDay day) {
+        List<Activity> acts = new ArrayList<>(day.getActivities());
+        acts.sort(Comparator
+                .comparing((Activity a) -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence())
+                .thenComparing(a -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime()));
+        return acts;
+    }
+
+    private static ItineraryDay dayOf(Trip trip, Long activityId) {
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                if (activityId.equals(a.getId())) {
+                    return d;
+                }
+            }
+        }
+        throw new java.util.NoSuchElementException("Activity not found: " + activityId);
+    }
+
+    private static Activity activityIn(ItineraryDay day, Long activityId) {
+        return day.getActivities().stream().filter(a -> activityId.equals(a.getId())).findFirst()
+                .orElseThrow(() -> new java.util.NoSuchElementException("Activity not found: " + activityId));
+    }
+
+    /** BREAKFAST / LUNCH / DINNER / LATE / LODGING of a meal or overnight card, null for other activities. */
+    static String slotKindOfCard(Activity a) {
+        String kind = FixedSlotScheduleHelper.slotKindOf(a.getPlaceId(), a.getPlaceName(), a.getDetails(),
+                a.getReason(), a.getStartTime());
+        if (a.getActivityType() == ActivityType.STAY) {
+            return "LODGING";
+        }
+        if (a.getActivityType() == ActivityType.MEAL) {
+            return kind == null || "LODGING".equals(kind) ? "DINNER" : kind;
+        }
+        return FixedSlotScheduleHelper.isPendingPlaceId(a.getPlaceId()) ? kind : null;
+    }
+
+    /** "120.000 – 180.000 đ / người" of a card, from its estimated cost (group) and the party size. */
+    private static String cardRangeLabel(Activity a, int party) {
+        if (a.getEstimatedCost() == null || a.getEstimatedCost().signum() <= 0) {
+            return null;
+        }
+        return com.vietmate.itinerary.dto.CostRange.label(a.getEstimatedCost().longValue() / Math.max(1, party));
+    }
+
+    @Override
+    @Transactional
+    public void choosePlaceForActivity(Long tripId, Long activityId, Long userId, PlaceChoiceOption chosen) {
+        if (chosen == null || !StringUtils.hasText(chosen.name())) {
+            throw new AiRuleException("Vui lòng chọn một địa điểm hợp lệ.");
+        }
+        Trip trip = editableTrip(tripId, userId);
+        ItineraryDay targetDay = dayOf(trip, activityId);
+        Activity targetAct = activityIn(targetDay, activityId);
+        String slotKind = slotKindOfCard(targetAct);
+        if (slotKind == null) {
+            throw new AiRuleException("Chỉ thẻ bữa ăn hoặc chỗ nghỉ mới chọn quán / chỗ nghỉ được.");
+        }
+        boolean isLodging = "LODGING".equals(slotKind);
+
+        PlaceChoiceOption picked;
+        if (StringUtils.hasText(chosen.placeId())) {
+            Offer offer = offers.get(offerKey(tripId, activityId));
+            picked = offer == null || offer.at().plus(OFFER_TTL).isBefore(java.time.Instant.now()) ? null
+                    : offer.options().stream().filter(o -> chosen.placeId().equals(o.placeId())).findFirst().orElse(null);
+            if (picked == null) {
+                throw new AiRuleException("Danh sách gợi ý đã cũ. Hãy mở lại \"Gợi ý gần đây\" rồi chọn.");
+            }
+            ensureCandidatePlacesInDb(List.of(new CandidatePlace(
+                    picked.placeId(), picked.name(),
+                    isLodging ? "khách sạn, nhà nghỉ" : "nhà hàng, quán ăn",
+                    isLodging ? "HOTEL" : "RESTAURANT",
+                    destOf(trip, targetDay), picked.address(), null, picked.openHours(),
+                    picked.latitude(), picked.longitude(), null, null)));
+            targetAct.setPlaceId(picked.placeId());
+            if (picked.latitude() != null && picked.longitude() != null) {
+                targetAct.setLatitude(BigDecimal.valueOf(picked.latitude()).setScale(7, RoundingMode.HALF_UP));
+                targetAct.setLongitude(BigDecimal.valueOf(picked.longitude()).setScale(7, RoundingMode.HALF_UP));
+            }
+            targetAct.setReason(limit(picked.recommendationReason(), 500));
+        } else {
+            // "Nhập thủ công": the owner types the name; no position, so routes and the map skip it
+            picked = chosen;
+            targetAct.setPlaceId(null);
+            targetAct.setLatitude(null);
+            targetAct.setLongitude(null);
+        }
+        // The card stays a meal / overnight card with its estimated price range (giá dự kiến)
+        targetAct.setActivityType(isLodging ? ActivityType.STAY : ActivityType.MEAL);
+        // "Ăn trưa – Quán …"; an overnight card keeps the hotel name (the next day starts "from" it)
+        targetAct.setPlaceName(limit(isLodging ? picked.name().trim() : cardPrefix(slotKind) + " – " + picked.name().trim(), 200));
+        targetAct.setAddress(limit(picked.address(), 300));
+
+        String dest = destOf(trip, targetDay) == null ? "" : destOf(trip, targetDay).trim();
+        alignDayActivitiesForTravelTime(targetDay, dest, List.of(), Map.of(), null);
+        if (isLodging) {
+            applyOvernightLodgingContinuity(trip, UserPromptConstraints.NONE);
+        }
+        tripRepository.save(trip);
+        offers.remove(offerKey(tripId, activityId));
+        if (feasibilityService != null) {
+            feasibilityService.check(tripId, userId, FeasibilityTriggerType.MANUAL_EDIT);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void clearPlaceForActivity(Long tripId, Long activityId, Long userId) {
+        Trip trip = editableTrip(tripId, userId);
+        ItineraryDay targetDay = dayOf(trip, activityId);
+        Activity targetAct = activityIn(targetDay, activityId);
+        String slotKind = slotKindOfCard(targetAct);
+        if (slotKind == null) {
+            throw new AiRuleException("Chỉ thẻ bữa ăn hoặc chỗ nghỉ mới bỏ chọn được.");
+        }
+        boolean isLodging = "LODGING".equals(slotKind);
+        targetAct.setPlaceId(pendingIdOf(slotKind));
+        targetAct.setActivityType(isLodging ? ActivityType.STAY : ActivityType.MEAL);
+        targetAct.setPlaceName(isLodging ? "Nghỉ ngơi tại Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)"
+                : cardPrefix(slotKind) + " (Chưa chọn quán)");
+        targetAct.setAddress("Khu vực " + (destOf(trip, targetDay) == null ? "" : destOf(trip, targetDay).trim())
+                + " (vị trí ước tính trước khi chọn)");
+        targetAct.setLatitude(null);
+        targetAct.setLongitude(null);
+        if (isLodging) {
+            applyOvernightLodgingContinuity(trip, UserPromptConstraints.NONE);
+        }
+        tripRepository.save(trip);
+        if (feasibilityService != null) {
+            feasibilityService.check(tripId, userId, FeasibilityTriggerType.MANUAL_EDIT);
+        }
+    }
+
+    private static String pendingIdOf(String slotKind) {
+        return switch (slotKind) {
+            case "BREAKFAST" -> FixedSlotScheduleHelper.PENDING_MEAL_BREAKFAST;
+            case "LUNCH" -> FixedSlotScheduleHelper.PENDING_MEAL_LUNCH;
+            case "LODGING" -> FixedSlotScheduleHelper.PENDING_LODGING;
+            default -> FixedSlotScheduleHelper.PENDING_MEAL_DINNER;
+        };
+    }
+
+    private static String cardPrefix(String slotKind) {
+        return switch (slotKind) {
+            case "BREAKFAST" -> "Ăn sáng";
+            case "LUNCH" -> "Ăn trưa";
+            case "LODGING" -> "Nghỉ đêm";
+            default -> "Ăn tối";
+        };
+    }
+
+    private int computeTravelMinutesBetween(LatLng from, LatLng to) {
+        Activity a = new Activity();
+        a.setLatitude(BigDecimal.valueOf(from.latitude()));
+        a.setLongitude(BigDecimal.valueOf(from.longitude()));
+        Activity b = new Activity();
+        b.setLatitude(BigDecimal.valueOf(to.latitude()));
+        b.setLongitude(BigDecimal.valueOf(to.longitude()));
+        return computeDisplayedTravelMinutes(a, b);
+    }
+
+    private static String mealLabelVi(String slotKind) {
+        if ("BREAKFAST".equals(slotKind)) {
+            return "ăn sáng (07:30 – 08:30)";
+        }
+        if ("LUNCH".equals(slotKind)) {
+            return "ăn trưa (12:00 – 13:00)";
+        }
+        return "ăn tối (18:30 – 19:30)";
     }
 
     private static LatLng locOf(Activity a) {

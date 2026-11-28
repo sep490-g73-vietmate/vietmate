@@ -882,7 +882,10 @@ public class ItineraryServiceImpl implements ItineraryService {
     private static void copy(ActivityForm f, Activity a) {
         String placeId = blankToNull(f.getPlaceId());
         a.setPlaceId(placeId);
-        a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
+        if (a.getActivityType() == null || !a.getActivityType().isSlot()) {
+            // a meal / overnight card stays a meal / overnight card when the owner picks a real place for it
+            a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
+        }
         a.setPlaceName(f.getPlaceName().trim());
         a.setAddress(blankToNull(f.getAddress()));
         a.setLatitude(f.getLatitude() == null ? null : f.getLatitude().setScale(7, RoundingMode.HALF_UP));

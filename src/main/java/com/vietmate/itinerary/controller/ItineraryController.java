@@ -2,7 +2,10 @@ package com.vietmate.itinerary.controller;
 
 import com.vietmate.ai.dto.AiItineraryRatingForm;
 import com.vietmate.ai.service.AiCoinService;
+import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.FixedSlotScheduleHelper;
+import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.TransportFile;
@@ -44,6 +47,7 @@ public class ItineraryController {
     private final CurrentUserService currentUserService;
     private FeasibilityService feasibilityService;
     private AiCoinService aiCoinService;
+    private AiItineraryService aiItineraryService;
 
     public ItineraryController(ItineraryService itineraryService, CurrentUserService currentUserService) {
         this.itineraryService = itineraryService;
@@ -58,6 +62,11 @@ public class ItineraryController {
     @Autowired(required = false)
     public void setAiCoinService(AiCoinService aiCoinService) {
         this.aiCoinService = aiCoinService;
+    }
+
+    @Autowired(required = false)
+    public void setAiItineraryService(AiItineraryService aiItineraryService) {
+        this.aiItineraryService = aiItineraryService;
     }
 
     @GetMapping
@@ -77,6 +86,8 @@ public class ItineraryController {
             model.addAttribute("form", new ItineraryForm());
         }
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -94,6 +105,8 @@ public class ItineraryController {
             }
         }
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -193,8 +206,18 @@ public class ItineraryController {
                                RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
-            model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+            ActivityForm af = itineraryService.activityForm(id, activityId, userId);
+            model.addAttribute("activityForm", af);
             model.addAttribute("subsequentUnlockedCount", itineraryService.countSubsequentUnlockedActivities(id, activityId, userId));
+            String slotKind = FixedSlotScheduleHelper.slotKindOf(
+                    af.getPlaceId(), af.getPlaceName(), af.getDetails(), null, af.getStartTime());
+            if (slotKind != null && aiItineraryService != null) {
+                try {
+                    model.addAttribute("placeOptions", aiItineraryService.listPlaceOptionsForActivity(id, activityId, userId));
+                    model.addAttribute("slotKind", slotKind);
+                } catch (Exception ignored) {
+                }
+            }
         } catch (ItineraryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/itineraries/" + id;

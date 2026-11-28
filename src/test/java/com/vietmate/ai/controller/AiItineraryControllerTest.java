@@ -104,6 +104,42 @@ class AiItineraryControllerTest {
     }
 
     @Test
+    void generateWithAiValidatesSpecialRequestCodesAndBlocksConflictingChoices() {
+        ItineraryForm validForm = new ItineraryForm();
+        validForm.setDestination("Đà Nẵng");
+        validForm.setStartDate(LocalDate.of(2026, 11, 5));
+        validForm.setEndDate(LocalDate.of(2026, 11, 7));
+        validForm.setPartySize(4);
+        BindingResult br = new BeanPropertyBindingResult(validForm, "form");
+        Model model = new ConcurrentModel();
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+
+        when(aiItineraryService.generateItinerary(1L, validForm, "Ngày đầu từ 11h")).thenReturn(22L);
+        String ok = controller.generateWithAi(
+                validForm, br, "Ngày đầu từ 11h", List.of("elderly", "kids", "vegetarian"), auth, model, ra);
+        assertThat(ok).isEqualTo("redirect:/itineraries/22");
+        assertThat(validForm.getSpecialRequestCodes()).containsExactly("elderly", "kids", "vegetarian");
+
+        // Conflicting codes (budget_saving + budget_luxury) must be rejected cleanly
+        ItineraryForm conflictForm = new ItineraryForm();
+        conflictForm.setDestination("Đà Nẵng");
+        conflictForm.setStartDate(LocalDate.of(2026, 11, 5));
+        conflictForm.setEndDate(LocalDate.of(2026, 11, 7));
+        conflictForm.setPartySize(2);
+        Model errModel = new ConcurrentModel();
+        String rejected = controller.generateWithAi(
+                conflictForm,
+                new BeanPropertyBindingResult(conflictForm, "form"),
+                null,
+                List.of("budget_saving", "budget_luxury"),
+                auth,
+                errModel,
+                new RedirectAttributesModelMap());
+        assertThat(rejected).isEqualTo("itinerary/new-itinerary");
+        assertThat(errModel.getAttribute("errorMessage").toString()).contains("mâu thuẫn");
+    }
+
+    @Test
     void regenerateSectionPopulatesModelForOwner() {
         when(itineraryService.view(10L, 1L)).thenReturn(sampleView(true));
         Model model = new ConcurrentModel();
@@ -393,6 +429,7 @@ class AiItineraryControllerTest {
             String editHtml = engine.process("itinerary/itinerary-info", editCtx);
             assertThat(editHtml)
                     .contains("budgetSlider")
+                    .contains("Chi phí chưa bao gồm đi lại/di chuyển.")
                     .contains("eiCustomBudgetBtn")
                     .contains("nightStdBtn")
                     .contains(".ei-field > label")
@@ -477,6 +514,38 @@ class AiItineraryControllerTest {
                     .contains("/ai/coins/place-review")
                     .contains("Hồ Xuân Hương")
                     .contains("Tặng 15 Xu AI đăng nhập lần đầu");
+
+            // 6. Render /itineraries/new (Việc 1: Special Requirements Pop-up + Tags)
+            ItineraryForm newForm = new ItineraryForm();
+            newForm.setDestination("Đà Nẵng");
+            newForm.setDayCount(3);
+            newForm.setNightCount(2);
+            newForm.setPartySize(4);
+            newForm.setSpecialRequestCodes(List.of("elderly", "vegetarian"));
+            java.util.Map<String, Object> newModel = new java.util.HashMap<>();
+            newModel.put("form", newForm);
+            newModel.put("aiMode", true);
+            newModel.put("aiPrompt", "Ngày đầu bắt đầu lúc 11:00");
+            newModel.put("styles", TripTravelStyle.values());
+            newModel.put("specialRequestGroups", com.vietmate.ai.service.SpecialRequestCatalog.groupedOptions());
+            newModel.put("specialRequestConflicts", com.vietmate.ai.service.SpecialRequestCatalog.conflictRules());
+            newModel.put(BindingResult.MODEL_KEY_PREFIX + "form", new BeanPropertyBindingResult(newForm, "form"));
+            var newReqCtx = new org.springframework.web.servlet.support.RequestContext(req, res, servletContext, newModel);
+            newModel.put(org.thymeleaf.spring6.naming.SpringContextVariableNames.THYMELEAF_REQUEST_CONTEXT,
+                    new org.thymeleaf.spring6.context.webmvc.SpringWebMvcThymeleafRequestContext(newReqCtx, req));
+            var newCtx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"), newModel);
+            String newHtml = engine.process("itinerary/new-itinerary", newCtx);
+            assertThat(newHtml)
+                    .contains("Thêm yêu cầu đặc biệt")
+                    .contains("specialReqOverlay")
+                    .contains("Người đi cùng")
+                    .contains("Sức khỏe và nhịp độ")
+                    .contains("Ăn uống")
+                    .contains("Bỏ chọn tất cả")
+                    .contains("Xác nhận")
+                    .contains("Yêu cầu khác")
+                    .contains("name=\"specialRequestCodes\"")
+                    .contains("value=\"elderly\"");
         } finally {
             org.springframework.security.core.context.SecurityContextHolder.clearContext();
         }

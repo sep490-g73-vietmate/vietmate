@@ -26,6 +26,7 @@
             <small>🧾 Dự kiến chi / người</small>
             <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ</b>
             <span th:text="'Tổng nhóm: ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Cả nhóm</span>
+            <small style="display: block; font-size: 11px; color: #0369a1; font-weight: 500; margin-top: 2px;">ℹ️ Chi phí chưa bao gồm đi lại/di chuyển.</small>
           </div>
           <div class="it-fact">
             <small>✨ Nhịp độ &amp; Quy mô</small>
@@ -57,6 +58,8 @@
           </details>
         </div>
       </div>
+      <p class="it-lowbudget" th:if="${it.perPersonMax() != null and it.perPerson(it.totalCost).compareTo(it.perPersonMax()) > 0}"
+         th:text="'Dự kiến chi mỗi người vượt ngân sách ' + ${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')} + ' đ.'">Vượt ngân sách</p>
       <p class="it-quick__desc" th:if="${it.description != null and !#strings.isEmpty(it.description)}" th:text="${it.description}">Mô tả</p>
     </section>
 
@@ -142,15 +145,17 @@
                  th:with="prev=${d.activities[st.index - 1]}"
                  th:data-from-lat="${prev.latitude}" th:data-from-lng="${prev.longitude}"
                  th:data-to-lat="${a.latitude}" th:data-to-lng="${a.longitude}"
-                 th:data-gap-mins="${a.scheduledGapMinutesFrom(prev)}">
+                 th:data-gap-mins="${a.scheduledGapMinutesFrom(prev)}"
+                 th:data-pending-leg="${prev.pendingChoice or a.pendingChoice}">
               <span class="it-leg__arrow" aria-hidden="true">↓</span>
-              <span class="it-leg__text">Di chuyển</span>
+              <span class="it-leg__text" th:text="${(prev.pendingChoice or a.pendingChoice)} ? 'Di chuyển (ước tính khu vực trước khi chốt địa điểm)' : 'Di chuyển'">Di chuyển</span>
               <span th:if="${a.transport != null}" th:text="'· ' + #{${'itinerary.vehicle.' + a.transport.vehicleType}}">· Xe khách</span>
               <a class="it-leg__link" target="_blank" rel="noopener"
                  th:href="'https://www.google.com/maps/dir/?api=1&amp;origin=' + ${#uris.escapeQueryParam(prev.mapQuery())} + '&amp;destination=' + ${#uris.escapeQueryParam(a.mapQuery())}">Chỉ đường ↗</a>
             </div>
 
-            <div class="it-act it-act--agenda" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked} ? 'true' : null"
+            <div class="it-act it-act--agenda" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked and !a.slot()} ? 'true' : null"
+                 th:style="${a.pendingChoice} ? 'border: 1.5px dashed #3b82f6; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);' : null"
                  th:with="feasIssues=${feasibility != null and feasibility.showPanel()} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
                  th:classappend="${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')">
 
@@ -244,16 +249,35 @@
                     Gợi ý: Chọn <b>Lưu &amp; cập nhật các điểm bên dưới</b> để tự động tính lại khung giờ cho các địa điểm tiếp theo trong ngày (giữ nguyên các điểm đã khóa 🔒).
                   </small>
                 </form>
-                <div class="it-act__head">
-                  <div class="it-act__title-group">
+                <div class="it-act__head"
+                     th:style="${a.mealOrLodgingSlot} ? 'cursor: pointer;' : null"
+                     th:onclick="${a.mealOrLodgingSlot} ? 'togglePlacePicker(' + ${it.id} + ',' + ${d.id} + ',' + ${a.id} + ',' + ${it.canEdit} + ')' : null"
+                     th:title="${a.mealOrLodgingSlot} ? 'Nhấn để xem danh sách nhà hàng / khách sạn gợi ý và so sánh đặc điểm' : null">
+                  <div class="it-act__title-group" style="flex-wrap: wrap; gap: 6px;">
                     <strong th:text="${a.placeName}">Hồ Xuân Hương</strong>
+                    <span th:if="${a.pendingChoice}"
+                          style="padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #dbeafe; color: #1d4ed8;">
+                      ⏳ Nhấn để chọn địa điểm
+                    </span>
+                    <span th:if="${a.mealOrLodgingSlot}"
+                          style="padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f1f5f9; color: #334155;">
+                      ⏱️ Giờ cố định
+                    </span>
                     <span class="it-tag it-tag--lock" th:if="${a.locked}">🔒 Đã khóa</span>
                     <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Địa điểm tự thêm</span>
+                    <span class="it-tag it-tag--slot" th:if="${a.meal()}">🍽️ Bữa ăn</span>
+                    <span class="it-tag it-tag--slot" th:if="${a.stay()}">🛏️ Chỗ nghỉ</span>
                   </div>
-                  <div>
+                  <div th:unless="${a.slot()}">
                     <span class="it-cost" th:if="${a.estimatedCost != null and a.estimatedCost.signum() > 0}"
                           th:text="${#numbers.formatInteger(a.estimatedCost, 1, 'POINT')} + ' đ'">150.000 đ</span>
-                    <span class="it-cost it-cost--free" th:if="${a.estimatedCost == null or a.estimatedCost.signum() == 0}">Miễn phí / Tự túc</span>
+                    <span class="it-cost it-cost--free" th:if="${(a.estimatedCost == null or a.estimatedCost.signum() == 0) and !a.pendingChoice}">Miễn phí / Tự túc</span>
+                    <span class="it-cost it-cost--free" th:if="${a.pendingChoice}">Cập nhật khi chốt điểm</span>
+                  </div>
+                  <div th:if="${a.slot()}">
+                    <span class="it-cost it-cost--range" th:if="${a.priceRangePerPerson(it.partySize) != null}"
+                          th:text="'Dự kiến ' + ${a.priceRangePerPerson(it.partySize)}">Dự kiến 110.000 – 170.000 đ / người</span>
+                    <span class="it-cost it-cost--free" th:if="${a.priceRangePerPerson(it.partySize) == null}">Tự túc</span>
                   </div>
                 </div>
 
@@ -264,11 +288,61 @@
                   <span th:text="${a.address}">Địa chỉ</span>
                 </p>
 
-                <p class="it-act__desc" th:if="${a.details != null and !#strings.isEmpty(a.details)}" th:text="${a.details}">Ghi chú</p>
-
-                <p class="it-act__reason" th:if="${a.reason != null and !#strings.isEmpty(a.reason)}">
+                <!-- Regular sightseeing notes/reasons -->
+                <p class="it-act__desc" th:if="${!a.mealOrLodgingSlot and a.details != null and !#strings.isEmpty(a.details)}" th:text="${a.details}">Ghi chú</p>
+                <p class="it-act__reason" th:if="${!a.mealOrLodgingSlot and a.reason != null and !#strings.isEmpty(a.reason)}">
                   <b>✨ Gợi ý:</b> <span th:text="${a.reason}">Lý do</span>
                 </p>
+
+                <!-- Pending choice prompt banner -->
+                <div th:if="${a.pendingChoice}"
+                     style="margin: 6px 0 8px; padding: 8px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12.5px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <span th:text="${a.reason != null and !#strings.isEmpty(a.reason)} ? ${a.reason} : 'Hệ thống đang dùng vị trí ước tính. Hãy chọn địa điểm cụ thể để tính lại quãng đường &amp; giờ thực tế.'">Nhấn để chọn địa điểm</span>
+                  <button type="button" class="vm-btn vm-btn--primary vm-btn--sm" th:if="${it.canEdit}"
+                          th:onclick="'togglePlacePicker(' + ${it.id} + ',' + ${d.id} + ',' + ${a.id} + ',' + ${it.canEdit} + ')'"
+                          th:text="${a.lodgingSlot} ? '🏨 Gợi ý chỗ nghỉ gần đây' : '🍽️ Gợi ý quán gần đây'">
+                    🍽️ Xem &amp; chọn nhà hàng
+                  </button>
+                </div>
+
+                <!-- Expandable "Xem đặc điểm" box for an already-selected meal/lodging venue -->
+                <div th:if="${a.mealOrLodgingSlot and !a.pendingChoice}"
+                     th:id="'feat-box-' + ${a.id}" hidden
+                     style="margin: 6px 0 8px; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 13px; color: #14532d;">
+                  <strong style="display: block; margin-bottom: 4px;">🔎 Đặc điểm nổi bật &amp; Lý do đề xuất:</strong>
+                  <p th:if="${a.details != null and !#strings.isEmpty(a.details)}" style="margin: 0 0 4px; font-weight: 600;" th:text="${a.details}">Đặc điểm</p>
+                  <p th:if="${a.reason != null and !#strings.isEmpty(a.reason)}" style="margin: 0;" th:text="${a.reason}">Lý do đề xuất</p>
+                </div>
+                <form th:if="${it.canEdit and a.slot() and !a.pendingChoice}" method="post" style="margin: 4px 0 8px;"
+                      th:action="@{/itineraries/{id}/activities/{aid}/clear-place(id=${it.id},aid=${a.id},dayId=${d.id})}">
+                  <button type="submit" class="it-chipbtn" style="font-size: 12px;">↩ Bỏ chọn, về dạng ghi chung</button>
+                </form>
+
+                <!-- Inline comparison drawer for comparing & picking/changing restaurants or hotels -->
+                <div th:if="${a.mealOrLodgingSlot}"
+                     th:id="'place-picker-' + ${a.id}" hidden
+                     style="margin: 8px 0 10px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #93c5fd;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                    <div>
+                      <strong style="font-size: 13.5px; color: #0f172a;"
+                              th:text="${a.lodgingSlot} ? '🏨 Danh sách khách sạn / nơi lưu trú gợi ý để so sánh' : '🍽️ Danh sách nhà hàng / quán ăn gợi ý để so sánh'">
+                        Danh sách gợi ý
+                      </strong>
+                      <small style="display: block; color: #475569; font-size: 12px;">
+                        Bấm <b>Xem đặc điểm</b> để xem lý do đề xuất. Sau khi chốt, hệ thống tự tính lại khoảng cách &amp; cập nhật giờ lịch trình.
+                      </small>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                      <a th:if="${it.canEdit}" class="it-link" style="font-size: 12px; text-decoration: none; font-weight: 600;"
+                         th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">Nhập thủ công →</a>
+                      <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm"
+                              th:onclick="'document.getElementById(\'place-picker-' + ${a.id} + '\').hidden=true'">Đóng</button>
+                    </div>
+                  </div>
+                  <div th:id="'place-picker-list-' + ${a.id}" style="font-size: 13px; color: #475569;">
+                    ⏳ Đang tải danh sách gợi ý phù hợp lộ trình...
+                  </div>
+                </div>
 
                 <p class="it-transport" th:if="${a.transport != null}">
                   <span th:text="'🚍 ' + #{${'itinerary.vehicle.' + a.transport.vehicleType}}">Xe khách</span>
@@ -283,13 +357,26 @@
 
                 <div class="it-act__footer">
                   <div class="it-tools it-tools--act">
-                    <a class="it-gmap-chip" target="_blank" rel="noopener"
+                    <a class="it-gmap-chip" th:unless="${a.pendingChoice}" target="_blank" rel="noopener"
                        th:href="${a.googleMapsPlaceUrl()}"
                        title="Xem địa điểm này trên Google Maps">📍 Mở trong Google Maps ↗</a>
 
+                    <button type="button" class="it-chipbtn"
+                            th:if="${a.mealOrLodgingSlot and !a.pendingChoice and ((a.reason != null and !#strings.isEmpty(a.reason)) or (a.details != null and !#strings.isEmpty(a.details)))}"
+                            th:onclick="'toggleFeatureBox(' + ${a.id} + ')'"
+                            style="background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600;">
+                      🔎 Xem đặc điểm
+                    </button>
+
                     <th:block th:if="${it.canEdit}">
-                      <a class="it-chipbtn" th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
-                      <form th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
+                      <button type="button" class="it-chipbtn" th:if="${a.mealOrLodgingSlot}"
+                              th:onclick="'togglePlacePicker(' + ${it.id} + ',' + ${d.id} + ',' + ${a.id} + ',true)'"
+                              th:text="${a.pendingChoice} ? '✏️ Chọn địa điểm' : '✏️ Sửa (đổi lựa chọn)'">
+                        ✏️ Sửa
+                      </button>
+                      <a class="it-chipbtn" th:unless="${a.mealOrLodgingSlot}"
+                         th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
+                      <form th:unless="${a.mealOrLodgingSlot}" th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
                         <input type="hidden" name="activityId" th:value="${a.id}">
                         <button class="it-chipbtn" type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
                       </form>
@@ -389,7 +476,7 @@
             <div><label>Kết thúc</label><input type="time" name="endTime" th:value="${f != null} ? ${f.endTime} : ''"></div>
             <div class="it-wide js-time-order-msg" hidden style="margin-top: -6px; font-size: 12px; font-weight: 600; color: #dc2626;">⚠️ Giờ kết thúc phải sau giờ bắt đầu.</div>
             <div class="it-wide it-err" th:if="${f != null}" th:text="${activityError}" style="margin-top: -6px;">Giờ kết thúc phải sau giờ bắt đầu.</div>
-            <div><label>Chi phí dự kiến (đồng)</label><input type="number" name="estimatedCost" min="0" step="1000" placeholder="0" th:value="${f != null} ? ${f.estimatedCost} : ''"></div>
+            <div><label>Chi phí dự kiến (đồng) <small style="font-weight:400;color:#64748b;">— Chi phí chưa bao gồm đi lại/di chuyển.</small></label><input type="number" name="estimatedCost" min="0" step="1000" placeholder="0" th:value="${f != null} ? ${f.estimatedCost} : ''"></div>
             <div><label>Ghi chú ngắn</label><input name="details" maxlength="500" placeholder="Tham quan, ăn tối..." th:value="${f != null} ? ${f.details} : ''"></div>
             <details class="it-wide it-coords">
               <summary>📍 Nhập tọa độ thủ công (tùy chọn)</summary>
@@ -480,6 +567,21 @@
       <a th:href="@{/ai/coins}" style="color: #15803d; font-weight: 700; text-decoration: none;">🪙 Xem Ví Xu AI →</a>
     </div>
 
+    <!-- Hidden CSRF-enabled form template for submitting restaurant/hotel choice -->
+    <form id="itChoosePlaceForm" th:if="${it.canEdit}"
+          th:action="@{/itineraries/{id}/activities/0/choose-place(id=${it.id})}" method="post" hidden>
+      <input type="hidden" name="dayId" value="">
+      <input type="hidden" name="placeId" value="">
+      <input type="hidden" name="placeName" value="">
+      <input type="hidden" name="category" value="">
+      <input type="hidden" name="address" value="">
+      <input type="hidden" name="latitude" value="">
+      <input type="hidden" name="longitude" value="">
+      <input type="hidden" name="estimatedGroupCost" value="0">
+      <input type="hidden" name="highlightsText" value="">
+      <input type="hidden" name="recommendationReason" value="">
+    </form>
+
     <!-- Advertising of the destination's province (BR-30), kept below the itinerary -->
     <th:block th:replace="~{advertising/fragments/slot :: trip(${it.destination}, 'ITINERARY')}"></th:block>
   </div>
@@ -568,15 +670,19 @@
         .then(function (r) {
           if (r && r.ok) {
             var txtEl = leg.querySelector('.it-leg__text');
+            var isPending = d.pendingLeg === 'true';
             var gapMins = d.gapMins ? parseInt(d.gapMins, 10) : NaN;
             var routeMins = typeof r.durationMinutes === 'number' ? r.durationMinutes : NaN;
+            var suffix = isPending ? ' (ước tính trước khi chọn địa điểm)' : ' (tham khảo)';
             if (!isNaN(gapMins) && !isNaN(routeMins) && gapMins > routeMins) {
               var bufMins = gapMins - routeMins;
-              txtEl.textContent = r.distanceText + ' · ' + r.durationText + ' di chuyển + ' + bufMins + ' phút nghỉ/đệm (tham khảo)';
+              txtEl.textContent = r.distanceText + ' · ' + r.durationText + ' di chuyển + ' + bufMins + ' phút nghỉ/đệm' + suffix;
             } else {
-              txtEl.textContent = r.distanceText + ' · ' + r.durationText + ' (tham khảo)';
+              txtEl.textContent = r.distanceText + ' · ' + r.durationText + suffix;
             }
-            txtEl.title = 'Khoảng cách và thời gian di chuyển ước tính tham khảo, thực tế phụ thuộc tình hình giao thông.';
+            txtEl.title = isPending
+              ? 'Khoảng cách & thời gian ước tính theo khu vực. Sau khi bạn chọn nhà hàng/khách sạn cụ thể, hệ thống sẽ tính lại thực tế.'
+              : 'Khoảng cách và thời gian di chuyển tham khảo theo lộ trình thực tế.';
           }
         })
         .catch(function () { /* the arrow stays without the distance */ });
@@ -635,6 +741,91 @@
       var firstInp = box.querySelector('input[type="time"]');
       if (firstInp) firstInp.focus();
     }
+  }
+
+  function toggleFeatureBox(aid) {
+    var box = document.getElementById('feat-box-' + aid);
+    if (box) box.hidden = !box.hidden;
+  }
+
+  var vmLoadedPlaceOptions = {};
+
+  function escHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s == null ? '' : String(s);
+    return d.innerHTML;
+  }
+
+  function togglePlacePicker(tripId, dayId, aid, canEdit) {
+    var box = document.getElementById('place-picker-' + aid);
+    var listEl = document.getElementById('place-picker-list-' + aid);
+    if (!box || !listEl) return;
+    box.hidden = !box.hidden;
+    if (box.hidden || vmLoadedPlaceOptions[aid]) return;
+
+    fetch('/itineraries/' + tripId + '/activities/' + aid + '/place-options', {
+      headers: { Accept: 'application/json' }
+    })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (opts) {
+        vmLoadedPlaceOptions[aid] = opts || [];
+        if (!opts || !opts.length) {
+          listEl.innerHTML = '<p style="margin:0;">Chưa có quán / chỗ nghỉ có vị trí rõ ràng quanh điểm trước (hoặc chưa có vị trí để gợi ý). Bạn có thể bấm <b>Nhập thủ công →</b> để điền nơi mong muốn.</p>';
+          return;
+        }
+        var cards = opts.map(function (o, idx) {
+          var badges = (o.highlights || []).map(function (h) {
+            return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-size:11.5px;font-weight:600;">' + escHtml(h) + '</span>';
+          }).join(' ');
+          var reasonId = 'opt-reason-' + aid + '-' + idx;
+          var chooseBtn = canEdit
+            ? '<button type="button" class="vm-btn vm-btn--primary vm-btn--sm" onclick="submitChosenPlace(' + tripId + ',' + dayId + ',' + aid + ',' + idx + ')">✓ Chọn địa điểm này</button>'
+            : '';
+          return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
+            + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
+            + '  <div>'
+            + '    <strong style="font-size:14px;color:#0f172a;">' + escHtml(o.name) + '</strong>'
+            + '    <div style="font-size:12px;color:#64748b;margin-top:2px;">📍 ' + escHtml(o.address || '') + '</div>'
+            + '  </div>'
+            + '  <span style="font-size:12px;font-weight:700;color:#0f766e;background:#f0fdfa;border:1px solid #99f6e4;padding:2px 8px;border-radius:999px;">' + escHtml(o.costLabel || '') + '</span>'
+            + '</div>'
+            + '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;">' + badges + '</div>'
+            + '<div id="' + reasonId + '" hidden style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;font-size:12.5px;">'
+            + '  <b>✨ Lý do đề xuất:</b> ' + escHtml(o.recommendationReason || '')
+            + '</div>'
+            + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">'
+            + '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
+            + '    <button type="button" class="it-chipbtn" style="font-size:12px;" onclick="var el=document.getElementById(\'' + reasonId + '\');if(el)el.hidden=!el.hidden;">🔎 Xem đặc điểm</button>'
+            + (o.googleMapsUrl ? '<a class="it-link" style="font-size:12px;text-decoration:none;" target="_blank" rel="noopener" href="' + escHtml(o.googleMapsUrl) + '">📍 Xem bản đồ ↗</a>' : '')
+            + '  </div>'
+            + chooseBtn
+            + '</div>'
+            + '</div>';
+        }).join('');
+        listEl.innerHTML = cards;
+      })
+      .catch(function () {
+        listEl.innerHTML = '<p style="margin:0;color:#b91c1c;">Không tải được danh sách gợi ý lúc này. Hãy thử lại hoặc bấm Nhập thủ công.</p>';
+      });
+  }
+
+  function submitChosenPlace(tripId, dayId, aid, idx) {
+    var opts = vmLoadedPlaceOptions[aid] || [];
+    var o = opts[idx];
+    var form = document.getElementById('itChoosePlaceForm');
+    if (!o || !form) return;
+    form.action = '/itineraries/' + tripId + '/activities/' + aid + '/choose-place';
+    form.querySelector('input[name="dayId"]').value = dayId || '';
+    form.querySelector('input[name="placeId"]').value = o.placeId || '';
+    form.querySelector('input[name="placeName"]').value = o.name || '';
+    form.querySelector('input[name="category"]').value = o.category || 'MEAL';
+    form.querySelector('input[name="address"]').value = o.address || '';
+    form.querySelector('input[name="latitude"]').value = o.latitude != null ? o.latitude : '';
+    form.querySelector('input[name="longitude"]').value = o.longitude != null ? o.longitude : '';
+    form.querySelector('input[name="estimatedGroupCost"]').value = o.estimatedGroupCost != null ? o.estimatedGroupCost : 0;
+    form.querySelector('input[name="highlightsText"]').value = (o.highlights || []).join(' || ');
+    form.querySelector('input[name="recommendationReason"]').value = o.recommendationReason || '';
+    form.submit();
   }
 </script>
 </body>

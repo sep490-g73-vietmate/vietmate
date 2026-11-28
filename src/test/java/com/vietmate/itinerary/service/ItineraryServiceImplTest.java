@@ -387,8 +387,8 @@ class ItineraryServiceImplTest {
         assertThat(b.getSequence()).isEqualTo((short) 3);
         assertThat(c.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(c.getEndTime()).isEqualTo(LocalTime.of(8, 30));
-        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 30));
-        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 45));   // + 15 min travel (BR-20)
+        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(12, 0));
     }
 
     @Test
@@ -458,8 +458,8 @@ class ItineraryServiceImplTest {
         assertThat(a.getSequence()).isEqualTo((short) 2);
         assertThat(b.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(b.getEndTime()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 0));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 15));   // + 15 min travel (BR-20)
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 15));
     }
 
     @Test
@@ -841,5 +841,33 @@ class ItineraryServiceImplTest {
         assertThat(d1.getActivities()).containsExactly(a1, a2);
         assertThat(d2.getActivities()).contains(a3);
         assertThat(a3.getEndTime()).isAfter(a3.getStartTime());
+    }
+
+    // ---- UC044: real places for the meal / overnight cards ----
+
+    private static Activity slot(ItineraryDay day, long id, int seq, ActivityType type, String name) {
+        Activity a = activity(day, id, seq, null, null);
+        a.setActivityType(type);
+        a.setPlaceName(name);
+        a.setEstimatedCost(new BigDecimal("560000"));
+        return a;
+    }
+
+    @Test
+    void editingAMealCardKeepsItAMealCard() {
+        Trip t = trip(1);
+        Activity lunch = slot(t.getDays().get(0), 2L, 1, ActivityType.MEAL, "Ăn trưa");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(lunch));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("Ăn trưa");
+        f.setStartTime(LocalTime.of(11, 30));
+        f.setEndTime(LocalTime.of(12, 30));
+        f.setEstimatedCost(new BigDecimal("600000"));
+
+        service.updateActivity(TRIP, 2L, OWNER, f);
+
+        assertThat(lunch.getActivityType()).isEqualTo(ActivityType.MEAL);
+        assertThat(lunch.getEstimatedCost()).isEqualByComparingTo("600000");
     }
 }

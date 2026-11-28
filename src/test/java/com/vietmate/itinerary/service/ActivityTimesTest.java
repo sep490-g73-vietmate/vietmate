@@ -26,8 +26,8 @@ class ActivityTimesTest {
 
         assertThat(b.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(b.getEndTime()).isEqualTo(LocalTime.of(9, 30));
-        assertThat(first.getStartTime()).isEqualTo(LocalTime.of(9, 30));
-        assertThat(first.getEndTime()).isEqualTo(LocalTime.of(10, 30));
+        assertThat(first.getStartTime()).isEqualTo(LocalTime.of(9, 45));   // + 15 min travel (BR-20)
+        assertThat(first.getEndTime()).isEqualTo(LocalTime.of(10, 45));
     }
 
     @Test
@@ -38,8 +38,21 @@ class ActivityTimesTest {
         ActivityTimes.reflow(List.of(x, lunch, y), LocalTime.of(8, 0));
 
         assertThat(lunch.getStartTime()).isEqualTo(LocalTime.of(11, 30));
-        assertThat(y.getStartTime()).isEqualTo(LocalTime.of(12, 30));
-        assertThat(y.getEndTime()).isEqualTo(LocalTime.of(13, 30));
+        assertThat(y.getStartTime()).isEqualTo(LocalTime.of(12, 45));   // after the locked lunch + 15 min travel
+        assertThat(y.getEndTime()).isEqualTo(LocalTime.of(13, 45));
+    }
+
+    @Test
+    void mealCardKeepsItsTimeAndAMovedSightGoesAfterIt() {
+        Activity x = a("08:30", "10:30", false);
+        Activity lunch = a("12:00", "13:00", false);
+        lunch.setActivityType(com.vietmate.itinerary.entity.ActivityType.MEAL);
+        Activity y = a("14:00", "16:00", false);   // dragged before lunch: 10:45 – 12:45 would cut into lunch
+        ActivityTimes.reflow(List.of(x, y, lunch), LocalTime.of(8, 30));
+
+        assertThat(lunch.getStartTime()).isEqualTo(LocalTime.of(12, 0));
+        assertThat(y.getStartTime()).isEqualTo(LocalTime.of(13, 15));
+        assertThat(y.getSequence()).isEqualTo((short) 3);   // sequence follows the times
     }
 
     @Test

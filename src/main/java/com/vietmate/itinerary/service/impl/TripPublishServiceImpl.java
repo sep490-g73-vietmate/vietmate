@@ -176,6 +176,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         for (ItineraryDay d : source.getDays()) {
             ItineraryDay day = new ItineraryDay(d.getDayNumber(), null);
             day.setNote(d.getNote());
+            day.setDestination(d.getDestination());
             copy.addDay(day);
             for (Activity a : d.getActivities()) {
                 day.addActivity(copyOf(a));   // transport bookings and locks belong to the original group

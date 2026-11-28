@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!--/* Price note shown under every estimated price (UC041, UC028): the estimated prices do not include travel /
+     transport costs. Owner: Bắc. Usage: <p th:replace="~{itinerary/fragments/price :: note}"></p> */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p th:fragment="note" class="vm-pricenote" style="margin: 6px 0 0; font-size: 12.5px; color: #64748b;">ⓘ <span th:text="#{itinerary.price.note}">Giá dự kiến, chưa gồm chi phí đi lại / di chuyển.</span></p>
+</body>
+</html>
