@@ -157,8 +157,12 @@
     flex-direction: column;
     justify-content: space-between;
     gap: 8px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
   }
+  .rt-res-item--interactive { cursor: pointer; }
   .rt-res-item:hover { border-color: var(--vm-primary); }
+  .rt-res-item.is-active { border-color: #059669; background: #f0fdf4; box-shadow: 0 0 0 2px #bbf7d0; }
+  .rt-res-item.is-flash { animation: vm-card-flash 0.65s ease; }
   .rt-res-item h4 { margin: 0 0 3px; font-size: 14.5px; color: var(--vm-text-1); }
   .rt-res-item p { margin: 0; font-size: 12.5px; color: var(--vm-text-3); }
   .vm-map-pin--search { background: #059669; }
@@ -226,82 +230,14 @@
       </div>
     </div>
 
-    <!-- Collapsible Place Search & Pin Drawer (keeps Map & Route immediately visible above the fold) -->
+    <!-- Collapsible Keyword Place Search Drawer (map-pinning now opens directly in the map popup) -->
     <details class="rt-drawer" id="rtSearchDrawer" th:if="${selectedDayId != null}"
              th:open="${(searchForm != null and searchForm.hasQuery()) or searchResults != null or searchError != null}">
       <summary>
-        <span>🔎 Tìm địa điểm hoặc chấm trên bản đồ để thêm vào <span th:text="'Ngày ' + ${routeView.selectedDay}">Ngày 1</span></span>
+        <span>🔎 Tìm kiếm địa điểm theo từ khóa để thêm vào <span th:text="'Ngày ' + ${routeView.selectedDay}">Ngày 1</span></span>
         <span class="pl-tag" style="background: #fff;">Mở / Thu gọn ▾</span>
       </summary>
       <div class="rt-drawer__body">
-        <details class="rt-custom" id="customStopDetails">
-          <summary class="rt-chip" style="font-weight: 600; color: var(--vm-primary); border-color: var(--vm-primary);">
-            📍 + Tự nhập địa điểm / Đã chấm từ bản đồ
-          </summary>
-          <form th:action="@{/places/add-to-itinerary}" method="post"
-                id="customStopForm"
-                style="margin-top: 10px; padding: 14px; border: 1px solid var(--vm-border); border-radius: 10px; background: #f8fafc;">
-            <input type="hidden" name="tripId" th:value="${routeView.tripId}"/>
-            <input type="hidden" name="returnDay" th:value="${routeView.selectedDay}"/>
-            <input type="hidden" name="returnMode" th:value="${routeView.mode}"/>
-            <input type="hidden" id="customLatInput" name="latitude"/>
-            <input type="hidden" id="customLngInput" name="longitude"/>
-            <input type="hidden" id="customPlaceIdInput" name="placeId"/>
-
-            <div id="detectedPlaceBox" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
-              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
-                <div style="display: flex; align-items: flex-start; gap: 8px;">
-                  <span style="font-size: 18px; line-height: 1.2;">📍</span>
-                  <div>
-                    <div style="font-size: 13px; font-weight: 600; color: #1e40af;" id="detectedPlaceTitle">Địa điểm gần vị trí vừa chấm</div>
-                    <div style="font-size: 12px; color: #475569; margin-top: 2px;" id="detectedPlaceDesc"></div>
-                  </div>
-                </div>
-                <span id="detectedPlaceLoading" style="display: none; font-size: 12px; color: #2563eb; font-weight: 500; white-space: nowrap;">⏳ Đang tìm địa điểm...</span>
-              </div>
-            </div>
-
-            <div class="pl-add__grid">
-              <div>
-                <label>Thêm vào ngày *</label>
-                <select name="dayId" required>
-                  <option th:each="d : ${routeView.days}"
-                          th:value="${d.dayId}"
-                          th:selected="${d.dayNumber == routeView.selectedDay}"
-                          th:text="'Ngày ' + ${d.dayNumber} + (${d.date != null} ? ' (' + ${#temporals.format(d.date, 'dd/MM')} + ')' : '')">Ngày 1</option>
-                </select>
-              </div>
-              <div style="grid-column: span 2;">
-                <label>Tên địa điểm *</label>
-                <input type="text" id="customPlaceNameInput" name="placeName" required maxlength="200" placeholder="Ví dụ: Quán cà phê ven sông, Khách sạn..."/>
-              </div>
-              <div class="pl-add__wide">
-                <label>Địa chỉ</label>
-                <input type="text" id="customAddressInput" name="address" maxlength="300" th:placeholder="'Ví dụ: ' + ${routeView.destination}"/>
-              </div>
-              <div>
-                <label>Giờ bắt đầu</label>
-                <input type="time" name="startTime"/>
-              </div>
-              <div>
-                <label>Giờ kết thúc</label>
-                <input type="time" name="endTime"/>
-              </div>
-              <div>
-                <label>Chi phí dự kiến (đ)</label>
-                <input type="number" name="estimatedCost" min="0" step="1000" placeholder="0"/>
-              </div>
-              <div>
-                <label>Ghi chú</label>
-                <input type="text" name="details" maxlength="500" placeholder="Ăn sáng, tham quan..."/>
-              </div>
-            </div>
-            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
-              <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">+ Thêm vào lộ trình</button>
-            </div>
-          </form>
-        </details>
-
         <form th:action="@{/itineraries/{id}/route(id=${routeView.tripId})}" method="get" class="rt-search-bar">
           <input type="hidden" name="day" th:value="${routeView.selectedDay}"/>
           <input type="hidden" name="mode" th:value="${routeView.mode}"/>
@@ -353,7 +289,9 @@
         </div>
 
         <div class="rt-results" th:if="${searchResults != null and !#lists.isEmpty(searchResults)}">
-          <div class="rt-res-item" th:each="p, pst : ${searchResults}" th:id="'search-res-' + ${pst.index}">
+          <div class="rt-res-item" th:each="p, pst : ${searchResults}" th:id="'search-res-' + ${pst.index}"
+               th:classappend="${p.location != null} ? ' rt-res-item--interactive'"
+               th:tabindex="${p.location != null} ? 0 : null">
             <div>
               <div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;">
                 <h4 th:text="${p.name}">Hồ Xuân Hương</h4>
@@ -363,6 +301,7 @@
               <div class="pl-meta" style="margin-top: 4px;">
                 <span class="pl-tag" th:if="${p.type != null}" th:text="${p.type}">Điểm tham quan</span>
                 <span class="pl-tag pl-tag--ok" th:if="${p.openNow != null and p.openNow}">Đang mở cửa</span>
+                <span class="pl-tag pl-tag--off" th:if="${p.openNow != null and !p.openNow}">Đang đóng cửa</span>
               </div>
             </div>
 
@@ -429,7 +368,7 @@
       ℹ️ Lưu ý: Khoảng cách và thời gian di chuyển trên bản đồ chỉ mang tính chất tham khảo, có thể chênh lệch tùy mật độ giao thông, địa hình đèo dốc và thời gian dừng đỗ thực tế.
     </p>
 
-    <div class="pl-layout">
+    <div class="pl-layout pl-layout--map-first">
       <div>
         <div class="pl-box">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
@@ -443,6 +382,8 @@
           <div class="pl-list" style="margin-top: 10px;" th:if="${!#lists.isEmpty(routeView.timelineItems)}">
             <th:block th:each="item : ${routeView.timelineItems}">
               <div class="pl-item" th:id="${item.stopIndex != null ? 'stop-' + item.stopIndex : null}"
+                   th:classappend="${item.hasCoords} ? ' pl-item--interactive'"
+                   th:tabindex="${item.hasCoords} ? 0 : null"
                    th:style="${!item.hasCoords} ? 'opacity: 0.85; border-style: dashed;' : null">
                 <div class="pl-stop-row">
                   <span class="pl-stop-badge" th:text="${item.sequence}">1</span>
@@ -498,20 +439,71 @@
   const stops = /*[[${routeView.stops}]]*/ [];
   const legs = /*[[${routeView.legs}]]*/ [];
   const searchResults = /*[[${searchResults}]]*/ [];
+  const routeMode = /*[[${routeView.mode != null ? routeView.mode.name() : 'DRIVE'}]]*/ 'DRIVE';
+  const routeTripId = /*[[${routeView.tripId}]]*/ 0;
+  const routeSelectedDay = /*[[${routeView.selectedDay}]]*/ 1;
+  const routeDays = /*[[${routeView.days}]]*/ [];
+  const canAddStop = /*[[${selectedDayId != null}]]*/ false;
+  const addActionUrl = /*[[@{/places/add-to-itinerary}]]*/ '/places/add-to-itinerary';
+  const csrfParamName = /*[[${_csrf != null ? _csrf.parameterName : '_csrf'}]]*/ '_csrf';
+  const csrfTokenVal = /*[[${_csrf != null ? _csrf.token : ''}]]*/ '';
+
+  function travelModeParam() {
+    if (routeMode === 'WALK') return 'walking';
+    if (routeMode === 'TRANSIT') return 'transit';
+    if (routeMode === 'TWO_WHEELER') return 'two-wheeler';
+    return 'driving';
+  }
+
+  function gmapsDirTo(lat, lng) {
+    return 'https://www.google.com/maps/dir/?api=1&destination='
+      + encodeURIComponent(lat + ',' + lng)
+      + '&travelmode=' + travelModeParam();
+  }
 
   function initMap() {
     const el = document.getElementById('map');
     if (!el || typeof L === 'undefined') return;
     const map = window.vmCreateMap(el, 16.05, 108.2, 6);
+    let customPin = null;
+    let customClickSeq = 0;
+    let currentPinState = null;
+
+    function removeCustomPin() {
+      if (customPin) {
+        map.removeLayer(customPin);
+        customPin = null;
+      }
+      currentPinState = null;
+    }
+
+    const sync = window.vmCreateMapSync(map, {
+      onAnySelect: function () {
+        removeCustomPin();
+      }
+    });
     const bounds = [];
 
     stops.forEach((s, i) => {
       const pinNum = s.sequence != null ? s.sequence : s.order;
-      const marker = window.vmNumberMarker(map, s.latitude, s.longitude, String(pinNum), pinNum + '. ' + s.name);
-      marker.on('click', () => {
-        document.querySelectorAll('.pl-item').forEach(x => x.classList.remove('is-active'));
-        const card = document.getElementById('stop-' + i);
-        if (card) { card.classList.add('is-active'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      const st = window.vmFmtTime(s.startTime);
+      const et = window.vmFmtTime(s.endTime);
+      const timeRange = st && et ? (st + ' – ' + et) : (st || et);
+      const marker = window.vmNumberMarker(map, s.latitude, s.longitude, String(pinNum), {
+        title: pinNum + '. ' + s.name,
+        statusText: timeRange ? ('Khung giờ · ' + timeRange) : ('Điểm dừng #' + pinNum + ' trong ngày'),
+        statusTone: timeRange ? 'ok' : 'info',
+        subText: s.address || '',
+        actionLabel: 'Chỉ đường ↗',
+        actionHref: gmapsDirTo(s.latitude, s.longitude)
+      });
+      sync.register({
+        id: 'stop-' + i,
+        marker: marker,
+        card: document.getElementById('stop-' + i),
+        lat: s.latitude,
+        lng: s.longitude,
+        zoom: 16
       });
       bounds.push([s.latitude, s.longitude]);
     });
@@ -539,93 +531,281 @@
     if (Array.isArray(searchResults)) {
       searchResults.forEach((p, idx) => {
         if (!p.location || p.location.latitude == null || p.location.longitude == null) return;
-        const icon = L.divIcon({
-          className: '',
-          html: '<div class="vm-map-pin vm-map-pin--search">★</div>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+        const isClosed = p.openNow === false || p.businessStatus === 'CLOSED_PERMANENTLY';
+        const statusText = p.businessStatus === 'CLOSED_PERMANENTLY'
+          ? 'Đã đóng cửa vĩnh viễn'
+          : (p.openNow === true ? 'Đang mở cửa' : (p.openNow === false ? 'Đang đóng cửa' : (p.rating ? '★ ' + p.rating : 'Gợi ý tìm kiếm')));
+        const m = window.vmNumberMarker(map, p.location.latitude, p.location.longitude, '★', {
+          variant: 'search',
+          isOff: isClosed,
+          title: p.name,
+          statusText: statusText,
+          statusTone: isClosed ? 'off' : 'ok',
+          subText: p.address || '',
+          actionLabel: 'Chỉ đường ↗',
+          actionHref: gmapsDirTo(p.location.latitude, p.location.longitude)
         });
-        const m = L.marker([p.location.latitude, p.location.longitude], { icon, title: p.name }).addTo(map);
-        m.bindPopup('<b>' + p.name + '</b><br/>' + (p.address || ''));
-        m.on('click', () => {
-          const drawer = document.getElementById('rtSearchDrawer');
-          if (drawer) drawer.open = true;
-          const card = document.getElementById('search-res-' + idx);
-          if (card) {
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            const det = card.querySelector('details');
-            if (det) det.open = true;
+        const card = document.getElementById('search-res-' + idx);
+        sync.register({
+          id: 'search-' + idx,
+          marker: m,
+          card: card,
+          lat: p.location.latitude,
+          lng: p.location.longitude,
+          zoom: 16,
+          onSelect: function (entry, source) {
+            if (source === 'map') {
+              const drawer = document.getElementById('rtSearchDrawer');
+              if (drawer) drawer.open = true;
+              if (card) {
+                const det = card.querySelector('details');
+                if (det) det.open = true;
+              }
+            }
           }
         });
         bounds.push([p.location.latitude, p.location.longitude]);
       });
     }
 
-    // Allow clicking on map to reverse-geocode and populate nearest place
-    let customPin = null;
+    // Allow clicking on map to preview nearest place first, and only open the form when "+ Thêm vào lộ trình" is clicked
+    function fmtDayLabel(d) {
+      let lbl = 'Ngày ' + d.dayNumber;
+      if (d.date && typeof d.date === 'string' && d.date.length >= 10) {
+        const parts = d.date.split('-');
+        if (parts.length >= 3) lbl += ' (' + parts[2] + '/' + parts[1] + ')';
+      }
+      return lbl;
+    }
+
+    function buildPinPreviewHtml(state) {
+      const canAdd = canAddStop && Array.isArray(routeDays) && routeDays.length > 0;
+      const statusCls = state.loading ? ' is-info' : '';
+      const title = state.loading
+        ? 'Đang tra cứu địa điểm...'
+        : (state.name || 'Điểm đã chọn trên bản đồ');
+      let html = '<div class="vm-bb">'
+        + '<div class="vm-bb__head-row">'
+        +   '<b class="vm-bb__title">' + window.vmEsc(title) + '</b>'
+        +   '<button type="button" class="vm-bb-form__close js-pin-close" title="Bỏ ghim">✕</button>'
+        + '</div>'
+        + '<small class="vm-bb__status' + statusCls + '">' + window.vmEsc(state.statusText) + '</small>';
+      if (state.address) {
+        html += '<div class="vm-bb__sub">' + window.vmEsc(state.address) + '</div>';
+      }
+      html += '<div class="vm-bb__actions">'
+        + '<a class="vm-bb__act" target="_blank" rel="noopener" href="' + window.vmEsc(gmapsDirTo(state.lat, state.lng)) + '">Chỉ đường ↗</a>';
+      if (canAdd) {
+        html += '<button type="button" class="vm-bb__act vm-bb__act--primary js-open-pin-form"'
+          + (state.loading ? ' disabled' : '') + '>+ Thêm vào lộ trình</button>';
+      }
+      html += '</div></div>';
+      return html;
+    }
+
+    function buildPinFormHtml(state) {
+      const dayOpts = routeDays.map(function (d) {
+        const sel = d.dayNumber === routeSelectedDay ? ' selected' : '';
+        return '<option value="' + window.vmEsc(d.dayId) + '"' + sel + '>' + window.vmEsc(fmtDayLabel(d)) + '</option>';
+      }).join('');
+      return '<form class="vm-bb-form" action="' + window.vmEsc(addActionUrl) + '" method="post">'
+        + '<input type="hidden" name="' + window.vmEsc(csrfParamName) + '" value="' + window.vmEsc(csrfTokenVal) + '"/>'
+        + '<input type="hidden" name="tripId" value="' + window.vmEsc(routeTripId) + '"/>'
+        + '<input type="hidden" name="returnDay" value="' + window.vmEsc(routeSelectedDay) + '"/>'
+        + '<input type="hidden" name="returnMode" value="' + window.vmEsc(routeMode) + '"/>'
+        + '<input type="hidden" name="latitude" value="' + window.vmEsc(state.lat) + '"/>'
+        + '<input type="hidden" name="longitude" value="' + window.vmEsc(state.lng) + '"/>'
+        + '<input type="hidden" name="placeId" value="' + window.vmEsc(state.placeId || '') + '"/>'
+        + '<div class="vm-bb-form__head">'
+        +   '<small class="vm-bb__status">Nhập thông tin điểm dừng</small>'
+        +   '<button type="button" class="vm-bb-form__close js-pin-close" title="Bỏ ghim">✕</button>'
+        + '</div>'
+        + '<div class="vm-bb-form__grid">'
+        +   '<div class="vm-bb-form__full">'
+        +     '<label>Tên địa điểm *</label>'
+        +     '<input type="text" name="placeName" required maxlength="200" value="' + window.vmEsc(state.name || '') + '" placeholder="Nhập tên địa điểm..."/>'
+        +   '</div>'
+        +   '<div class="vm-bb-form__full">'
+        +     '<label>Địa chỉ</label>'
+        +     '<input type="text" name="address" maxlength="300" value="' + window.vmEsc(state.address || '') + '" placeholder="Địa chỉ (tùy chọn)"/>'
+        +   '</div>'
+        +   '<div>'
+        +     '<label>Thêm vào ngày *</label>'
+        +     '<select name="dayId" required>' + dayOpts + '</select>'
+        +   '</div>'
+        +   '<div>'
+        +     '<label>Chi phí (đ)</label>'
+        +     '<input type="number" name="estimatedCost" min="0" step="1000" placeholder="0"/>'
+        +   '</div>'
+        +   '<div>'
+        +     '<label>Giờ bắt đầu</label>'
+        +     '<input type="time" name="startTime"/>'
+        +   '</div>'
+        +   '<div>'
+        +     '<label>Giờ kết thúc</label>'
+        +     '<input type="time" name="endTime"/>'
+        +   '</div>'
+        +   '<div class="vm-bb-form__full">'
+        +     '<label>Ghi chú</label>'
+        +     '<input type="text" name="details" maxlength="500" placeholder="Ăn sáng, tham quan..."/>'
+        +   '</div>'
+        +   '<div class="vm-bb-form__warn">⚠️ Giờ kết thúc phải sau giờ bắt đầu.</div>'
+        + '</div>'
+        + '<div class="vm-bb-form__foot">'
+        +   '<button type="button" class="vm-bb__act js-collapse-pin-form" style="cursor:pointer;border:1px solid #cbd5e1;background:#f8fafc;color:#475569 !important;">← Quay lại</button>'
+        +   '<button type="submit" class="vm-bb-form__submit">Lưu vào lộ trình</button>'
+        + '</div>'
+        + '</form>';
+    }
+
+    function renderPinPopup() {
+      if (!customPin || !currentPinState) return;
+      const html = currentPinState.expandedForm
+        ? buildPinFormHtml(currentPinState)
+        : buildPinPreviewHtml(currentPinState);
+      customPin.setPopupContent(html);
+      if (!customPin.isPopupOpen()) {
+        customPin.openPopup();
+      } else if (customPin.getPopup()) {
+        customPin.getPopup().update();
+      }
+      wirePinPopupEvents();
+    }
+
+    function wirePinPopupEvents() {
+      if (!customPin || !customPin.getPopup()) return;
+      const popupEl = customPin.getPopup().getElement();
+      if (!popupEl) return;
+
+      const closeBtn = popupEl.querySelector('.js-pin-close');
+      if (closeBtn) {
+        closeBtn.onclick = function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          removeCustomPin();
+        };
+      }
+
+      const openFormBtn = popupEl.querySelector('.js-open-pin-form');
+      if (openFormBtn) {
+        openFormBtn.onclick = function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!currentPinState) return;
+          currentPinState.expandedForm = true;
+          renderPinPopup();
+        };
+      }
+
+      const backBtn = popupEl.querySelector('.js-collapse-pin-form');
+      if (backBtn) {
+        backBtn.onclick = function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!currentPinState) return;
+          currentPinState.expandedForm = false;
+          renderPinPopup();
+        };
+      }
+
+      const form = popupEl.querySelector('form.vm-bb-form');
+      if (form) {
+        const st = form.querySelector('input[name="startTime"]');
+        const et = form.querySelector('input[name="endTime"]');
+        const warn = form.querySelector('.vm-bb-form__warn');
+        const btn = form.querySelector('button[type="submit"]');
+        if (st && et && warn && btn) {
+          const check = function () {
+            const bad = st.value && et.value && et.value <= st.value;
+            warn.style.display = bad ? 'block' : 'none';
+            st.style.borderColor = bad ? '#dc2626' : '';
+            et.style.borderColor = bad ? '#dc2626' : '';
+            btn.disabled = !!bad;
+            return !bad;
+          };
+          st.oninput = check;
+          st.onchange = check;
+          et.oninput = check;
+          et.onchange = check;
+          form.onsubmit = function (ev) { if (!check()) ev.preventDefault(); };
+        }
+      }
+    }
+
     map.on('click', function (e) {
       const lat = e.latlng.lat.toFixed(6);
       const lng = e.latlng.lng.toFixed(6);
-      const latInput = document.getElementById('customLatInput');
-      const lngInput = document.getElementById('customLngInput');
-      const nameInput = document.getElementById('customPlaceNameInput');
-      const addressInput = document.getElementById('customAddressInput');
-      const placeIdInput = document.getElementById('customPlaceIdInput');
-      const placeBox = document.getElementById('detectedPlaceBox');
-      const placeTitle = document.getElementById('detectedPlaceTitle');
-      const placeDesc = document.getElementById('detectedPlaceDesc');
-      const placeLoading = document.getElementById('detectedPlaceLoading');
+      const seq = ++customClickSeq;
 
-      if (latInput) latInput.value = lat;
-      if (lngInput) lngInput.value = lng;
-
-      const drawer = document.getElementById('rtSearchDrawer');
-      if (drawer) drawer.open = true;
-      const customDetails = document.getElementById('customStopDetails');
-      if (customDetails) customDetails.open = true;
-
-      if (placeBox) placeBox.style.display = 'block';
-      if (placeLoading) placeLoading.style.display = 'inline-block';
-      if (placeTitle) placeTitle.textContent = 'Đang nhận diện địa điểm gần nhất...';
-      if (placeDesc) placeDesc.textContent = 'Đang tra cứu tên địa điểm tại vị trí đã chấm...';
+      currentPinState = {
+        loading: true,
+        expandedForm: false,
+        lat: lat,
+        lng: lng,
+        name: '',
+        address: '',
+        placeId: '',
+        statusText: 'Đang nhận diện địa điểm gần nhất...'
+      };
 
       if (customPin) {
         customPin.setLatLng(e.latlng);
       } else {
-        const icon = L.divIcon({
-          className: '',
-          html: '<div class="vm-map-pin vm-map-pin--custom">+</div>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 14]
+        customPin = L.marker(e.latlng, {
+          icon: window.vmPinIcon('+', { variant: 'custom' }),
+          title: 'Điểm vừa chấm trên bản đồ'
+        }).addTo(map);
+        customPin.setZIndexOffset(950);
+        customPin.bindPopup(buildPinPreviewHtml(currentPinState), {
+          className: 'vm-leaflet-popup',
+          closeButton: false,
+          maxWidth: 340,
+          offset: [0, -2],
+          autoPanPadding: [24, 24]
         });
-        customPin = L.marker(e.latlng, { icon }).addTo(map);
+        customPin.on('popupopen', wirePinPopupEvents);
+        customPin.on('popupclose', function () {
+          // If the user closed the popup without moving to another click, remove the temporary pin
+          setTimeout(function () {
+            if (customPin && !customPin.isPopupOpen()) {
+              removeCustomPin();
+            }
+          }, 80);
+        });
       }
-      customPin.bindPopup('⏳ Đang tìm địa điểm gần nhất...').openPopup();
+      renderPinPopup();
 
       fetch('/places/nearest?lat=' + lat + '&lon=' + lng)
         .then(function (res) { return res.json(); })
         .then(function (data) {
-          if (placeLoading) placeLoading.style.display = 'none';
-          if (data && data.name) {
-            if (nameInput) nameInput.value = data.name;
-            if (addressInput && data.address) addressInput.value = data.address;
-            if (placeIdInput && data.placeId) placeIdInput.value = data.placeId;
-
-            if (placeTitle) placeTitle.textContent = '✓ ' + data.name;
-            if (placeDesc) placeDesc.textContent = data.address ? data.address : ('Vị trí: ' + lat + ', ' + lng);
-            customPin.bindPopup('<b>' + data.name + '</b>' + (data.address ? '<br><small>' + data.address + '</small>' : '')).openPopup();
-          } else {
-            if (placeTitle) placeTitle.textContent = 'Điểm đã chọn trên bản đồ';
-            if (placeDesc) placeDesc.textContent = 'Tọa độ: ' + lat + ', ' + lng;
-            customPin.bindPopup('Điểm đã chọn trên bản đồ').openPopup();
-          }
+          if (seq !== customClickSeq || !customPin || !currentPinState) return;
+          const hasName = data && data.name;
+          const distM = data && typeof data.distanceMeters === 'number' && data.distanceMeters > 0
+            ? (' · cách ~' + data.distanceMeters + ' m')
+            : '';
+          currentPinState.loading = false;
+          currentPinState.name = hasName ? data.name : ('Điểm đã chọn (' + lat + ', ' + lng + ')');
+          currentPinState.address = (data && data.address) ? data.address : '';
+          currentPinState.placeId = (data && data.placeId) ? data.placeId : '';
+          currentPinState.statusText = hasName ? ('Đã chấm trên bản đồ' + distM) : (lat + ', ' + lng);
+          renderPinPopup();
         })
         .catch(function () {
-          if (placeLoading) placeLoading.style.display = 'none';
-          if (placeTitle) placeTitle.textContent = 'Điểm đã chọn trên bản đồ';
-          if (placeDesc) placeDesc.textContent = 'Tọa độ: ' + lat + ', ' + lng;
-          customPin.bindPopup('Điểm đã chọn trên bản đồ').openPopup();
+          if (seq !== customClickSeq || !customPin || !currentPinState) return;
+          currentPinState.loading = false;
+          currentPinState.name = 'Điểm đã chọn (' + lat + ', ' + lng + ')';
+          currentPinState.address = '';
+          currentPinState.placeId = '';
+          currentPinState.statusText = lat + ', ' + lng;
+          renderPinPopup();
         });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!customPin) return;
+      if (!document.body.contains(e.target)) return;
+      if (e.target.closest('.pl-map, .leaflet-popup')) return;
+      removeCustomPin();
     });
 
     if (bounds.length === 1) {
