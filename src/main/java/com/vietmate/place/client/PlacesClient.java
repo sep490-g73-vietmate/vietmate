@@ -28,6 +28,12 @@ public class PlacesClient {
 
     static final String SEARCH_URL = "https://api.geoapify.com/v1/geocode/search";
     static final String REVERSE_URL = "https://api.geoapify.com/v1/geocode/reverse";
+    static final String PLACES_URL = "https://api.geoapify.com/v2/places";
+    // Valid Geoapify v2 Places top-level categories (passing an unknown category causes HTTP 400)
+    private static final String NEARBY_POI_CATEGORIES =
+            "accommodation,catering,tourism,entertainment,leisure,commercial";
+    private static final double MAX_NEARBY_POI_KM = 0.065;      // 65 m radius for POI snap
+    private static final double MAX_REVERSE_NAME_KM = 0.038;    // 38 m cap for reverse-geocode building names
 
     private final RestClient restClient;
     private final MapsProperties properties;
@@ -112,15 +118,37 @@ public class PlacesClient {
     }
 
     /**
-     * Reverse geocodes a coordinate (lat, lon) to find the nearest POI or street address via Geoapify API.
+     * Reverse geocodes a coordinate (lat, lon) to find the genuinely closest POI or street address.
+     * Queries Geoapify Places API (/v2/places) within 65m sorted by true Haversine distance first
+     * so POIs without street house numbers (e.g. hotels/cafes right under the pin) beat distant
+     * house-numbered buildings across the street; falls back to /v1/geocode/reverse otherwise.
      */
     public Optional<PlaceInfo> reverseGeocode(double lat, double lon) {
         if (!properties.configured()) {
             return Optional.empty();
         }
+        LatLng clicked = new LatLng(lat, lon);
+
+        // 1. Check actual map POIs within 65m (/v2/places + /v1/geocode/reverse?type=amenity)
+        Optional<PlaceInfo> nearestPoi = findNearestPoi(clicked);
+        Optional<PlaceInfo> nearestAmenity = findNearestAmenityReverse(clicked);
+        if (nearestPoi.isPresent() && nearestAmenity.isPresent()) {
+            double dPoi = nearestPoi.get().location() != null ? clicked.haversineKm(nearestPoi.get().location()) : Double.MAX_VALUE;
+            double dAm = nearestAmenity.get().location() != null ? clicked.haversineKm(nearestAmenity.get().location()) : Double.MAX_VALUE;
+            return dPoi <= dAm ? nearestPoi : nearestAmenity;
+        }
+        if (nearestPoi.isPresent()) {
+            return nearestPoi;
+        }
+        if (nearestAmenity.isPresent()) {
+            return nearestAmenity;
+        }
+
+        // 2. Fallback to reverse geocoding (limit=5) for street/building address
         URI uri = UriComponentsBuilder.fromUriString(REVERSE_URL)
                 .queryParam("lat", lat)
                 .queryParam("lon", lon)
+                .queryParam("limit", 5)
                 .queryParam("lang", "vi")
                 .queryParam("format", "json")
                 .queryParam("apiKey", properties.apiKey())
@@ -138,11 +166,144 @@ public class PlacesClient {
         if (response == null || response.results() == null || response.results().isEmpty()) {
             return Optional.empty();
         }
-        GeocodeResult r = response.results().get(0);
-        String fallbackName = (r.name() != null && !r.name().isBlank())
-                ? r.name()
-                : (r.addressLine1() != null && !r.addressLine1().isBlank() ? r.addressLine1() : r.formatted());
-        return Optional.of(toPlaceInfo(r, fallbackName != null ? fallbackName : "Điểm trên bản đồ"));
+
+        // Only accept a named building/POI from reverse-geocode if it is actually within 38m of the click
+        GeocodeResult closestNamed = null;
+        double closestNamedKm = Double.MAX_VALUE;
+        for (GeocodeResult cand : response.results()) {
+            if (cand == null || cand.name() == null || cand.name().isBlank()
+                    || cand.lat() == null || cand.lon() == null) {
+                continue;
+            }
+            String rt = cand.resultType() == null ? "" : cand.resultType().toLowerCase(java.util.Locale.ROOT);
+            if (rt.equals("street") || rt.equals("district") || rt.equals("city")
+                    || rt.equals("county") || rt.equals("state") || rt.equals("postcode")) {
+                continue;
+            }
+            double distKm = clicked.haversineKm(new LatLng(cand.lat(), cand.lon()));
+            if (distKm <= MAX_REVERSE_NAME_KM && distKm < closestNamedKm) {
+                closestNamedKm = distKm;
+                closestNamed = cand;
+            }
+        }
+        if (closestNamed != null) {
+            return Optional.of(toPlaceInfo(closestNamed, closestNamed.name().trim()));
+        }
+
+        // Otherwise return street/area address at the clicked spot instead of a distant building's name
+        GeocodeResult top = response.results().get(0);
+        String streetLabel = (top.street() != null && !top.street().isBlank())
+                ? "Điểm trên " + top.street().trim()
+                : ((top.addressLine1() != null && !top.addressLine1().isBlank()
+                        && (top.name() == null || !top.addressLine1().equalsIgnoreCase(top.name())))
+                        ? top.addressLine1().trim()
+                        : "Điểm đã chấm trên bản đồ");
+        String formattedAddr = top.addressLine2() != null && !top.addressLine2().isBlank()
+                ? (top.street() != null && !top.street().isBlank()
+                        ? top.street().trim() + ", " + top.addressLine2().trim()
+                        : top.addressLine2().trim())
+                : (top.formatted() != null ? top.formatted() : "");
+        String id = top.placeId() != null ? top.placeId() : "";
+        return Optional.of(new PlaceInfo(id, streetLabel, formattedAddr, clicked, "OPERATIONAL", List.of()));
+    }
+
+    private Optional<PlaceInfo> findNearestPoi(LatLng clicked) {
+        String circle = String.format(java.util.Locale.US, "circle:%.6f,%.6f,65",
+                clicked.longitude(), clicked.latitude());
+        String bias = String.format(java.util.Locale.US, "proximity:%.6f,%.6f",
+                clicked.longitude(), clicked.latitude());
+        URI uri = UriComponentsBuilder.fromUriString(PLACES_URL)
+                .queryParam("categories", NEARBY_POI_CATEGORIES)
+                .queryParam("filter", circle)
+                .queryParam("bias", bias)
+                .queryParam("limit", 12)
+                .queryParam("lang", "vi")
+                .queryParam("apiKey", properties.apiKey())
+                .build()
+                .encode()
+                .toUri();
+        NearbyFeatureCollection fc;
+        try {
+            fc = restClient.get().uri(uri).retrieve().body(NearbyFeatureCollection.class);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+        if (fc == null || fc.features() == null || fc.features().isEmpty()) {
+            return Optional.empty();
+        }
+        NearbyProps best = null;
+        LatLng bestLoc = null;
+        double bestKm = Double.MAX_VALUE;
+        for (NearbyFeature f : fc.features()) {
+            if (f == null || f.properties() == null) {
+                continue;
+            }
+            NearbyProps p = f.properties();
+            if (p.name() == null || p.name().isBlank()) {
+                continue;
+            }
+            Double pLat = p.lat();
+            Double pLon = p.lon();
+            if ((pLat == null || pLon == null) && f.geometry() != null
+                    && f.geometry().coordinates() != null && f.geometry().coordinates().size() >= 2) {
+                pLon = f.geometry().coordinates().get(0);
+                pLat = f.geometry().coordinates().get(1);
+            }
+            if (pLat == null || pLon == null) {
+                continue;
+            }
+            LatLng loc = new LatLng(pLat, pLon);
+            double distKm = clicked.haversineKm(loc);
+            if (distKm <= MAX_NEARBY_POI_KM && distKm < bestKm) {
+                bestKm = distKm;
+                best = p;
+                bestLoc = loc;
+            }
+        }
+        if (best == null) {
+            return Optional.empty();
+        }
+        String addr = best.formatted() != null && !best.formatted().isBlank()
+                ? best.formatted()
+                : (best.addressLine2() != null ? best.addressLine2() : "");
+        String id = best.placeId() != null ? best.placeId() : best.name().trim();
+        return Optional.of(new PlaceInfo(id, best.name().trim(), addr, bestLoc, "OPERATIONAL", List.of()));
+    }
+
+    private Optional<PlaceInfo> findNearestAmenityReverse(LatLng clicked) {
+        URI uri = UriComponentsBuilder.fromUriString(REVERSE_URL)
+                .queryParam("lat", clicked.latitude())
+                .queryParam("lon", clicked.longitude())
+                .queryParam("type", "amenity")
+                .queryParam("limit", 5)
+                .queryParam("lang", "vi")
+                .queryParam("format", "json")
+                .queryParam("apiKey", properties.apiKey())
+                .build()
+                .encode()
+                .toUri();
+        GeocodeResponse response;
+        try {
+            response = restClient.get().uri(uri).retrieve().body(GeocodeResponse.class);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+        if (response == null || response.results() == null || response.results().isEmpty()) {
+            return Optional.empty();
+        }
+        GeocodeResult best = null;
+        double bestKm = Double.MAX_VALUE;
+        for (GeocodeResult r : response.results()) {
+            if (r == null || r.name() == null || r.name().isBlank() || r.lat() == null || r.lon() == null) {
+                continue;
+            }
+            double d = clicked.haversineKm(new LatLng(r.lat(), r.lon()));
+            if (d <= MAX_NEARBY_POI_KM && d < bestKm) {
+                bestKm = d;
+                best = r;
+            }
+        }
+        return best == null ? Optional.empty() : Optional.of(toPlaceInfo(best, best.name().trim()));
     }
 
     /**
@@ -339,7 +500,9 @@ public class PlacesClient {
             @JsonProperty("place_id") String placeId,
             @JsonProperty("result_type") String resultType,
             String name,
+            String street,
             @JsonProperty("address_line1") String addressLine1,
+            @JsonProperty("address_line2") String addressLine2,
             String formatted,
             Double lat,
             Double lon,
@@ -350,8 +513,35 @@ public class PlacesClient {
 
         GeocodeResult(String placeId, String resultType, String name, String addressLine1, String formatted,
                       Double lat, Double lon, String category, String businessStatus, List<Period> periods) {
-            this(placeId, resultType, name, addressLine1, formatted, lat, lon, category, businessStatus, periods, null);
+            this(placeId, resultType, name, null, addressLine1, null, formatted, lat, lon, category, businessStatus, periods, null);
         }
+
+        GeocodeResult(String placeId, String resultType, String name, String addressLine1, String formatted,
+                      Double lat, Double lon, String category, String businessStatus, List<Period> periods, Rank rank) {
+            this(placeId, resultType, name, null, addressLine1, null, formatted, lat, lon, category, businessStatus, periods, rank);
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record NearbyFeatureCollection(List<NearbyFeature> features) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record NearbyFeature(NearbyProps properties, NearbyGeometry geometry) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record NearbyGeometry(List<Double> coordinates) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record NearbyProps(
+            @JsonProperty("place_id") String placeId,
+            String name,
+            @JsonProperty("address_line2") String addressLine2,
+            String formatted,
+            Double lat,
+            Double lon) {
     }
 
     /** Geoapify rank: confidence 0 – 1 of the match. */
