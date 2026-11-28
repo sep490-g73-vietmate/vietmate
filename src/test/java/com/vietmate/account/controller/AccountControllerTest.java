@@ -493,7 +493,7 @@ class AccountControllerTest {
     void testHandleForgotPasswordSuccess() throws Exception {
         mockMvc.perform(post("/forgot-password")
                         .with(csrf())
-                        .param("email", "an.nguyen@gmail.com"))
+                        .param("email", "vietmate.contact+an@gmail.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/forgot-password"))
                 .andExpect(content().string(containsString("Đã gửi liên kết khôi phục")))
@@ -516,7 +516,7 @@ class AccountControllerTest {
     @Test
     @DisplayName("GET /reset-password với token hợp lệ trả về form Đặt lại mật khẩu (Frame 62:486)")
     void testResetPasswordPageWithValidTokenShowsForm() throws Exception {
-        com.vietmate.account.entity.User user = userRepository.findByEmail("an.nguyen@gmail.com").orElseThrow();
+        com.vietmate.account.entity.User user = userRepository.findByEmail("vietmate.contact+an@gmail.com").orElseThrow();
         String rawToken = "valid_token_" + java.util.UUID.randomUUID();
         String tokenHash = com.vietmate.common.util.TokenUtil.sha256Hex(rawToken);
 
@@ -539,7 +539,7 @@ class AccountControllerTest {
     @Test
     @DisplayName("POST /reset-password thành công cập nhật mật khẩu và chuyển hướng /sign-in?reset_success=true")
     void testResetPasswordSubmitSuccess() throws Exception {
-        com.vietmate.account.entity.User user = userRepository.findByEmail("an.nguyen@gmail.com").orElseThrow();
+        com.vietmate.account.entity.User user = userRepository.findByEmail("vietmate.contact+an@gmail.com").orElseThrow();
         String rawToken = "submit_token_" + java.util.UUID.randomUUID();
         String tokenHash = com.vietmate.common.util.TokenUtil.sha256Hex(rawToken);
 

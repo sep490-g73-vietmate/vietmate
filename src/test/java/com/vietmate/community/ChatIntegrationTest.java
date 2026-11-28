@@ -67,12 +67,12 @@ class ChatIntegrationTest {
     @Test
     @DisplayName("IT-09 (UC068, UC069, GBR-09): Thành viên ACTIVE xem lịch sử chat SCR-26, gửi tin nhắn văn bản và đồng bộ JSON")
     void shouldLoadChatScreenSendTextMessageAndPreserveHistoryForActiveMember() throws Exception {
-        Long tripId = 3L; // Seed Trip 3: Phượt Hà Giang mùa hoa (an.nguyen@gmail.com is OWNER, hai.dang@gmail.com is ACTIVE MEMBER)
+        Long tripId = 3L; // Seed Trip 3: Phượt Hà Giang mùa hoa (vietmate.contact+an@gmail.com is OWNER, vietmate.contact+hai@gmail.com is ACTIVE MEMBER)
         int beforeCount = messageRepository.findByTripIdAndStatusOrderByCreatedAtAsc(tripId, MessageStatus.VISIBLE).size();
 
         // 1. Load HTML page SCR-26
         mockMvc.perform(get("/trips/{tripId}/chat", tripId)
-                        .with(user("hai.dang@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+hai@gmail.com").roles("TRAVELER"))
                         .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isOk())
                 .andExpect(view().name("community/chat"))
@@ -81,7 +81,7 @@ class ChatIntegrationTest {
         // 2. Send new text message via JSON REST endpoint
         String payload = "{\"content\":\"Điểm hẹn đoàn Hà Giang lúc 05:30 tại Mỹ Đình nhé!\"}";
         MvcResult postRes = mockMvc.perform(post("/trips/{tripId}/chat/messages", tripId)
-                        .with(user("hai.dang@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+hai@gmail.com").roles("TRAVELER"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
@@ -99,7 +99,7 @@ class ChatIntegrationTest {
         assertThat(afterList.get(afterList.size() - 1).getId()).isEqualTo(createdMsgId);
 
         mockMvc.perform(get("/trips/{tripId}/chat/messages", tripId)
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Điểm hẹn đoàn Hà Giang lúc 05:30 tại Mỹ Đình nhé!")));
@@ -116,7 +116,7 @@ class ChatIntegrationTest {
         MvcResult uploadRes = mockMvc.perform(multipart("/trips/{tripId}/chat/messages", tripId)
                         .file(photo)
                         .param("content", "Ảnh toàn cảnh đèo Mã Pí Lèng")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.imageUrls").isArray())
@@ -130,28 +130,28 @@ class ChatIntegrationTest {
 
         // Active member downloads the photo -> 200 OK image/png
         mockMvc.perform(get(displayUrl)
-                        .with(user("hai.dang@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+hai@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
-        // LEFT member (dung.pham@gmail.com left Trip 3 in seed.sql) is denied -> 403 Forbidden (GBR-07, DR-28)
+        // LEFT member (vietmate.contact+dung@gmail.com left Trip 3 in seed.sql) is denied -> 403 Forbidden (GBR-07, DR-28)
         mockMvc.perform(get(displayUrl)
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+dung@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @DisplayName("IT-11 (GBR-07, DR-28): Thành viên đã rời chuyến (LEFT) hoặc người ngoài nhóm bị chặn 403 trên cả xem và gửi chat")
     void shouldDenyChatAccessToLeftMemberAndOutsider() throws Exception {
-        Long tripId = 3L; // dung.pham@gmail.com has status = LEFT on Trip 3; em.vo@gmail.com is outsider
+        Long tripId = 3L; // vietmate.contact+dung@gmail.com has status = LEFT on Trip 3; vietmate.contact+em@gmail.com is outsider
 
         mockMvc.perform(get("/trips/{tripId}/chat", tripId)
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+dung@gmail.com").roles("TRAVELER"))
                         .accept(MediaType.TEXT_HTML))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(post("/trips/{tripId}/chat/messages", tripId)
-                        .with(user("em.vo@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+em@gmail.com").roles("TRAVELER"))
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"content\":\"Xin vào chat\"}"))
