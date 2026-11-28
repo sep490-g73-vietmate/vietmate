@@ -253,11 +253,10 @@ public class AiModelClient {
             return callPythonService(requestText, province, days, budgetVnd, pace, candidates);
         }
 
-        // Requirement 2.8: Always cap candidate chunks injected into LLM prompt (tighter for local Ollama,
-        // up to max(12, days*4+4) <= 20 for cloud APIs) so RAG adds minimal prompt latency
+        // Requirement 2.8 & Task 4: Cap prompt candidates while passing more sights (meals/lodging are added by code)
         List<CandidatePlace> promptCandidates = !ollamaUrl.isBlank()
                 ? selectPromptCandidates(candidates, days)
-                : selectPromptCandidates(candidates, Math.min(5, days + 1));
+                : selectPromptCandidates(candidates, Math.min(6, days + 1));
         int maxPredict = maxPredictForDays(days);
         int numCtx = numCtxForDays(days);
 
@@ -587,20 +586,23 @@ public class AiModelClient {
     }
 
     /**
-     * Trims the candidate pool passed to a local/Colab 7B GGUF model so prompt prefill
-     * and KV-cache attention stay fast on Tesla T4 while keeping a balanced sight + restaurant + hotel mix.
+     * Selects candidates passed into the LLM prompt: since meals and overnight lodging are now added
+     * as fixed cards by {@code FixedSlotScheduleHelper}, reserve almost all prompt slots for sightseeing
+     * places (grouped by area) and keep at most 1–2 restaurants.
      */
     static List<CandidatePlace> selectPromptCandidates(List<CandidatePlace> candidates, int days) {
         if (candidates == null) {
             return List.of();
         }
-        int target = Math.min(candidates.size(), Math.max(8, Math.max(1, days) * 3 + 3));
+        int target = Math.min(candidates.size(), Math.max(12, Math.max(1, days) * 5 + 5));
         if (candidates.size() <= target) {
             return candidates;
         }
-        int hotelQuota = candidates.stream().anyMatch(c -> "HOTEL".equalsIgnoreCase(c.placeTypeCode())) ? Math.min(2, Math.max(1, days / 2)) : 0;
-        int foodQuota = Math.max(3, (target - hotelQuota) / 3);
-        int sightQuota = Math.max(4, target - foodQuota - hotelQuota);
+        int hotelQuota = candidates.stream().anyMatch(CandidatePlace::isLodging) ? 1 : 0;
+        int foodQuota = candidates.stream().anyMatch(CandidatePlace::isRestaurant)
+                ? Math.min(2, Math.max(1, target / 10))
+                : 0;
+        int sightQuota = Math.max(8, target - foodQuota - hotelQuota);
         List<CandidatePlace> sights = new ArrayList<>();
         List<CandidatePlace> foods = new ArrayList<>();
         List<CandidatePlace> hotels = new ArrayList<>();

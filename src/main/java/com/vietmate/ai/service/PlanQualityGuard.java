@@ -44,6 +44,7 @@ import java.util.regex.Pattern;
 public final class PlanQualityGuard {
 
     public static final int MEAL_MAX_MINUTES = 90;
+    public static final int CAFE_MAX_MINUTES = 45;
     private static final double SAME_POINT_KM = 0.04;
 
     // Checked on the lower-case name WITH marks: without them "Quán …" (eatery) and
@@ -55,6 +56,8 @@ public final class PlanQualityGuard {
             ".*\\b(khach san|nha nghi|homestay|hotel|resort|hostel|villa|motel|guest ?house|can ho dich vu)\\b.*");
     private static final Pattern FOOD_WORDS = Pattern.compile(
             ".*\\b(nha hang|quan an|quan nuong|quan lau|buffet|com nieu|bbq|restaurant|quan bun|quan pho|quan com)\\b.*");
+    private static final Pattern CAFE_WORDS = Pattern.compile(
+            ".*\\b(tiem ca phe|quan ca phe|ca phe|cafe|coffee|tra sua|tiem tra)\\b.*");
     private static final Pattern DAYTIME_ONLY_SIGHT_WORDS = Pattern.compile(
             ".*\\b(ba na|nui than tai|cu lao cham|fansipan|ma pi leng|vinwonders|safari|hon tam|hon mun|cap treo|suoi khoang|vuon quoc gia|khu bao ton|khu du lich sinh thai|thac |deo |nui |dao |rung |bai bien|bai sao|bai dai).*");
     private static final double EVENING_MAX_DISTANCE_KM = 15.0;
@@ -115,6 +118,25 @@ public final class PlanQualityGuard {
         String t = plain(placeType);
         return t.contains("nha hang") || t.contains("quan an") || t.contains("restaurant")
                 || FOOD_WORDS.matcher(" " + plain(name) + " ").matches();
+    }
+
+    /**
+     * True for coffee shops / tea houses ("Tiệm cà phê Túi Mơ To", placeType = CAFE), while excluding
+     * genuine attractions such as museums ("Bảo tàng Thế giới Cà phê") or tea hills ("Đồi chè Cầu Đất").
+     */
+    public static boolean looksLikeCafe(CandidatePlace c, String name, String placeType) {
+        String pName = " " + plain(name) + " ";
+        if (pName.contains(" bao tang ") || pName.contains(" doi che ") || pName.contains(" lang ca phe ")) {
+            return false;
+        }
+        if (c != null && "CAFE".equalsIgnoreCase(c.placeTypeCode())) {
+            return true;
+        }
+        String pType = plain(placeType);
+        if ("cafe".equals(pType) || pType.contains("quan ca phe") || pType.contains("tiem ca phe")) {
+            return true;
+        }
+        return CAFE_WORDS.matcher(pName).matches();
     }
 
     // ------------------------------------------------------------------ candidates
@@ -191,6 +213,7 @@ public final class PlanQualityGuard {
         }
         Set<String> usedSights = new HashSet<>();
         Map<String, Integer> mealUse = new LinkedHashMap<>();
+        int cafesUsed = 0;
         if (alreadyUsed != null) {
             alreadyUsed.forEach(n -> usedSights.add(plain(n)));
         }
@@ -249,8 +272,15 @@ public final class PlanQualityGuard {
                         chosen = other != null ? other : a;
                     }
                 } else {
+                    boolean isCafe = looksLikeCafe(c, name, a.placeType());
                     if (usedSights.contains(plain(name))) {
                         chosen = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
+                    } else if (isCafe && cafesUsed >= 1) {
+                        // Cap cafes to at most 1 across the entire trip; replace extra cafes with real sights
+                        AiItineraryPlan.PlanActivity nonCafe = replaceWithSight(a, pool, usedSights, last, destination, eveningSlot);
+                        if (nonCafe != null) {
+                            chosen = nonCafe;
+                        }
                     } else if (eveningSlot && isDaytimeOnlyOrFarSight(c, name, last)) {
                         chosen = replaceWithSight(a, pool, usedSights, last, destination, true);
                     }
@@ -277,6 +307,12 @@ public final class PlanQualityGuard {
                     }
                 } else if (!looksLikeLodging(cc, chosen.placeName())) {
                     usedSights.add(plain(chosen.placeName()));
+                    if (looksLikeCafe(cc, chosen.placeName(), chosen.placeType())) {
+                        cafesUsed++;
+                        if (start != null && end != null && end.isAfter(start.plusMinutes(CAFE_MAX_MINUTES))) {
+                            chosen = withTimes(chosen, chosen.startTime(), fmt(start.plusMinutes(CAFE_MAX_MINUTES)));
+                        }
+                    }
                 }
                 LatLng p = cc != null && hasPoint(cc) ? point(cc)
                         : (chosen.latitude() != null && chosen.longitude() != null
@@ -326,12 +362,22 @@ public final class PlanQualityGuard {
 
     private static AiItineraryPlan.PlanActivity replaceWithSight(AiItineraryPlan.PlanActivity slot,
             List<CandidatePlace> pool, Set<String> usedSights, LatLng near, String destination, boolean eveningSlot) {
-        CandidatePlace best = nearest(pool.stream()
+        List<CandidatePlace> nonCafe = pool.stream()
                 .filter(c -> !c.isRestaurant() && !c.isLodging())
+                .filter(c -> !looksLikeCafe(c, c.name(), c.placeTypeCode()))
                 .filter(c -> !isAdministrativeName(c.name(), destination))
                 .filter(c -> !usedSights.contains(plain(c.name())))
                 .filter(c -> !eveningSlot || !isDaytimeOnlyOrFarSight(c, c.name(), near))
-                .toList(), near);
+                .toList();
+        CandidatePlace best = nearest(nonCafe, near);
+        if (best == null) {
+            best = nearest(pool.stream()
+                    .filter(c -> !c.isRestaurant() && !c.isLodging())
+                    .filter(c -> !isAdministrativeName(c.name(), destination))
+                    .filter(c -> !usedSights.contains(plain(c.name())))
+                    .filter(c -> !eveningSlot || !isDaytimeOnlyOrFarSight(c, c.name(), near))
+                    .toList(), near);
+        }
         return best == null ? null
                 : fromCandidate(slot, best, best.ticketPrice() == null ? 0L : best.ticketPrice().longValue(),
                         "Điểm " + (best.typeLabel() != null ? best.typeLabel() : "tham quan")

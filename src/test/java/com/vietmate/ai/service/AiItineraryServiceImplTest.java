@@ -1351,4 +1351,83 @@ class AiItineraryServiceImplTest {
                 assertThat(lunchRest.getStartTime()).isEqualTo(LocalTime.of(12, 0));
                 assertThat(lunchRest.getEndTime()).isEqualTo(LocalTime.of(14, 0));
         }
+
+        @Test
+        void generateItineraryEnforcesLateNightNextDay0930CheckoutAndDressCode() {
+                ItineraryForm form = new ItineraryForm();
+                form.setDestination("Đà Lạt");
+                form.setDayCount(2);
+                form.setNightCount(1);
+                form.setPartySize(2);
+                form.setSpecialRequestCodes(List.of("late_night", "checkout", "dress_code", "avoid_noon_sun"));
+
+                List<CandidatePlace> pool = List.of(
+                                new CandidatePlace("dl_pagoda", "Chùa Linh Phước", "chùa, đền, nhà thờ", "RELIGIOUS_SITE",
+                                                "Lâm Đồng", "120 Tự Phước, Đà Lạt", "Chùa cổ", "07:00-17:30",
+                                                11.944, 108.499, BigDecimal.ZERO, new BigDecimal("4.8")),
+                                new CandidatePlace("dl_night", "Chợ đêm Đà Lạt", "chợ, mua sắm", "MARKET",
+                                                "Lâm Đồng", "Phường 1, Đà Lạt", "Chợ đêm", "17:00-23:30",
+                                                11.942, 108.437, BigDecimal.ZERO, new BigDecimal("4.6")),
+                                new CandidatePlace("dl_museum", "Bảo tàng Lâm Đồng", "bảo tàng", "MUSEUM",
+                                                "Lâm Đồng", "4 Hùng Vương, Đà Lạt", "Trong nhà", "07:30-17:00",
+                                                11.942, 108.458, new BigDecimal("40000"), new BigDecimal("4.6")),
+                                new CandidatePlace("dl_garden", "Vườn hoa Đà Lạt", "công viên", "PARK",
+                                                "Lâm Đồng", "Phường 8, Đà Lạt", "Ngoài trời", "07:00-18:00",
+                                                11.948, 108.448, new BigDecimal("100000"), new BigDecimal("4.6")),
+                                new CandidatePlace("dl_food", "Nhà hàng Cơm Niêu", "nhà hàng, quán ăn", "RESTAURANT",
+                                                "Lâm Đồng", "Phường 2, Đà Lạt", "Cơm ngon", "10:00-22:00",
+                                                11.941, 108.440, BigDecimal.ZERO, new BigDecimal("4.5")));
+
+                when(candidateService.retrieveCandidates(
+                                eq("Đà Lạt"), eq(2), any(), any(), any(), any(), anyInt(), anyLong()))
+                                .thenReturn(pool);
+
+                AiItineraryPlan aiPlan = new AiItineraryPlan(
+                                "Đà Lạt 2N1Đ", "Tóm tắt",
+                                List.of(
+                                                new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                                                                new AiItineraryPlan.PlanActivity("MORNING", "09:00", "10:30",
+                                                                                "dl_pagoda", "Chùa Linh Phước", 0L, "Viếng chùa"),
+                                                                new AiItineraryPlan.PlanActivity("EVENING", "20:00", "22:30",
+                                                                                "dl_night", "Chợ đêm Đà Lạt", 0L, "Đi chơi khuya"))),
+                                                new AiItineraryPlan.PlanDay(2, "Ngày 2", List.of(
+                                                                new AiItineraryPlan.PlanActivity("MORNING", "08:00", "09:30",
+                                                                                "dl_garden", "Vườn hoa Đà Lạt", 100000L, "Dạo sớm"),
+                                                                new AiItineraryPlan.PlanActivity("AFTERNOON", "15:30", "17:00",
+                                                                                "dl_museum", "Bảo tàng Lâm Đồng", 40000L, "Bảo tàng")))),
+                                140000L, List.of());
+
+                when(aiModelClient.generateItinerary(any(), eq("Đà Lạt"), eq(2), anyLong(), any(), any()))
+                                .thenReturn(aiPlan);
+                when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+                        Trip t = inv.getArgument(0);
+                        t.setId(TRIP_ID);
+                        return t;
+                });
+
+                service.generateItinerary(USER_ID, form, null);
+
+                ArgumentCaptor<Trip> captor = ArgumentCaptor.forClass(Trip.class);
+                verify(tripRepository).save(captor.capture());
+                Trip saved = captor.getValue();
+                assertThat(saved.getDays()).hasSize(2);
+
+                // Dress code note on Chùa Linh Phước
+                Activity pagoda = saved.getDays().get(0).getActivities().stream()
+                                .filter(a -> a.getPlaceName().contains("Chùa Linh Phước"))
+                                .findFirst()
+                                .orElseThrow();
+                assertThat(pagoda.getReason()).contains("kín đáo");
+
+                // Late night: Day 2 must start >= 09:30 (>= 8h rest after Day 1)
+                ItineraryDay day2 = saved.getDays().get(1);
+                LocalTime earliestDay2 = day2.getActivities().stream()
+                                .map(Activity::getStartTime)
+                                .min(LocalTime::compareTo)
+                                .orElseThrow();
+                assertThat(earliestDay2).isAfterOrEqualTo(LocalTime.of(9, 30));
+
+                // Checkout: Day 2 has 12:00 check-out reminder
+                assertThat(day2.getNote()).contains("12:00");
+        }
 }

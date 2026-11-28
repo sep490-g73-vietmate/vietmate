@@ -276,6 +276,10 @@ public final class SpecialRequestCatalog {
         if (set.contains("avoid_stairs") && meta.hasAttribute("extreme_climb")) {
             return false;
         }
+        // Motion sickness: exclude winding mountain passes ("đèo", Mã Pì Lèng, Hải Vân, Ô Quy Hồ, Hẻm Tu Sản...)
+        if (set.contains(MOTION_SICK) && isWindingPass(candidate.name())) {
+            return false;
+        }
         // Seafood allergy: exclude dedicated seafood restaurants
         if (set.contains("allergy_seafood") && candidate.isRestaurant() && meta.hasAttribute("seafood_heavy")) {
             return false;
@@ -368,6 +372,19 @@ public final class SpecialRequestCatalog {
         if (set.contains("photo_checkin") && meta.hasAttribute("scenic_photo")) {
             bonus += 0.10;
         }
+        if (set.contains(SUNRISE_SUNSET) && meta.hasAttribute("scenic_photo")) {
+            bonus += 0.16;
+        }
+        if (set.contains(AVOID_NOON_SUN) && meta.hasAttribute("indoor")) {
+            bonus += 0.15;
+        }
+        if (set.contains(MOTION_SICK)) {
+            if (meta.hasAttribute("steep_or_stairs")) {
+                bonus -= 0.16;
+            } else if (meta.hasAttribute("suitable_elderly")) {
+                bonus += 0.08;
+            }
+        }
         if (set.contains("nightlife") && meta.hasAttribute("evening_vibrant")) {
             bonus += 0.14;
         }
@@ -427,19 +444,29 @@ public final class SpecialRequestCatalog {
                 || codes.contains("baby_stroller") || codes.contains("wheelchair");
         boolean forbidAnySteep = codes.contains("wheelchair") || codes.contains("avoid_stairs");
         boolean capSightsRelaxed = codes.contains("relaxed_pace");
-        boolean capSightsModerate = codes.contains("limit_walking") || codes.contains("elderly") || codes.contains("pregnant");
+        boolean capSightsModerate = codes.contains("limit_walking") || codes.contains("elderly")
+                || codes.contains("pregnant") || codes.contains(MOTION_SICK);
         int maxSightsPerDay = capSightsRelaxed ? 2 : (capSightsModerate ? 3 : 6);
-        boolean enforceTightCluster = codes.contains("nearby_cluster");
+        boolean enforceTightCluster = codes.contains("nearby_cluster") || codes.contains(MOTION_SICK);
+        boolean motionSick = codes.contains(MOTION_SICK);
+        boolean avoidNoonSun = codes.contains(AVOID_NOON_SUN);
+        boolean sunriseSunset = codes.contains(SUNRISE_SUNSET);
+        boolean checkout = codes.contains(CHECKOUT);
+        boolean dressCode = codes.contains(DRESS_CODE);
 
         List<AiItineraryPlan.PlanDay> newDays = new ArrayList<>(plan.days().size());
         long grandTotal = 0L;
+        boolean hasScenicStopInTrip = false;
 
+        int dayIdx = 0;
         for (AiItineraryPlan.PlanDay day : plan.days()) {
+            boolean isFinalDay = (++dayIdx == plan.days().size()) && plan.days().size() >= 2;
             List<AiItineraryPlan.PlanActivity> rawActs = day.activities() == null ? List.of() : day.activities();
             List<AiItineraryPlan.PlanActivity> dayOut = new ArrayList<>(rawActs.size());
             boolean prevSightWasSteep = false;
             int sightsToday = 0;
             LatLng dayAnchor = null;
+            LatLng prevSightLoc = null;
 
             for (AiItineraryPlan.PlanActivity a : rawActs) {
                 CandidatePlace cp = resolveCandidate(a, byId, byName);
@@ -478,6 +505,8 @@ public final class SpecialRequestCatalog {
 
                 boolean needsReplacement = false;
                 String replaceReason = null;
+                boolean requireIndoor = false;
+                double clusterLimitKm = (checkout && isFinalDay) ? 8.0 : (enforceTightCluster ? 10.0 : 999.0);
 
                 if (forbidAnySteep && isSteep && !meta.hasAttribute("cable_car")) {
                     needsReplacement = true;
@@ -485,22 +514,36 @@ public final class SpecialRequestCatalog {
                 } else if (preventConsecutiveSteep && prevSightWasSteep && isSteep) {
                     needsReplacement = true;
                     replaceReason = "Tránh xếp hai điểm leo dốc/bậc thang liên tiếp để đảm bảo sức khỏe đoàn.";
-                } else if (enforceTightCluster && dayAnchor != null && a.latitude() != null && a.longitude() != null) {
-                    double distKm = dayAnchor.haversineKm(new LatLng(a.latitude(), a.longitude()));
-                    if (distKm > 10.0) {
-                        needsReplacement = true;
-                        replaceReason = "Ưu tiên địa điểm gần cụm tham quan trong ngày để giảm di chuyển.";
-                    }
+                } else if (motionSick && isWindingPass(a.placeName())) {
+                    needsReplacement = true;
+                    replaceReason = "Tránh cung đường đèo quanh co do đoàn có người hay say xe.";
+                } else if (motionSick && prevSightLoc != null && a.latitude() != null && a.longitude() != null
+                        && prevSightLoc.haversineKm(new LatLng(a.latitude(), a.longitude())) > 15.0) {
+                    needsReplacement = true;
+                    replaceReason = "Đổi sang địa điểm gần hơn để mỗi chặng di chuyển dưới 45 phút (tránh say xe).";
+                } else if (dayAnchor != null && a.latitude() != null && a.longitude() != null
+                        && dayAnchor.haversineKm(new LatLng(a.latitude(), a.longitude())) > clusterLimitKm) {
+                    needsReplacement = true;
+                    replaceReason = (checkout && isFinalDay)
+                            ? "Ngày cuối ưu tiên điểm gần chỗ nghỉ để tiện trả phòng trước 12:00 và lấy hành lý."
+                            : "Ưu tiên địa điểm gần cụm tham quan trong ngày để giảm di chuyển.";
+                } else if (avoidNoonSun && overlapsNoonSun(a.startTime(), a.endTime()) && !meta.hasAttribute("indoor")) {
+                    needsReplacement = true;
+                    requireIndoor = true;
+                    replaceReason = "Chọn địa điểm trong nhà khung 11:00 – 15:00 để tránh nắng gắt.";
                 }
 
                 AiItineraryPlan.PlanActivity finalAct = a;
                 if (needsReplacement) {
-                    final LatLng anchorRef = dayAnchor;
+                    final LatLng anchorRef = prevSightLoc != null ? prevSightLoc : dayAnchor;
+                    final boolean needIndoor = requireIndoor;
                     CandidatePlace accessible = pool.stream()
                             .filter(c -> !c.isRestaurant() && !c.isLodging())
+                            .filter(c -> !PlanQualityGuard.looksLikeCafe(c, c.name(), c.placeTypeCode()))
                             .filter(c -> !PlanQualityGuard.isAdministrativeName(c.name(), destination))
                             .filter(c -> !usedSightKeys.contains(PlanQualityGuard.plain(c.name())))
                             .filter(c -> !PlaceMetadataExtractor.fromCandidate(c).hasAttribute("steep_or_stairs"))
+                            .filter(c -> !needIndoor || PlaceMetadataExtractor.fromCandidate(c).hasAttribute("indoor"))
                             .filter(c -> passesRagPreFilter(c, null, codes))
                             .min(Comparator.comparingDouble(c -> (anchorRef != null && c.latitude() != null && c.longitude() != null)
                                     ? anchorRef.haversineKm(new LatLng(c.latitude(), c.longitude()))
@@ -510,16 +553,31 @@ public final class SpecialRequestCatalog {
                     if (accessible != null) {
                         finalAct = replaceActivityWith(a, accessible, replaceReason);
                         usedSightKeys.add(PlanQualityGuard.plain(accessible.name()));
+                        meta = PlaceMetadataExtractor.fromCandidate(accessible);
                         isSteep = false;
                     } else if (forbidAnySteep && isSteep && !dayOut.isEmpty()) {
                         continue;
                     }
                 }
 
+                if (dressCode && isSpiritualPlace(meta.placeType(), finalAct.placeName())) {
+                    finalAct = appendReasonNote(finalAct, DRESS_CODE_NOTE);
+                }
+                if (meta.hasAttribute("scenic_photo")) {
+                    hasScenicStopInTrip = true;
+                    if (sunriseSunset) {
+                        finalAct = appendReasonNote(finalAct, SUNRISE_SUNSET_NOTE);
+                    }
+                }
+
                 prevSightWasSteep = isSteep;
                 sightsToday++;
-                if (dayAnchor == null && finalAct.latitude() != null && finalAct.longitude() != null) {
-                    dayAnchor = new LatLng(finalAct.latitude(), finalAct.longitude());
+                if (finalAct.latitude() != null && finalAct.longitude() != null) {
+                    LatLng loc = new LatLng(finalAct.latitude(), finalAct.longitude());
+                    if (dayAnchor == null) {
+                        dayAnchor = loc;
+                    }
+                    prevSightLoc = loc;
                 }
                 if (finalAct.estimatedCost() != null && finalAct.estimatedCost() > 0) {
                     grandTotal += finalAct.estimatedCost();
@@ -530,7 +588,87 @@ public final class SpecialRequestCatalog {
             newDays.add(new AiItineraryPlan.PlanDay(day.day(), day.theme(), dayOut));
         }
 
+        // If sunrise_sunset was requested and no scenic stop made it into the plan yet, inject top scenic candidate
+        if (sunriseSunset && !hasScenicStopInTrip && !newDays.isEmpty()) {
+            CandidatePlace scenic = pool.stream()
+                    .filter(c -> !c.isRestaurant() && !c.isLodging())
+                    .filter(c -> !PlanQualityGuard.isAdministrativeName(c.name(), destination))
+                    .filter(c -> !usedSightKeys.contains(PlanQualityGuard.plain(c.name())))
+                    .filter(c -> PlaceMetadataExtractor.fromCandidate(c).hasAttribute("scenic_photo"))
+                    .filter(c -> passesRagPreFilter(c, null, codes))
+                    .findFirst()
+                    .orElse(null);
+            if (scenic != null) {
+                AiItineraryPlan.PlanDay d0 = newDays.get(0);
+                List<AiItineraryPlan.PlanActivity> acts0 = new ArrayList<>(d0.activities());
+                int replaceIdx = -1;
+                for (int i = acts0.size() - 1; i >= 0; i--) {
+                    CandidatePlace cp = resolveCandidate(acts0.get(i), byId, byName);
+                    if (!PlanQualityGuard.looksLikeRestaurant(cp, acts0.get(i).placeName(), acts0.get(i).placeType())
+                            && !PlanQualityGuard.looksLikeLodging(cp, acts0.get(i).placeName())
+                            && !FixedSlotScheduleHelper.isPendingPlaceId(acts0.get(i).placeId())) {
+                        replaceIdx = i;
+                        break;
+                    }
+                }
+                if (replaceIdx >= 0) {
+                    acts0.set(replaceIdx, replaceActivityWith(acts0.get(replaceIdx), scenic, SUNRISE_SUNSET_NOTE));
+                } else {
+                    acts0.add(new AiItineraryPlan.PlanActivity("AFTERNOON", "16:30", "18:00",
+                            scenic.placeId(), scenic.name(),
+                            scenic.ticketPrice() != null ? scenic.ticketPrice().longValue() : 0L,
+                            SUNRISE_SUNSET_NOTE, scenic.address(), scenic.placeTypeCode(),
+                            scenic.latitude(), scenic.longitude()));
+                }
+                newDays.set(0, new AiItineraryPlan.PlanDay(d0.day(), d0.theme(), acts0));
+            }
+        }
+
         return new AiItineraryPlan(plan.title(), plan.summary(), newDays, grandTotal, plan.notes());
+    }
+
+    public static final String DRESS_CODE_NOTE =
+            "Lưu ý trang phục: Mặc lịch sự, kín đáo khi tham quan điểm tâm linh.";
+    public static final String SUNRISE_SUNSET_NOTE =
+            "Điểm ngắm bình minh / hoàng hôn đẹp theo yêu cầu.";
+    public static final String CHECKOUT_NOTE =
+            "Lưu ý trả phòng khách sạn trước 12:00 trưa; ưu tiên điểm gần chỗ nghỉ để tiện lấy hành lý.";
+
+    public static boolean isSpiritualPlace(String placeType, String name) {
+        if ("RELIGIOUS_SITE".equalsIgnoreCase(placeType)) {
+            return true;
+        }
+        String p = " " + PlanQualityGuard.plain(name) + " ";
+        return p.matches(".*\\b(chua|den|mieu|nha tho|lang|thien vien|thanh that|dinh|tinh xa)\\b.*");
+    }
+
+    public static boolean isWindingPass(String name) {
+        String p = " " + PlanQualityGuard.plain(name) + " ";
+        return p.matches(".*\\b(deo|ma pi leng|o quy ho|khau pha|hai van|long lanh|hem tu san)\\b.*");
+    }
+
+    private static boolean overlapsNoonSun(String startHm, String endHm) {
+        if (startHm == null || endHm == null || !startHm.matches("\\d{1,2}:\\d{2}") || !endHm.matches("\\d{1,2}:\\d{2}")) {
+            return false;
+        }
+        String[] sp = startHm.split(":");
+        String[] ep = endHm.split(":");
+        int st = Integer.parseInt(sp[0]) * 60 + Integer.parseInt(sp[1]);
+        int et = Integer.parseInt(ep[0]) * 60 + Integer.parseInt(ep[1]);
+        return st < 15 * 60 && et > 11 * 60;
+    }
+
+    private static AiItineraryPlan.PlanActivity appendReasonNote(AiItineraryPlan.PlanActivity a, String note) {
+        String cur = a.reason() == null ? "" : a.reason().trim();
+        if (cur.toLowerCase(java.util.Locale.ROOT).contains("trang phục")
+                || cur.toLowerCase(java.util.Locale.ROOT).contains("hoàng hôn")
+                || cur.contains(note)) {
+            return a;
+        }
+        String merged = cur.isEmpty() ? note : (cur.endsWith(".") ? cur + " " + note : cur + ". " + note);
+        return new AiItineraryPlan.PlanActivity(
+                a.session(), a.startTime(), a.endTime(), a.placeId(), a.placeName(),
+                a.estimatedCost(), merged, a.address(), a.placeType(), a.latitude(), a.longitude());
     }
 
     private static CandidatePlace resolveCandidate(

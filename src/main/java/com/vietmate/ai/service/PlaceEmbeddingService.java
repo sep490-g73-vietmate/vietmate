@@ -41,8 +41,8 @@ public class PlaceEmbeddingService {
 
     private static final Logger log = LoggerFactory.getLogger(PlaceEmbeddingService.class);
 
-    /** Upsert this many points per Qdrant request (kept <= Gemini's per-minute free-tier limit). */
-    private static final int UPSERT_BATCH = 80;
+    /** Upsert this many points per Qdrant request. */
+    private static final int UPSERT_BATCH = 100;
 
     /**
      * Gemini-embedding-001 packs unrelated Vietnamese tourism texts around 0.50–0.60 cosine.
@@ -226,13 +226,17 @@ public class PlaceEmbeddingService {
             qdrant.deletePoints(collection, stale);
         }
 
-        // Keep only new / changed places (if a point exists in Qdrant without content_hash, keep it unless recreate=true)
+        // Keep only new / changed places (also refresh legacy points lacking content_hash if they now have hours/coords/prices)
         List<Map<String, Object>> changed = new ArrayList<>();
         for (Map<String, Object> row : rows) {
             Map<String, Object> payload = toPayload(row);
             long id = rowId(row);
+            String existingHash = indexed.get(id);
+            boolean hasRichMeta = row.get("opening_hours") != null
+                    || row.get("latitude") != null
+                    || row.get("ticket_price") != null;
             boolean alreadyIndexed = indexed.containsKey(id)
-                    && (indexed.get(id) == null || payload.get("content_hash").equals(indexed.get(id)));
+                    && (existingHash == null ? !hasRichMeta : payload.get("content_hash").equals(existingHash));
             if (!alreadyIndexed) {
                 row.put("_payload", payload);
                 changed.add(row);
@@ -1224,6 +1228,7 @@ public class PlaceEmbeddingService {
             qdrant.createKeywordIndex(collection, "place_type");
             qdrant.createKeywordIndex(collection, "category");
             qdrant.createKeywordIndex(collection, "price_tier");
+            qdrant.createKeywordIndex(collection, "open_hours");
             qdrant.createKeywordIndex(collection, "inferred_attributes");
             qdrant.createFloatIndex(collection, "latitude");
             qdrant.createFloatIndex(collection, "longitude");
@@ -1260,9 +1265,13 @@ public class PlaceEmbeddingService {
                 payload.put(key, ((Number) row.get(key)).doubleValue());
             }
         }
-        // Fingerprint of the raw DB columns (kept stable so already-indexed points don't require re-embedding)
+        // Fingerprint of the raw DB columns (including opening_hours, ticket_price, coordinates)
+        // so updated hours/prices/coordinates trigger incremental Qdrant sync in indexAllPlaces(false)
         Map<String, Object> hashBasis = new TreeMap<>(payload);
         hashBasis.remove("google_place_id");
+        if (row.get("opening_hours") != null && !row.get("opening_hours").toString().isBlank()) {
+            hashBasis.put("opening_hours", row.get("opening_hours").toString().trim());
+        }
         payload.put("content_hash", sha256(hashBasis.toString()));
 
         // Requirement 2.1: Structured place metadata (missing fields stay absent, inferred attributes tagged INFERRED)

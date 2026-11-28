@@ -1641,13 +1641,27 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 continue;
             }
             CandidatePlace cp = a.getPlaceId() == null ? null : candidateById.get(a.getPlaceId());
+            // Cap cafe sightseeing stops to 45 minutes so a coffee shop never consumes a whole morning session
+            if (!FinalPlanValidator.isCard(a)
+                    && PlanQualityGuard.looksLikeCafe(cp, a.getPlaceName(), cp == null ? null : cp.placeTypeCode())) {
+                LocalTime cafeCap = a.getStartTime().plusMinutes(PlanQualityGuard.CAFE_MAX_MINUTES);
+                if (a.getEndTime().isAfter(cafeCap) && cafeCap.isAfter(a.getStartTime())) {
+                    a.setEndTime(cafeCap);
+                }
+                continue;
+            }
             // a known sight is never a meal, even when its note says "ăn trưa ngay trong khu" (Tràng An was cut
             // from a whole day to 60 minutes by the word "ăn trưa")
             boolean knownSight = (cp != null && !cp.isRestaurant())
                     || SightTiming.isFullDay(cp == null ? null : cp.placeTypeCode(), a.getPlaceName());
             boolean meal = !knownSight
                     && ((cp != null && cp.isRestaurant()) || FeasibilityServiceImpl.isMealActivity(a, null));
-            LocalTime cap = a.getStartTime().plusMinutes(PlanQualityGuard.MEAL_MAX_MINUTES);
+            // Preserve 12:00 – 14:00 (120 minutes) when long_noon_rest created "Ăn trưa & nghỉ ngơi..."
+            boolean isLongNoonRestCard = FixedSlotScheduleHelper.PENDING_MEAL_LUNCH.equals(a.getPlaceId())
+                    && ((a.getPlaceName() != null && a.getPlaceName().contains("nghỉ ngơi"))
+                            || (a.getReason() != null && a.getReason().contains("nghỉ trưa dài")));
+            int maxMealMinutes = isLongNoonRestCard ? 120 : PlanQualityGuard.MEAL_MAX_MINUTES;
+            LocalTime cap = a.getStartTime().plusMinutes(maxMealMinutes);
             if (meal && a.getEndTime().isAfter(cap) && cap.isAfter(a.getStartTime())) {
                 a.setEndTime(cap);
             }
@@ -1785,6 +1799,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     Map<String, CandidatePlace> candidateById) {
         UserPromptConstraints eff = constraints == null ? UserPromptConstraints.NONE : constraints;
         java.util.Collection<String> c = codes == null ? List.of() : codes;
+        applySpecialRequestPostRules(trip, c, candidateById);
         int total = trip.getDays().size();
         boolean lateNight = c.contains(SpecialRequestCatalog.LATE_NIGHT);
         for (ItineraryDay d : trip.getDays()) {
@@ -1796,6 +1811,301 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
         }
         applyCardCosts(trip, c);
+    }
+
+    /**
+     * Enforces post-schedule rules for the 6 special-request codes (A5):
+     * {@code late_night} (>= 8h rest, next day starts >= 09:30),
+     * {@code avoid_noon_sun} (indoor or shifted outside 11:00 – 15:00),
+     * {@code sunrise_sunset} (scenic stop aligned/annotated for sunrise or sunset),
+     * {@code checkout} (final day 12:00 check-out reminder),
+     * and {@code dress_code} (modest attire note on spiritual stops).
+     */
+    private void applySpecialRequestPostRules(
+            Trip trip,
+            java.util.Collection<String> codes,
+            Map<String, CandidatePlace> candidateById) {
+        if (trip == null || trip.getDays().isEmpty() || codes == null || codes.isEmpty()) {
+            return;
+        }
+        Set<String> set = new HashSet<>(SpecialRequestCatalog.normalizeLenient(codes));
+        if (set.isEmpty()) {
+            return;
+        }
+        List<ItineraryDay> orderedDays = new ArrayList<>(trip.getDays());
+        orderedDays.sort(Comparator.comparingInt(d -> d.getDayNumber() == null ? 1 : d.getDayNumber()));
+        int totalDays = orderedDays.size();
+        int nights = effectiveNightCount(trip, totalDays);
+
+        // 1. late_night: Day d+1 must be at least 8 hours after Day d ended, starting no earlier than 09:30
+        if (set.contains(SpecialRequestCatalog.LATE_NIGHT) && totalDays >= 2) {
+            for (int i = 1; i < totalDays; i++) {
+                ItineraryDay prevDay = orderedDays.get(i - 1);
+                ItineraryDay currDay = orderedDays.get(i);
+                LocalTime prevEnd = prevDay.getActivities().stream()
+                        .map(Activity::getEndTime)
+                        .filter(java.util.Objects::nonNull)
+                        .max(LocalTime::compareTo)
+                        .orElse(LocalTime.of(22, 0));
+                int prevEndMin = prevEnd.getHour() * 60 + prevEnd.getMinute();
+                int reqStartMin = Math.max(9 * 60 + 30, (prevEndMin + 8 * 60) - 24 * 60);
+                LocalTime minNextStart = LocalTime.of(reqStartMin / 60, reqStartMin % 60);
+
+                boolean hasEarlyLockedTransfer = currDay.getActivities().stream()
+                        .anyMatch(a -> a.isLocked() && TripLegs.isTransferCard(a.getPlaceName()));
+                if (hasEarlyLockedTransfer) {
+                    continue;
+                }
+                List<Activity> acts = sortedActivities(currDay);
+                for (Activity a : acts) {
+                    if (a.isLocked() || a.getStartTime() == null) {
+                        continue;
+                    }
+                    // Drop early 07:30 breakfast or early hotel departure before 09:30 so guests sleep in
+                    if (FixedSlotScheduleHelper.PENDING_MEAL_BREAKFAST.equals(a.getPlaceId())
+                            || ("BREAKFAST".equals(slotKindOfCard(a)) && a.getStartTime().isBefore(minNextStart))
+                            || (FeasibilityServiceImpl.isRestActivity(a, null) && a.getStartTime().isBefore(minNextStart))) {
+                        currDay.getActivities().remove(a);
+                    }
+                }
+                List<Activity> remaining = sortedActivities(currDay);
+                int cursorMin = reqStartMin;
+                for (Activity a : remaining) {
+                    if (a.isLocked() || a.getStartTime() == null || a.getEndTime() == null) {
+                        if (a.getEndTime() != null) {
+                            cursorMin = Math.max(cursorMin, a.getEndTime().getHour() * 60 + a.getEndTime().getMinute() + 15);
+                        }
+                        continue;
+                    }
+                    int st = a.getStartTime().getHour() * 60 + a.getStartTime().getMinute();
+                    int et = a.getEndTime().getHour() * 60 + a.getEndTime().getMinute();
+                    if (st >= 12 * 60) {
+                        break;
+                    }
+                    int dur = Math.max(40, et - st);
+                    if (st < cursorMin) {
+                        int newSt = cursorMin;
+                        if (newSt >= 11 * 60 + 25) {
+                            // Second morning sight no longer fits before 12:00 lunch
+                            if (!FinalPlanValidator.isCard(a)) {
+                                currDay.getActivities().remove(a);
+                            }
+                            continue;
+                        }
+                        int newEt = Math.min(11 * 60 + 50, newSt + dur);
+                        a.setStartTime(LocalTime.of(newSt / 60, newSt % 60));
+                        a.setEndTime(LocalTime.of(newEt / 60, newEt % 60));
+                        cursorMin = newEt + 15;
+                    } else {
+                        cursorMin = et + 15;
+                    }
+                }
+                renumberDaySequences(currDay);
+            }
+        }
+
+        // Collect all used place IDs across trip for safe replacements
+        Set<String> usedIds = collectUsedPlaceIds(trip);
+
+        // 2. avoid_noon_sun: between 11:00 and 15:00, swap outdoor sights with indoor sights or shift to >= 15:00
+        if (set.contains(SpecialRequestCatalog.AVOID_NOON_SUN)) {
+            for (ItineraryDay day : orderedDays) {
+                String dayDest = destOf(trip, day);
+                List<Activity> acts = sortedActivities(day);
+                for (Activity a : acts) {
+                    if (!isRegularSight(a) || a.isLocked() || a.getStartTime() == null || a.getEndTime() == null
+                            || SightTiming.isFullDay(null, a.getPlaceName())) {
+                        continue;
+                    }
+                    boolean inNoonSun = a.getStartTime().isBefore(LocalTime.of(14, 45))
+                            && a.getEndTime().isAfter(LocalTime.of(11, 30));
+                    if (!inNoonSun || isIndoorActivity(a, candidateById)) {
+                        continue;
+                    }
+                    // 2a. Try swapping places with an indoor sight outside 11:00 - 15:00 in the same day
+                    Activity indoorOutsideNoon = acts.stream()
+                            .filter(other -> other != a && isRegularSight(other) && !other.isLocked()
+                                    && other.getStartTime() != null && other.getEndTime() != null
+                                    && !(other.getStartTime().isBefore(LocalTime.of(14, 45))
+                                            && other.getEndTime().isAfter(LocalTime.of(11, 30)))
+                                    && isIndoorActivity(other, candidateById))
+                            .findFirst()
+                            .orElse(null);
+                    if (indoorOutsideNoon != null) {
+                        swapActivityPlaces(a, indoorOutsideNoon);
+                        appendActivityReason(a, "Chuyển điểm trong nhà vào khung 11:00 – 15:00 để tránh nắng gắt.");
+                        continue;
+                    }
+                    // 2b. Try replacing with an unused indoor candidate in the same destination
+                    CandidatePlace indoorCand = candidateById == null ? null : candidateById.values().stream()
+                            .filter(c -> !c.isRestaurant() && !c.isLodging() && !usedIds.contains(c.placeId()))
+                            .filter(c -> !PlanQualityGuard.isAdministrativeName(c.name(), dayDest))
+                            .filter(c -> com.vietmate.ai.service.PlaceMetadataExtractor.fromCandidate(c).hasAttribute("indoor"))
+                            .findFirst()
+                            .orElse(null);
+                    if (indoorCand != null) {
+                        a.setPlaceId(indoorCand.placeId());
+                        a.setPlaceName(limit(indoorCand.name(), 200));
+                        a.setAddress(limit(indoorCand.address(), 300));
+                        if (indoorCand.latitude() != null && indoorCand.longitude() != null) {
+                            a.setLatitude(BigDecimal.valueOf(indoorCand.latitude()).setScale(7, RoundingMode.HALF_UP));
+                            a.setLongitude(BigDecimal.valueOf(indoorCand.longitude()).setScale(7, RoundingMode.HALF_UP));
+                        }
+                        a.setEstimatedCost(indoorCand.ticketPrice() != null ? indoorCand.ticketPrice() : BigDecimal.ZERO);
+                        a.setReason("Chọn điểm tham quan trong nhà khung 11:00 – 15:00 để tránh nắng gắt.");
+                        usedIds.add(indoorCand.placeId());
+                        continue;
+                    }
+                    // 2c. If starting in early afternoon (13:00 - 14:45) and 15:00 - 18:00 is free, shift to 15:00
+                    if (!a.getStartTime().isBefore(LocalTime.of(13, 0))) {
+                        boolean hasLaterAfternoonSight = acts.stream()
+                                .anyMatch(other -> other != a && isRegularSight(other)
+                                        && other.getStartTime() != null
+                                        && !other.getStartTime().isBefore(a.getEndTime())
+                                        && other.getStartTime().isBefore(LocalTime.of(18, 15)));
+                        if (!hasLaterAfternoonSight) {
+                            long dur = Math.min(150, Math.max(45, Duration.between(a.getStartTime(), a.getEndTime()).toMinutes()));
+                            a.setStartTime(LocalTime.of(15, 0));
+                            a.setEndTime(LocalTime.of(15, 0).plusMinutes(Math.min(dur, 180)));
+                            appendActivityReason(a, "Lùi sang sau 15:00 để tránh nắng gắt buổi trưa.");
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. sunrise_sunset: ensure scenic stop is annotated & aligned to sunset (16:30 – 18:00) or sunrise when free
+        if (set.contains(SpecialRequestCatalog.SUNRISE_SUNSET)) {
+            Activity bestScenic = null;
+            ItineraryDay bestDay = null;
+            for (ItineraryDay day : orderedDays) {
+                for (Activity a : sortedActivities(day)) {
+                    if (isRegularSight(a) && isScenicActivity(a, candidateById)) {
+                        bestScenic = a;
+                        bestDay = day;
+                        if (a.getStartTime() != null && !a.getStartTime().isBefore(LocalTime.of(15, 0))
+                                && a.getStartTime().isBefore(LocalTime.of(18, 0))) {
+                            break;
+                        }
+                    }
+                }
+            }
+            if (bestScenic != null && bestDay != null) {
+                appendActivityReason(bestScenic, SpecialRequestCatalog.SUNRISE_SUNSET_NOTE);
+                if (!bestScenic.isLocked() && bestScenic.getStartTime() != null && bestScenic.getEndTime() != null
+                        && !bestScenic.getStartTime().isBefore(LocalTime.of(13, 0))
+                        && bestScenic.getEndTime().isBefore(LocalTime.of(16, 45))) {
+                    Activity target = bestScenic;
+                    boolean freeSunsetSlot = bestDay.getActivities().stream()
+                            .noneMatch(o -> o != target && o.getStartTime() != null && o.getEndTime() != null
+                                    && o.getStartTime().isBefore(LocalTime.of(18, 0))
+                                    && o.getEndTime().isAfter(LocalTime.of(16, 30)));
+                    if (freeSunsetSlot) {
+                        bestScenic.setStartTime(LocalTime.of(16, 30));
+                        bestScenic.setEndTime(LocalTime.of(18, 0));
+                        renumberDaySequences(bestDay);
+                    }
+                }
+            }
+        }
+
+        // 4. checkout: on the final day (when nights > 0), add 12:00 check-out reminder
+        if (set.contains(SpecialRequestCatalog.CHECKOUT) && nights > 0 && !orderedDays.isEmpty()) {
+            ItineraryDay finalDay = orderedDays.get(totalDays - 1);
+            String curNote = finalDay.getNote() == null ? "" : finalDay.getNote().trim();
+            if (!curNote.contains("12:00")) {
+                finalDay.setNote(limit(curNote.isEmpty()
+                        ? SpecialRequestCatalog.CHECKOUT_NOTE
+                        : curNote + " • Trả phòng trước 12:00", 500));
+            }
+            List<Activity> finalActs = sortedActivities(finalDay);
+            Activity reminderTarget = finalActs.stream()
+                    .filter(a -> "LUNCH".equals(slotKindOfCard(a)))
+                    .findFirst()
+                    .orElseGet(() -> finalActs.stream()
+                            .filter(a -> a.getStartTime() != null && !a.getStartTime().isAfter(LocalTime.of(12, 30)))
+                            .reduce((first, second) -> second)
+                            .orElse(finalActs.isEmpty() ? null : finalActs.get(0)));
+            if (reminderTarget != null) {
+                appendActivityReason(reminderTarget, SpecialRequestCatalog.CHECKOUT_NOTE);
+            }
+        }
+
+        // 5. dress_code: remind modest attire on every spiritual/religious stop
+        if (set.contains(SpecialRequestCatalog.DRESS_CODE)) {
+            for (ItineraryDay day : orderedDays) {
+                for (Activity a : day.getActivities()) {
+                    if (!FinalPlanValidator.isCard(a) && isSpiritualActivity(a, candidateById)) {
+                        appendActivityReason(a, SpecialRequestCatalog.DRESS_CODE_NOTE);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean isRegularSight(Activity a) {
+        return a != null
+                && !FinalPlanValidator.isCard(a)
+                && !TripLegs.isTransferCard(a.getPlaceName())
+                && !(a.getPlaceName() != null && a.getPlaceName().startsWith("Khởi hành từ "))
+                && !FeasibilityServiceImpl.isRestActivity(a, null);
+    }
+
+    private boolean isIndoorActivity(Activity a, Map<String, CandidatePlace> candidateById) {
+        CandidatePlace cp = (a.getPlaceId() != null && candidateById != null) ? candidateById.get(a.getPlaceId()) : null;
+        String type = cp != null ? cp.placeTypeCode() : factsOf(a, candidateById).placeType();
+        return com.vietmate.ai.service.PlaceMetadataExtractor
+                .fromNameAndType(a.getPlaceName(), type, a.getAddress())
+                .hasAttribute("indoor");
+    }
+
+    private boolean isScenicActivity(Activity a, Map<String, CandidatePlace> candidateById) {
+        CandidatePlace cp = (a.getPlaceId() != null && candidateById != null) ? candidateById.get(a.getPlaceId()) : null;
+        String type = cp != null ? cp.placeTypeCode() : factsOf(a, candidateById).placeType();
+        return com.vietmate.ai.service.PlaceMetadataExtractor
+                .fromNameAndType(a.getPlaceName(), type, a.getAddress())
+                .hasAttribute("scenic_photo");
+    }
+
+    private boolean isSpiritualActivity(Activity a, Map<String, CandidatePlace> candidateById) {
+        CandidatePlace cp = (a.getPlaceId() != null && candidateById != null) ? candidateById.get(a.getPlaceId()) : null;
+        String type = cp != null ? cp.placeTypeCode() : factsOf(a, candidateById).placeType();
+        return SpecialRequestCatalog.isSpiritualPlace(type, a.getPlaceName());
+    }
+
+    private static void swapActivityPlaces(Activity a, Activity b) {
+        String pId = a.getPlaceId();
+        String pName = a.getPlaceName();
+        String addr = a.getAddress();
+        BigDecimal lat = a.getLatitude();
+        BigDecimal lng = a.getLongitude();
+        BigDecimal cost = a.getEstimatedCost();
+        String reason = a.getReason();
+
+        a.setPlaceId(b.getPlaceId());
+        a.setPlaceName(b.getPlaceName());
+        a.setAddress(b.getAddress());
+        a.setLatitude(b.getLatitude());
+        a.setLongitude(b.getLongitude());
+        a.setEstimatedCost(b.getEstimatedCost());
+        a.setReason(b.getReason());
+
+        b.setPlaceId(pId);
+        b.setPlaceName(pName);
+        b.setAddress(addr);
+        b.setLatitude(lat);
+        b.setLongitude(lng);
+        b.setEstimatedCost(cost);
+        b.setReason(reason);
+    }
+
+    private static void appendActivityReason(Activity a, String note) {
+        String cur = a.getReason() == null ? "" : a.getReason().trim();
+        if (cur.contains(note)) {
+            return;
+        }
+        String merged = cur.isEmpty() ? note : (cur.endsWith(".") ? cur + " " + note : cur + ". " + note);
+        a.setReason(limit(merged, 500));
     }
 
     /** Last AI proposal shown to each owner (UC042): "Áp dụng" accepts only this exact proposal (BR-04). */

@@ -156,4 +156,28 @@ class MapsClientsTest {
                 int calibrated = RouteDetailsClient.calibrateVietnamDurationMinutes(8500, 10, TravelMode.DRIVE);
                 assertThat(calibrated).isGreaterThanOrEqualTo(15);
         }
+
+        @Test
+        @DisplayName("Reverse geocode: picks genuinely closest nearby POI (Huong Tra Hotel ~5m) over farther building (Golf 3 ~65m)")
+        void reverseGeocodePicksClosestPoi() {
+                RestClient.Builder builder = RestClient.builder();
+                MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+                server.expect(once(), requestTo(startsWith(PlacesClient.PLACES_URL)))
+                                .andExpect(method(HttpMethod.GET))
+                                .andRespond(withSuccess("""
+                                                {"features":[
+                                                  {"properties":{"place_id":"golf3","name":"Golf 3","formatted":"Golf 3, 4 Lê Thị Hồng Gấm, Đà Lạt","lat":11.94120,"lon":108.43520}},
+                                                  {"properties":{"place_id":"huongtra","name":"Huong Tra Hotel","formatted":"Lê Thị Hồng Gấm, Đà Lạt","lat":11.94124,"lon":108.43582}}
+                                                ]}""", MediaType.APPLICATION_JSON));
+                server.expect(once(), requestTo(startsWith(PlacesClient.REVERSE_URL)))
+                                .andExpect(method(HttpMethod.GET))
+                                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+
+                Optional<PlaceInfo> found = new PlacesClient(builder.build(), props)
+                                .reverseGeocode(11.94125, 108.43585);
+
+                assertThat(found).isPresent();
+                assertThat(found.get().name()).isEqualTo("Huong Tra Hotel");
+                server.verify();
+        }
 }

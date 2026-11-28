@@ -42,8 +42,8 @@ public class PlaceCandidateService {
 
     private static final Logger log = LoggerFactory.getLogger(PlaceCandidateService.class);
 
-    public static final int DEFAULT_CANDIDATE_COUNT = 20;
-    public static final int DEFAULT_RESTAURANT_QUOTA = 6;
+    public static final int DEFAULT_CANDIDATE_COUNT = 26;
+    public static final int DEFAULT_RESTAURANT_QUOTA = 3;
 
     private final PlaceEmbeddingService embeddingService;
     private final PlaceSearchClient placeSearchClient;
@@ -130,9 +130,10 @@ public class PlaceCandidateService {
             int totalCount) {
 
         int k = totalCount <= 0 ? DEFAULT_CANDIDATE_COUNT : totalCount;
-        int restaurantTarget = Math.min(DEFAULT_RESTAURANT_QUOTA, Math.max(2, k / 3));
+        int restaurantTarget = Math.min(DEFAULT_RESTAURANT_QUOTA, Math.max(2, k / 4));
         int sightTarget = k - restaurantTarget;
         Set<String> excluded = excludePlaceIds == null ? Set.of() : excludePlaceIds;
+        boolean allowCafe = mentionsCafe(interests, extraPrompt);
 
         // Requirement 2.6: Clean structured query rewriting
         RagQueryRewriter.RewrittenRagQuery rewritten = RagQueryRewriter.rewrite(
@@ -287,7 +288,7 @@ public class PlaceCandidateService {
             log.debug("Places API (API-02) enrichment skipped or failed for '{}': {}", destination, e.getMessage());
         }
 
-        // 5. Requirement 2.3 & 2.7: Hybrid BM25 + Vector Fusion + Diversity & Geo-Proximity Reranking
+        // 5. Requirement 2.3 & 2.7 & Tasks 4-5: Hybrid BM25 + Vector Fusion + Coordinate Priority + Area Corridor Grouping + Cafe Cap
         List<CandidatePlace> finalRanked = rerankAndDiversifyPool(
                 new ArrayList<>(candidatePool.values()),
                 rewritten,
@@ -296,6 +297,8 @@ public class PlaceCandidateService {
                 hasVectorResults,
                 effectiveAnchor,
                 validCodes,
+                Math.max(1, days),
+                allowCafe,
                 sightTarget,
                 restaurantTarget,
                 k);
@@ -634,8 +637,8 @@ public class PlaceCandidateService {
                            opening_hours, latitude, longitude, ticket_price, rating
                     FROM places
                     WHERE province IN (%s)
-                    ORDER BY rating DESC, id ASC
-                    LIMIT 80
+                    ORDER BY (latitude IS NOT NULL AND longitude IS NOT NULL) DESC, rating DESC, id ASC
+                    LIMIT 120
                     """.formatted(placeholders);
             List<Map<String, Object>> rows = jdbc.queryForList(sql, provinces.toArray());
             if (rows.isEmpty()) {
@@ -645,8 +648,8 @@ public class PlaceCandidateService {
                                opening_hours, latitude, longitude, ticket_price, rating
                         FROM places
                         WHERE LOWER(province) LIKE LOWER(?) OR LOWER(address) LIKE LOWER(?)
-                        ORDER BY rating DESC, id ASC
-                        LIMIT 80
+                        ORDER BY (latitude IS NOT NULL AND longitude IS NOT NULL) DESC, rating DESC, id ASC
+                        LIMIT 120
                         """,
                         "%" + destination.trim() + "%",
                         "%, %" + destination.trim() + "%");
@@ -1003,8 +1006,9 @@ public class PlaceCandidateService {
     }
 
     /**
-     * Requirement 2.3 & 2.7: Hybrid BM25 + Vector score fusion followed by MMR-style selection
-     * balancing relevance, category diversity, special-request preference boost, and geographic proximity.
+     * Requirement 2.3 & 2.7 & Tasks 4-5: Hybrid BM25 + Vector score fusion followed by MMR-style selection
+     * balancing relevance, coordinate availability, category diversity, suburban corridor cohesion (never
+     * mixing opposite exurban districts like Ba Vì + Mỹ Đức), cafe exclusion/cap, and cluster ordering.
      */
     private static List<CandidatePlace> rerankAndDiversifyPool(
             List<CandidatePlace> pool,
@@ -1014,6 +1018,8 @@ public class PlaceCandidateService {
             boolean hasVectorSignal,
             LatLng anchor,
             List<String> specialCodes,
+            int days,
+            boolean allowCafe,
             int sightTarget,
             int restaurantTarget,
             int totalTarget) {
@@ -1021,7 +1027,8 @@ public class PlaceCandidateService {
         if (pool.isEmpty()) {
             return List.of();
         }
-        List<PlaceDocument> sightDocs = new ArrayList<>();
+        List<PlaceDocument> nonCafeSightDocs = new ArrayList<>();
+        List<PlaceDocument> cafeDocs = new ArrayList<>();
         List<PlaceDocument> mealDocs = new ArrayList<>();
         for (CandidatePlace cp : pool) {
             if (cp.isLodging()) {
@@ -1030,9 +1037,19 @@ public class PlaceCandidateService {
             PlaceDocument doc = PlaceMetadataExtractor.fromCandidate(cp);
             if (cp.isRestaurant()) {
                 mealDocs.add(doc);
+            } else if (PlanQualityGuard.looksLikeCafe(cp, cp.name(), cp.placeTypeCode())) {
+                cafeDocs.add(doc);
             } else {
-                sightDocs.add(doc);
+                nonCafeSightDocs.add(doc);
             }
+        }
+
+        List<PlaceDocument> sightDocs = new ArrayList<>(nonCafeSightDocs);
+        if (allowCafe && !cafeDocs.isEmpty()) {
+            // Even when user asks for cafes, include at most 1 cafe candidate
+            sightDocs.add(cafeDocs.get(0));
+        } else if (sightDocs.size() < Math.min(6, sightTarget) && !cafeDocs.isEmpty()) {
+            sightDocs.add(cafeDocs.get(0));
         }
 
         Map<String, Double> baseSightScore = computeHybridBaseScores(
@@ -1040,14 +1057,16 @@ public class PlaceCandidateService {
         Map<String, Double> baseMealScore = computeHybridBaseScores(
                 mealDocs, rewritten.mealQuery(), vectorScoreByKey, vectorRankByKey, hasVectorSignal, specialCodes);
 
-        boolean tightCluster = specialCodes.contains("nearby_cluster");
-        double geoScaleKm = tightCluster ? 8.0 : 22.0;
-        double geoWeight = tightCluster ? 0.14 : 0.06;
+        boolean tightCluster = specialCodes.contains("nearby_cluster") || specialCodes.contains("motion_sick");
+        double geoScaleKm = tightCluster ? 8.0 : 20.0;
+        double geoWeight = tightCluster ? 0.16 : 0.08;
+        int maxExurbanCorridors = tightCluster ? 0 : (days >= 4 ? 2 : 1);
 
         List<PlaceDocument> selectedSights = selectDiverseAndClose(
-                sightDocs, baseSightScore, anchor, geoScaleKm, geoWeight, true, sightTarget);
+                sightDocs, baseSightScore, anchor, geoScaleKm, geoWeight, true, maxExurbanCorridors, sightTarget);
+        selectedSights = orderSightsByAreaCluster(selectedSights, anchor);
         List<PlaceDocument> selectedMeals = selectDiverseAndClose(
-                mealDocs, baseMealScore, anchor, geoScaleKm, geoWeight * 0.8, false, restaurantTarget);
+                mealDocs, baseMealScore, anchor, geoScaleKm, geoWeight * 0.8, false, 2, restaurantTarget);
 
         List<CandidatePlace> combined = new ArrayList<>(totalTarget);
         selectedSights.forEach(d -> combined.add(d.candidate()));
@@ -1075,6 +1094,11 @@ public class PlaceCandidateService {
             }
         }
         return combined.size() <= totalTarget ? combined : combined.subList(0, totalTarget);
+    }
+
+    private static boolean mentionsCafe(String interests, String extraPrompt) {
+        String hay = " " + stripPlain((interests == null ? "" : interests) + " " + (extraPrompt == null ? "" : extraPrompt)) + " ";
+        return hay.contains(" ca phe ") || hay.contains(" cafe ") || hay.contains(" coffee ") || hay.contains(" tra sua ");
     }
 
     private static Map<String, Double> computeHybridBaseScores(
@@ -1120,7 +1144,9 @@ public class PlaceCandidateService {
             double ratingBonus = d.rating() != null
                     ? 0.04 * Math.min(1.0, Math.max(0.0, (d.rating().doubleValue() - 3.5) / 1.5))
                     : 0.01;
-            out.put(d.placeId(), hybrid + prefBoost + ratingBonus);
+            // Prioritize candidates that already have trustworthy coordinates so routing & idle-fill work reliably
+            double coordBonus = (d.latitude() != null && d.longitude() != null) ? 0.14 : 0.0;
+            out.put(d.placeId(), hybrid + prefBoost + ratingBonus + coordBonus);
         }
         return out;
     }
@@ -1132,14 +1158,17 @@ public class PlaceCandidateService {
             double geoScaleKm,
             double geoWeight,
             boolean diversifyCategories,
+            int maxExurbanCorridors,
             int limit) {
 
         if (candidates.isEmpty() || limit <= 0) {
             return List.of();
         }
+        boolean hasUrbanCore = candidates.stream().anyMatch(d -> exurbanCorridorOf(d, anchor) == null);
         List<PlaceDocument> remaining = new ArrayList<>(candidates);
         List<PlaceDocument> selected = new ArrayList<>(Math.min(limit, candidates.size()));
         Map<String, Integer> typeCounts = new HashMap<>();
+        Set<String> chosenCorridors = new HashSet<>();
 
         while (!remaining.isEmpty() && selected.size() < limit) {
             LatLng clusterCenter = computeCentroid(selected, anchor);
@@ -1160,6 +1189,19 @@ public class PlaceCandidateService {
                     }
                 }
 
+                // Corridor cohesion: prefer inner-city core first and prevent mixing far opposite suburban districts
+                // (e.g., Huyện Ba Vì 55km west + Huyện Mỹ Đức 55km south in Hà Nội)
+                if (diversifyCategories && hasUrbanCore) {
+                    String corridor = exurbanCorridorOf(d, anchor);
+                    if (corridor == null) {
+                        score += 0.08;
+                    } else if (chosenCorridors.contains(corridor)) {
+                        score += 0.02;
+                    } else if (chosenCorridors.size() >= maxExurbanCorridors) {
+                        score -= 0.45;
+                    }
+                }
+
                 // Geographic proximity bonus to cluster centroid / hotel anchor
                 if (clusterCenter != null && d.latitude() != null && d.longitude() != null) {
                     double distKm = clusterCenter.haversineKm(new LatLng(d.latitude(), d.longitude()));
@@ -1177,8 +1219,105 @@ public class PlaceCandidateService {
             if (chosen.placeType() != null) {
                 typeCounts.merge(chosen.placeType(), 1, Integer::sum);
             }
+            String corr = exurbanCorridorOf(chosen, anchor);
+            if (corr != null) {
+                chosenCorridors.add(corr);
+            }
         }
         return selected;
+    }
+
+    /**
+     * Returns null for central/inner-city stops, or a corridor identifier for distant rural/suburban districts
+     * so opposite-direction excursions (e.g. Ba Vì vs Mỹ Đức vs Sóc Sơn) are not mixed together.
+     */
+    static String exurbanCorridorOf(PlaceDocument d, LatLng anchor) {
+        if (d == null) {
+            return null;
+        }
+        String dist = stripPlain(d.cityOrDistrict());
+        String prov = stripPlain(d.province());
+        boolean isMetroWithSuburbs = prov.contains("ha noi") || prov.contains("ho chi minh") || prov.contains("da nang");
+        if (isMetroWithSuburbs && !dist.isEmpty()) {
+            if (dist.contains("ba vi") || dist.contains("son tay") || dist.contains("thach that") || dist.contains("quoc oai")) {
+                return "EXURBAN_WEST_BAVI";
+            }
+            if (dist.contains("my duc") || dist.contains("ung hoa") || dist.contains("chuong my")
+                    || dist.contains("phu xuyen") || dist.contains("thuong tin")) {
+                return "EXURBAN_SOUTH_MYDUC";
+            }
+            if (dist.contains("soc son") || dist.contains("me linh") || dist.contains("dong anh")) {
+                return "EXURBAN_NORTH_SOCSON";
+            }
+            if (dist.contains("gia lam")) {
+                return "EXURBAN_EAST_GIALAM";
+            }
+            if (dist.contains("can gio") || dist.contains("cu chi")) {
+                return "EXURBAN_" + dist.replace(" ", "_");
+            }
+        }
+        if (anchor != null && d.latitude() != null && d.longitude() != null) {
+            double km = anchor.haversineKm(new LatLng(d.latitude(), d.longitude()));
+            if (km > 22.0 && isMetroWithSuburbs) {
+                double dLat = d.latitude() - anchor.latitude();
+                double dLng = d.longitude() - anchor.longitude();
+                return Math.abs(dLat) >= Math.abs(dLng)
+                        ? (dLat >= 0 ? "EXURBAN_NORTH" : "EXURBAN_SOUTH")
+                        : (dLng >= 0 ? "EXURBAN_EAST" : "EXURBAN_WEST");
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Groups selected sights spatially (nearest-neighbor / area cluster chain starting near {@code anchor})
+     * so nearby stops appear consecutively in the prompt and day-bucketing keeps each day in one area.
+     */
+    private static List<PlaceDocument> orderSightsByAreaCluster(List<PlaceDocument> sights, LatLng anchor) {
+        if (sights.size() <= 2) {
+            return sights;
+        }
+        List<PlaceDocument> withCoords = new ArrayList<>();
+        List<PlaceDocument> withoutCoords = new ArrayList<>();
+        for (PlaceDocument d : sights) {
+            if (d.latitude() != null && d.longitude() != null) {
+                withCoords.add(d);
+            } else {
+                withoutCoords.add(d);
+            }
+        }
+        if (withCoords.size() <= 1) {
+            withoutCoords.sort(Comparator.comparing(d -> d.cityOrDistrict() == null ? "" : d.cityOrDistrict()));
+            List<PlaceDocument> merged = new ArrayList<>(sights.size());
+            merged.addAll(withCoords);
+            merged.addAll(withoutCoords);
+            return merged;
+        }
+        List<PlaceDocument> ordered = new ArrayList<>(sights.size());
+        List<PlaceDocument> pool = new ArrayList<>(withCoords);
+        // Start from the central sight closest to anchor (or the highest-ranked sight if anchor is null)
+        PlaceDocument cur = anchor == null ? pool.remove(0) : pool.stream()
+                .min(Comparator.comparingDouble(d -> anchor.haversineKm(new LatLng(d.latitude(), d.longitude()))))
+                .orElse(pool.get(0));
+        pool.remove(cur);
+        ordered.add(cur);
+        while (!pool.isEmpty()) {
+            LatLng curLoc = new LatLng(cur.latitude(), cur.longitude());
+            String curArea = stripPlain(cur.cityOrDistrict());
+            PlaceDocument next = pool.stream()
+                    .min(Comparator.comparingDouble(d -> {
+                        double km = curLoc.haversineKm(new LatLng(d.latitude(), d.longitude()));
+                        boolean sameArea = !curArea.isEmpty() && curArea.equals(stripPlain(d.cityOrDistrict()));
+                        return sameArea ? km * 0.7 : km;
+                    }))
+                    .orElse(pool.get(0));
+            pool.remove(next);
+            ordered.add(next);
+            cur = next;
+        }
+        withoutCoords.sort(Comparator.comparing(d -> d.cityOrDistrict() == null ? "" : d.cityOrDistrict()));
+        ordered.addAll(withoutCoords);
+        return ordered;
     }
 
     private static LatLng computeCentroid(List<PlaceDocument> selected, LatLng fallbackAnchor) {

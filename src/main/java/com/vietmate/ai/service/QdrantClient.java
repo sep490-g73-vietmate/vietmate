@@ -26,8 +26,8 @@ public class QdrantClient {
     public QdrantClient(@Value("${vietmate.qdrant.url}") String url,
                         @Value("${vietmate.qdrant.api-key}") String apiKey) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(15));
+        factory.setConnectTimeout(Duration.ofSeconds(10));
+        factory.setReadTimeout(Duration.ofSeconds(45));
         this.rest = RestClient.builder()
                 .requestFactory(factory)
                 .baseUrl(url.trim().replaceAll("/+$", ""))

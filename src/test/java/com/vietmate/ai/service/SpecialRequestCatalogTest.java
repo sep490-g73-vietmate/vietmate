@@ -213,4 +213,86 @@ class SpecialRequestCatalogTest {
         assertThat(VietnameseTextNormalizer.canonicalPlaceKey("Khu du lịch Sun World Bà Nà Hills"))
                 .isEqualTo(VietnameseTextNormalizer.canonicalPlaceKey("Ba Na Hills"));
     }
+
+    @Test
+    void enforceNewSpecialRequestCodesAndCafeCapAndFeasibilityChecks() {
+        List<CandidatePlace> pool = List.of(
+                new CandidatePlace("dl_pass", "Đèo Long Lanh", "thiên nhiên", "NATURE", "Lâm Đồng",
+                        "Lạc Dương, Lâm Đồng", "Đèo dài", "06:00-18:00", 12.150, 108.650, BigDecimal.ZERO, new BigDecimal("4.5")),
+                new CandidatePlace("dl_outdoor", "Vườn hoa Đà Lạt", "công viên", "PARK", "Lâm Đồng",
+                        "Phường 8, Đà Lạt", "Ngoài trời", "07:00-18:00", 11.948, 108.448, new BigDecimal("100000"), new BigDecimal("4.6")),
+                new CandidatePlace("dl_indoor", "Bảo tàng Lâm Đồng", "bảo tàng", "MUSEUM", "Lâm Đồng",
+                        "4 Hùng Vương, Đà Lạt", "Trong nhà mát mẻ", "07:30-17:00", 11.942, 108.458, new BigDecimal("40000"), new BigDecimal("4.6")),
+                new CandidatePlace("dl_pagoda", "Chùa Linh Phước", "chùa, đền, nhà thờ", "RELIGIOUS_SITE", "Lâm Đồng",
+                        "120 Tự Phước, Đà Lạt", "Chùa Ve Chai", "07:00-17:30", 11.944, 108.499, BigDecimal.ZERO, new BigDecimal("4.8")),
+                new CandidatePlace("dl_lake", "Hồ Xuân Hương", "thiên nhiên", "NATURE", "Lâm Đồng",
+                        "Phường 1, Đà Lạt", "Ngắm hoàng hôn đẹp", "00:00-23:59", 11.940, 108.438, BigDecimal.ZERO, new BigDecimal("4.8")),
+                new CandidatePlace("dl_cafe1", "Tiệm cà phê Túi Mơ To", "quán cà phê", "CAFE", "Lâm Đồng",
+                        "Phường 11, Đà Lạt", "Cà phê", "07:30-21:30", 11.945, 108.480, BigDecimal.ZERO, new BigDecimal("4.5")),
+                new CandidatePlace("dl_cafe2", "Quán cà phê Bình Minh Ơi", "quán cà phê", "CAFE", "Lâm Đồng",
+                        "Phường 10, Đà Lạt", "Cà phê", "05:00-21:00", 11.935, 108.445, BigDecimal.ZERO, new BigDecimal("4.5"))
+        );
+
+        // 1. motion_sick rejects winding mountain pass in pre-filter
+        assertThat(SpecialRequestCatalog.passesRagPreFilter(pool.get(0), null, List.of("motion_sick"))).isFalse();
+
+        // 2. PlanQualityGuard caps cafe to <= 1 stop and <= 45 minutes
+        AiItineraryPlan twoCafesPlan = new AiItineraryPlan("Đà Lạt", "Summary", List.of(
+                new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "08:30", "10:15", "dl_cafe1", "Tiệm cà phê Túi Mơ To",
+                                0L, "Cà phê sáng", "Đà Lạt", "CAFE", 11.945, 108.480),
+                        new AiItineraryPlan.PlanActivity("MORNING", "10:30", "11:45", "dl_cafe2", "Quán cà phê Bình Minh Ơi",
+                                0L, "Cà phê tiếp", "Đà Lạt", "CAFE", 11.935, 108.445)
+                ))), 0L, List.of());
+        AiItineraryPlan guarded = PlanQualityGuard.enforce(twoCafesPlan, pool, "Đà Lạt", List.of());
+        List<AiItineraryPlan.PlanActivity> gActs = guarded.days().get(0).activities();
+        assertThat(gActs.get(0).startTime()).isEqualTo("08:30");
+        assertThat(gActs.get(0).endTime()).isEqualTo("09:15"); // capped to 45m!
+        assertThat(gActs.get(1).placeId()).isNotEqualTo("dl_cafe2"); // 2nd cafe replaced by real sight!
+
+        // 3. avoid_noon_sun + dress_code + sunrise_sunset + motion_sick in SpecialRequestCatalog.enforceOnPlan
+        AiItineraryPlan noonOutdoorPlan = new AiItineraryPlan("Đà Lạt", "Summary", List.of(
+                new AiItineraryPlan.PlanDay(1, "Ngày 1", List.of(
+                        new AiItineraryPlan.PlanActivity("MORNING", "09:00", "10:00", "dl_pagoda", "Chùa Linh Phước",
+                                0L, "Viếng chùa", "Đà Lạt", "RELIGIOUS_SITE", 11.944, 108.499),
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "12:30", "14:00", "dl_outdoor", "Vườn hoa Đà Lạt",
+                                100000L, "Đi trưa nắng", "Đà Lạt", "PARK", 11.948, 108.448),
+                        new AiItineraryPlan.PlanActivity("AFTERNOON", "16:30", "18:00", "dl_lake", "Hồ Xuân Hương",
+                                0L, "Dạo hồ", "Đà Lạt", "NATURE", 11.940, 108.438)
+                ))), 100000L, List.of());
+        AiItineraryPlan enforced = SpecialRequestCatalog.enforceOnPlan(
+                noonOutdoorPlan,
+                List.of("avoid_noon_sun", "dress_code", "sunrise_sunset", "motion_sick"),
+                pool,
+                "Đà Lạt");
+        List<AiItineraryPlan.PlanActivity> eActs = enforced.days().get(0).activities();
+        assertThat(eActs.get(0).reason()).contains("kín đáo"); // dress_code note added
+        assertThat(eActs.get(1).placeId()).isEqualTo("dl_indoor"); // noon outdoor swapped to indoor museum
+        assertThat(eActs.get(2).reason()).contains("hoàng hôn"); // sunrise_sunset note added
+
+        // 4. FeasibilityRules checks late_night next-day >= 09:30 & >= 8h rest, and motion_sick <= 45m leg
+        FeasibilityRules.Day d1 = new FeasibilityRules.Day(1, null, List.of(
+                new FeasibilityRules.Stop(1L, "Chợ đêm Đà Lạt", java.time.LocalTime.of(21, 0), java.time.LocalTime.of(23, 0),
+                        BigDecimal.ZERO, FeasibilityRules.StopKind.SIGHT, false, false, true, List.of(), "17:00-23:30", null, true),
+                new FeasibilityRules.Stop(2L, "Ăn tối", java.time.LocalTime.of(18, 30), java.time.LocalTime.of(19, 30),
+                        BigDecimal.ZERO, FeasibilityRules.StopKind.MEAL, false, false, true, List.of(), "06:00-23:59", null, true)
+        ));
+        FeasibilityRules.Day d2TooEarly = new FeasibilityRules.Day(2, null, List.of(
+                new FeasibilityRules.Stop(3L, "Vườn hoa Đà Lạt", java.time.LocalTime.of(8, 0), java.time.LocalTime.of(9, 30),
+                        BigDecimal.ZERO, FeasibilityRules.StopKind.SIGHT, false, false, true, List.of(), "07:00-18:00", null, true),
+                new FeasibilityRules.Stop(4L, "Đồi chè Cầu Đất", java.time.LocalTime.of(10, 30), java.time.LocalTime.of(12, 0),
+                        BigDecimal.ZERO, FeasibilityRules.StopKind.SIGHT, false, false, true, List.of(), "06:00-17:30", 55, true),
+                new FeasibilityRules.Stop(5L, "Ăn trưa", java.time.LocalTime.of(12, 15), java.time.LocalTime.of(13, 15),
+                        BigDecimal.ZERO, FeasibilityRules.StopKind.MEAL, false, false, true, List.of(), "06:00-23:59", 10, true),
+                new FeasibilityRules.Stop(6L, "Ăn tối", java.time.LocalTime.of(18, 30), java.time.LocalTime.of(19, 30),
+                        BigDecimal.ZERO, FeasibilityRules.StopKind.MEAL, false, false, true, List.of(), "06:00-23:59", 10, true)
+        ));
+        var res = FeasibilityRules.evaluate(new FeasibilityRules.Plan(
+                null, TripTravelStyle.BALANCED, List.of(d1, d2TooEarly),
+                java.util.Set.of("late_night", "motion_sick")));
+        assertThat(res.issues()).extracting(com.vietmate.ai.dto.FeasibilityIssue::rule)
+                .contains(FeasibilityRules.SPECIAL_REQUEST);
+        assertThat(res.issues()).anyMatch(i -> i.message().contains("09:30"));
+        assertThat(res.issues()).anyMatch(i -> i.message().contains("45 phút"));
+    }
 }

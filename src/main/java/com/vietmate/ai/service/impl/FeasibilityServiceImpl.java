@@ -170,7 +170,9 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             }
             days.add(new FeasibilityRules.Day(dayNum, date, stops));
         }
-        return FeasibilityRules.evaluate(new FeasibilityRules.Plan(trip.getBudget(), trip.getTravelStyle(), days));
+        java.util.Set<String> specialCodes = new java.util.LinkedHashSet<>(
+                com.vietmate.ai.service.SpecialRequestCatalog.splitCodes(trip.getAiOptions()));
+        return FeasibilityRules.evaluate(new FeasibilityRules.Plan(trip.getBudget(), trip.getTravelStyle(), days, specialCodes));
     }
 
     @Override
