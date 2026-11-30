@@ -1,0 +1,77 @@
+{
+ "scenario_id": 266,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.9,
+ "itinerary": {
+  "title": "Lâm Đồng 2 ngày cho gia đình",
+  "summary": "Khám phá vẻ đẹp yên bình của Đà Lạt với bảo tàng, cảnh quan thiên nhiên và kiến trúc độc đáo.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá kiến trúc và nghệ thuật Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1020",
+      "place_name": "Đường hầm điêu khắc",
+      "estimated_cost": 480000,
+      "reason": "Tìm hiểu nghệ thuật điêu khắc độc đáo, phù hợp gia đình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 400000,
+      "reason": "Ngắm nhìn các loài hoa rực rỡ, không gian xanh mát."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-444",
+      "place_name": "Nhà thờ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc cổ kính, yên tĩnh buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1021",
+      "place_name": "Làng Cù Lần",
+      "estimated_cost": 800000,
+      "reason": "Trải nghiệm không gian làng quê yên bình, gần gũi thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-221",
+      "place_name": "Hồ Suối Vàng",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ nước trong xanh, không khí trong lành."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1680000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

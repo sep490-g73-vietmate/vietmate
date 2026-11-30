@@ -1,0 +1,122 @@
+{
+ "scenario_id": 466,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.2,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Lịch sử, Văn hóa và Thiên nhiên",
+  "summary": "Hành trình 3 ngày khám phá văn hóa, lịch sử và thiên nhiên Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình về quá khứ và văn hóa Chăm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-327",
+      "place_name": "Bia Võ Cạnh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử cổ đại."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-901",
+      "place_name": "Tháp Pô Klông Garai",
+      "estimated_cost": 200000,
+      "reason": "Khám phá kiến trúc Chăm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-892",
+      "place_name": "Bảo tàng Ninh Thuận",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu văn hóa địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên tươi đẹp và trải nghiệm đồng quê",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-904",
+      "place_name": "Vườn nho Ba Mọi",
+      "estimated_cost": 160000,
+      "reason": "Trải nghiệm vườn nho tươi mát."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 160000,
+      "reason": "Khám phá cảnh quan thiên nhiên."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-890",
+      "place_name": "Làng dệt thổ cẩm Chăm Mỹ Nghiệp",
+      "estimated_cost": 160000,
+      "reason": "Khám phá nghề dệt truyền thống."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Vịnh Nha Trang và thư giãn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 1200000,
+      "reason": "Thư giãn với suối khoáng nóng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-393",
+      "place_name": "Vịnh Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng vẻ đẹp vịnh biển."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1840000,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Huyện Ninh Phước -> Huyện Ninh Hải -> Huyện Ninh Phước), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "total_estimated_cost 1840000 != sum of activities 2040000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

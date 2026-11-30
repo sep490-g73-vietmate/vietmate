@@ -1,0 +1,107 @@
+{
+ "scenario_id": 390,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.6,
+ "itinerary": {
+  "title": "Hà Nội: Khám Phá Di Sản Văn Hóa và Lịch Sử",
+  "summary": "Hành trình 2 ngày khám phá bảo tàng, văn hóa và kiến trúc Hà Nội.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Bảo Tàng và Lịch Sử Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu lịch sử quân đội Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Khám phá cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan quảng trường lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-61",
+      "place_name": "Hồ Trúc Bạch",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh hồ."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn Hóa và Nghệ Thuật Hoàn Kiếm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu về phụ nữ và văn hóa Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-DEST-21",
+      "place_name": "Chùa Quán Sứ",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 160000,
+      "reason": "Khám phá lịch sử Việt Nam qua hiện vật."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "estimated_cost": 480000,
+      "reason": "Ngắm kiến trúc và chụp ảnh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 980000,
+  "notes": []
+ },
+ "errors": [
+  "day 2 VNT-DEST-170: 17:00-18:00 outside opening hours 10:30-12:00",
+  "total_estimated_cost 980000 != sum of activities 960000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

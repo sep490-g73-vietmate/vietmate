@@ -1,64 +1,53 @@
 {
  "scenario_id": 113,
- "model": "google/gemini-2.5-flash",
- "seconds": 13.7,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 1.7,
  "itinerary": {
-  "title": "Lịch trình An Giang 1 ngày: Văn hóa, Yên tĩnh và Chụp ảnh",
-  "summary": "Lịch trình 1 ngày khám phá An Giang (Thành phố Phú Quốc) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm chụp ảnh, văn hóa, yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "title": "Hành trình An Giang 1 ngày cho gia đình yêu văn hóa và thiên nhiên",
+  "summary": "Khám phá vẻ đẹp văn hóa và thiên nhiên An Giang trong 1 ngày thong thả.",
   "days": [
    {
     "day": 1,
-    "theme": "Hành trình tham quan Hòn Mây Rút – Làng chài Hàm Ninh",
+    "theme": "Văn hóa và Thiên nhiên An Giang",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-695",
-      "place_name": "Hòn Mây Rút",
-      "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Mây Rút."
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 100000,
+      "reason": "Thiên nhiên yên tĩnh, thích hợp chụp ảnh, nghỉ dưỡng."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-894",
-      "place_name": "Crab House – Nhà Ghẹ Phú Quốc",
-      "estimated_cost": 730000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho gia đình (ước tính)."
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc cổ, không gian văn hóa, yên tĩnh."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-456",
-      "place_name": "Làng chài Hàm Ninh",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
       "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Làng chài Hàm Ninh."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-880",
-      "place_name": "Quán bún Quậy Kiến Xây",
-      "estimated_cost": 890000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho gia đình (ước tính)."
+      "reason": "Di tích lịch sử, yên tĩnh, phù hợp buổi tối."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1620000,
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 100000,
+  "notes": []
  },
  "errors": [],
- "rounds": 2,
+ "rounds": 1,
  "review": {
   "status": "APPROVED",
-  "reviewer": "Tung",
-  "comment": "Normalized & validated clean"
+  "reviewer": "auto",
+  "comment": null
  }
 }

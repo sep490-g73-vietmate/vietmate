@@ -153,16 +153,25 @@ public final class PlanQualityGuard {
         if (input == null || input.isEmpty()) {
             return input == null ? List.of() : input;
         }
+        // The place database can hold one sight twice (an old seed row and a checked row); keep the copy
+        // that carries the most facts (opening hours, ticket price, map point) so the timing rules can apply.
+        java.util.Map<String, CandidatePlace> best = new java.util.HashMap<>();
+        for (CandidatePlace c : input) {
+            if (c != null) {
+                best.merge(plain(c.name()), c, (old, neu) -> facts(neu) > facts(old) ? neu : old);
+            }
+        }
         List<CandidatePlace> kept = new ArrayList<>();
         Set<String> names = new HashSet<>();
-        for (CandidatePlace c : input) {
-            if (c == null || isAdministrativeName(c.name(), destination) || isGenericStay(c.name())) {
+        for (CandidatePlace raw : input) {
+            if (raw == null || isAdministrativeName(raw.name(), destination) || isGenericStay(raw.name())) {
                 continue;
             }
-            String key = plain(c.name());
+            String key = plain(raw.name());
             if (!names.add(key)) {
                 continue;
             }
+            CandidatePlace c = best.getOrDefault(key, raw);
             if (!c.isRestaurant() && !c.isLodging() && hasPoint(c)) {
                 LatLng p = point(c);
                 boolean samePoint = kept.stream()
@@ -181,6 +190,21 @@ public final class PlanQualityGuard {
             kept.removeIf(c -> !hasPoint(c) && !c.isLodging());
         }
         return kept;
+    }
+
+    /** How many timing facts a candidate carries: opening hours count most, then the ticket price and the point. */
+    private static int facts(CandidatePlace c) {
+        int n = 0;
+        if (c.openHours() != null && !c.openHours().isBlank()) {
+            n += 4;
+        }
+        if (c.ticketPrice() != null) {
+            n += 2;
+        }
+        if (hasPoint(c)) {
+            n += 1;
+        }
+        return n;
     }
 
     // ------------------------------------------------------------------ plan

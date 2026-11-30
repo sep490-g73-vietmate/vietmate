@@ -1,0 +1,86 @@
+{
+ "scenario_id": 497,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.7,
+ "itinerary": {
+  "title": "Khám phá Tuyên Quang 2N1Đ cùng gia đình",
+  "summary": "Hành trình 2 ngày 1 đêm khám phá Tuyên Quang, ưu tiên làng nghề và di tích lịch sử.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Thủ đô Khu giải phóng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử cách mạng Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-985",
+      "place_name": "Lán Nà Nưa",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử quan trọng gắn liền với Bác Hồ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-535",
+      "place_name": "Cây đa Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Cây đa lịch sử, biểu tượng của cách mạng Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa, lịch sử địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Dạo chơi Thành cổ và Làng nghề",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử quan trọng của tỉnh Tuyên Quang."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh thiên nhiên trong lành."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

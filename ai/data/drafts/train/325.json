@@ -1,0 +1,110 @@
+{
+ "scenario_id": 325,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.0,
+ "itinerary": {
+  "title": "Hà Nội 3 Ngày: Khám Phá Văn Hóa và Lịch Sử",
+  "summary": "3 ngày khám phá Hà Nội với các điểm văn hóa, lịch sử và bảo tàng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử hào hùng và nghệ thuật",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-568",
+      "place_name": "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+      "estimated_cost": 50000,
+      "reason": "Tìm hiểu lịch sử qua nhà tù Hỏa Lò."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 40000,
+      "reason": "Khám phá lịch sử và văn hóa Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 50000,
+      "reason": "Ngắm cảnh hồ Hoàn Kiếm trước khi đóng cửa."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa và nghệ thuật truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Thưởng thức nghệ thuật hội họa Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-54",
+      "place_name": "Chùa Một Cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo trước khi đóng cửa."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di sản văn hóa và kiến trúc cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-503",
+      "place_name": "Làng cổ Đường Lâm",
+      "estimated_cost": 20000,
+      "reason": "Khám phá làng cổ với kiến trúc xưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-553",
+      "place_name": "Thành cổ Sơn Tây",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử qua Thành cổ Sơn Tây."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 200000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

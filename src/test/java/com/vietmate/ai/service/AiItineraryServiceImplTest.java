@@ -686,13 +686,6 @@ class AiItineraryServiceImplTest {
                                                 BigDecimal.ZERO, new BigDecimal("4.9")));
                 when(candidateService.retrieveCandidates(eq("Hà Giang"), any(), any(), anyInt(), anyLong()))
                                 .thenReturn(hgCands);
-                when(candidateService.findNearbyLodging(eq("Hà Giang"), any(), any(), eq(1), any()))
-                                .thenReturn(new CandidatePlace(
-                                                "hotel_dong_van", "Khách sạn Hoa Cương Đồng Văn", "khách sạn, nhà nghỉ",
-                                                "HOTEL",
-                                                "Hà Giang", "Thị trấn Đồng Văn, Huyện Đồng Văn, Hà Giang",
-                                                "Khách sạn trung tâm phố cổ", "00:00-23:59",
-                                                23.2785, 105.3625, BigDecimal.ZERO, new BigDecimal("4.5")));
 
                 AiItineraryPlan plan = new AiItineraryPlan(
                                 "Hà Giang 2N1Đ", "Tóm tắt",

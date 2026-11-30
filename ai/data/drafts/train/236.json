@@ -1,0 +1,95 @@
+{
+ "scenario_id": 236,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.7,
+ "itinerary": {
+  "title": "Hành trình tâm linh An Giang",
+  "summary": "Khám phá vẻ đẹp tâm linh và cảnh quan thiên nhiên yên bình tại An Giang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Châu Đốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Tham quan các chùa chiền, đền thờ linh thiêng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc cổ kính và không gian thanh tịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về danh nhân lịch sử và kiến trúc lăng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm ngôi chùa cổ kính vào buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-4",
+      "place_name": "Núi Cấm",
+      "estimated_cost": 0,
+      "reason": "Leo núi, khám phá cảnh quan và các công trình tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh non nước hữu tình và khám phá hang động."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-301",
+      "place_name": "Khu di tích lăng Mạc Cửu",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử và kiến trúc độc đáo."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

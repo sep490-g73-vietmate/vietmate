@@ -1,0 +1,97 @@
+{
+ "scenario_id": 180,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.3,
+ "itinerary": {
+  "title": "Khám phá Đà Nẵng: Làng Nghề, Chùa Chiền và Lịch Sử",
+  "summary": "Hành trình 2 ngày khám phá văn hóa, lịch sử Đà Nẵng với ngân sách hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và Lịch sử Hải Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 20000,
+      "reason": "Tìm hiểu nghệ thuật địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-422",
+      "place_name": "Thành Điện Hải",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử quan trọng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 60000,
+      "reason": "Khám phá văn hóa Chăm cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu kiến trúc đình làng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Làng nghề và Tâm linh Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-112",
+      "place_name": "Làng gốm Thanh Hà",
+      "estimated_cost": 35000,
+      "reason": "Trải nghiệm làm gốm truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-83",
+      "place_name": "Làng rau Trà Quế",
+      "estimated_cost": 35000,
+      "reason": "Tham quan làng rau hữu cơ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1288",
+      "place_name": "Bảo tàng văn hóa Sa Huỳnh",
+      "estimated_cost": 120000,
+      "reason": "Tìm hiểu văn hóa Sa Huỳnh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 270000,
+  "notes": []
+ },
+ "errors": [
+  "day 2 VNT-DEST-1288: 16:30-17:30 outside opening hours 07:30-17:00"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

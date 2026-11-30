@@ -1,0 +1,86 @@
+{
+ "scenario_id": 431,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.2,
+ "itinerary": {
+  "title": "Hành trình khám phá văn hóa và thiên nhiên Tuyên Quang",
+  "summary": "Khám phá Tuyên Quang với văn hóa, thiên nhiên và di tích lịch sử.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và Lịch sử Tuyên Quang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích lịch sử quan trọng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh yên bình buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Tâm linh Na Hang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-999",
+      "place_name": "Đền Pác Tạ",
+      "estimated_cost": 0,
+      "reason": "Tham quan tâm linh, cảnh quan hữu tình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng vẻ đẹp thiên nhiên hùng vĩ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-1009",
+      "place_name": "Ruộng bậc thang Hồng Thái",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hoàng hôn trên ruộng bậc thang."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

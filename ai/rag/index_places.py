@@ -39,8 +39,9 @@ DURATION_BY_TYPE = {
 def rows_from_mysql():
     env = dict(os.environ, MYSQL_PWD=setting("DB_PASSWORD", ""))
     out = subprocess.run(["mysql", "-h", setting("DB_HOST", "localhost"), "-P", setting("DB_PORT", "3306"),
-                          "-u", setting("DB_USERNAME", "root"), setting("DB_NAME", "vietmate"), "-N", "-B", "--raw",
-                          "-e", SQL], env=env, capture_output=True, text=True, check=True).stdout
+                          "-u", setting("DB_USERNAME", "root"), setting("DB_NAME", "vietmate"),
+                          "--default-character-set=utf8mb4", "-N", "-B", "--raw",
+                          "-e", SQL], env=env, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     return [json.loads(line) for line in out.splitlines() if line.strip()]
 
 
@@ -206,7 +207,7 @@ def main():
     mysql_rows = [r for r in rows_from_mysql() if not (args.sights_only and r["place_type"] == "RESTAURANT")]
 
     to_embed = []
-    payload_refreshed = 0
+    payload_ops = []
     for r in mysql_rows:
         pid = r["id"]
         pl = payload_of(r)
@@ -216,10 +217,12 @@ def main():
             if args.force_embed:
                 to_embed.append((r, pl))
             else:
-                # Coordinates, ticket_price, or opening_hours changed -> update Qdrant payload directly (0 Gemini quota)
-                q.call("POST", f"/collections/{COLLECTION}/points/payload?wait=true",
-                       {"points": [pid], "payload": pl})
-                payload_refreshed += 1
+                payload_ops.append({"set_payload": {"points": [pid], "payload": pl}})
+
+    payload_refreshed = len(payload_ops)
+    for i in range(0, len(payload_ops), 200):
+        q.call("POST", f"/collections/{COLLECTION}/points/batch?wait=true",
+               {"operations": payload_ops[i:i + 200]})
 
     print(f"{len(existing)} points in Qdrant; {payload_refreshed} metadata payloads synced; {len(to_embed)} new/forced points to embed", flush=True)
 

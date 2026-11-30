@@ -19,7 +19,7 @@
       "end_time": "10:15",
       "place_id": "VNT-DEST-159",
       "place_name": "Thung lũng Tình yêu",
-      "estimated_cost": 0,
+      "estimated_cost": 500000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thung lũng Tình yêu."
      },
      {
@@ -37,7 +37,7 @@
       "end_time": "14:30",
       "place_id": "VNT-DEST-36",
       "place_name": "Vườn hoa Đà Lạt",
-      "estimated_cost": 0,
+      "estimated_cost": 200000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn hoa Đà Lạt."
      },
      {
@@ -70,7 +70,7 @@
       "end_time": "10:15",
       "place_id": "VNT-DEST-679",
       "place_name": "Cánh đồng Cẩm Tú Cầu",
-      "estimated_cost": 0,
+      "estimated_cost": 60000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cánh đồng Cẩm Tú Cầu."
      },
      {
@@ -117,11 +117,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:15",
       "place_id": "VNT-DEST-1023",
       "place_name": "Thác Prenn",
-      "estimated_cost": 100000,
+      "estimated_cost": 440000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Prenn (ước tính)."
      },
      {
@@ -139,7 +139,7 @@
       "end_time": "14:30",
       "place_id": "VNT-DEST-231",
       "place_name": "Hồ Than Thở",
-      "estimated_cost": 0,
+      "estimated_cost": 300000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hồ Than Thở."
      },
      {
@@ -163,7 +163,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 3220000,
+  "total_estimated_cost": 4620000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

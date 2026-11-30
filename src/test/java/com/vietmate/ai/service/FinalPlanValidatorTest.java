@@ -63,6 +63,45 @@ class FinalPlanValidatorTest {
     }
 
     @Test
+    void sightRunningPastClosingIsCutOrRemovedWhenTooShort() {
+        ItineraryDay d = new ItineraryDay(1, null);
+        Activity kept = act(d, "baotang", "Bảo tàng tỉnh", ActivityType.PLACE, "15:40", "17:25");   // 80 min before 17:00
+        act(d, "baotang", "Bảo tàng Đà Nẵng", ActivityType.PLACE, "16:45", "17:45");              // 15 min only
+
+        var notes = FinalPlanValidator.validateDay(d, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+
+        assertThat(d.getActivities()).containsExactly(kept);
+        assertThat(kept.getEndTime()).isEqualTo(LocalTime.of(17, 0));
+        assertThat(notes).singleElement().asString().contains("Bảo tàng Đà Nẵng").contains("đóng cửa lúc 17:00");
+    }
+
+    @Test
+    void placeWithUnknownHoursIsNotPlacedInTheEvening() {
+        ItineraryDay d = new ItineraryDay(1, null);
+        act(d, "x", "Hợp tác xã dệt lanh Lùng Tám", ActivityType.PLACE, "20:10", "20:55");
+
+        FinalPlanValidator.validateDay(d, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+
+        assertThat(d.getActivities()).isEmpty();
+        assertThat(SightTiming.eveningOk("CULTURE", "Hợp tác xã dệt lanh Lùng Tám", null)).isFalse();
+        assertThat(SightTiming.eveningOk("ATTRACTION", "Điểm cực Bắc Lũng Cú", null)).isFalse();
+        assertThat(SightTiming.eveningOk("NATURE", "Hồ Trúc Bạch", null)).isTrue();
+        assertThat(SightTiming.eveningOk("CULTURE", "Làng lụa Vạn Phúc", "08:00-22:00")).isTrue();
+    }
+
+    @Test
+    void daytimeSightStartingLateInTheAfternoonDoesNotRunIntoTheDark() {
+        ItineraryDay d = new ItineraryDay(1, null);
+        Activity cut = act(d, "bien", "Bãi biển Ông Lang", ActivityType.PLACE, "16:30", "19:00");
+        act(d, "x", "Điểm cực Bắc Lũng Cú", ActivityType.PLACE, "17:53", "19:38");
+
+        FinalPlanValidator.validateDay(d, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+
+        assertThat(d.getActivities()).containsExactly(cut);
+        assertThat(cut.getEndTime()).isEqualTo(SightTiming.EVENING_FROM);
+    }
+
+    @Test
     void lateNightLimitKeepsTheEveningPlace() {
         ItineraryDay d = new ItineraryDay(1, null);
         act(d, "chodem", "Chợ đêm Sơn Trà", ActivityType.PLACE, "21:30", "22:45");
@@ -108,5 +147,26 @@ class FinalPlanValidatorTest {
         assertThat(SightTiming.eveningOk("ATTRACTION", "Cầu Rồng", null)).isTrue();
         assertThat(SightTiming.typicalMinutes("RELIGIOUS_SITE", "Chùa Cầu")).isLessThan(SightTiming.typicalMinutes("BEACH", "Bãi biển"));
         assertThat(SightTiming.closingTime("17:00-01:00")).isEqualTo(LocalTime.of(1, 0));
+    }
+
+    @Test
+    void weeklyMarketOnlyAllowedOnMatchingDayAndNoonBreakIsRespected() {
+        // Tuesday 2026-12-01: Chợ phiên Mèo Vạc (Sunday only) and Chợ phiên Quyết Tiến (Saturday only) must be dropped
+        ItineraryDay tuesday = new ItineraryDay(1, LocalDate.of(2026, 12, 1));
+        act(tuesday, "mv", "Chợ phiên Mèo Vạc", ActivityType.PLACE, "08:45", "10:00");
+        act(tuesday, "qt", "Chợ phiên Quyết Tiến", ActivityType.PLACE, "10:15", "11:15");
+        Activity museum = act(tuesday, "btld", "Bảo tàng Lâm Đồng", ActivityType.PLACE, "10:30", "12:00");
+
+        FinalPlanValidator.validateDay(tuesday, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+
+        assertThat(tuesday.getActivities()).extracting(Activity::getPlaceName)
+                .containsExactly("Bảo tàng Lâm Đồng");
+        assertThat(museum.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+
+        // Sunday 2026-12-06 morning: Chợ phiên Mèo Vạc stays
+        ItineraryDay sunday = new ItineraryDay(2, LocalDate.of(2026, 12, 6));
+        act(sunday, "mv", "Chợ phiên Mèo Vạc", ActivityType.PLACE, "08:00", "09:30");
+        FinalPlanValidator.validateDay(sunday, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+        assertThat(sunday.getActivities()).hasSize(1);
     }
 }

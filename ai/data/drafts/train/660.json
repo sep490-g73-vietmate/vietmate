@@ -1,0 +1,119 @@
+{
+ "scenario_id": 660,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.1,
+ "itinerary": {
+  "title": "Khám phá Ninh Bình 3 ngày cho gia đình",
+  "summary": "Hành trình 3 ngày khám phá Ninh Bình với làng nghề, văn hóa và thiên nhiên yên bình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề chế tác gỗ mỹ nghệ truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-5010F300",
+      "place_name": "Làng nghề sơn mài Cát Đằng",
+      "estimated_cost": 0,
+      "reason": "Khám phá quy trình làm sơn mài thủ công độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-CURATED-8F89E06D",
+      "place_name": "Hồ Kỳ Lân – Tháp Bạc",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hồ Kỳ Lân và Tháp Bạc về đêm lãng mạn."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 300000,
+      "reason": "Trải nghiệm đi thuyền giữa thiên nhiên hoang sơ, yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-FC9FE5BE",
+      "place_name": "Chùa Bái Đính cổ",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ kính, tìm hiểu lịch sử thiền sư."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-CURATED-255D67C5",
+      "place_name": "Phố cổ Hoa Lư",
+      "estimated_cost": 0,
+      "reason": "Dạo bộ, thưởng thức không khí cổ kính và ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Nghỉ dưỡng và trải nghiệm địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-172",
+      "place_name": "Suối nước nóng Kênh Gà",
+      "estimated_cost": 1050000,
+      "reason": "Thư giãn với liệu pháp suối nước nóng tốt cho sức khỏe."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-6CE86E3E",
+      "place_name": "Làng nặn tò he Hà Dương",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu và trải nghiệm làm tò he truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-CURATED-F5D5124D",
+      "place_name": "đình Hưng Lộc",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc đình làng cổ kính, yên bình."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1350000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

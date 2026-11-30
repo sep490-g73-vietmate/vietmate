@@ -1,0 +1,80 @@
+{
+ "scenario_id": 177,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.4,
+ "itinerary": {
+  "title": "Khám phá Di sản Huế",
+  "summary": "Một ngày khám phá lịch sử và văn hóa Huế với các điểm di tích nổi bật.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản Cố đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-84",
+      "place_name": "Kinh thành Huế",
+      "estimated_cost": 200000,
+      "reason": "Tìm hiểu về kiến trúc và lịch sử triều Nguyễn."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-371",
+      "place_name": "Ngọ Môn",
+      "estimated_cost": 0,
+      "reason": "Cổng chính uy nghi của Đại Nội."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-352",
+      "place_name": "Kỳ Ðài Huế",
+      "estimated_cost": 0,
+      "reason": "Biểu tượng lịch sử của thành phố."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-402",
+      "place_name": "Văn Miếu Huế",
+      "estimated_cost": 0,
+      "reason": "Di tích văn hóa quan trọng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-438",
+      "place_name": "Ðàn Nam Giao",
+      "estimated_cost": 0,
+      "reason": "Nơi diễn ra các nghi lễ tế trời."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Ngắm cầu lung linh về đêm."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 200000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

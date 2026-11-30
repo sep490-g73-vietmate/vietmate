@@ -1,0 +1,121 @@
+{
+ "scenario_id": 656,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.5,
+ "itinerary": {
+  "title": "Khám phá văn hóa Ninh Bình 3 ngày 2 đêm",
+  "summary": "Hành trình văn hóa 3 ngày tại Ninh Bình với các điểm đến tâm linh và làng nghề truyền thống.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản tâm linh và văn hóa cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-AF19A26F",
+      "place_name": "Chùa Bái Đính",
+      "estimated_cost": 0,
+      "reason": "Tham quan quần thể chùa lớn, tìm hiểu kiến trúc và văn hóa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-CURATED-FC9FE5BE",
+      "place_name": "Chùa Bái Đính cổ",
+      "estimated_cost": 0,
+      "reason": "Khám phá nét cổ kính của ngôi chùa hơn 1000 năm tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-E9AA9B72",
+      "place_name": "đền Thánh Nguyễn",
+      "estimated_cost": 0,
+      "reason": "Viếng đền thờ Quốc sư Nguyễn Minh Khô, tìm hiểu di tích."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nét đẹp làng nghề và không gian văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề chế tác gỗ mỹ nghệ truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-CURATED-5010F300",
+      "place_name": "Làng nghề sơn mài Cát Đằng",
+      "estimated_cost": 0,
+      "reason": "Khám phá quy trình và sản phẩm sơn mài độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-CURATED-83FEFAB9",
+      "place_name": "Quảng trường Đinh Tiên Hoàng Đế",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm nhìn không gian quảng trường về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Văn hóa Đại Việt và làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-255D67C5",
+      "place_name": "Phố cổ Hoa Lư",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian văn hóa Đại Việt tái hiện."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-CURATED-6CE86E3E",
+      "place_name": "Làng nặn tò he Hà Dương",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề nặn tò he và các sản phẩm thủ công."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-CURATED-8F89E06D",
+      "place_name": "Hồ Kỳ Lân – Tháp Bạc",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hồ Kỳ Lân và Tháp Bạc lung linh về đêm."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [
+  "day 3: moves between too many areas (Thành phố Ninh Bình -> Xã Đồng Thịnh -> Thành phố Ninh Bình), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

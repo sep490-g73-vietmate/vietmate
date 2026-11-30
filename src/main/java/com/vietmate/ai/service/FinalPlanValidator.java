@@ -19,12 +19,16 @@ import java.util.function.Function;
  *   <li>a daytime-only sight (mountain, waterfall, cable car, museum…) placed in the evening;</li>
  *   <li>a sight that would end after the day limit (22:00, or 23:59 with a late-night outing, or the
  *       user's own "về trước …" time) or that crosses midnight;</li>
- *   <li>a sight that starts after its known closing time.</li>
+ *   <li>a sight that starts after its known closing time; one that only ends after it is cut at the
+ *       closing time, or removed when less than {@value #MIN_VISIT_MINUTES} minutes would be left.</li>
  * </ul>
  * Generic meal / overnight cards go back to their fixed time window when it is free, and any overlap left is
  * removed by moving the later activity. Locked activities are never touched (UC036).
  */
 public final class FinalPlanValidator {
+
+    /** Shortest stay that still counts as a visit when a stop is cut at the closing time. */
+    static final int MIN_VISIT_MINUTES = 30;
 
     /** Type code and opening hours of a sight ("07:30-17:00"); either may be null. */
     public record PlaceFacts(String placeType, String openingHours) {
@@ -52,7 +56,12 @@ public final class FinalPlanValidator {
             String type = f == null ? null : f.placeType();
             String hours = f == null ? null : f.openingHours();
             String why = null;
-            if (!a.getStartTime().isBefore(SightTiming.EVENING_FROM)
+            if (!SightTiming.isOpenOnDate(a.getPlaceName(), day.getDate())) {
+                why = "không họp/mở cửa vào ngày " + day.getDate().getDayOfWeek();
+            } else if (SightTiming.isMorningOnlyMarket(a.getPlaceName())
+                    && !a.getStartTime().isBefore(LocalTime.of(12, 0))) {
+                why = "chợ phiên chỉ họp buổi sáng";
+            } else if (!a.getStartTime().isBefore(SightTiming.EVENING_FROM)
                     && !SightTiming.eveningOk(type, a.getPlaceName(), hours)) {
                 why = "chỉ phù hợp đi ban ngày";
             } else if (a.getEndTime().isBefore(a.getStartTime()) || a.getEndTime().isAfter(limit)) {
@@ -61,6 +70,33 @@ public final class FinalPlanValidator {
                 LocalTime[] oc = SightTiming.openClose(hours);
                 if (oc != null && oc[1].isAfter(oc[0]) && !a.getStartTime().isBefore(oc[1])) {
                     why = "đã đóng cửa lúc " + oc[1];
+                } else if (oc != null && oc[1].isAfter(oc[0]) && a.getEndTime().isAfter(oc[1])) {
+                    // ends after closing time: keep the part before closing when it is still a real visit
+                    if (Duration.between(a.getStartTime(), oc[1]).toMinutes() >= MIN_VISIT_MINUTES) {
+                        a.setEndTime(oc[1]);
+                    } else {
+                        why = "đóng cửa lúc " + oc[1] + ", không đủ thời gian tham quan";
+                    }
+                } else if (a.getEndTime().isAfter(SightTiming.EVENING_FROM.plusMinutes(30))
+                        && !SightTiming.eveningOk(type, a.getPlaceName(), hours)) {
+                    // a daytime sight that starts in the afternoon must not run on into the dark
+                    if (Duration.between(a.getStartTime(), SightTiming.EVENING_FROM).toMinutes() >= MIN_VISIT_MINUTES) {
+                        a.setEndTime(SightTiming.EVENING_FROM);
+                    } else {
+                        why = "chỉ phù hợp đi ban ngày";
+                    }
+                } else {
+                    LocalTime[] nb = SightTiming.noonBreak(a.getPlaceName());
+                    if (nb != null && a.getStartTime().isBefore(nb[1]) && a.getEndTime().isAfter(nb[0])) {
+                        // Trim or shift out of lunch break if possible, else drop
+                        if (a.getStartTime().isBefore(nb[0]) && Duration.between(a.getStartTime(), nb[0]).toMinutes() >= 40) {
+                            a.setEndTime(nb[0]);
+                        } else if (a.getEndTime().isAfter(nb[1]) && Duration.between(nb[1], a.getEndTime()).toMinutes() >= 40) {
+                            a.setStartTime(nb[1]);
+                        } else {
+                            why = "trùng khung giờ nghỉ trưa (" + nb[0] + "–" + nb[1] + ")";
+                        }
+                    }
                 }
             }
             if (why != null) {

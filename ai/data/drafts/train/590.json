@@ -1,151 +1,124 @@
 {
  "scenario_id": 590,
- "model": "ground-truth/Vinpearl",
- "seconds": 0.0,
- "source_region": "TRUNG",
- "source_tour_no": 5,
- "source_url": "https://vinpearl.com/vi/lich-trinh-da-nang-hoi-an-3-ngay-2-dem-hap-dan-nhat",
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.4,
  "itinerary": {
-  "title": "Lịch trình Đà Nẵng Hội An 3 ngày 2 đêm hấp dẫn nhất",
-  "summary": "Lịch trình 3 ngày khám phá Đà Nẵng (Quận Sơn Trà, Thành phố Hội An, Quận Ngũ Hành Sơn) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "title": "Lịch trình khám phá Đà Nẵng 3 ngày",
+  "summary": "Khám phá biển, chùa chiền, và ẩm thực Đà Nẵng trong 3 ngày.",
   "days": [
    {
     "day": 1,
-    "theme": "Hành trình tham quan Chùa Linh Ứng Sơn Trà – Khu phố cổ Hội An",
+    "theme": "Tâm linh và Biển cả Sơn Trà",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:30",
+      "end_time": "11:00",
       "place_id": "VNT-DEST-954",
       "place_name": "Chùa Linh Ứng Sơn Trà",
       "estimated_cost": 0,
-      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Linh Ứng Sơn Trà, điểm dừng chân thư thái cho gia đình."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-2525",
-      "place_name": "Cơm gà Bà Buội",
-      "estimated_cost": 940000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình (ước tính)."
+      "reason": "Tham quan chùa chiền, ngắm cảnh biển đẹp."
      },
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-109",
-      "place_name": "Khu phố cổ Hội An",
-      "estimated_cost": 0,
-      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu phố cổ Hội An, phù hợp với hành trình của gia đình."
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 160000,
+      "reason": "Khám phá danh lam thắng cảnh, hang động tâm linh."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-2181",
-      "place_name": "Cơm Gà Bà Minh Hội An",
-      "estimated_cost": 1160000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình (ước tính)."
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản tươi ngon, trải nghiệm ẩm thực địa phương."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hành trình tham quan Ngũ Hành Sơn – Công viên Châu Á",
+    "theme": "Di sản văn hóa Hội An",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-16",
-      "place_name": "Ngũ Hành Sơn",
-      "estimated_cost": 0,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Ngũ Hành Sơn."
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 320000,
+      "reason": "Tham quan kiến trúc cổ, tìm hiểu lịch sử văn hóa."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-2534",
-      "place_name": "Mỳ Quảng Ếch Bếp Trang",
-      "estimated_cost": 940000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho gia đình (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
+      "start_time": "13:30",
       "end_time": "16:30",
-      "place_id": "VNT-DEST-955",
-      "place_name": "Công viên Châu Á",
-      "estimated_cost": 0,
-      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Công viên Châu Á."
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 120000,
+      "reason": "Trải nghiệm sông nước, văn hóa làng quê Việt Nam."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-2536",
-      "place_name": "Nhà hàng Nam Hoa Viên",
-      "estimated_cost": 1160000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho gia đình (ước tính)."
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 320000,
+      "reason": "Chiêm ngưỡng kiến trúc cổ, không gian tâm linh."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Hành trình tham quan Nghĩa trang Khuê Trung – Cù lao Chàm",
+    "theme": "Nghệ thuật và Biển xanh",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-361",
-      "place_name": "Nghĩa trang Khuê Trung",
-      "estimated_cost": 0,
-      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nghĩa trang Khuê Trung, phù hợp với hành trình của gia đình."
+      "start_time": "09:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 80000,
+      "reason": "Khám phá nghệ thuật, kiến trúc độc đáo."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-2525",
-      "place_name": "Cơm gà Bà Buội",
-      "estimated_cost": 940000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
+      "start_time": "13:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-110",
       "place_name": "Cù lao Chàm",
-      "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Cù lao Chàm."
+      "estimated_cost": 280000,
+      "reason": "Tận hưởng biển xanh, cát trắng, hoạt động giải trí."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-55",
-      "place_name": "Nhà hàng Phố Trăng",
-      "estimated_cost": 1160000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho gia đình (ước tính)."
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-333",
+      "place_name": "Đình Nại Nam",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu kiến trúc đình làng, không gian yên bình."
      }
     ]
    }
   ],
-  "total_estimated_cost": 6300000,
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 1200000,
+  "notes": []
  },
- "errors": [],
- "rounds": 1,
+ "errors": [
+  "day 1: moves between too many areas (Quận Sơn Trà -> Quận Ngũ Hành Sơn -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 3 VNT-DEST-110: 33 km from the previous place (max 25)",
+  "day 3: moves between too many areas (Quận Hải Châu -> Thành phố Hội An -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "total_estimated_cost 1200000 != sum of activities 1280000"
+ ],
+ "rounds": 2,
  "review": {
-  "status": "APPROVED",
-  "reviewer": "team-ground-truth",
-  "comment": "Chuẩn hóa từ lịch trình thực tế (Vinpearl): https://vinpearl.com/vi/lich-trinh-da-nang-hoi-an-3-ngay-2-dem-hap-dan-nhat"
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
  }
 }

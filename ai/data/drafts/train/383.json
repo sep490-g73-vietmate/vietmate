@@ -1,0 +1,123 @@
+{
+ "scenario_id": 383,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.9,
+ "itinerary": {
+  "title": "Khám phá Văn Hóa Đà Nẵng - Hội An",
+  "summary": "Hành trình 3 ngày khám phá di sản văn hóa và lịch sử Đà Nẵng, Hội An.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản văn hóa Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 20000,
+      "reason": "Tìm hiểu nghệ thuật địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 60000,
+      "reason": "Khám phá nền văn hóa Chăm cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian văn hóa làng cổ."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 80000,
+      "reason": "Tham quan kiến trúc cổ và lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1287",
+      "place_name": "Nhà cổ Phùng Hưng",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu về kiến trúc nhà cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 80000,
+      "reason": "Thưởng ngoạn vẻ đẹp phố cổ về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Lịch sử và Văn hóa Hòa Vang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-315",
+      "place_name": "Làng cổ Tuý Loan",
+      "estimated_cost": 0,
+      "reason": "Khám phá làng cổ và văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-414",
+      "place_name": "Mộ Ông Ích Khiêm",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về danh nhân lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm văn hóa địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 420000,
+  "notes": []
+ },
+ "errors": [
+  "VNT-DEST-956: visited 2 times",
+  "VNT-DEST-109: visited 2 times",
+  "total_estimated_cost 420000 != sum of activities 320000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

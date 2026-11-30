@@ -1,0 +1,114 @@
+{
+ "scenario_id": 192,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.0,
+ "itinerary": {
+  "title": "Lâm Đồng: Núi, Lịch Sử và Ẩm Thực",
+  "summary": "3 ngày khám phá Đà Lạt với núi Lang Biang, làng Cù Lần, thác Prenn và chợ Đà Lạt.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá thiên nhiên và văn hóa Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-193",
+      "place_name": "Núi Lang Bian",
+      "estimated_cost": 100000,
+      "reason": "Leo núi, ngắm cảnh thiên nhiên hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1021",
+      "place_name": "Làng Cù Lần",
+      "estimated_cost": 400000,
+      "reason": "Trải nghiệm văn hóa bản địa và thiên nhiên."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục thác nước và vườn hoa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 440000,
+      "reason": "Khám phá vẻ đẹp thiên nhiên của thác nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-679",
+      "place_name": "Cánh đồng Cẩm Tú Cầu",
+      "estimated_cost": 60000,
+      "reason": "Chiêm ngưỡng vườn hoa và chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm ẩm thực đường phố."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Tìm hiểu lịch sử và khu du lịch sinh thái",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-289",
+      "place_name": "Khu du lịch sinh thái Núi Voi",
+      "estimated_cost": 380000,
+      "reason": "Tham quan khu du lịch sinh thái, leo núi nhẹ nhàng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-929",
+      "place_name": "Khu di tích Trường Dục Thanh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, di tích văn hóa."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1380000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-126: 17:00-19:00 outside opening hours 06:00-18:00",
+  "day 2 VNT-DEST-126: 17:00-19:00 outside opening hours 06:00-18:00",
+  "VNT-DEST-126: visited 2 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

@@ -15,11 +15,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
+      "start_time": "08:00",
       "end_time": "09:00",
       "place_id": "VNT-DEST-570",
       "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
-      "estimated_cost": 0,
+      "estimated_cost": 160000,
       "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Điểm du lịch Bảo tàng Lịch sử quốc gia, thuận tiện trên lộ trình trong ngày."
      },
      {
@@ -61,7 +61,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 2180000,
+  "total_estimated_cost": 2340000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

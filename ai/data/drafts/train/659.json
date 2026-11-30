@@ -1,0 +1,110 @@
+{
+ "scenario_id": 659,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 16.8,
+ "itinerary": {
+  "title": "Khám phá Ninh Bình",
+  "summary": "3 ngày khám phá thiên nhiên, leo núi, trekking tại Ninh Bình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và khám phá Cố đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 100000,
+      "reason": "Hồ nước xanh ngọc bích bao bọc núi đá vôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-86F4EC06",
+      "place_name": "Khu di tích lịch sử Cố đô Hoa Lư (Đền Vua Đinh – Vua Lê)",
+      "estimated_cost": 20000,
+      "reason": "Tìm hiểu về kinh đô phong kiến đầu tiên."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "18:30",
+      "place_id": "VNT-CURATED-B5A43EFB",
+      "place_name": "Hang Múa",
+      "estimated_cost": 150000,
+      "reason": "Ngắm nhìn toàn cảnh Tam Cốc lúc hoàng hôn."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên hoang sơ và động thực vật",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-238",
+      "place_name": "Vườn Quốc gia Cúc Phương",
+      "estimated_cost": 60000,
+      "reason": "Khám phá hệ sinh thái rừng nguyên sinh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-128",
+      "place_name": "Động Thiên Hà",
+      "estimated_cost": 200000,
+      "reason": "Trải nghiệm khám phá hang động kỳ vĩ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-448",
+      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
+      "estimated_cost": 150000,
+      "reason": "Ngắm nhìn đàn chim về trú ngụ lúc chiều tà."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm sông nước và núi đá",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 250000,
+      "reason": "Du thuyền ngắm cảnh non nước hữu tình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 100000,
+      "reason": "Thưởng ngoạn cảnh quan thiên nhiên hoang sơ."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1030000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

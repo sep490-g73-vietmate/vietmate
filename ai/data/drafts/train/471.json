@@ -1,0 +1,86 @@
+{
+ "scenario_id": 471,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.0,
+ "itinerary": {
+  "title": "Hành trình khám phá Tuyên Quang 2 ngày",
+  "summary": "Khám phá thiên nhiên Tuyên Quang: Động Song Long, Thác Khuổi Nhi, Ruộng bậc thang, Thác Mơ, Suối khoáng Mỹ Lâm.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên hùng vĩ Lâm Bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1007",
+      "place_name": "Khám phá động Song Long",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp kỳ vĩ của hang động."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1006",
+      "place_name": "Thác Khuổi Nhi – điểm du lịch hấp dẫn",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành, mát mẻ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-1000",
+      "place_name": "Danh thắng Thượng Lâm",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hoàng hôn thơ mộng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và suối khoáng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1009",
+      "place_name": "Ruộng bậc thang Hồng Thái",
+      "estimated_cost": 0,
+      "reason": "Check-in với ruộng bậc thang tuyệt đẹp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, vui chơi dưới dòng thác."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-995",
+      "place_name": "Suối khoáng Mỹ Lâm",
+      "estimated_cost": 0,
+      "reason": "Tắm khoáng nóng thư giãn, phục hồi sức khỏe."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

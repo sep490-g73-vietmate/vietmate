@@ -1,0 +1,110 @@
+{
+ "scenario_id": 209,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.9,
+ "itinerary": {
+  "title": "Hành trình Khám phá Huế 3 ngày",
+  "summary": "Khám phá vẻ đẹp lịch sử và thiên nhiên Huế qua 3 ngày, tập trung chụp ảnh.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản Kinh thành Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-352",
+      "place_name": "Kỳ Ðài Huế",
+      "estimated_cost": 0,
+      "reason": "Biểu tượng lịch sử, điểm chụp ảnh ấn tượng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-162",
+      "place_name": "Lăng Tự Ðức (Khiêm Lăng)",
+      "estimated_cost": 600000,
+      "reason": "Kiến trúc cổ kính, nhiều góc chụp đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-477",
+      "place_name": "Núi Ngự Bình",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hoàng hôn, không gian yên bình."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-958",
+      "place_name": "Bảo tàng Hồ Chí Minh Thừa Thiên Huế",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, kiến trúc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-402",
+      "place_name": "Văn Miếu Huế",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc cổ, không gian trang nghiêm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-275",
+      "place_name": "Bãi biển Thuận An",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm biển đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Vịnh Lăng Cô và Làng Cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-647",
+      "place_name": "Vịnh Lăng Cô",
+      "estimated_cost": 0,
+      "reason": "Cảnh quan vịnh biển tuyệt đẹp, chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-269",
+      "place_name": "Làng cổ Phước Tích",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian làng cổ truyền thống."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 600000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

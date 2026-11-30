@@ -1,0 +1,119 @@
+{
+ "scenario_id": 376,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.3,
+ "itinerary": {
+  "title": "Hành trình khám phá Đà Lạt 3 ngày",
+  "summary": "3 ngày khám phá văn hóa, thiên nhiên Đà Lạt cùng gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá trung tâm Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1020",
+      "place_name": "Đường hầm điêu khắc",
+      "estimated_cost": 360000,
+      "reason": "Tìm hiểu văn hóa qua nghệ thuật điêu khắc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 300000,
+      "reason": "Ngắm nhìn các loài hoa rực rỡ, không gian thoáng đãng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-30",
+      "place_name": "Chùa Linh Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ kính, không gian thanh tịnh."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục thiên nhiên và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-193",
+      "place_name": "Núi Lang Bian",
+      "estimated_cost": 150000,
+      "reason": "Trải nghiệm leo núi, ngắm nhìn toàn cảnh Đà Lạt."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1021",
+      "place_name": "Làng Cù Lần",
+      "estimated_cost": 600000,
+      "reason": "Khám phá văn hóa bản địa, không gian yên bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-46",
+      "place_name": "Chùa Linh Phong (Chùa sư nữ)",
+      "estimated_cost": 0,
+      "reason": "Thưởng ngoạn kiến trúc, không gian tâm linh."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Vẻ đẹp thiên nhiên và kiến trúc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-159",
+      "place_name": "Thung lũng Tình yêu",
+      "estimated_cost": 750000,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên thơ mộng, lãng mạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-679",
+      "place_name": "Cánh đồng Cẩm Tú Cầu",
+      "estimated_cost": 90000,
+      "reason": "Thưởng thức vẻ đẹp rực rỡ của hoa cẩm tú cầu."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-AREA-9",
+      "place_name": "Khu du lịch Thung lũng Vàng",
+      "estimated_cost": 210000,
+      "reason": "Tận hưởng không gian xanh mát, cảnh quan thư giãn."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2490000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

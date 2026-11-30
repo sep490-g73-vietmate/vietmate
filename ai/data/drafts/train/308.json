@@ -1,0 +1,101 @@
+{
+ "scenario_id": 308,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.0,
+ "itinerary": {
+  "title": "Hành trình văn hóa An Giang 3 ngày 2 đêm",
+  "summary": "Khám phá di tích lịch sử, văn hóa và thiên nhiên An Giang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và Lịch sử Châu Đốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử và kiến trúc tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Tham quan lăng vị khai quốc công thần."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc chùa cổ."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Di sản Óc Eo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 0,
+      "reason": "Khám phá di sản văn hóa Óc Eo cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm hệ sinh thái rừng tràm độc đáo."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Văn hóa và Thiên nhiên An Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1103",
+      "place_name": "Du lịch sinh thái Rừng tràm Tân Tuyến",
+      "estimated_cost": 0,
+      "reason": "Thư giãn giữa thiên nhiên và tìm hiểu văn hóa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm văn hóa làng chài địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

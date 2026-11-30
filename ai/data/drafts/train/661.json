@@ -1,0 +1,91 @@
+{
+ "scenario_id": 661,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.5,
+ "itinerary": {
+  "title": "Khám phá Ninh Bình: Văn hóa và Làng nghề",
+  "summary": "Hành trình 2 ngày khám phá văn hóa, làng nghề và thiên nhiên Ninh Bình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản Văn hóa và Làng nghề",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-6BA545AA",
+      "place_name": "Làng gốm Bồ Bát",
+      "estimated_cost": 300000,
+      "reason": "Tìm hiểu nghề làm gốm truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-CURATED-6CE86E3E",
+      "place_name": "Làng nặn tò he Hà Dương",
+      "estimated_cost": 200000,
+      "reason": "Trải nghiệm làm đồ chơi tò he truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-CURATED-AF19A26F",
+      "place_name": "Chùa Bái Đính",
+      "estimated_cost": 0,
+      "reason": "Tham quan quần thể chùa lớn vào buổi chiều tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 400000,
+      "reason": "Khám phá vẻ đẹp thiên nhiên và hệ sinh thái ngập nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 200000,
+      "reason": "Tìm hiểu nghề chế tác gỗ mỹ nghệ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-CURATED-1B3739D9",
+      "place_name": "Làng nón lá Nghĩa Châu",
+      "estimated_cost": 100000,
+      "reason": "Tham quan làng nghề làm nón lá truyền thống."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1200000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-CURATED-AF19A26F: 28 km from the previous place (max 25)",
+  "day 1: moves between too many areas (Xã Đồng Thái -> Xã Đồng Thịnh -> Huyện Gia Viễn), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2 VNT-CURATED-F780FAF3: 26 km from the previous place (max 25)",
+  "day 2: moves between too many areas (Huyện Gia Viễn -> Lâm -> Liễu Đề), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

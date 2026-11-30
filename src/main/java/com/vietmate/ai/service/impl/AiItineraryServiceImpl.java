@@ -2138,16 +2138,27 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             return new FinalPlanValidator.PlaceFacts(null, null);
         }
         CandidatePlace cp = candidateById == null ? null : candidateById.get(a.getPlaceId());
-        if (cp != null) {
+        if (cp != null && StringUtils.hasText(cp.openHours())) {
             return new FinalPlanValidator.PlaceFacts(cp.placeTypeCode(), cp.openHours());
         }
         try {
             return placeRepository.findByGooglePlaceId(a.getPlaceId())
-                    .map(p -> new FinalPlanValidator.PlaceFacts(p.getPlaceType(), p.getOpeningHours()))
+                    .map(p -> new FinalPlanValidator.PlaceFacts(p.getPlaceType(), StringUtils.hasText(p.getOpeningHours())
+                            ? p.getOpeningHours() : hoursOfSameSight(p)))
                     .orElse(new FinalPlanValidator.PlaceFacts(null, null));
         } catch (RuntimeException e) {
             return new FinalPlanValidator.PlaceFacts(null, null);
         }
+    }
+
+    /** Opening hours of another row of the same sight in the same province (checked data next to an old seed row). */
+    private String hoursOfSameSight(com.vietmate.place.entity.Place p) {
+        if (!StringUtils.hasText(p.getProvince()) || !StringUtils.hasText(p.getName())) {
+            return null;
+        }
+        List<com.vietmate.place.entity.Place> same = placeRepository.findByProvinceAndNameIgnoreCase(p.getProvince(), p.getName());
+        return same == null ? null : same.stream().map(com.vietmate.place.entity.Place::getOpeningHours)
+                .filter(StringUtils::hasText).findFirst().orElse(null);
     }
 
     /**
@@ -2392,13 +2403,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
         List<CandidatePlace> candidates = new ArrayList<>(PlanQualityGuard.cleanCandidates(
                 withCoordinates(constraints.filterCandidates(raw), dest), dest, leg.days()));
-        if (leg.nights() > 0) {
-            appendLodgingCandidateIfNeeded(candidates, dest, leg.firstDay());
-        }
+        // v3 sights-only: meals & lodging are always inserted by FixedSlotScheduleHelper, so send only
+        // sightseeing stops to the AI model to cut input/output tokens and eliminate wasted meal/hotel generation.
+        List<CandidatePlace> sightCandidates = candidates.stream()
+                .filter(c -> !c.isRestaurant() && !c.isLodging())
+                .toList();
+        List<CandidatePlace> aiPromptCandidates = sightCandidates.isEmpty() ? candidates : sightCandidates;
         AiItineraryPlan plan;
         boolean realAi = true;
         try {
-            plan = aiModelClient.generateItinerary(requestText, dest, leg.days(), budgetVnd, pace, candidates);
+            plan = aiModelClient.generateItinerary(requestText, dest, leg.days(), budgetVnd, pace, aiPromptCandidates);
         } catch (AiServiceException e) {
             realAi = false;
             log.warn("AI model timed out, unavailable, or quota exceeded for '{}' ({} days), "

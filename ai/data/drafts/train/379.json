@@ -1,0 +1,110 @@
+{
+ "scenario_id": 379,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.9,
+ "itinerary": {
+  "title": "Hành trình khám phá lịch sử và văn hóa Khánh Hòa",
+  "summary": "Khám phá di tích lịch sử và văn hóa độc đáo của Khánh Hòa cùng gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Nha Trang cổ kính",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-930",
+      "place_name": "Làng cổ Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nét văn hóa xưa và kiến trúc cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc Gothic độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-327",
+      "place_name": "Bia Võ Cạnh",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng di tích lịch sử cổ đại."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Ninh Thuận - Vùng đất di sản",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-890",
+      "place_name": "Làng dệt thổ cẩm Chăm Mỹ Nghiệp",
+      "estimated_cost": 0,
+      "reason": "Khám phá nghệ thuật dệt thổ cẩm truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-640",
+      "place_name": "Vịnh Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh vịnh biển tuyệt đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Thăm viếng ngôi chùa cổ linh thiêng."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và biển cả",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-641",
+      "place_name": "Hang Rái",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên kỳ thú."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-622",
+      "place_name": "Đảo Điệp Sơn",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng vẻ đẹp hoang sơ của biển đảo."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

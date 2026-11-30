@@ -1,0 +1,94 @@
+{
+ "scenario_id": 207,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.1,
+ "itinerary": {
+  "title": "Hà Nội: Văn Hóa, Thiên Nhiên và Nghệ Thuật",
+  "summary": "Khám phá văn hóa, thiên nhiên và nghệ thuật Hà Nội trong 3 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Phố Cổ và Di Sản",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu lịch sử Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 100000,
+      "reason": "Ngắm cảnh hồ Gươm và tìm hiểu văn hóa."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên Nhiên và Nghệ Thuật Ba Vì",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 0,
+      "reason": "Trekking, leo núi và chụp ảnh thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 80000,
+      "reason": "Chiêm ngưỡng nghệ thuật hội họa Việt Nam."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Văn Hóa và Lịch Sử Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp Bác."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 80000,
+      "reason": "Khám phá văn hóa, lịch sử phụ nữ Việt Nam."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 260000,
+  "notes": []
+ },
+ "errors": [
+  "total_estimated_cost 260000 != sum of activities 340000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

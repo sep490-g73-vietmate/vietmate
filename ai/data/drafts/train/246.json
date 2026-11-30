@@ -1,0 +1,112 @@
+{
+ "scenario_id": 246,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.2,
+ "itinerary": {
+  "title": "Đà Nẵng 3N2Đ cho gia đình",
+  "summary": "Khám phá biển, núi và ẩm thực Đà Nẵng cùng gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển và Ẩm thực",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-306",
+      "place_name": "Bãi biển Tam Thanh",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí biển trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-462",
+      "place_name": "Hồ Phú Ninh",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh hồ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-947",
+      "place_name": "Biển Rạng",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản và không khí biển."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Núi và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-404",
+      "place_name": "Bà Nà - Núi Chúa",
+      "estimated_cost": 3200000,
+      "reason": "Khám phá cảnh quan và kiến trúc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-225",
+      "place_name": "Chùa Tam Thai",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ và cảnh quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-315",
+      "place_name": "Làng cổ Tuý Loan",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Biển và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-110",
+      "place_name": "Cù lao Chàm",
+      "estimated_cost": 280000,
+      "reason": "Khám phá biển đảo và hệ sinh thái."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-957",
+      "place_name": "Khu du lịch Sinh thái Lái Thiêu",
+      "estimated_cost": 0,
+      "reason": "Thư giãn giữa thiên nhiên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3480000,
+  "notes": []
+ },
+ "errors": [
+  "over budget: 3480000 > 2700000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

@@ -1,0 +1,113 @@
+{
+ "scenario_id": 285,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.2,
+ "itinerary": {
+  "title": "Khám phá Tuyên Quang: Lịch sử và Thiên nhiên",
+  "summary": "Hành trình 2 ngày khám phá Tuyên Quang với các di tích lịch sử và cảnh quan thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Về nguồn cội và thiên nhiên hùng vĩ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử cách mạng Việt Nam."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-535",
+      "place_name": "Cây đa Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Chụp ảnh với cây đa lịch sử gắn liền với Tân Trào."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-985",
+      "place_name": "Lán Nà Nưa",
+      "estimated_cost": 0,
+      "reason": "Tham quan nơi Bác Hồ ở và làm việc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-534",
+      "place_name": "Lán hang Bòng",
+      "estimated_cost": 0,
+      "reason": "Khám phá thêm một di tích quan trọng tại Tân Trào."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hoàng hôn và thư giãn bên thác nước."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên kỳ thú và văn hóa tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1007",
+      "place_name": "Khám phá động Song Long",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp của hang động tự nhiên."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1006",
+      "place_name": "Thác Khuổi Nhi – điểm du lịch hấp dẫn",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành và chụp ảnh thác nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-1008",
+      "place_name": "Chùa Phúc Lâm – Dấu tích nhà Phật nơi miền sơn cước",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về kiến trúc và văn hóa Phật giáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-999",
+      "place_name": "Đền Pác Tạ",
+      "estimated_cost": 0,
+      "reason": "Tham quan, cầu bình an và chụp ảnh kiến trúc đền."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}
