@@ -8,29 +8,48 @@ technical run of the notebook, never for the final model).
 import argparse
 import json
 import os
+import re
 import sys
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 
-from common import HERE, SYSTEM_PROMPT, load_places, user_prompt
-
-SIGHTS_ONLY_SYSTEM_PROMPT = (
-    "Bạn là trợ lý lập lịch trình du lịch của VietMate. Chỉ dùng các địa điểm tham quan trong danh sách ứng viên, "
-    "ghi đúng place_id và place_name của địa điểm đó (các thẻ bữa ăn và khách sạn nghỉ đêm sẽ do hệ thống tự thêm sau). "
-    "Chia mỗi ngày thành buổi MORNING, AFTERNOON, EVENING; không xếp một địa điểm tham quan hai lần trong chuyến. "
-    "Đặt thời lượng hợp lý theo loại điểm (chùa/đền ~45–60 phút, bảo tàng/di tích ~60–90 phút, biển/thiên nhiên ~90–120 phút, "
-    "khu vui chơi cáp treo lớn gần trọn ngày) và tôn trọng giờ mở cửa nếu có. Mỗi ngày gom các điểm cùng khu vực (area). "
-    "estimated_cost là tiền vé tham quan bằng VND cho cả nhóm (lấy ticket_price_vnd nhân số người; miễn phí ghi 0). "
-    "Chỉ trả về một đối tượng JSON đúng cấu trúc: {\"title\", \"summary\", \"days\": [{\"day\", \"theme\", "
-    "\"activities\": [{\"session\", \"start_time\", \"end_time\", \"place_id\", \"place_name\", \"estimated_cost\", "
-    "\"reason\"}]}], \"total_estimated_cost\", \"notes\"}. Không viết gì ngoài JSON."
+from common import (
+    HERE,
+    SYSTEM_PROMPT,
+    load_places,
+    user_prompt,
 )
 
 
+def compact_text(text, max_chars, max_words=None):
+    """Trim verbose prose to one concise phrase so the v3 model learns compact, fast JSON outputs."""
+    s = re.sub(r"\s+", " ", (text or "")).strip()
+    if not s:
+        return ""
+    # Strip verbose price calculation boilerplate that belongs in backend code
+    s = re.sub(r"\s*\(?Giá vé[^.)]*\)?\.?", "", s, flags=re.IGNORECASE).strip()
+    s = re.sub(r"\s*\(ước tính\)\.?", "", s, flags=re.IGNORECASE).strip()
+    # Keep first sentence/clause if long
+    if len(s) > max_chars:
+        first_sent = re.split(r"[.!?;]\s+", s, maxsplit=1)[0].strip()
+        if 12 <= len(first_sent) <= max_chars:
+            s = first_sent
+    if max_words:
+        words = s.split()
+        if len(words) > max_words:
+            s = " ".join(words[:max_words]).rstrip(",;:-")
+    if len(s) > max_chars:
+        s = s[:max_chars].rsplit(" ", 1)[0].rstrip(",;:-")
+    return s
+
+
 def strip_meals_and_hotels(itinerary, by_id):
-    """Task A6: keep only distinct sightseeing stops in assistant outputs (meals & lodging are added by backend code)."""
+    """v3 sights-only + compact JSON normalizer:
+    - Keeps only distinct sightseeing stops (meals & lodging are inserted by backend code)
+    - Compacts summary, theme, reason and clears notes to cut output tokens by ~45-55%
+    """
     seen_sights = set()
     clean_days = []
     grand_total = 0
@@ -51,38 +70,46 @@ def strip_meals_and_hotels(itinerary, by_id):
             seen_sights.add(key)
             cost = int(a.get("estimated_cost") or 0)
             grand_total += max(0, cost)
-            out_acts.append(a)
-        clean_days.append({"day": d.get("day"), "theme": d.get("theme"), "activities": out_acts})
+            act_copy = dict(a)
+            act_copy["reason"] = compact_text(a.get("reason") or f"Tham quan {a.get('place_name', '')}", 65, max_words=11) or "Tham quan nổi bật"
+            out_acts.append(act_copy)
+        clean_days.append({
+            "day": d.get("day"),
+            "theme": compact_text(d.get("theme") or f"Ngày {d.get('day')}", 55),
+            "activities": out_acts,
+        })
     copied = dict(itinerary)
+    copied["title"] = compact_text(itinerary.get("title") or "Lịch trình du lịch", 95)
+    copied["summary"] = compact_text(itinerary.get("summary") or copied["title"], 110, max_words=20)
     copied["days"] = clean_days
     copied["total_estimated_cost"] = grand_total
+    copied["notes"] = []
     return copied
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--allow-unreviewed", action="store_true")
-    ap.add_argument("--sights-only", action="store_true",
-                    help="Export Task A6 sights-only format (strip restaurants/hotels/cafes & deduplicate sights)")
     args = ap.parse_args()
 
     by_id = {p["google_place_id"]: p for p in load_places()}
     data = os.path.join(HERE, "data")
-    sys_prompt = SIGHTS_ONLY_SYSTEM_PROMPT if args.sights_only else SYSTEM_PROMPT
-    suffix = "_sights_only" if args.sights_only else ""
     counts = {}
     for split in ("train", "test"):
         n = 0
         with (
-            open(os.path.join(data, f"{split}_data{suffix}.jsonl"), "w", encoding="utf-8") as out,
+            open(os.path.join(data, f"{split}_data.jsonl"), "w", encoding="utf-8") as out,
             open(os.path.join(data, f"scenarios_{split}.jsonl"), encoding="utf-8") as sc_in,
         ):
             for line in sc_in:
                 sc = json.loads(line)
-                cands = [by_id[i] for i in sc["candidate_ids"] if i in by_id]
-                if args.sights_only:
-                    cands = [c for c in cands if c.get("place_type") not in ("RESTAURANT", "HOTEL", "CAFE")]
-                msgs = [{"role": "system", "content": sys_prompt},
+                cands = [
+                    by_id[i]
+                    for i in sc["candidate_ids"]
+                    if i in by_id
+                    and by_id[i].get("place_type") not in ("RESTAURANT", "FOOD", "HOTEL", "LODGING", "CAFE")
+                ]
+                msgs = [{"role": "system", "content": SYSTEM_PROMPT},
                         {"role": "user", "content": user_prompt(sc, cands)}]
                 if split == "train":
                     path = os.path.join(data, "drafts", "train", f"{sc['id']}.json")
@@ -93,7 +120,7 @@ def main():
                     ok = d["review"]["status"] == "APPROVED" or (args.allow_unreviewed and d["review"]["status"] == "PENDING")
                     if not ok or d["errors"]:
                         continue
-                    target_it = strip_meals_and_hotels(d["itinerary"], by_id) if args.sights_only else d["itinerary"]
+                    target_it = strip_meals_and_hotels(d["itinerary"], by_id)
                     if any(not dy.get("activities") for dy in target_it.get("days", [])):
                         continue
                     msgs.append({"role": "assistant",

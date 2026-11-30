@@ -1,0 +1,101 @@
+{
+ "scenario_id": 658,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.1,
+ "itinerary": {
+  "title": "Khám phá Ninh Bình 3 ngày cho người yêu văn hóa và chụp ảnh",
+  "summary": "3 ngày khám phá văn hóa và cảnh đẹp Ninh Bình, phù hợp sở thích chụp ảnh.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản văn hóa và kiến trúc cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-8F89E06D",
+      "place_name": "Hồ Kỳ Lân – Tháp Bạc",
+      "estimated_cost": 0,
+      "reason": "Không gian văn hóa, kiến trúc đẹp để chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-255D67C5",
+      "place_name": "Phố cổ Hoa Lư",
+      "estimated_cost": 0,
+      "reason": "Khám phá văn hóa Đại Việt, kiến trúc cổ kính."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "21:00",
+      "place_id": "VNT-CURATED-83FEFAB9",
+      "place_name": "Quảng trường Đinh Tiên Hoàng Đế",
+      "estimated_cost": 0,
+      "reason": "Không gian thoáng đãng, chụp ảnh ban đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chùa chiền và thiên nhiên kỳ vĩ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-AF19A26F",
+      "place_name": "Chùa Bái Đính",
+      "estimated_cost": 0,
+      "reason": "Quần thể chùa lớn, kiến trúc ấn tượng, nhiều góc chụp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-5010F300",
+      "place_name": "Làng nghề sơn mài Cát Đằng",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa làng nghề, sản phẩm thủ công."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 0,
+      "reason": "Khám phá nghệ thuật chế tác gỗ mỹ nghệ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-6CE86E3E",
+      "place_name": "Làng nặn tò he Hà Dương",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề nặn tò he truyền thống."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

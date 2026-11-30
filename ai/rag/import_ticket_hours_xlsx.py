@@ -92,9 +92,9 @@ def read_xlsx_xong_rows(xlsx_path: str):
             sheet_name = sheet_el.attrib["name"]
             if sheet_name in ("Hướng dẫn", "Tiến độ", "Danh_muc"):
                 continue
-            target = rel_map[sheet_el.attrib[REL_ATTR]]
+            target = rel_map[sheet_el.attrib[REL_ATTR]].lstrip("/")
             if not target.startswith("xl/"):
-                target = "xl/" + target.lstrip("/")
+                target = "xl/" + target
             sh_root = ET.fromstring(zf.read(target))
 
             headers = {}

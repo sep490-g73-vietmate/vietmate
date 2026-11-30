@@ -1,0 +1,77 @@
+{
+ "scenario_id": 381,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.2,
+ "itinerary": {
+  "title": "Tour nghỉ dưỡng yên tĩnh 2 ngày tại Tuyên Quang",
+  "summary": "Khám phá di tích lịch sử và thiên nhiên Tuyên Quang, thư giãn.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di tích lịch sử Tân Trào",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, văn hóa dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-985",
+      "place_name": "Lán Nà Nưa",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích gắn liền với Bác Hồ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-535",
+      "place_name": "Cây đa Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử ý nghĩa, không gian xanh mát."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thư giãn và khám phá thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh, hít thở không khí trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu thêm về văn hóa, lịch sử địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

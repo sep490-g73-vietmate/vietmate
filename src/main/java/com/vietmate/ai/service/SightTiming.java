@@ -1,8 +1,12 @@
 package com.vietmate.ai.service;
 
 import java.text.Normalizer;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -107,6 +111,77 @@ public final class SightTiming {
         } catch (RuntimeException e) {
             return null;
         }
+    }
+
+    /**
+     * Days of week when a weekly market or weekend-only attraction is open (empty set = open any day).
+     * Prevents weekly highland markets ("chợ phiên") from being scheduled on non-market weekdays.
+     */
+    public static Set<DayOfWeek> allowedDaysOfWeek(String placeName) {
+        String n = plain(placeName);
+        if (n.isEmpty()) {
+            return Set.of();
+        }
+        if (n.contains("cho phien quyet tien")) {
+            return EnumSet.of(DayOfWeek.SATURDAY);
+        }
+        if (n.contains("cho phien dong van") || n.contains("cho phien meo vac")
+                || n.contains("cho phien bac ha") || n.contains("cho phien can cau")) {
+            return EnumSet.of(DayOfWeek.SUNDAY);
+        }
+        if (n.contains("cho phien")) {
+            return EnumSet.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+        }
+        if (n.contains("pho di bo hue") || n.contains("pham ngu lao chu van an")) {
+            return EnumSet.of(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+        }
+        return Set.of();
+    }
+
+    /** True when the place is open on the given calendar date (or date is unknown / place has no weekday restriction). */
+    public static boolean isOpenOnDate(String placeName, LocalDate date) {
+        Set<DayOfWeek> allowed = allowedDaysOfWeek(placeName);
+        if (allowed.isEmpty() || date == null) {
+            return true;
+        }
+        return allowed.contains(date.getDayOfWeek());
+    }
+
+    /** True for highland weekly morning markets that only operate in the morning (before 12:00). */
+    public static boolean isMorningOnlyMarket(String placeName) {
+        return plain(placeName).contains("cho phien");
+    }
+
+    /**
+     * Midday closure window [start, end] for museums/temples that close for lunch break
+     * (verified in ticket_hours_7dest_final_30-11.xlsx), or null when open continuously.
+     */
+    public static LocalTime[] noonBreak(String placeName) {
+        String n = plain(placeName);
+        if (n.isEmpty()) {
+            return null;
+        }
+        if (n.contains("bao tang tinh ha giang")) {
+            return new LocalTime[] {LocalTime.of(11, 0), LocalTime.of(14, 0)};
+        }
+        if (n.contains("bao tang quan khu 5") || n.contains("phu chu tich")) {
+            return new LocalTime[] {LocalTime.of(11, 0), LocalTime.of(13, 30)};
+        }
+        if (n.contains("bao tang lam dong") || n.contains("nha trung bay hoang sa")
+                || n.contains("nha tu phu quoc") || n.contains("chua tran quoc")
+                || n.contains("bao tang ho chi minh thua thien hue")) {
+            return new LocalTime[] {LocalTime.of(11, 30), LocalTime.of(13, 30)};
+        }
+        if (n.contains("bao tang ho chi minh")) {
+            return new LocalTime[] {LocalTime.of(12, 0), LocalTime.of(14, 0)};
+        }
+        if (n.contains("bao tang lich su quoc gia")) {
+            return new LocalTime[] {LocalTime.of(12, 0), LocalTime.of(13, 30)};
+        }
+        if (n.contains("chua linh phong")) {
+            return new LocalTime[] {LocalTime.of(12, 0), LocalTime.of(13, 0)};
+        }
+        return null;
     }
 
     static String plain(String s) {

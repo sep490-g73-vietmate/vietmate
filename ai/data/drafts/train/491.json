@@ -1,0 +1,101 @@
+{
+ "scenario_id": 491,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.8,
+ "itinerary": {
+  "title": "Khám phá Văn hóa và Làng nghề Khánh Hòa",
+  "summary": "3 ngày khám phá văn hóa và làng nghề độc đáo tại Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di tích lịch sử và Văn hóa Chăm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-327",
+      "place_name": "Bia Võ Cạnh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử văn hóa cổ đại."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-889",
+      "place_name": "Làng nghề gốm Bàu Trúc",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề gốm truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-890",
+      "place_name": "Làng dệt thổ cẩm Chăm Mỹ Nghiệp",
+      "estimated_cost": 0,
+      "reason": "Khám phá nghệ thuật dệt thổ cẩm Chăm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Kiến trúc Chăm cổ và Làng cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc và tìm hiểu văn hóa Chăm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-930",
+      "place_name": "Làng cổ Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Khám phá nét đẹp làng cổ và kiến trúc xưa."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và Làng chài",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-324",
+      "place_name": "Bán đảo Đầm Môn",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng vẻ đẹp hoang sơ và biển xanh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-411",
+      "place_name": "Làng du lịch Cà Ná",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không khí làng chài ven biển."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

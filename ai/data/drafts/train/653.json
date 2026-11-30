@@ -1,0 +1,86 @@
+{
+ "scenario_id": 653,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.0,
+ "itinerary": {
+  "title": "Lịch trình 2 ngày nghỉ dưỡng yên tĩnh tại Ninh Bình",
+  "summary": "Thư giãn tại Ninh Bình với cảnh quan thiên nhiên và văn hóa độc đáo.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp thiên nhiên và tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-236",
+      "place_name": "Khu du lịch sinh thái Tràng An",
+      "estimated_cost": 1200000,
+      "reason": "Du thuyền ngắm cảnh hang động, sông nước kỳ vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 1000000,
+      "reason": "Ngồi thuyền khám phá vẻ đẹp 'vịnh Hạ Long trên cạn'."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-CURATED-8F89E06D",
+      "place_name": "Hồ Kỳ Lân – Tháp Bạc",
+      "estimated_cost": 0,
+      "reason": "Thưởng ngoạn cảnh đêm lung linh huyền ảo."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm văn hóa và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-448",
+      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
+      "estimated_cost": 600000,
+      "reason": "Dạo chơi, ngắm chim và khám phá các hang động."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 400000,
+      "reason": "Thư giãn, ngắm cảnh hồ nước xanh biếc yên bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-CURATED-255D67C5",
+      "place_name": "Phố cổ Hoa Lư",
+      "estimated_cost": 0,
+      "reason": "Tản bộ, khám phá không gian văn hóa lịch sử."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3200000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

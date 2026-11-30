@@ -1,127 +1,86 @@
 {
  "scenario_id": 571,
- "model": "ground-truth/MIA.vn",
- "seconds": 0.0,
- "source_region": "BAC",
- "source_tour_no": 12,
- "source_url": "https://mia.vn/cam-nang-du-lich/du-lich-ninh-binh-12720",
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.8,
  "itinerary": {
-  "title": "Khám phá Ninh Bình tự túc",
-  "summary": "Lịch trình 2 ngày khám phá Ninh Bình (Huyện Nho Quan, Huyện Hoa Lư, Huyện Gia Viễn) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "title": "Hành trình khám phá Ninh Bình",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và di sản tâm linh Ninh Bình trong 2 ngày.",
   "days": [
    {
     "day": 1,
-    "theme": "Hành trình tham quan Động Thiên Hà – Khu du lịch sinh thái Tràng An",
+    "theme": "Thiên nhiên và tâm linh Hoa Lư",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:00",
-      "place_id": "VNT-DEST-128",
-      "place_name": "Động Thiên Hà",
-      "estimated_cost": 0,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Động Thiên Hà."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:30",
-      "end_time": "10:45",
-      "place_id": "VNT-DEST-95",
-      "place_name": "Tam Cốc - Bích Động",
-      "estimated_cost": 0,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Tam Cốc - Bích Động."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-470",
-      "place_name": "Nhà hàng Bến Thuyền Tràng An",
-      "estimated_cost": 200000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:15",
+      "start_time": "08:00",
+      "end_time": "11:30",
       "place_id": "VNT-DEST-236",
       "place_name": "Khu du lịch sinh thái Tràng An",
-      "estimated_cost": 50000,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái Tràng An (ước tính)."
+      "estimated_cost": 300000,
+      "reason": "Ngắm cảnh quan karst và di sản thế giới."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 250000,
+      "reason": "Trải nghiệm đi thuyền qua hang động và cánh đồng."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-218",
-      "place_name": "Nhà hàng Hoàng Giang",
-      "estimated_cost": 240000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-448",
+      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
+      "estimated_cost": 150000,
+      "reason": "Thư giãn ngắm chim về tổ."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hành trình tham quan Khu bảo tồn thiên nhiên đất ngập nước Vân Long – Khu du lịch sinh thái vườn chim Thung Nham",
+    "theme": "Di tích lịch sử và thiên nhiên",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:00",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-238",
+      "place_name": "Vườn Quốc gia Cúc Phương",
+      "estimated_cost": 60000,
+      "reason": "Khám phá hệ sinh thái rừng nguyên sinh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-128",
+      "place_name": "Động Thiên Hà",
+      "estimated_cost": 200000,
+      "reason": "Tham quan vẻ đẹp kỳ ảo của thạch nhũ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
       "place_id": "VNT-DEST-70",
       "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
-      "estimated_cost": 50000,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu bảo tồn thiên nhiên đất ngập nước Vân Long (ước tính)."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:30",
-      "end_time": "10:45",
-      "place_id": "VNT-DEST-172",
-      "place_name": "Suối nước nóng Kênh Gà",
-      "estimated_cost": 50000,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Suối nước nóng Kênh Gà (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-470",
-      "place_name": "Nhà hàng Bến Thuyền Tràng An",
-      "estimated_cost": 200000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:15",
-      "place_id": "VNT-DEST-448",
-      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
-      "estimated_cost": 50000,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái vườn chim Thung Nham (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-1165",
-      "place_name": "Nhà hàng Dũng Phố Núi",
-      "estimated_cost": 240000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+      "estimated_cost": 100000,
+      "reason": "Ngắm nhìn hệ sinh thái ngập nước và động vật hoang dã."
      }
     ]
    }
   ],
-  "total_estimated_cost": 1080000,
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 1050000,
+  "notes": []
  },
  "errors": [],
- "rounds": 1,
+ "rounds": 2,
  "review": {
   "status": "APPROVED",
-  "reviewer": "team-ground-truth",
-  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/du-lich-ninh-binh-12720"
+  "reviewer": "auto",
+  "comment": null
  }
 }

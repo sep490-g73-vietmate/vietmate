@@ -1,0 +1,119 @@
+{
+ "scenario_id": 335,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.8,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Lịch sử, Chùa chiền và Tâm linh",
+  "summary": "Hành trình 3 ngày khám phá di tích lịch sử, chùa chiền và tâm linh tại Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và tâm linh Nha Trang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu kiến trúc Chăm cổ và văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc Gothic độc đáo và lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 400000,
+      "reason": "Thư giãn với suối khoáng nóng và trải nghiệm đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa Chăm cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-901",
+      "place_name": "Tháp Pô Klông Garai",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc và lịch sử tháp Chăm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-892",
+      "place_name": "Bảo tàng Ninh Thuận",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa, lịch sử và các hiện vật Chăm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-378",
+      "place_name": "Tháp Pôrômê",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc tháp Chăm cổ về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Tâm linh và thiên nhiên Ninh Hải",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính và thanh tịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-353",
+      "place_name": "Khu du lịch Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh vịnh biển tuyệt đẹp và không khí trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 0,
+      "reason": "Thưởng ngoạn cảnh biển hoàng hôn và vẻ đẹp thiên nhiên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 400000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

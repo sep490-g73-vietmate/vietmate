@@ -1,0 +1,77 @@
+{
+ "scenario_id": 483,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.0,
+ "itinerary": {
+  "title": "An Giang: Thiên Nhiên & Di Tích",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và nét văn hóa An Giang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá thiên nhiên An Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 100000,
+      "reason": "Trải nghiệm hệ sinh thái rừng tràm độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh non nước hữu tình, khám phá hang động."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử văn hóa cổ đại."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di tích và văn hóa tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Tham quan lăng mộ danh nhân lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Khám phá khu di tích lịch sử và tâm linh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 100000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

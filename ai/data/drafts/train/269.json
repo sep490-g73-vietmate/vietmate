@@ -1,0 +1,62 @@
+{
+ "scenario_id": 269,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.4,
+ "itinerary": {
+  "title": "Khám phá Đà Nẵng: Tâm linh, Lịch sử và Thiên nhiên",
+  "summary": "Hành trình 1 ngày khám phá Đà Nẵng với các điểm tâm linh, lịch sử và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản và Thiên nhiên Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-422",
+      "place_name": "Thành Điện Hải",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử hào hùng của thành phố."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 120000,
+      "reason": "Khám phá nghệ thuật điêu khắc Chăm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 160000,
+      "reason": "Trải nghiệm không gian văn hóa, lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 160000,
+      "reason": "Tham quan kiến trúc cổ, tìm hiểu tín ngưỡng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 440000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

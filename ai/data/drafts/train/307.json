@@ -1,0 +1,157 @@
+{
+ "scenario_id": 307,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.3,
+ "itinerary": {
+  "title": "Lịch trình khám phá Huế 3 ngày cho cặp đôi yêu thích chụp ảnh",
+  "summary": "Khám phá Huế với 3 ngày đầy kỷ niệm, trải nghiệm văn hóa và cảnh đẹp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và cảnh quan sông nước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-84",
+      "place_name": "Kinh thành Huế",
+      "estimated_cost": 400000,
+      "reason": "Tham quan, chụp ảnh kiến trúc cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-162",
+      "place_name": "Lăng Tự Ðức (Khiêm Lăng)",
+      "estimated_cost": 300000,
+      "reason": "Chiêm ngưỡng kiến trúc lãng mạn, nhiều góc chụp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, chụp ảnh không gian xanh mát."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Ngắm cầu lung linh về đêm, chụp ảnh lãng mạn."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa và vẻ đẹp ngoại ô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-223",
+      "place_name": "Chùa Thiên Mụ",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh, chụp ảnh ngôi chùa cổ biểu tượng."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-352",
+      "place_name": "Kỳ Ðài Huế",
+      "estimated_cost": 0,
+      "reason": "Chụp ảnh kiến trúc độc đáo, trung tâm Hoàng thành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-582",
+      "place_name": "Cầu Ngói Thanh Toàn",
+      "estimated_cost": 40000,
+      "reason": "Chụp ảnh kiến trúc cầu cổ, làng quê yên bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-585",
+      "place_name": "Điểm du lịch sinh thái Đầm Chuồn",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn, chụp ảnh đầm phá thơ mộng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đêm trên sông, chụp ảnh lãng mạn."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Kiến trúc cung đình và nét đẹp trầm mặc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-62",
+      "place_name": "Lăng Khải Định (Ứng Lăng)",
+      "estimated_cost": 300000,
+      "reason": "Khám phá kiến trúc lăng tẩm độc đáo, nhiều chi tiết."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-217",
+      "place_name": "Lăng Đồng Khánh",
+      "estimated_cost": 300000,
+      "reason": "Tham quan, chụp ảnh kiến trúc lăng tẩm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-583",
+      "place_name": "Trung tâm Văn hóa Huyền Trân",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa, chụp ảnh không gian trang nghiêm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-502",
+      "place_name": "Nhà thờ dòng chúa Cứu Thế",
+      "estimated_cost": 0,
+      "reason": "Chụp ảnh kiến trúc nhà thờ cổ kính về đêm."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1340000,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Thành phố Huế -> Thị xã Hương Thủy -> Thành phố Huế), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

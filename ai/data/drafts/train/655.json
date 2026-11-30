@@ -1,0 +1,128 @@
+{
+ "scenario_id": 655,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.8,
+ "itinerary": {
+  "title": "Ninh Bình 3 Ngày Cho Cặp Đôi",
+  "summary": "Khám phá Ninh Bình với núi, thiên nhiên, chùa chiền và tâm linh.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Hoa Lư và vẻ đẹp thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-CURATED-86F4EC06",
+      "place_name": "Khu di tích lịch sử Cố đô Hoa Lư (Đền Vua Đinh – Vua Lê)",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu lịch sử cố đô đầu tiên của Việt Nam."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 200000,
+      "reason": "Ngắm cảnh hồ nước xanh ngọc và núi đá vôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 500000,
+      "reason": "Đi thuyền ngắm cảnh non nước hữu tình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "18:00",
+      "place_id": "VNT-CURATED-B5A43EFB",
+      "place_name": "Hang Múa",
+      "estimated_cost": 300000,
+      "reason": "Leo núi ngắm toàn cảnh Tam Cốc từ trên cao."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên kỳ vĩ và tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-238",
+      "place_name": "Vườn Quốc gia Cúc Phương",
+      "estimated_cost": 120000,
+      "reason": "Khám phá hệ sinh thái rừng nguyên sinh đa dạng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-128",
+      "place_name": "Động Thiên Hà",
+      "estimated_cost": 400000,
+      "reason": "Trải nghiệm khám phá hang động kỳ ảo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 200000,
+      "reason": "Đi thuyền ngắm nhìn hệ sinh thái đất ngập nước."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Chùa chiền và suối khoáng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-CURATED-AF19A26F",
+      "place_name": "Chùa Bái Đính",
+      "estimated_cost": 0,
+      "reason": "Tham quan quần thể chùa lớn nhất Đông Nam Á."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-CURATED-FC9FE5BE",
+      "place_name": "Chùa Bái Đính cổ",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về ngôi chùa cổ nghìn năm tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-172",
+      "place_name": "Suối nước nóng Kênh Gà",
+      "estimated_cost": 700000,
+      "reason": "Thư giãn tại suối nước nóng tự nhiên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2460000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

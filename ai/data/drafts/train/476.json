@@ -1,0 +1,121 @@
+{
+ "scenario_id": 476,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.5,
+ "itinerary": {
+  "title": "Lịch trình khám phá Đà Nẵng 3 ngày cho gia đình",
+  "summary": "Khám phá biển, thiên nhiên và văn hóa Đà Nẵng trong 3 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá biển xanh và thiên nhiên Cù Lao Chàm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-110",
+      "place_name": "Cù lao Chàm",
+      "estimated_cost": 280000,
+      "reason": "Trải nghiệm biển đảo và thiên nhiên hoang sơ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 0,
+      "reason": "Dạo chơi và khám phá phố cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức không khí phố cổ lung linh về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm văn hóa và thiên nhiên Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 320000,
+      "reason": "Tìm hiểu kiến trúc và văn hóa cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 120000,
+      "reason": "Khám phá hệ sinh thái sông nước, chèo thuyền thúng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian phố cổ lung linh về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Ngắm cảnh thiên nhiên hùng vĩ trên Đèo Hải Vân",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-494",
+      "place_name": "Đèo Hải Vân",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-410",
+      "place_name": "Cung Thể thao Tiên Sơn",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và khám phá kiến trúc độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không khí biển cả và ẩm thực địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 720000,
+  "notes": []
+ },
+ "errors": [
+  "VNT-DEST-85: visited 3 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

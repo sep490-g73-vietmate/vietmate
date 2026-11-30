@@ -1,175 +1,119 @@
 {
  "scenario_id": 74,
  "model": "google/gemini-2.5-flash-lite",
- "seconds": 8.4,
+ "seconds": 6.2,
  "itinerary": {
-  "title": "Hành trình tâm linh và nghỉ dưỡng 3 ngày tại Hà Nội",
-  "summary": "Lịch trình 3 ngày khám phá Hà Nội (Huyện Chương Mỹ, Quận Hoàn Kiếm, Thị xã Sơn Tây) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, chùa chiền, tâm linh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "title": "Hà Nội: Tâm linh, Yên tĩnh và Văn hóa",
+  "summary": "Khám phá Hà Nội 3 ngày với các điểm tâm linh, văn hóa và thiên nhiên.",
   "days": [
    {
     "day": 1,
-    "theme": "Hành trình tham quan Làng mây tre đan Phú Vinh – Đền Ngọc Sơn",
+    "theme": "Tâm linh và Văn hóa Hoàn Kiếm",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:00",
-      "place_id": "VNT-DEST-554",
-      "place_name": "Làng mây tre đan Phú Vinh",
-      "estimated_cost": 100000,
-      "reason": "Tham quan làng nghề truyền thống, chiêm ngưỡng các sản phẩm mây tre đan tinh xảo. Ước tính chi phí di chuyển và mua sắm nhỏ (nếu có)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:30",
-      "place_id": "VNT-REST-163",
-      "place_name": "Nhà hàng Al Fresco's",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức ẩm thực phương Tây với không gian thoải mái. Ước tính chi phí cho 4 người."
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-21",
+      "place_name": "Chùa Quán Sứ",
+      "estimated_cost": 0,
+      "reason": "Chùa cổ linh thiêng, không gian yên tĩnh."
      },
      {
       "session": "AFTERNOON",
       "start_time": "13:00",
-      "end_time": "14:15",
-      "place_id": "VNT-DEST-21",
-      "place_name": "Chùa Quán Sứ",
-      "estimated_cost": 0,
-      "reason": "Tham quan trụ sở Trung ương Giáo hội Phật giáo Việt Nam, tìm hiểu về văn hóa Phật giáo. Miễn phí vé vào cửa."
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 200000,
+      "reason": "Di tích lịch sử, văn hóa tâm linh."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:35",
-      "end_time": "15:50",
-      "place_id": "VNT-DEST-26",
-      "place_name": "Đền Ngọc Sơn",
-      "estimated_cost": 20000,
-      "reason": "Tham quan ngôi đền trên đảo Ngọc Hồ Gươm, tìm hiểu về kiến trúc và lịch sử. Giá vé 10.000 VNĐ/người x 4 người = 40.000 VNĐ. Giảm còn 20.000 VNĐ do đi nhóm (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1636",
-      "place_name": "BêTô Bistro&Tealounge",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hoàn Kiếm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu lịch sử, văn hóa Việt Nam."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hành trình tham quan Khu du lịch Đồng Mô – Điểm du lịch Bảo tàng Lịch sử quốc gia",
+    "theme": "Huyền thoại Ba Vì và Sơn Tây",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:00",
-      "place_id": "VNT-DEST-365",
-      "place_name": "Khu du lịch Đồng Mô",
-      "estimated_cost": 200000,
-      "reason": "Nghỉ ngơi, thư giãn trong không gian thiên nhiên thoáng đãng tại Đồng Mô. Ước tính chi phí di chuyển và vé vào cổng (nếu có)."
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 0,
+      "reason": "Thiên nhiên trong lành, không khí mát mẻ."
      },
      {
-      "session": "MORNING",
-      "start_time": "09:20",
-      "end_time": "10:35",
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-286",
+      "place_name": "Làng Văn hóa - Du lịch các dân tộc Việt Nam",
+      "estimated_cost": 120000,
+      "reason": "Khám phá văn hóa đa dạng các dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
       "place_id": "VNT-DEST-553",
       "place_name": "Thành cổ Sơn Tây",
       "estimated_cost": 0,
-      "reason": "Tham quan di tích lịch sử Thành cổ Sơn Tây, tìm hiểu về kiến trúc quân sự cổ. Miễn phí vé vào cửa."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "12:05",
-      "end_time": "13:05",
-      "place_id": "VNT-REST-1625",
-      "place_name": "La Terrasse",
-      "estimated_cost": 500000,
-      "reason": "bữa trưa chia tay với không gian châu Âu lãng mạn. Ước tính chi phí cho 4 người."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-570",
-      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
-      "estimated_cost": 120000,
-      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Điểm du lịch Bảo tàng Lịch sử quốc gia, thuận tiện trên lộ trình trong ngày (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1448",
-      "place_name": "Nhà hàng vườn phố ESTAURANT",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hoàn Kiếm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+      "reason": "Di tích lịch sử, kiến trúc cổ."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Hành trình tham quan Chùa Trăm Gian – Nhà hát lớn Hà Nội",
+    "theme": "Nét đẹp Chương Mỹ",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:00",
-      "place_id": "VNT-DEST-142",
-      "place_name": "Chùa Trăm Gian",
-      "estimated_cost": 0,
-      "reason": "Tham quan ngôi chùa cổ với 104 gian, chiêm ngưỡng nghệ thuật kiến trúc. Miễn phí vé vào cửa."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:20",
-      "end_time": "10:35",
+      "start_time": "08:30",
+      "end_time": "11:30",
       "place_id": "VNT-DEST-421",
       "place_name": "Chùa Trầm",
       "estimated_cost": 0,
-      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Trầm, điểm dừng chân thư thái cho nhóm bạn."
+      "reason": "Chùa cổ, không gian thanh tịnh."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:35",
-      "end_time": "12:35",
-      "place_id": "VNT-REST-1426",
-      "place_name": "Jaspas",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hoàn Kiếm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-142",
+      "place_name": "Chùa Trăm Gian",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc độc đáo, tâm linh."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:00",
-      "place_id": "VNT-DEST-170",
-      "place_name": "Nhà hát lớn Hà Nội",
-      "estimated_cost": 120000,
-      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nhà hát lớn Hà Nội, phù hợp với hành trình của nhóm bạn (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:30",
-      "place_id": "VNT-REST-1384",
-      "place_name": "Nhà hàng Phủi Quán",
-      "estimated_cost": 500000,
-      "reason": "Thưởng thức ẩm thực Việt Nam với không gian ấm cúng. Ước tính chi phí cho 4 người."
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-554",
+      "place_name": "Làng mây tre đan Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề truyền thống."
      }
     ]
    }
   ],
-  "total_estimated_cost": 3560000,
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 480000,
+  "notes": []
  },
  "errors": [],
- "rounds": 1,
+ "rounds": 2,
  "review": {
   "status": "APPROVED",
-  "reviewer": "Tung",
-  "comment": "Clean draft verified"
+  "reviewer": "auto",
+  "comment": null
  }
 }

@@ -54,11 +54,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:15",
       "place_id": "VNT-DEST-498",
       "place_name": "Công viên Vinpearl Safari Phú Quốc",
-      "estimated_cost": 50000,
+      "estimated_cost": 850000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Công viên Vinpearl Safari Phú Quốc (ước tính)."
      },
      {
@@ -96,11 +96,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:15",
       "place_id": "VNT-DEST-694",
       "place_name": "Hòn Thơm",
-      "estimated_cost": 0,
+      "estimated_cost": 850000,
       "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Thơm."
      },
      {
@@ -133,7 +133,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 1520000,
+  "total_estimated_cost": 3170000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

@@ -1,0 +1,155 @@
+{
+ "scenario_id": 478,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.7,
+ "itinerary": {
+  "title": "Hà Nội: Hành Trình Tâm Linh 3 Ngày",
+  "summary": "Khám phá các điểm tâm linh và di tích lịch sử tại Hà Nội trong 3 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di Sản Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan quảng trường lịch sử quan trọng của Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-54",
+      "place_name": "Chùa Một Cột",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo của ngôi chùa biểu tượng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-467",
+      "place_name": "Hậu Lâu",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc cung điện cổ trong khu di tích."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-61",
+      "place_name": "Hồ Trúc Bạch",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ yên bình vào buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trung Tâm Văn Hóa và Lịch Sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu lịch sử Việt Nam qua các hiện vật quý giá."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "estimated_cost": 240000,
+      "reason": "Tham quan kiến trúc và tìm hiểu về nghệ thuật biểu diễn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-21",
+      "place_name": "Chùa Quán Sứ",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm ngôi chùa cổ kính, trung tâm Phật giáo Hà Nội."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 100000,
+      "reason": "Tham quan đền thờ trên đảo Ngọc, biểu tượng của Thăng Long."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di Sản Chương Mỹ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-142",
+      "place_name": "Chùa Trăm Gian",
+      "estimated_cost": 0,
+      "reason": "Khám phá ngôi chùa cổ với kiến trúc độc đáo, nhiều giá trị."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-421",
+      "place_name": "Chùa Trầm",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm ngôi chùa có lịch sử lâu đời, cảnh quan thanh tịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-554",
+      "place_name": "Làng mây tre đan Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề thủ công truyền thống và mua sắm quà lưu niệm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-317",
+      "place_name": "Đình Tây Đằng",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc cổ và tìm hiểu văn hóa địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 420000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

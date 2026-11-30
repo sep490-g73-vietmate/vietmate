@@ -1,0 +1,71 @@
+{
+ "scenario_id": 418,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.0,
+ "itinerary": {
+  "title": "Tour Chùa Chiền và Thiên Nhiên Đà Nẵng",
+  "summary": "Khám phá nét đẹp tâm linh và thiên nhiên Đà Nẵng trong 1 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Chùa chiền và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-414",
+      "place_name": "Mộ Ông Ích Khiêm",
+      "estimated_cost": 0,
+      "reason": "Viếng mộ, tìm hiểu lịch sử tâm linh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-497",
+      "place_name": "Đình Bồ Bản",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ, không khí thanh tịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-957",
+      "place_name": "Khu du lịch Sinh thái Lái Thiêu",
+      "estimated_cost": 0,
+      "reason": "Thư giãn giữa thiên nhiên xanh mát."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-225",
+      "place_name": "Chùa Tam Thai",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh chùa, không gian yên bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-404",
+      "place_name": "Bà Nà - Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hoàng hôn và không khí se lạnh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

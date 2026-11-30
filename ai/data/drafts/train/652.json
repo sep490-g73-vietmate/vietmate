@@ -1,0 +1,104 @@
+{
+ "scenario_id": 652,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.6,
+ "itinerary": {
+  "title": "Tour Ninh Bình 3 ngày cho gia đình",
+  "summary": "Khám phá Ninh Bình 3 ngày với thiên nhiên, lịch sử và vui chơi cho trẻ.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên kỳ vĩ và lịch sử cố đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-86F4EC06",
+      "place_name": "Khu di tích lịch sử Cố đô Hoa Lư (Đền Vua Đinh – Vua Lê)",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu lịch sử Việt Nam"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 1000000,
+      "reason": "Ngắm cảnh sông nước, núi non"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-CURATED-B5A43EFB",
+      "place_name": "Hang Múa",
+      "estimated_cost": 600000,
+      "reason": "Ngắm hoàng hôn từ đỉnh núi"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá hệ sinh thái và động vật hoang dã",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 400000,
+      "reason": "Trải nghiệm đi thuyền ngắm cảnh"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-448",
+      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
+      "estimated_cost": 600000,
+      "reason": "Tham quan vườn chim, hang động"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên kỳ ảo và vui chơi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 400000,
+      "reason": "Chiêm ngưỡng hồ nước xanh và núi đá"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-128",
+      "place_name": "Động Thiên Hà",
+      "estimated_cost": 800000,
+      "reason": "Khám phá vẻ đẹp hang động"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3680000,
+  "notes": []
+ },
+ "errors": [
+  "total_estimated_cost 3680000 != sum of activities 3880000",
+  "over budget: 3880000 > 2700000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

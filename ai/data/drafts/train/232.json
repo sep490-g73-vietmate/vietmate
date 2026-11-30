@@ -1,0 +1,80 @@
+{
+ "scenario_id": 232,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Hà Nội 1 ngày",
+  "summary": "Khám phá các di tích lịch sử, văn hóa và bảo tàng nổi tiếng tại Hà Nội.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản văn hóa và lịch sử Hà Nội",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan quảng trường lịch sử, chụp ảnh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp của Bác."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:00",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 160000,
+      "reason": "Khám phá lịch sử quân sự Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 160000,
+      "reason": "Chiêm ngưỡng nghệ thuật tạo hình Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-54",
+      "place_name": "Chùa Một Cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa độc đáo, biểu tượng Hà Nội."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-61",
+      "place_name": "Hồ Trúc Bạch",
+      "estimated_cost": 0,
+      "reason": "Dạo chơi, ngắm cảnh hồ thơ mộng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 320000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

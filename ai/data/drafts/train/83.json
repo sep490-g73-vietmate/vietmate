@@ -67,7 +67,7 @@
       "end_time": "09:00",
       "place_id": "VNT-DEST-1021",
       "place_name": "Làng Cù Lần",
-      "estimated_cost": 120000,
+      "estimated_cost": 400000,
       "reason": "Tham quan, chụp ảnh tại ngôi làng nhỏ xinh đẹp dưới chân núi Langbiang. Chi phí vé vào cổng (60.000 VND/người) (ước tính)."
      },
      {
@@ -76,7 +76,7 @@
       "end_time": "10:40",
       "place_id": "VNT-DEST-193",
       "place_name": "Núi Lang Bian",
-      "estimated_cost": 60000,
+      "estimated_cost": 100000,
       "reason": "Leo núi, trekking và chụp ảnh tại đỉnh núi Lang Biang hùng vĩ. Chi phí vé vào cổng (30.000 VND/người) (ước tính)."
      },
      {
@@ -94,7 +94,7 @@
       "end_time": "16:15",
       "place_id": "VNT-DEST-289",
       "place_name": "Khu du lịch sinh thái Núi Voi",
-      "estimated_cost": 100000,
+      "estimated_cost": 380000,
       "reason": "Trekking và khám phá cảnh quan hoang dã của Núi Voi. (ước tính chi phí vào cổng/phí tham quan)"
      },
      {
@@ -114,11 +114,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:15",
       "place_id": "VNT-DEST-1023",
       "place_name": "Thác Prenn",
-      "estimated_cost": 80000,
+      "estimated_cost": 440000,
       "reason": "Chụp ảnh tại thác Prenn hùng vĩ. Chi phí vé vào cổng (40.000 VND/người) (ước tính)."
      },
      {
@@ -145,7 +145,7 @@
       "end_time": "16:10",
       "place_id": "VNT-DEST-36",
       "place_name": "Vườn hoa Đà Lạt",
-      "estimated_cost": 120000,
+      "estimated_cost": 200000,
       "reason": "Chụp ảnh với hàng ngàn loài hoa khoe sắc. Chi phí vé vào cổng (60.000 VND/người) (ước tính)."
      },
      {
@@ -160,7 +160,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 1770000,
+  "total_estimated_cost": 2810000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

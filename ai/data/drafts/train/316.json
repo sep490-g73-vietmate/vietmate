@@ -1,0 +1,119 @@
+{
+ "scenario_id": 316,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.5,
+ "itinerary": {
+  "title": "Hành trình khám phá thiên nhiên Huế 3 ngày",
+  "summary": "Thưởng ngoạn vẻ đẹp thiên nhiên và văn hóa Huế.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp sông nước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm vẻ đẹp thơ mộng của dòng sông."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-961",
+      "place_name": "Hồ Tịnh Tâm",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian yên bình và cảnh quan hồ nước."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-28",
+      "place_name": "Chợ Đông Ba",
+      "estimated_cost": 0,
+      "reason": "Khám phá ẩm thực và văn hóa địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục non cao và ngắm cảnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-648",
+      "place_name": "Núi Bạch Mã",
+      "estimated_cost": 0,
+      "reason": "Khám phá hệ sinh thái đa dạng trên núi Bạch Mã."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-587",
+      "place_name": "Thác Nhị Hồ",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp hùng vĩ của thác nước."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-960",
+      "place_name": "Đồi Vọng Cảnh",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn lãng mạn trên sông Hương."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thư giãn và trải nghiệm văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-588",
+      "place_name": "Hồ Truồi",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành và cảnh quan hồ nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-162",
+      "place_name": "Lăng Tự Ðức (Khiêm Lăng)",
+      "estimated_cost": 600000,
+      "reason": "Tìm hiểu kiến trúc lăng tẩm cổ kính, thanh bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian nhà vườn Huế."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 600000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

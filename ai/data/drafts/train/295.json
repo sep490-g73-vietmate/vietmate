@@ -1,0 +1,110 @@
+{
+ "scenario_id": 295,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.8,
+ "itinerary": {
+  "title": "Hành trình khám phá Lâm Đồng 3 ngày 2 đêm",
+  "summary": "Khám phá vẻ đẹp thiên nhiên, văn hóa và thử thách trekking tại Lâm Đồng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Đà Lạt mộng mơ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1020",
+      "place_name": "Đường hầm điêu khắc",
+      "estimated_cost": 480000,
+      "reason": "Nơi lưu giữ các tác phẩm điêu khắc độc đáo, thích hợp chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-77",
+      "place_name": "Hồ Tuyền Lâm",
+      "estimated_cost": 0,
+      "reason": "Hồ nước ngọt lớn, cảnh quan thơ mộng, lý tưởng cho hoạt động gia đình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Ngôi chùa cổ kính với kiến trúc độc đáo, đẹp vào buổi chiều."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục đỉnh Lang Bian và khám phá Làng Cù Lần",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-193",
+      "place_name": "Núi Lang Bian",
+      "estimated_cost": 200000,
+      "reason": "Thử thách leo núi, ngắm toàn cảnh Đà Lạt từ trên cao."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1021",
+      "place_name": "Làng Cù Lần",
+      "estimated_cost": 800000,
+      "reason": "Trải nghiệm văn hóa bản địa, không gian yên bình, chụp ảnh đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-46",
+      "place_name": "Chùa Linh Phong (Chùa sư nữ)",
+      "estimated_cost": 0,
+      "reason": "Ngôi chùa yên tĩnh, thích hợp tham quan vào buổi chiều muộn."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm thiên nhiên và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-289",
+      "place_name": "Khu du lịch sinh thái Núi Voi",
+      "estimated_cost": 760000,
+      "reason": "Khám phá thiên nhiên, đi bộ, chụp ảnh trong khu sinh thái."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-30",
+      "place_name": "Chùa Linh Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ, tìm hiểu văn hóa địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2240000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

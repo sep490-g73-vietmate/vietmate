@@ -1,0 +1,123 @@
+{
+ "scenario_id": 248,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.9,
+ "itinerary": {
+  "title": "Khám Phá Lịch Sử và Thiên Nhiên Lâm Đồng",
+  "summary": "Hành trình 3 ngày khám phá lịch sử và thiên nhiên Lâm Đồng với chi phí hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Đà Lạt và các di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 200000,
+      "reason": "Ngắm nhìn các loài hoa rực rỡ, tìm hiểu về nông nghiệp địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1067",
+      "place_name": "Di tích lịch sử Ngục Đắk Mil",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử đấu tranh cách mạng tại địa phương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-289",
+      "place_name": "Khu du lịch sinh thái Núi Voi",
+      "estimated_cost": 380000,
+      "reason": "Thư giãn và ngắm cảnh hoàng hôn tại khu du lịch sinh thái."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên hùng vĩ và di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-98",
+      "place_name": "Thác Đatanla",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp hùng vĩ của thác nước và cảnh quan thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1065",
+      "place_name": "Di tích Đồi 722",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích lịch sử quan trọng, tìm hiểu về chiến tranh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 440000,
+      "reason": "Trải nghiệm vẻ đẹp lung linh của thác Prenn về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di sản văn hóa và cảnh quan độc đáo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-929",
+      "place_name": "Khu di tích Trường Dục Thanh",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử gắn liền với Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-928",
+      "place_name": "Tháp nước Phan Thiết",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về kiến trúc và lịch sử của tháp nước biểu tượng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-926",
+      "place_name": "Đồi cát bay Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn tuyệt đẹp trên đồi cát và trải nghiệm trượt cát."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1020000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-289: 18:00-19:00 outside opening hours 08:00-17:00",
+  "day 1: moves between too many areas (Thành phố Đà Lạt -> Huyện Đắk Mil -> Thành phố Đà Lạt), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2 VNT-DEST-1023: 18:00-19:00 outside opening hours 09:00-17:00"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

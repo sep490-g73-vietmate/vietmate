@@ -1,0 +1,139 @@
+{
+ "scenario_id": 349,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 8.1,
+ "itinerary": {
+  "title": "Lịch trình 3 ngày nghỉ dưỡng yên tĩnh tại Đà Nẵng",
+  "summary": "Thư giãn cùng gia đình tại Đà Nẵng với các điểm đến yên bình và cảnh quan thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Hội An cổ kính và làng nghề",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-83",
+      "place_name": "Làng rau Trà Quế",
+      "estimated_cost": 140000,
+      "reason": "Trải nghiệm không gian xanh mát, yên bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 320000,
+      "reason": "Tìm hiểu kiến trúc và văn hóa lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-24",
+      "place_name": "Hội quán Quảng Đông",
+      "estimated_cost": 320000,
+      "reason": "Khám phá nét đẹp văn hóa và lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-290",
+      "place_name": "Du lịch sinh thái Thuận Tình",
+      "estimated_cost": 0,
+      "reason": "Thư giãn trong không gian miệt vườn yên tĩnh."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm thiên nhiên và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-957",
+      "place_name": "Khu du lịch Sinh thái Lái Thiêu",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành, gần gũi thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-404",
+      "place_name": "Bà Nà - Núi Chúa",
+      "estimated_cost": 3800000,
+      "reason": "Ngắm cảnh quan hùng vĩ, không khí mát mẻ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-446",
+      "place_name": "Cẩm Nam - Khu du lịch miệt vườn",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức trái cây và không gian miệt vườn."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Tìm hiểu lịch sử và nghệ thuật đá",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-422",
+      "place_name": "Thành Điện Hải",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử quan trọng của thành phố."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-491",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp của Bác."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-101",
+      "place_name": "Làng đá mỹ nghệ Non Nước",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn và mua sắm các sản phẩm điêu khắc tinh xảo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không khí nhộn nhịp của làng chài."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4600000,
+  "notes": []
+ },
+ "errors": [
+  "day 3: moves between too many areas (Quận Hải Châu -> Quận Ngũ Hành Sơn -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

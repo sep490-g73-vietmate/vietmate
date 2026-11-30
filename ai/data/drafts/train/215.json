@@ -1,0 +1,115 @@
+{
+ "scenario_id": 215,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.1,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Di sản văn hóa và Biển xanh",
+  "summary": "Hành trình 2 ngày khám phá văn hóa Chăm và vẻ đẹp biển đảo Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản văn hóa Chăm và Vẻ đẹp Vịnh Vĩnh Hy",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:30",
+      "place_id": "VNT-DEST-889",
+      "place_name": "Làng nghề gốm Bàu Trúc",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa gốm Chăm độc đáo."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:45",
+      "end_time": "11:15",
+      "place_id": "VNT-DEST-890",
+      "place_name": "Làng dệt thổ cẩm Chăm Mỹ Nghiệp",
+      "estimated_cost": 0,
+      "reason": "Khám phá nghệ thuật dệt thổ cẩm truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ Chăm Pa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-640",
+      "place_name": "Vịnh Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh vịnh biển tuyệt đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 0,
+      "reason": "Thư giãn ngắm hoàng hôn trên biển."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Biển xanh và Đồng cừu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-618",
+      "place_name": "Biển Đại Lãnh",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành của biển."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-324",
+      "place_name": "Bán đảo Đầm Môn",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp hoang sơ của vịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 0,
+      "reason": "Chụp ảnh với đàn cừu dễ thương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-411",
+      "place_name": "Làng du lịch Cà Ná",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh biển."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Huyện Vạn Ninh -> Huyện Ninh Hải -> Huyện Ninh Phước), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

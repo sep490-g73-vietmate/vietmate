@@ -1,0 +1,110 @@
+{
+ "scenario_id": 422,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.2,
+ "itinerary": {
+  "title": "Lâm Đồng 3 ngày thong thả",
+  "summary": "Thư giãn tại Đà Lạt với cảnh quan thiên nhiên và kiến trúc độc đáo.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá kiến trúc và thiên nhiên Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-444",
+      "place_name": "Nhà thờ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc cổ kính, yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 200000,
+      "reason": "Thư giãn giữa muôn vàn loài hoa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm văn hóa địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và sự thanh bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 440000,
+      "reason": "Chiêm ngưỡng vẻ đẹp hùng vĩ của thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-77",
+      "place_name": "Hồ Tuyền Lâm",
+      "estimated_cost": 0,
+      "reason": "Hồ nước trong xanh, không khí mát lành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-231",
+      "place_name": "Hồ Than Thở",
+      "estimated_cost": 300000,
+      "reason": "Ngắm hoàng hôn lãng mạn, yên bình."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Nghỉ dưỡng và khám phá",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-AREA-9",
+      "place_name": "Khu du lịch Thung lũng Vàng",
+      "estimated_cost": 140000,
+      "reason": "Thư giãn, hòa mình vào thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-289",
+      "place_name": "Khu du lịch sinh thái Núi Voi",
+      "estimated_cost": 380000,
+      "reason": "Tận hưởng không gian xanh, yên tĩnh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1460000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

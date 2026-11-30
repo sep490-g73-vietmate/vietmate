@@ -1,0 +1,95 @@
+{
+ "scenario_id": 281,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.5,
+ "itinerary": {
+  "title": "Hành trình tâm linh và thiên nhiên Khánh Hòa",
+  "summary": "Khám phá chùa chiền, tâm linh và cảnh quan thiên nhiên tươi đẹp tại Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản Chăm và vẻ đẹp tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:30",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Di sản văn hóa Chăm cổ kính, mang đậm nét tâm linh."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Ngôi chùa cổ kính, không gian thanh tịnh, tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc Chăm độc đáo, tìm hiểu văn hóa và tín ngưỡng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc Gothic độc đáo, không gian yên bình."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm thiên nhiên và núi non",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-AREA-10",
+      "place_name": "Vườn quốc gia Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Leo núi, trekking, khám phá hệ sinh thái đa dạng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn đàn cừu đáng yêu, chụp ảnh kỷ niệm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn trên biển, thư giãn."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}
