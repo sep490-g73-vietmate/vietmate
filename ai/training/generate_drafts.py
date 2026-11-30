@@ -7,7 +7,12 @@ ones already there, so a run stopped by the daily free-tier quota can be resumed
 A draft that breaks a rule is sent back once with the errors (repair round). Drafts are only proposals:
 members review them (review.py) before they go into train_data.jsonl.
 """
-import argparse, json, os, sys, time
+import argparse
+import json
+import os
+import sys
+import time
+
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
@@ -39,7 +44,8 @@ def main():
 
 def run(args, gemini, by_id, out):
     done = 0
-    lines = list(open(os.path.join(HERE, "data", f"scenarios_{args.split}.jsonl"), encoding="utf-8"))
+    with open(os.path.join(HERE, "data", f"scenarios_{args.split}.jsonl"), encoding="utf-8") as sf:
+        lines = list(sf)
     total_target = args.limit if args.limit else len(lines)
     provider = f"OpenRouter ({gemini.or_model})" if getattr(gemini, "or_key", None) else f"Gemini ({args.model})"
     print(f"Starting draft generation via {provider}, target={total_target} new drafts...", flush=True)
@@ -50,7 +56,12 @@ def run(args, gemini, by_id, out):
         path = os.path.join(out, f"{sc['id']}.json")
         if os.path.exists(path):
             continue
-        cands = [by_id[i] for i in sc["candidate_ids"]]
+        cands = [
+            by_id[i]
+            for i in sc["candidate_ids"]
+            if i in by_id
+            and by_id[i].get("place_type") not in ("RESTAURANT", "FOOD", "HOTEL", "LODGING", "CAFE")
+        ]
         prompt = user_prompt(sc, cands)
         t = time.time()
         print(f"[{done + 1}/{total_target}] Generating #{sc['id']} ({sc['province']}, {sc['days']}d)...", end=" ", flush=True)
@@ -67,7 +78,8 @@ def run(args, gemini, by_id, out):
         draft = {"scenario_id": sc["id"], "model": getattr(gemini, "or_model", None) or args.model, "seconds": round(time.time() - t, 1),
                  "itinerary": itinerary, "errors": errors, "rounds": len(rounds),
                  "review": {"status": status, "reviewer": "auto" if not errors else None, "comment": None}}
-        json.dump(draft, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        with open(path, "w", encoding="utf-8") as out_f:
+            json.dump(draft, out_f, ensure_ascii=False, indent=1)
         done += 1
         print(f"{'OK' if not errors else f'{len(errors)} errors'}"
               f" after {len(rounds)} round(s), {draft['seconds']}s", flush=True)

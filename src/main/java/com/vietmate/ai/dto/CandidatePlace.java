@@ -86,6 +86,9 @@ public record CandidatePlace(
         if (openHours != null && !openHours.isBlank()) {
             map.put("open_hours", openHours.trim());
         }
+        if (com.vietmate.ai.service.SightTiming.eveningOk(placeTypeCode, name, openHours)) {
+            map.put("evening_ok", true);
+        }
         if (ticketPrice != null && ticketPrice.signum() > 0) {
             map.put("ticket_price_vnd", ticketPrice.longValue());
         }

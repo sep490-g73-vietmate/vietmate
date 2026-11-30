@@ -2392,13 +2392,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
         List<CandidatePlace> candidates = new ArrayList<>(PlanQualityGuard.cleanCandidates(
                 withCoordinates(constraints.filterCandidates(raw), dest), dest, leg.days()));
-        if (leg.nights() > 0) {
-            appendLodgingCandidateIfNeeded(candidates, dest, leg.firstDay());
-        }
+        // v3 sights-only: meals & lodging are always inserted by FixedSlotScheduleHelper, so send only
+        // sightseeing stops to the AI model to cut input/output tokens and eliminate wasted meal/hotel generation.
+        List<CandidatePlace> sightCandidates = candidates.stream()
+                .filter(c -> !c.isRestaurant() && !c.isLodging())
+                .toList();
+        List<CandidatePlace> aiPromptCandidates = sightCandidates.isEmpty() ? candidates : sightCandidates;
         AiItineraryPlan plan;
         boolean realAi = true;
         try {
-            plan = aiModelClient.generateItinerary(requestText, dest, leg.days(), budgetVnd, pace, candidates);
+            plan = aiModelClient.generateItinerary(requestText, dest, leg.days(), budgetVnd, pace, aiPromptCandidates);
         } catch (AiServiceException e) {
             realAi = false;
             log.warn("AI model timed out, unavailable, or quota exceeded for '{}' ({} days), "
