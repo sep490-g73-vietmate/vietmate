@@ -26,6 +26,7 @@ import com.vietmate.ai.service.FixedSlotScheduleHelper;
 import com.vietmate.ai.service.SightTiming;
 import com.vietmate.ai.service.PlanQualityGuard;
 import com.vietmate.ai.service.PlaceCandidateService;
+import com.vietmate.ai.service.AiInputSafetyGuard;
 import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.ai.service.TripLegs;
 import com.vietmate.ai.service.PlanQualityGuard;
@@ -165,6 +166,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     @Override
     @Transactional
     public Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt) {
+        AiInputSafetyGuard.validateItineraryInputs(form, extraPrompt);
         // DR-08 (Bắc 18/11): the number of days is required; travel dates are optional and fixed when the trip is
         // published (UC046), so an AI draft without a start date keeps Ngày 1, Ngày 2… without dates.
         LocalDate start = form.getStartDate();
@@ -347,6 +349,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     @Override
     @Transactional
     public RegeneratePreview previewRegenerate(Long tripId, Long userId, RegenerateForm form) {
+        AiInputSafetyGuard.validateRegenerateInputs(form);
         Trip trip = editableTrip(tripId, userId);
         int dayNumber = form.getDayNumber();
         RegenerateScope scope = form.scopeEnum();

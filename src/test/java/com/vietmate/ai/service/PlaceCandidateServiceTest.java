@@ -199,4 +199,59 @@ class PlaceCandidateServiceTest {
         boolean hasMyDuc = picked.stream().anyMatch(c -> c.name().contains("Hương Sơn"));
         assertThat(hasBaVi && hasMyDuc).isFalse();
     }
+
+    @Test
+    void hueAddressesEndingWithDistrictsLikeHuongThuyAreAccepted() {
+        when(placeSearchClient.search(any())).thenReturn(List.of(
+                new PlaceSummary("geo_hue_1", "Thiên Nhân",
+                        "46 Điện Biên Phủ, Phường Thuận Hoá, Hương Thuỷ",
+                        new LatLng(16.453, 107.584), 4.7, 120, "Nhà hàng", true, "OPERATIONAL"),
+                new PlaceSummary("geo_hue_2", "Bún Bò Bà Tuyết",
+                        "Phường Phú Xuân, Hương Trà",
+                        new LatLng(16.469, 107.578), 4.6, 85, "Nhà hàng", true, "OPERATIONAL")
+        ));
+        when(embeddingService.search(anyString(), anyString(), anyInt())).thenReturn(List.of());
+
+        List<CandidatePlace> mealOptions = service.findNearbyMealOptions(
+                "Huế", new LatLng(16.460, 107.580), "LUNCH", Set.of(), 5);
+
+        assertThat(mealOptions).extracting(CandidatePlace::name)
+                .contains("Thiên Nhân", "Bún Bò Bà Tuyết");
+    }
+
+    @Test
+    void retrieveCandidatesExcludesPermanentlyAndTemporarilyClosedPlaces() {
+        List<PlaceSearchResult> dnHits = List.of(
+                new PlaceSearchResult(1L, 0.95, "Công viên Châu Á", "Đà Nẵng", "PARK",
+                        "01 Phan Đăng Lưu, Hòa Cường, Quận Hải Châu, Thành phố Đà Nẵng", "Công viên giải trí",
+                        BigDecimal.ZERO, new BigDecimal("4.5")),
+                new PlaceSearchResult(2L, 0.94, "Bảo tàng Điêu khắc Chăm", "Đà Nẵng", "MUSEUM",
+                        "Số 2 Đường 2 Tháng 9, Quận Hải Châu, Thành phố Đà Nẵng", "Bảo tàng",
+                        new BigDecimal("60000"), new BigDecimal("4.6")),
+                new PlaceSearchResult(3L, 0.93, "Điểm đang tạm dừng", "Đà Nẵng", "ATTRACTION",
+                        "Quận Sơn Trà, Thành phố Đà Nẵng", "Khu tham quan",
+                        BigDecimal.ZERO, new BigDecimal("4.2"))
+        );
+        when(embeddingService.search(anyString(), anyString(), anyInt())).thenReturn(dnHits);
+        when(jdbc.queryForList(contains("SELECT id, google_place_id"), any(Object[].class))).thenReturn(List.of(
+                Map.of("id", 1L, "google_place_id", "VNT-DEST-955", "opening_hours", "15:00-22:00",
+                        "latitude", 16.040, "longitude", 108.226, "business_status", "CLOSED_TEMPORARILY"),
+                Map.of("id", 2L, "google_place_id", "dn_cham", "opening_hours", "07:00-17:00",
+                        "latitude", 16.060, "longitude", 108.223, "business_status", "OPERATIONAL"),
+                Map.of("id", 3L, "google_place_id", "dn_closed_txt", "opening_hours", "Đóng cửa tạm thời",
+                        "latitude", 16.080, "longitude", 108.240, "business_status", "OPERATIONAL")
+        ));
+        when(jdbc.queryForList(contains("WHERE business_status IN"))).thenReturn(List.of(
+                Map.of("google_place_id", "VNT-DEST-955")
+        ));
+
+        List<CandidatePlace> picked = service.retrieveCandidates("Đà Nẵng", "", Set.of(), 10, 1L);
+
+        assertThat(picked).extracting(CandidatePlace::name)
+                .contains("Bảo tàng Điêu khắc Chăm")
+                .doesNotContain("Công viên Châu Á", "Điểm đang tạm dừng");
+        assertThat(PlaceCandidateService.isClosedStatus("CLOSED_PERMANENTLY")).isTrue();
+        assertThat(PlaceCandidateService.isClosedStatus("CLOSED_TEMPORARILY")).isTrue();
+        assertThat(PlaceCandidateService.isClosedStatus("OPERATIONAL")).isFalse();
+    }
 }

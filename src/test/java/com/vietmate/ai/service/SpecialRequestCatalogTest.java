@@ -30,14 +30,16 @@ class SpecialRequestCatalogTest {
     }
 
     @Test
-    void validateAndNormalizeBlocksMutuallyExclusiveBudgetAndWheelchairMotorbike() {
+    void validateAndNormalizeBlocksMutuallyExclusiveBudgetAndRejectsRemovedCodes() {
         assertThatThrownBy(() -> SpecialRequestCatalog.validateAndNormalize(List.of("budget_saving", "budget_luxury")))
                 .isInstanceOf(AiRuleException.class)
                 .hasMessageContaining("mâu thuẫn");
 
-        assertThatThrownBy(() -> SpecialRequestCatalog.validateAndNormalize(List.of("wheelchair", "motorbike")))
-                .isInstanceOf(AiRuleException.class)
-                .hasMessageContaining("mâu thuẫn");
+        // Unsupported codes removed from catalog must be rejected
+        for (String removed : List.of("pets", "halal", "allergy_peanut", "no_spicy", "public_transit", "motorbike", "car", "taxi_ridehail", "budget_medium", "food_lover")) {
+            assertThat(SpecialRequestCatalog.isValidCode(removed)).isFalse();
+        }
+        assertThat(SpecialRequestCatalog.groupedOptions()).allSatisfy(g -> assertThat(g.options()).isNotEmpty());
 
         // Soft warning (elderly + nightlife) is allowed with warning message
         List<String> soft = SpecialRequestCatalog.validateAndNormalize(List.of("elderly", "nightlife"));

@@ -132,7 +132,7 @@ public class PlaceCandidateService {
         int k = totalCount <= 0 ? DEFAULT_CANDIDATE_COUNT : totalCount;
         int restaurantTarget = Math.min(DEFAULT_RESTAURANT_QUOTA, Math.max(2, k / 4));
         int sightTarget = k - restaurantTarget;
-        Set<String> excluded = excludePlaceIds == null ? Set.of() : excludePlaceIds;
+        Set<String> excluded = mergeExcludedWithClosed(excludePlaceIds);
         boolean allowCafe = mentionsCafe(interests, extraPrompt);
 
         // Requirement 2.6: Clean structured query rewriting
@@ -320,7 +320,7 @@ public class PlaceCandidateService {
             int limit) {
 
         int max = limit <= 0 ? 8 : limit;
-        Set<String> excluded = new HashSet<>(excludePlaceIds == null ? Set.of() : excludePlaceIds);
+        Set<String> excluded = mergeExcludedWithClosed(excludePlaceIds);
         Set<String> seenNames = new HashSet<>();
         if (StringUtils.hasText(currentPlaceName)) {
             seenNames.add(normName(currentPlaceName));
@@ -348,7 +348,7 @@ public class PlaceCandidateService {
                     new PlaceSearchForm(truncateQuery(typeQuery), apiType, null, null, lat, lng));
             for (PlaceSummary ps : apiHits) {
                 CandidatePlace cp = fromPlaceSummary(ps, destination, wantsRestaurant ? "RESTAURANT" : "ATTRACTION");
-                if (!isExcluded(cp, excluded, seenNames)
+                if (cp != null && !isExcluded(cp, excluded, seenNames)
                         && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                     pool.add(cp);
                     seenNames.add(normName(cp.name()));
@@ -365,7 +365,7 @@ public class PlaceCandidateService {
                     qdrantHits.stream().map(PlaceSearchResult::placeId).toList());
             for (PlaceSearchResult hit : qdrantHits) {
                 CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
-                if (!isExcluded(cp, excluded, seenNames) && (wantsRestaurant == cp.isRestaurant())) {
+                if (cp != null && !isExcluded(cp, excluded, seenNames) && (wantsRestaurant == cp.isRestaurant())) {
                     pool.add(cp);
                     seenNames.add(normName(cp.name()));
                 }
@@ -437,7 +437,7 @@ public class PlaceCandidateService {
             int dayNumber,
             Set<String> excludePlaceIds) {
 
-        Set<String> excluded = excludePlaceIds == null ? Set.of() : excludePlaceIds;
+        Set<String> excluded = mergeExcludedWithClosed(excludePlaceIds);
         Set<String> seenNames = new HashSet<>();
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
         Set<String> allowedProv = allowedProvinceTokens(destination);
@@ -455,12 +455,16 @@ public class PlaceCandidateService {
                 List<CandidatePlace> valid = new ArrayList<>();
                 for (PlaceSummary ps : hits) {
                     if (ps == null || ps.location() == null
+                            || isClosedStatus(ps.businessStatus())
                             || PlanQualityGuard.isAdministrativeName(ps.name(), destination)
                             || PlanQualityGuard.isGenericStay(ps.name())
                             || !isLodgingHit(ps)) {
                         continue;   // a city / ward result or a non-lodging place is never an overnight stop
                     }
                     CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
+                    if (raw == null) {
+                        continue;
+                    }
                     CandidatePlace cp = new CandidatePlace(
                             raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
                             raw.province(), raw.address(), raw.description(), "00:00-23:59",
@@ -511,7 +515,7 @@ public class PlaceCandidateService {
             Set<String> excludePlaceIds,
             int maxCount) {
         int limit = maxCount <= 0 ? 5 : maxCount;
-        Set<String> excluded = new HashSet<>(excludePlaceIds == null ? Set.of() : excludePlaceIds);
+        Set<String> excluded = mergeExcludedWithClosed(excludePlaceIds);
         Set<String> seenNames = new HashSet<>();
         List<CandidatePlace> results = new ArrayList<>();
 
@@ -551,7 +555,7 @@ public class PlaceCandidateService {
             Set<String> excludePlaceIds,
             int maxCount) {
         int limit = maxCount <= 0 ? 5 : maxCount;
-        Set<String> excluded = new HashSet<>(excludePlaceIds == null ? Set.of() : excludePlaceIds);
+        Set<String> excluded = mergeExcludedWithClosed(excludePlaceIds);
         Set<String> seenNames = new HashSet<>();
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
         Set<String> allowedProv = allowedProvinceTokens(destination);
@@ -567,6 +571,9 @@ public class PlaceCandidateService {
                     new PlaceSearchForm(truncateQuery(q), "lodging", null, null, lat, lng));
             for (PlaceSummary ps : hits) {
                 CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
+                if (raw == null) {
+                    continue;
+                }
                 CandidatePlace cp = new CandidatePlace(
                         raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
                         raw.province(), raw.address(), raw.description(), "00:00-23:59",
@@ -637,6 +644,7 @@ public class PlaceCandidateService {
                            opening_hours, latitude, longitude, ticket_price, rating
                     FROM places
                     WHERE province IN (%s)
+                      AND (business_status IS NULL OR business_status NOT IN ('CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY'))
                     ORDER BY (latitude IS NOT NULL AND longitude IS NOT NULL) DESC, rating DESC, id ASC
                     LIMIT 120
                     """.formatted(placeholders);
@@ -647,7 +655,8 @@ public class PlaceCandidateService {
                         SELECT google_place_id, name, province, place_type, address, description,
                                opening_hours, latitude, longitude, ticket_price, rating
                         FROM places
-                        WHERE LOWER(province) LIKE LOWER(?) OR LOWER(address) LIKE LOWER(?)
+                        WHERE (LOWER(province) LIKE LOWER(?) OR LOWER(address) LIKE LOWER(?))
+                          AND (business_status IS NULL OR business_status NOT IN ('CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY'))
                         ORDER BY (latitude IS NOT NULL AND longitude IS NOT NULL) DESC, rating DESC, id ASC
                         LIMIT 120
                         """,
@@ -794,7 +803,7 @@ public class PlaceCandidateService {
         try {
             String placeholders = String.join(",", Collections.nCopies(ids.size(), "?"));
             String sql = """
-                    SELECT id, google_place_id, opening_hours, latitude, longitude
+                    SELECT id, google_place_id, opening_hours, latitude, longitude, business_status
                     FROM places
                     WHERE id IN (%s)
                     """.formatted(placeholders);
@@ -806,7 +815,8 @@ public class PlaceCandidateService {
                         asString(r.get("google_place_id")),
                         asString(r.get("opening_hours")),
                         asDouble(r.get("latitude")),
-                        asDouble(r.get("longitude"))
+                        asDouble(r.get("longitude")),
+                        asString(r.get("business_status"))
                 ));
             }
             return map;
@@ -816,6 +826,9 @@ public class PlaceCandidateService {
     }
 
     private static CandidatePlace fromSearchResult(PlaceSearchResult hit, DbPlaceMeta meta) {
+        if (hit == null || (meta != null && isClosedStatus(meta.businessStatus()))) {
+            return null;
+        }
         String googlePlaceId = (meta != null && StringUtils.hasText(meta.googlePlaceId()))
                 ? meta.googlePlaceId()
                 : "VNT-DB-" + hit.placeId();
@@ -839,6 +852,9 @@ public class PlaceCandidateService {
     }
 
     private static CandidatePlace fromPlaceSummary(PlaceSummary ps, String province, String defaultTypeCode) {
+        if (ps == null || isClosedStatus(ps.businessStatus())) {
+            return null;
+        }
         Double lat = ps.location() != null ? ps.location().latitude() : null;
         Double lng = ps.location() != null ? ps.location().longitude() : null;
         BigDecimal rating = ps.rating() != null
@@ -1364,6 +1380,9 @@ public class PlaceCandidateService {
         if (cp == null || !StringUtils.hasText(cp.name())) {
             return false;
         }
+        if (isClosedText(cp.name()) || isClosedText(cp.openHours())) {
+            return false;
+        }
         String nameLow = cp.name().trim().toLowerCase(Locale.ROOT);
         if (nameLow.contains("aucune attraction")
                 || nameLow.contains("no tourist")
@@ -1429,6 +1448,8 @@ public class PlaceCandidateService {
             tokens.addAll(List.of("lam dong", "da lat", "binh thuan", "phan thiet", "mui ne", "dak nong"));
         } else if (d.contains("hoi an") || d.contains("da nang") || d.contains("quang nam")) {
             tokens.addAll(List.of("da nang", "quang nam", "hoi an"));
+        } else if (d.contains("hue") || d.contains("thua thien")) {
+            tokens.addAll(List.of("hue", "thua thien", "huong thuy", "huong tra", "phu vang", "phu loc", "phong dien", "quang dien", "a luoi", "nam dong", "thuan hoa", "phu xuan"));
         } else if (d.contains("sa pa") || d.contains("sapa") || d.contains("lao cai")) {
             tokens.addAll(List.of("lao cai", "sa pa", "sapa", "yen bai"));
         } else if (d.contains("nha trang") || d.contains("khanh hoa")) {
@@ -1557,6 +1578,80 @@ public class PlaceCandidateService {
         return null;
     }
 
-    private record DbPlaceMeta(String googlePlaceId, String openingHours, Double latitude, Double longitude) { }
+    private volatile Set<String> closedPlaceIdsCache = Set.of();
+    private volatile long closedPlaceIdsLoadedAtMs = 0L;
+    private static final long CLOSED_IDS_TTL_MS = 5 * 60_000L;
+
+    private Set<String> mergeExcludedWithClosed(Set<String> excludePlaceIds) {
+        Set<String> closed = loadClosedPlaceIds();
+        if (closed.isEmpty()) {
+            return excludePlaceIds == null ? Set.of() : new HashSet<>(excludePlaceIds);
+        }
+        Set<String> merged = new HashSet<>(closed);
+        if (excludePlaceIds != null) {
+            merged.addAll(excludePlaceIds);
+        }
+        return merged;
+    }
+
+    private Set<String> loadClosedPlaceIds() {
+        if (jdbc == null) {
+            return Set.of();
+        }
+        long now = System.currentTimeMillis();
+        if (now - closedPlaceIdsLoadedAtMs < CLOSED_IDS_TTL_MS && closedPlaceIdsLoadedAtMs > 0L) {
+            return closedPlaceIdsCache;
+        }
+        try {
+            List<Map<String, Object>> rows = jdbc.queryForList("""
+                    SELECT google_place_id
+                    FROM places
+                    WHERE business_status IN ('CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY')
+                      AND google_place_id IS NOT NULL
+                    """);
+            Set<String> ids = new HashSet<>(rows.size());
+            for (Map<String, Object> r : rows) {
+                String gid = asString(r.get("google_place_id"));
+                if (StringUtils.hasText(gid)) {
+                    ids.add(gid.trim());
+                }
+            }
+            closedPlaceIdsCache = Set.copyOf(ids);
+            closedPlaceIdsLoadedAtMs = now;
+            return closedPlaceIdsCache;
+        } catch (Exception e) {
+            return Set.of();
+        }
+    }
+
+    static boolean isClosedStatus(String businessStatus) {
+        if (!StringUtils.hasText(businessStatus)) {
+            return false;
+        }
+        String st = businessStatus.trim().toUpperCase(Locale.ROOT);
+        return "CLOSED_PERMANENTLY".equals(st) || "CLOSED_TEMPORARILY".equals(st);
+    }
+
+    static boolean isClosedText(String text) {
+        if (!StringUtils.hasText(text)) {
+            return false;
+        }
+        String low = text.trim().toLowerCase(Locale.ROOT);
+        return low.contains("đóng cửa tạm thời")
+                || low.contains("đóng cửa vĩnh viễn")
+                || low.contains("tạm đóng cửa")
+                || low.contains("tạm dừng hoạt động")
+                || low.contains("ngừng hoạt động")
+                || low.contains("dừng hoạt động")
+                || low.contains("permanently closed")
+                || low.contains("temporarily closed");
+    }
+
+    private record DbPlaceMeta(
+            String googlePlaceId,
+            String openingHours,
+            Double latitude,
+            Double longitude,
+            String businessStatus) { }
 }
 

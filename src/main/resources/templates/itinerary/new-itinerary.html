@@ -1022,21 +1022,20 @@
           <div class="it-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
         </div>
 
-        <!-- Điểm đến + Gợi ý nhanh khi ở chế độ AI -->
+        <!-- Điểm đến + Gợi ý nhanh khi ở chế độ AI (7 điểm đến đã có đầy đủ dữ liệu giá vé & giờ mở cửa) -->
         <div>
           <label class="l" for="destination"><span>Điểm đến *</span></label>
           <input type="text" id="destination" th:field="*{destination}" maxlength="150"
-            placeholder="Ví dụ: Đà Lạt, Đà Nẵng, Hội An, Huế...">
+            placeholder="Ví dụ: Hà Nội, Ninh Bình, Hà Giang, Huế, Đà Nẵng, Đà Lạt, Phú Quốc...">
           <div class="it-err" th:if="${#fields.hasErrors('destination')}" th:errors="*{destination}"></div>
           <div class="nw-quickbar" id="aiDestQuick" th:hidden="${aiMode != true}">
-            <button type="button" class="nw-qbtn" data-dest="Đà Lạt">🌲 Đà Lạt</button>
-            <button type="button" class="nw-qbtn" data-dest="Đà Nẵng">🌉 Đà Nẵng</button>
-            <button type="button" class="nw-qbtn" data-dest="Hội An">🏮 Hội An</button>
-            <button type="button" class="nw-qbtn" data-dest="Huế">🏯 Huế</button>
             <button type="button" class="nw-qbtn" data-dest="Hà Nội">🍂 Hà Nội</button>
+            <button type="button" class="nw-qbtn" data-dest="Ninh Bình">🛶 Ninh Bình</button>
+            <button type="button" class="nw-qbtn" data-dest="Hà Giang">🏔️ Hà Giang</button>
+            <button type="button" class="nw-qbtn" data-dest="Huế">🏯 Huế</button>
+            <button type="button" class="nw-qbtn" data-dest="Đà Nẵng">🌉 Đà Nẵng</button>
+            <button type="button" class="nw-qbtn" data-dest="Đà Lạt">🌲 Đà Lạt</button>
             <button type="button" class="nw-qbtn" data-dest="Phú Quốc">🏝️ Phú Quốc</button>
-            <button type="button" class="nw-qbtn" data-dest="Nha Trang">🌊 Nha Trang</button>
-            <button type="button" class="nw-qbtn" data-dest="Sa Pa">⛰️ Sa Pa</button>
           </div>
         </div>
 
