@@ -511,11 +511,42 @@ public final class FixedSlotScheduleHelper {
         }
         int cur = winStart;
         for (int k = 0; k < count; k++) {
-            if (winEnd - cur < 40) {
-                break;   // the remaining sights do not fit this session
+            AiItineraryPlan.PlanActivity act = sights.get(k);
+            CandidatePlace cp = findCandidate(act, candidates);
+            int sStart = cur;
+            int sMaxEnd = winEnd;
+
+            // Respect known opening hours [open, close]
+            LocalTime[] oc = SightTiming.openClose(cp != null ? cp.openHours() : null);
+            if (oc != null && oc[1].isAfter(oc[0])) {
+                int openMin = oc[0].getHour() * 60 + oc[0].getMinute();
+                int closeMin = oc[1].getHour() * 60 + oc[1].getMinute();
+                sStart = Math.max(sStart, openMin);
+                sMaxEnd = Math.min(sMaxEnd, closeMin);
             }
-            int et = Math.min(winEnd, cur + dur[k]);
-            out.add(copyWithTime(sights.get(k), session, fmtMin(cur), fmtMin(et)));
+            // Respect known midday lunch break (nghỉ trưa)
+            LocalTime[] nb = SightTiming.noonBreak(act.placeName());
+            if (nb != null) {
+                int breakStart = nb[0].getHour() * 60 + nb[0].getMinute();
+                int breakEnd = nb[1].getHour() * 60 + nb[1].getMinute();
+                if ("MORNING".equals(session)) {
+                    sMaxEnd = Math.min(sMaxEnd, breakStart);
+                } else if ("AFTERNOON".equals(session)) {
+                    sStart = Math.max(sStart, breakEnd);
+                }
+            }
+            // Weekly highland markets (chợ phiên) operate in the morning only
+            if (SightTiming.isMorningOnlyMarket(act.placeName())) {
+                if (!"MORNING".equals(session)) {
+                    continue;
+                }
+                sMaxEnd = Math.min(sMaxEnd, 12 * 60);
+            }
+            if (sMaxEnd - sStart < 40) {
+                continue;   // this sight does not fit inside its open window
+            }
+            int et = Math.min(sMaxEnd, sStart + dur[k]);
+            out.add(copyWithTime(act, session, fmtMin(sStart), fmtMin(et)));
             cur = et + gap;
         }
     }
@@ -531,6 +562,7 @@ public final class FixedSlotScheduleHelper {
         return !cp.isRestaurant() && !cp.isLodging() && cp.latitude() != null && cp.longitude() != null
                 && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
                 && !SightTiming.isFullDay(cp.placeTypeCode(), cp.name())
+                && SightTiming.allowedDaysOfWeek(cp.name()).isEmpty()
                 && !usedKeys.contains(placeKey(cp.placeId(), cp.name()));
     }
 
@@ -564,6 +596,7 @@ public final class FixedSlotScheduleHelper {
                 if (cp.isRestaurant() || cp.isLodging() || cp.latitude() == null || cp.longitude() == null
                         || PlanQualityGuard.isAdministrativeName(cp.name(), destination)
                         || SightTiming.isFullDay(cp.placeTypeCode(), cp.name())
+                        || !SightTiming.allowedDaysOfWeek(cp.name()).isEmpty()
                         || usedKeys.contains(placeKey(cp.placeId(), cp.name()))) {
                     continue;
                 }

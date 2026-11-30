@@ -52,7 +52,12 @@ public final class FinalPlanValidator {
             String type = f == null ? null : f.placeType();
             String hours = f == null ? null : f.openingHours();
             String why = null;
-            if (!a.getStartTime().isBefore(SightTiming.EVENING_FROM)
+            if (!SightTiming.isOpenOnDate(a.getPlaceName(), day.getDate())) {
+                why = "không họp/mở cửa vào ngày " + day.getDate().getDayOfWeek();
+            } else if (SightTiming.isMorningOnlyMarket(a.getPlaceName())
+                    && !a.getStartTime().isBefore(LocalTime.of(12, 0))) {
+                why = "chợ phiên chỉ họp buổi sáng";
+            } else if (!a.getStartTime().isBefore(SightTiming.EVENING_FROM)
                     && !SightTiming.eveningOk(type, a.getPlaceName(), hours)) {
                 why = "chỉ phù hợp đi ban ngày";
             } else if (a.getEndTime().isBefore(a.getStartTime()) || a.getEndTime().isAfter(limit)) {
@@ -61,6 +66,18 @@ public final class FinalPlanValidator {
                 LocalTime[] oc = SightTiming.openClose(hours);
                 if (oc != null && oc[1].isAfter(oc[0]) && !a.getStartTime().isBefore(oc[1])) {
                     why = "đã đóng cửa lúc " + oc[1];
+                } else {
+                    LocalTime[] nb = SightTiming.noonBreak(a.getPlaceName());
+                    if (nb != null && a.getStartTime().isBefore(nb[1]) && a.getEndTime().isAfter(nb[0])) {
+                        // Trim or shift out of lunch break if possible, else drop
+                        if (a.getStartTime().isBefore(nb[0]) && Duration.between(a.getStartTime(), nb[0]).toMinutes() >= 40) {
+                            a.setEndTime(nb[0]);
+                        } else if (a.getEndTime().isAfter(nb[1]) && Duration.between(nb[1], a.getEndTime()).toMinutes() >= 40) {
+                            a.setStartTime(nb[1]);
+                        } else {
+                            why = "trùng khung giờ nghỉ trưa (" + nb[0] + "–" + nb[1] + ")";
+                        }
+                    }
                 }
             }
             if (why != null) {

@@ -109,4 +109,25 @@ class FinalPlanValidatorTest {
         assertThat(SightTiming.typicalMinutes("RELIGIOUS_SITE", "Chùa Cầu")).isLessThan(SightTiming.typicalMinutes("BEACH", "Bãi biển"));
         assertThat(SightTiming.closingTime("17:00-01:00")).isEqualTo(LocalTime.of(1, 0));
     }
+
+    @Test
+    void weeklyMarketOnlyAllowedOnMatchingDayAndNoonBreakIsRespected() {
+        // Tuesday 2026-12-01: Chợ phiên Mèo Vạc (Sunday only) and Chợ phiên Quyết Tiến (Saturday only) must be dropped
+        ItineraryDay tuesday = new ItineraryDay(1, LocalDate.of(2026, 12, 1));
+        act(tuesday, "mv", "Chợ phiên Mèo Vạc", ActivityType.PLACE, "08:45", "10:00");
+        act(tuesday, "qt", "Chợ phiên Quyết Tiến", ActivityType.PLACE, "10:15", "11:15");
+        Activity museum = act(tuesday, "btld", "Bảo tàng Lâm Đồng", ActivityType.PLACE, "10:30", "12:00");
+
+        FinalPlanValidator.validateDay(tuesday, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+
+        assertThat(tuesday.getActivities()).extracting(Activity::getPlaceName)
+                .containsExactly("Bảo tàng Lâm Đồng");
+        assertThat(museum.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+
+        // Sunday 2026-12-06 morning: Chợ phiên Mèo Vạc stays
+        ItineraryDay sunday = new ItineraryDay(2, LocalDate.of(2026, 12, 6));
+        act(sunday, "mv", "Chợ phiên Mèo Vạc", ActivityType.PLACE, "08:00", "09:30");
+        FinalPlanValidator.validateDay(sunday, SightTiming.DAY_END, FinalPlanValidatorTest::facts);
+        assertThat(sunday.getActivities()).hasSize(1);
+    }
 }
