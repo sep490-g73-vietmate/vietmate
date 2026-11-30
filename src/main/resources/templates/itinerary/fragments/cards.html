@@ -6,12 +6,13 @@
 <a th:fragment="trip(i, today)" class="tc" th:href="@{/itineraries/{id}(id=${i.id})}"
    th:attr="data-status=${i.status.name()},data-owner=${i.owner}">
   <div class="tc__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(i.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${i.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
     <div class="tc__top">
       <span class="tc__chip" th:if="${i.status.name() == 'UPCOMING' and i.hasDates() and i.startDate.isAfter(today)}"
             th:text="'⏳ Còn ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(today, i.startDate)} + ' ngày'">⏳ Còn 5 ngày</span>
       <span class="tc__chip" th:unless="${i.status.name() == 'UPCOMING' and i.hasDates() and i.startDate.isAfter(today)}"
             th:text="(${i.status.name() == 'ONGOING'} ? '🟢 ' : (${i.status.name() == 'DRAFT'} ? '✏️ ' : (${i.status.name() == 'COMPLETED'} ? '✔ ' : ''))) + #{${'itinerary.status.' + i.status}}">Nháp</span>
-      <span class="tc__chip tc__chip--dark" th:text="${i.owner} ? (${i.published} ? 'Trưởng nhóm · Công khai' : 'Trưởng nhóm') : 'Thành viên'">Trưởng nhóm</span>
+      <span class="tc__chip tc__chip--dark" th:text="${i.owner} ? (${i.published} ? 'Chủ chuyến · Công khai' : 'Chủ chuyến') : 'Thành viên'">Chủ chuyến</span>
     </div>
     <div class="tc__place"><small th:text="${i.hasDates()} ? ${#temporals.format(i.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(i.endDate, 'dd/MM/yyyy')} : 'Chưa chốt ngày đi'">15/11 – 19/11/2026</small>
       <b th:text="'📍 ' + ${i.destination}">📍 Hà Giang</b></div>

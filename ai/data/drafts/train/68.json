@@ -1,0 +1,73 @@
+{
+ "scenario_id": 68,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 5.3,
+ "itinerary": {
+  "title": "Lịch trình khám phá Vĩnh Long 1 ngày",
+  "summary": "Lịch trình 1 ngày khám phá Vĩnh Long (Huyện Mỏ Cày Nam, Huyện Châu Thành) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm lịch sử kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu di tích Đồng Khởi – Cồn Phụng (Cồn Đạo Dừa)",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-440",
+      "place_name": "Khu di tích Đồng Khởi",
+      "estimated_cost": 50000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu di tích Đồng Khởi, phù hợp với hành trình của du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-376",
+      "place_name": "Chùa Tuyên Linh",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Tuyên Linh, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1483",
+      "place_name": "Nhà hàng sinh thái Việt Nhật",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-15",
+      "place_name": "Cồn Phụng (Cồn Đạo Dừa)",
+      "estimated_cost": 50000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cồn Phụng (Cồn Đạo Dừa) (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1588",
+      "place_name": "Nhà hàng Sông Nước Miền Tây",
+      "estimated_cost": 240000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 540000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

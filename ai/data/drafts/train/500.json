@@ -1,0 +1,77 @@
+{
+ "scenario_id": 500,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.2,
+ "itinerary": {
+  "title": "Hành trình tâm linh Nha Trang cho người lớn tuổi",
+  "summary": "Khám phá di sản tâm linh và văn hóa Nha Trang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản tâm linh Nha Trang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa Chăm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 900000,
+      "reason": "Thư giãn với liệu pháp suối khoáng nóng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa Chăm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm ngôi chùa cổ linh thiêng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

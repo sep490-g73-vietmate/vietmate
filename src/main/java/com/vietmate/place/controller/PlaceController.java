@@ -79,59 +79,78 @@ public class PlaceController {
     }
 
     /**
-     * Resolves the nearest place name and address when the user clicks a point on the map.
+     * Resolves the genuinely nearest place name and address when the user clicks a point on the map.
+     * Compares both local DB places (within 65m) and Geoapify nearby POI / reverse-geocode results
+     * by exact Haversine distance so a closer POI is never shadowed by a farther one.
      */
     @GetMapping("/places/nearest")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> getNearestPlace(
             @RequestParam double lat,
             @RequestParam double lon) {
+        LatLng target = new LatLng(lat, lon);
+
+        Place localNearest = null;
+        double localMinKm = Double.MAX_VALUE;
+        if (placeRepository != null) {
+            try {
+                for (Place p : placeRepository.findAll()) {
+                    if (p.getLatitude() != null && p.getLongitude() != null && p.getName() != null && !p.getName().isBlank()) {
+                        double d = target.haversineKm(new LatLng(p.getLatitude().doubleValue(), p.getLongitude().doubleValue()));
+                        if (d < localMinKm && d <= 0.065) {
+                            localMinKm = d;
+                            localNearest = p;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        PlaceInfo remoteNearest = null;
+        double remoteKm = Double.MAX_VALUE;
         if (placesClient != null) {
             try {
                 Optional<PlaceInfo> rev = placesClient.reverseGeocode(lat, lon);
                 if (rev.isPresent()) {
-                    PlaceInfo info = rev.get();
-                    return ResponseEntity.ok(Map.of(
-                            "name", info.name() != null ? info.name() : "Điểm trên bản đồ",
-                            "address", info.address() != null ? info.address() : "",
-                            "placeId", info.placeId() != null ? info.placeId() : "",
-                            "latitude", lat,
-                            "longitude", lon
-                    ));
-                }
-            } catch (Exception ignored) {}
-        }
-        if (placeRepository != null) {
-            try {
-                LatLng target = new LatLng(lat, lon);
-                Place nearest = null;
-                double minDist = Double.MAX_VALUE;
-                for (Place p : placeRepository.findAll()) {
-                    if (p.getLatitude() != null && p.getLongitude() != null) {
-                        double d = target.haversineKm(new LatLng(p.getLatitude().doubleValue(), p.getLongitude().doubleValue()));
-                        if (d < minDist && d < 1.5) {
-                            minDist = d;
-                            nearest = p;
-                        }
+                    remoteNearest = rev.get();
+                    if (remoteNearest.location() != null) {
+                        remoteKm = target.haversineKm(remoteNearest.location());
                     }
                 }
-                if (nearest != null) {
-                    return ResponseEntity.ok(Map.of(
-                            "name", nearest.getName(),
-                            "address", nearest.getAddress() != null ? nearest.getAddress() : "",
-                            "placeId", nearest.getGooglePlaceId() != null ? nearest.getGooglePlaceId() : "",
-                            "latitude", lat,
-                            "longitude", lon
-                    ));
-                }
             } catch (Exception ignored) {}
         }
+
+        if (localNearest != null && (remoteNearest == null || localMinKm < remoteKm)) {
+            int meters = (int) Math.round(localMinKm * 1000.0);
+            return ResponseEntity.ok(Map.of(
+                    "name", localNearest.getName(),
+                    "address", localNearest.getAddress() != null ? localNearest.getAddress() : "",
+                    "placeId", localNearest.getGooglePlaceId() != null ? localNearest.getGooglePlaceId() : "",
+                    "latitude", lat,
+                    "longitude", lon,
+                    "distanceMeters", meters
+            ));
+        }
+
+        if (remoteNearest != null) {
+            int meters = remoteKm < 10.0 ? (int) Math.round(remoteKm * 1000.0) : 0;
+            return ResponseEntity.ok(Map.of(
+                    "name", remoteNearest.name() != null ? remoteNearest.name() : "Điểm đã chấm trên bản đồ",
+                    "address", remoteNearest.address() != null ? remoteNearest.address() : "",
+                    "placeId", remoteNearest.placeId() != null ? remoteNearest.placeId() : "",
+                    "latitude", lat,
+                    "longitude", lon,
+                    "distanceMeters", meters
+            ));
+        }
+
         return ResponseEntity.ok(Map.of(
                 "name", "Điểm đã chọn (" + String.format(java.util.Locale.US, "%.4f, %.4f", lat, lon) + ")",
                 "address", "",
                 "placeId", "",
                 "latitude", lat,
-                "longitude", lon
+                "longitude", lon,
+                "distanceMeters", 0
         ));
     }
 

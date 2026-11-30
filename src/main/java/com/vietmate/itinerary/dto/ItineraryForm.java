@@ -7,6 +7,8 @@ import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Basic itinerary information (UC027, UC029, DR-08, DR-11): number of days / nights, optional travel dates
@@ -69,6 +71,19 @@ public class ItineraryForm {
 
     @Size(max = 500, message = "Sở thích tối đa 500 ký tự.")
     private String interests;
+
+    /** Optional fixed special-requirement codes selected from the quick-pick popup (Việc 1). */
+    private List<String> specialRequestCodes = new ArrayList<>();
+
+    /** AI only (UC041): optional second destination; the last {@link #secondDays} days are spent there. */
+    @Size(max = 100, message = "Điểm đến thứ hai tối đa 100 ký tự.")
+    private String secondDestination;
+
+    /** AI only: number of days at the second destination (default: half of the trip, at least 1). */
+    private Integer secondDays;
+
+    /** AI only: let the last day go to a well-known destination near the first one (trips of 3 days or more). */
+    private boolean nearbyDay;
 
     /** Number of days to store: the given value, else the length of the given dates. */
     public int days() {
@@ -137,4 +152,32 @@ public class ItineraryForm {
     public void setTravelStyle(TripTravelStyle travelStyle) { this.travelStyle = travelStyle; }
     public String getInterests() { return interests; }
     public void setInterests(String interests) { this.interests = interests; }
+    public List<String> getSpecialRequestCodes() { return specialRequestCodes; }
+    public void setSpecialRequestCodes(List<String> specialRequestCodes) {
+        this.specialRequestCodes = specialRequestCodes == null ? new ArrayList<>() : new ArrayList<>(specialRequestCodes);
+    }
+
+    public String getSecondDestination() {
+        return secondDestination;
+    }
+
+    public void setSecondDestination(String secondDestination) {
+        this.secondDestination = secondDestination;
+    }
+
+    public Integer getSecondDays() {
+        return secondDays;
+    }
+
+    public void setSecondDays(Integer secondDays) {
+        this.secondDays = secondDays;
+    }
+
+    public boolean isNearbyDay() {
+        return nearbyDay;
+    }
+
+    public void setNearbyDay(boolean nearbyDay) {
+        this.nearbyDay = nearbyDay;
+    }
 }

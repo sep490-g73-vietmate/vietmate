@@ -342,9 +342,9 @@ class AccountIntegrationTest {
     @Test
     @DisplayName("IT-07 (UC016, UC003, GBR-11): Chặn chủ chuyến chưa hoàn thành vô hiệu hóa; thành viên thường vô hiệu hóa và kích hoạt lại")
     void shouldEnforceTripOwnerBlockAndAllowMemberDeactivateThenReactivate() throws Exception {
-        // 1. Seed owner of UPCOMING trip (an.nguyen@gmail.com -> Trip 3 UPCOMING) is blocked from deactivating (GBR-11)
+        // 1. Seed owner of UPCOMING trip (vietmate.contact+an@gmail.com -> Trip 3 UPCOMING) is blocked from deactivating (GBR-11)
         mockMvc.perform(get("/account/deactivate")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("blocked", true));
 
@@ -371,13 +371,13 @@ class AccountIntegrationTest {
         assertThat(deactivated.getStatus()).isEqualTo(UserStatus.DEACTIVATED);
         assertThat(deactivated.getDeactivatedAt()).isNotNull();
 
-        // 3. Signing in while DEACTIVATED grants ROLE_DEACTIVATED, and DeactivatedAccountFilter redirects /discover -> /reactivate
+        // 3. Signing in while DEACTIVATED grants ROLE_DEACTIVATED, and sign-in lands on the home page; DeactivatedAccountFilter sends other pages to /reactivate
         MvcResult loginRes = mockMvc.perform(post("/sign-in")
                         .with(csrf())
                         .param("username", email)
                         .param("password", "Vietmate@123"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/discover"))
+                .andExpect(redirectedUrl("/"))
                 .andReturn();
 
         MockHttpSession deactivatedSession = (MockHttpSession) loginRes.getRequest().getSession(false);
@@ -392,7 +392,7 @@ class AccountIntegrationTest {
                         .session(deactivatedSession)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/discover"));
+                .andExpect(redirectedUrl("/"));
 
         User reactivated = userRepository.findByEmail(email).orElseThrow();
         assertThat(reactivated.getStatus()).isEqualTo(UserStatus.ACTIVE);
@@ -437,9 +437,9 @@ class AccountIntegrationTest {
         UserSettings savedSettings = userSettingsRepository.findByUserId(target.getId()).orElseThrow();
         assertThat(savedSettings.getProfileVisibility()).isEqualTo(ProfileVisibility.PRIVATE);
 
-        // 2. Another traveler (an.nguyen@gmail.com) views /users/{id} -> phone number & secret bio are hidden (UC019)
+        // 2. Another traveler (vietmate.contact+an@gmail.com) views /users/{id} -> phone number & secret bio are hidden (UC019)
         mockMvc.perform(get("/users/{id}", target.getId())
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/public-profile"))
                 .andExpect(content().string(containsString("Ngô Bảo Châu")))

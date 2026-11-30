@@ -1,0 +1,178 @@
+{
+ "scenario_id": 605,
+ "model": "ground-truth/Vinpearl",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 20,
+ "source_url": "https://vinpearl.com/vi/lich-trinh-du-lich-da-lat-3-ngay-2-dem",
+ "itinerary": {
+  "title": "Du lịch Đà Lạt 3 ngày 2 đêm: Review lịch trình, chi phí (Lâm Đồng)",
+  "summary": "Lịch trình 3 ngày khám phá Lâm Đồng (Thành phố Đà Lạt, Xuân Hương - Đà Lạt, Xuân Trường - Đà Lạt) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm thiên nhiên, ẩm thực địa phương, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Hồ Tuyền Lâm – Thác Đatanla",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-77",
+      "place_name": "Hồ Tuyền Lâm",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hồ Tuyền Lâm."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-213",
+      "place_name": "Thành phố Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thành phố Đà Lạt."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2690",
+      "place_name": "Quán Hồi Xưa",
+      "estimated_cost": 420000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Xuân Hương - Đà Lạt, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-98",
+      "place_name": "Thác Đatanla",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Đatanla (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2688",
+      "place_name": "BBQ Mọ Tề",
+      "estimated_cost": 520000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Xuân Hương - Đà Lạt, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Thác Prenn – Chợ Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 440000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Prenn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-921",
+      "place_name": "Phở Uyên Đà Lạt",
+      "estimated_cost": 420000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Đà Lạt, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-444",
+      "place_name": "Nhà thờ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ Đà Lạt, điểm dừng chân thư thái cho cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Chợ Đà Lạt, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2689",
+      "place_name": "Lẩu buffet rau Đà Lạt LAGIM",
+      "estimated_cost": 520000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Xuân Hương - Đà Lạt, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Đồi chè Cầu Đất – Cánh đồng Cẩm Tú Cầu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1268",
+      "place_name": "Đồi chè Cầu Đất",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đồi chè Cầu Đất."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-987",
+      "place_name": "Quán nướng ngói Cu Đức",
+      "estimated_cost": 420000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Đà Lạt, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-36",
+      "place_name": "Vườn hoa Đà Lạt",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn hoa Đà Lạt (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-679",
+      "place_name": "Cánh đồng Cẩm Tú Cầu",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cánh đồng Cẩm Tú Cầu (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-372",
+      "place_name": "Nhà hàng Atiso",
+      "estimated_cost": 520000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Đà Lạt, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3660000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Vinpearl): https://vinpearl.com/vi/lich-trinh-du-lich-da-lat-3-ngay-2-dem"
+ }
+}

@@ -29,12 +29,13 @@ final class ItineraryViews {
                 ItineraryView.TransportInfo info = tr == null ? null : new ItineraryView.TransportInfo(tr.getVehicleType(),
                         tr.getDepartureTime(), tr.getArrivalTime(), tr.getNote(),
                         tr.getVehiclePhotoPath() != null, tr.getReceiptPath() != null);
-                items.add(new ItineraryView.Item(a.getId(), a.getSequence(), a.getPlaceName(), a.getAddress(),
+                items.add(new ItineraryView.Item(a.getId(), a.getSequence(), a.getPlaceId(), a.getPlaceName(), a.getAddress(),
                         a.getLatitude(), a.getLongitude(), a.getStartTime(), a.getEndTime(), a.getEstimatedCost(),
-                        a.getDetails(), a.getReason(), a.isLocked(), a.getActivityType() == ActivityType.CUSTOM, info));
+                        a.getDetails(), a.getReason(), a.isLocked(), a.getActivityType() == ActivityType.CUSTOM, info,
+                        a.getActivityType()));
             }
             total = total.add(dayTotal);
-            days.add(new ItineraryView.Day(d.getId(), d.getDayNumber(), d.getDate(), d.getNote(), dayTotal, items));
+            days.add(new ItineraryView.Day(d.getId(), d.getDayNumber(), d.getDate(), dayNote(d), dayTotal, items));
         }
         return new ItineraryView(t.getId(), t.getTitle(), t.getDescription(), t.getDestination(), t.getStartDate(), t.getEndDate(),
                 t.getBudget(), t.getPartySize(), t.getTravelStyle(), t.getInterests(), t.getStatus(), t.isPublished(),
@@ -42,5 +43,15 @@ final class ItineraryViews {
                 t.getDayCount() == null ? Math.max(1, days.size()) : t.getDayCount(),
                 t.getNightCount() == null ? Math.max(0, days.size() - 1) : t.getNightCount(),
                 t.getBudgetMin(), t.getBudgetMax());
+    }
+
+    /** On a two-destination trip (UC041) the day note starts with the area of the day. */
+    static String dayNote(ItineraryDay d) {
+        String dest = d.getDestination();
+        if (dest == null || dest.isBlank()) {
+            return d.getNote();
+        }
+        String note = d.getNote();
+        return note == null || note.isBlank() ? "📍 " + dest.trim() : "📍 " + dest.trim() + " · " + note;
     }
 }

@@ -1,0 +1,121 @@
+{
+ "scenario_id": 646,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.5,
+ "itinerary": {
+  "title": "Hành trình khám phá An Giang",
+  "summary": "Khám phá vẻ đẹp An Giang với biển, lịch sử, chùa chiền và tâm linh.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển đảo và thiên nhiên Phú Quốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-696",
+      "place_name": "Hòn Gầm Ghì",
+      "estimated_cost": 3400000,
+      "reason": "Ngắm san hô và lặn biển."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-695",
+      "place_name": "Hòn Mây Rút",
+      "estimated_cost": 0,
+      "reason": "Tắm biển và thư giãn trên bãi cát."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản và không khí làng chài."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Lịch sử và văn hóa tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-51",
+      "place_name": "Nhà tù Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử hào hùng của dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc chùa và không gian tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Viếng lăng và tìm hiểu công lao danh nhân."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và trải nghiệm độc đáo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-694",
+      "place_name": "Hòn Thơm",
+      "estimated_cost": 3400000,
+      "reason": "Trải nghiệm cáp treo và công viên nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-690",
+      "place_name": "Cánh đồng Tà Pạ",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp đồng quê An Giang."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-474",
+      "place_name": "Thắng cảnh Thạch Động",
+      "estimated_cost": 0,
+      "reason": "Khám phá hang động và cảnh quan thiên nhiên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6800000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-456: 29 km from the previous place (max 25)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

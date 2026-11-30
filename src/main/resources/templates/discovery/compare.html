@@ -27,7 +27,7 @@
         <tr><th>Phong cách</th><td th:each="c : ${trips}" th:text="${c.travelStyle != null} ? #{${'discovery.style.' + c.travelStyle}} : '–'">Cân bằng</td></tr>
         <tr><th>Thành viên</th><td th:each="c : ${trips}" th:text="${c.members} + ' / ' + ${c.partySize}">2/5</td></tr>
         <tr><th>Còn chỗ</th><td th:each="c : ${trips}" th:text="${c.openSlots}">3</td></tr>
-        <tr><th>Trưởng nhóm</th><td th:each="c : ${trips}"><span th:text="${c.ownerName}">An</span> <span class="dc-tag dc-tag--ok" th:if="${c.ownerVerified}">Đã xác minh</span></td></tr>
+        <tr><th>Chủ chuyến</th><td th:each="c : ${trips}"><span th:text="${c.ownerName}">An</span> <span class="dc-tag dc-tag--ok" th:if="${c.ownerVerified}">Đã xác minh</span></td></tr>
         <tr><th>Mức độ phù hợp</th>
           <td th:each="c : ${trips}"><span th:replace="~{discovery/fragments/discovery :: match(${c.match})}"></span><span th:if="${c.match == null}">–</span></td></tr>
         </tbody>

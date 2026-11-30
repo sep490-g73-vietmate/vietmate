@@ -165,7 +165,7 @@ Khi chạy đánh giá mô hình trên tập dữ liệu kiểm thử độc l�
 
 ```bash
 # Lệnh thực thi đánh giá tự động:
-python experiments/itinerary-finetune/evaluate.py data/predictions_finetuned.jsonl
+python ai/evaluation/evaluate.py ai/data/predictions_finetuned.jsonl
 ```
 
 | Chỉ số (Metric) | Công thức / Định nghĩa | Mục tiêu tối thiểu chấp nhận (Target) |
@@ -184,10 +184,10 @@ python experiments/itinerary-finetune/evaluate.py data/predictions_finetuned.jso
 
 Bộ tiêu chí trên được chuẩn hóa trực tiếp tương thích với các module đang vận hành và cập nhật theo góp ý Tuần 11 trong mã nguồn VietMate:
 
-1. **Pipeline huấn luyện Python (`experiments/itinerary-finetune/`)**:
-   - [`common.py`](../experiments/itinerary-finetune/common.py): Chứa `validate(output, scenario, candidates)` kiểm tra tự động `HARD-01` (`wrong province`) – `HARD-10`, trích xuất `area_of(p)` / `area_key(p)` giới hạn tối đa 2 khu vực/ngày, kiểm tra `MAX_HOP_KM = 25` km giữa hai hoạt động liên tiếp và kiểm tra sàn giá vé `ticket_price_vnd * adults` (kết hợp `ticket_prices.csv`, `enrich_places.py`, `apply_place_data.py`).
-   - [`evaluate.py`](../experiments/itinerary-finetune/evaluate.py): Tính toán ma trận kết quả trên 60 kịch bản (`scenarios_test.jsonl` mã `501 – 560`), tỉ lệ `valid_json`, `no_error`, `invented_place`, `over_budget`, độ trễ `median_s` và `p90_s`.
-   - [`service.py`](../experiments/itinerary-finetune/service.py): Mặc định dùng `gemini-3.8-flash` (hoặc Ollama `vietmate-itinerary` khi bật `AI_ENGINE=ollama`), trả HTTP 422 khi còn lỗi và kích hoạt 1 vòng tự sửa (Auto-repair).
+1. **Pipeline huấn luyện Python (`ai/`)**:
+   - [`common.py`](../ai/common.py): Chứa `validate(output, scenario, candidates)` kiểm tra tự động `HARD-01` (`wrong province`) – `HARD-10`, trích xuất `area_of(p)` / `area_key(p)` giới hạn tối đa 2 khu vực/ngày, kiểm tra `MAX_HOP_KM = 25` km giữa hai hoạt động liên tiếp và kiểm tra sàn giá vé `ticket_price_vnd * adults` (kết hợp `ticket_prices.csv`, `enrich_places.py`, `apply_place_data.py`).
+   - [`evaluation/evaluate.py`](../ai/evaluation/evaluate.py): Tính toán ma trận kết quả trên 60 kịch bản (`scenarios_test.jsonl` mã `501 – 560`), tỉ lệ `valid_json`, `no_error`, `invented_place`, `over_budget`, độ trễ `median_s` và `p90_s`.
+   - [`service.py`](../ai/service.py): Mặc định dùng `gemini-3.8-flash` (hoặc Ollama `vietmate-itinerary` khi bật `AI_ENGINE=ollama`), trả HTTP 422 khi còn lỗi và kích hoạt 1 vòng tự sửa (Auto-repair).
 2. **Backend Java Spring Boot (`src/main/java/com/vietmate/`)**:
    - [`AiModelClient.java`](../src/main/java/com/vietmate/ai/client/AiModelClient.java): Gọi chuỗi model Gemini (`gemini-3.8-flash` mặc định, fallback sang `gemini-3.5-flash-lite` khi model chính lỗi), dịch vụ Python (`service.py`), hoặc Ollama (`vietmate-itinerary`), kèm retry 2 lần (timeout 60s) và 1 vòng self-repair.
    - [`CandidatePlace.java`](../src/main/java/com/vietmate/ai/dto/CandidatePlace.java) & [`PlaceCandidateService.java`](../src/main/java/com/vietmate/ai/service/PlaceCandidateService.java): Tuyển chọn tối đa 20 ứng viên (tối đa 6 nhà hàng), trích xuất trường `area` bằng `CandidatePlace.areaOf(address)`, lọc phạm vi tỉnh/bán kính 50 km (`BR-24`) và loại bỏ địa điểm vi phạm thuần phong mỹ tục / pháp luật (`BR-25`).

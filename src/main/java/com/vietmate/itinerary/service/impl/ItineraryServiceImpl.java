@@ -224,6 +224,7 @@ public class ItineraryServiceImpl implements ItineraryService {
                 .orElseThrow(() -> new NoSuchElementException("Day " + dayId + " is not in trip " + tripId));
         checkTimes(form.getStartTime(), form.getEndTime());
         checkCoordinates(form.getLatitude(), form.getLongitude());
+        checkDayNoTimeOverlap(day, null, form.getStartTime(), form.getEndTime());
         Activity a = new Activity();
         int next = day.getActivities().stream().mapToInt(Activity::getSequence).max().orElse(0) + 1;
         a.setSequence((short) next);
@@ -252,10 +253,382 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Override
     @Transactional
     public void updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form) {
+        updateActivity(tripId, activityId, userId, form, false, OverflowPolicy.REJECT);
+    }
+
+    @Override
+    @Transactional
+    public int updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form, boolean cascadeBelow) {
+        return updateActivity(tripId, activityId, userId, form, cascadeBelow, OverflowPolicy.REJECT);
+    }
+
+    @Override
+    @Transactional
+    public int updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form,
+                              boolean cascadeBelow, OverflowPolicy overflowPolicy) {
         Activity a = editableActivity(tripId, activityId, userId);
+        LocalTime oldStart = a.getStartTime();
+        LocalTime oldEnd = a.getEndTime();
         checkTimes(form.getStartTime(), form.getEndTime());
         checkCoordinates(form.getLatitude(), form.getLongitude());
+        if (!cascadeBelow) {
+            checkDayNoTimeOverlap(a.getDay(), a, form.getStartTime(), form.getEndTime());
+            copy(form, a);
+            return 0;
+        }
+        checkNonCascadedOverlapBeforeEdited(a.getDay(), a, form.getStartTime(), form.getEndTime());
+        int shifted = cascadeSubsequentActivities(
+                a.getDay(), a, oldStart, oldEnd, form.getStartTime(), form.getEndTime(),
+                overflowPolicy == null ? OverflowPolicy.REJECT : overflowPolicy);
         copy(form, a);
+        return shifted;
+    }
+
+    @Override
+    @Transactional
+    public int updateActivityTime(Long tripId, Long activityId, Long userId,
+                                  LocalTime startTime, LocalTime endTime, boolean cascadeBelow) {
+        return updateActivityTime(tripId, activityId, userId, startTime, endTime, cascadeBelow, OverflowPolicy.REJECT);
+    }
+
+    @Override
+    @Transactional
+    public int updateActivityTime(Long tripId, Long activityId, Long userId,
+                                  LocalTime startTime, LocalTime endTime,
+                                  boolean cascadeBelow, OverflowPolicy overflowPolicy) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        LocalTime oldStart = a.getStartTime();
+        LocalTime oldEnd = a.getEndTime();
+        checkTimes(startTime, endTime);
+        if (!cascadeBelow) {
+            checkDayNoTimeOverlap(a.getDay(), a, startTime, endTime);
+            a.setStartTime(startTime);
+            a.setEndTime(endTime);
+            return 0;
+        }
+        checkNonCascadedOverlapBeforeEdited(a.getDay(), a, startTime, endTime);
+        int shifted = cascadeSubsequentActivities(
+                a.getDay(), a, oldStart, oldEnd, startTime, endTime,
+                overflowPolicy == null ? OverflowPolicy.REJECT : overflowPolicy);
+        a.setStartTime(startTime);
+        a.setEndTime(endTime);
+        return shifted;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int countSubsequentUnlockedActivities(Long tripId, Long activityId, Long userId) {
+        Activity a = editableActivity(tripId, activityId, userId);
+        List<Activity> ordered = new ArrayList<>(a.getDay().getActivities());
+        ordered.sort(Comparator.comparing(x -> x.getSequence() == null ? Short.MAX_VALUE : x.getSequence()));
+        int idx = ordered.indexOf(a);
+        if (idx < 0) {
+            return 0;
+        }
+        int cnt = 0;
+        for (int i = idx + 1; i < ordered.size(); i++) {
+            if (!ordered.get(i).isLocked()) {
+                cnt++;
+            }
+        }
+        return cnt;
+    }
+
+    /**
+     * Shifts unlocked activities below {@code edited} in the same day without EVER clamping a stop at 23:55 on top
+     * of a preceding stop. When a stop no longer fits before the end of the day (23:55) or before a locked stop,
+     * resolves according to {@link OverflowPolicy} ({@code REJECT} throws an explicit actionable error so the UI
+     * offers: shorten duration, move to next day, or drop the activity).
+     */
+    private int cascadeSubsequentActivities(
+            ItineraryDay day,
+            Activity edited,
+            LocalTime oldStart,
+            LocalTime oldEnd,
+            LocalTime newEditedStart,
+            LocalTime newEditedEnd,
+            OverflowPolicy policy) {
+        if (day == null || newEditedStart == null || newEditedEnd == null) {
+            return 0;
+        }
+        List<Activity> ordered = new ArrayList<>(day.getActivities());
+        ordered.sort(Comparator.comparing(x -> x.getSequence() == null ? Short.MAX_VALUE : x.getSequence()));
+        int idx = ordered.indexOf(edited);
+        if (idx < 0 || idx >= ordered.size() - 1) {
+            return 0;
+        }
+
+        long deltaMinutes = 0L;
+        if (oldEnd != null) {
+            deltaMinutes = java.time.Duration.between(oldEnd, newEditedEnd).toMinutes();
+        } else if (oldStart != null) {
+            deltaMinutes = java.time.Duration.between(oldStart, newEditedStart).toMinutes();
+        }
+
+        record PlannedUpdate(Activity activity, LocalTime start, LocalTime end) {}
+        List<PlannedUpdate> planned = new ArrayList<>();
+        List<Activity> overflowList = new ArrayList<>();
+
+        LocalTime prevEndTime = newEditedEnd;
+        Activity prevStop = edited;
+
+        for (int i = idx + 1; i < ordered.size(); i++) {
+            Activity curr = ordered.get(i);
+            if (curr.isLocked()) {
+                if (curr.getStartTime() != null && prevEndTime != null && prevEndTime.isAfter(curr.getStartTime())) {
+                    throw new ItineraryRuleException("Khung giờ mới bị chồng lấn với hoạt động đã khóa 🔒 \""
+                            + curr.getPlaceName() + "\" (" + curr.getStartTime() + " – " + curr.getEndTime()
+                            + "). Hãy chọn giờ sớm hơn hoặc mở khóa điểm dừng đó.");
+                }
+                if (curr.getEndTime() != null) {
+                    prevEndTime = curr.getEndTime();
+                    prevStop = curr;
+                }
+                continue;
+            }
+            if (prevEndTime == null) {
+                break;
+            }
+
+            if (!overflowList.isEmpty()) {
+                overflowList.add(curr);
+                continue;
+            }
+
+            long visitMins = (curr.getStartTime() != null && curr.getEndTime() != null
+                    && curr.getEndTime().isAfter(curr.getStartTime()))
+                    ? java.time.Duration.between(curr.getStartTime(), curr.getEndTime()).toMinutes()
+                    : 60L;
+            visitMins = Math.max(20L, Math.min(240L, visitMins));
+
+            int minTravelGap = estimateCascadeTravelGapMinutes(prevStop, curr);
+            int prevEndMin = prevEndTime.getHour() * 60 + prevEndTime.getMinute();
+            int earliestFeasible = roundUp5(prevEndMin + minTravelGap);
+
+            // Check if there is a locked stop later in the day that caps available time
+            int ceilingMin = 23 * 60 + 55;
+            for (int k = i + 1; k < ordered.size(); k++) {
+                Activity laterLocked = ordered.get(k);
+                if (laterLocked.isLocked() && laterLocked.getStartTime() != null) {
+                    ceilingMin = Math.min(ceilingMin,
+                            laterLocked.getStartTime().getHour() * 60 + laterLocked.getStartTime().getMinute() - 5);
+                    break;
+                }
+            }
+
+            int targetStartMin;
+            if (curr.getStartTime() != null) {
+                int oldCurrStartMin = curr.getStartTime().getHour() * 60 + curr.getStartTime().getMinute();
+                int shiftedByDelta = oldCurrStartMin + (int) deltaMinutes;
+                targetStartMin = Math.max(earliestFeasible, shiftedByDelta);
+            } else {
+                targetStartMin = earliestFeasible;
+            }
+
+            int targetEndMin = (int) (targetStartMin + visitMins);
+            if (targetEndMin > ceilingMin) {
+                if (policy == OverflowPolicy.SHORTEN_DURATION) {
+                    // Pull start down to earliestFeasible (if shiftedByDelta was looser) and shorten visit duration (>= 20m)
+                    targetStartMin = Math.min(targetStartMin, Math.max(prevEndMin + Math.min(minTravelGap, 10), earliestFeasible - 5));
+                    int remainingUnlocked = 0;
+                    for (int r = i; r < ordered.size(); r++) {
+                        if (!ordered.get(r).isLocked()) {
+                            remainingUnlocked++;
+                        } else {
+                            break;
+                        }
+                    }
+                    int slotBudget = (ceilingMin - targetStartMin) / Math.max(1, remainingUnlocked);
+                    int shortenedDur = Math.max(20, Math.min((int) visitMins, slotBudget - (remainingUnlocked > 1 ? 10 : 0)));
+                    targetEndMin = targetStartMin + shortenedDur;
+                    if (targetStartMin >= ceilingMin || targetEndMin > ceilingMin || targetEndMin <= targetStartMin) {
+                        throw buildDayOverflowException(day, curr, overflowList);
+                    }
+                } else {
+                    overflowList.add(curr);
+                    continue;
+                }
+            }
+
+            LocalTime newStart = LocalTime.of(targetStartMin / 60, targetStartMin % 60);
+            LocalTime newEnd = LocalTime.of(targetEndMin / 60, targetEndMin % 60);
+            planned.add(new PlannedUpdate(curr, newStart, newEnd));
+            prevEndTime = newEnd;
+            prevStop = curr;
+        }
+
+        if (!overflowList.isEmpty()) {
+            if (policy == OverflowPolicy.DROP_OVERFLOW) {
+                for (Activity ov : overflowList) {
+                    day.getActivities().remove(ov);
+                }
+                renumber(day.getActivities());
+            } else if (policy == OverflowPolicy.MOVE_NEXT_DAY) {
+                ItineraryDay nextDay = findNextDay(day);
+                if (nextDay == null) {
+                    throw new ItineraryRuleException(
+                            "OVERFLOW_NO_NEXT_DAY: Đây đã là ngày cuối của chuyến đi nên không thể chuyển \""
+                                    + overflowList.get(0).getPlaceName()
+                                    + "\" sang ngày sau. Hãy chọn Rút ngắn thời lượng hoặc Bỏ hoạt động vượt ngày.");
+                }
+                moveActivitiesToNextDay(day, nextDay, overflowList);
+            } else {
+                throw buildDayOverflowException(day, overflowList.get(0), overflowList);
+            }
+        }
+
+        int updated = overflowList.size();
+        for (PlannedUpdate pu : planned) {
+            if (!pu.start().equals(pu.activity().getStartTime()) || !pu.end().equals(pu.activity().getEndTime())) {
+                pu.activity().setStartTime(pu.start());
+                pu.activity().setEndTime(pu.end());
+                updated++;
+            }
+        }
+        return updated;
+    }
+
+    private static ItineraryDay findNextDay(ItineraryDay currentDay) {
+        if (currentDay == null || currentDay.getTrip() == null || currentDay.getDayNumber() == null) {
+            return null;
+        }
+        int nextNum = currentDay.getDayNumber() + 1;
+        return currentDay.getTrip().getDays().stream()
+                .filter(d -> d.getDayNumber() != null && d.getDayNumber().intValue() == nextNum)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static void moveActivitiesToNextDay(ItineraryDay fromDay, ItineraryDay nextDay, List<Activity> moving) {
+        List<Activity> nextExisting = new ArrayList<>(nextDay.getActivities());
+        nextExisting.sort(Comparator.comparing(a -> a.getSequence() == null ? Short.MAX_VALUE : a.getSequence()));
+
+        LocalTime cursor = LocalTime.of(8, 0);
+        if (!nextExisting.isEmpty() && nextExisting.get(0).getStartTime() != null
+                && !nextExisting.get(0).isLocked() && nextExisting.get(0).getStartTime().isBefore(LocalTime.of(8, 30))) {
+            // Keep morning hotel departure first if present
+            Activity first = nextExisting.get(0);
+            if (first.getEndTime() != null) {
+                cursor = first.getEndTime().plusMinutes(15);
+            }
+        }
+
+        int insertPos = 0;
+        for (Activity m : moving) {
+            long dur = (m.getStartTime() != null && m.getEndTime() != null && m.getEndTime().isAfter(m.getStartTime()))
+                    ? Math.max(30, Math.min(120, java.time.Duration.between(m.getStartTime(), m.getEndTime()).toMinutes()))
+                    : 60L;
+            fromDay.getActivities().remove(m);
+            LocalTime st = cursor;
+            LocalTime et = st.plusMinutes(dur);
+            if (et.isAfter(LocalTime.of(22, 30)) || et.isBefore(st)) {
+                st = LocalTime.of(8, 0);
+                et = LocalTime.of(9, 0);
+            }
+            m.setStartTime(st);
+            m.setEndTime(et);
+            nextDay.addActivity(m);
+            nextExisting.add(Math.min(insertPos, nextExisting.size()), m);
+            insertPos++;
+            cursor = et.plusMinutes(20);
+        }
+        renumber(fromDay.getActivities());
+        renumber(nextExisting);
+        ActivityTimes.reflow(nextExisting, ActivityTimes.earliestStart(nextExisting));
+    }
+
+    private static ItineraryRuleException buildDayOverflowException(
+            ItineraryDay day, Activity firstOverflow, List<Activity> allOverflow) {
+        int count = Math.max(1, allOverflow.size());
+        boolean hasNextDay = findNextDay(day) != null;
+        String names = allOverflow.isEmpty()
+                ? firstOverflow.getPlaceName()
+                : allOverflow.stream().map(Activity::getPlaceName).limit(3).collect(Collectors.joining(", "));
+        String optionsHint = hasNextDay
+                ? "Hãy chọn 1 trong 3 cách xử lý bên dưới: (1) Rút ngắn thời lượng các điểm còn lại, (2) Chuyển hoạt động sang ngày tiếp theo, hoặc (3) Bỏ hoạt động không còn vừa trong ngày."
+                : "Hãy chọn (1) Rút ngắn thời lượng các điểm còn lại, hoặc (2) Bỏ hoạt động không còn vừa trong ngày (đây là ngày cuối nên không còn ngày sau).";
+        return new ItineraryRuleException("DAY_OVERFLOW: Không đủ thời gian trước cuối ngày (23:55) cho " + count
+                + " hoạt động phía dưới (\"" + names + "\"). Hệ thống không ghim ép vào 23:55 để tránh trùng giờ. "
+                + optionsHint);
+    }
+
+    private static void checkDayNoTimeOverlap(ItineraryDay day, Activity editedOrNull, LocalTime start, LocalTime end) {
+        if (day == null || start == null || end == null) {
+            return;
+        }
+        List<Activity> ordered = new ArrayList<>(day.getActivities());
+        ordered.sort(Comparator.comparing(x -> x.getSequence() == null ? Short.MAX_VALUE : x.getSequence()));
+        int editedIdx = editedOrNull == null ? ordered.size() : ordered.indexOf(editedOrNull);
+        for (int i = 0; i < ordered.size(); i++) {
+            Activity other = ordered.get(i);
+            if (other == editedOrNull || (editedOrNull != null && editedOrNull.getId() != null && editedOrNull.getId().equals(other.getId()))) {
+                continue;
+            }
+            if (other.getStartTime() == null || other.getEndTime() == null) {
+                continue;
+            }
+            // Strict overlap: [start, end) intersects [otherStart, otherEnd)
+            if (start.isBefore(other.getEndTime()) && end.isAfter(other.getStartTime())) {
+                throw new ItineraryRuleException("Khung giờ " + start + " – " + end
+                        + " bị trùng hoặc chồng giờ với hoạt động \"" + other.getPlaceName() + "\" ("
+                        + other.getStartTime() + " – " + other.getEndTime()
+                        + "). Hãy chỉnh lại giờ hoặc bấm \"Lưu & cập nhật các điểm bên dưới\".");
+            }
+            // Also guard chronological inversion against immediate neighbors
+            if (editedOrNull != null && editedIdx >= 0) {
+                if (i < editedIdx && start.isBefore(other.getEndTime())) {
+                    throw new ItineraryRuleException("Giờ bắt đầu (" + start + ") không được sớm hơn giờ kết thúc của hoạt động đứng trước \""
+                            + other.getPlaceName() + "\" (" + other.getEndTime() + ").");
+                }
+                if (i > editedIdx && end.isAfter(other.getStartTime())) {
+                    throw new ItineraryRuleException("Giờ kết thúc (" + end + ") vượt qua giờ bắt đầu của hoạt động đứng sau \""
+                            + other.getPlaceName() + "\" (" + other.getStartTime()
+                            + "). Hãy chọn \"Lưu & cập nhật các điểm bên dưới\" để tự động đẩy lùi các điểm sau.");
+                }
+            }
+        }
+    }
+
+    private static void checkNonCascadedOverlapBeforeEdited(
+            ItineraryDay day, Activity edited, LocalTime newStart, LocalTime newEnd) {
+        if (day == null || edited == null || newStart == null || newEnd == null) {
+            return;
+        }
+        List<Activity> ordered = new ArrayList<>(day.getActivities());
+        ordered.sort(Comparator.comparing(x -> x.getSequence() == null ? Short.MAX_VALUE : x.getSequence()));
+        int idx = ordered.indexOf(edited);
+        for (int i = 0; i < idx; i++) {
+            Activity prev = ordered.get(i);
+            if (prev.getStartTime() == null || prev.getEndTime() == null) {
+                continue;
+            }
+            if (newStart.isBefore(prev.getEndTime())) {
+                throw new ItineraryRuleException("Giờ bắt đầu mới (" + newStart
+                        + ") bị chồng lên hoạt động đứng trước \"" + prev.getPlaceName()
+                        + "\" (kết thúc lúc " + prev.getEndTime() + ").");
+            }
+        }
+    }
+
+    private static int estimateCascadeTravelGapMinutes(Activity from, Activity to) {
+        if (from.getLatitude() != null && from.getLongitude() != null
+                && to.getLatitude() != null && to.getLongitude() != null) {
+            com.vietmate.place.dto.LatLng p1 = new com.vietmate.place.dto.LatLng(
+                    from.getLatitude().doubleValue(), from.getLongitude().doubleValue());
+            com.vietmate.place.dto.LatLng p2 = new com.vietmate.place.dto.LatLng(
+                    to.getLatitude().doubleValue(), to.getLongitude().doubleValue());
+            if (p1.equals(p2) || p1.haversineKm(p2) < 0.05) {
+                return 5;
+            }
+            return com.vietmate.place.client.RouteDetailsClient
+                    .estimateRoute(p1, p2, com.vietmate.place.dto.TravelMode.DRIVE)
+                    .durationMinutes();
+        }
+        return 15;
+    }
+
+    private static int roundUp5(int mins) {
+        return ((mins + 4) / 5) * 5;
     }
 
     @Override
@@ -509,7 +882,10 @@ public class ItineraryServiceImpl implements ItineraryService {
     private static void copy(ActivityForm f, Activity a) {
         String placeId = blankToNull(f.getPlaceId());
         a.setPlaceId(placeId);
-        a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
+        if (a.getActivityType() == null || !a.getActivityType().isSlot()) {
+            // a meal / overnight card stays a meal / overnight card when the owner picks a real place for it
+            a.setActivityType(placeId == null ? ActivityType.CUSTOM : ActivityType.PLACE);
+        }
         a.setPlaceName(f.getPlaceName().trim());
         a.setAddress(blankToNull(f.getAddress()));
         a.setLatitude(f.getLatitude() == null ? null : f.getLatitude().setScale(7, RoundingMode.HALF_UP));

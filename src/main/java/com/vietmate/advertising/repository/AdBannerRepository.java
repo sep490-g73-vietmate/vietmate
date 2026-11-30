@@ -4,21 +4,27 @@ import com.vietmate.advertising.entity.AdBanner;
 import com.vietmate.advertising.entity.AdEnums;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface AdBannerRepository extends JpaRepository<AdBanner, Long> {
 
-    long countByPlacementAndStatus(AdEnums.Placement placement, AdEnums.BannerStatus status);
+    List<AdBanner> findByCampaignIdOrderByIdAsc(Long campaignId);
 
-    /** RUNNING banners on one side in one province / city; a null province counts the nationwide banners (UC145). */
-    @Query("select count(b) from AdBanner b where b.placement = :placement and b.status = com.vietmate.advertising.entity.AdEnums.BannerStatus.RUNNING "
-            + "and ((:province is null and b.targetProvince is null) or b.targetProvince = :province)")
-    long countRunningIn(@Param("placement") AdEnums.Placement placement, @Param("province") String province);
+    List<AdBanner> findByCampaignIdInAndStatus(Collection<Long> campaignIds, AdEnums.BannerStatus status);
 
-    List<AdBanner> findByPartnerIdAndStatus(Long partnerId, AdEnums.BannerStatus status);
+    long countByCampaignIdAndStatusNot(Long campaignId, AdEnums.BannerStatus status);
 
-    /** UC137: the partner's banners, newest first. */
-    List<AdBanner> findByPartnerIdOrderByIdDesc(Long partnerId);
+    long countByCampaignIdAndStatusIn(Long campaignId, Collection<AdEnums.BannerStatus> statuses);
+
+    /** UC145 queue: new banners and edits of approved banners, oldest first. */
+    @Query("select b from AdBanner b where b.status = com.vietmate.advertising.entity.AdEnums.BannerStatus.PENDING "
+            + "or (b.status = com.vietmate.advertising.entity.AdEnums.BannerStatus.APPROVED and b.hasPendingChange = true) "
+            + "order by b.id asc")
+    List<AdBanner> reviewQueue();
+
+    @Query("select count(b) from AdBanner b where b.status = com.vietmate.advertising.entity.AdEnums.BannerStatus.PENDING "
+            + "or (b.status = com.vietmate.advertising.entity.AdEnums.BannerStatus.APPROVED and b.hasPendingChange = true)")
+    long countReviewQueue();
 }

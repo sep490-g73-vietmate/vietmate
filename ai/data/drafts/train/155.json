@@ -1,0 +1,115 @@
+{
+ "scenario_id": 155,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.2,
+ "itinerary": {
+  "title": "Hành trình khám phá làng nghề Vĩnh Long 2 ngày 1 đêm",
+  "summary": "Lịch trình 2 ngày khám phá Vĩnh Long (Huyện Long Hồ, Huyện Chợ Lách, Huyện Châu Thành) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm làng nghề kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp Cù Lao An Bình và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-515",
+      "place_name": "Cù Lao An Bình và Bình Hòa Phước",
+      "estimated_cost": 100000,
+      "reason": "Chi phí thuê thuyền tham quan và di chuyển trên cù lao (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1084",
+      "place_name": "Hải sản Hùng Biển",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng chuyên hải sản, phù hợp cho bữa trưa của cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1074",
+      "place_name": "Khu Sinh thái Nhà Xưa",
+      "estimated_cost": 100000,
+      "reason": "Tham quan nhà cổ và không gian sinh thái, chi phí vào cổng (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1089",
+      "place_name": "Lẩu bò Bảy Mập",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức lẩu bò đặc sản Vĩnh Long với giá cả phải chăng (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Làng cây kiểng Cái Mơn – Cồn Phụng (Cồn Đạo Dừa)",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-20",
+      "place_name": "Làng cây kiểng Cái Mơn",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Làng cây kiểng Cái Mơn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1475",
+      "place_name": "Nhà hàng hải sản Mekong River",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-1079",
+      "place_name": "Khu du lịch Làng bè",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Làng bè."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-15",
+      "place_name": "Cồn Phụng (Cồn Đạo Dừa)",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cồn Phụng (Cồn Đạo Dừa) (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1483",
+      "place_name": "Nhà hàng sinh thái Việt Nhật",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Châu Thành, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2400000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

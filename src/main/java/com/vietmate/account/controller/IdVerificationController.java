@@ -37,11 +37,12 @@ public class IdVerificationController {
 
     @PostMapping
     public String submit(@RequestParam(value = "idCard", required = false) MultipartFile idCard,
+                         @RequestParam(value = "idCardBack", required = false) MultipartFile idCardBack,
                          @RequestParam(value = "portrait", required = false) MultipartFile portrait,
                          Authentication auth, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
-            verificationService.submit(userId, idCard, portrait);
+            verificationService.submit(userId, idCard, idCardBack, portrait);
             ra.addFlashAttribute("successMessage", MSG36);
         } catch (VerificationRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());

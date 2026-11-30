@@ -51,6 +51,7 @@ class ViolationReportServiceImplTest {
         spam = new ReportCategory("Spam", null);
         spam.setId(1L);
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(spam));
+        when(targets.visibleTo(any(), any(), any())).thenReturn(true);
         when(targets.find(ReportTargetType.TRIP, 12L))
                 .thenReturn(Optional.of(new Target(ReportTargetType.TRIP, 12L, "Đà Lạt", OWNER, "PUBLISHED")));
         when(reportRepository.save(any())).thenAnswer(inv -> {

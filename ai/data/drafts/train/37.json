@@ -1,0 +1,64 @@
+{
+ "scenario_id": 37,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 20.9,
+ "itinerary": {
+  "title": "Một Ngày Khám Phá Lịch Sử Nghệ An",
+  "summary": "Lịch trình 1 ngày khám phá Nghệ An (Huyện Nam Đàn, Thành phố Vinh, Thành Vinh) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Cụm di tích Làng Sen – Đền Hồng Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê nội của Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-445",
+      "place_name": "Nhà hàng Việt Đức",
+      "estimated_cost": 450000,
+      "reason": "Bữa trưa cho 3 người lớn, ước tính dựa trên phân khúc nhà hàng tầm trung (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1272",
+      "place_name": "Đền Hồng Sơn",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Hồng Sơn, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1364",
+      "place_name": "Nhật Nướng Thành Vinh",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Vinh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Trimmed 6th activity for relaxed pace"
+ }
+}

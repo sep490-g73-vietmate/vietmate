@@ -1,0 +1,77 @@
+{
+ "scenario_id": 229,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.9,
+ "itinerary": {
+  "title": "An Giang - Khám phá Miền Tây sông nước",
+  "summary": "Hành trình 2 ngày khám phá An Giang, kết hợp lịch sử, thiên nhiên và văn hóa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử và Thiên nhiên An Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử và chiêm ngưỡng cảnh quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 100000,
+      "reason": "Trải nghiệm thiên nhiên và hệ sinh thái độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc cổ và không gian tâm linh."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di chỉ lịch sử và Cảnh quan",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về nền văn hóa cổ đại."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 50000,
+      "reason": "Ngắm cảnh thiên nhiên và khám phá hang động."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 150000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

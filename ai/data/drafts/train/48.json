@@ -1,0 +1,124 @@
+{
+ "scenario_id": 48,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.3,
+ "itinerary": {
+  "title": "Chuyến đi Quảng Ngãi 2 ngày: Trekking và khám phá biển",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Ngãi (Huyện Kon Plông, Thành phố Kon Tum) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Thác Pa Sỹ – Cầu treo Kon Klor",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1054",
+      "place_name": "Thác Pa Sỹ",
+      "estimated_cost": 50000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Pa Sỹ (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-528",
+      "place_name": "Nhà hàng Phú Gia",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-1052",
+      "place_name": "Núi Chư Hreng",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Núi Chư Hreng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-1049",
+      "place_name": "Cầu treo Kon Klor",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Cầu treo Kon Klor, phù hợp với hành trình của du khách đi một mình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2637",
+      "place_name": "Ẩm thực Nướng",
+      "estimated_cost": 390000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Bảo tàng Kon Tum – Ngục Kon Tum",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1048",
+      "place_name": "Bảo tàng Kon Tum",
+      "estimated_cost": 50000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Kon Tum, thuận tiện trên lộ trình trong ngày (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-321",
+      "place_name": "Bánh đa cua Hùng Vương",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-75",
+      "place_name": "Nhà thờ gỗ Kon Tum",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ gỗ Kon Tum, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-228",
+      "place_name": "Ngục Kon Tum",
+      "estimated_cost": 50000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Ngục Kon Tum, phù hợp với hành trình của du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-527",
+      "place_name": "Nhà hàng Sê San",
+      "estimated_cost": 390000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1570000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

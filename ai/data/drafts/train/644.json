@@ -1,0 +1,89 @@
+{
+ "scenario_id": 644,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.0,
+ "itinerary": {
+  "title": "Hành trình khám phá An Giang",
+  "summary": "Khám phá An Giang với biển, lịch sử, tâm linh và chùa chiền.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử và tâm linh Hà Tiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-301",
+      "place_name": "Khu di tích lăng Mạc Cửu",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, kiến trúc cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-474",
+      "place_name": "Thắng cảnh Thạch Động",
+      "estimated_cost": 0,
+      "reason": "Khám phá hang động kỳ vĩ, cảnh quan thiên nhiên."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-513",
+      "place_name": "Thắng cảnh Hà Tiên",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn trên biển, tận hưởng không khí trong lành."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Biển đảo và di tích Phú Quốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-51",
+      "place_name": "Nhà tù Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, tưởng niệm các chiến sĩ cách mạng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-696",
+      "place_name": "Hòn Gầm Ghì",
+      "estimated_cost": 0,
+      "reason": "Lặn ngắm san hô, chiêm ngưỡng thế giới biển cả."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-697",
+      "place_name": "Hòn Một",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn, tận hưởng không khí biển đảo."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [
+  "day 2 VNT-DEST-697: 17:00-18:30 outside opening hours 07:00-17:30",
+  "day 2 VNT-DEST-697: 51 km from the previous place (max 25)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

@@ -1,0 +1,157 @@
+{
+ "scenario_id": 109,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.4,
+ "itinerary": {
+  "title": "Lịch trình nghỉ dưỡng và khám phá ẩm thực Phú Thọ 3 ngày 2 đêm",
+  "summary": "Lịch trình 3 ngày khám phá Phú Thọ (Huyện Mai Châu, Mai Châu, Huyện Tân Lạc) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, chụp ảnh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp thiên nhiên và văn hóa Mai Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian yên bình, chụp ảnh phong cảnh tuyệt đẹp. Giờ mở cửa 05:30-11:30."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2370",
+      "place_name": "Nhà hàng Hợp Thủy",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức ẩm thực địa phương, giá khoảng 150.000 VND/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-703",
+      "place_name": "Bản Văn Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Đi dạo, tìm hiểu văn hóa bản địa, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2345",
+      "place_name": "Quán 3 chị em",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức đặc sản Hòa Bình, giá khoảng 150.000 VND/người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tham quan hang động và cảnh đẹp đèo núi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-706",
+      "place_name": "Hang Chiều",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp huyền bí của hang động, chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2344",
+      "place_name": "Nhà hàng Thúy Nga",
+      "estimated_cost": 150000,
+      "reason": "Bữa trưa với các món ăn bình dân, giá khoảng 150.000 VND/người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-675",
+      "place_name": "Đèo Đá Trắng",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đèo núi, chụp ảnh check-in."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2352",
+      "place_name": "Cá nướng đồ",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức món cá nướng đặc trưng của vùng, giá khoảng 200.000 VND/người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Hồ Đại Lải – Thiền viện Trúc Lâm Tây Thiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-470",
+      "place_name": "Hồ Đại Lải",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hồ Đại Lải."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-822",
+      "place_name": "Nhà hàng Hải Đăng",
+      "estimated_cost": 240000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Tam Đảo, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:45",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-1047",
+      "place_name": "Hồ Xạ Hương",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Hồ Xạ Hương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:25",
+      "end_time": "16:40",
+      "place_id": "VNT-DEST-244",
+      "place_name": "Thiền viện Trúc Lâm Tây Thiên",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Thiền viện Trúc Lâm Tây Thiên, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-840",
+      "place_name": "Tam Mount BBQ & Pub",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Tam Đảo, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1190000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

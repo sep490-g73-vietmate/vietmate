@@ -1,0 +1,119 @@
+{
+ "scenario_id": 468,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.9,
+ "itinerary": {
+  "title": "Lịch trình tham quan Đà Nẵng 3 ngày",
+  "summary": "Khám phá bảo tàng và văn hóa Đà Nẵng",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá bảo tàng trung tâm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 60000,
+      "reason": "Tìm hiểu nghệ thuật điêu khắc Chămpa cổ"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 20000,
+      "reason": "Thưởng thức nghệ thuật đương đại Việt Nam"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-491",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời Chủ tịch Hồ Chí Minh"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá lịch sử và văn hóa Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1288",
+      "place_name": "Bảo tàng văn hóa Sa Huỳnh",
+      "estimated_cost": 120000,
+      "reason": "Khám phá văn hóa Sa Huỳnh cổ"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-24",
+      "place_name": "Hội quán Quảng Đông",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu kiến trúc và lịch sử Hội An"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-112",
+      "place_name": "Làng gốm Thanh Hà",
+      "estimated_cost": 35000,
+      "reason": "Trải nghiệm làng nghề truyền thống"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá bán đảo Sơn Trà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-590",
+      "place_name": "Nhà trưng bày Hoàng Sa",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về chủ quyền biển đảo Việt Nam"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-466",
+      "place_name": "Khu bảo tồn thiên nhiên Sơn Trà",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh thiên nhiên và biển Đà Nẵng"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-954",
+      "place_name": "Chùa Linh Ứng Sơn Trà",
+      "estimated_cost": 0,
+      "reason": "Thưởng ngoạn cảnh đêm và kiến trúc chùa"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 315000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

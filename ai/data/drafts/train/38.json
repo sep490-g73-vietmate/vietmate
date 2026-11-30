@@ -1,0 +1,106 @@
+{
+ "scenario_id": 38,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 11.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Đắk Lắk 2 ngày 1 đêm",
+  "summary": "Lịch trình 2 ngày khám phá Đắk Lắk (Huyện Tuy An, Huyện Buôn Đôn) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, biển, leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Hòn Yến – Ghềnh Đá Đĩa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-617",
+      "place_name": "Hòn Yến",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian yên bình, ngắm cảnh biển hoang sơ. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1744",
+      "place_name": "Quán Tuấn",
+      "estimated_cost": 490000,
+      "reason": "Thưởng thức hải sản tươi ngon bên Đầm Ô Loan. Ước tính chi phí cho bữa trưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-134",
+      "place_name": "Ghềnh Đá Đĩa",
+      "estimated_cost": 40000,
+      "reason": "Tham quan kỳ quan thiên nhiên độc đáo. Giá vé 20.000 VNĐ/người (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1752",
+      "place_name": "Hải Sản Trúc Kiều",
+      "estimated_cost": 490000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Tuy An, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Buôn Đôn – Vườn quốc gia Yok Đôn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-60",
+      "place_name": "Buôn Đôn",
+      "estimated_cost": 400000,
+      "reason": "Tìm hiểu văn hóa bản địa, trải nghiệm không gian văn hóa M'Nông. Ước tính chi phí tham quan, trải nghiệm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1997",
+      "place_name": "Quán hải sản tươi sống Khánh Hà",
+      "estimated_cost": 490000,
+      "reason": "Thưởng thức các món hải sản tươi sống đặc sắc tại Đắk Lắk. Ước tính chi phí cho bữa trưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-11",
+      "place_name": "Vườn quốc gia Yok Đôn",
+      "estimated_cost": 400000,
+      "reason": "Khám phá hệ sinh thái rừng, đi bộ nhẹ nhàng. Ước tính chi phí bao gồm vé tham quan và hoạt động."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2641",
+      "place_name": "Ẩm thực hồ câu Khánh Hà",
+      "estimated_cost": 490000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Buôn Đôn, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2800000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "scenario_id": 593,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.3,
+ "itinerary": {
+  "title": "Khám phá Đà Nẵng: Lịch sử, Tâm linh và Thiên nhiên",
+  "summary": "Hành trình 1 ngày khám phá Đà Nẵng với các điểm di tích, chùa chiền và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử, Tâm linh và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-422",
+      "place_name": "Thành Điện Hải",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử hào hùng của Đà Nẵng."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc đình cổ kính, linh thiêng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 20000,
+      "reason": "Chiêm ngưỡng nghệ thuật và văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-333",
+      "place_name": "Đình Nại Nam",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc và nét văn hóa tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không khí nhộn nhịp và ẩm thực biển."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 20000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

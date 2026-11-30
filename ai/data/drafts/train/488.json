@@ -1,0 +1,122 @@
+{
+ "scenario_id": 488,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.8,
+ "itinerary": {
+  "title": "Lâm Đồng: Núi, Biển và Ẩm Thực",
+  "summary": "Khám phá thiên nhiên Lâm Đồng với núi, biển và ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Đà Lạt thơ mộng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 880000,
+      "reason": "Trải nghiệm thiên nhiên hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-231",
+      "place_name": "Hồ Than Thở",
+      "estimated_cost": 600000,
+      "reason": "Ngắm cảnh hồ yên bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Leo núi và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-289",
+      "place_name": "Khu du lịch sinh thái Núi Voi",
+      "estimated_cost": 760000,
+      "reason": "Trekking và khám phá núi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-679",
+      "place_name": "Cánh đồng Cẩm Tú Cầu",
+      "estimated_cost": 120000,
+      "reason": "Check-in vườn hoa cẩm tú cầu."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1020",
+      "place_name": "Đường hầm điêu khắc",
+      "estimated_cost": 480000,
+      "reason": "Tham quan nghệ thuật độc đáo."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Biển xanh, cát trắng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-397",
+      "place_name": "Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí biển."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-206",
+      "place_name": "Bãi biển Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Tắm biển và vui chơi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-144",
+      "place_name": "Hòn Rơm",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn trên biển."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2840000,
+  "notes": []
+ },
+ "errors": [
+  "day 2 VNT-DEST-1020: time 17:00-17:00",
+  "total_estimated_cost 2840000 != sum of activities 2360000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

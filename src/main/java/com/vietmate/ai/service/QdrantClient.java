@@ -26,8 +26,8 @@ public class QdrantClient {
     public QdrantClient(@Value("${vietmate.qdrant.url}") String url,
                         @Value("${vietmate.qdrant.api-key}") String apiKey) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(5));
-        factory.setReadTimeout(Duration.ofSeconds(15));
+        factory.setConnectTimeout(Duration.ofSeconds(10));
+        factory.setReadTimeout(Duration.ofSeconds(45));
         this.rest = RestClient.builder()
                 .requestFactory(factory)
                 .baseUrl(url.trim().replaceAll("/+$", ""))
@@ -66,6 +66,17 @@ public class QdrantClient {
                 .body(Map.of("field_name", field, "field_schema", "keyword"))
                 .retrieve().body(JSON);
     }
+
+    /** Numeric/float index on a payload field so range & bounding-box pre-filters stay fast (Requirement 2.2). */
+    public Map<String, Object> createFloatIndex(String collection, String field) {
+        return rest.put().uri("/collections/{name}/index?wait=true", collection)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("field_name", field, "field_schema", "float"))
+                .retrieve().body(JSON);
+    }
+
+    /** Numeric range filter bound [gte, lte] on a Qdrant payload field. */
+    public record RangeBound(Double gte, Double lte) { }
 
     /** Points: each map has "id", "vector" and optional "payload". */
     public Map<String, Object> upsert(String collection, List<Map<String, Object>> points) {
@@ -146,17 +157,44 @@ public class QdrantClient {
     /**
      * Search with both positive ({@code must}) and negative ({@code must_not}) field filters.
      */
-    @SuppressWarnings("unchecked")
     public List<Map<String, Object>> searchAny(String collection, List<Float> vector, int limit,
                                                Map<String, List<String>> mustMatchAny,
                                                Map<String, List<String>> mustNotMatchAny) {
+        return searchWithRanges(collection, vector, limit, mustMatchAny, mustNotMatchAny, null);
+    }
+
+    /**
+     * Search with positive/negative keyword filters AND numeric range filters (e.g. geo bounding box
+     * around hotel/departure anchor and ticket_price ceiling) BEFORE vector ANN traversal (Requirement 2.2).
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> searchWithRanges(String collection, List<Float> vector, int limit,
+                                                      Map<String, List<String>> mustMatchAny,
+                                                      Map<String, List<String>> mustNotMatchAny,
+                                                      Map<String, RangeBound> mustRanges) {
         Map<String, Object> body = new java.util.HashMap<>();
         body.put("query", vector);
         body.put("limit", limit);
         body.put("with_payload", true);
 
         Map<String, Object> filter = new java.util.HashMap<>();
-        List<Map<String, Object>> must = buildFieldClauses(mustMatchAny);
+        List<Map<String, Object>> must = new java.util.ArrayList<>(buildFieldClauses(mustMatchAny));
+        if (mustRanges != null && !mustRanges.isEmpty()) {
+            for (Map.Entry<String, RangeBound> re : mustRanges.entrySet()) {
+                RangeBound b = re.getValue();
+                if (b == null || (b.gte() == null && b.lte() == null)) {
+                    continue;
+                }
+                Map<String, Object> rangeMap = new java.util.HashMap<>();
+                if (b.gte() != null) {
+                    rangeMap.put("gte", b.gte());
+                }
+                if (b.lte() != null) {
+                    rangeMap.put("lte", b.lte());
+                }
+                must.add(Map.of("key", re.getKey(), "range", rangeMap));
+            }
+        }
         if (!must.isEmpty()) {
             filter.put("must", must);
         }

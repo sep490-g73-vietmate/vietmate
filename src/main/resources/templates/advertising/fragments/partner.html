@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!-- Menu and styles of the partner pages (SCR-47 – SCR-50, SCR-55). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="pa-hero" th:fragment="nav(section)" aria-label="Quảng cáo đối tác">
+  <div class="pa-hero__text">
+    <span class="pa-hero__kicker">📣 Quảng cáo đối tác</span>
+    <h2 class="pa-hero__title">Đưa doanh nghiệp của bạn tới đúng người đang lên kế hoạch đi chơi</h2>
+    <p class="pa-hero__sub">Banner hiện bên cạnh trang chủ và trang chuyến đi theo tỉnh / thành bạn chọn. Chỉ trả tiền khi có người bấm.</p>
+  </div>
+  <div class="pa-nav">
+    <a th:href="@{/campaigns}" th:classappend="${section == 'campaigns'} ? 'on'"><i>🎯</i>Chiến dịch</a>
+    <a th:href="@{/wallet}" th:classappend="${section == 'wallet'} ? 'on'"><i>💳</i>Ví quảng cáo</a>
+    <a th:href="@{/partner-profile}" th:classappend="${section == 'profile'} ? 'on'"><i>🏢</i>Hồ sơ đối tác</a>
+  </div>
+</nav>
+
+<style th:fragment="style">
+  .pa-hero { position: relative; overflow: hidden; display: grid; gap: 18px; margin-bottom: 20px; padding: 24px 26px 18px; border-radius: 22px; color: #fff;
+             background: radial-gradient(circle at 92% 10%, rgba(255,255,255,.22) 0 90px, transparent 91px), radial-gradient(circle at 80% 120%, rgba(255,214,102,.35) 0 140px, transparent 141px), linear-gradient(120deg, #f97316 0%, #ec4899 52%, #8b5cf6 100%);
+             box-shadow: 0 14px 34px rgba(236,72,153,.22); }
+  .pa-hero__kicker { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 12px; font-weight: 700; }
+  .pa-hero__title { margin: 10px 0 6px; font-size: 22px; line-height: 1.3; max-width: 640px; color: #fff; }
+  .pa-hero__sub { margin: 0; font-size: 14px; opacity: .92; max-width: 620px; }
+  .pa-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pa-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
+              background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); transition: background .2s; }
+  .pa-nav a i { font-style: normal; }
+  .pa-nav a:hover { background: rgba(255,255,255,.3); }
+  .pa-nav a.on { background: #fff; color: #be185d; border-color: #fff; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+  .pa-join { display: grid; grid-template-columns: 1.1fr .9fr; gap: 22px; align-items: center; margin-bottom: 20px; padding: 28px; border-radius: 24px; color: #fff;
+             background: radial-gradient(circle at 88% 18%, rgba(255,255,255,.2) 0 110px, transparent 111px), linear-gradient(125deg, #f97316 0%, #ec4899 55%, #8b5cf6 100%); }
+  .pa-join__kicker { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 12px; font-weight: 700; }
+  .pa-join h1 { margin: 10px 0 8px; font-size: 28px; line-height: 1.25; color: #fff; }
+  .pa-join p { margin: 0; opacity: .94; }
+  .pa-join__perks { display: grid; gap: 10px; }
+  .pa-join__perk { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.16); font-size: 13px; }
+  .pa-join__perk b { display: block; font-size: 15px; }
+  .pa-join__perk i { font-style: normal; font-size: 22px; line-height: 1; }
+  .pa-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .pa-how div { padding: 16px; border-radius: 18px; background: var(--vm-surface); border: 1px solid var(--vm-border); font-size: 13px; color: var(--vm-text-2); }
+  .pa-how b { display: block; margin: 6px 0 2px; font-size: 15px; color: var(--vm-text); }
+  .pa-how span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fdf2f8; color: #be185d; font-weight: 800; }
+  @media (max-width: 760px) { .pa-join, .pa-how { grid-template-columns: 1fr; } .pa-join { padding: 20px; } .pa-join h1 { font-size: 22px; } .pa-hero { padding: 20px; } .pa-hero__title { font-size: 18px; } }
+  .pa-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .pa-stat { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 14px 16px; }
+  .pa-stat span { display: block; font-size: 13px; color: var(--vm-text-3); }
+  .pa-stat b { font-size: 22px; }
+  .pa-stat--hero { background: linear-gradient(135deg, #0f766e, #0ea5e9); color: #fff; border: 0; }
+  .pa-stat--hero span { color: rgba(255,255,255,.85); }
+  .pa-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .pa-table th, .pa-table td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--vm-border); vertical-align: top; }
+  .pa-table th { border-top: 0; color: var(--vm-text-3); font-weight: 600; font-size: 13px; }
+  .pa-table td.num, .pa-table th.num { text-align: right; white-space: nowrap; }
+  .pa-st { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; }
+  .pa-st--ACTIVE, .pa-st--ok { background: #dcfce7; color: #166534; }
+  .pa-st--PENDING, .pa-st--warn { background: #fef3c7; color: #92400e; }
+  .pa-st--REJECTED, .pa-st--SUSPENDED, .pa-st--bad { background: #fee2e2; color: #991b1b; }
+  .pa-reason { display: block; font-size: 12px; color: var(--vm-text-3); margin-top: 4px; }
+  .pa-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pa-actions form { margin: 0; }
+  .pa-note { color: var(--vm-text-3); font-size: 13px; margin: 0 0 12px; }
+  .pa-banner { display: grid; grid-template-columns: 170px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--vm-border); }
+  .pa-banner:first-of-type { border-top: 0; }
+  .pa-banner img { width: 170px; height: 100px; object-fit: cover; border-radius: 10px; border: 1px solid var(--vm-border); background: #f1f5f9; }
+  .pa-bank { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 12px; padding: 14px 16px; }
+  .pa-bank b.code { font-size: 18px; letter-spacing: .04em; color: var(--vm-primary-dark); }
+  .pa-bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 8px 0 4px; }
+  .pa-bars i { flex: 1; background: linear-gradient(180deg, #38bdf8, #0f766e); border-radius: 4px 4px 0 0; min-height: 2px; }
+  @media (max-width: 640px) { .pa-banner { grid-template-columns: 1fr; } .pa-banner img { width: 100%; height: 140px; } .pa-table { font-size: 13px; } }
+</style>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{
+ "scenario_id": 221,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.7,
+ "itinerary": {
+  "title": "Khám phá Làng Nghề Đà Nẵng và Hội An",
+  "summary": "Hành trình 3 ngày khám phá làng nghề truyền thống và văn hóa Đà Nẵng, Hội An.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Làng Nghề Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-112",
+      "place_name": "Làng gốm Thanh Hà",
+      "estimated_cost": 70000,
+      "reason": "Tìm hiểu nghề làm gốm truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-83",
+      "place_name": "Làng rau Trà Quế",
+      "estimated_cost": 70000,
+      "reason": "Trải nghiệm làm nông dân và khám phá rau hữu cơ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-116",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ kính."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản Làng Nghề và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-412",
+      "place_name": "Làng nghề đúc đồng Phước Kiều",
+      "estimated_cost": 0,
+      "reason": "Khám phá nghệ thuật đúc đồng cổ xưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-315",
+      "place_name": "Làng cổ Tuý Loan",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử và kiến trúc làng cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-446",
+      "place_name": "Cẩm Nam - Khu du lịch miệt vườn",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức không gian miệt vườn yên bình."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di sản Văn hóa và Lịch sử Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-1288",
+      "place_name": "Bảo tàng văn hóa Sa Huỳnh",
+      "estimated_cost": 240000,
+      "reason": "Khám phá văn hóa Sa Huỳnh cổ đại."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 120000,
+      "reason": "Tìm hiểu nghệ thuật điêu khắc Chăm."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 430000,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Thị xã Điện Bàn -> Huyện Hòa Vang -> Thành phố Hội An), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "total_estimated_cost 430000 != sum of activities 500000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

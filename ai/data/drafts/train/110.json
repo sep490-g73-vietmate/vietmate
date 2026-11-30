@@ -1,0 +1,73 @@
+{
+ "scenario_id": 110,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 12.0,
+ "itinerary": {
+  "title": "Hành trình tâm linh Đà Lạt 1 ngày",
+  "summary": "Khám phá các ngôi chùa nổi tiếng và thưởng thức ẩm thực chay tại Đà Lạt, mang lại cảm giác bình yên và thư thái.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá các ngôi chùa và ẩm thực chay",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:15",
+      "place_id": "VNT-DEST-30",
+      "place_name": "Chùa Linh Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa, không mất phí vé vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:40",
+      "end_time": "11:10",
+      "place_id": "VNT-DEST-46",
+      "place_name": "Chùa Linh Phong (Chùa sư nữ)",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa, không mất phí vé vào cửa. Đã điều chỉnh thời gian để nằm trong buổi MORNING."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-876",
+      "place_name": "Nhà hàng chay Hoa Sen",
+      "estimated_cost": 150000,
+      "reason": "Bữa trưa chay tại nhà hàng nổi tiếng, ước tính chi phí cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa với kiến trúc độc đáo, không mất phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-913",
+      "place_name": "Quán cơm Ngày 3 bữa",
+      "estimated_cost": 150000,
+      "reason": "Bữa tối tại quán cơm bình dị với các món ăn Việt, ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 300000,
+  "notes": [
+   "Lịch trình tập trung vào các địa điểm tâm linh và ẩm thực chay, đảm bảo chuyến đi thong thả và phù hợp với ngân sách. Các địa điểm đều nằm trong khu vực Thành phố Đà Lạt, thuận tiện cho việc di chuyển."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

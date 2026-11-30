@@ -1,5 +1,6 @@
 package com.vietmate.community.service;
 
+import com.vietmate.community.dto.AlbumFolderViewDto;
 import com.vietmate.community.dto.AlbumPageViewDto;
 import com.vietmate.community.dto.CommentForm;
 import com.vietmate.community.dto.CommentViewDto;
@@ -67,10 +68,37 @@ public interface GroupPostService {
     AlbumPageViewDto getAlbumPage(Long tripId, String currentUserEmail);
 
     /**
+     * Loads the group album page filtered by a specific folder (UC157).
+     * If folderId is null, returns all photos or default folder depending on view mode.
+     */
+    AlbumPageViewDto getAlbumPage(Long tripId, Long folderId, String currentUserEmail);
+
+    /**
      * Uploads one or more photos (up to 10, JPG/PNG, <= 5 MB each) to the trip album (UC089, DR-18).
      * If any file in the batch is invalid, no file or database record is saved.
      */
     List<PhotoViewDto> uploadAlbumPhotos(Long tripId, String currentUserEmail, List<MultipartFile> photos);
+
+    /**
+     * Uploads photos to a specific folder in the trip album (UC157).
+     */
+    List<PhotoViewDto> uploadAlbumPhotos(Long tripId, Long folderId, String currentUserEmail, List<MultipartFile> photos);
+
+    /**
+     * Creates a new album folder in a trip (UC157).
+     */
+    AlbumFolderViewDto createFolder(Long tripId, String currentUserEmail, String name);
+
+    /**
+     * Renames an existing folder in a trip (UC157). Default folder cannot be renamed.
+     */
+    AlbumFolderViewDto renameFolder(Long tripId, Long folderId, String currentUserEmail, String newName);
+
+    /**
+     * Deletes a folder in a trip (UC157). Default folder cannot be deleted.
+     * All photos inside this folder are safely migrated to the default 'Chung' folder.
+     */
+    void deleteFolder(Long tripId, Long folderId, String currentUserEmail);
 
     /**
      * Deletes a photo from the trip album along with its physical file (UC090, GBR-02, DR-18).

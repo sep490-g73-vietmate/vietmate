@@ -1,0 +1,88 @@
+{
+ "scenario_id": 592,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.0,
+ "itinerary": {
+  "title": "Hành trình Khám phá Đà Nẵng",
+  "summary": "Khám phá Đà Nẵng với biển, chùa chiền, tâm linh và ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tâm linh và Biển cả",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-954",
+      "place_name": "Chùa Linh Ứng Sơn Trà",
+      "estimated_cost": 0,
+      "reason": "Viếng chùa tâm linh, ngắm cảnh biển."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 160000,
+      "reason": "Khám phá các hang động và chùa chiền."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-955",
+      "place_name": "Công viên Châu Á",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực và không khí về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa và Ẩm thực",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu nghệ thuật và văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ và lịch sử làng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 320000,
+      "reason": "Trải nghiệm ẩm thực và không gian phố cổ."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 560000,
+  "notes": []
+ },
+ "errors": [
+  "day 1: moves between too many areas (Quận Sơn Trà -> Quận Ngũ Hành Sơn -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

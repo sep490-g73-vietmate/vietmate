@@ -1,0 +1,151 @@
+{
+ "scenario_id": 623,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 40,
+ "source_url": "https://mia.vn/cam-nang-du-lich/kinh-nghiem-du-lich-hoi-an-thang-6-20507",
+ "itinerary": {
+  "title": "Kinh nghiệm du lịch Hội An tháng 6: Top trải nghiệm và lịch trình 3 ngày 2 đêm (Đà Nẵng)",
+  "summary": "Lịch trình 3 ngày khám phá Đà Nẵng (Thành phố Hội An, Quận Hải Châu) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Làng rau Trà Quế – Công viên Châu Á",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-83",
+      "place_name": "Làng rau Trà Quế",
+      "estimated_cost": 70000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Làng rau Trà Quế."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2536",
+      "place_name": "Nhà hàng Nam Hoa Viên",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-955",
+      "place_name": "Công viên Châu Á",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Công viên Châu Á."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2036",
+      "place_name": "Nhà hàng hải sản đặc sản Đông Dương",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Khu phố cổ Hội An – Hội quán Quảng Đông",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 160000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu phố cổ Hội An, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-51",
+      "place_name": "Nhà hàng Bo Bo",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-24",
+      "place_name": "Hội quán Quảng Đông",
+      "estimated_cost": 160000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Hội quán Quảng Đông, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-50",
+      "place_name": "Nhà hàng Nam Long",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Làng gốm Thanh Hà – Cảng cá - Chợ cá Thuận Phước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-112",
+      "place_name": "Làng gốm Thanh Hà",
+      "estimated_cost": 70000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Làng gốm Thanh Hà, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2536",
+      "place_name": "Nhà hàng Nam Hoa Viên",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Cảng cá - Chợ cá Thuận Phước."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2034",
+      "place_name": "Nhà Hàng Cơm Niêu Trúc Lâm Viên",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4660000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/kinh-nghiem-du-lich-hoi-an-thang-6-20507"
+ }
+}

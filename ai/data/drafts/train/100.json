@@ -1,0 +1,157 @@
+{
+ "scenario_id": 100,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 8.0,
+ "itinerary": {
+  "title": "Hành trình khám phá văn hóa và cảnh đẹp Quảng Ninh",
+  "summary": "Lịch trình 3 ngày khám phá Quảng Ninh (Thị xã Quảng Yên, Thành phố Hạ Long) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm văn hóa, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Đình Phong Cốc – Khu bảo tồn bản văn hóa người Dao Thanh Y Bằng Cả",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1131",
+      "place_name": "Đình Phong Cốc",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ và tìm hiểu lịch sử địa phương."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-1128",
+      "place_name": "Khu trung tâm di tích lịch sử Bạch Đằng",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về chiến thắng Bạch Đằng lịch sử và các di tích liên quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:05",
+      "end_time": "13:20",
+      "place_id": "VNT-REST-637",
+      "place_name": "Phương Nam Hạ Long",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hạ Long, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1126",
+      "place_name": "Khu bảo tồn bản văn hóa người Dao Thanh Y Bằng Cả",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về văn hóa bản địa của dân tộc Dao Thanh Y."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-579",
+      "place_name": "Ẩm Thực Làng Chài",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức lẩu hải sản tươi ngon với giá cả hợp lý (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Chợ Rừng – Cung Quy hoạch và Hội chợ triển lãm tỉnh Quảng Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1141",
+      "place_name": "Chợ Rừng",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Chợ Rừng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-593",
+      "place_name": "Hải sản Hồng Hạnh 3",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa trưa hải sản tươi ngon trước khi kết thúc chuyến đi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1123",
+      "place_name": "Cung Quy hoạch và Hội chợ triển lãm tỉnh Quảng Ninh",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc và các triển lãm văn hóa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-588",
+      "place_name": "Gogi House Hạ Long",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hạ Long, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Làng nghề truyền thống Hưng Học – Trung tâm Văn hóa Núi Bài Thơ và Đền thờ Đức ông Trần Quốc Nghiễn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1140",
+      "place_name": "Làng nghề truyền thống Hưng Học",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Làng nghề truyền thống Hưng Học."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-651",
+      "place_name": "Vân Vân Quán",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hạ Long, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1111",
+      "place_name": "Trung tâm Văn hóa Núi Bài Thơ và Đền thờ Đức ông Trần Quốc Nghiễn",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Trung tâm Văn hóa Núi Bài Thơ và Đền thờ Đức ông Trần Quốc Nghiễn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-646",
+      "place_name": "Quán Cây Bàng - Bánh cuốn chả mực",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức đặc sản bánh cuốn chả mực nổi tiếng của Hạ Long (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

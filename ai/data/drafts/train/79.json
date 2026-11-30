@@ -1,0 +1,157 @@
+{
+ "scenario_id": 79,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 17.5,
+ "itinerary": {
+  "title": "Chuyến Du Lịch Huế 3 Ngày Khám Phá Ẩm Thực và Biển",
+  "summary": "Lịch trình 3 ngày khám phá Huế (Thành phố Huế, Huyện Nam Đông) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm ẩm thực địa phương, biển kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Di sản và Ẩm thực Cung đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-84",
+      "place_name": "Kinh thành Huế",
+      "estimated_cost": 800000,
+      "reason": "Vé vào cổng Kinh thành Huế (ước tính 50.000 VND/người lớn, trẻ em miễn phí hoặc giảm giá). Di tích lịch sử quan trọng, phù hợp cho gia đình khám phá."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-981",
+      "place_name": "Cung Đình (Royal Park)",
+      "estimated_cost": 500000,
+      "reason": "Thưởng thức ẩm thực cung đình Huế tại nhà hàng Cung Đình (ước tính 125.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-438",
+      "place_name": "Ðàn Nam Giao",
+      "estimated_cost": 40000,
+      "reason": "Tham quan Đàn Nam Giao, di tích lịch sử mang ý nghĩa văn hóa (ước tính 10.000 VND/người lớn, trẻ em miễn phí)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-978",
+      "place_name": "Cơm hến bà Cam",
+      "estimated_cost": 120000,
+      "reason": "Thưởng thức đặc sản Cơm hến Huế tại quán Bà Cam nổi tiếng (ước tính 30.000 VND/suất)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Nhà vườn Lương Quán – Nguyệt Biều – Cầu Trường Tiền",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 40000,
+      "reason": "Tham quan nhà vườn truyền thống Huế, tìm hiểu kiến trúc và văn hóa địa phương (ước tính 10.000 VND/người lớn, trẻ em miễn phí)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-980",
+      "place_name": "Cuckoo Restaurant & BBQ",
+      "estimated_cost": 300000,
+      "reason": "Ăn trưa tại Cuckoo Restaurant & BBQ với không gian thoáng mát (ước tính 75.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-962",
+      "place_name": "Nhà thờ Phủ Cam",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo của Nhà thờ Phủ Cam. Không mất phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Đi dạo và ngắm cảnh Cầu Trường Tiền vào buổi chiều. Không mất phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-972",
+      "place_name": "2 Long Beer",
+      "estimated_cost": 400000,
+      "reason": "Ăn tối hải sản địa phương tại 2 Long Beer (ước tính 100.000 VND/người). Lưu ý: Nhà hàng 2 Long Beer nằm ở Thành phố Huế, cần di chuyển từ Lăng Cô về."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Điểm du lịch sinh thái YesHue Eco – Nhà thờ dòng chúa Cứu Thế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-589",
+      "place_name": "Điểm du lịch sinh thái YesHue Eco",
+      "estimated_cost": 90000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Điểm du lịch sinh thái YesHue Eco (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-981",
+      "place_name": "Cung Đình (Royal Park)",
+      "estimated_cost": 500000,
+      "reason": "Thưởng thức ẩm thực cung đình Huế tại nhà hàng Cung Đình (ước tính 125.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-502",
+      "place_name": "Nhà thờ dòng chúa Cứu Thế",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ dòng chúa Cứu Thế, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-974",
+      "place_name": "BBQ 54 Quán Nướng Thái Lan - Hàn Quốc",
+      "estimated_cost": 310000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Huế, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3100000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -90,20 +90,20 @@ class LayoutNavigationTest {
                 .andExpect(content().string(containsString("Đăng nhập")))
                 .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                // no terms / privacy / help pages in the SRS, and no Google sign-in
-                .andExpect(content().string(not(containsString("/terms"))))
+                // Terms of Use linked from the footer (supervisor 26/11); no help page, no Google sign-in
+                .andExpect(content().string(containsString("/terms")))
                 .andExpect(content().string(not(containsString("/help"))))
                 .andExpect(content().string(not(containsString("oauth2/authorization/google"))));
     }
 
     @Test
-    @DisplayName("Traveler đăng nhập: Header có Bảng điều khiển, Lịch trình của tôi; AccountNav có đủ 6 mục và Footer hiển thị")
+    @DisplayName("Traveler đăng nhập: Header có Tổng quan, Lịch trình của tôi; AccountNav có đủ 6 mục và Footer hiển thị")
     void shouldRenderTravelerHeaderAndAccountNavWhenTravelerLoggedIn() throws Exception {
         mockMvc.perform(get("/account/profile")
                         .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/my-profile"))
-                .andExpect(content().string(containsString("Bảng điều khiển")))
+                .andExpect(content().string(containsString("Tổng quan")))
                 .andExpect(content().string(containsString("Lịch trình của tôi")))
                 .andExpect(content().string(containsString("Khám phá chuyến đi")))
                 .andExpect(content().string(containsString("Cài đặt")))

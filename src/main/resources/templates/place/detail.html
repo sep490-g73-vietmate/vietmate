@@ -120,16 +120,61 @@
   }
   const detailSelect = document.getElementById('detail-day-id');
   if (detailSelect) syncDetailTripId(detailSelect);
+
+  (function () {
+    const st = document.getElementById('detail-start');
+    const et = document.getElementById('detail-end');
+    const form = st ? st.closest('form') : null;
+    const btn = form ? form.querySelector('button[type="submit"]') : null;
+    if (!st || !et || !form || !btn) return;
+    const warn = document.createElement('div');
+    warn.className = 'pl-add__wide';
+    warn.style.cssText = 'color:#dc2626;font-size:12.5px;font-weight:600;display:none;margin-top:-4px;';
+    warn.textContent = '⚠️ Giờ kết thúc phải sau giờ bắt đầu.';
+    et.parentElement.insertAdjacentElement('afterend', warn);
+    function check() {
+      const bad = st.value && et.value && et.value <= st.value;
+      warn.style.display = bad ? 'block' : 'none';
+      st.style.borderColor = bad ? '#dc2626' : '';
+      et.style.borderColor = bad ? '#dc2626' : '';
+      btn.disabled = !!bad;
+      return !bad;
+    }
+    st.addEventListener('input', check);
+    st.addEventListener('change', check);
+    et.addEventListener('input', check);
+    et.addEventListener('change', check);
+    form.addEventListener('submit', function (e) { if (!check()) e.preventDefault(); });
+  })();
 </script>
 <th:block th:if="${place != null and place.location != null}">
   <script th:inline="javascript">
     const point = /*[[${place.location}]]*/ null;
     const title = /*[[${place.name}]]*/ '';
+    const address = /*[[${place.address}]]*/ '';
+    const openNow = /*[[${place.openNow}]]*/ null;
+    const businessStatus = /*[[${place.businessStatus}]]*/ '';
+    const rating = /*[[${place.rating}]]*/ null;
+    const gmapsUri = /*[[${place.googleMapsUri}]]*/ null;
     window.initMap = function () {
       const el = document.getElementById('map');
       if (!el || typeof L === 'undefined') return;
       const map = window.vmCreateMap(el, point.latitude, point.longitude, 16);
-      window.vmNumberMarker(map, point.latitude, point.longitude, '★', title);
+      const isClosed = openNow === false || businessStatus === 'CLOSED_PERMANENTLY' || businessStatus === 'CLOSED_TEMPORARILY';
+      const statusText = businessStatus === 'CLOSED_PERMANENTLY'
+        ? 'Đã đóng cửa vĩnh viễn'
+        : (openNow === true ? 'Đang mở cửa' : (openNow === false ? 'Đang đóng cửa' : (rating != null ? '★ ' + rating : 'Vị trí địa điểm')));
+      const dirUrl = gmapsUri || ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(point.latitude + ',' + point.longitude));
+      const marker = window.vmNumberMarker(map, point.latitude, point.longitude, '★', {
+        title: title,
+        isOff: isClosed,
+        statusText: statusText,
+        statusTone: isClosed ? 'off' : (openNow === true ? 'ok' : 'info'),
+        subText: address || '',
+        actionLabel: 'Chỉ đường ↗',
+        actionHref: dirUrl
+      });
+      marker.openPopup();
     };
   </script>
   <th:block th:replace="~{place/fragments/style :: maps-script(${browserKey})}"></th:block>

@@ -132,6 +132,22 @@ class ItineraryServiceImplTest {
                 .isInstanceOf(ItineraryRuleException.class);
     }
 
+    @Test
+    void createAcceptsExactly30Days() {
+        when(tripRepository.save(any(Trip.class))).thenAnswer(inv -> {
+            Trip t = inv.getArgument(0);
+            t.setId(TRIP);
+            return t;
+        });
+        LocalDate start = LocalDate.of(2026, 11, 1);
+
+        service.create(OWNER, form(start, start.plusDays(maxDays() - 1)));
+
+        ArgumentCaptor<Trip> saved = ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(saved.capture());
+        assertThat(saved.getValue().getDays()).hasSize(30);
+    }
+
     private static int maxDays() {
         return 30;
     }
@@ -371,8 +387,22 @@ class ItineraryServiceImplTest {
         assertThat(b.getSequence()).isEqualTo((short) 3);
         assertThat(c.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(c.getEndTime()).isEqualTo(LocalTime.of(8, 30));
-        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 30));
-        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(11, 30));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 45));   // + 15 min travel (BR-20)
+        assertThat(b.getEndTime()).isEqualTo(LocalTime.of(12, 0));
+    }
+
+    @Test
+    void reorderOfADayWithOneActivityKeepsItsPlaceAndTimes() {
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity a = activity(day, 1, 1, "08:00", "09:30");
+        ownerOf(t);
+
+        service.reorderActivities(TRIP, 100L, OWNER, List.of(1L));
+
+        assertThat(a.getSequence()).isEqualTo((short) 1);
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(9, 30));
     }
 
     @Test
@@ -428,8 +458,8 @@ class ItineraryServiceImplTest {
         assertThat(a.getSequence()).isEqualTo((short) 2);
         assertThat(b.getStartTime()).isEqualTo(LocalTime.of(8, 0));
         assertThat(b.getEndTime()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 0));
-        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 0));
+        assertThat(a.getStartTime()).isEqualTo(LocalTime.of(10, 15));   // + 15 min travel (BR-20)
+        assertThat(a.getEndTime()).isEqualTo(LocalTime.of(11, 15));
     }
 
     @Test
@@ -737,5 +767,107 @@ class ItineraryServiceImplTest {
 
         assertThat(service.listMine(OWNER)).isEmpty();
         verifyNoInteractions(tripRepository);
+    }
+
+    @Test
+    void updateActivityTimeWithCascadeShiftsUnlockedSubsequentStopsAndPreservesLockedStops() {
+        Trip t = trip(1);
+        ItineraryDay d = t.getDays().get(0);
+        Activity a1 = activity(d, 1L, 1, "08:00", "09:30");
+        Activity a2 = activity(d, 2L, 2, "10:00", "11:30");
+        Activity a3Locked = activity(d, 3L, 3, "15:00", "16:30");
+        a3Locked.setLocked(true);
+        Activity a4 = activity(d, 4L, 4, "17:00", "18:30");
+
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a1));
+
+        // Push Stop 1 later by +90 minutes (08:00-09:30 -> 09:30-11:00) with cascadeBelow=true
+        int updated = service.updateActivityTime(TRIP, 1L, OWNER, LocalTime.of(9, 30), LocalTime.of(11, 0), true);
+
+        assertThat(updated).isEqualTo(2); // a2 and a4 shifted; a3Locked untouched
+        assertThat(a1.getStartTime()).isEqualTo(LocalTime.of(9, 30));
+        assertThat(a1.getEndTime()).isEqualTo(LocalTime.of(11, 0));
+        // a2 keeps its 90-min duration and shifts forward by 90 minutes (10:00 -> 11:30 .. 13:00)
+        assertThat(a2.getStartTime()).isEqualTo(LocalTime.of(11, 30));
+        assertThat(a2.getEndTime()).isEqualTo(LocalTime.of(13, 0));
+        // a3Locked stays strictly fixed at 15:00-16:30
+        assertThat(a3Locked.getStartTime()).isEqualTo(LocalTime.of(15, 0));
+        assertThat(a3Locked.getEndTime()).isEqualTo(LocalTime.of(16, 30));
+        // a4 shifts by +90m to 18:30-20:00 while preserving its 90-min duration
+        assertThat(a4.getStartTime()).isEqualTo(LocalTime.of(18, 30));
+        assertThat(a4.getEndTime()).isEqualTo(LocalTime.of(20, 0));
+    }
+
+    @Test
+    void cascadePastEndOfDayNeverClampsTo2355AndSupportsShortenMoveNextDayAndDropChoices() {
+        Trip t = trip(2);
+        ItineraryDay d1 = t.getDays().get(0);
+        ItineraryDay d2 = t.getDays().get(1);
+        Activity a1 = activity(d1, 1L, 1, "18:00", "20:00");
+        Activity a2 = activity(d1, 2L, 2, "20:30", "22:00");
+        Activity a3 = activity(d1, 3L, 3, "22:15", "23:15");
+        activity(d2, 4L, 1, "09:00", "10:30");
+
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(a2));
+
+        // 1. Default REJECT policy throws DAY_OVERFLOW instead of clamping a3 to 23:30-23:55 on top of a2 (23:45)!
+        assertThatThrownBy(() -> service.updateActivityTime(
+                TRIP, 2L, OWNER, LocalTime.of(20, 30), LocalTime.of(23, 45), true,
+                ItineraryService.OverflowPolicy.REJECT))
+                .isInstanceOf(ItineraryRuleException.class)
+                .hasMessageStartingWith("DAY_OVERFLOW:");
+
+        // 2. Single-stop save (cascadeBelow=false) ALSO rejects overlapping Stop 3 (22:15-23:15)
+        assertThatThrownBy(() -> service.updateActivityTime(
+                TRIP, 2L, OWNER, LocalTime.of(20, 30), LocalTime.of(23, 0), false))
+                .isInstanceOf(ItineraryRuleException.class)
+                .hasMessageContaining("chồng giờ");
+
+        // 3. SHORTEN_DURATION fits Stop 3 after 22:50..23:55 cleanly with zero overlap
+        service.updateActivityTime(
+                TRIP, 2L, OWNER, LocalTime.of(20, 30), LocalTime.of(22, 45), true,
+                ItineraryService.OverflowPolicy.SHORTEN_DURATION);
+        assertThat(a2.getEndTime()).isEqualTo(LocalTime.of(22, 45));
+        assertThat(a3.getStartTime()).isAfterOrEqualTo(LocalTime.of(22, 45));
+        assertThat(a3.getEndTime()).isBeforeOrEqualTo(LocalTime.of(23, 55));
+        assertThat(a3.getEndTime()).isAfter(a3.getStartTime());
+
+        // 4. MOVE_NEXT_DAY moves overflowed Stop 3 to Day 2 cleanly when Stop 2 ends at 23:45
+        service.updateActivityTime(
+                TRIP, 2L, OWNER, LocalTime.of(20, 30), LocalTime.of(23, 45), true,
+                ItineraryService.OverflowPolicy.MOVE_NEXT_DAY);
+        assertThat(d1.getActivities()).containsExactly(a1, a2);
+        assertThat(d2.getActivities()).contains(a3);
+        assertThat(a3.getEndTime()).isAfter(a3.getStartTime());
+    }
+
+    // ---- UC044: real places for the meal / overnight cards ----
+
+    private static Activity slot(ItineraryDay day, long id, int seq, ActivityType type, String name) {
+        Activity a = activity(day, id, seq, null, null);
+        a.setActivityType(type);
+        a.setPlaceName(name);
+        a.setEstimatedCost(new BigDecimal("560000"));
+        return a;
+    }
+
+    @Test
+    void editingAMealCardKeepsItAMealCard() {
+        Trip t = trip(1);
+        Activity lunch = slot(t.getDays().get(0), 2L, 1, ActivityType.MEAL, "Ăn trưa");
+        ownerOf(t);
+        when(activityRepository.findById(2L)).thenReturn(Optional.of(lunch));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("Ăn trưa");
+        f.setStartTime(LocalTime.of(11, 30));
+        f.setEndTime(LocalTime.of(12, 30));
+        f.setEstimatedCost(new BigDecimal("600000"));
+
+        service.updateActivity(TRIP, 2L, OWNER, f);
+
+        assertThat(lunch.getActivityType()).isEqualTo(ActivityType.MEAL);
+        assertThat(lunch.getEstimatedCost()).isEqualByComparingTo("600000");
     }
 }

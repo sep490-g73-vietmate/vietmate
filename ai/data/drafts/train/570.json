@@ -1,0 +1,109 @@
+{
+ "scenario_id": 570,
+ "model": "ground-truth/MIA.vn",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 10,
+ "source_url": "https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-du-lich-ninh-binh-2-ngay-1-dem-chi-tiet-nhat-3208",
+ "itinerary": {
+  "title": "Ninh Bình 2 ngày 1 đêm",
+  "summary": "Lịch trình 2 ngày khám phá Ninh Bình (Huyện Hoa Lư, Thành phố Ninh Bình, Huyện Nho Quan) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Tam Cốc - Bích Động – Khu du lịch sinh thái Tràng An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 1000000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Tam Cốc - Bích Động."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-218",
+      "place_name": "Nhà hàng Hoàng Giang",
+      "estimated_cost": 670000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-236",
+      "place_name": "Khu du lịch sinh thái Tràng An",
+      "estimated_cost": 1200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái Tràng An (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1175",
+      "place_name": "Nhà hàng Hoàng Long",
+      "estimated_cost": 810000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Ninh Bình, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Động Thiên Hà – Khu du lịch sinh thái vườn chim Thung Nham",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-128",
+      "place_name": "Động Thiên Hà",
+      "estimated_cost": 800000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Động Thiên Hà."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-470",
+      "place_name": "Nhà hàng Bến Thuyền Tràng An",
+      "estimated_cost": 670000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-448",
+      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
+      "estimated_cost": 600000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái vườn chim Thung Nham (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1165",
+      "place_name": "Nhà hàng Dũng Phố Núi",
+      "estimated_cost": 810000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Hoa Lư, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6560000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-du-lich-ninh-binh-2-ngay-1-dem-chi-tiet-nhat-3208"
+ }
+}

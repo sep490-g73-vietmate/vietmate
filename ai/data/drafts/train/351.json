@@ -1,0 +1,119 @@
+{
+ "scenario_id": 351,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.2,
+ "itinerary": {
+  "title": "Huế: Biển Gọi, Văn Hóa Vẫy Chào",
+  "summary": "Khám phá 3 ngày tại Huế với biển xanh và nét văn hóa cổ kính.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thành phố Huế - Nét đẹp Cố đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-299",
+      "place_name": "Cung An Định",
+      "estimated_cost": 200000,
+      "reason": "Tìm hiểu kiến trúc cung điện xưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-402",
+      "place_name": "Văn Miếu Huế",
+      "estimated_cost": 200000,
+      "reason": "Khám phá trường học của các bậc khoa bảng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-583",
+      "place_name": "Trung tâm Văn hóa Huyền Trân",
+      "estimated_cost": 120000,
+      "reason": "Trải nghiệm văn hóa tâm linh độc đáo."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Huế - Biển xanh vẫy gọi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-275",
+      "place_name": "Bãi biển Thuận An",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí biển trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-584",
+      "place_name": "Làng nghề truyền thống Hoa giấy Thanh Tiên – Tranh dân gian Làng Sình",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề thủ công truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-496",
+      "place_name": "Phá Tam Giang",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn trên phá."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Huế - Lăng Cô và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-647",
+      "place_name": "Vịnh Lăng Cô",
+      "estimated_cost": 0,
+      "reason": "Thư giãn tại vịnh biển đẹp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-455",
+      "place_name": "Bãi biển Cảnh Dương",
+      "estimated_cost": 0,
+      "reason": "Khám phá bãi biển hoang sơ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-960",
+      "place_name": "Đồi Vọng Cảnh",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh thành phố về đêm."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 520000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

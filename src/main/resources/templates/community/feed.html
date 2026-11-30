@@ -5,6 +5,7 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer th:src="@{/js/nav.js}"></script>
   <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
   <title th:text="#{feed.page.title}">Không gian nhóm chuyến đi – VietMate</title>
 </head>
 <!-- SCR-25 Travel Group Space – Tab Bài viết | module: community | owner: Long | UC081–UC087 -->
@@ -17,7 +18,7 @@
 <!-- MAIN CONTENT -->
 <main class="vm-main bg-background flex-1" style="padding-top: 4px;">
   <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'posts', false)}"></aside>
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-margin py-space-md sm:py-space-lg">
+  <div class="vm-container py-space-md sm:py-space-lg">
     <div class="flex flex-col w-full">
 
       <div class="vm-grouphead">
@@ -134,7 +135,7 @@
               <span th:text="#{feed.tab.checklist}">Checklist &amp; Ghi chú</span>
             </a>
             <a class="flex items-center gap-2 px-4 py-3.5 border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-colors whitespace-nowrap"
-               th:href="@{/trips/{id}/map(id=${tripId})}">
+               th:href="@{/trips/{id}/group/map(id=${tripId})}">
               <span class="material-symbols-outlined text-lg">map</span>
               <span th:text="#{feed.tab.map}">Bản đồ</span>
             </a>
@@ -262,7 +263,7 @@
                           th:text="${post.authorName}">An Nguyễn</span>
                     <span th:if="${post.authorOwner}"
                           class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm"
-                          th:text="${post.authorRoleLabel}">Trưởng nhóm</span>
+                          th:text="${post.authorRoleLabel}">Chủ chuyến</span>
                     <span th:if="${!post.authorOwner}"
                           class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm"
                           th:text="${post.authorRoleLabel}">Thành viên</span>
@@ -273,6 +274,10 @@
                 </div>
               </div>
 
+              <!-- UC025: report a post written by someone else -->
+              <a th:if="${post.authorId != feed.currentUserId}" th:href="@{/reports/new(type='POST',id=${post.id})}"
+                 class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label-sm text-label-sm flex items-center gap-1 transition-colors shrink-0 no-underline"
+                 title="Báo cáo bài viết vi phạm"><span class="material-symbols-outlined text-base">flag</span><span>Báo cáo</span></a>
               <!-- Post Author / Trip Owner Actions (UC083, UC084) -->
               <div th:if="${post.canManage}" class="flex items-center gap-1.5 shrink-0">
                 <button type="button"
@@ -367,11 +372,13 @@
                             th:text="${comment.authorName}">Bình Trần</span>
                       <span th:if="${comment.authorOwner}"
                             class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[11px] font-medium"
-                            th:text="${comment.authorRoleLabel}">Trưởng nhóm</span>
+                            th:text="${comment.authorRoleLabel}">Chủ chuyến</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant"
                             th:text="${comment.formattedTime}">19:00 · 01/10/2026</span>
                     </div>
 
+                    <a th:if="${comment.authorId != feed.currentUserId}" th:href="@{/reports/new(type='COMMENT',id=${comment.id})}"
+                       class="text-label-sm font-label-sm text-on-surface-variant hover:text-error no-underline" title="Báo cáo bình luận vi phạm">Báo cáo</a>
                     <!-- Comment Edit / Delete Controls (UC086, UC087) -->
                     <div th:if="${comment.canManage}" class="flex items-center gap-2">
                       <button type="button"
@@ -469,7 +476,7 @@
                       <span th:if="${member.currentUser}" class="text-primary font-normal">(Bạn)</span>
                     </p>
                     <p class="font-body-sm text-body-sm text-on-surface-variant truncate"
-                       th:text="${member.roleLabel}">Trưởng nhóm</p>
+                       th:text="${member.roleLabel}">Chủ chuyến</p>
                   </div>
                 </div>
                 <span th:if="${member.owner}"

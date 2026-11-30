@@ -1,0 +1,88 @@
+{
+ "scenario_id": 645,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.9,
+ "itinerary": {
+  "title": "Lịch trình khám phá An Giang 2 ngày",
+  "summary": "Khám phá thiên nhiên, biển và ẩm thực An Giang trong 2 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển xanh, cát trắng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-693",
+      "place_name": "Hòn Móng Tay",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng biển hoang sơ, nước xanh ngọc bích."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-695",
+      "place_name": "Hòn Mây Rút",
+      "estimated_cost": 0,
+      "reason": "Thư giãn trên bãi cát trắng mịn, dưới hàng dừa xanh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "21:00",
+      "place_id": "VNT-DEST-696",
+      "place_name": "Hòn Gầm Ghì",
+      "estimated_cost": 0,
+      "reason": "Ngắm san hô, cá và thư giãn trong làn nước trong vắt."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và hồ nước thơ mộng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1075",
+      "place_name": "Búng Bình Thiên",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng hồ nước trong xanh, cảnh quan thơ mộng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-692",
+      "place_name": "Hồ Tà Pạ",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp thiên nhiên kỳ vĩ của hồ nước."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-1104",
+      "place_name": "Vườn Dâu Tằm Mỹ Khánh ở An Giang",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức trái cây tươi ngon, không khí trong lành."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-696: 18:00-21:00 outside opening hours 07:30-17:00"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

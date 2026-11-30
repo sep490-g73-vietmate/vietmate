@@ -1,0 +1,53 @@
+{
+ "scenario_id": 113,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 1.7,
+ "itinerary": {
+  "title": "Hành trình An Giang 1 ngày cho gia đình yêu văn hóa và thiên nhiên",
+  "summary": "Khám phá vẻ đẹp văn hóa và thiên nhiên An Giang trong 1 ngày thong thả.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và Thiên nhiên An Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 100000,
+      "reason": "Thiên nhiên yên tĩnh, thích hợp chụp ảnh, nghỉ dưỡng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc cổ, không gian văn hóa, yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử, yên tĩnh, phù hợp buổi tối."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 100000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

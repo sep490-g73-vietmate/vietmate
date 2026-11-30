@@ -1,0 +1,106 @@
+{
+ "scenario_id": 57,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 24.8,
+ "itinerary": {
+  "title": "Khám phá Cần Thơ Lịch Sử",
+  "summary": "Lịch trình 2 ngày khám phá Cần Thơ (Quận Bình Thuỷ, Quận Cái Răng, Quận Ninh Kiều) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Nhà cổ Bình Thủy – Chợ nổi Cái Răng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-145",
+      "place_name": "Nhà cổ Bình Thủy",
+      "estimated_cost": 100000,
+      "reason": "Vé tham quan nhà cổ cho 4 người (ước tính giá vé trẻ em bằng 50% người lớn). Gia đình có thể tìm hiểu về kiến trúc cổ và lịch sử của ngôi nhà."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2081",
+      "place_name": "Phố Nướng 102 - Quang Trung",
+      "estimated_cost": 290000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Cái Răng, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-545",
+      "place_name": "Chợ nổi Cái Răng",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Chợ nổi Cái Răng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2077",
+      "place_name": "Big C Cần Thơ",
+      "estimated_cost": 350000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Cái Răng, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Chùa Nam Nhã – Bến Ninh Kiều",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-358",
+      "place_name": "Chùa Nam Nhã",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa chiền, tìm hiểu về kiến trúc và văn hóa Phật giáo. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2593",
+      "place_name": "Nhà hàng Sushi Sakura",
+      "estimated_cost": 290000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-431",
+      "place_name": "Bến Ninh Kiều",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bến Ninh Kiều."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2594",
+      "place_name": "Nhà hàng Du thuyền Cần Thơ",
+      "estimated_cost": 350000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1380000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

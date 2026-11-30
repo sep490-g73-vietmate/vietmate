@@ -17,6 +17,9 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
 
     boolean existsByGooglePlaceId(String googlePlaceId);
 
+    /** Other rows of the same sight in a province (an old seed row next to a checked row with opening hours). */
+    List<Place> findByProvinceAndNameIgnoreCase(String province, String name);
+
     /** Candidate list for a destination (GBR-04); uses idx_places_province_type. */
     List<Place> findByProvinceAndPlaceType(String province, String placeType);
 
@@ -39,4 +42,9 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
     /** Places per province, most first (home page destinations). Each row = {province, count}. */
     @Query("SELECT p.province, COUNT(p) FROM Place p WHERE p.province IS NOT NULL GROUP BY p.province ORDER BY COUNT(p) DESC")
     List<Object[]> countByProvince();
+
+    /** Provinces of the places whose name or address mentions a text, most places first (advertising: province of a trip page). */
+    @Query("SELECT p.province FROM Place p WHERE p.province IS NOT NULL AND (LOWER(p.name) LIKE LOWER(CONCAT('%', :text, '%')) "
+            + "OR LOWER(p.address) LIKE LOWER(CONCAT('%', :text, '%'))) GROUP BY p.province ORDER BY COUNT(p) DESC")
+    List<String> findProvincesMentioning(@Param("text") String text);
 }

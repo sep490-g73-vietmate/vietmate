@@ -1,0 +1,151 @@
+{
+ "scenario_id": 640,
+ "model": "ground-truth/MIA.vn",
+ "seconds": 0.0,
+ "source_region": "NAM",
+ "source_tour_no": 14,
+ "source_url": "https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-can-tho-3n2d-tu-tuc-cuc-ky-chi-tiet-danh-cho-ban-4963",
+ "itinerary": {
+  "title": "Cần Thơ 3 ngày 2 đêm tự túc: Cồn Sơn, nhà cổ Bình Thủy, vườn cò Bằng Lăng",
+  "summary": "Lịch trình 3 ngày khám phá Cần Thơ (Huyện Phong Điền, Quận Ninh Kiều, Quận Bình Thuỷ) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Thiền viện Trúc Lâm Phương Nam – Bến Ninh Kiều",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-270",
+      "place_name": "Thiền viện Trúc Lâm Phương Nam",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Thiền viện Trúc Lâm Phương Nam, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2079",
+      "place_name": "Kiseki - Lẩu nướng tự chọn",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-431",
+      "place_name": "Bến Ninh Kiều",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bến Ninh Kiều."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2074",
+      "place_name": "Nhà hàng tiệc cưới khách sạn Ninh Kiều 2",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Nhà cổ Bình Thủy – Chùa Ông",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-145",
+      "place_name": "Nhà cổ Bình Thủy",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Nhà cổ Bình Thủy, phù hợp với hành trình của gia đình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2079",
+      "place_name": "Kiseki - Lẩu nướng tự chọn",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-382",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Ông, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2594",
+      "place_name": "Nhà hàng Du thuyền Cần Thơ",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Chợ nổi Cái Răng – Du lịch vườn Cần Thơ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-545",
+      "place_name": "Chợ nổi Cái Răng",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Chợ nổi Cái Răng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2074",
+      "place_name": "Nhà hàng tiệc cưới khách sạn Ninh Kiều 2",
+      "estimated_cost": 730000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-239",
+      "place_name": "Du lịch vườn Cần Thơ",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Du lịch vườn Cần Thơ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2594",
+      "place_name": "Nhà hàng Du thuyền Cần Thơ",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4860000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-can-tho-3n2d-tu-tuc-cuc-ky-chi-tiet-danh-cho-ban-4963"
+ }
+}

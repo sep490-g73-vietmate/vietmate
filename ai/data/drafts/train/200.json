@@ -1,0 +1,122 @@
+{
+ "scenario_id": 200,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.6,
+ "itinerary": {
+  "title": "Hành trình khám phá Huế 3 ngày",
+  "summary": "3 ngày khám phá Huế với bảo tàng và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá di sản Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-958",
+      "place_name": "Bảo tàng Hồ Chí Minh Thừa Thiên Huế",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-243",
+      "place_name": "Bảo tàng Mỹ thuật Cung đình Huế",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức nghệ thuật cung đình Huế."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-28",
+      "place_name": "Chợ Đông Ba",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm ẩm thực và văn hóa địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Làng cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-477",
+      "place_name": "Núi Ngự Bình",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đẹp từ Núi Ngự Bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-269",
+      "place_name": "Làng cổ Phước Tích",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng cổ, tìm hiểu văn hóa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 0,
+      "reason": "Thư giãn giữa không gian nhà vườn."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thư giãn và Trải nghiệm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Du thuyền trên Sông Hương thơ mộng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-487",
+      "place_name": "Khu nghỉ dưỡng suối nước khoáng nóng Thanh Tân",
+      "estimated_cost": 0,
+      "reason": "Tắm khoáng nóng, thư giãn cơ thể."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-961",
+      "place_name": "Hồ Tịnh Tâm",
+      "estimated_cost": 0,
+      "reason": "Dạo bộ, ngắm cảnh hồ yên bình."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 200000,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Thành phố Huế -> Huyện Phong Điền -> Thành phố Huế), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 3: moves between too many areas (Thành phố Huế -> Huyện Phong Điền -> Thành phố Huế), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

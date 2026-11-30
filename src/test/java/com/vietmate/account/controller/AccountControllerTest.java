@@ -64,14 +64,15 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("Đăng ký")))
                 .andExpect(content().string(containsString("/register")))
                 .andExpect(content().string(containsString("Chào mừng trở lại")))
-                .andExpect(content().string(containsString("traveler@vietmate.vn")))
+                .andExpect(content().string(containsString("ten.ban@gmail.com")))
                 .andExpect(content().string(containsString("Quên mật khẩu?")))
                 .andExpect(content().string(containsString("Ghi nhớ đăng nhập trên thiết bị này")))
                 .andExpect(content().string(not(containsString("Tiếp tục với Google"))))
                 .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
                 .andExpect(content().string(not(containsString("Hỗ trợ 24/7"))))
                 .andExpect(content().string(containsString("© 2026 VietMate")))
-                .andExpect(content().string(not(containsString("/terms"))));
+                // Terms of Use page linked from the footer (supervisor 26/11)
+                .andExpect(content().string(containsString("/terms")));
     }
 
     @Test
@@ -111,8 +112,8 @@ class AccountControllerTest {
                 .andExpect(content().string(containsString("PHONG CÁCH DU LỊCH")))
                 .andExpect(content().string(containsString("NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN")))
                 .andExpect(content().string(containsString("SỞ THÍCH DU LỊCH")))
-                .andExpect(content().string(containsString("Điều khoản dịch vụ")))
-                .andExpect(content().string(containsString("Chính sách quyền riêng tư")))
+                .andExpect(content().string(containsString("Điều khoản sử dụng")))
+                .andExpect(content().string(containsString("/terms")))
                 .andExpect(content().string(not(containsString("Lập nhóm không giới hạn"))))
                 .andExpect(content().string(not(containsString("Bảo mật SSL 256-bit"))))
                 .andExpect(content().string(containsString("Đăng ký →")));
@@ -492,7 +493,7 @@ class AccountControllerTest {
     void testHandleForgotPasswordSuccess() throws Exception {
         mockMvc.perform(post("/forgot-password")
                         .with(csrf())
-                        .param("email", "an.nguyen@gmail.com"))
+                        .param("email", "vietmate.contact+an@gmail.com"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("account/forgot-password"))
                 .andExpect(content().string(containsString("Đã gửi liên kết khôi phục")))
@@ -515,7 +516,7 @@ class AccountControllerTest {
     @Test
     @DisplayName("GET /reset-password với token hợp lệ trả về form Đặt lại mật khẩu (Frame 62:486)")
     void testResetPasswordPageWithValidTokenShowsForm() throws Exception {
-        com.vietmate.account.entity.User user = userRepository.findByEmail("an.nguyen@gmail.com").orElseThrow();
+        com.vietmate.account.entity.User user = userRepository.findByEmail("vietmate.contact+an@gmail.com").orElseThrow();
         String rawToken = "valid_token_" + java.util.UUID.randomUUID();
         String tokenHash = com.vietmate.common.util.TokenUtil.sha256Hex(rawToken);
 
@@ -538,7 +539,7 @@ class AccountControllerTest {
     @Test
     @DisplayName("POST /reset-password thành công cập nhật mật khẩu và chuyển hướng /sign-in?reset_success=true")
     void testResetPasswordSubmitSuccess() throws Exception {
-        com.vietmate.account.entity.User user = userRepository.findByEmail("an.nguyen@gmail.com").orElseThrow();
+        com.vietmate.account.entity.User user = userRepository.findByEmail("vietmate.contact+an@gmail.com").orElseThrow();
         String rawToken = "submit_token_" + java.util.UUID.randomUUID();
         String tokenHash = com.vietmate.common.util.TokenUtil.sha256Hex(rawToken);
 

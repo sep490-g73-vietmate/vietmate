@@ -67,10 +67,20 @@ public class Expense {
         updatedAt = LocalDateTime.now();
     }
 
-    /** Replaces all shares (used when the expense is created or edited). */
+    /**
+     * Replaces all shares (used when the expense is created or edited). A person who keeps a share keeps the
+     * same row with the new amount, so the unique key (expense_id, user_id) is never inserted twice (DEF-49).
+     */
     public void replaceShares(List<ExpenseShare> newShares) {
-        shares.clear();
+        java.util.Map<Long, ExpenseShare> wanted = new java.util.LinkedHashMap<>();
         for (ExpenseShare s : newShares) {
+            wanted.put(s.getUserId(), s);
+        }
+        shares.removeIf(old -> !wanted.containsKey(old.getUserId()));
+        for (ExpenseShare old : shares) {
+            old.setShareAmount(wanted.remove(old.getUserId()).getShareAmount());
+        }
+        for (ExpenseShare s : wanted.values()) {
             s.setExpense(this);
             shares.add(s);
         }

@@ -1,0 +1,64 @@
+{
+ "scenario_id": 165,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.0,
+ "itinerary": {
+  "title": "Hành trình khám phá lịch sử và văn hóa Lâm Đồng trong 1 ngày",
+  "summary": "Chuyến đi trong ngày tại Lâm Đồng tập trung vào các di tích lịch sử và văn hóa, với lịch trình thong thả, phù hợp cho một người và ngân sách thấp. Lịch trình sẽ đưa bạn đến các địa điểm mang đậm dấu ấn lịch sử và văn hóa của địa phương, kết hợp với ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn Lịch sử và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-929",
+      "place_name": "Khu di tích Trường Dục Thanh",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử nổi tiếng, nơi Chủ tịch Hồ Chí Minh từng dạy học. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1881",
+      "place_name": "Nhà hàng Làng chài",
+      "estimated_cost": 150000,
+      "reason": "Bữa trưa với hải sản tươi ngon, giá cả hợp lý cho 1 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-928",
+      "place_name": "Tháp nước Phan Thiết",
+      "estimated_cost": 0,
+      "reason": "Tham quan biểu tượng kiến trúc của Phan Thiết, tìm hiểu về lịch sử. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1872",
+      "place_name": "Nhà hàng Sóc Nâu Mũi Né",
+      "estimated_cost": 150000,
+      "reason": "Bữa tối với các món ăn địa phương trong không gian mộc mạc, giá cả phù hợp ngân sách cho 1 người (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 300000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm tham quan lịch sử và văn hóa tại khu vực Phan Thiết, Bình Thuận do các địa điểm ứng viên được cung cấp chủ yếu thuộc khu vực này và phù hợp với yêu cầu về lịch sử, văn hóa, ngân sách thấp. Các địa điểm tại Lâm Đồng như Núi Lang Bian, Làng Cù Lần nằm ở khu vực Lạc Dương, xa hơn và có thể tốn nhiều chi phí di chuyển hơn cho chuyến đi 1 ngày với ngân sách thấp. Cần kiểm tra lại giờ mở cửa cụ thể của các địa điểm trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": null
+ }
+}

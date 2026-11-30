@@ -9,17 +9,19 @@
 -- 3.715 places after them (source = PLACE_DB, at the end of this file) come
 -- from csdl.vietnamtourism.gov.vn, see database/places/README.md.
 --
+-- The sample Travelers use plus-aliases of the team mailbox (vietmate.contact+…@gmail.com),
+-- so every email the app sends in a demo goes to the team, never to a stranger.
 -- Every sample account signs in with the password:  Vietmate@123
---   admin@vietmate.vn      ADMIN
---   an.nguyen@gmail.com    TRAVELER, ID verified (can publish trips)
---   binh.tran@gmail.com    TRAVELER, ID verified
---   chi.le@gmail.com       TRAVELER, ID verification waiting for the Admin
---   dung.pham@gmail.com    TRAVELER, partner "Homestay Phố Núi" (advertising)
---   em.vo@gmail.com        TRAVELER, still owes money for the Đà Nẵng trip
---   giang.hoang@gmail.com  TRAVELER
---   hai.dang@gmail.com     TRAVELER
---   khoa.bui@gmail.com     TRAVELER, email NOT verified (sign-in blocked)
---   lan.do@gmail.com       TRAVELER, LOCKED by the Admin (with a reason)
+--   admin@vietmate.vn                 ADMIN
+--   vietmate.contact+an@gmail.com     TRAVELER, ID verified (can publish trips)
+--   vietmate.contact+binh@gmail.com   TRAVELER, ID verified
+--   vietmate.contact+chi@gmail.com    TRAVELER, ID verification waiting for the Admin
+--   vietmate.contact+dung@gmail.com   TRAVELER, partner "Homestay Phố Núi" (advertising)
+--   vietmate.contact+em@gmail.com     TRAVELER, still owes money for the Đà Nẵng trip
+--   vietmate.contact+giang@gmail.com  TRAVELER
+--   vietmate.contact+hai@gmail.com    TRAVELER
+--   vietmate.contact+khoa@gmail.com   TRAVELER, email NOT verified (sign-in blocked)
+--   vietmate.contact+lan@gmail.com    TRAVELER, LOCKED by the Admin (with a reason)
 --
 -- Trip dates are relative to the day the script runs (CURDATE()), so
 -- there is always one COMPLETED, one ONGOING and one UPCOMING public trip,
@@ -38,8 +40,11 @@ SET @today = CURDATE();
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE ad_daily_stats;
 TRUNCATE TABLE ad_clicks;
-TRUNCATE TABLE ad_payments;
-TRUNCATE TABLE ad_statements;
+TRUNCATE TABLE ad_wallet_transactions;
+TRUNCATE TABLE ad_click_disputes;
+TRUNCATE TABLE ad_impressions;
+TRUNCATE TABLE ad_topups;
+TRUNCATE TABLE ad_campaigns;
 TRUNCATE TABLE ad_banners;
 TRUNCATE TABLE partners;
 TRUNCATE TABLE violation_reports;
@@ -59,6 +64,7 @@ TRUNCATE TABLE activity_suggestions;
 TRUNCATE TABLE messages;
 TRUNCATE TABLE comments;
 TRUNCATE TABLE photos;
+TRUNCATE TABLE album_folders;
 TRUNCATE TABLE posts;
 TRUNCATE TABLE favorite_trips;
 TRUNCATE TABLE join_requests;
@@ -69,6 +75,10 @@ TRUNCATE TABLE owner_election_votes;
 TRUNCATE TABLE owner_elections;
 TRUNCATE TABLE invitations;
 TRUNCATE TABLE trip_members;
+TRUNCATE TABLE ai_place_reviews;
+TRUNCATE TABLE ai_itinerary_ratings;
+TRUNCATE TABLE ai_coin_transactions;
+TRUNCATE TABLE ai_wallets;
 TRUNCATE TABLE feasibility_checks;
 TRUNCATE TABLE transports;
 TRUNCATE TABLE budget_items;
@@ -89,16 +99,19 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 INSERT INTO users (id, email, username, full_name, phone_number, password_hash, avatar_url, role, status, lock_reason, locked_at, email_verified, is_verified, created_at) VALUES
   (1,  'admin@vietmate.vn',     'admin',      'Quản trị viên',   NULL,         @pw, NULL, 'ADMIN',    'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 180 DAY),
-  (2,  'an.nguyen@gmail.com',   'an.nguyen',  'Nguyễn Văn An',   '0901234567', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 150 DAY),
-  (3,  'binh.tran@gmail.com',   'binh.tran',  'Trần Thị Bình',   '0912345678', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 140 DAY),
-  (4,  'chi.le@gmail.com',      'chi.le',     'Lê Minh Chi',     NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 120 DAY),
-  (5,  'dung.pham@gmail.com',   'dung.pham',  'Phạm Quốc Dũng',  '0987654321', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 100 DAY),
-  (6,  'em.vo@gmail.com',       'em.vo',      'Võ Thị Em',       NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 90 DAY),
-  (7,  'giang.hoang@gmail.com', 'giang.hoang','Hoàng Thu Giang', NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 60 DAY),
-  (8,  'hai.dang@gmail.com',    'hai.dang',   'Đặng Văn Hải',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 45 DAY),
-  (9,  'khoa.bui@gmail.com',    'khoa.bui',   'Bùi Anh Khoa',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, FALSE, FALSE, @today - INTERVAL 2 DAY),
-  (10, 'lan.do@gmail.com',      'lan.do',     'Đỗ Ngọc Lan',     NULL,         @pw, NULL, 'TRAVELER', 'LOCKED',
-       'Vi phạm: Harassment (báo cáo #2). Nhắn tin xúc phạm thành viên khác.', @today - INTERVAL 30 DAY, TRUE, FALSE, @today - INTERVAL 80 DAY);
+  (2,  'vietmate.contact+an@gmail.com',   'an.nguyen',  'Nguyễn Văn An',   '0901234567', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 150 DAY),
+  (3,  'vietmate.contact+binh@gmail.com',   'binh.tran',  'Trần Thị Bình',   '0912345678', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  TRUE,  @today - INTERVAL 140 DAY),
+  (4,  'vietmate.contact+chi@gmail.com',      'chi.le',     'Lê Minh Chi',     NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 120 DAY),
+  (5,  'vietmate.contact+dung@gmail.com',   'dung.pham',  'Phạm Quốc Dũng',  '0987654321', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 100 DAY),
+  (6,  'vietmate.contact+em@gmail.com',       'em.vo',      'Võ Thị Em',       NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 90 DAY),
+  (7,  'vietmate.contact+giang@gmail.com', 'giang.hoang','Hoàng Thu Giang', NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 60 DAY),
+  (8,  'vietmate.contact+hai@gmail.com',    'hai.dang',   'Đặng Văn Hải',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE,  FALSE, @today - INTERVAL 45 DAY),
+  (9,  'vietmate.contact+khoa@gmail.com',    'khoa.bui',   'Bùi Anh Khoa',    NULL,         @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, FALSE, FALSE, @today - INTERVAL 2 DAY),
+  (10, 'vietmate.contact+lan@gmail.com',      'lan.do',     'Đỗ Ngọc Lan',     NULL,         @pw, NULL, 'TRAVELER', 'LOCKED',
+       'Vi phạm: Harassment (báo cáo #2). Nhắn tin xúc phạm thành viên khác.', @today - INTERVAL 30 DAY, TRUE, FALSE, @today - INTERVAL 80 DAY),
+  (11, 'bien.dong@example.com',  'biendong.seafood', 'Lê Hải Đông',     '0935112233', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE, TRUE, @today - INTERVAL 70 DAY),
+  (12, 'sapa.trek@example.com',  'sapa.trekking',    'Giàng A Páo',     '0915667788', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE, TRUE, @today - INTERVAL 65 DAY),
+  (13, 'hue.muoi@example.com',   'cafe.muoi.hue',    'Tôn Nữ Minh Thư', '0905778899', @pw, NULL, 'TRAVELER', 'ACTIVE', NULL, NULL, TRUE, TRUE, @today - INTERVAL 55 DAY);
 
 -- interests: JSON array, the format ProfileService reads and writes.
 -- date_of_birth and budget (VND per person per trip) feed the match score (GBR-21);
@@ -113,7 +126,10 @@ INSERT INTO travel_profiles (user_id, date_of_birth, age, gender, special_needs,
   (7,  @today - INTERVAL 28 YEAR, 28, 'FEMALE', NULL, '["Chụp ảnh","Cà phê","Mua sắm"]',   'MEDIUM', 4000000,  'BALANCED',    NULL),
   (8,  @today - INTERVAL 33 YEAR, 33, 'MALE',   NULL, '["Leo núi","Ẩm thực"]',             'MEDIUM', 3500000,  'ADVENTUROUS', 'Đi đâu cũng được, miễn là có bạn đồng hành.'),
   (9,  @today - INTERVAL 20 YEAR, 20, 'MALE',   NULL, '[]', NULL, NULL, NULL, NULL),
-  (10, @today - INTERVAL 26 YEAR, 26, 'OTHER',  NULL, '["Mua sắm"]', 'HIGH', 10000000, 'RELAXED', NULL);
+  (10, @today - INTERVAL 26 YEAR, 26, 'OTHER',  NULL, '["Mua sắm"]', 'HIGH', 10000000, 'RELAXED', NULL),
+  (11, @today - INTERVAL 34 YEAR, 34, 'MALE',   NULL, '["Biển","Ẩm thực"]',     'MEDIUM', 5000000, 'BALANCED',    'Chủ nhà hàng hải sản ở Đà Nẵng.'),
+  (12, @today - INTERVAL 30 YEAR, 30, 'MALE',   NULL, '["Leo núi","Cắm trại"]', 'MEDIUM', 4000000, 'ADVENTUROUS', 'Hướng dẫn viên trekking bản địa ở Sa Pa.'),
+  (13, @today - INTERVAL 29 YEAR, 29, 'FEMALE', NULL, '["Cà phê","Văn hóa"]',   'MEDIUM', 3500000, 'RELAXED',     'Mở quán cà phê muối bên sông Hương.');
 
 INSERT INTO user_settings (user_id, profile_visibility, show_phone_number, show_date_of_birth, show_past_trips, invite_permission) VALUES
   (1, 'PRIVATE',      FALSE, FALSE, FALSE, 'NOBODY'),
@@ -125,14 +141,17 @@ INSERT INTO user_settings (user_id, profile_visibility, show_phone_number, show_
   (7, 'PUBLIC',       FALSE, FALSE, TRUE,  'EVERYONE'),
   (8, 'PUBLIC',       FALSE, FALSE, TRUE,  'EVERYONE'),
   (9, 'PUBLIC',       FALSE, FALSE, TRUE,  'EVERYONE'),
-  (10,'PRIVATE',      FALSE, FALSE, FALSE, 'NOBODY');
+  (10,'PRIVATE',      FALSE, FALSE, FALSE, 'NOBODY'),
+  (11,'PUBLIC',       TRUE,  FALSE, FALSE, 'EVERYONE'),
+  (12,'PUBLIC',       TRUE,  FALSE, FALSE, 'EVERYONE'),
+  (13,'PUBLIC',       TRUE,  FALSE, FALSE, 'EVERYONE');
 
 -- Photos of Chi's waiting request are in FileStorageService.ID_CARD_FOLDER (private, never served as static files)
-INSERT INTO id_verifications (user_id, id_card_image_path, portrait_image_path, status, reviewed_by, reject_reason, reviewed_at, created_at) VALUES
-  (2, NULL, NULL, 'APPROVED', 1, NULL, @today - INTERVAL 120 DAY, @today - INTERVAL 121 DAY),
-  (3, NULL, NULL, 'APPROVED', 1, NULL, @today - INTERVAL 110 DAY, @today - INTERVAL 111 DAY),
-  (5, NULL, NULL, 'REJECTED', 1, 'Ảnh CCCD bị mờ, vui lòng chụp lại.', @today - INTERVAL 20 DAY, @today - INTERVAL 21 DAY),
-  (4, 'private/id-cards/4_id.jpg', 'private/id-cards/4_face.jpg', 'PENDING', NULL, NULL, NULL, NOW() - INTERVAL 6 HOUR);
+INSERT INTO id_verifications (user_id, id_card_image_path, id_card_back_image_path, portrait_image_path, status, reviewed_by, reject_reason, reviewed_at, created_at) VALUES
+  (2, NULL, NULL, NULL, 'APPROVED', 1, NULL, @today - INTERVAL 120 DAY, @today - INTERVAL 121 DAY),
+  (3, NULL, NULL, NULL, 'APPROVED', 1, NULL, @today - INTERVAL 110 DAY, @today - INTERVAL 111 DAY),
+  (5, NULL, NULL, NULL, 'REJECTED', 1, 'Ảnh CCCD bị mờ, vui lòng chụp lại.', @today - INTERVAL 20 DAY, @today - INTERVAL 21 DAY),
+  (4, 'private/id-cards/4_id.jpg', 'private/id-cards/4_id_back.jpg', 'private/id-cards/4_face.jpg', 'PENDING', NULL, NULL, NULL, NOW() - INTERVAL 6 HOUR);
 
 -- ---------------------------------------------------------------------
 -- place (every place used by an activity is first saved here – GBR-04, rule 19)
@@ -289,25 +308,42 @@ INSERT INTO posts (id, trip_id, author_id, content, status, created_at) VALUES
   (1, 1, 2, 'Hoàng hôn ở Mỹ Khê đẹp không tả nổi 🌅', 'VISIBLE', @today - INTERVAL 40 DAY + INTERVAL 18 HOUR),
   (2, 1, 3, 'Cao lầu Hội An ngon nhất từng ăn!',      'VISIBLE', @today - INTERVAL 38 DAY + INTERVAL 13 HOUR),
   (3, 2, 7, 'Săn mây Cầu Đất thành công ☁️',           'VISIBLE', @today + INTERVAL 7 HOUR),
-  (4, 1, 6, 'Bán tour giá rẻ, inbox ngay!!!',         'HIDDEN',  @today - INTERVAL 37 DAY);
+  (4, 1, 6, 'Bán tour giá rẻ, inbox ngay!!!',         'HIDDEN',  @today - INTERVAL 37 DAY),
+  (5, 3, 4, 'Ảnh mùa hoa tam giác mạch năm ngoái mình chụp ở Lũng Cú, năm nay cả nhóm cùng đi nhé 🌸', 'VISIBLE', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (6, 3, 8, 'Mình đã hỏi chỗ thuê xe máy ở Hà Giang: 150.000 đ / ngày, có mũ và áo mưa. Ai cần thêm gì thì bình luận nhé!', 'VISIBLE', @today - INTERVAL 1 DAY + INTERVAL 9 HOUR);
 
-INSERT INTO photos (trip_id, uploaded_by, post_id, file_path, caption) VALUES
-  (1, 2, 1,    'uploads/posts/sample-my-khe.jpg',  'Hoàng hôn Mỹ Khê'),
-  (2, 7, 3,    'uploads/posts/sample-cau-dat.jpg', 'Biển mây Cầu Đất'),
-  (1, 3, NULL, 'uploads/posts/sample-hoi-an.jpg',  'Phố cổ về đêm');
+INSERT INTO photos (trip_id, uploaded_by, post_id, file_path, caption, created_at) VALUES
+  (1, 2, 1,    'uploads/posts/sample-my-khe.jpg',  'Hoàng hôn Mỹ Khê', @today - INTERVAL 40 DAY + INTERVAL 18 HOUR),
+  (2, 7, 3,    'uploads/posts/sample-cau-dat.jpg', 'Biển mây Cầu Đất', @today - INTERVAL 1 DAY + INTERVAL 7 HOUR),
+  (1, 3, NULL, 'uploads/posts/sample-hoi-an.jpg',  'Phố cổ về đêm', @today - INTERVAL 38 DAY + INTERVAL 21 HOUR),
+  (3, 4, 5,    'uploads/posts/sample-tam-giac-mach.jpg', 'Hoa tam giác mạch', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (3, 4, 5,    'uploads/posts/sample-lung-cu.jpg',  'Cột cờ Lũng Cú', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (3, 8, 6,    'uploads/posts/sample-xe-may.jpg',   'Xe máy cho thuê', @today - INTERVAL 1 DAY + INTERVAL 9 HOUR),
+  (3, 2, NULL, 'uploads/posts/sample-ma-pi-leng.jpg', 'Đèo Mã Pí Lèng', @today - INTERVAL 1 DAY + INTERVAL 18 HOUR);
+
+-- Album folders of the demo trip 3 (UC157 – UC159, BR-35): the default folder Chung and one folder made by Chi
+INSERT INTO album_folders (id, trip_id, name, created_by, is_default) VALUES
+  (1, 3, 'Chung', 2, TRUE),
+  (2, 3, 'Ngày 1 – Đồng Văn', 4, FALSE);
+UPDATE photos SET folder_id = 2 WHERE trip_id = 3 AND file_path IN ('uploads/posts/sample-tam-giac-mach.jpg', 'uploads/posts/sample-lung-cu.jpg');
+UPDATE photos SET folder_id = 1 WHERE trip_id = 3 AND folder_id IS NULL;
 
 INSERT INTO comments (post_id, author_id, content, status) VALUES
   (1, 3, 'Ảnh đẹp quá anh ơi!', 'VISIBLE'),
   (1, 5, 'Lần sau đi tiếp nhé.', 'VISIBLE'),
   (2, 2, 'Chuẩn luôn!',          'VISIBLE'),
-  (3, 2, 'Sáng nay lạnh ghê.',   'VISIBLE');
+  (3, 2, 'Sáng nay lạnh ghê.',   'VISIBLE'),
+  (5, 2, 'Đẹp quá, năm nay nhất định phải chụp lại chỗ này!', 'VISIBLE'),
+  (5, 8, 'Hôm đó mình mang máy ảnh nhé.', 'VISIBLE'),
+  (6, 2, 'Ok, mình đăng ký 1 xe.', 'VISIBLE'),
+  (6, 4, 'Cho mình thêm 1 cái áo mưa.', 'VISIBLE');
 
 INSERT INTO messages (trip_id, sender_id, content, created_at) VALUES
   (2, 3, 'Mọi người nhớ dậy lúc 4h45 nhé!',   @today - INTERVAL 1 DAY + INTERVAL 21 HOUR),
   (2, 2, 'Ok, mình đặt báo thức rồi.',        @today - INTERVAL 1 DAY + INTERVAL 21 HOUR + INTERVAL 5 MINUTE),
   (2, 7, 'Có ai mang áo mưa không?',          @today + INTERVAL 6 HOUR),
-  (3, 2, 'Chào cả nhóm, chuyến đi còn 20 ngày nữa!', @today - INTERVAL 2 DAY),
-  (3, 4, 'Mình sẽ lo phần thuê xe máy.',      @today - INTERVAL 2 DAY + INTERVAL 1 HOUR);
+  (3, 2, 'Chào cả nhóm, chuyến đi còn 20 ngày nữa!', @today - INTERVAL 2 DAY + INTERVAL 20 HOUR),
+  (3, 4, 'Mình sẽ lo phần thuê xe máy.',      @today - INTERVAL 2 DAY + INTERVAL 20 HOUR + INTERVAL 12 MINUTE);
 
 -- ---------------------------------------------------------------------
 -- groupplan
@@ -317,9 +353,9 @@ INSERT INTO activity_suggestions (trip_id, suggested_by, place_id, activity_name
   (2, 7, NULL,                    'Đi xe đạp quanh hồ Tuyền Lâm', 'Thuê xe đạp đôi, khoảng 2 tiếng', 'PENDING',  NULL, NULL),
   (3, 4, 'seed-place-ma-pi-leng', 'Chèo thuyền sông Nho Quế',     'Đi thuyền dưới chân Mã Pì Lèng',  'ACCEPTED', 15,   @today - INTERVAL 5 DAY);
 
-INSERT INTO polls (id, trip_id, creator_id, question, status, closed_at) VALUES
-  (1, 2, 3, 'Tối nay ăn gì?',             'OPEN',   NULL),
-  (2, 3, 2, 'Thuê xe máy hay đi xe khách?', 'CLOSED', @today - INTERVAL 1 DAY);
+INSERT INTO polls (id, trip_id, creator_id, question, status, closed_at, created_at) VALUES
+  (1, 2, 3, 'Tối nay ăn gì?',             'OPEN',   NULL,                     NOW() - INTERVAL 5 HOUR),
+  (2, 3, 2, 'Thuê xe máy hay đi xe khách?', 'CLOSED', @today - INTERVAL 1 DAY, @today - INTERVAL 3 DAY + INTERVAL 20 HOUR);
 
 INSERT INTO poll_options (id, poll_id, option_text, display_order) VALUES
   (1, 1, 'Lẩu gà lá é', 1),
@@ -419,44 +455,119 @@ INSERT INTO notifications (user_id, type, title, content, link, is_read, created
 -- admin (report_categories 1–6 are created by vietmate.sql)
 -- ---------------------------------------------------------------------
 
-INSERT INTO violation_reports (reporter_id, report_category_id, target_type, target_id, description, status, handled_by, action, handling_note, handled_at) VALUES
-  (2, 1, 'POST',    4,  'Bài đăng quảng cáo tour trong nhóm.',      'RESOLVED',  1,    'HIDE_CONTENT', 'Quảng cáo không liên quan tới chuyến đi.', @today - INTERVAL 36 DAY),
-  (3, 3, 'PROFILE', 10, 'Người dùng nhắn tin xúc phạm.',            'RESOLVED',  1,    'LOCK_ACCOUNT', 'Nhắn tin xúc phạm thành viên khác.',       @today - INTERVAL 30 DAY),
-  (7, 5, 'TRIP',    3,  'Thông tin chi phí có vẻ không chính xác.', 'DISMISSED', 1,    'NONE',         'Chi phí hợp lý, không vi phạm.',           @today - INTERVAL 2 DAY),
-  (8, 2, 'MESSAGE', 3,  'Nghi ngờ lừa đảo.',                        'PENDING',   NULL, NULL,           NULL,                                       NULL),
-  (6, 6, 'COMMENT', 2,  NULL,                                       'PENDING',   NULL, NULL,           NULL,                                       NULL);
+-- created_at is set explicitly: a report is always sent before it is handled (Admin analytics: average handling time)
+INSERT INTO violation_reports (reporter_id, report_category_id, target_type, target_id, description, status, handled_by, action, handling_note, handled_at, created_at) VALUES
+  (2, 1, 'POST',    4,  'Bài đăng quảng cáo tour trong nhóm.',      'RESOLVED',  1,    'HIDE_CONTENT', 'Quảng cáo không liên quan tới chuyến đi.', @today - INTERVAL 36 DAY, @today - INTERVAL 37 DAY),
+  (3, 3, 'PROFILE', 10, 'Người dùng nhắn tin xúc phạm.',            'RESOLVED',  1,    'LOCK_ACCOUNT', 'Nhắn tin xúc phạm thành viên khác.',       @today - INTERVAL 30 DAY, @today - INTERVAL 31 DAY),
+  (7, 5, 'TRIP',    3,  'Thông tin chi phí có vẻ không chính xác.', 'DISMISSED', 1,    'NONE',         'Chi phí hợp lý, không vi phạm.',           @today - INTERVAL 2 DAY, @today - INTERVAL 3 DAY),
+  (8, 2, 'MESSAGE', 3,  'Nghi ngờ lừa đảo.',                        'PENDING',   NULL, NULL,           NULL,                                       NULL,  NOW() - INTERVAL 5 HOUR),
+  (6, 6, 'COMMENT', 2,  NULL,                                       'PENDING',   NULL, NULL,           NULL,                                       NULL,  NOW() - INTERVAL 2 HOUR);
 
 -- ---------------------------------------------------------------------
--- advertising (ad_prices 1 = LEFT, 2 = RIGHT are created by vietmate.sql)
---   Dũng's homestay: banner 1 RUNNING on the left since 40 days (cycle 1 paid, cycle 2 open),
---   banner 2 waiting for the Admin on the right.
+-- advertising (ad_prices 1 = HOME 2,000 đ, 2 = PROVINCE 1,500 đ are created by vietmate.sql)
+--   Bình (ID verified): Homestay Phố Núi, Lâm Đồng campaign running with 2 approved banners and
+--   1 waiting, home-page campaign paused, a top-up reported and waiting, a click dispute.
+--   An (ID verified): Hà Giang campaign running, home-page campaign waiting for review.
+--   Dũng is not ID verified and cannot register as a partner (BR-26, MSG113).
+--   Users 11 - 13 (ID verified, @example.com addresses that receive no mail): Hải sản Biển Đông (Đà Nẵng),
+--   Sapa Trekking (Lào Cai), Cà phê Muối Sông Hương (Huế); each runs a PROVINCE and a HOME campaign so that
+--   the home page shows banners on both sides. Their campaigns have impressions only (no clicks yet).
+--   Wallet balance = sum of the partner's ad_wallet_transactions (BR-27).
 -- ---------------------------------------------------------------------
 
-INSERT INTO partners (id, user_id, business_name, business_type, address, phone_number, contact_email, status) VALUES
-  (1, 5, 'Homestay Phố Núi', 'HOTEL', '15 Lê Hồng Phong, Đà Lạt', '0987654321', 'phonui.homestay@gmail.com', 'ACTIVE');
+INSERT INTO partners (id, user_id, business_name, business_type, tax_code, licence_path, address, phone_number, contact_email, wallet_balance, status,
+                      verification_status, reviewed_by, reviewed_at) VALUES
+  (1, 3, 'Homestay Phố Núi',      'HOTEL',     '5801234567', 'private/partner-licences/seed-licence-1.png', '15 Lê Hồng Phong, Đà Lạt, Lâm Đồng', '0912345678', 'phonui.homestay@gmail.com', 1495500, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 12 DAY),
+  (2, 2, 'Hà Giang Loop Travel', 'TRANSPORT', '0109876543', 'private/partner-licences/seed-licence-2.png', 'Thị trấn Đồng Văn, Hà Giang',        '0901234567', 'hagiang.loop@gmail.com',     197000, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 5 DAY),
+  (3, 11, 'Hải sản Biển Đông',         'RESTAURANT', '0401122334', 'private/partner-licences/seed-licence-3.png', '86 Võ Nguyên Giáp, Sơn Trà, Đà Nẵng', '0935112233', 'biendong.seafood@example.com', 900000, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 15 DAY),
+  (4, 12, 'Sapa Trekking Bản Cát Cát', 'TOUR',       '5300445566', 'private/partner-licences/seed-licence-4.png', 'Bản Cát Cát, Sa Pa, Lào Cai',          '0915667788', 'sapa.trekking@example.com',    600000, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 14 DAY),
+  (5, 13, 'Cà phê Muối Sông Hương',    'RESTAURANT', '3301778899', 'private/partner-licences/seed-licence-5.png', '12 Lê Lợi, Thành phố Huế',             '0905778899', 'cafe.muoi.hue@example.com',    400000, 'ACTIVE',
+   'APPROVED', 1, @today - INTERVAL 8 DAY);
 
-INSERT INTO ad_banners (id, partner_id, placement, title, image_path, target_url, cpc_cap_per_cycle, fixed_fee, cpc_price, status, terms_accepted_at, reviewed_by, reviewed_at, approved_at) VALUES
-  (1, 1, 'LEFT',  'Homestay Phố Núi – giảm 15% cho nhóm', 'uploads/banners/seed-phonui-left.jpg',  'https://phonui.example.com', 200000, 300000, 2000, 'RUNNING', @today - INTERVAL 41 DAY, 1, @today - INTERVAL 40 DAY, @today - INTERVAL 40 DAY),
-  (2, 1, 'RIGHT', 'Tour săn mây Đà Lạt',                  'uploads/banners/seed-phonui-right.jpg', 'https://phonui.example.com/tour', 100000, NULL, NULL, 'PENDING', NOW() - INTERVAL 1 DAY, NULL, NULL, NULL);
+INSERT INTO ad_campaigns (id, partner_id, name, placement, target_province, start_date, end_date, daily_budget, total_budget, spent_today, spent_date, spent_total, status, activated_at) VALUES
+  (1, 1, 'Mùa săn mây Đà Lạt',      'PROVINCE', 'Lâm Đồng', @today - INTERVAL 10 DAY, @today + INTERVAL 20 DAY, 30000, 600000, 0,    NULL,   4500, 'ACTIVE', @today - INTERVAL 10 DAY),
+  (2, 1, 'Homestay cho nhóm bạn',    'HOME',     NULL,       @today - INTERVAL 10 DAY, NULL,                     40000, NULL,   0,    NULL,   0,    'ACTIVE', @today - INTERVAL 9 DAY),
+  (3, 2, 'Thuê xe máy Hà Giang',     'PROVINCE', 'Hà Giang', @today - INTERVAL 3 DAY,  @today + INTERVAL 27 DAY, 20000, 200000, 3000, @today, 3000, 'ACTIVE', @today - INTERVAL 3 DAY),
+  (4, 2, 'Tour Hà Giang 3 ngày',     'HOME',     NULL,       @today,                   @today + INTERVAL 30 DAY, 50000, 500000, 0,    NULL,   0,    'PENDING', NULL),
+  (5,  3, 'Hải sản tươi Mỹ Khê',            'PROVINCE', 'Đà Nẵng', @today - INTERVAL 7 DAY, @today + INTERVAL 23 DAY, 40000, 800000, 0, NULL, 0, 'ACTIVE', @today - INTERVAL 7 DAY),
+  (6,  3, 'Ăn hải sản cả nhóm',             'HOME',     NULL,      @today - INTERVAL 7 DAY, NULL,                     50000, NULL,   0, NULL, 0, 'ACTIVE', @today - INTERVAL 7 DAY),
+  (7,  4, 'Trekking Fansipan 2 ngày',       'PROVINCE', 'Lào Cai', @today - INTERVAL 6 DAY, @today + INTERVAL 24 DAY, 30000, 600000, 0, NULL, 0, 'ACTIVE', @today - INTERVAL 6 DAY),
+  (8,  4, 'Sa Pa mùa lúa chín',             'HOME',     NULL,      @today - INTERVAL 6 DAY, NULL,                     40000, NULL,   0, NULL, 0, 'ACTIVE', @today - INTERVAL 6 DAY),
+  (9,  5, 'Cà phê muối bên sông Hương',     'PROVINCE', 'Huế',     @today - INTERVAL 4 DAY, @today + INTERVAL 26 DAY, 20000, 400000, 0, NULL, 0, 'ACTIVE', @today - INTERVAL 4 DAY),
+  (10, 5, 'Check-in Huế cùng cà phê muối',  'HOME',     NULL,      @today - INTERVAL 4 DAY, NULL,                     30000, NULL,   0, NULL, 0, 'ACTIVE', @today - INTERVAL 4 DAY);
 
--- total_amount = fixed_fee + cpc_amount (chk_ad_statements_amounts)
-INSERT INTO ad_statements (id, banner_id, cycle_no, cycle_start, cycle_end, fixed_fee, valid_clicks, cpc_amount, total_amount, cap_reached_at, due_at, status, paid_at) VALUES
-  (1, 1, 1, @today - INTERVAL 40 DAY, @today - INTERVAL 10 DAY, 300000, 45, 90000, 390000, NULL, @today - INTERVAL 3 DAY, 'PAID', @today - INTERVAL 5 DAY),
-  (2, 1, 2, @today - INTERVAL 10 DAY, @today + INTERVAL 20 DAY, 300000, 12, 24000, 324000, NULL, NULL,                    'OPEN', NULL);
+INSERT INTO ad_banners (id, campaign_id, title, image_path, target_url, status, reviewed_by, reviewed_at, last_shown_at) VALUES
+  (1, 1, 'Homestay Phố Núi – giảm 15% cho nhóm', 'banners/seed-phonui-left.jpg',  'https://phonui.example.com',       'APPROVED', 1, @today - INTERVAL 10 DAY, NOW() - INTERVAL 2 HOUR),
+  (2, 1, 'Tour săn mây Đà Lạt lúc bình minh',    'banners/seed-phonui-right.jpg', 'https://phonui.example.com/tour',  'APPROVED', 1, @today - INTERVAL 10 DAY, NOW() - INTERVAL 1 HOUR),
+  (3, 1, 'Cà phê view đồi thông',                'banners/seed-phonui-left.jpg',  'https://phonui.example.com/cafe',  'PENDING',  NULL, NULL, NULL),
+  (4, 2, 'Phòng 6 người cho nhóm bạn',           'banners/seed-phonui-right.jpg', 'https://phonui.example.com/group', 'APPROVED', 1, @today - INTERVAL 9 DAY, NULL),
+  (5, 3, 'Thuê xe máy Hà Giang 150.000 đ / ngày', 'banners/seed-hagiang-1.jpg', 'https://hagiangloop.example.com',  'APPROVED', 1, @today - INTERVAL 3 DAY, NOW() - INTERVAL 30 MINUTE),
+  (6, 4, 'Tour Hà Giang 3 ngày 2 đêm',           'banners/seed-hagiang-2.jpg', 'https://hagiangloop.example.com/tour', 'PENDING', NULL, NULL, NULL),
+  (7,  5,  'Hải sản tươi sống – giảm 10% nhóm từ 6 người', 'banners/seed-biendong-1.jpg', 'https://biendong.example.com',           'APPROVED', 1, @today - INTERVAL 7 DAY, NOW() - INTERVAL 3 HOUR),
+  (8,  6,  'Tiệc hải sản cả nhóm bên biển Mỹ Khê',          'banners/seed-biendong-2.jpg', 'https://biendong.example.com/nhom',      'APPROVED', 1, @today - INTERVAL 7 DAY, NOW() - INTERVAL 2 HOUR),
+  (9,  7,  'Chinh phục Fansipan cùng porter bản địa',       'banners/seed-sapa-1.jpg',     'https://sapatrek.example.com',          'APPROVED', 1, @today - INTERVAL 6 DAY, NOW() - INTERVAL 1 HOUR),
+  (10, 8,  'Sa Pa mùa lúa chín – trek 1 ngày 390.000 đ',   'banners/seed-sapa-2.jpg',     'https://sapatrek.example.com/lua-chin', 'APPROVED', 1, @today - INTERVAL 6 DAY, NOW() - INTERVAL 4 HOUR),
+  (11, 9,  'Cà phê muối chuẩn vị Huế – view sông Hương',   'banners/seed-hue-1.jpg',      'https://caphemuoi.example.com',         'APPROVED', 1, @today - INTERVAL 4 DAY, NOW() - INTERVAL 90 MINUTE),
+  (12, 10, 'Mua 3 tặng 1 ly cà phê muối cho nhóm',          'banners/seed-hue-2.jpg',      'https://caphemuoi.example.com/nhom',    'APPROVED', 1, @today - INTERVAL 4 DAY, NOW() - INTERVAL 5 HOUR);
 
-INSERT INTO ad_payments (statement_id, amount, bank_reference, transferred_at, receipt_image_path, status, reviewed_by, reviewed_at) VALUES
-  (1, 390000, 'VCB-SEED-0001', @today - INTERVAL 7 DAY, 'uploads/ad-payments/seed-0001.jpg', 'APPROVED', 1, @today - INTERVAL 5 DAY);
+INSERT INTO ad_topups (id, partner_id, amount, transfer_code, bank_reference, transferred_at, receipt_image_path, reported_at, received_amount, approved_reference, status, reject_reason, reviewed_by, reviewed_at, created_at) VALUES
+  (1, 1, 1000000, 'VM NAP 000001', 'VCB-SEED-0001', @today - INTERVAL 11 DAY, NULL, @today - INTERVAL 11 DAY, 1000000, 'VCB-SEED-0001', 'APPROVED', NULL, 1, @today - INTERVAL 11 DAY, @today - INTERVAL 11 DAY),
+  (2, 2, 200000,  'VM NAP 000002', 'TCB-SEED-0002', @today - INTERVAL 4 DAY,  NULL, @today - INTERVAL 4 DAY,  200000,  'TCB-SEED-0002', 'APPROVED', NULL, 1, @today - INTERVAL 4 DAY,  @today - INTERVAL 4 DAY),
+  (3, 1, 500000,  'VM NAP 000003', 'VCB-SEED-0003', @today - INTERVAL 1 DAY,  NULL, @today - INTERVAL 1 DAY,  500000,  'VCB-SEED-0003', 'APPROVED', NULL, 1, @today - INTERVAL 1 DAY,  @today - INTERVAL 1 DAY),
+  (4, 2, 300000,  'VM NAP 000004', 'TCB-SEED-0004', @today - INTERVAL 2 DAY,  NULL, @today - INTERVAL 2 DAY,  NULL,    NULL,            'REJECTED', 'Không thấy giao dịch trên sao kê.', 1, @today - INTERVAL 1 DAY, @today - INTERVAL 2 DAY),
+  (5, 1, 1000000, 'VM NAP 000005', 'VCB-SEED-0005', NOW() - INTERVAL 2 HOUR,  NULL, NOW() - INTERVAL 2 HOUR,  NULL,    NULL,            'PENDING',  NULL, NULL, NULL, NOW() - INTERVAL 3 HOUR),
+  (6, 3, 900000, 'VM NAP 000006', 'MB-SEED-0006',  @today - INTERVAL 8 DAY, NULL, @today - INTERVAL 8 DAY, 900000, 'MB-SEED-0006',  'APPROVED', NULL, 1, @today - INTERVAL 8 DAY, @today - INTERVAL 8 DAY),
+  (7, 4, 600000, 'VM NAP 000007', 'ACB-SEED-0007', @today - INTERVAL 7 DAY, NULL, @today - INTERVAL 7 DAY, 600000, 'ACB-SEED-0007', 'APPROVED', NULL, 1, @today - INTERVAL 7 DAY, @today - INTERVAL 7 DAY),
+  (8, 5, 400000, 'VM NAP 000008', 'VCB-SEED-0008', @today - INTERVAL 5 DAY, NULL, @today - INTERVAL 5 DAY, 400000, 'VCB-SEED-0008', 'APPROVED', NULL, 1, @today - INTERVAL 5 DAY, @today - INTERVAL 5 DAY);
 
-INSERT INTO ad_clicks (banner_id, statement_id, session_hash, clicked_at, is_valid, invalid_reason) VALUES
-  (1, 2, SHA2('seed-session-1', 256), NOW() - INTERVAL 3 HOUR,  TRUE,  NULL),
-  (1, 2, SHA2('seed-session-1', 256), NOW() - INTERVAL 170 MINUTE, FALSE, 'DUPLICATE'),
-  (1, 2, SHA2('seed-session-2', 256), NOW() - INTERVAL 1 HOUR,  TRUE,  NULL),
-  (1, 2, SHA2('seed-session-3', 256), NOW() - INTERVAL 30 MINUTE, FALSE, 'OWN_CLICK');
+INSERT INTO ad_impressions (id, banner_id, campaign_id, page, province, session_hash, created_at) VALUES
+  (1, 1, 1, 'TRIP',      'Lâm Đồng', SHA2('seed-session-1', 256), @today - INTERVAL 2 DAY + INTERVAL 10 HOUR),
+  (2, 1, 1, 'TRIP',      'Lâm Đồng', SHA2('seed-session-2', 256), @today - INTERVAL 1 DAY + INTERVAL 9 HOUR),
+  (3, 2, 1, 'ITINERARY', 'Lâm Đồng', SHA2('seed-session-3', 256), @today - INTERVAL 1 DAY + INTERVAL 15 HOUR),
+  (4, 5, 3, 'TRIP',      'Hà Giang', SHA2('seed-session-4', 256), @today + INTERVAL 8 HOUR),
+  (5, 5, 3, 'TRIP',      'Hà Giang', SHA2('seed-session-5', 256), @today + INTERVAL 9 HOUR);
 
-INSERT INTO ad_daily_stats (banner_id, stat_date, impressions, clicks, valid_clicks) VALUES
-  (1, @today - INTERVAL 2 DAY, 310, 6, 5),
-  (1, @today - INTERVAL 1 DAY, 284, 5, 5),
-  (1, @today,                  120, 4, 2);
+INSERT INTO ad_clicks (id, banner_id, campaign_id, impression_id, session_hash, ip_hash, clicked_at, is_valid, invalid_reason, charged_amount) VALUES
+  (1, 1, 1, 1,    SHA2('seed-session-1', 256), SHA2('10.0.0.1', 256), @today - INTERVAL 2 DAY + INTERVAL 10 HOUR + INTERVAL 1 MINUTE, TRUE,  NULL,        1500),
+  (2, 1, 1, 1,    SHA2('seed-session-1', 256), SHA2('10.0.0.1', 256), @today - INTERVAL 2 DAY + INTERVAL 10 HOUR + INTERVAL 3 MINUTE, FALSE, 'DUPLICATE', 0),
+  (3, 1, 1, NULL, SHA2('seed-session-9', 256), SHA2('10.0.0.9', 256), @today - INTERVAL 2 DAY + INTERVAL 11 HOUR, FALSE, 'NO_IMPRESSION', 0),
+  (4, 1, 1, 2,    SHA2('seed-session-2', 256), SHA2('10.0.0.2', 256), @today - INTERVAL 1 DAY + INTERVAL 9 HOUR + INTERVAL 2 MINUTE,  TRUE,  NULL,        1500),
+  (5, 2, 1, 3,    SHA2('seed-session-3', 256), SHA2('10.0.0.3', 256), @today - INTERVAL 1 DAY + INTERVAL 15 HOUR + INTERVAL 1 MINUTE, TRUE,  NULL,        1500),
+  (6, 5, 3, 4,    SHA2('seed-session-4', 256), SHA2('10.0.0.4', 256), @today + INTERVAL 8 HOUR + INTERVAL 1 MINUTE, TRUE, NULL, 1500),
+  (7, 5, 3, 5,    SHA2('seed-session-5', 256), SHA2('10.0.0.5', 256), @today + INTERVAL 9 HOUR + INTERVAL 1 MINUTE, TRUE, NULL, 1500);
+
+INSERT INTO ad_click_disputes (id, partner_id, campaign_id, from_date, to_date, content, charged_amount, status, created_at) VALUES
+  (1, 1, 1, @today - INTERVAL 1 DAY, @today - INTERVAL 1 DAY, 'Hôm qua nhân viên của chúng tôi bấm thử banner trên máy công ty, mong được hoàn phí lượt nhấp này.', 3000, 'PENDING', NOW() - INTERVAL 1 HOUR);
+
+INSERT INTO ad_wallet_transactions (partner_id, type, amount, balance_after, topup_id, click_id, note, created_by, created_at) VALUES
+  (1, 'TOP_UP',       1000000, 1000000, 1,    NULL, NULL, 1,    @today - INTERVAL 11 DAY),
+  (1, 'CLICK_CHARGE', -1500,   998500,  NULL, 1,    NULL, NULL, @today - INTERVAL 2 DAY + INTERVAL 10 HOUR + INTERVAL 1 MINUTE),
+  (1, 'CLICK_CHARGE', -1500,   997000,  NULL, 4,    NULL, NULL, @today - INTERVAL 1 DAY + INTERVAL 9 HOUR + INTERVAL 2 MINUTE),
+  (1, 'CLICK_CHARGE', -1500,   995500,  NULL, 5,    NULL, NULL, @today - INTERVAL 1 DAY + INTERVAL 15 HOUR + INTERVAL 1 MINUTE),
+  (1, 'TOP_UP',       500000,  1495500, 3,    NULL, NULL, 1,    @today - INTERVAL 1 DAY + INTERVAL 16 HOUR),
+  (2, 'TOP_UP',       200000,  200000,  2,    NULL, NULL, 1,    @today - INTERVAL 4 DAY),
+  (2, 'CLICK_CHARGE', -1500,   198500,  NULL, 6,    NULL, NULL, @today + INTERVAL 8 HOUR + INTERVAL 1 MINUTE),
+  (2, 'CLICK_CHARGE', -1500,   197000,  NULL, 7,    NULL, NULL, @today + INTERVAL 9 HOUR + INTERVAL 1 MINUTE),
+  (3, 'TOP_UP',       900000,  900000,  6,    NULL, NULL, 1,    @today - INTERVAL 8 DAY),
+  (4, 'TOP_UP',       600000,  600000,  7,    NULL, NULL, 1,    @today - INTERVAL 7 DAY),
+  (5, 'TOP_UP',       400000,  400000,  8,    NULL, NULL, 1,    @today - INTERVAL 5 DAY);
+
+INSERT INTO ad_daily_stats (campaign_id, banner_id, stat_date, impressions, clicks, valid_clicks, spend) VALUES
+  (1, 1, @today - INTERVAL 2 DAY, 124, 3, 1, 1500),
+  (1, 2, @today - INTERVAL 2 DAY, 118, 0, 0, 0),
+  (1, 1, @today - INTERVAL 1 DAY, 97,  1, 1, 1500),
+  (1, 2, @today - INTERVAL 1 DAY, 102, 1, 1, 1500),
+  (3, 5, @today,                  41,  2, 2, 3000),
+  (5, 7,   @today - INTERVAL 1 DAY, 188, 0, 0, 0),
+  (6, 8,   @today - INTERVAL 1 DAY, 320, 0, 0, 0),
+  (7, 9,   @today - INTERVAL 1 DAY, 156, 0, 0, 0),
+  (8, 10,  @today - INTERVAL 1 DAY, 298, 0, 0, 0),
+  (9, 11,  @today - INTERVAL 1 DAY, 134, 0, 0, 0),
+  (10, 12, @today - INTERVAL 1 DAY, 276, 0, 0, 0);
 
 -- ---------------------------------------------------------------------
 -- Places from csdl.vietnamtourism.gov.vn (database/places): 1.064 destinations,

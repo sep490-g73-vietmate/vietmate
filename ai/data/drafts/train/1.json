@@ -1,0 +1,116 @@
+{
+ "scenario_id": 1,
+ "model": "gemini-3.5-flash",
+ "seconds": 22.0,
+ "itinerary": {
+  "title": "Hành trình Văn hóa Nghệ An 2 Ngày Nhẹ Nhàng Cho Gia Đình",
+  "summary": "Chuyến đi 2 ngày dành cho gia đình có người lớn tuổi, tập trung vào các di tích lịch sử - văn hóa nổi tiếng tại Nam Đàn, kết hợp thư giãn tại thành phố Vinh và biển Cửa Lò với nhịp độ thong thả.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Di tích Quê Bác và Thành phố Vinh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:15",
+      "place_id": "VNT-DEST-1002",
+      "place_name": "Cụm di tích Hoàng Trù",
+      "estimated_cost": 60000,
+      "reason": "Tham quan quê ngoại Bác Hồ, không gian mát mẻ, lối đi bằng phẳng phù hợp cho người lớn tuổi đi dạo nhẹ nhàng (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:35",
+      "end_time": "11:05",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 60000,
+      "reason": "Gần di tích Hoàng Trù, tìm hiểu không gian văn hóa lịch sử làng quê xứ Nghệ thanh bình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:05",
+      "end_time": "13:20",
+      "place_id": "VNT-REST-446",
+      "place_name": "Nhà hàng Phố Núi",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa trưa với các món ăn dân tộc đặc sắc tại TP. Vinh, không gian ấm cúng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-297",
+      "place_name": "Khu du lịch núi Quyết",
+      "estimated_cost": 90000,
+      "reason": "Tham quan thắng cảnh núi Quyết ngợp bóng thông, không khí trong lành, nghỉ ngơi thư thái (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1361",
+      "place_name": "Thái Story",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức bữa tối ngon miệng với các món lẩu nhẹ nhàng, ấm cúng cho cả gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tri ân Lịch sử và Nghỉ dưỡng Biển Cửa Lò",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1004",
+      "place_name": "Di tích Mộ bà Hoàng Thị Loan",
+      "estimated_cost": 0,
+      "reason": "Dâng hương tưởng niệm thân mẫu Bác Hồ trên núi Động Tranh, khuôn viên trang nghiêm và thoáng đãng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-1346",
+      "place_name": "Nhà hàng Bình Xuân",
+      "estimated_cost": 900000,
+      "reason": "Dùng bữa trưa hải sản tươi ngon ngay tại khu vực Cửa Lò (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-509",
+      "place_name": "Bãi biển Cửa Lò",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió biển chiều mát mẻ, nghỉ ngơi thong thả không tốn sức (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1354",
+      "place_name": "Nhà hàng Thái Dương",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức bữa tối kết thúc chuyến đi tại khu sinh thái Cửa Hội thoáng mát (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3360000,
+  "notes": [
+   "Lịch trình được thiết kế thong thả, các địa điểm di chuyển gần nhau trong cùng vùng để bố mẹ không bị mệt.",
+   "Chi phí trên dành cho đoàn 3 người lớn, đã bao gồm vé tham quan và ăn uống ước tính, chưa bao gồm chi phí di chuyển riêng và khách sạn."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

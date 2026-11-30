@@ -22,4 +22,10 @@ public interface TripPublishService {
 
     /** Copies a public itinerary, or one the user is a member of, into a new DRAFT of the user and returns its id. */
     Long copy(Long tripId, Long userId);
+
+    /** UC117 recommended trip: read-only itinerary of a trip that the caller checked is a visible recommended trip. */
+    ItineraryView viewRecommended(Long tripId);
+
+    /** UC050 from a recommended trip: copies it without the member / public check (the caller checked it is recommended). */
+    Long copyRecommended(Long tripId, Long userId);
 }

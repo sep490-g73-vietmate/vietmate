@@ -1,105 +1,729 @@
 <!DOCTYPE html>
-<!-- UC12 Manage My Itineraries – edit the basic information. Owner: Bắc. -->
-<html xmlns:th="http://www.thymeleaf.org">
+<!-- UC12 Manage My Itineraries – edit basic trip information with synchronized Day/Night steppers and Budget range slider. -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{layout/main :: head('Sửa thông tin lịch trình')}"></head>
+
 <body>
-<header th:replace="~{layout/main :: header('itineraries')}"></header>
-<style th:replace="~{itinerary/fragments/style :: style}"></style>
+  <header th:replace="~{layout/main :: header('itineraries')}"></header>
+  <style th:replace="~{itinerary/fragments/style :: style}"></style>
+  <style>
+    .ei-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 4px 0 16px;
+    }
 
-<main class="vm-main" style="padding: 24px 0 48px;">
-  <div class="vm-container" style="max-width: 820px;">
-    <nav class="vm-breadcrumb">
-      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
-      <span class="vm-breadcrumb__sep">/</span>
-      <a th:href="@{/itineraries/{id}(id=${tripId})}">Lịch trình</a>
-      <span class="vm-breadcrumb__sep">/</span>
-      <span class="vm-breadcrumb__curr">Sửa thông tin</span>
-    </nav>
-    <h1>Sửa thông tin lịch trình</h1>
-    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+    .ei-head h1 {
+      margin: 0;
+      font-size: 23px;
+      color: #0f172a;
+    }
 
-    <form class="it-form it-box" th:action="@{/itineraries/{id}/edit(id=${tripId})}" th:object="${form}" method="post">
-      <div class="it-wide">
-        <label for="title">Tên lịch trình *</label>
-        <input id="title" th:field="*{title}" maxlength="150">
-        <div class="it-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
-      </div>
-      <div class="it-wide">
-        <label for="description">Mô tả</label>
-        <textarea id="description" th:field="*{description}" maxlength="1000"></textarea>
-        <div class="it-err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
-      </div>
-      <div>
-        <label for="destination">Điểm đến *</label>
-        <input id="destination" th:field="*{destination}" maxlength="150">
-        <div class="it-err" th:if="${#fields.hasErrors('destination')}" th:errors="*{destination}"></div>
-      </div>
-      <div>
-        <label for="dayCount">Số ngày *</label>
-        <input id="dayCount" type="number" min="1" max="30" th:field="*{dayCount}" required>
-        <div class="it-err" th:if="${#fields.hasErrors('dayCount')}" th:errors="*{dayCount}"></div>
-      </div>
-      <div>
-        <label for="nightCount">Số đêm *</label>
-        <input id="nightCount" type="number" min="0" max="30" th:field="*{nightCount}" required>
-        <div class="it-err" th:if="${#fields.hasErrors('nightCount')}" th:errors="*{nightCount}"></div>
-      </div>
-      <div>
-        <label for="startDate">Ngày đi (không bắt buộc)</label>
-        <input id="startDate" type="date" th:field="*{startDate}">
-        <small class="it-sub" style="display:block;margin-top:4px;">Để trống nếu chưa chốt; ngày đi bắt buộc khi công khai chuyến. Ngày về tự tính theo số ngày.</small>
-        <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
-      </div>
-      <div>
-        <label for="partySize">Số người *</label>
-        <input id="partySize" type="number" min="1" max="50" th:field="*{partySize}">
-        <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
-      </div>
-      <div>
-        <label for="budgetMin">Ngân sách mỗi người từ (đồng)</label>
-        <input id="budgetMin" type="number" min="0" step="1000" th:field="*{budgetMinPerPerson}">
-        <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}"></div>
-      </div>
-      <div>
-        <label for="budget">Đến (đồng)</label>
-        <input id="budget" type="number" min="0" step="1000" th:field="*{budgetPerPerson}">
-        <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
-        <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
-        <small class="it-sub" id="budgetTotal" style="display:block;margin-top:4px;"></small>
-        <script>
-          (function () {
-            var lo = document.getElementById('budgetMin'), b = document.getElementById('budget'),
-                n = document.getElementById('partySize'), o = document.getElementById('budgetTotal');
-            function show() {
-              var min = Number(lo.value), v = Number(b.value), p = Number(n.value);
-              if (!(v > 0 && p > 0)) { o.textContent = ''; return; }
-              o.textContent = 'Cả nhóm ' + p + ' người: ' + (min > 0 ? (min * p).toLocaleString('vi-VN') + ' – ' : '')
-                  + (v * p).toLocaleString('vi-VN') + ' đ';
-            }
-            [lo, b, n].forEach(function (e) { e.addEventListener('input', show); }); show();
-          })();
-        </script>
-      </div>
-      <div>
-        <label for="travelStyle">Phong cách</label>
-        <select id="travelStyle" th:field="*{travelStyle}">
-          <option value="">Không chọn</option>
-          <option th:each="s : ${styles}" th:value="${s}" th:text="#{${'itinerary.style.' + s}}">BALANCED</option>
-        </select>
-      </div>
-      <div class="it-wide">
-        <label for="interests">Sở thích</label>
-        <input id="interests" th:field="*{interests}" maxlength="500">
-      </div>
-      <p class="it-sub it-wide">Khi đổi số ngày, các ngày mới được thêm vào cuối; chỉ bỏ được những ngày chưa có hoạt động. Số đêm bằng số ngày hoặc ít hơn một.</p>
-      <div class="it-wide it-tools">
-        <button class="vm-btn vm-btn--primary" type="submit">Lưu</button>
-        <a class="vm-btn vm-btn--ghost" th:href="@{/itineraries/{id}(id=${tripId})}">Hủy</a>
-      </div>
-    </form>
-  </div>
-</main>
+    .ei-card {
+      background: #fff;
+      border: 1px solid var(--vm-border);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+    }
 
-<footer th:replace="~{layout/main :: footer}"></footer>
+    .ei-sec {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .ei-sec:last-of-type {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .ei-sec-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ei-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 20px;
+    }
+
+    @media (max-width: 680px) {
+      .ei-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .ei-field > label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .ei-field input[type="text"],
+    .ei-field input[type="date"],
+    .ei-field input[type="number"],
+    .ei-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      height: 42px;
+      border: 1px solid var(--vm-border);
+      border-radius: 10px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .ei-field textarea {
+      height: 68px;
+      padding: 8px 12px;
+      resize: vertical;
+    }
+
+    .ei-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--vm-border);
+      border-radius: 10px;
+      background: #fff;
+      height: 42px;
+      overflow: hidden;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .ei-stepper button {
+      width: 42px;
+      height: 100%;
+      border: 0;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .ei-stepper button:hover {
+      background: #e2e8f0;
+    }
+
+    .ei-stepper__val {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+      text-align: center;
+      flex: 1;
+    }
+
+    .ei-nights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ei-night-btn {
+      height: 42px;
+      border: 1px solid var(--vm-border);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #334155;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: all .15s;
+    }
+
+    .ei-night-btn small {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .ei-night-btn.is-active {
+      border: 2px solid var(--vm-primary);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .ei-night-btn.is-active small {
+      color: #2563eb;
+    }
+
+    /* Budget slider box */
+    .ei-budget-box {
+      background: linear-gradient(180deg, #f8fbff 0%, #f8fafc 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .ei-budget-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .ei-budget-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .ei-budget-group {
+      font-size: 12.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .ei-slider {
+      width: 100%;
+      accent-color: var(--vm-primary);
+      cursor: pointer;
+      height: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .ei-qchips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ei-qchip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .ei-qchip:hover,
+    .ei-qchip.is-active {
+      background: var(--vm-primary);
+      border-color: var(--vm-primary);
+      color: #fff;
+    }
+
+    /* Style cards & interest chips */
+    .ei-styles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .ei-styles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .ei-style {
+      display: block;
+      width: 100%;
+      cursor: pointer;
+      margin: 0;
+      position: relative;
+    }
+
+    .ei-style input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .ei-style span {
+      display: flex;
+      width: 100%;
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--vm-border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+      transition: all .15s;
+    }
+
+    .ei-style:hover span {
+      border-color: #93c5fd;
+      background: #fff;
+    }
+
+    .ei-style input:checked+span {
+      border: 2px solid var(--vm-primary);
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .ei-ichips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .ei-ichip {
+      border: 1px solid var(--vm-border);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .ei-ichip.is-active {
+      background: #eff6ff;
+      border-color: var(--vm-primary);
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    .ei-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+
+  <main class="vm-main" style="padding: 20px 0 48px;">
+    <div class="vm-container">
+      <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'itinerary', false)}"></aside>
+
+      <div class="ei-head">
+        <div>
+          <h1>✏️ Sửa thông tin lịch trình</h1>
+          <p class="it-sub" style="margin: 2px 0 0; font-size: 13.5px;">Điều chỉnh nhanh thời lượng, quy mô nhóm, ngân
+            sách và phong cách chuyến đi.</p>
+        </div>
+      </div>
+
+      <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 14px;">
+        <span th:text="${errorMessage}">Lỗi</span>
+      </div>
+
+      <form class="ei-card" th:action="@{/itineraries/{id}/edit(id=${tripId})}" th:object="${form}" method="post"
+        id="editInfoForm" th:data-fallback-days="${form.days()}" th:data-fallback-nights="${form.nights()}">
+
+        <!-- Section 1: Core Info & Duration -->
+        <div class="ei-sec">
+          <h2 class="ei-sec-title">📌 Thông tin &amp; Thời lượng</h2>
+          <div class="ei-row">
+            <div class="ei-field">
+              <label for="title">Tên lịch trình *</label>
+              <input id="title" type="text" th:field="*{title}" maxlength="150" required
+                placeholder="VD: Khám phá Hà Giang mùa hoa">
+              <div class="it-err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+            </div>
+
+            <div class="ei-field">
+              <label for="destination">Điểm đến *</label>
+              <input id="destination" type="text" th:field="*{destination}" maxlength="150" list="vnProvinces" required
+                placeholder="VD: Đà Lạt, Hà Giang, Đà Nẵng...">
+              <datalist id="vnProvinces">
+                <option value="Đà Lạt"></option>
+                <option value="Đà Nẵng"></option>
+                <option value="Hà Giang"></option>
+                <option value="Sa Pa"></option>
+                <option value="Hà Nội"></option>
+                <option value="TP. Hồ Chí Minh"></option>
+                <option value="Nha Trang"></option>
+                <option value="Phú Quốc"></option>
+                <option value="Huế"></option>
+                <option value="Hội An"></option>
+                <option value="Ninh Bình"></option>
+                <option value="Hạ Long"></option>
+              </datalist>
+              <div class="it-err" th:if="${#fields.hasErrors('destination')}" th:errors="*{destination}"></div>
+            </div>
+
+            <!-- Synchronized Day Stepper -->
+            <div class="ei-field">
+              <label for="dayCount">
+                <span>Số ngày *</span>
+                <small style="font-weight: 500; color: #64748b;" id="durationSummaryBadge">3N2Đ</small>
+              </label>
+              <input id="dayCount" type="number" min="1" max="30" th:field="*{dayCount}" required hidden>
+              <div class="ei-stepper">
+                <button type="button" id="dayDecBtn" aria-label="Giảm số ngày">−</button>
+                <span class="ei-stepper__val" id="dayDisplayText">3 ngày</span>
+                <button type="button" id="dayIncBtn" aria-label="Tăng số ngày">+</button>
+              </div>
+              <div class="it-err" th:if="${#fields.hasErrors('dayCount')}" th:errors="*{dayCount}"></div>
+            </div>
+
+            <!-- Locked 2-option Night Selector (prevents mismatched day/night input) -->
+            <div class="ei-field">
+              <label>Số đêm * <small style="font-weight: 500; color: #64748b;">Tự khớp theo số ngày</small></label>
+              <input id="nightCount" type="number" min="0" max="30" th:field="*{nightCount}" required hidden>
+              <div class="ei-nights">
+                <button type="button" class="ei-night-btn is-active" id="nightStdBtn" data-offset="-1">
+                  <span id="nightStdLabel">2 đêm</span>
+                  <small>Tiêu chuẩn</small>
+                </button>
+                <button type="button" class="ei-night-btn" id="nightExtraBtn" data-offset="0">
+                  <span id="nightExtraLabel">3 đêm</span>
+                  <small>Thêm 1 đêm</small>
+                </button>
+              </div>
+              <div class="it-err" th:if="${#fields.hasErrors('nightCount')}" th:errors="*{nightCount}"></div>
+            </div>
+
+            <!-- Start Date + Auto End Date -->
+            <div class="ei-field">
+              <label for="startDate">
+                <span>Ngày khởi hành</span>
+                <small style="font-weight: 600; color: #2563eb;" id="computedEndBadge"></small>
+              </label>
+              <input id="startDate" type="date" th:field="*{startDate}">
+              <small style="display: block; color: #64748b; font-size: 11.5px; margin-top: 4px;">Không bắt buộc khi
+                nháp; bắt buộc khi công khai tìm bạn.</small>
+              <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
+            </div>
+
+            <!-- Party Size Stepper -->
+            <div class="ei-field">
+              <label for="partySize">Số người tham gia *</label>
+              <input id="partySize" type="number" min="1" max="50" th:field="*{partySize}" required hidden>
+              <div class="ei-stepper">
+                <button type="button" id="partyDecBtn" aria-label="Giảm số người">−</button>
+                <span class="ei-stepper__val" id="partyDisplayText">2 người</span>
+                <button type="button" id="partyIncBtn" aria-label="Tăng số người">+</button>
+              </div>
+              <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Budget Range Slider -->
+        <div class="ei-sec">
+          <h2 class="ei-sec-title">💳 Ngân sách dự kiến mỗi người <span style="font-size: 12px; font-weight: 500; text-transform: none; color: #0369a1;">(Chi phí chưa bao gồm đi lại/di chuyển.)</span></h2>
+          <div class="ei-budget-box">
+            <div class="ei-budget-head">
+              <span class="ei-budget-val" id="budgetLabel">Chưa đặt giới hạn</span>
+              <span class="ei-budget-group" id="budgetTotal"></span>
+            </div>
+
+            <input type="range" class="ei-slider" id="budgetSlider" min="0" max="15000000" step="250000" value="0">
+
+            <div class="ei-qchips" id="budgetQuickChips">
+              <button type="button" class="ei-qchip" data-val="0">Không giới hạn</button>
+              <button type="button" class="ei-qchip" data-val="1000000">1 triệu</button>
+              <button type="button" class="ei-qchip" data-val="2000000">2 triệu</button>
+              <button type="button" class="ei-qchip" data-val="3000000">3 triệu</button>
+              <button type="button" class="ei-qchip" data-val="5000000">5 triệu</button>
+              <button type="button" class="ei-qchip" data-val="8000000">8 triệu</button>
+              <button type="button" class="ei-qchip" data-val="10000000">10 triệu</button>
+              <button type="button" class="ei-qchip" data-val="15000000">15 triệu</button>
+              <button type="button" id="eiCustomBudgetBtn"
+                style="border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;">✏️ Tự nhập số tiền</button>
+            </div>
+
+            <div id="eiCustomBudgetBox"
+              th:hidden="${!(#fields.hasErrors('budgetMinPerPerson') or #fields.hasErrors('budgetPerPerson') or #fields.hasErrors('budget') or (form.budgetPerPerson != null and form.budgetPerPerson > 15000000))}"
+              style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
+              <div class="ei-row" style="margin-top: 4px;">
+                <div class="ei-field">
+                  <label for="budget">Ngân sách tối đa / người (VNĐ — không giới hạn 15 triệu)</label>
+                  <input id="budget" type="number" min="0" step="100000" th:field="*{budgetPerPerson}" placeholder="VD: 20000000, 35000000...">
+                  <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}">
+                  </div>
+                  <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
+                </div>
+                <div class="ei-field">
+                  <label for="budgetMin">Mức tối thiểu / người (tùy chọn)</label>
+                  <input id="budgetMin" type="number" min="0" step="100000" th:field="*{budgetMinPerPerson}"
+                    placeholder="Để trống nếu không cần">
+                  <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}"
+                    th:errors="*{budgetMinPerPerson}"></div>
+                </div>
+              </div>
+              <div class="ei-qchips" id="budgetHighChips" style="margin-top: 8px;">
+                <span style="font-size: 12px; color: #64748b; align-self: center;">Mức cao:</span>
+                <button type="button" class="ei-qchip" data-val="20000000">20 triệu</button>
+                <button type="button" class="ei-qchip" data-val="30000000">30 triệu</button>
+                <button type="button" class="ei-qchip" data-val="50000000">50 triệu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Travel Style, Interests & Short Description -->
+        <div class="ei-sec">
+          <h2 class="ei-sec-title">✨ Phong cách &amp; Ghi chú</h2>
+
+          <div class="ei-field" style="margin-bottom: 14px;">
+            <label>Nhịp độ chuyến đi</label>
+            <div class="ei-styles">
+              <label class="ei-style">
+                <input type="radio" name="travelStyle" value="" th:checked="${form.travelStyle == null}">
+                <span>Tự do</span>
+              </label>
+              <label class="ei-style" th:each="s : ${styles}">
+                <input type="radio" th:field="*{travelStyle}" th:value="${s}">
+                <span th:text="#{${'itinerary.style.' + s}}">Cân bằng</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="ei-field" style="margin-bottom: 14px;">
+            <label for="interests">Sở thích ưu tiên</label>
+            <div class="ei-ichips" id="interestChips">
+              <button type="button" class="ei-ichip" data-tag="Ẩm thực địa phương">🍜 Ẩm thực địa phương</button>
+              <button type="button" class="ei-ichip" data-tag="Thiên nhiên">🌿 Thiên nhiên</button>
+              <button type="button" class="ei-ichip" data-tag="Văn hóa - Lịch sử">🏛️ Văn hóa - Lịch sử</button>
+              <button type="button" class="ei-ichip" data-tag="Chụp ảnh">📸 Chụp ảnh</button>
+              <button type="button" class="ei-ichip" data-tag="Quán cà phê">☕ Quán cà phê</button>
+              <button type="button" class="ei-ichip" data-tag="Nghỉ dưỡng">🏖️ Nghỉ dưỡng</button>
+            </div>
+            <input id="interests" type="text" th:field="*{interests}" maxlength="500"
+              placeholder="Chọn nhanh phía trên hoặc nhập thêm sở thích...">
+            <div class="it-err" th:if="${#fields.hasErrors('interests')}" th:errors="*{interests}"></div>
+          </div>
+
+          <div class="ei-field">
+            <label for="description">Mô tả ngắn</label>
+            <textarea id="description" th:field="*{description}" maxlength="1000"
+              placeholder="Ghi chú chung cho cả nhóm về mục tiêu chuyến đi..."></textarea>
+            <div class="it-err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+          </div>
+        </div>
+
+        <div class="ei-foot">
+          <small style="color: #64748b; font-size: 12.5px;">💡 Ngày mới sẽ được nối thêm vào cuối; chỉ giảm được những
+            ngày cuối chưa có hoạt động.</small>
+          <div class="it-tools">
+            <a class="vm-btn vm-btn--ghost" th:href="@{/itineraries/{id}(id=${tripId})}">Hủy</a>
+            <button class="vm-btn vm-btn--primary" type="submit">✓ Lưu thay đổi</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/main :: footer}"></footer>
+  <script>
+    (function () {
+      var formEl = document.getElementById('editInfoForm');
+      var dayInput = document.getElementById('dayCount');
+      var nightInput = document.getElementById('nightCount');
+      var dayText = document.getElementById('dayDisplayText');
+      var summaryBadge = document.getElementById('durationSummaryBadge');
+      var nightStdBtn = document.getElementById('nightStdBtn');
+      var nightExtraBtn = document.getElementById('nightExtraBtn');
+      var nightStdLabel = document.getElementById('nightStdLabel');
+      var nightExtraLabel = document.getElementById('nightExtraLabel');
+      var startInput = document.getElementById('startDate');
+      var endBadge = document.getElementById('computedEndBadge');
+
+      var fallbackDays = parseInt(formEl.dataset.fallbackDays || '2', 10) || 2;
+      var fallbackNights = parseInt(formEl.dataset.fallbackNights || String(Math.max(0, fallbackDays - 1)), 10);
+      var initDays = parseInt(dayInput.value, 10) || fallbackDays;
+      var initNights = nightInput.value !== '' ? parseInt(nightInput.value, 10) : fallbackNights;
+      var nightOffset = (initNights === initDays) ? 0 : -1;
+
+      function syncDuration() {
+        var d = Math.min(30, Math.max(1, parseInt(dayInput.value, 10) || initDays));
+        dayInput.value = d;
+        var stdN = Math.max(0, d - 1);
+        var extN = d;
+        nightStdLabel.textContent = stdN + ' đêm';
+        nightExtraLabel.textContent = extN + ' đêm';
+        var n = nightOffset === 0 ? extN : stdN;
+        nightInput.value = n;
+        dayText.textContent = d + ' ngày';
+        summaryBadge.textContent = d + 'N' + n + 'Đ';
+        nightStdBtn.classList.toggle('is-active', nightOffset !== 0);
+        nightExtraBtn.classList.toggle('is-active', nightOffset === 0);
+
+        if (startInput && startInput.value) {
+          var parts = startInput.value.split('-');
+          if (parts.length === 3) {
+            var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            dt.setDate(dt.getDate() + d - 1);
+            var dd = String(dt.getDate()).padStart(2, '0');
+            var mm = String(dt.getMonth() + 1).padStart(2, '0');
+            endBadge.textContent = 'Về: ' + dd + '/' + mm + '/' + dt.getFullYear();
+          }
+        } else if (endBadge) {
+          endBadge.textContent = '';
+        }
+      }
+
+      dayInput.value = initDays;
+      document.getElementById('dayDecBtn').addEventListener('click', function () {
+        dayInput.value = Math.max(1, (parseInt(dayInput.value, 10) || 1) - 1);
+        syncDuration();
+      });
+      document.getElementById('dayIncBtn').addEventListener('click', function () {
+        dayInput.value = Math.min(30, (parseInt(dayInput.value, 10) || 1) + 1);
+        syncDuration();
+      });
+      nightStdBtn.addEventListener('click', function () { nightOffset = -1; syncDuration(); });
+      nightExtraBtn.addEventListener('click', function () { nightOffset = 0; syncDuration(); });
+      if (startInput) startInput.addEventListener('change', syncDuration);
+      syncDuration();
+
+      // Party Size Stepper
+      var partyInput = document.getElementById('partySize');
+      var partyText = document.getElementById('partyDisplayText');
+      function syncParty() {
+        var p = Math.min(50, Math.max(1, parseInt(partyInput.value, 10) || 1));
+        partyInput.value = p;
+        partyText.textContent = p + ' người';
+        renderBudgetSummary();
+      }
+      document.getElementById('partyDecBtn').addEventListener('click', function () {
+        partyInput.value = Math.max(1, (parseInt(partyInput.value, 10) || 1) - 1);
+        syncParty();
+      });
+      document.getElementById('partyIncBtn').addEventListener('click', function () {
+        partyInput.value = Math.min(50, (parseInt(partyInput.value, 10) || 1) + 1);
+        syncParty();
+      });
+
+      // Budget Slider & Quick Chips
+      var slider = document.getElementById('budgetSlider');
+      var loInput = document.getElementById('budgetMin');
+      var hiInput = document.getElementById('budget');
+      var budgetLabel = document.getElementById('budgetLabel');
+      var budgetTotal = document.getElementById('budgetTotal');
+      var qChips = Array.prototype.slice.call(document.querySelectorAll('.ei-budget-box .ei-qchip'));
+      var customBtn = document.getElementById('eiCustomBudgetBtn');
+      var customBox = document.getElementById('eiCustomBudgetBox');
+      if (customBtn && customBox) {
+        customBtn.addEventListener('click', function () {
+          customBox.hidden = !customBox.hidden;
+          if (!customBox.hidden && hiInput) hiInput.focus();
+        });
+      }
+
+      function fmtVnd(n) { return Number(n).toLocaleString('vi-VN') + ' đ'; }
+
+      function renderBudgetSummary() {
+        var hi = Number(hiInput.value) || 0;
+        var lo = Number(loInput.value) || 0;
+        var p = Math.max(1, parseInt(partyInput.value, 10) || 1);
+        if (hi <= 0) {
+          budgetLabel.textContent = 'Chưa đặt giới hạn';
+          budgetTotal.textContent = '';
+        } else {
+          budgetLabel.textContent = (lo > 0 && lo < hi ? Number(lo).toLocaleString('vi-VN') + ' – ' : 'Tối đa ') + fmtVnd(hi) + ' / người';
+          budgetTotal.textContent = 'Tổng nhóm ' + p + ' người: ' + (lo > 0 && lo < hi ? Number(lo * p).toLocaleString('vi-VN') + ' – ' : '') + fmtVnd(hi * p);
+        }
+        qChips.forEach(function (c) {
+          c.classList.toggle('is-active', Number(c.dataset.val) === hi);
+        });
+      }
+
+      var initHi = Number(hiInput.value) || 0;
+      if (initHi > Number(slider.max)) {
+        slider.max = String(Math.ceil(initHi / 1000000) * 1000000);
+      }
+      slider.value = String(initHi);
+
+      function applyBudgetValue(val) {
+        var v = Math.max(0, Number(val) || 0);
+        if (v > 15000000) {
+          slider.max = String(Math.ceil(v / 5000000) * 5000000);
+        } else {
+          slider.max = '15000000';
+        }
+        slider.value = String(v);
+        if (v === 0) {
+          hiInput.value = '';
+          loInput.value = '';
+        } else {
+          hiInput.value = String(v);
+          loInput.value = String(Math.round((v * 0.7) / 100000) * 100000);
+        }
+        renderBudgetSummary();
+      }
+
+      slider.addEventListener('input', function () { applyBudgetValue(slider.value); });
+      qChips.forEach(function (c) {
+        c.addEventListener('click', function () { applyBudgetValue(c.dataset.val); });
+      });
+      [loInput, hiInput].forEach(function (inp) {
+        inp.addEventListener('input', function () {
+          var v = Number(hiInput.value) || 0;
+          if (v > Number(slider.max)) slider.max = String(v);
+          slider.value = String(v);
+          renderBudgetSummary();
+        });
+      });
+      syncParty();
+
+      // Interests Tag Chips two-way sync
+      var intInput = document.getElementById('interests');
+      var iChips = Array.prototype.slice.call(document.querySelectorAll('#interestChips .ei-ichip'));
+      function parseTags() {
+        return (intInput.value || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      }
+      function refreshInterestChips() {
+        var current = parseTags().map(function (s) { return s.toLowerCase(); });
+        iChips.forEach(function (btn) {
+          btn.classList.toggle('is-active', current.indexOf(btn.dataset.tag.toLowerCase()) !== -1);
+        });
+      }
+      iChips.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tags = parseTags();
+          var idx = tags.findIndex(function (t) { return t.toLowerCase() === btn.dataset.tag.toLowerCase(); });
+          if (idx >= 0) { tags.splice(idx, 1); } else { tags.push(btn.dataset.tag); }
+          intInput.value = tags.join(', ');
+          refreshInterestChips();
+        });
+      });
+      intInput.addEventListener('input', refreshInterestChips);
+      refreshInterestChips();
+    })();
+  </script>
 </body>
+
 </html>

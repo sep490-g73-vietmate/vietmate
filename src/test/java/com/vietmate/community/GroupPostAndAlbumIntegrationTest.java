@@ -86,7 +86,7 @@ class GroupPostAndAlbumIntegrationTest {
 
         // 1. View group posts feed: shows visible posts #2 & #1, hides HIDDEN post #4 ("Bán tour giá rẻ, inbox ngay!!!")
         mockMvc.perform(get("/trips/{tripId}/posts", tripId)
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("community/feed"))
                 .andExpect(content().string(containsString("Cao lầu Hội An ngon nhất từng ăn!")))
@@ -101,7 +101,7 @@ class GroupPostAndAlbumIntegrationTest {
         mockMvc.perform(multipart("/trips/{tripId}/posts", tripId)
                         .file(pngPhoto)
                         .param("content", "Đèn lồng phố cổ Hội An lung linh quá!")
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/trips/1/posts"))
@@ -119,7 +119,7 @@ class GroupPostAndAlbumIntegrationTest {
         // 3. Add a comment and then edit it (UC085, UC086)
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/comments", tripId, createdPost.getId())
                         .param("content", "Đẹp xuất sắc luôn!")
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+dung@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("feedSuccess", "Đã lưu thành công."));
@@ -132,7 +132,7 @@ class GroupPostAndAlbumIntegrationTest {
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/comments/{commentId}/edit",
                         tripId, createdPost.getId(), commentId)
                         .param("content", "Đẹp xuất sắc luôn, tối nay mình ghé chụp nhé!")
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+dung@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("feedSuccess", "Đã lưu thành công."));
@@ -142,13 +142,13 @@ class GroupPostAndAlbumIntegrationTest {
 
         // 4. Verify the post photo appears in the Trip Album (UC088) and streams securely
         mockMvc.perform(get("/trips/{tripId}/album", tripId)
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("community/album"))
                 .andExpect(content().string(containsString("/trips/1/album/photos/" + createdPhoto.getId() + "/file")));
 
         mockMvc.perform(get("/trips/{tripId}/posts/photos/{photoId}", tripId, createdPhoto.getId())
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
     }
@@ -161,41 +161,41 @@ class GroupPostAndAlbumIntegrationTest {
         // 1. Member binh.tran tries to edit or delete owner an.nguyen's post #1 -> 403 MSG07
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/edit", tripId, 1L)
                         .param("content", "Sửa trái phép bài của chủ chuyến")
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Bạn không có quyền thực hiện thao tác này.")));
 
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/delete", tripId, 1L)
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Bạn không có quyền thực hiện thao tác này.")));
 
         // 2. Outsider chi.le on Trip 1 and LEFT member dung.pham on Trip 3 -> 403 MSG07
         mockMvc.perform(get("/trips/{tripId}/posts", 1L)
-                        .with(user("chi.le@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+chi@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Bạn không có quyền thực hiện thao tác này.")));
 
         mockMvc.perform(get("/trips/{tripId}/posts", 3L)
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+dung@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Bạn không có quyền thực hiện thao tác này.")));
 
         // 3. Trip Owner an.nguyen edits member binh.tran's post #2 and then deletes it -> MSG05 & MSG06
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/edit", tripId, 2L)
-                        .param("content", "Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi trưởng nhóm)!")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .param("content", "Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi chủ chuyến)!")
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("feedSuccess", "Đã lưu thành công."));
 
         assertThat(postRepository.findById(2L).orElseThrow().getContent())
-                .isEqualTo("Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi trưởng nhóm)!");
+                .isEqualTo("Cao lầu Hội An ngon nhất từng ăn (đã xác nhận bởi chủ chuyến)!");
 
         mockMvc.perform(post("/trips/{tripId}/posts/{postId}/delete", tripId, 2L)
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attribute("feedSuccess", "Đã xóa thành công."));
@@ -220,7 +220,7 @@ class GroupPostAndAlbumIntegrationTest {
         mockMvc.perform(multipart("/trips/{tripId}/album/photos", tripId)
                         .file(validPng1)
                         .file(invalidGif)
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/trips/1/album"))
@@ -237,7 +237,7 @@ class GroupPostAndAlbumIntegrationTest {
         mockMvc.perform(multipart("/trips/{tripId}/album/photos", tripId)
                         .file(validPng1)
                         .file(validPng2)
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/trips/1/album"))
@@ -255,12 +255,12 @@ class GroupPostAndAlbumIntegrationTest {
         // 3. Stream newly uploaded album photo securely for active member vs outsider
         Long newestPhotoId = afterPhotos.get(0).getId();
         mockMvc.perform(get("/trips/{tripId}/album/photos/{photoId}/file", tripId, newestPhotoId)
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
         mockMvc.perform(get("/trips/{tripId}/album/photos/{photoId}/file", tripId, newestPhotoId)
-                        .with(user("chi.le@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+chi@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isForbidden());
     }
 
@@ -276,7 +276,7 @@ class GroupPostAndAlbumIntegrationTest {
         mockMvc.perform(multipart("/trips/{tripId}/posts", tripId)
                         .file(postPng)
                         .param("content", "Bài viết có ảnh đính kèm để kiểm tra xóa ảnh từ Album")
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection());
 
@@ -286,7 +286,7 @@ class GroupPostAndAlbumIntegrationTest {
 
         // 2. Member binh.tran tries to delete owner an.nguyen's photo -> 403 MSG07
         mockMvc.perform(post("/trips/{tripId}/album/photos/{photoId}/delete", tripId, attachedPhoto.getId())
-                        .with(user("binh.tran@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+binh@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Bạn không có quyền thực hiện thao tác này.")));
@@ -295,7 +295,7 @@ class GroupPostAndAlbumIntegrationTest {
 
         // 3. Owner an.nguyen deletes the photo from the Album -> photo is deleted (MSG06), but createdPost remains intact!
         mockMvc.perform(post("/trips/{tripId}/album/photos/{photoId}/delete", tripId, attachedPhoto.getId())
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/trips/1/album"))

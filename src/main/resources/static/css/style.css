@@ -17,8 +17,10 @@
   --vm-error-bg: rgba(255, 218, 214, 0.4);
   --vm-success: #15803d;
   --vm-success-bg: #dcfce7;
-  --vm-radius: 12px;
-  --vm-radius-sm: 8px;
+  --vm-radius: 18px;
+  --vm-accent: #ff7a59;
+  --vm-accent-dark: #e85d3d;
+  --vm-radius-sm: 10px;
   --vm-shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --vm-shadow-input: 0 1px 2px rgba(0, 0, 0, 0.05);
   --vm-header-h: 72px;
@@ -543,6 +545,7 @@ h1 {
   align-items: center;
 }
 
+.vm-label > span[style*="vm-error"] { margin-left: 4px; margin-right: auto; }
 .vm-label a {
   color: var(--vm-primary);
   text-transform: none;
@@ -2412,8 +2415,8 @@ body:has(.tn-side) .pl-tabs, body:has(.tn-side) .cn-tabs { display: none; }
 .pg-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .pg-chips a { color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); transition: background .15s; }
 .pg-chips a:hover { background: rgba(255,255,255,.26); }
-.pg-filter { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
-.pg-filter label { display: block; font-size: 12px; font-weight: 700; color: var(--vm-text-3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+.pg-filter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.pg-filter label { display: block; font-size: 13px; font-weight: 600; color: var(--vm-text-3); margin-bottom: 6px; }
 .pg-filter input, .pg-filter select { width: 100%; box-sizing: border-box; height: 42px; border: 1px solid #dfe6f1; border-radius: 12px; padding: 0 12px; font: inherit; background: #f8fafd; }
 .pg-filter input:focus, .pg-filter select:focus { outline: none; border-color: #1d4ed8; background: #fff; box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
 .pg-filter .pg-btn { height: 42px; padding: 0 20px; }
@@ -2488,3 +2491,81 @@ body:has(.tn-side) .pl-tabs, body:has(.tn-side) .cn-tabs { display: none; }
 @media (max-width: 1000px) { .db2 { grid-template-columns: 1fr; } .pg-stats { grid-template-columns: repeat(2, 1fr); } .pg-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .db2-next { grid-template-columns: 1fr; } .pg-hero h1 { font-size: 30px; line-height: 38px; } .pg-filter { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 16px; }
   .pg-stats { grid-template-columns: 1fr 1fr; gap: 10px; } .pg-stat { padding: 14px; } .pg-stat i { flex-basis: 40px; height: 40px; } .pg-stat b { font-size: 22px; } }
+
+/* ===================================================================
+   Youth refresh (supervisor 19/11/2026: an app for young travellers, not management software) – Bắc
+   Softer cards, coral accent for fun actions, styled dialog and toasts (static/js/ui.js), friendlier empty states.
+   =================================================================== */
+body { background: #f6f7fb; }
+.it-box, .vm-card { border-color: transparent; box-shadow: 0 6px 24px rgba(15, 23, 42, .06); }
+.vm-btn { border-radius: 999px; }
+.vm-btn--primary { box-shadow: 0 6px 16px rgba(37, 99, 235, .22); }
+.vm-btn--accent { background: var(--vm-accent); border-color: var(--vm-accent); color: #fff; box-shadow: 0 6px 16px rgba(255, 122, 89, .3); }
+.vm-btn--accent:hover { background: var(--vm-accent-dark); }
+.it-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+
+/* dialog (replaces the browser confirm box) */
+.vm-dlg { position: fixed; inset: 0; z-index: 1000; background: rgba(15, 23, 42, 0); display: flex; align-items: center; justify-content: center;
+          padding: 16px; transition: background .18s; }
+.vm-dlg.on { background: rgba(15, 23, 42, .45); }
+.vm-dlg__box { width: min(420px, 100%); background: #fff; border-radius: 24px; padding: 26px 24px 20px; text-align: center;
+               box-shadow: 0 24px 60px rgba(15, 23, 42, .3); transform: translateY(16px) scale(.97); opacity: 0; transition: transform .18s, opacity .18s; }
+.vm-dlg.on .vm-dlg__box { transform: none; opacity: 1; }
+.vm-dlg__icon { width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+                font-size: 26px; font-weight: 800; background: #eff6ff; color: #2563eb; }
+.vm-dlg__icon.is-danger { background: #fff1f2; color: #e11d48; }
+.vm-dlg__text { margin: 0 0 20px; font-size: 16px; line-height: 1.5; color: #0f172a; }
+.vm-dlg__row { display: flex; gap: 10px; }
+.vm-dlg__btn { flex: 1; height: 46px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; font: inherit; font-weight: 700;
+               font-size: 15px; color: #334155; cursor: pointer; }
+.vm-dlg__btn--ok { background: #2563eb; border-color: #2563eb; color: #fff; }
+.vm-dlg__btn--ok.is-danger { background: #e11d48; border-color: #e11d48; }
+@media (max-width: 600px) {
+  .vm-dlg { align-items: flex-end; padding: 0; }
+  .vm-dlg__box { width: 100%; border-radius: 24px 24px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); transform: translateY(100%); }
+}
+
+/* toasts */
+.vm-toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1100; display: grid; gap: 8px; width: min(440px, calc(100% - 24px)); }
+.vm-toast { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: #0f172a; color: #fff; font-size: 14.5px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, .3); transform: translateY(20px); opacity: 0; transition: transform .25s, opacity .25s; }
+.vm-toast.on { transform: none; opacity: 1; }
+.vm-toast__icon { width: 24px; height: 24px; flex: none; border-radius: 50%; background: #22c55e; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.vm-toast--error .vm-toast__icon { background: #f43f5e; }
+@media (max-width: 760px) { body:has(.ts-bar) .vm-toasts { bottom: 88px; } }
+
+/* friendly empty state */
+.vm-empty { text-align: center; padding: 34px 16px; color: #475569; }
+.vm-empty__art { font-size: 44px; line-height: 1; margin-bottom: 10px; }
+.vm-empty b { display: block; font-size: 17px; color: #0f172a; margin-bottom: 6px; }
+.vm-empty p { margin: 0 auto 14px; max-width: 360px; font-size: 14px; }
+
+/* W12-2.6 UI round 4: file pickers look like the other buttons instead of the grey browser default. */
+input[type="file"] { font: inherit; font-size: 14px; color: var(--vm-text-2); max-width: 100%; }
+input[type="file"]::file-selector-button { margin-right: 10px; padding: 8px 14px; border: 1px solid #c7d2fe; border-radius: 999px;
+  background: #eef2ff; color: #1d4ed8; font: inherit; font-weight: 600; cursor: pointer; }
+input[type="file"]::file-selector-button:hover { background: #e0e7ff; }
+/* Header menu stays on one line on small laptops (about 1000 – 1200 px wide). */
+.vm-nav a { white-space: nowrap; }
+@media (max-width: 1200px) { .vm-nav { gap: 2px; } .vm-nav a { padding: 8px 10px; font-size: 14px; } }
+
+/* UI round 4 (Bắc 25/11): a real photo of the destination over the gradient cover; the gradient stays when no photo is found. */
+.vm-cover > .vm-cover__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity .4s ease; }
+.vm-cover.has-photo > .vm-cover__photo { opacity: 1; }
+.vm-cover.has-photo::before { display: none; }
+.vm-cover.has-photo::after { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(15, 23, 42, .12) 0%, rgba(15, 23, 42, .18) 45%, rgba(15, 23, 42, .66) 100%); }
+.vm-cover.has-photo > :not(.vm-cover__photo):not(.ts-cover__map) { position: relative; z-index: 1; }
+.vm-cover.has-photo > .ts-cover__map { display: none; }
+
+/* UI round 4: "Thêm …" toggles (details > summary) as one friendly pill instead of a bare "▸ + Thêm" line. */
+details > summary.vm-add { list-style: none; display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 10px; border-radius: 999px;
+  border: 1.5px dashed #a5b4fc; background: #f5f7ff; color: var(--vm-primary, #2563eb); font-weight: 700; font-size: 14px; cursor: pointer;
+  user-select: none; transition: background .2s, border-color .2s, box-shadow .2s; }
+details > summary.vm-add::-webkit-details-marker { display: none; }
+details > summary.vm-add::marker { content: ""; }
+details > summary.vm-add::before { content: "+"; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; font-size: 18px; font-weight: 700; line-height: 1; transition: transform .25s; }
+details > summary.vm-add:hover { border-color: #6366f1; background: #eef2ff; box-shadow: 0 6px 16px rgba(99, 102, 241, .15); }
+details[open] > summary.vm-add { border-style: solid; background: #eef2ff; margin-bottom: 12px; }
+details[open] > summary.vm-add::before { transform: rotate(45deg); }

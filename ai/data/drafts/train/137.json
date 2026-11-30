@@ -1,0 +1,73 @@
+{
+ "scenario_id": 137,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 14.1,
+ "itinerary": {
+  "title": "Hành trình khám phá Hà Tĩnh: Lịch sử, Làng nghề và Cảnh quan",
+  "summary": "Chuyến đi 1 ngày khám phá những giá trị lịch sử, văn hóa và cảnh quan thiên nhiên đặc sắc của Hà Tĩnh, với điểm nhấn là các di tích lịch sử và làng nghề truyền thống, kết hợp thưởng thức ẩm thực địa phương.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn Lịch sử và Vẻ đẹp Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-163",
+      "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử quan trọng, tìm hiểu về sự hy sinh của lực lượng thanh niên xung phong. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2573",
+      "place_name": "Nhà hàng Thành Công",
+      "estimated_cost": 300000,
+      "reason": "Ăn trưa tại nhà hàng sinh thái gần khu di tích. Ước tính chi phí cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-990",
+      "place_name": "Chùa Hương Tích",
+      "estimated_cost": 0,
+      "reason": "Tham quan danh lam cổ tự, tìm hiểu về lịch sử và kiến trúc. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-94",
+      "place_name": "Núi Hồng Lĩnh",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh núi non hùng vĩ, thư giãn. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2144",
+      "place_name": "Nhà hàng Đại hương Biển",
+      "estimated_cost": 500000,
+      "reason": "Ăn tối, thưởng thức hải sản và đặc sản địa phương. Ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 800000,
+  "notes": [
+   "Lịch trình tập trung vào các địa điểm lịch sử và cảnh quan tại khu vực Huyện Can Lộc và Thành phố Hà Tĩnh. Chi phí ước tính cho 1 người. Có thể điều chỉnh thứ tự hoặc thêm/bớt địa điểm tùy theo sở thích và thời gian di chuyển thực tế."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft approved"
+ }
+}

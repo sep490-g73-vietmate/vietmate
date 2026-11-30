@@ -1,0 +1,149 @@
+{
+ "scenario_id": 395,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.2,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Làng nghề, văn hóa và biển đảo",
+  "summary": "Hành trình 3 ngày khám phá vẻ đẹp văn hóa, làng nghề và biển đảo Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Ninh Thuận - Vùng đất của di sản văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-889",
+      "place_name": "Làng nghề gốm Bàu Trúc",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa làm gốm truyền thống Chăm."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:30",
+      "place_id": "VNT-DEST-890",
+      "place_name": "Làng dệt thổ cẩm Chăm Mỹ Nghiệp",
+      "estimated_cost": 0,
+      "reason": "Khám phá nghệ thuật dệt thổ cẩm độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích kiến trúc Chăm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn cảnh quan đồng cừu thơ mộng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "21:00",
+      "place_id": "VNT-DEST-411",
+      "place_name": "Làng du lịch Cà Ná",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản và không khí biển đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nha Trang - Thành phố biển năng động",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 160000,
+      "reason": "Thư giãn với dịch vụ tắm bùn khoáng nóng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:00",
+      "end_time": "12:30",
+      "place_id": "VNT-DEST-327",
+      "place_name": "Bia Võ Cạnh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử sơ khai của vùng đất."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-393",
+      "place_name": "Vịnh Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng vẻ đẹp vịnh biển nổi tiếng thế giới."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-930",
+      "place_name": "Làng cổ Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Khám phá nét cổ kính và kiến trúc làng quê."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá Vịnh Vân Phong và Vườn quốc gia Núi Chúa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-197",
+      "place_name": "Vịnh Vân Phong",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm vẻ đẹp hoang sơ của vịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-AREA-10",
+      "place_name": "Vườn quốc gia Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Khám phá hệ sinh thái đa dạng và cảnh quan thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn cảnh biển và khám phá rạn san hô."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 160000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-890: 10:30-12:30 outside MORNING 05:30-12:00",
+  "day 1: moves between too many areas (Huyện Ninh Phước -> Huyện Ninh Hải -> Huyện Ninh Phước), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

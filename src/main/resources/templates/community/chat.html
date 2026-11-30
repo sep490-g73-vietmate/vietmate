@@ -5,6 +5,7 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
   <script defer th:src="@{/js/nav.js}"></script>
   <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
   <script th:src="@{/js/sockjs.min.js}"></script>
   <script th:src="@{/js/stomp.min.js}"></script>
   <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
@@ -21,7 +22,7 @@
 <!-- MAIN CONTENT -->
 <main class="vm-main bg-background flex-1" style="padding-top: 4px;">
   <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'chat', false)}"></aside>
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-margin py-space-md sm:py-space-lg">
+  <div class="vm-container py-space-md sm:py-space-lg">
     <div class="flex flex-col w-full">
 
       <div class="vm-grouphead">
@@ -243,7 +244,7 @@
             <!-- ACTIVE MESSAGE STREAM -->
             <div id="chat-messages-container"
                  th:classappend="${#lists.isEmpty(messages)} ? 'hidden' : 'flex'"
-                 class="flex-col space-y-5 max-h-[560px] overflow-y-auto pr-1 sm:pr-2">
+                 class="flex-col space-y-5 max-h-[calc(100vh-330px)] min-h-[320px] overflow-y-auto pr-1 sm:pr-2">
 
               <div th:each="msg : ${messages}"
                    th:attr="data-msg-id=${msg.id},data-sender=${msg.senderName}"
@@ -267,6 +268,9 @@
                             th:text="${msg.senderName}">Thành viên</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant"
                             th:text="${msg.formattedDateTime}">09:15</span>
+                      <!-- UC025: report a message of another member -->
+                      <a class="chat-report font-label-sm text-label-sm text-on-surface-variant hover:text-error opacity-70 hover:opacity-100 no-underline"
+                         th:href="@{/reports/new(type='MESSAGE',id=${msg.id})}" title="Báo cáo tin nhắn vi phạm">⚑ Báo cáo</a>
                     </div>
 
                     <div class="p-3 sm:p-space-md rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm space-y-2.5">
@@ -462,7 +466,7 @@
                       </span>
                     </div>
                     <div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-[11px]">
-                      <span th:text="${member.roleLabel}">Trưởng nhóm</span>
+                      <span th:text="${member.roleLabel}">Chủ chuyến</span>
                     </div>
                   </div>
                 </div>
@@ -478,44 +482,6 @@
             </p>
           </div>
 
-          <!-- QUICK TRIP LINKS CARD -->
-          <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-space-md flex flex-col space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="font-title-md text-title-md text-on-surface font-semibold">Lối tắt chuyến đi</span>
-              <span class="material-symbols-outlined text-primary text-xl">travel_explore</span>
-            </div>
-            <a th:href="@{/trips/{id}(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-primary text-[20px]">event_note</span>
-              <span class="font-label-md text-label-md font-medium">Xem lịch trình chi tiết</span>
-            </a>
-            <a th:href="@{/trips/{id}/suggestions(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-primary text-[20px]">lightbulb</span>
-              <span class="font-label-md text-label-md font-medium">Gợi ý hoạt động mới</span>
-            </a>
-            <a th:href="@{/trips/{id}/polls(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-primary text-[20px]">how_to_vote</span>
-              <span class="font-label-md text-label-md font-medium">Bình chọn nhóm</span>
-            </a>
-            <a th:href="@{/trips/{id}/group/expenses(id=${tripId})}"
-               class="p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center gap-2.5 text-on-surface">
-              <span class="material-symbols-outlined text-emerald-600 text-[20px]">payments</span>
-              <span class="font-label-md text-label-md font-medium">Quản lý chi tiêu nhóm</span>
-            </a>
-          </div>
-
-          <!-- CHAT RULES INFO CARD (GBR-07, GBR-08, GBR-09) -->
-          <div class="w-full bg-surface-container-low rounded-2xl p-space-md flex items-start gap-space-sm text-on-surface-variant">
-            <span class="material-symbols-outlined text-primary text-xl shrink-0 mt-0.5">info</span>
-            <div class="min-w-0 text-body-sm font-body-sm">
-              <p class="font-semibold text-on-surface mb-1" th:text="#{chat.rules.title}">Quy tắc trò chuyện nhóm</p>
-              <span th:text="#{chat.rules.body}">
-                Chỉ thành viên đang hoạt động mới có thể xem và gửi tin nhắn. Tối đa 1.000 ký tự và 5 ảnh (JPG, PNG, WEBP ≤ 5MB) mỗi tin nhắn.
-              </span>
-            </div>
-          </div>
 
         </div>
       </div>
@@ -812,6 +778,15 @@
       } else {
         meta.appendChild(nameSpan);
         meta.appendChild(timeSpan);
+        if (msg.id != null) {
+          // UC025: report a message of another member
+          const report = document.createElement('a');
+          report.className = 'chat-report font-label-sm text-label-sm text-on-surface-variant hover:text-error opacity-70 hover:opacity-100 no-underline';
+          report.href = '/reports/new?type=MESSAGE&id=' + encodeURIComponent(msg.id);
+          report.title = 'Báo cáo tin nhắn vi phạm';
+          report.textContent = '⚑ Báo cáo';
+          meta.appendChild(report);
+        }
       }
 
       const bubble = document.createElement('div');

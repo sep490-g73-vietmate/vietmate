@@ -1,6 +1,11 @@
 package com.vietmate.itinerary.controller;
 
+import com.vietmate.ai.dto.AiItineraryRatingForm;
+import com.vietmate.ai.service.AiCoinService;
+import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.FixedSlotScheduleHelper;
+import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.TransportFile;
@@ -41,6 +46,8 @@ public class ItineraryController {
     private final ItineraryService itineraryService;
     private final CurrentUserService currentUserService;
     private FeasibilityService feasibilityService;
+    private AiCoinService aiCoinService;
+    private AiItineraryService aiItineraryService;
 
     public ItineraryController(ItineraryService itineraryService, CurrentUserService currentUserService) {
         this.itineraryService = itineraryService;
@@ -50,6 +57,16 @@ public class ItineraryController {
     @Autowired(required = false)
     public void setFeasibilityService(FeasibilityService feasibilityService) {
         this.feasibilityService = feasibilityService;
+    }
+
+    @Autowired(required = false)
+    public void setAiCoinService(AiCoinService aiCoinService) {
+        this.aiCoinService = aiCoinService;
+    }
+
+    @Autowired(required = false)
+    public void setAiItineraryService(AiItineraryService aiItineraryService) {
+        this.aiItineraryService = aiItineraryService;
     }
 
     @GetMapping
@@ -69,6 +86,8 @@ public class ItineraryController {
             model.addAttribute("form", new ItineraryForm());
         }
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -86,6 +105,8 @@ public class ItineraryController {
             }
         }
         model.addAttribute("styles", TripTravelStyle.values());
+        model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
+        model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
     }
 
@@ -98,6 +119,14 @@ public class ItineraryController {
                 model.addAttribute("feasibility", feasibilityService.latestOrCheck(id, userId).orElse(null));
             } catch (Exception ignored) {
                 // Keep itinerary view working even if trip isn't persisted in mock tests
+            }
+        }
+        if (aiCoinService != null) {
+            try {
+                model.addAttribute("canRateAiTrip", aiCoinService.canRateAiTrip(userId, id));
+                model.addAttribute("existingAiRating", aiCoinService.findItineraryRating(userId, id).orElse(null));
+                model.addAttribute("aiRatingForm", new AiItineraryRatingForm());
+            } catch (Exception ignored) {
             }
         }
         model.addAttribute("activityForm", new ActivityForm());
@@ -177,7 +206,18 @@ public class ItineraryController {
                                RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
-            model.addAttribute("activityForm", itineraryService.activityForm(id, activityId, userId));
+            ActivityForm af = itineraryService.activityForm(id, activityId, userId);
+            model.addAttribute("activityForm", af);
+            model.addAttribute("subsequentUnlockedCount", itineraryService.countSubsequentUnlockedActivities(id, activityId, userId));
+            String slotKind = FixedSlotScheduleHelper.slotKindOf(
+                    af.getPlaceId(), af.getPlaceName(), af.getDetails(), null, af.getStartTime());
+            if (slotKind != null && aiItineraryService != null) {
+                try {
+                    model.addAttribute("placeOptions", aiItineraryService.listPlaceOptionsForActivity(id, activityId, userId));
+                    model.addAttribute("slotKind", slotKind);
+                } catch (Exception ignored) {
+                }
+            }
         } catch (ItineraryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             return "redirect:/itineraries/" + id;
@@ -190,21 +230,78 @@ public class ItineraryController {
     @PostMapping("/{id}/activities/{activityId}/edit")
     public String updateActivity(@PathVariable Long id, @PathVariable Long activityId,
                                  @Valid @ModelAttribute("activityForm") ActivityForm form, BindingResult result,
+                                 @RequestParam(value = "cascadeBelow", defaultValue = "false") boolean cascadeBelow,
+                                 @RequestParam(value = "overflowPolicy", required = false) String overflowPolicy,
                                  Authentication auth, Model model, RedirectAttributes ra) {
         Long userId = currentUserService.requireUserId(auth.getName());
         if (!result.hasErrors()) {
             try {
-                itineraryService.updateActivity(id, activityId, userId, form);
+                int cascaded = 0;
+                ItineraryService.OverflowPolicy policy = ItineraryService.OverflowPolicy.fromParam(overflowPolicy);
+                if (cascadeBelow) {
+                    cascaded = itineraryService.updateActivity(id, activityId, userId, form, true, policy);
+                } else {
+                    itineraryService.updateActivity(id, activityId, userId, form);
+                }
                 recheckAfterManualEdit(id, userId);
-                ra.addFlashAttribute("successMessage", "Đã lưu hoạt động.");
+                ra.addFlashAttribute("successMessage", cascaded > 0
+                        ? "Đã lưu hoạt động và tự động cập nhật giờ cho " + cascaded + " địa điểm bên dưới."
+                        : "Đã lưu hoạt động.");
                 return "redirect:/itineraries/" + id;
             } catch (ItineraryRuleException e) {
-                model.addAttribute("errorMessage", e.getMessage());
+                String msg = e.getMessage() == null ? "" : e.getMessage();
+                if (msg.startsWith("DAY_OVERFLOW:") || msg.startsWith("OVERFLOW_NO_NEXT_DAY:")) {
+                    model.addAttribute("overflowNeedsChoice", true);
+                    model.addAttribute("overflowHasNextDay", !msg.startsWith("OVERFLOW_NO_NEXT_DAY:"));
+                    model.addAttribute("errorMessage", msg.replaceFirst("^(DAY_OVERFLOW|OVERFLOW_NO_NEXT_DAY):\\s*", ""));
+                } else {
+                    model.addAttribute("errorMessage", msg);
+                }
             }
         }
         model.addAttribute("tripId", id);
         model.addAttribute("activityId", activityId);
+        model.addAttribute("subsequentUnlockedCount", itineraryService.countSubsequentUnlockedActivities(id, activityId, userId));
         return "itinerary/activity-edit";
+    }
+
+    @PostMapping("/{id}/activities/{activityId}/quick-time")
+    public String quickUpdateActivityTime(@PathVariable Long id,
+                                          @PathVariable Long activityId,
+                                          @RequestParam(value = "dayId", required = false) Long dayId,
+                                          @RequestParam(value = "startTime", required = false)
+                                          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME)
+                                          java.time.LocalTime startTime,
+                                          @RequestParam(value = "endTime", required = false)
+                                          @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME)
+                                          java.time.LocalTime endTime,
+                                          @RequestParam(value = "cascadeBelow", defaultValue = "false") boolean cascadeBelow,
+                                          @RequestParam(value = "overflowPolicy", required = false) String overflowPolicy,
+                                          Authentication auth,
+                                          RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String anchor = dayId != null ? "#day-" + dayId : "";
+        try {
+            ItineraryService.OverflowPolicy policy = ItineraryService.OverflowPolicy.fromParam(overflowPolicy);
+            int cascaded = itineraryService.updateActivityTime(id, activityId, userId, startTime, endTime, cascadeBelow, policy);
+            recheckAfterManualEdit(id, userId);
+            ra.addFlashAttribute("successMessage", cascaded > 0
+                    ? "⏱️ Đã cập nhật giờ và tự động điều chỉnh " + cascaded + " địa điểm phía dưới cho phù hợp."
+                    : "⏱️ Đã cập nhật khung giờ hoạt động.");
+        } catch (ItineraryRuleException e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage();
+            if (msg.startsWith("DAY_OVERFLOW:") || msg.startsWith("OVERFLOW_NO_NEXT_DAY:")) {
+                ra.addFlashAttribute("overflowActivityId", activityId);
+                ra.addFlashAttribute("overflowDayId", dayId);
+                ra.addFlashAttribute("overflowStartTime", startTime != null ? startTime.toString() : "");
+                ra.addFlashAttribute("overflowEndTime", endTime != null ? endTime.toString() : "");
+                ra.addFlashAttribute("overflowHasNextDay", !msg.startsWith("OVERFLOW_NO_NEXT_DAY:"));
+                ra.addFlashAttribute("errorMessage", msg.replaceFirst("^(DAY_OVERFLOW|OVERFLOW_NO_NEXT_DAY):\\s*", ""));
+            } else {
+                ra.addFlashAttribute("errorMessage", msg);
+            }
+        }
+        return "redirect:/itineraries/" + id + anchor;
     }
 
     @PostMapping("/{id}/activities/{activityId}/delete")

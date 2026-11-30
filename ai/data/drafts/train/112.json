@@ -1,0 +1,106 @@
+{
+ "scenario_id": 112,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.7,
+ "itinerary": {
+  "title": "Lịch trình khám phá Hà Tĩnh 2 ngày - Gia đình 2 người lớn, 2 trẻ em",
+  "summary": "Lịch trình 2 ngày khám phá Hà Tĩnh (Huyện Can Lộc, Thành Sen, Huyện Nghi Xuân) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm leo núi, trekking, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình khám phá lịch sử và thiên nhiên tại Can Lộc - Thành Sen",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-163",
+      "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không mất phí vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2573",
+      "place_name": "Nhà hàng Thành Công",
+      "estimated_cost": 600000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, phù hợp cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-94",
+      "place_name": "Núi Hồng Lĩnh",
+      "estimated_cost": 0,
+      "reason": "Leo núi, trekking nhẹ nhàng, khám phá thiên nhiên (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2683",
+      "place_name": "Nhà hàng Nhà Bên Suối",
+      "estimated_cost": 800000,
+      "reason": "Bữa tối hải sản tại nhà hàng gần trung tâm Thành Sen (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Khu lưu niệm cụ Nguyễn Du – Bãi biển Xuân Thành",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-121",
+      "place_name": "Khu lưu niệm cụ Nguyễn Du",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu lưu niệm cụ Nguyễn Du, phù hợp với hành trình của gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2567",
+      "place_name": "Nhà hàng Biển Quê",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Nghi Xuân, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-458",
+      "place_name": "Bãi biển Xuân Thành",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Xuân Thành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2143",
+      "place_name": "Nhà Hàng Cánh Buồm",
+      "estimated_cost": 860000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Lộc Hà, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3110000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

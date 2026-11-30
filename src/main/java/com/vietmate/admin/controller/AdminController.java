@@ -101,10 +101,13 @@ public class AdminController {
         return run(userId, ra, "Đã mở khóa tài khoản.", () -> adminUserService.unlock(adminId, userId));
     }
 
-    /** SCR-40 is not part of the new use case list; the mockup page is kept until the team decides. */
+    /**
+     * SCR-40 is not part of the use case list (recommended trips are moderated through violation reports, UC126 –
+     * UC128). The old mockup with invented numbers is no longer served; the template file is kept.
+     */
     @GetMapping("/recommended-trips")
     public String recommendedTrips() {
-        return "admin/recommended-trips";
+        return "redirect:/admin";
     }
 
     private static String run(Long userId, RedirectAttributes ra, String success, Runnable action) {

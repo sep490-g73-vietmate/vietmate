@@ -16,17 +16,21 @@ import java.util.regex.Pattern;
 
 /**
  * Builds the exact prompts and runs the exact validation rules of the fine-tuned itinerary model
- * ({@code experiments/itinerary-finetune/common.py} and {@code itinerary_schema.json}).
+ * ({@code ai/common.py} and {@code itinerary_schema.json}).
  */
 public final class AiPromptBuilder {
 
     public static final String SYSTEM_PROMPT =
-            "Bạn là trợ lý lập lịch trình du lịch của VietMate. Chỉ dùng các địa điểm trong danh sách ứng viên, "
-            + "ghi đúng place_id và place_name của địa điểm đó. Chia mỗi ngày thành buổi MORNING, AFTERNOON, EVENING; "
-            + "mỗi ngày có bữa trưa và bữa tối ở địa điểm loại nhà hàng nếu danh sách có. Không xếp một địa điểm hai lần. "
-            + "Tôn trọng giờ mở cửa nếu có. Mỗi ngày chỉ di chuyển giữa tối đa 2 khu vực (trường area), "
-            + "các điểm liên tiếp nên cùng area để không mất nhiều thời gian đi lại. "
-            + "estimated_cost là chi phí ước tính bằng VND cho cả nhóm; tổng không vượt ngân sách. "
+            "Bạn là trợ lý lập lịch trình du lịch của VietMate. Chỉ dùng các địa điểm tham quan trong danh sách ứng viên, "
+            + "ghi đúng place_id và place_name của địa điểm đó (các khung bữa ăn và khách sạn nghỉ đêm sẽ do hệ thống tự chèn sau). "
+            + "Chia mỗi ngày thành buổi MORNING, AFTERNOON, EVENING "
+            + "(nếu khách yêu cầu bắt đầu muộn hoặc kết thúc sớm thì chỉ xếp hoạt động trong đúng khung giờ khách muốn); "
+            + "không xếp một điểm tham quan hai lần. "
+            + "Giờ kết thúc của mỗi hoạt động phải sau giờ bắt đầu và các hoạt động trong cùng ngày không được chồng giờ nhau. "
+            + "Tôn trọng giờ mở cửa, chỉ xếp điểm có evening_ok=true hoặc phù hợp buổi tối vào EVENING, và tuân thủ mọi yêu cầu riêng của khách. "
+            + "Mỗi ngày chỉ di chuyển giữa tối đa 2 khu vực (area). "
+            + "estimated_cost là tiền vé tham quan bằng VND cho cả nhóm (lấy ticket_price_vnd nhân số người; miễn phí ghi 0); tổng không vượt ngân sách. "
+            + "Viết summary tối đa 1 câu ngắn (<= 100 ký tự), mỗi reason tối đa 10 từ (<= 65 ký tự), notes để []. "
             + "Chỉ trả về một đối tượng JSON đúng cấu trúc: {\"title\", \"summary\", \"days\": [{\"day\", \"theme\", "
             + "\"activities\": [{\"session\", \"start_time\", \"end_time\", \"place_id\", \"place_name\", \"estimated_cost\", "
             + "\"reason\"}]}], \"total_estimated_cost\", \"notes\"}. Không viết gì ngoài JSON.";
@@ -37,9 +41,9 @@ public final class AiPromptBuilder {
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final Map<String, int[]> SESSION_BOUNDS = Map.of(
-            "MORNING", new int[]{minutes("05:30"), minutes("11:30"), 0},
+            "MORNING", new int[]{minutes("05:30"), minutes("12:00"), 0},
             "AFTERNOON", new int[]{minutes("11:00"), minutes("18:00"), 1},
-            "EVENING", new int[]{minutes("17:00"), minutes("23:00"), 2}
+            "EVENING", new int[]{minutes("17:00"), minutes("23:55"), 2}
     );
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -132,6 +136,131 @@ public final class AiPromptBuilder {
     public static AiItineraryPlan parsePlan(String rawText) throws JsonProcessingException {
         String json = extractJsonObject(rawText);
         return MAPPER.readValue(json, AiItineraryPlan.class);
+    }
+
+    /**
+     * Fast (< 1 ms) deterministic Java normalizer run right after LLM JSON decoding.
+     * Repairs inverted/overlapping activity times, deduplicates repeated sightseeing places within the plan,
+     * normalizes canonical place_id/place_name from the candidate pool, aligns session labels, and sums costs
+     * so we avoid burning 25–45 seconds on a second LLM self-repair round for arithmetic/time formatting quirks.
+     */
+    public static AiItineraryPlan autoNormalizePlan(
+            AiItineraryPlan plan,
+            int expectedDays,
+            List<CandidatePlace> candidates) {
+        if (plan == null || plan.days() == null || plan.days().isEmpty()) {
+            return plan;
+        }
+        Map<String, CandidatePlace> byId = new LinkedHashMap<>();
+        Map<String, CandidatePlace> byName = new LinkedHashMap<>();
+        List<CandidatePlace> unusedSights = new ArrayList<>();
+        if (candidates != null) {
+            for (CandidatePlace c : candidates) {
+                if (c.placeId() != null) {
+                    byId.put(c.placeId(), c);
+                }
+                if (c.name() != null) {
+                    byName.put(c.name().trim().toLowerCase(Locale.ROOT), c);
+                }
+                if (!c.isRestaurant() && !"HOTEL".equalsIgnoreCase(c.placeTypeCode())) {
+                    unusedSights.add(c);
+                }
+            }
+        }
+
+        java.util.Set<String> visitedSights = new java.util.HashSet<>();
+        List<AiItineraryPlan.PlanDay> fixedDays = new ArrayList<>(plan.days().size());
+        long grandTotal = 0L;
+
+        for (int dIdx = 0; dIdx < plan.days().size(); dIdx++) {
+            AiItineraryPlan.PlanDay day = plan.days().get(dIdx);
+            int dayNum = dIdx + 1;
+            List<AiItineraryPlan.PlanActivity> rawActs = day.activities() == null ? List.of() : day.activities();
+            List<AiItineraryPlan.PlanActivity> cleanActs = new ArrayList<>(rawActs.size());
+            int prevEndMin = -1;
+
+            for (int aIdx = 0; aIdx < rawActs.size(); aIdx++) {
+                AiItineraryPlan.PlanActivity a = rawActs.get(aIdx);
+                CandidatePlace cp = a.placeId() != null ? byId.get(a.placeId()) : null;
+                if (cp == null && a.placeName() != null) {
+                    cp = byName.get(a.placeName().trim().toLowerCase(Locale.ROOT));
+                }
+                String pid = cp != null ? cp.placeId() : a.placeId();
+                String pname = cp != null ? cp.name() : a.placeName();
+                boolean repeatable = cp != null && (cp.isRestaurant()
+                        || "HOTEL".equalsIgnoreCase(cp.placeTypeCode())
+                        || "LODGING".equalsIgnoreCase(cp.placeTypeCode()));
+
+                // Deduplicate repeated sightseeing stops by swapping in an unused sight or dropping if redundant
+                if (cp != null && !repeatable && !visitedSights.add(pid)) {
+                    CandidatePlace replacement = unusedSights.stream()
+                            .filter(u -> u.placeId() != null && !visitedSights.contains(u.placeId()))
+                            .findFirst()
+                            .orElse(null);
+                    if (replacement != null && rawActs.size() <= 3) {
+                        cp = replacement;
+                        pid = replacement.placeId();
+                        pname = replacement.name();
+                        visitedSights.add(pid);
+                    } else if (rawActs.size() > 1) {
+                        continue;
+                    }
+                }
+
+                int st = TIME_PATTERN.matcher(a.startTime() == null ? "" : a.startTime().trim()).matches()
+                        ? minutes(a.startTime().trim())
+                        : (prevEndMin > 0 ? prevEndMin + 20 : 8 * 60 + aIdx * 120);
+                int et = TIME_PATTERN.matcher(a.endTime() == null ? "" : a.endTime().trim()).matches()
+                        ? minutes(a.endTime().trim())
+                        : (st + 75);
+                int dur = et > st ? Math.max(30, Math.min(180, et - st)) : 75;
+
+                if (prevEndMin >= 0 && st < prevEndMin + 10) {
+                    st = ((prevEndMin + 14) / 5) * 5;
+                }
+                if (st + 30 > 23 * 60 + 50) {
+                    // Activity overflows the end of day — drop excess late stop when day already has stops
+                    if (!cleanActs.isEmpty()) {
+                        continue;
+                    }
+                    st = 22 * 60;
+                }
+                et = Math.min(23 * 60 + 50, st + dur);
+                if (et <= st) {
+                    et = Math.min(23 * 60 + 55, st + 30);
+                }
+                prevEndMin = et;
+
+                String stStr = String.format("%02d:%02d", st / 60, st % 60);
+                String etStr = String.format("%02d:%02d", et / 60, et % 60);
+                String sess = inferSession(stStr);
+                long cost = a.estimatedCost() != null && a.estimatedCost() >= 0 ? a.estimatedCost() : 0L;
+                grandTotal += cost;
+
+                cleanActs.add(new AiItineraryPlan.PlanActivity(
+                        sess,
+                        stStr,
+                        etStr,
+                        pid,
+                        pname,
+                        cost,
+                        a.reason(),
+                        cp != null ? cp.address() : a.address(),
+                        cp != null ? cp.placeTypeCode() : a.placeType(),
+                        cp != null ? cp.latitude() : a.latitude(),
+                        cp != null ? cp.longitude() : a.longitude()
+                ));
+            }
+            fixedDays.add(new AiItineraryPlan.PlanDay(
+                    dayNum,
+                    day.theme() != null && !day.theme().isBlank() ? day.theme() : ("Ngày " + dayNum),
+                    cleanActs
+            ));
+        }
+
+        String safeTitle = (plan.title() != null && !plan.title().isBlank()) ? plan.title() : "Lịch trình du lịch VietMate";
+        String safeSummary = (plan.summary() != null && !plan.summary().isBlank()) ? plan.summary() : safeTitle;
+        return new AiItineraryPlan(safeTitle, safeSummary, fixedDays, grandTotal, plan.notes());
     }
 
     /**
@@ -269,7 +398,10 @@ public final class AiPromptBuilder {
 
         for (Map.Entry<String, Integer> entry : used.entrySet()) {
             CandidatePlace p = byId.get(entry.getKey());
-            if (entry.getValue() > 1 && p != null && !p.isRestaurant()) {
+            boolean repeatable = p != null && (p.isRestaurant()
+                    || "HOTEL".equalsIgnoreCase(p.placeTypeCode())
+                    || "LODGING".equalsIgnoreCase(p.placeTypeCode()));
+            if (entry.getValue() > 1 && p != null && !repeatable) {
                 errors.add(entry.getKey() + ": visited " + entry.getValue() + " times");
             }
         }
@@ -380,10 +512,15 @@ public final class AiPromptBuilder {
     }
 
     /**
-     * Builds a grounded, schema-valid {@link AiItineraryPlan} directly from the retrieved {@link CandidatePlace}
-     * list when the external LLM API is rate-limited (429) or temporarily overloaded (503).
-     * Guarantees 100% grounded {@code place_id}/{@code place_name}, valid session time windows, non-overlapping
-     * times, daily meals at restaurant candidates, and total cost within {@code budgetVnd}.
+     * Builds a grounded, realistic {@link AiItineraryPlan} when the external LLM API is unavailable or times out.
+     *
+     * <p>Priority order:
+     * <ol>
+     *   <li><b>Tier 1</b>: Real-world ground-truth tours from {@code ai/data/drafts/train} ({@code 561.json} onwards).</li>
+     *   <li><b>Tier 2</b>: Approved curated itineraries from {@code ai/data/drafts/train} ({@code 1.json .. 560.json}).</li>
+     *   <li><b>Tier 3</b>: Travel-time-aligned heuristic planner over retrieved {@link CandidatePlace}s when no
+     *       {@code train-draft} exists for the destination.</li>
+     * </ol>
      */
     public static AiItineraryPlan buildGroundedFallbackPlan(
             String requestText,
@@ -392,20 +529,55 @@ public final class AiPromptBuilder {
             long budgetVnd,
             String pace,
             List<CandidatePlace> candidates) {
+        return buildGroundedFallbackPlan(
+                requestText, destination, expectedDays, budgetVnd, pace, candidates, java.util.Set.of());
+    }
+
+    public static AiItineraryPlan buildGroundedFallbackPlan(
+            String requestText,
+            String destination,
+            int expectedDays,
+            long budgetVnd,
+            String pace,
+            List<CandidatePlace> candidates,
+            java.util.Set<String> excludePlaceIds) {
+
+        var fromTrainDraft = TrainDraftFallbackCatalog.findBestPlan(
+                requestText, destination, expectedDays, budgetVnd, pace, candidates, excludePlaceIds);
+        if (fromTrainDraft.isPresent()) {
+            return fromTrainDraft.get();
+        }
+        return buildHeuristicCandidatePlan(destination, expectedDays, budgetVnd, pace, candidates);
+    }
+
+    static AiItineraryPlan buildHeuristicCandidatePlan(
+            String destination,
+            int expectedDays,
+            long budgetVnd,
+            String pace,
+            List<CandidatePlace> candidates) {
 
         int numDays = Math.max(1, expectedDays);
-        List<CandidatePlace> sights = new ArrayList<>();
+        List<CandidatePlace> rawSights = new ArrayList<>();
         List<CandidatePlace> restaurants = new ArrayList<>();
-        for (CandidatePlace c : candidates) {
-            if (c.isRestaurant()) {
-                restaurants.add(c);
-            } else {
-                sights.add(c);
+        if (candidates != null) {
+            for (CandidatePlace c : candidates) {
+                if (c.isLodging()) {
+                    continue;
+                }
+                if (c.isRestaurant()) {
+                    restaurants.add(c);
+                } else {
+                    rawSights.add(c);
+                }
             }
         }
-        if (sights.isEmpty()) {
-            sights.addAll(candidates);
+        if (rawSights.isEmpty() && candidates != null) {
+            rawSights.addAll(candidates);
         }
+
+        // Order sights along a greedy nearest-neighbor chain so consecutive stops on the same day stay geographically close
+        List<CandidatePlace> sights = orderByNearestNeighbor(rawSights);
 
         int sightsPerDay = switch (pace == null ? "NORMAL" : pace.toUpperCase(Locale.ROOT)) {
             case "RELAXED" -> 2;
@@ -424,59 +596,78 @@ public final class AiPromptBuilder {
 
         for (int d = 1; d <= numDays; d++) {
             List<AiItineraryPlan.PlanActivity> acts = new ArrayList<>();
+            CandidatePlace lastStop = null;
+            int curMin = 8 * 60; // 08:00 realistic start
 
-            // 1. Morning sightseeing (1 or 2 stops)
-            if (sightIdx < sights.size()) {
-                CandidatePlace s1 = sights.get(sightIdx++);
-                long c1 = estimateStopCost(s1, maxPerStop, false);
-                runningTotal += c1;
+            // 1. Morning sightseeing (1 to 2 daytime sights before lunch, respecting road travel time)
+            int morningSightQuota = sightsPerDay >= 3 ? 2 : 1;
+            for (int m = 0; m < morningSightQuota && sightIdx < sights.size(); m++) {
+                CandidatePlace s = sights.get(sightIdx++);
+                if (lastStop != null) {
+                    curMin += estimateTravelMinutes(lastStop, s);
+                }
+                if (curMin > 10 * 60 + 30) {
+                    sightIdx--;
+                    break;
+                }
+                int visitDur = morningSightQuota == 2 ? 75 : 105;
+                int endMin = Math.min(11 * 60 + 20, curMin + visitDur);
+                long cost = estimateStopCost(s, maxPerStop, false);
+                runningTotal += cost;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "MORNING", "08:00", "09:30", s1.placeId(), s1.name(), c1,
-                        "Khởi đầu ngày mới tham quan " + s1.name() + " khi thời tiết mát mẻ."));
-            }
-            if (sightsPerDay >= 3 && sightIdx < sights.size()) {
-                CandidatePlace s2 = sights.get(sightIdx++);
-                long c2 = estimateStopCost(s2, maxPerStop, false);
-                runningTotal += c2;
-                acts.add(new AiItineraryPlan.PlanActivity(
-                        "MORNING", "09:45", "11:15", s2.placeId(), s2.name(), c2,
-                        "Điểm tham quan nổi bật tiếp theo trong buổi sáng tại " + destination + "."));
+                        "MORNING", formatHhMm(curMin), formatHhMm(endMin), s.placeId(), s.name(), cost,
+                        "Tham quan và khám phá " + s.name() + " trong khung giờ buổi sáng mát mẻ."));
+                lastStop = s;
+                curMin = endMin;
             }
 
-            // 2. Afternoon lunch (if restaurant candidates exist) + afternoon sightseeing
+            // 2. Lunch at closest restaurant (~11:30 - 13:00)
             if (!restaurants.isEmpty()) {
-                CandidatePlace lunch = restaurants.get(foodIdx++ % restaurants.size());
+                CandidatePlace lunch = pickClosestRestaurant(restaurants, lastStop, foodIdx++);
+                int travel = lastStop != null ? estimateTravelMinutes(lastStop, lunch) : 15;
+                int lunchStart = Math.max(11 * 60 + 30, curMin + travel);
+                int lunchEnd = lunchStart + 75;
                 long cLunch = estimateStopCost(lunch, maxPerStop, true);
                 runningTotal += cLunch;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "AFTERNOON", "11:45", "13:15", lunch.placeId(), lunch.name(), cLunch,
-                        "Thưởng thức bữa trưa và nghỉ ngơi tại " + lunch.name() + "."));
-            }
-            if (sightIdx < sights.size()) {
-                CandidatePlace s3 = sights.get(sightIdx++);
-                long c3 = estimateStopCost(s3, maxPerStop, false);
-                runningTotal += c3;
-                acts.add(new AiItineraryPlan.PlanActivity(
-                        "AFTERNOON", "14:00", "16:00", s3.placeId(), s3.name(), c3,
-                        "Khám phá không gian văn hóa – cảnh quan buổi chiều tại " + s3.name() + "."));
+                        "AFTERNOON", formatHhMm(lunchStart), formatHhMm(lunchEnd), lunch.placeId(), lunch.name(), cLunch,
+                        "Thưởng thức bữa trưa đặc sản địa phương và nghỉ ngơi tại " + lunch.name() + "."));
+                lastStop = lunch;
+                curMin = lunchEnd;
             }
 
-            // 3. Evening dinner + optional evening stroll
+            // 3. Afternoon sightseeing (1 to 2 sights between 13:30 and 17:15 — never pushing daytime sights past closing!)
+            int afternoonQuota = Math.max(1, sightsPerDay - morningSightQuota);
+            for (int af = 0; af < afternoonQuota && sightIdx < sights.size(); af++) {
+                CandidatePlace s = sights.get(sightIdx++);
+                int travel = lastStop != null ? estimateTravelMinutes(lastStop, s) : 15;
+                int stMin = Math.max(13 * 60 + 30, curMin + travel);
+                if (stMin > 16 * 60 + 20) {
+                    sightIdx--;
+                    break;
+                }
+                int visitDur = afternoonQuota >= 2 ? 75 : 110;
+                int etMin = Math.min(17 * 60 + 20, stMin + visitDur);
+                long cost = estimateStopCost(s, maxPerStop, false);
+                runningTotal += cost;
+                acts.add(new AiItineraryPlan.PlanActivity(
+                        "AFTERNOON", formatHhMm(stMin), formatHhMm(etMin), s.placeId(), s.name(), cost,
+                        "Khám phá cảnh quan và không gian văn hóa buổi chiều tại " + s.name() + "."));
+                lastStop = s;
+                curMin = etMin;
+            }
+
+            // 4. Evening dinner closest to afternoon sight (~18:00 - 19:30)
             if (!restaurants.isEmpty()) {
-                CandidatePlace dinner = restaurants.get(foodIdx++ % restaurants.size());
+                CandidatePlace dinner = pickClosestRestaurant(restaurants, lastStop, foodIdx++);
+                int travel = lastStop != null ? estimateTravelMinutes(lastStop, dinner) : 15;
+                int dinnerStart = Math.max(18 * 60, curMin + travel);
+                int dinnerEnd = Math.min(21 * 60, dinnerStart + 80);
                 long cDinner = estimateStopCost(dinner, maxPerStop, true);
                 runningTotal += cDinner;
                 acts.add(new AiItineraryPlan.PlanActivity(
-                        "EVENING", "18:00", "19:30", dinner.placeId(), dinner.name(), cDinner,
+                        "EVENING", formatHhMm(dinnerStart), formatHhMm(dinnerEnd), dinner.placeId(), dinner.name(), cDinner,
                         "Thưởng thức ẩm thực địa phương buổi tối tại " + dinner.name() + "."));
-            }
-            if (sightsPerDay >= 4 && sightIdx < sights.size()) {
-                CandidatePlace s4 = sights.get(sightIdx++);
-                long c4 = estimateStopCost(s4, maxPerStop, false);
-                runningTotal += c4;
-                acts.add(new AiItineraryPlan.PlanActivity(
-                        "EVENING", "19:45", "21:15", s4.placeId(), s4.name(), c4,
-                        "Dạo chơi và trải nghiệm không khí buổi tối tại " + s4.name() + "."));
             }
 
             String theme = "Ngày " + d + ": Khám phá & trải nghiệm " + destination;
@@ -486,14 +677,76 @@ public final class AiPromptBuilder {
         String title = "Khám phá " + destination + " " + numDays + " ngày"
                 + (numDays > 1 ? " " + (numDays - 1) + " đêm" : "");
         String summary = "Lịch trình " + numDays + " ngày tại " + destination
-                + " được sắp xếp cân đối giữa các điểm tham quan đặc sắc và ẩm thực địa phương theo từng buổi Sáng – Chiều – Tối.";
+                + " được sắp xếp thuận đường giữa các điểm tham quan và ẩm thực địa phương.";
         List<String> notes = List.of(
-                "Nên kiểm tra thời tiết và chuẩn bị trang phục thoải mái trước khi di chuyển.",
-                "Có thể khóa các điểm yêu thích và bấm Tạo lại bằng AI nếu muốn đổi một buổi bất kỳ."
+                "Khoảng thời gian giữa các điểm đã tính thời gian di chuyển thực tế.",
+                "Có thể khóa các điểm yêu thích và bấm Làm lại bằng AI nếu muốn đổi một buổi bất kỳ."
         );
 
         AiItineraryPlan raw = new AiItineraryPlan(title, summary, days, runningTotal, notes);
-        return enrichWithCandidates(raw, candidates);
+        return enrichWithCandidates(raw, candidates == null ? List.of() : candidates);
+    }
+
+    private static int estimateTravelMinutes(CandidatePlace a, CandidatePlace b) {
+        double km = haversineKm(a, b);
+        if (km < 0.3) {
+            return 5;
+        }
+        return Math.max(10, Math.min(90, (int) Math.round(km * 1.35 / 32.0 * 60.0) + 4));
+    }
+
+    private static String formatHhMm(int mins) {
+        int clamped = Math.max(0, Math.min(23 * 60 + 55, mins));
+        return String.format("%02d:%02d", clamped / 60, clamped % 60);
+    }
+
+    private static List<CandidatePlace> orderByNearestNeighbor(List<CandidatePlace> input) {
+        if (input.size() <= 2) {
+            return new ArrayList<>(input);
+        }
+        List<CandidatePlace> remaining = new ArrayList<>(input);
+        List<CandidatePlace> ordered = new ArrayList<>(input.size());
+        CandidatePlace cur = remaining.remove(0);
+        ordered.add(cur);
+        while (!remaining.isEmpty()) {
+            final CandidatePlace anchor = cur;
+            int bestIdx = 0;
+            double bestDist = Double.MAX_VALUE;
+            for (int i = 0; i < remaining.size(); i++) {
+                double d = haversineKm(anchor, remaining.get(i));
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = i;
+                }
+            }
+            cur = remaining.remove(bestIdx);
+            ordered.add(cur);
+        }
+        return ordered;
+    }
+
+    private static CandidatePlace pickClosestRestaurant(
+            List<CandidatePlace> restaurants, CandidatePlace near, int fallbackIdx) {
+        if (near == null || near.latitude() == null || near.longitude() == null || restaurants.size() <= 1) {
+            return restaurants.get(fallbackIdx % restaurants.size());
+        }
+        List<CandidatePlace> sorted = new ArrayList<>(restaurants);
+        sorted.sort((a, b) -> Double.compare(haversineKm(near, a), haversineKm(near, b)));
+        return sorted.get((fallbackIdx % Math.min(2, sorted.size())));
+    }
+
+    private static double haversineKm(CandidatePlace a, CandidatePlace b) {
+        if (a == null || b == null || a.latitude() == null || a.longitude() == null
+                || b.latitude() == null || b.longitude() == null) {
+            return 25.0;
+        }
+        double lat1 = Math.toRadians(a.latitude());
+        double lon1 = Math.toRadians(a.longitude());
+        double lat2 = Math.toRadians(b.latitude());
+        double lon2 = Math.toRadians(b.longitude());
+        double h = Math.pow(Math.sin((lat2 - lat1) / 2.0), 2)
+                + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin((lon2 - lon1) / 2.0), 2);
+        return 6371.0 * 2.0 * Math.asin(Math.sqrt(h));
     }
 
     private static long estimateStopCost(CandidatePlace p, long maxPerStop, boolean isMeal) {

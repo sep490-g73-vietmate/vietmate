@@ -23,8 +23,8 @@
 
     <section class="ex-hero">
       <div>
-        <p class="ex-hero__kicker">Chi tiêu nhóm</p>
-        <h1 th:text="${book.tripTitle}">Đà Lạt</h1>
+        <p class="ex-hero__kicker">💸 Chi tiêu chung của chuyến</p>
+        <h1>Chi tiêu nhóm</h1>
         <p class="ex-hero__meta" th:text="${#lists.size(book.expenses)} + ' khoản chi · ' + ${#lists.size(book.balances)} + ' thành viên'">5 khoản chi · 4 thành viên</p>
       </div>
       <div class="ex-hero__right">
@@ -34,8 +34,7 @@
           <small th:text="'Cả nhóm ' + ${people} + ' người: ' + ${#numbers.formatInteger(book.total, 1, 'POINT')} + ' đ'">Cả nhóm 4 người: 0 đ</small>
         </div>
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
-              th:text="${book.myBalance == 0} ? 'Bạn đã cân bằng' : ((${book.myBalance > 0} ? 'Bạn được nhận ' : 'Bạn cần trả ') + ${#numbers.formatInteger(T(java.lang.Math).abs(book.myBalance), 1, 'POINT')} + ' đ')">Bạn đã cân bằng</span>
-        <a class="vm-btn vm-btn--primary" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;">+ Thêm khoản chi</a>
+              th:text="${book.myBalance == 0} ? 'Bạn không nợ ai' : ((${book.myBalance > 0} ? 'Bạn được nhận ' : 'Bạn cần trả ') + ${#numbers.formatInteger(T(java.lang.Math).abs(book.myBalance), 1, 'POINT')} + ' đ')">Bạn đã cân bằng</span>
       </div>
     </section>
 
@@ -107,12 +106,12 @@
     <div class="ex-grid">
       <div>
         <details id="add" class="ex-box ex-add" th:if="${book.canManage}" th:open="${openForm != null}">
-          <summary>+ Thêm khoản chi</summary>
+          <summary class="vm-add">Thêm khoản chi</summary>
           <div style="margin-top: 16px;">
             <th:block th:replace="~{expense/fragments/style :: form(@{/trips/{id}/group/expenses(id=${book.tripId})}, 'Thêm khoản chi')}"></th:block>
           </div>
         </details>
-        <p class="ex-sub" th:unless="${book.canManage}" style="margin: 0 0 12px;">Chỉ trưởng nhóm thêm và sửa khoản chi. Bạn xem được mọi khoản và thanh toán phần của mình.</p>
+        <p class="ex-sub" th:unless="${book.canManage}" style="margin: 0 0 12px;">Chỉ chủ chuyến thêm và sửa khoản chi. Bạn xem được mọi khoản và thanh toán phần của mình.</p>
 
         <section class="ex-box">
           <div class="ex-box__head">
@@ -123,7 +122,7 @@
                       th:text="#{${'expense.category.' + c.key}}">Ăn uống</button>
             </div>
           </div>
-          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses)}">Chưa có khoản chi nào. Trưởng nhóm thêm khoản đầu tiên ở nút "Thêm khoản chi".</p>
+          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses)}">Chưa có khoản chi nào. Chủ chuyến thêm khoản đầu tiên ở nút "Thêm khoản chi".</p>
 
           <th:block th:each="e, st : ${book.expenses}">
             <div class="ex-day" th:if="${st.first or !book.expenses[st.index - 1].date.equals(e.date)}"
@@ -171,6 +170,16 @@
           </div>
         </section>
 
+
+        <section class="ex-box" th:unless="${#lists.isEmpty(book.suggestions)}">
+          <h2>Ai nợ ai 🤝</h2>
+          <p class="ex-sub" style="margin: 0 0 8px;">Chuyển theo các dòng này là cả nhóm hết nợ, ít lần chuyển nhất.</p>
+          <div class="ex-transfer" th:each="s : ${book.suggestions}">
+            <span class="ex-transfer__who"><span class="ex-avatar" th:text="${#strings.substring(s.fromName, 0, 1)}">A</span><b th:text="${s.fromName}">An</b>
+              <span class="ex-transfer__arrow">→</span><span class="ex-avatar" th:text="${#strings.substring(s.toName, 0, 1)}">B</span><b th:text="${s.toName}">Bình</b></span>
+            <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
+          </div>
+        </section>
         <section class="ex-box">
           <h2>Số dư thành viên</h2>
           <p class="ex-sub" th:if="${book.settled}" style="margin: 0 0 8px;">Mọi khoản nợ đã được tất toán.</p>
@@ -179,19 +188,10 @@
             <div class="ex-member__main">
               <b th:text="${b.name}">An</b>
               <span class="ex-tag ex-tag--muted" th:if="${b.left}">Đã rời nhóm</span>
-              <small th:text="'Đã trả ' + ${#numbers.formatInteger(b.paid, 1, 'POINT')} + ' · phải chịu ' + ${#numbers.formatInteger(b.owed, 1, 'POINT')}">Đã trả 0 · phải chịu 0</small>
+              <small th:text="'Đã trả ' + ${#numbers.formatInteger(b.paid, 1, 'POINT')} + ' đ · phần của mình ' + ${#numbers.formatInteger(b.owed, 1, 'POINT')} + ' đ'">Đã trả 0 · phải chịu 0</small>
             </div>
             <b class="ex-member__bal" th:classappend="${b.balance > 0} ? 'ex-pos' : (${b.balance < 0} ? 'ex-neg' : '')"
                th:text="(${b.balance > 0} ? '+' : '') + ${#numbers.formatInteger(b.balance, 1, 'POINT')} + ' đ'">0 đ</b>
-          </div>
-        </section>
-
-        <section class="ex-box" th:unless="${#lists.isEmpty(book.suggestions)}">
-          <h2>Ai chuyển cho ai</h2>
-          <p class="ex-sub" style="margin: 0 0 8px;">Số lần chuyển ít nhất để cả nhóm cân bằng.</p>
-          <div class="ex-transfer" th:each="s : ${book.suggestions}">
-            <span><b th:text="${s.fromName}">An</b> → <b th:text="${s.toName}">Bình</b></span>
-            <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
           </div>
         </section>
 
@@ -212,6 +212,7 @@
       </div>
     </div>
   </div>
+  <a class="ex-fab" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
 </main>
 
 <script>

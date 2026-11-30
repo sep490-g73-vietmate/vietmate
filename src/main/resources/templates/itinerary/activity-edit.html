@@ -18,6 +18,55 @@
     <h1>Sửa hoạt động</h1>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
+    <!-- Suggested alternative restaurants/hotels with comparison highlights & "Xem đặc điểm" -->
+    <section class="it-box" th:if="${placeOptions != null and !#lists.isEmpty(placeOptions)}"
+             style="margin-bottom: 18px; background: #f8fafc; border-color: #93c5fd;">
+      <h2 style="margin: 0 0 4px; font-size: 16px;"
+          th:text="${slotKind == 'LODGING'} ? '🏨 Các lựa chọn khách sạn / lưu trú thay thế gợi ý' : '🍽️ Các lựa chọn nhà hàng / quán ăn thay thế gợi ý'">
+        Các lựa chọn thay thế
+      </h2>
+      <p class="it-sub" style="margin: 0 0 12px;">
+        So sánh đặc điểm bên dưới hoặc bấm <b>Xem đặc điểm</b> để đọc giải thích đề xuất. Khi chọn, hệ thống sẽ tự tính lại khoảng cách &amp; cập nhật giờ lịch trình.
+      </p>
+      <div th:each="opt : ${placeOptions}"
+           style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap;">
+          <div>
+            <strong style="font-size: 14.5px; color: #0f172a;" th:text="${opt.name}">Tên địa điểm</strong>
+            <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;" th:if="${opt.address != null}" th:text="'📍 ' + ${opt.address}">Địa chỉ</div>
+          </div>
+          <span style="font-size: 12px; font-weight: 700; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 2px 8px; border-radius: 999px;"
+                th:text="${opt.costLabel}">Chi phí</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+          <span th:each="hl : ${opt.highlights}"
+                style="display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; font-size: 11.5px; font-weight: 600;"
+                th:text="${hl}">Đặc điểm</span>
+        </div>
+        <details style="margin-top: 8px;">
+          <summary style="cursor: pointer; font-size: 12.5px; font-weight: 600; color: #15803d;">🔎 Xem đặc điểm &amp; lý do đề xuất</summary>
+          <div style="margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; font-size: 13px;"
+               th:text="${opt.recommendationReason}">Lý do</div>
+        </details>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; flex-wrap: wrap;">
+          <a th:if="${opt.googleMapsUrl != null}" target="_blank" rel="noopener" th:href="${opt.googleMapsUrl}"
+             class="it-link" style="font-size: 12.5px; text-decoration: none;">📍 Xem trên Google Maps ↗</a>
+          <form th:action="@{/itineraries/{id}/activities/{aid}/choose-place(id=${tripId},aid=${activityId})}" method="post" style="margin: 0;">
+            <input type="hidden" name="placeId" th:value="${opt.placeId}">
+            <input type="hidden" name="placeName" th:value="${opt.name}">
+            <input type="hidden" name="category" th:value="${opt.category}">
+            <input type="hidden" name="address" th:value="${opt.address}">
+            <input type="hidden" name="latitude" th:value="${opt.latitude}">
+            <input type="hidden" name="longitude" th:value="${opt.longitude}">
+            <input type="hidden" name="estimatedGroupCost" th:value="${opt.estimatedGroupCost}">
+            <input type="hidden" name="highlightsText" th:value="${#strings.listJoin(opt.highlights, ' || ')}">
+            <input type="hidden" name="recommendationReason" th:value="${opt.recommendationReason}">
+            <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">✓ Chọn địa điểm này &amp; tính lại lịch</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <form class="it-form it-box" th:action="@{/itineraries/{id}/activities/{aid}/edit(id=${tripId},aid=${activityId})}" th:object="${activityForm}" method="post">
       <input type="hidden" th:field="*{placeId}">
       <div class="it-wide">
@@ -39,21 +88,110 @@
         <input id="longitude" type="number" step="0.0000001" min="-180" max="180" th:field="*{longitude}" placeholder="Ví dụ: 108.4383">
         <div class="it-err" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></div>
       </div>
-      <div><label for="startTime">Bắt đầu</label><input id="startTime" type="time" th:field="*{startTime}"></div>
-      <div><label for="endTime">Kết thúc</label><input id="endTime" type="time" th:field="*{endTime}"></div>
+      <div><label for="startTime">Bắt đầu</label><input id="startTime" type="time" th:field="*{startTime}" th:data-orig="${activityForm.startTime}"></div>
+      <div><label for="endTime">Kết thúc</label><input id="endTime" type="time" th:field="*{endTime}" th:data-orig="${activityForm.endTime}"></div>
+      <div class="it-wide" id="timeOrderError" hidden style="margin-top: -6px; font-size: 13px; font-weight: 600; color: #dc2626;">
+        ⚠️ Giờ kết thúc phải sau giờ bắt đầu. Vui lòng chỉnh lại trước khi lưu.
+      </div>
       <div>
-        <label for="estimatedCost">Chi phí dự kiến (đồng)</label>
+        <label for="estimatedCost">Chi phí dự kiến (đồng) <small style="font-weight: 400; color: #64748b;">— Chi phí chưa bao gồm đi lại/di chuyển.</small></label>
         <input id="estimatedCost" type="number" min="0" step="1000" th:field="*{estimatedCost}">
         <div class="it-err" th:if="${#fields.hasErrors('estimatedCost')}" th:errors="*{estimatedCost}"></div>
       </div>
       <div class="it-wide"><label for="details">Ghi chú</label><input id="details" th:field="*{details}" maxlength="500"></div>
-      <div class="it-wide it-tools">
-        <button class="vm-btn vm-btn--primary" type="submit">Lưu</button>
+
+      <div class="it-wide" id="cascadeNoticeBox" th:if="${subsequentUnlockedCount != null and subsequentUnlockedCount > 0}"
+           style="display: none; background: #eff6ff; border: 1px solid #93c5fd; border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #1e3a8a;">
+        <strong>⏱️ Bạn vừa thay đổi khung giờ hoạt động này</strong>
+        <p style="margin: 4px 0 0; font-size: 13px; color: #1e40af;">
+          Phía dưới trong ngày còn <b th:text="${subsequentUnlockedCount}">2</b> địa điểm chưa khóa. Bạn có thể bấm nút
+          <b>Lưu &amp; cập nhật các điểm bên dưới</b> để tự động dời giờ toàn bộ các địa điểm sau cho khớp thời gian di chuyển (các điểm đã khóa 🔒 vẫn được giữ nguyên).
+        </p>
+      </div>
+
+      <div class="it-wide" th:if="${overflowNeedsChoice == true}"
+           style="background: #fffbeb; border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 14px; color: #92400e;">
+        <strong style="display: block; font-size: 13.5px; margin-bottom: 4px;">⚠️ Các hoạt động phía dưới không còn vừa trong ngày (vượt quá 23:55)</strong>
+        <p style="margin: 0 0 10px; font-size: 13px; color: #78350f;">Hệ thống không tự ghim giờ vào 23:55 để tránh chồng lịch. Hãy chọn cách xử lý rõ ràng bên dưới:</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <input type="hidden" name="cascadeBelow" value="true" disabled id="overflowCascadeFlag">
+          <button type="submit" name="overflowPolicy" value="SHORTEN_DURATION"
+                  onclick="document.getElementById('overflowCascadeFlag').disabled=false"
+                  class="vm-btn vm-btn--primary vm-btn--sm">
+            ⏱️ Rút ngắn thời lượng để vừa trong ngày
+          </button>
+          <button type="submit" name="overflowPolicy" value="MOVE_NEXT_DAY"
+                  th:if="${overflowHasNextDay == true}"
+                  onclick="document.getElementById('overflowCascadeFlag').disabled=false"
+                  class="vm-btn vm-btn--secondary vm-btn--sm">
+            📅 Chuyển hoạt động tràn sang ngày sau
+          </button>
+          <button type="submit" name="overflowPolicy" value="DROP_OVERFLOW"
+                  onclick="document.getElementById('overflowCascadeFlag').disabled=false"
+                  class="vm-btn vm-btn--secondary vm-btn--sm" style="color: #b91c1c; border-color: #fca5a5;">
+            🗑️ Bỏ hoạt động không vừa
+          </button>
+        </div>
+      </div>
+
+      <div class="it-wide it-tools" style="flex-wrap: wrap; gap: 10px;">
+        <button class="vm-btn vm-btn--primary" type="submit" name="cascadeBelow" value="false" id="saveSingleBtn">Lưu điểm này</button>
+        <button class="vm-btn" type="submit" name="cascadeBelow" value="true" id="saveCascadeBtn"
+                th:if="${subsequentUnlockedCount != null and subsequentUnlockedCount > 0}"
+                style="display: none; background: #0284c7; color: #fff; border-color: #0284c7; font-weight: 700;"
+                th:text="'⏱️ Lưu &amp; cập nhật ' + ${subsequentUnlockedCount} + ' địa điểm bên dưới'">
+          ⏱️ Lưu &amp; cập nhật các điểm bên dưới
+        </button>
         <a class="vm-btn vm-btn--ghost" th:href="@{/itineraries/{id}(id=${tripId})}">Hủy</a>
       </div>
     </form>
   </div>
 </main>
+
+<script>
+  (function () {
+    var st = document.getElementById('startTime');
+    var et = document.getElementById('endTime');
+    var errBox = document.getElementById('timeOrderError');
+    var singleBtn = document.getElementById('saveSingleBtn');
+    var cascadeBtn = document.getElementById('saveCascadeBtn');
+    var noticeBox = document.getElementById('cascadeNoticeBox');
+    if (!st || !et) return;
+    var form = st.closest('form');
+    var origSt = st.getAttribute('data-orig') || st.defaultValue || '';
+    var origEt = et.getAttribute('data-orig') || et.defaultValue || '';
+    function norm(v) { return (v || '').substring(0, 5); }
+    function checkTimeState() {
+      var sv = norm(st.value);
+      var ev = norm(et.value);
+      var invalid = sv.length > 0 && ev.length > 0 && ev <= sv;
+      if (errBox) errBox.hidden = !invalid;
+      st.style.borderColor = invalid ? '#dc2626' : '';
+      et.style.borderColor = invalid ? '#dc2626' : '';
+      if (singleBtn) singleBtn.disabled = invalid;
+      if (cascadeBtn) {
+        cascadeBtn.disabled = invalid;
+        var changed = sv !== norm(origSt) || ev !== norm(origEt);
+        cascadeBtn.style.display = changed ? 'inline-flex' : 'none';
+        if (noticeBox) noticeBox.style.display = changed ? 'block' : 'none';
+      }
+      if (form) {
+        form.querySelectorAll('button[name="overflowPolicy"]').forEach(function (b) { b.disabled = invalid; });
+      }
+      return !invalid;
+    }
+    st.addEventListener('input', checkTimeState);
+    st.addEventListener('change', checkTimeState);
+    et.addEventListener('input', checkTimeState);
+    et.addEventListener('change', checkTimeState);
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        if (!checkTimeState()) e.preventDefault();
+      });
+    }
+    checkTimeState();
+  })();
+</script>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 </body>

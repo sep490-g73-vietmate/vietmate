@@ -1,0 +1,115 @@
+{
+ "scenario_id": 131,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 16.4,
+ "itinerary": {
+  "title": "Lịch trình du lịch Cần Thơ - Bảo tàng và Di tích",
+  "summary": "Lịch trình 2 ngày khám phá Cần Thơ (Huyện Phụng Hiệp, Thành phố Sóc Trăng) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng – Chùa Dơi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-667",
+      "place_name": "Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng",
+      "estimated_cost": 50000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-680",
+      "place_name": "Vườn Bia K36",
+      "estimated_cost": 220000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Sóc Trăng, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-166",
+      "place_name": "Chùa Dơi",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Dơi, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-677",
+      "place_name": "Hủ tiếu Nam Vang Ngọc Trinh",
+      "estimated_cost": 50000,
+      "reason": "Ước tính giá món ăn (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá di tích và ẩm thực Sóc Trăng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-332",
+      "place_name": "Bảo tàng Khmer Sóc Trăng",
+      "estimated_cost": 10000,
+      "reason": "Giá vé ước tính (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-676",
+      "place_name": "Bún nước lèo Cây Nhãn",
+      "estimated_cost": 40000,
+      "reason": "Ước tính giá món ăn (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-210",
+      "place_name": "Chùa Kh'leang",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-248",
+      "place_name": "Chùa Đất Sét",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé vào cửa"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-679",
+      "place_name": "Nem nướng Bảy Gành",
+      "estimated_cost": 60000,
+      "reason": "Ước tính giá món ăn (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 430000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

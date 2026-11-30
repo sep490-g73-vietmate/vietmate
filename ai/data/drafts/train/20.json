@@ -1,0 +1,115 @@
+{
+ "scenario_id": 20,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.6,
+ "itinerary": {
+  "title": "Chuyến đi 2 ngày khám phá văn hóa Quảng Ngãi",
+  "summary": "Hành trình 2 ngày tại Quảng Ngãi tập trung vào khám phá các di tích lịch sử, bảo tàng và cảnh quan thiên nhiên đặc trưng của địa phương, với ngân sách tiết kiệm và lịch trình vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá lịch sử và di sản Quảng Ngãi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-187",
+      "place_name": "Di tích lịch sử Sơn Mỹ",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về một phần lịch sử đau thương của Việt Nam. Thường không có phí vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:30",
+      "end_time": "10:45",
+      "place_id": "VNT-DEST-1275",
+      "place_name": "Núi Thiên Ấn",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh và khám phá núi Thiên Ấn. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-618",
+      "place_name": "Nhung Cơm Gà",
+      "estimated_cost": 50000,
+      "reason": "Thưởng thức một quán cơm gà nổi tiếng khác ở Quảng Ngãi. Ước tính chi phí cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-918",
+      "place_name": "Bảo tàng Tổng hợp tỉnh Quảng Ngãi",
+      "estimated_cost": 0,
+      "reason": "Khám phá lịch sử và văn hóa Quảng Ngãi. Bảo tàng thường miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-608",
+      "place_name": "Cơm gà Quảng Châu 2",
+      "estimated_cost": 50000,
+      "reason": "Thưởng thức đặc sản cơm gà Quảng Ngãi. Ước tính chi phí cho 1 người với ngân sách thấp."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và biển Quảng Ngãi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-919",
+      "place_name": "Bãi biển Mỹ Khê",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành và vẻ đẹp của bãi biển Mỹ Khê. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-617",
+      "place_name": "Nhà hàng Tuấn Mập Sài Gòn",
+      "estimated_cost": 60000,
+      "reason": "Thưởng thức ẩm thực địa phương. Ước tính chi phí cho 1 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-923",
+      "place_name": "Thạch Ky điếu tẩu",
+      "estimated_cost": 0,
+      "reason": "Khám phá ghềnh đá độc đáo và ngắm cảnh biển. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-608",
+      "place_name": "Cơm gà Quảng Châu 2",
+      "estimated_cost": 50000,
+      "reason": "Ăn tối tại quán cơm gà quen thuộc hoặc thử món khác tại đây. Ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 210000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa, lịch sử và thiên nhiên tại Thành phố Quảng Ngãi và khu vực lân cận để tối ưu hóa thời gian di chuyển và phù hợp với ngân sách thấp. Các bữa ăn được chọn là cơm gà, một món ăn phổ biến và có chi phí hợp lý tại Quảng Ngãi. Chi phí ước tính cho các bữa ăn có thể thay đổi tùy theo món gọi."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

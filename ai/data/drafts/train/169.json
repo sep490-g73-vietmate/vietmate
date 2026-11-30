@@ -1,0 +1,110 @@
+{
+ "scenario_id": 169,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.0,
+ "itinerary": {
+  "title": "Hành Trình Tâm Linh Khánh Hòa",
+  "summary": "Khám phá nét đẹp tâm linh và văn hóa tại Khánh Hòa, Ninh Thuận.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tâm linh Nha Trang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu kiến trúc và lịch sử văn hóa Chăm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn kiến trúc Gothic độc đáo của nhà thờ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 400000,
+      "reason": "Thư giãn với dịch vụ tắm bùn khoáng nóng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản Chăm Ninh Thuận",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-901",
+      "place_name": "Tháp Pô Klông Garai",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng quần thể tháp Chăm cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa linh thiêng với kiến trúc đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc độc đáo của tháp."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian yên bình và chụp ảnh đàn cừu."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-892",
+      "place_name": "Bảo tàng Ninh Thuận",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, văn hóa và con người Ninh Thuận."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 400000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

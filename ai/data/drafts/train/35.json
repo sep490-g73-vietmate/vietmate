@@ -1,0 +1,106 @@
+{
+ "scenario_id": 35,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.7,
+ "itinerary": {
+  "title": "Lịch trình 2 ngày khám phá Hà Tĩnh: Ẩm thực, Tâm linh và Thiên nhiên",
+  "summary": "Chuyến đi 2 ngày tập trung vào trải nghiệm ẩm thực địa phương, viếng thăm các chùa chiền, di tích tâm linh và khám phá vẻ đẹp thiên nhiên của Hà Tĩnh, phù hợp với nhóm bạn thích leo núi, trekking và ngân sách thấp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tâm linh và di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-990",
+      "place_name": "Chùa Hương Tích",
+      "estimated_cost": 0,
+      "reason": "Chùa Hương Tích là điểm đến tâm linh nổi tiếng, có thể kết hợp trekking lên núi Hồng Lĩnh. Không có thông tin giá vé, ước tính miễn phí. Giờ mở cửa 05:30-11:30."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2573",
+      "place_name": "Nhà hàng Thành Công",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng địa phương gần khu vực Can Lộc, phù hợp để thưởng thức ẩm thực sau buổi sáng leo núi. Ước tính 100.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-163",
+      "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử quan trọng, thể hiện lòng biết ơn. Miễn phí tham quan. Cùng khu vực Huyện Can Lộc."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2572",
+      "place_name": "Nhà hàng Thái Bình",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng ẩm thực bình dân, đậm đà hồn Việt tại Thành phố Hà Tĩnh. Ước tính 100.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá vẻ đẹp thiên nhiên và di sản văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-121",
+      "place_name": "Khu lưu niệm cụ Nguyễn Du",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử văn hóa quan trọng tại Huyện Nghi Xuân. Miễn phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2567",
+      "place_name": "Nhà hàng Biển Quê",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng gần biển, có không gian đẹp và ẩm thực địa phương tại Huyện Nghi Xuân. Ước tính 100.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-458",
+      "place_name": "Bãi biển Xuân Thành",
+      "estimated_cost": 0,
+      "reason": "Bãi biển đẹp, thích hợp để thư giãn, đi dạo. Cùng khu vực Huyện Nghi Xuân. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2569",
+      "place_name": "Nhà Hàng Hải sản Bến Xưa",
+      "estimated_cost": 400000,
+      "reason": "Nhà hàng hải sản uy tín tại Thành phố Hà Tĩnh để thưởng thức bữa tối cuối cùng. Ước tính 100.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1600000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm có chi phí thấp hoặc miễn phí, phù hợp với ngân sách đề ra. Các nhà hàng được chọn đều có mức giá ước tính hợp lý cho nhóm 4 người. Nên di chuyển bằng xe máy hoặc taxi để tiết kiệm chi phí và thuận tiện hơn. Chú ý mang giày dép thoải mái cho hoạt động trekking tại Chùa Hương Tích."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

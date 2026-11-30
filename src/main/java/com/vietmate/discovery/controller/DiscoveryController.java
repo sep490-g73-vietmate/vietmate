@@ -1,5 +1,6 @@
 package com.vietmate.discovery.controller;
 
+import com.vietmate.common.exception.NotFoundException;
 import com.vietmate.discovery.dto.DiscoveryViews;
 import com.vietmate.discovery.service.DiscoveryMessages;
 import com.vietmate.discovery.service.DiscoveryRuleException;
@@ -113,8 +114,22 @@ public class DiscoveryController {
             ra.addFlashAttribute("successMessage", DiscoveryMessages.MSG86_SENT);
         } catch (DiscoveryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
+            // DEF-48: a trip that is no longer public, has started or is full has no detail page (404),
+            // so the refusal is shown on the trip list instead of being lost
+            if (!publicTripVisible(tripId, auth)) {
+                return "redirect:/discover";
+            }
         }
         return "redirect:/discover/" + tripId;
+    }
+
+    private boolean publicTripVisible(Long tripId, Authentication auth) {
+        try {
+            tripService.detail(tripId, viewerId(auth));
+            return true;
+        } catch (NotFoundException e) {
+            return false;
+        }
     }
 
     /** The signed-in user, or null for a guest (UC006 – UC009: guests see public trips without match score). */

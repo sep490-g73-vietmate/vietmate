@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<!-- Click disputes: UC154 Handle Click Dispute. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Khiếu nại phí click')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box">
+      <h2>Khiếu nại phí click</h2>
+      <p class="ads-note">Xem nhật ký click của những ngày bị khiếu nại. Số tiền hoàn không vượt số đã trừ trong những ngày đó và được cộng vào ví dưới dạng điều chỉnh.</p>
+      <p class="ad-empty" th:if="${#lists.isEmpty(disputes)}">Chưa có khiếu nại nào.</p>
+      <div th:each="r : ${disputes}" th:with="d=${r.dispute}" style="border-top: 1px solid var(--vm-border); padding: 14px 0;">
+        <div class="ad-tools" style="justify-content: space-between;">
+          <div>
+            <b th:text="'#' + ${d.id} + ' · ' + (${r.campaign != null} ? ${r.campaign.name} : '')">#1 Chiến dịch</b>
+            <span th:text="' · ' + (${r.partner != null} ? ${r.partner.businessName} : '')">Đối tác</span><br>
+            <small th:text="${#temporals.format(d.fromDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(d.toDate, 'dd/MM/yyyy')}
+                             + ' · đã trừ ' + ${#numbers.formatInteger(d.chargedAmount, 1, 'POINT')} + ' đ'">01/11 – 02/11</small>
+          </div>
+          <span class="ad-tag" th:classappend="${d.status.name() == 'PENDING'} ? 'ad-tag--warn' : (${d.status.name() == 'ACCEPTED'} ? 'ad-tag--ok' : 'ad-tag--muted')"
+                th:text="#{${'advertising.dispute.' + d.status.name()}}">Chờ xử lý</span>
+        </div>
+        <p th:text="${d.content}" style="margin: 8px 0;">Nội dung</p>
+        <p class="ads-note" th:if="${d.adminNote != null}" th:text="'Admin: ' + ${d.adminNote} + (${d.refundAmount != null} ? ' (hoàn ' + ${#numbers.formatInteger(d.refundAmount, 1, 'POINT')} + ' đ)' : '')">Ghi chú</p>
+        <th:block th:if="${d.status.name() == 'PENDING'}">
+          <table class="ad-table" th:unless="${#lists.isEmpty(r.clicks)}">
+            <tr><th>Thời điểm</th><th>Banner</th><th>Kết quả</th><th>Phí</th><th>Phiên (băm)</th></tr>
+            <tr th:each="k : ${r.clicks}">
+              <td th:text="${#temporals.format(k.clickedAt, 'HH:mm:ss dd/MM')}">10:00</td>
+              <td th:text="'#' + ${k.bannerId}">#1</td>
+              <td th:text="${k.valid} ? 'Hợp lệ' : #{${'advertising.invalid.' + k.invalidReason.name()}}">Hợp lệ</td>
+              <td class="ads-money" th:text="${#numbers.formatInteger(k.chargedAmount, 1, 'POINT')} + ' đ'">0 đ</td>
+              <td><code th:text="${#strings.substring(k.sessionHash, 0, 10)}">abc</code></td>
+            </tr>
+          </table>
+          <form class="ads-reject" th:action="@{/admin/advertising/disputes/{id}/accept(id=${d.id})}" method="post">
+            <input name="refund" type="number" min="1" step="1" th:max="${d.chargedAmount}" th:value="${d.chargedAmount}" aria-label="Số tiền hoàn" style="max-width:140px" required>
+            <input name="note" maxlength="500" required placeholder="Ghi chú cho đối tác" aria-label="Ghi chú">
+            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chấp nhận và hoàn tiền</button>
+          </form>
+          <form class="ads-reject" th:action="@{/admin/advertising/disputes/{id}/reject(id=${d.id})}" method="post">
+            <input name="note" maxlength="500" required placeholder="Lý do từ chối" aria-label="Lý do từ chối">
+            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Từ chối</button>
+          </form>
+        </th:block>
+      </div>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{
+ "scenario_id": 2,
+ "model": "gemini-3.5-flash",
+ "seconds": 23.8,
+ "itinerary": {
+  "title": "Hành trình chinh phục núi rừng và khám phá Tây Ninh 2 ngày",
+  "summary": "Lịch trình 2 ngày khám phá Tây Ninh (Tân Ninh, Trưng Nữ Vương) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu du lịch Ma Thiên Lãnh – Núi Bà Đen",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1083",
+      "place_name": "Khu du lịch Ma Thiên Lãnh",
+      "estimated_cost": 200000,
+      "reason": "Khám phá thung lũng thiên nhiên hoang sơ giữa 3 ngọn núi tuyệt đẹp (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-705",
+      "place_name": "Nhà hàng Kubo",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 1600000,
+      "reason": "Thử thách leo núi trekking chinh phục nóc nhà Đông Nam Bộ cho 4 người (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối hải sản tươi ngon để phục hồi năng lượng sau khi leo núi (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Vườn quốc gia Lò Gò - Xa Mát – Toà thánh Cao Đài Tây Ninh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-485",
+      "place_name": "Vườn quốc gia Lò Gò - Xa Mát",
+      "estimated_cost": 400000,
+      "reason": "Trekking khám phá hệ sinh thái rừng đặc trưng và thảm thực vật phong phú (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-692",
+      "place_name": "Ẩm thực Đăng Garden",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 40000,
+      "reason": "Tham quan công trình kiến trúc tâm linh độc đáo tại Hòa Thành (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-702",
+      "place_name": "Hải sản Gió Biển",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 7500000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

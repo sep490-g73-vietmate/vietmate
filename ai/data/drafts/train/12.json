@@ -1,0 +1,95 @@
+{
+ "scenario_id": 12,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.4,
+ "itinerary": {
+  "title": "An Giang Family Adventure",
+  "summary": "Khám phá An Giang 3 ngày với các điểm vui chơi cho trẻ em, ngân sách vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và Vườn trái cây",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1104",
+      "place_name": "Vườn Dâu Tằm Mỹ Khánh ở An Giang",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm hái dâu, phù hợp cho trẻ em."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1075",
+      "place_name": "Búng Bình Thiên",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ nước thơ mộng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá Rừng tràm và Hồ Tà Pạ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1103",
+      "place_name": "Du lịch sinh thái Rừng tràm Tân Tuyến",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm thiên nhiên, đi thuyền trong rừng tràm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-692",
+      "place_name": "Hồ Tà Pạ",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh thiên nhiên hùng vĩ, chụp ảnh."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Vui chơi tại Công viên Safari",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-498",
+      "place_name": "Công viên Vinpearl Safari Phú Quốc",
+      "estimated_cost": 3400000,
+      "reason": "Vui chơi, khám phá thế giới động vật cho trẻ em."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-498",
+      "place_name": "Công viên Vinpearl Safari Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Tiếp tục khám phá công viên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3400000,
+  "notes": []
+ },
+ "errors": [
+  "day 3 VNT-DEST-498: cost 0 below the ticket price 850000 x 2",
+  "VNT-DEST-498: visited 2 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

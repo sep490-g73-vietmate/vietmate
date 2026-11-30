@@ -1,0 +1,127 @@
+{
+ "scenario_id": 617,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 33,
+ "source_url": "https://mia.vn/cam-nang-du-lich/lich-trinh-mang-den-2n1d-chi-tiet-tu-a-den-z-7748",
+ "itinerary": {
+  "title": "Lịch trình Măng Đen 2N1Đ chi tiết từ A đến Z (Quảng Ngãi)",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Ngãi (Huyện Kon Plông, Thành phố Kon Tum, Huyện Sa Thầy) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm chùa chiền, tâm linh, thiên nhiên, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Hồ Đăk Ke – Bảo tàng Kon Tum",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1050",
+      "place_name": "Hồ Đăk Ke",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hồ Đăk Ke."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-532",
+      "place_name": "Măng Đen Lữ Quán",
+      "estimated_cost": 470000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Kon Plông, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-1054",
+      "place_name": "Thác Pa Sỹ",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thác Pa Sỹ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-1048",
+      "place_name": "Bảo tàng Kon Tum",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Kon Tum, thuận tiện trên lộ trình trong ngày."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2637",
+      "place_name": "Ẩm thực Nướng",
+      "estimated_cost": 570000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Vườn quốc gia Chư Mom Ray – Nhà thờ gỗ Kon Tum",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-105",
+      "place_name": "Vườn quốc gia Chư Mom Ray",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn quốc gia Chư Mom Ray (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-322",
+      "place_name": "Xôi măng Kon Tum",
+      "estimated_cost": 470000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-1049",
+      "place_name": "Cầu treo Kon Klor",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Cầu treo Kon Klor, phù hợp với hành trình của cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-75",
+      "place_name": "Nhà thờ gỗ Kon Tum",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ gỗ Kon Tum, điểm dừng chân thư thái cho cặp đôi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-330",
+      "place_name": "Nhà hàng San Hô",
+      "estimated_cost": 570000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Kon Tum, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2180000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/lich-trinh-mang-den-2n1d-chi-tiet-tu-a-den-z-7748"
+ }
+}

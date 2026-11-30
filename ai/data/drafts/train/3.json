@@ -1,0 +1,124 @@
+{
+ "scenario_id": 3,
+ "model": "gemini-3.5-flash",
+ "seconds": 66.8,
+ "itinerary": {
+  "title": "Hành trình khám phá thiên nhiên Bắc Ninh - Bắc Giang 2 ngày cho gia đình",
+  "summary": "Lịch trình 2 ngày khám phá Bắc Ninh (Bắc Ninh) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Lễ hội đền Bà Chúa Kho – Đình Đẩu Hàn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-837",
+      "place_name": "Lễ hội đền Bà Chúa Kho",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội đền Bà Chúa Kho."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1277",
+      "place_name": "Nhà hàng cơm Tuấn Thủy",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Bắc Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-828",
+      "place_name": "Đền Bà Chúa Kho",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Bà Chúa Kho, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-831",
+      "place_name": "Đình Đẩu Hàn",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đình Đẩu Hàn, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2542",
+      "place_name": "Nhà hàng Tùng Xẻo",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức các món ăn đặc sản thịt dê trong không gian nhà hàng sang trọng (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Nhà thờ Chính tòa Bắc Ninh – Đền Vua Bà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-839",
+      "place_name": "Nhà thờ Chính tòa Bắc Ninh",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ Chính tòa Bắc Ninh, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1290",
+      "place_name": "An Khang Quán – Phở gan cháy Đáp Cầu, Bắc Ninh",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Bắc Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-825",
+      "place_name": "Đình - Chùa Khúc Toại",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Đình - Chùa Khúc Toại."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "place_id": "VNT-DEST-830",
+      "place_name": "Đền Vua Bà",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Vua Bà, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1368",
+      "place_name": "Nhà hàng Quang Thơm",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Bắc Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3790000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -99,7 +99,7 @@ public interface AdminStatsQuery extends Repository<ReportCategory, Long> {
     @Query(value = "SELECT COUNT(*) FROM violation_reports WHERE handled_at >= :from", nativeQuery = true)
     long reportsHandledSince(@Param("from") LocalDateTime from);
 
-    @Query(value = "SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, handled_at)) FROM violation_reports WHERE handled_at >= :from", nativeQuery = true)
+    @Query(value = "SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, handled_at)) FROM violation_reports WHERE handled_at >= :from AND handled_at >= created_at", nativeQuery = true)
     Double averageHandlingMinutes(@Param("from") LocalDateTime from);
 
     @Query(value = "SELECT MIN(created_at) FROM violation_reports WHERE status = 'PENDING'", nativeQuery = true)

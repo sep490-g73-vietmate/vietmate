@@ -1,0 +1,110 @@
+{
+ "scenario_id": 255,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.0,
+ "itinerary": {
+  "title": "Hà Nội: Bảo tàng, Lịch sử và Thiên nhiên",
+  "summary": "Khám phá Hà Nội qua các bảo tàng, di tích lịch sử và không gian thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử và Văn hóa Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 40000,
+      "reason": "Khám phá lịch sử quân sự Việt Nam hào hùng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan không gian lịch sử về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nghệ thuật và Di sản Hoàn Kiếm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu về vai trò của phụ nữ Việt Nam trong lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 40000,
+      "reason": "Khám phá lịch sử và văn hóa Việt Nam đa dạng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-53",
+      "place_name": "Hồ Hoàn Kiếm",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh hồ về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và Yên bình Ba Vì",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành và cảnh quan thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-307",
+      "place_name": "Khu du lịch rừng tự nhiên Bằng Tạ",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp hoang sơ của rừng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 120000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

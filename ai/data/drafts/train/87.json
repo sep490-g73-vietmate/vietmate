@@ -1,0 +1,175 @@
+{
+ "scenario_id": 87,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 15.3,
+ "itinerary": {
+  "title": "Hành trình khám phá Điện Biên - Yên bình và Tâm linh",
+  "summary": "Lịch trình 3 ngày khám phá Điện Biên (Huyện Điện Biên, Thành phố Điện Biên Phủ) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, làng nghề, chùa chiền, tâm linh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Tây Bắc Bách Hoa Viên – Khu di tích hầm Đờ Cát",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-976",
+      "place_name": "Tây Bắc Bách Hoa Viên",
+      "estimated_cost": 400000,
+      "reason": "Tham quan và chụp ảnh tại vườn hoa, tận hưởng không gian yên bình trước khi kết thúc chuyến đi. Ước tính chi phí vé vào cổng cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1955",
+      "place_name": "Nhà hàng trong khách sạn Mường Thanh",
+      "estimated_cost": 1000000,
+      "reason": "Thưởng thức bữa trưa với các món ăn đặc sản và quốc tế trong không gian sang trọng. Ước tính chi phí bữa trưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-23",
+      "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu về lịch sử hào hùng của chiến thắng Điện Biên Phủ. Giá vé 20.000/người x 4 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-894",
+      "place_name": "Khu di tích hầm Đờ Cát",
+      "estimated_cost": 80000,
+      "reason": "Tham quan hầm chỉ huy của tướng Đờ Cát, một phần quan trọng của tập đoàn cứ điểm. Giá vé 20.000/người x 4 người (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1972",
+      "place_name": "Tý Đài – quán ăn ngon Điện Biên",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Điện Biên Phủ, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Suối Khoáng Nóng Hua Pe – Cánh đồng Mường Thanh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-943",
+      "place_name": "Suối Khoáng Nóng Hua Pe",
+      "estimated_cost": 600000,
+      "reason": "Thư giãn và phục hồi năng lượng tại suối khoáng nóng. Ước tính chi phí vé vào cổng và dịch vụ cho 4 người."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-944",
+      "place_name": "Thành Bản Phủ",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử Thành Bản Phủ, tìm hiểu về kiến trúc và lịch sử. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1968",
+      "place_name": "Nhà hàng Điện Biên Phủ",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức món lẩu cá sông đặc sản và các món ăn địa phương. Ước tính chi phí bữa trưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-898",
+      "place_name": "Cánh đồng Mường Thanh",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn vẻ đẹp bao la của cánh đồng lớn nhất Tây Bắc, tận hưởng không khí trong lành. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1960",
+      "place_name": "Quán Iris – Quán ăn ngon tại Điện Biên",
+      "estimated_cost": 700000,
+      "reason": "Thưởng thức bữa tối với các món cơm chiên và cơm trắng đa dạng, giá cả phải chăng. Ước tính chi phí bữa tối."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Đồi Độc Lập – Di tích đồi Him Lam",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-937",
+      "place_name": "Đồi Độc Lập",
+      "estimated_cost": 200000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Đồi Độc Lập, phù hợp với hành trình của nhóm bạn (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-899",
+      "place_name": "Suối nước nóng U Va",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Suối nước nóng U Va (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1965",
+      "place_name": "Nhà hàng Thaisphere",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Điện Biên Phủ, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-895",
+      "place_name": "Di tích đồi Him Lam",
+      "estimated_cost": 200000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Di tích đồi Him Lam, phù hợp với hành trình của nhóm bạn (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1954",
+      "place_name": "Nhà Hàng Hương Đồng Nội",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Điện Biên Phủ, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 8700000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

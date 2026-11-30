@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -106,5 +107,40 @@ class AiPromptBuilderTest {
                 .contains("Ngày 2 tại Đà Lạt")
                 .contains("MORNING")
                 .contains("07:30-08:30 Quảng trường Lâm Viên");
+    }
+
+    @Test
+    void fallbackPlanPrioritizesRealWorldTrainDraftsFrom561OnwardsThenEarlierDraftsThenHeuristic() {
+        // 1. Tier 1 (>= 561.json real-world tours): Hà Nội 1-day should match scenario 561+ (e.g. Văn Miếu / Hồ Hoàn Kiếm)
+        Set<String> realTourPlaceIds = TrainDraftFallbackCatalog.realTourEntries().stream()
+                .filter(e -> "ha noi".equals(TrainDraftFallbackCatalog.stripPlain(e.province())))
+                .flatMap(e -> e.plan().days().stream())
+                .flatMap(d -> d.activities().stream())
+                .map(AiItineraryPlan.PlanActivity::placeId)
+                .collect(java.util.stream.Collectors.toSet());
+        assertThat(realTourPlaceIds).isNotEmpty();
+
+        AiItineraryPlan hnPlan = AiPromptBuilder.buildGroundedFallbackPlan(
+                "Đi Hà Nội 1 ngày khám phá lịch sử và ẩm thực", "Hà Nội", 1, 3_000_000L, "NORMAL", sampleCandidates());
+        assertThat(hnPlan.days()).hasSize(1);
+        assertThat(hnPlan.days().get(0).activities()).isNotEmpty();
+        assertThat(hnPlan.days().get(0).activities().get(0).placeId()).isIn(realTourPlaceIds);
+
+        // 2. Tier 2 (< 561.json curated drafts): Điện Biên has drafts in 1..560 but none in 561+
+        AiItineraryPlan dbPlan = AiPromptBuilder.buildGroundedFallbackPlan(
+                "Đi Điện Biên 2 ngày tìm hiểu lịch sử", "Điện Biên", 2, 5_000_000L, "NORMAL", sampleCandidates());
+        assertThat(dbPlan.days()).hasSize(2);
+        assertThat(dbPlan.days().get(0).activities()).isNotEmpty();
+        assertThat(dbPlan.days().get(0).activities().get(0).placeId()).startsWith("VNT-");
+
+        // 3. Tier 3 (Heuristic fallback): synthetic destination absent from train-draft uses candidates without 20:30 daytime sights
+        AiItineraryPlan customPlan = AiPromptBuilder.buildGroundedFallbackPlan(
+                "Đi Đảo Xa 1 ngày", "Đảo Xa Lạ", 1, 2_000_000L, "ADVENTUROUS", sampleCandidates());
+        assertThat(customPlan.days()).hasSize(1);
+        assertThat(customPlan.days().get(0).activities()).allSatisfy(a -> {
+            if ("dl_01".equals(a.placeId()) || "dl_02".equals(a.placeId())) {
+                assertThat(AiPromptBuilder.minutes(a.endTime())).isLessThanOrEqualTo(17 * 60 + 30);
+            }
+        });
     }
 }

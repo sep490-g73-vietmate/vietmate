@@ -142,6 +142,22 @@ public class TripPublishServiceImpl implements TripPublishService {
         if (!source.isPublished() && !permissionService.isActiveMember(tripId, userId)) {
             throw new AccessDeniedException("Trip " + tripId + " cannot be copied by user " + userId);
         }
+        return copyOf(source, userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ItineraryView viewRecommended(Long tripId) {
+        return ItineraryViews.of(load(tripId), false);
+    }
+
+    @Override
+    @Transactional
+    public Long copyRecommended(Long tripId, Long userId) {
+        return copyOf(load(tripId), userId);
+    }
+
+    private Long copyOf(Trip source, Long userId) {
         // UC050: the copy is a new itinerary without travel dates (fixed later when it is published, UC046)
         Trip copy = new Trip();
         copy.setOwnerId(userId);
@@ -160,6 +176,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         for (ItineraryDay d : source.getDays()) {
             ItineraryDay day = new ItineraryDay(d.getDayNumber(), null);
             day.setNote(d.getNote());
+            day.setDestination(d.getDestination());
             copy.addDay(day);
             for (Activity a : d.getActivities()) {
                 day.addActivity(copyOf(a));   // transport bookings and locks belong to the original group

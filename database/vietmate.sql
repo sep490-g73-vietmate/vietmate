@@ -7,9 +7,9 @@
 -- so use it on development databases only.
 --
 -- Source: SRS (Report 3) I.3 conceptual ERD (30 entities), 3.2 entity
---         descriptions, 3.3 DR-01 – DR-55, V.1 GBR-01 – GBR-23, the 150
---         use cases UC001 – UC150 (FE-01 – FE-09); banner rules from the
---         banner analysis agreed on 23/10/2026; SDD (Report 4) I.3 conventions.
+--         descriptions, 3.3 DR-01 – DR-55, V.1 GBR-01 – GBR-23, BR-26 – BR-33, the 154
+--         use cases UC001 – UC154 (FE-01 – FE-09); advertising rules from the
+--         campaign analysis agreed on 19/11/2026; SDD (Report 4) I.3 conventions.
 -- Conventions: tables snake_case plural; PK `id`; FK `<table>_id`;
 -- status / type columns VARCHAR(20) + CHECK; money DECIMAL(12,0) VND;
 -- every table has created_at / updated_at; uk_ / idx_ / fk_ names.
@@ -35,9 +35,11 @@
 --   COMMENT            comments                   PHOTO            photos
 --   GROUP NOTE         group_notes                POLL             polls, poll_options, poll_votes
 --   CHECKLIST ITEM     checklist_items            ACTIVITY SUGGESTION activity_suggestions
---   PARTNER            partners                   AD BANNER        ad_banners, ad_prices,
---                                                                   ad_clicks, ad_daily_stats
---   AD STATEMENT       ad_statements              AD PAYMENT       ad_payments
+--   PARTNER            partners, ad_wallet_transactions   AD BANNER  ad_banners, ad_prices,
+--                                                     ad_impressions, ad_clicks, ad_daily_stats
+--   AD CAMPAIGN        ad_campaigns               AD TOP-UP        ad_topups (+ ad_click_disputes)
+--   AI COIN WALLET     ai_wallets, ai_coin_transactions (UC160 – UC164, BR-36, BR-37)
+--   AI FEEDBACK        ai_itinerary_ratings, ai_place_reviews (rewarded with AI coins)
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -62,6 +64,10 @@ DROP TABLE IF EXISTS activities;
 DROP TABLE IF EXISTS budget_items;
 DROP TABLE IF EXISTS transports;
 DROP TABLE IF EXISTS feasibility_checks;
+DROP TABLE IF EXISTS ai_place_reviews;
+DROP TABLE IF EXISTS ai_itinerary_ratings;
+DROP TABLE IF EXISTS ai_coin_transactions;
+DROP TABLE IF EXISTS ai_wallets;
 DROP TABLE IF EXISTS trip_members;
 DROP TABLE IF EXISTS invitations;
 DROP TABLE IF EXISTS owner_elections;
@@ -72,6 +78,7 @@ DROP TABLE IF EXISTS review_votes;
 DROP TABLE IF EXISTS join_requests;
 DROP TABLE IF EXISTS favorite_trips;
 DROP TABLE IF EXISTS posts;
+DROP TABLE IF EXISTS album_folders;
 DROP TABLE IF EXISTS photos;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS messages;
@@ -93,8 +100,11 @@ DROP TABLE IF EXISTS violation_reports;
 DROP TABLE IF EXISTS partners;
 DROP TABLE IF EXISTS ad_prices;
 DROP TABLE IF EXISTS ad_banners;
-DROP TABLE IF EXISTS ad_statements;
-DROP TABLE IF EXISTS ad_payments;
+DROP TABLE IF EXISTS ad_campaigns;
+DROP TABLE IF EXISTS ad_topups;
+DROP TABLE IF EXISTS ad_impressions;
+DROP TABLE IF EXISTS ad_click_disputes;
+DROP TABLE IF EXISTS ad_wallet_transactions;
 DROP TABLE IF EXISTS ad_clicks;
 DROP TABLE IF EXISTS ad_daily_stats;
 -- old names
@@ -107,6 +117,8 @@ DROP TABLE IF EXISTS booking_files;
 DROP TABLE IF EXISTS invite_suggestions;
 DROP TABLE IF EXISTS reminders;
 DROP TABLE IF EXISTS recommended_feedbacks;
+DROP TABLE IF EXISTS ad_statements;
+DROP TABLE IF EXISTS ad_payments;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- Each module below has ONE owner: only that person edits its section.
@@ -214,7 +226,8 @@ CREATE TABLE user_settings (
 CREATE TABLE id_verifications (
   id                  BIGINT       NOT NULL AUTO_INCREMENT,
   user_id             BIGINT       NOT NULL,
-  id_card_image_path  VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_image_path  VARCHAR(255) NULL COMMENT 'Front side of the ID card; private folder; set to NULL after the photo is deleted (GBR-17)',
+  id_card_back_image_path VARCHAR(255) NULL COMMENT 'Back side of the ID card (UC017); private folder; set to NULL after the photo is deleted (BR-17)',
   portrait_image_path VARCHAR(255) NULL COMMENT 'Private folder; set to NULL after the photo is deleted (GBR-17)',
   status              VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'Submitted in UC017; decided in UC124 / UC125',
   reviewed_by         BIGINT       NULL COMMENT 'Admin who decided',
@@ -288,6 +301,7 @@ CREATE TABLE trips (
   published_at           DATETIME      NULL,
   share_token_hash       CHAR(64)      NULL COMMENT 'View-only link (UC049), SHA-256',
   copied_from_trip_id    BIGINT        NULL COMMENT 'Source of a copied itinerary (UC050)',
+  ai_options             VARCHAR(500)  NULL COMMENT 'Options ticked on the AI form, codes joined by commas (UC041); reused when the AI re-plans a part (UC042)',
   feasibility_checked_at DATETIME      NULL COMMENT 'Copy of the latest feasibility_checks row, for the itinerary list (UC026)',
   feasibility_warnings   TEXT          NULL COMMENT 'Copy of the issues of the latest check (JSON)',
   created_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -314,6 +328,7 @@ CREATE TABLE itinerary_days (
   day_number SMALLINT     NOT NULL,
   date       DATE         NULL COMMENT 'A day of the trip (DR-08); NULL until the travel dates are fixed (shown as Day 1, Day 2 ...)',
   note       VARCHAR(500) NULL,
+  destination VARCHAR(150) NULL COMMENT 'Area of this day when the trip covers two destinations (UC041); NULL = trips.destination',
   created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -326,7 +341,7 @@ CREATE TABLE activities (
   id             BIGINT        NOT NULL AUTO_INCREMENT,
   day_id         BIGINT        NOT NULL,
   sequence       SMALLINT      NOT NULL COMMENT 'Order in the day (DR-09); not unique so that reordering (UC035) can swap rows',
-  activity_type  VARCHAR(20)   NOT NULL DEFAULT 'PLACE' COMMENT 'PLACE (from places) or CUSTOM (UC032); how to get there is in transports',
+  activity_type  VARCHAR(20)   NOT NULL DEFAULT 'PLACE' COMMENT 'PLACE (from places), CUSTOM (UC032), MEAL (generic meal slot) or STAY (generic overnight slot, UC041); MEAL / STAY carry an estimated price range in estimated_cost / details; how to get there is in transports',
   place_id       VARCHAR(255)  NULL COMMENT 'places.google_place_id; NULL for custom places. Name / address are copied so the plan stays readable',
   place_name     VARCHAR(200)  NOT NULL,
   address        VARCHAR(300)  NULL,
@@ -344,7 +359,7 @@ CREATE TABLE activities (
   KEY idx_activities_day_seq (day_id, sequence),
   KEY idx_activities_place (place_id),
   CONSTRAINT fk_activities_itinerary_days FOREIGN KEY (day_id) REFERENCES itinerary_days (id) ON DELETE CASCADE,
-  CONSTRAINT chk_activities_type  CHECK (activity_type IN ('PLACE', 'CUSTOM')),
+  CONSTRAINT chk_activities_type  CHECK (activity_type IN ('PLACE', 'CUSTOM', 'MEAL', 'STAY')),
   CONSTRAINT chk_activities_cost  CHECK (estimated_cost >= 0),
   CONSTRAINT chk_activities_time  CHECK (start_time IS NULL OR end_time IS NULL OR end_time >= start_time),
   CONSTRAINT chk_activities_lat   CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
@@ -405,6 +420,103 @@ CREATE TABLE feasibility_checks (
   CONSTRAINT chk_feasibility_checks_trigger CHECK (trigger_type IN ('MANUAL_EDIT', 'AI_GENERATE', 'AI_REGENERATE', 'APPLY_FIX', 'SUGGESTION', 'RECHECK')),
   CONSTRAINT chk_feasibility_checks_score   CHECK (score BETWEEN 0 AND 100),
   CONSTRAINT chk_feasibility_checks_counts  CHECK (error_count >= 0 AND warning_count >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- MODULE ai (coins & feedback) – owner: Tùng
+-- ---------------------------------------------------------------------
+
+CREATE TABLE ai_wallets (
+  id              BIGINT   NOT NULL AUTO_INCREMENT,
+  user_id         BIGINT   NOT NULL,
+  balance         INT      NOT NULL DEFAULT 0 COMMENT 'Current AI Coins; always equals SUM(ai_coin_transactions.amount)',
+  lifetime_earned INT      NOT NULL DEFAULT 0,
+  lifetime_spent  INT      NOT NULL DEFAULT 0,
+  last_checkin_on DATE     NULL COMMENT 'Prevents claiming DAILY_CHECKIN twice on the same day',
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_wallets_user (user_id),
+  CONSTRAINT fk_ai_wallets_users   FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_ai_wallets_totals CHECK (balance >= 0 AND lifetime_earned >= 0 AND lifetime_spent >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_coin_transactions (
+  id              BIGINT       NOT NULL AUTO_INCREMENT,
+  wallet_id       BIGINT       NOT NULL,
+  user_id         BIGINT       NOT NULL,
+  type            VARCHAR(30)  NOT NULL,
+  amount          INT          NOT NULL COMMENT '+ earned/refunded, - spent; append-only ledger',
+  balance_after   INT          NOT NULL,
+  trip_id         BIGINT       NULL,
+  idempotency_key VARCHAR(100) NOT NULL COMMENT 'Guarantees a reward or refund is credited at most once',
+  note            VARCHAR(300) NULL,
+  created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_coin_tx_idempotency (idempotency_key),
+  KEY idx_ai_coin_tx_user_time (user_id, created_at),
+  KEY idx_ai_coin_tx_type_time (type, created_at),
+  CONSTRAINT fk_ai_coin_tx_wallets FOREIGN KEY (wallet_id) REFERENCES ai_wallets (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_coin_tx_users   FOREIGN KEY (user_id)   REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_coin_tx_trips   FOREIGN KEY (trip_id)   REFERENCES trips (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ai_coin_tx_type CHECK (type IN (
+    'SIGNUP_BONUS', 'REWARD_ID_VERIFY', 'DAILY_CHECKIN',
+    'AI_GENERATE', 'AI_REGENERATE', 'AI_FIX_SUGGEST', 'AI_REFUND',
+    'REWARD_ITINERARY_RATE', 'REWARD_PLACE_REVIEW', 'REWARD_COMPANION_RATE', 'REWARD_SHARE_TRIP',
+    'ADMIN_ADJUST'
+  )),
+  CONSTRAINT chk_ai_coin_tx_amount CHECK (amount <> 0 AND balance_after >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_itinerary_ratings (
+  id              BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id         BIGINT        NOT NULL,
+  user_id         BIGINT        NOT NULL,
+  overall_stars   TINYINT       NOT NULL,
+  route_stars     TINYINT       NOT NULL COMMENT 'Travel time & area clustering reasonableness (1-5)',
+  budget_stars    TINYINT       NOT NULL COMMENT 'Cost accuracy & budget fit (1-5)',
+  interest_stars  TINYINT       NOT NULL COMMENT 'Persona & interest match (1-5)',
+  feedback_tags   VARCHAR(200)  NULL COMMENT 'Comma-separated tags, e.g. GOOD_PACING, ACCURATE_COST, FAR_TRAVEL',
+  comment         VARCHAR(1000) NOT NULL,
+  rewarded_coins  INT           NOT NULL DEFAULT 0,
+  created_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_itinerary_ratings_trip_user (trip_id, user_id),
+  CONSTRAINT fk_ai_itinerary_ratings_trips FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_itinerary_ratings_users FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_ai_itinerary_ratings_stars CHECK (
+    overall_stars BETWEEN 1 AND 5 AND route_stars BETWEEN 1 AND 5 AND
+    budget_stars BETWEEN 1 AND 5 AND interest_stars BETWEEN 1 AND 5 AND rewarded_coins >= 0
+  )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ai_place_reviews (
+  id                   BIGINT        NOT NULL AUTO_INCREMENT,
+  trip_id              BIGINT        NOT NULL,
+  activity_id          BIGINT        NULL,
+  google_place_id      VARCHAR(100)  NOT NULL COMMENT 'Matches places.google_place_id for RAG enrichment',
+  place_name           VARCHAR(200)  NOT NULL,
+  user_id              BIGINT        NOT NULL,
+  stars                TINYINT       NOT NULL,
+  actual_cost_per_head DECIMAL(12,0) NULL COMMENT 'Optional verified spend per person (VND) -> +3 bonus coins',
+  actual_visit_minutes SMALLINT      NULL COMMENT 'Optional verified duration (minutes) -> +3 bonus coins',
+  comment              VARCHAR(1000) NOT NULL,
+  rewarded_coins       INT           NOT NULL DEFAULT 0,
+  created_at           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at           DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ai_place_reviews_trip_place_user (trip_id, google_place_id, user_id),
+  KEY idx_ai_place_reviews_place (google_place_id),
+  CONSTRAINT fk_ai_place_reviews_trips      FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_ai_place_reviews_activities FOREIGN KEY (activity_id) REFERENCES activities (id) ON DELETE SET NULL,
+  CONSTRAINT fk_ai_place_reviews_users      FOREIGN KEY (user_id)     REFERENCES users (id) ON DELETE CASCADE,
+  CONSTRAINT chk_ai_place_reviews_stars CHECK (stars BETWEEN 1 AND 5 AND rewarded_coins >= 0),
+  CONSTRAINT chk_ai_place_reviews_facts CHECK (
+    (actual_cost_per_head IS NULL OR actual_cost_per_head >= 0) AND
+    (actual_visit_minutes IS NULL OR actual_visit_minutes BETWEEN 10 AND 720)
+  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -617,11 +729,27 @@ CREATE TABLE posts (
   CONSTRAINT chk_posts_status CHECK (status IN ('VISIBLE', 'HIDDEN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE album_folders (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  trip_id     BIGINT       NOT NULL COMMENT 'The trip this folder belongs to (UC157)',
+  name        VARCHAR(100) NOT NULL COMMENT 'Folder name, e.g. Chung, Ngày 1, v.v.',
+  created_by  BIGINT       NOT NULL COMMENT 'The user who created this folder',
+  is_default  BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'TRUE for default folder Chung, cannot be renamed or deleted',
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_album_folders_trip_name (trip_id, name),
+  KEY idx_album_folders_trip (trip_id),
+  CONSTRAINT fk_album_folders_trips FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_album_folders_users FOREIGN KEY (created_by) REFERENCES users (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE photos (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
   trip_id     BIGINT       NOT NULL COMMENT 'Every photo belongs to the group album of its trip (UC088 – UC090)',
   uploaded_by BIGINT       NOT NULL,
   post_id     BIGINT       NULL COMMENT 'Set when the photo was attached to a post (UC082)',
+  folder_id   BIGINT       NULL COMMENT 'The album folder this photo belongs to (album_folders.id)',
   file_path   VARCHAR(255) NOT NULL,
   caption     VARCHAR(300) NULL,
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -629,9 +757,11 @@ CREATE TABLE photos (
   PRIMARY KEY (id),
   KEY idx_photos_trip_time (trip_id, created_at),
   KEY idx_photos_post (post_id),
-  CONSTRAINT fk_photos_trips FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
-  CONSTRAINT fk_photos_users FOREIGN KEY (uploaded_by) REFERENCES users (id),
-  CONSTRAINT fk_photos_posts FOREIGN KEY (post_id)     REFERENCES posts (id) ON DELETE CASCADE
+  KEY idx_photos_folder (folder_id),
+  CONSTRAINT fk_photos_trips   FOREIGN KEY (trip_id)     REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_photos_users   FOREIGN KEY (uploaded_by) REFERENCES users (id),
+  CONSTRAINT fk_photos_posts   FOREIGN KEY (post_id)     REFERENCES posts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_photos_folders FOREIGN KEY (folder_id)   REFERENCES album_folders (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE comments (
@@ -949,164 +1079,262 @@ CREATE TABLE violation_reports (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
--- MODULE advertising – owner: Bắc (FE-09, BF-05, UC133 – UC150)
--- Prices agreed on 23/10/2026: fixed fee 300,000 VND per 30-day cycle for each side of
--- the home page, CPC 2,000 VND per valid click, payment due 7 days after the cycle
--- closes, CPC cap per cycle set by the partner (at least 100,000 VND), at most 5 running
--- banners per side.
+-- MODULE advertising – owner: Bắc (FE-09, BF-05, UC133 – UC154, BR-26 – BR-33)
+-- Prepaid wallet model agreed on 19/11/2026: the partner tops up a wallet by bank
+-- transfer (at least 200,000 VND, confirmed by the Admin) and runs campaigns; each valid
+-- click costs the price in force for the position (2,000 VND home page, 1,500 VND
+-- province pages). Daily budget at least 20,000 VND, optional total budget, 1 – 3
+-- banners per campaign. No withdrawal, no billing cycles.
 -- ---------------------------------------------------------------------
 
 CREATE TABLE partners (
-  id            BIGINT       NOT NULL AUTO_INCREMENT,
-  user_id       BIGINT       NOT NULL COMMENT 'Traveler who registered as a partner (UC133)',
-  business_name VARCHAR(150) NOT NULL,
-  business_type VARCHAR(30)  NOT NULL COMMENT 'e.g. HOTEL, RESTAURANT, TOUR, TRANSPORT, SHOP, OTHER',
-  address       VARCHAR(300) NULL,
-  phone_number  VARCHAR(20)  NOT NULL,
-  contact_email VARCHAR(100) NOT NULL,
-  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'BLOCKED while a statement is OVERDUE: no new banners (BF-05 step 9)',
-  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  id                     BIGINT        NOT NULL AUTO_INCREMENT,
+  user_id                BIGINT        NOT NULL COMMENT 'ID-verified Traveler who registered as a partner (UC133, BR-26)',
+  business_name          VARCHAR(150)  NOT NULL,
+  business_type          VARCHAR(30)   NOT NULL COMMENT 'HOTEL, RESTAURANT, TOUR, TRANSPORT, SHOP, OTHER',
+  tax_code               VARCHAR(14)   NOT NULL COMMENT '10 digits, or 10 digits + "-" + 3 digits for a branch (BR-34, MSG114); unique (MSG115)',
+  licence_path           VARCHAR(300)  NOT NULL COMMENT 'Business licence (JPG / PNG / PDF, at most 5 MB) under private/partner-licences; shown only to the partner and the Admin (BR-34)',
+  verification_status    VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING / APPROVED / REJECTED by the Admin (UC155, UC156); only APPROVED partners top up and create campaigns (BR-34, MSG116)',
+  reviewed_by            BIGINT        NULL COMMENT 'Admin who approved or rejected the documents',
+  reviewed_at            DATETIME      NULL,
+  reject_reason          VARCHAR(500)  NULL,
+  address                VARCHAR(300)  NULL,
+  phone_number           VARCHAR(20)   NOT NULL,
+  contact_email          VARCHAR(100)  NOT NULL,
+  wallet_balance         DECIMAL(12,0) NOT NULL DEFAULT 0 COMMENT 'Always the sum of ad_wallet_transactions.amount of the partner; never negative (BR-27)',
+  status                 VARCHAR(20)   NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE / LOCKED by the Admin (UC152); a LOCKED partner keeps the wallet, its campaigns are SUSPENDED',
+  locked_reason          VARCHAR(500)  NULL,
+  low_balance_alerted_on DATE          NULL COMMENT 'Last day JOB-10 sent MSG110 / MSG111 (at most once a day)',
+  created_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at             DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_partners_user (user_id) COMMENT 'At most one partner profile per user',
+  UNIQUE KEY uk_partners_user (user_id) COMMENT 'At most one partner profile per user (BR-26)',
+  UNIQUE KEY uk_partners_tax_code (tax_code) COMMENT 'One partner profile per tax code (BR-34, MSG115)',
+  KEY idx_partners_verification (verification_status),
   CONSTRAINT fk_partners_users FOREIGN KEY (user_id) REFERENCES users (id),
-  CONSTRAINT chk_partners_type   CHECK (business_type IN ('HOTEL', 'RESTAURANT', 'TOUR', 'TRANSPORT', 'SHOP', 'OTHER')),
-  CONSTRAINT chk_partners_status CHECK (status IN ('ACTIVE', 'BLOCKED'))
+  CONSTRAINT fk_partners_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id),
+  CONSTRAINT chk_partners_type    CHECK (business_type IN ('HOTEL', 'RESTAURANT', 'TOUR', 'TRANSPORT', 'SHOP', 'OTHER')),
+  CONSTRAINT chk_partners_status  CHECK (status IN ('ACTIVE', 'LOCKED')),
+  CONSTRAINT chk_partners_balance CHECK (wallet_balance >= 0),
+  CONSTRAINT chk_partners_locked  CHECK (status <> 'LOCKED' OR locked_reason IS NOT NULL),
+  CONSTRAINT chk_partners_verification CHECK (verification_status IN ('PENDING', 'APPROVED', 'REJECTED')),
+  CONSTRAINT chk_partners_rejected     CHECK (verification_status <> 'REJECTED' OR reject_reason IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ad_prices (
-  id                  BIGINT        NOT NULL AUTO_INCREMENT,
-  placement           VARCHAR(20)   NOT NULL COMMENT 'LEFT or RIGHT side of the home page',
-  fixed_fee_per_cycle DECIMAL(12,0) NOT NULL COMMENT 'Charged in full for every 30-day cycle, no proration',
-  cpc_price           DECIMAL(12,0) NOT NULL COMMENT 'Price per valid click',
-  effective_from      DATE          NOT NULL COMMENT 'Old prices are kept (UC144); a banner keeps the price valid when it was approved',
-  created_by          BIGINT        NULL COMMENT 'Admin who set the price; NULL for the initial prices',
-  created_at          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  UNIQUE KEY uk_ad_prices_placement_from (placement, effective_from),
-  CONSTRAINT fk_ad_prices_users FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT chk_ad_prices_placement CHECK (placement IN ('LEFT', 'RIGHT')),
-  CONSTRAINT chk_ad_prices_amounts   CHECK (fixed_fee_per_cycle >= 0 AND cpc_price >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE ad_banners (
-  id                  BIGINT        NOT NULL AUTO_INCREMENT,
-  partner_id          BIGINT        NOT NULL,
-  placement           VARCHAR(20)   NOT NULL,
-  target_province     VARCHAR(100)  NULL COMMENT 'Province / city chosen by the partner (UC136): shown only on the trip, place and itinerary pages of it; NULL = nationwide. At most 5 RUNNING banners per side in one province / city, nationwide counted apart (UC145)',
-  title               VARCHAR(100)  NOT NULL,
-  image_path          VARCHAR(255)  NOT NULL,
-  target_url          VARCHAR(500)  NOT NULL,
-  cpc_cap_per_cycle   DECIMAL(12,0) NOT NULL COMMENT 'Set by the partner, at least 100,000 VND (UC136); the banner is hidden for the rest of the cycle when reached',
-  fixed_fee           DECIMAL(12,0) NULL COMMENT 'Price snapshot taken at approval (UC145); used by every cycle',
-  cpc_price           DECIMAL(12,0) NULL COMMENT 'Price snapshot taken at approval',
-  status              VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING -> RUNNING (UC145) or REJECTED (UC146); PAUSED / resumed (UC149); CANCELLED (UC139); ENDED for an overdue statement',
-  terms_accepted_at   DATETIME      NOT NULL COMMENT 'Payment terms accepted when submitting (UC136)',
-  reviewed_by         BIGINT        NULL,
-  reviewed_at         DATETIME      NULL,
-  reject_reason       VARCHAR(500)  NULL,
-  approved_at         DATETIME      NULL COMMENT 'The first 30-day cycle starts here',
-  ended_at            DATETIME      NULL COMMENT 'Cancelled or ended',
-  has_pending_change  BOOLEAN       NOT NULL DEFAULT FALSE COMMENT 'An edit of a running banner waits for review; the old content keeps running (UC138)',
-  pending_title       VARCHAR(100)  NULL,
-  pending_image_path  VARCHAR(255)  NULL,
-  pending_target_url  VARCHAR(500)  NULL,
-  created_at          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at          DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_ad_banners_partner_status (partner_id, status),
-  KEY idx_ad_banners_placement_status (placement, status),
-  KEY idx_ad_banners_province_status (target_province, status),
-  CONSTRAINT fk_ad_banners_partners FOREIGN KEY (partner_id)  REFERENCES partners (id),
-  CONSTRAINT fk_ad_banners_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT chk_ad_banners_placement CHECK (placement IN ('LEFT', 'RIGHT')),
-  CONSTRAINT chk_ad_banners_cap       CHECK (cpc_cap_per_cycle >= 100000),
-  CONSTRAINT chk_ad_banners_prices    CHECK ((fixed_fee IS NULL OR fixed_fee >= 0) AND (cpc_price IS NULL OR cpc_price >= 0)),
-  CONSTRAINT chk_ad_banners_status    CHECK (status IN ('PENDING', 'RUNNING', 'REJECTED', 'PAUSED', 'CANCELLED', 'ENDED'))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE ad_statements (
   id             BIGINT        NOT NULL AUTO_INCREMENT,
-  banner_id      BIGINT        NOT NULL,
-  cycle_no       INT           NOT NULL COMMENT '1, 2, 3 … ; each cycle is exactly 30 days, [cycle_start, cycle_end)',
-  cycle_start    DATETIME      NOT NULL,
-  cycle_end      DATETIME      NOT NULL COMMENT 'Earlier when the banner is cancelled or ended during the cycle',
-  fixed_fee      DECIMAL(12,0) NOT NULL,
-  valid_clicks   INT           NOT NULL DEFAULT 0,
-  cpc_amount     DECIMAL(12,0) NOT NULL DEFAULT 0 COMMENT 'valid_clicks x cpc_price, at most the CPC cap',
-  total_amount   DECIMAL(12,0) NOT NULL DEFAULT 0 COMMENT 'fixed_fee + cpc_amount (UC141)',
-  cap_reached_at DATETIME      NULL COMMENT 'The banner is hidden from this moment until the cycle ends',
-  due_at         DATETIME      NULL COMMENT 'Cycle closed + 7 days',
-  status         VARCHAR(20)   NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN = running cycle (UC140); UNPAID when the cycle closes -> PAID (UC147) or OVERDUE',
-  paid_at        DATETIME      NULL,
+  placement      VARCHAR(20)   NOT NULL COMMENT 'HOME = columns of the home page (nationwide campaigns), PROVINCE = trip, place and itinerary pages',
+  cpc_price      DECIMAL(12,0) NOT NULL COMMENT 'Price of one valid click (UC135, UC144)',
+  effective_from DATE          NOT NULL COMMENT 'Old prices are kept; a click costs the price in force on its day (BR-31)',
+  created_by     BIGINT        NULL COMMENT 'Admin who set the price; NULL for the initial prices',
   created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_ad_statements_banner_cycle (banner_id, cycle_no) COMMENT 'One per banner and cycle',
-  KEY idx_ad_statements_status_due (status, due_at),
-  CONSTRAINT fk_ad_statements_ad_banners FOREIGN KEY (banner_id) REFERENCES ad_banners (id),
-  CONSTRAINT chk_ad_statements_cycle   CHECK (cycle_no >= 1 AND cycle_end > cycle_start),
-  CONSTRAINT chk_ad_statements_amounts CHECK (fixed_fee >= 0 AND valid_clicks >= 0 AND cpc_amount >= 0 AND total_amount = fixed_fee + cpc_amount),
-  CONSTRAINT chk_ad_statements_status  CHECK (status IN ('OPEN', 'UNPAID', 'PAID', 'OVERDUE'))
+  UNIQUE KEY uk_ad_prices_placement_from (placement, effective_from),
+  CONSTRAINT fk_ad_prices_users FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ad_prices_placement CHECK (placement IN ('HOME', 'PROVINCE')),
+  CONSTRAINT chk_ad_prices_amount    CHECK (cpc_price > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ad_payments (
+CREATE TABLE ad_campaigns (
+  id               BIGINT        NOT NULL AUTO_INCREMENT,
+  partner_id       BIGINT        NOT NULL,
+  name             VARCHAR(100)  NOT NULL,
+  placement        VARCHAR(20)   NOT NULL COMMENT 'HOME or PROVINCE',
+  target_province  VARCHAR(100)  NULL COMMENT 'Province / city of the place database; NULL = nationwide (always NULL for HOME)',
+  start_date       DATE          NOT NULL,
+  end_date         DATE          NULL COMMENT 'NULL = no end date',
+  daily_budget     DECIMAL(12,0) NOT NULL COMMENT 'At least 20,000 VND (BR-29, MSG108)',
+  total_budget     DECIMAL(12,0) NULL COMMENT 'NULL = no total limit; otherwise not below the daily budget',
+  spent_today      DECIMAL(12,0) NOT NULL DEFAULT 0,
+  spent_date       DATE          NULL COMMENT 'Day spent_today belongs to; another day counts as 0 (reset by JOB-08)',
+  spent_total      DECIMAL(12,0) NOT NULL DEFAULT 0,
+  status           VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING -> ACTIVE (a banner approved, UC145) or REJECTED (UC146); PAUSED (UC139); SUSPENDED (UC149, UC152); ENDED (JOB-09); CANCELLED (UC139)',
+  suspended_reason VARCHAR(500)  NULL,
+  activated_at     DATETIME      NULL COMMENT 'First approval; the 5 slots of a position and province go to the earliest (BR-30)',
+  ended_at         DATETIME      NULL,
+  created_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ad_campaigns_partner_status (partner_id, status),
+  KEY idx_ad_campaigns_placement_status (placement, status, target_province),
+  CONSTRAINT fk_ad_campaigns_partners FOREIGN KEY (partner_id) REFERENCES partners (id),
+  CONSTRAINT chk_ad_campaigns_placement CHECK (placement IN ('HOME', 'PROVINCE')),
+  CONSTRAINT chk_ad_campaigns_home      CHECK (placement <> 'HOME' OR target_province IS NULL),
+  CONSTRAINT chk_ad_campaigns_dates     CHECK (end_date IS NULL OR end_date >= start_date),
+  CONSTRAINT chk_ad_campaigns_budget    CHECK (daily_budget >= 20000 AND (total_budget IS NULL OR total_budget >= daily_budget)),
+  CONSTRAINT chk_ad_campaigns_spent     CHECK (spent_today >= 0 AND spent_total >= 0),
+  CONSTRAINT chk_ad_campaigns_status    CHECK (status IN ('PENDING', 'REJECTED', 'ACTIVE', 'PAUSED', 'SUSPENDED', 'ENDED', 'CANCELLED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ad_banners (
+  id                 BIGINT       NOT NULL AUTO_INCREMENT,
+  campaign_id        BIGINT       NOT NULL COMMENT 'One to three banners per campaign (BR-29)',
+  title              VARCHAR(60)  NOT NULL,
+  image_path         VARCHAR(255) NOT NULL,
+  target_url         VARCHAR(500) NOT NULL,
+  status             VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING -> APPROVED (UC145) or REJECTED (UC146); REMOVED by the partner',
+  reject_reason      VARCHAR(500) NULL,
+  reviewed_by        BIGINT       NULL,
+  reviewed_at        DATETIME     NULL,
+  has_pending_change BOOLEAN      NOT NULL DEFAULT FALSE COMMENT 'An edit of an APPROVED banner waits for review; the old content keeps running (UC138)',
+  pending_title      VARCHAR(60)  NULL,
+  pending_image_path VARCHAR(255) NULL,
+  pending_target_url VARCHAR(500) NULL,
+  last_shown_at      DATETIME     NULL COMMENT 'Rotation: the banner shown least recently goes first (BR-30)',
+  created_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ad_banners_campaign_status (campaign_id, status),
+  CONSTRAINT fk_ad_banners_ad_campaigns FOREIGN KEY (campaign_id) REFERENCES ad_campaigns (id),
+  CONSTRAINT fk_ad_banners_reviewer     FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ad_banners_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'REMOVED')),
+  CONSTRAINT chk_ad_banners_reason CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ad_topups (
   id                 BIGINT        NOT NULL AUTO_INCREMENT,
-  statement_id       BIGINT        NOT NULL COMMENT 'UC142',
-  amount             DECIMAL(12,0) NOT NULL COMMENT 'Must equal the statement total',
-  bank_reference     VARCHAR(50)   NOT NULL COMMENT 'Bank transaction code; unique',
-  transferred_at     DATETIME      NOT NULL,
+  partner_id         BIGINT        NOT NULL,
+  amount             DECIMAL(12,0) NOT NULL COMMENT 'Amount the partner says it transfers; at least 200,000 VND (BR-28, MSG106)',
+  transfer_code      VARCHAR(20)   NOT NULL COMMENT 'Text the transfer must contain, e.g. VM NAP 000123 (UC141)',
+  bank_reference     VARCHAR(50)   NULL COMMENT 'Bank transaction code reported by the partner (UC142)',
+  transferred_at     DATETIME      NULL,
   receipt_image_path VARCHAR(255)  NULL,
-  status             VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'APPROVED (UC147) or REJECTED with a reason (UC148)',
+  reported_at        DATETIME      NULL COMMENT 'NULL = transfer not reported yet; the Admin queue shows only reported top-ups',
+  received_amount    DECIMAL(12,0) NULL COMMENT 'Amount the Admin found on the bank statement; credited to the wallet (BR-28)',
+  approved_reference VARCHAR(50)   NULL COMMENT 'Copy of bank_reference set on approval only, so one bank code serves one approved top-up (MSG107)',
+  status             VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING -> APPROVED (UC147) / REJECTED (UC148); CANCELLED by the partner',
   reject_reason      VARCHAR(500)  NULL,
   reviewed_by        BIGINT        NULL,
   reviewed_at        DATETIME      NULL,
   created_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_ad_payments_bank_reference (bank_reference),
-  KEY idx_ad_payments_statement (statement_id),
-  KEY idx_ad_payments_status (status, created_at),
-  CONSTRAINT fk_ad_payments_ad_statements FOREIGN KEY (statement_id) REFERENCES ad_statements (id),
-  CONSTRAINT fk_ad_payments_reviewer      FOREIGN KEY (reviewed_by)  REFERENCES users (id) ON DELETE SET NULL,
-  CONSTRAINT chk_ad_payments_amount CHECK (amount > 0),
-  CONSTRAINT chk_ad_payments_status CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
-  CONSTRAINT chk_ad_payments_reason CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+  UNIQUE KEY uk_ad_topups_transfer_code (transfer_code),
+  UNIQUE KEY uk_ad_topups_approved_reference (approved_reference),
+  KEY idx_ad_topups_partner (partner_id, created_at),
+  KEY idx_ad_topups_status (status, reported_at),
+  CONSTRAINT fk_ad_topups_partners FOREIGN KEY (partner_id)  REFERENCES partners (id),
+  CONSTRAINT fk_ad_topups_reviewer FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ad_topups_amount   CHECK (amount >= 200000 AND (received_amount IS NULL OR received_amount > 0)),
+  CONSTRAINT chk_ad_topups_status   CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED', 'CANCELLED')),
+  CONSTRAINT chk_ad_topups_approved CHECK (status <> 'APPROVED' OR (received_amount IS NOT NULL AND approved_reference IS NOT NULL)),
+  CONSTRAINT chk_ad_topups_reason   CHECK (status <> 'REJECTED' OR reject_reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ad_impressions (
+  id           BIGINT      NOT NULL AUTO_INCREMENT,
+  banner_id    BIGINT      NOT NULL,
+  campaign_id  BIGINT      NOT NULL,
+  page         VARCHAR(30) NOT NULL COMMENT 'HOME, TRIP, ITINERARY',
+  province     VARCHAR(100) NULL COMMENT 'Province of the page; NULL on the home page',
+  session_hash CHAR(64)    NOT NULL COMMENT 'SHA-256 of the session id; no personal data (BR-31)',
+  created_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ad_impressions_created (created_at) COMMENT 'Rows older than 90 days are deleted (JOB-05)',
+  CONSTRAINT fk_ad_impressions_ad_banners   FOREIGN KEY (banner_id)   REFERENCES ad_banners (id),
+  CONSTRAINT fk_ad_impressions_ad_campaigns FOREIGN KEY (campaign_id) REFERENCES ad_campaigns (id),
+  CONSTRAINT chk_ad_impressions_page CHECK (page IN ('HOME', 'TRIP', 'ITINERARY'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ad_clicks (
-  id             BIGINT      NOT NULL AUTO_INCREMENT,
-  banner_id      BIGINT      NOT NULL,
-  statement_id   BIGINT      NULL COMMENT 'Cycle in which the click happened',
-  session_hash   CHAR(64)    NOT NULL COMMENT 'SHA-256 of the session id; no personal data',
-  clicked_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  is_valid       BOOLEAN     NOT NULL,
-  invalid_reason VARCHAR(20) NULL,
-  created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  id             BIGINT        NOT NULL AUTO_INCREMENT,
+  banner_id      BIGINT        NOT NULL,
+  campaign_id    BIGINT        NOT NULL,
+  impression_id  BIGINT        NULL COMMENT 'NULL when the token was missing, forged or expired (NO_IMPRESSION)',
+  session_hash   CHAR(64)      NOT NULL,
+  ip_hash        CHAR(64)      NOT NULL COMMENT 'SHA-256 of the address; more than 20 clicks per hour = SUSPICIOUS',
+  clicked_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  is_valid       BOOLEAN       NOT NULL,
+  invalid_reason VARCHAR(20)   NULL,
+  charged_amount DECIMAL(12,0) NOT NULL DEFAULT 0 COMMENT 'Price taken from the wallet; 0 for an invalid click (BR-31)',
+  created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY idx_ad_clicks_banner_session (banner_id, session_hash, clicked_at),
-  KEY idx_ad_clicks_statement (statement_id, is_valid),
-  CONSTRAINT fk_ad_clicks_ad_banners    FOREIGN KEY (banner_id)    REFERENCES ad_banners (id),
-  CONSTRAINT fk_ad_clicks_ad_statements FOREIGN KEY (statement_id) REFERENCES ad_statements (id),
-  CONSTRAINT chk_ad_clicks_reason CHECK ((is_valid = TRUE AND invalid_reason IS NULL) OR
-                                         (is_valid = FALSE AND invalid_reason IN ('NO_IMPRESSION', 'DUPLICATE', 'OWN_CLICK', 'CAP_REACHED', 'NOT_RUNNING')))
+  KEY idx_ad_clicks_campaign_session (campaign_id, session_hash, clicked_at),
+  KEY idx_ad_clicks_ip (ip_hash, clicked_at),
+  KEY idx_ad_clicks_clicked (clicked_at),
+  CONSTRAINT fk_ad_clicks_ad_banners   FOREIGN KEY (banner_id)   REFERENCES ad_banners (id),
+  CONSTRAINT fk_ad_clicks_ad_campaigns FOREIGN KEY (campaign_id) REFERENCES ad_campaigns (id),
+  CONSTRAINT chk_ad_clicks_reason CHECK ((is_valid = TRUE AND invalid_reason IS NULL AND charged_amount > 0) OR
+                                         (is_valid = FALSE AND charged_amount = 0 AND invalid_reason IN
+                                          ('NO_IMPRESSION', 'DUPLICATE', 'OWN_CLICK', 'SUSPICIOUS', 'BOT', 'NOT_ELIGIBLE')))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ad_click_disputes (
+  id             BIGINT        NOT NULL AUTO_INCREMENT,
+  partner_id     BIGINT        NOT NULL,
+  campaign_id    BIGINT        NOT NULL,
+  from_date      DATE          NOT NULL COMMENT 'Within the last 7 days (BR-32, MSG112)',
+  to_date        DATE          NOT NULL,
+  content        VARCHAR(1000) NOT NULL,
+  charged_amount DECIMAL(12,0) NOT NULL COMMENT 'Valid-click charges of the campaign in the dates when the dispute was sent; the refund cannot exceed it',
+  status         VARCHAR(20)   NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING -> ACCEPTED (refund) or REJECTED (UC154)',
+  refund_amount  DECIMAL(12,0) NULL,
+  admin_note     VARCHAR(500)  NULL,
+  reviewed_by    BIGINT        NULL,
+  reviewed_at    DATETIME      NULL,
+  created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ad_click_disputes_status (status, created_at),
+  CONSTRAINT fk_ad_click_disputes_partners     FOREIGN KEY (partner_id)  REFERENCES partners (id),
+  CONSTRAINT fk_ad_click_disputes_ad_campaigns FOREIGN KEY (campaign_id) REFERENCES ad_campaigns (id),
+  CONSTRAINT fk_ad_click_disputes_reviewer     FOREIGN KEY (reviewed_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ad_click_disputes_dates  CHECK (to_date >= from_date),
+  CONSTRAINT chk_ad_click_disputes_status CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED')),
+  CONSTRAINT chk_ad_click_disputes_refund CHECK (refund_amount IS NULL OR (refund_amount > 0 AND refund_amount <= charged_amount)),
+  CONSTRAINT chk_ad_click_disputes_result CHECK (status = 'PENDING' OR admin_note IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE ad_wallet_transactions (
+  id            BIGINT        NOT NULL AUTO_INCREMENT,
+  partner_id    BIGINT        NOT NULL,
+  type          VARCHAR(20)   NOT NULL COMMENT 'TOP_UP (UC147), CLICK_CHARGE (BR-31), ADJUSTMENT (UC154, Admin)',
+  amount        DECIMAL(12,0) NOT NULL COMMENT '+ credit, - debit; rows are only added (BR-27)',
+  balance_after DECIMAL(12,0) NOT NULL,
+  topup_id      BIGINT        NULL,
+  click_id      BIGINT        NULL,
+  dispute_id    BIGINT        NULL,
+  note          VARCHAR(500)  NULL COMMENT 'Required for an ADJUSTMENT',
+  created_by    BIGINT        NULL COMMENT 'Admin of a TOP_UP / ADJUSTMENT; NULL for a click charge',
+  created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_ad_wallet_transactions_topup (topup_id) COMMENT 'A top-up is credited once',
+  UNIQUE KEY uk_ad_wallet_transactions_click (click_id) COMMENT 'A click is charged once',
+  KEY idx_ad_wallet_transactions_partner (partner_id, created_at),
+  KEY idx_ad_wallet_transactions_type (type, created_at),
+  CONSTRAINT fk_ad_wallet_transactions_partners  FOREIGN KEY (partner_id) REFERENCES partners (id),
+  CONSTRAINT fk_ad_wallet_transactions_topups    FOREIGN KEY (topup_id)   REFERENCES ad_topups (id),
+  CONSTRAINT fk_ad_wallet_transactions_clicks    FOREIGN KEY (click_id)   REFERENCES ad_clicks (id),
+  CONSTRAINT fk_ad_wallet_transactions_disputes  FOREIGN KEY (dispute_id) REFERENCES ad_click_disputes (id),
+  CONSTRAINT fk_ad_wallet_transactions_creator   FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT chk_ad_wallet_transactions_type    CHECK (type IN ('TOP_UP', 'CLICK_CHARGE', 'ADJUSTMENT')),
+  CONSTRAINT chk_ad_wallet_transactions_sign    CHECK ((type = 'TOP_UP' AND amount > 0 AND topup_id IS NOT NULL) OR
+                                                       (type = 'CLICK_CHARGE' AND amount < 0 AND click_id IS NOT NULL) OR
+                                                       (type = 'ADJUSTMENT' AND amount <> 0 AND note IS NOT NULL)),
+  CONSTRAINT chk_ad_wallet_transactions_balance CHECK (balance_after >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE ad_daily_stats (
-  id           BIGINT   NOT NULL AUTO_INCREMENT,
-  banner_id    BIGINT   NOT NULL,
-  stat_date    DATE     NOT NULL,
-  impressions  INT      NOT NULL DEFAULT 0 COMMENT 'Impressions are only counted per day (UC140, UC150)',
-  clicks       INT      NOT NULL DEFAULT 0,
-  valid_clicks INT      NOT NULL DEFAULT 0,
-  created_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  id           BIGINT        NOT NULL AUTO_INCREMENT,
+  campaign_id  BIGINT        NOT NULL,
+  banner_id    BIGINT        NOT NULL,
+  stat_date    DATE          NOT NULL,
+  impressions  INT           NOT NULL DEFAULT 0 COMMENT 'Counted when the impression is recorded (UC140, UC150)',
+  clicks       INT           NOT NULL DEFAULT 0,
+  valid_clicks INT           NOT NULL DEFAULT 0,
+  spend        DECIMAL(12,0) NOT NULL DEFAULT 0,
+  created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_ad_daily_stats_banner_date (banner_id, stat_date),
-  CONSTRAINT fk_ad_daily_stats_ad_banners FOREIGN KEY (banner_id) REFERENCES ad_banners (id),
-  CONSTRAINT chk_ad_daily_stats_counts CHECK (impressions >= 0 AND clicks >= 0 AND valid_clicks >= 0 AND valid_clicks <= clicks)
+  KEY idx_ad_daily_stats_campaign_date (campaign_id, stat_date),
+  CONSTRAINT fk_ad_daily_stats_ad_campaigns FOREIGN KEY (campaign_id) REFERENCES ad_campaigns (id),
+  CONSTRAINT fk_ad_daily_stats_ad_banners   FOREIGN KEY (banner_id)   REFERENCES ad_banners (id),
+  CONSTRAINT chk_ad_daily_stats_counts CHECK (impressions >= 0 AND clicks >= 0 AND valid_clicks >= 0 AND valid_clicks <= clicks AND spend >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
@@ -1155,8 +1383,9 @@ CREATE TABLE ad_daily_stats (
 --     cannot be invited or found, and signing in again offers to reactivate (status back to
 --     ACTIVE). The owner of a trip that is not COMPLETED must hand it over first (GBR-11).
 --     A LOCKED account can only be unlocked by the Admin (GBR-06).
--- 17. When a trip has budget_items, trips.budget is their total; the expense page shows planned
---     vs actual per category (sum of expenses.amount with the same category) (UC097, UC102).
+-- 17. budget_items are the Trip Owner's plan per category (UC102); their total is shown next to trips.budget
+--     (not copied into it, the budget range per person stays the source) and each category is compared with
+--     the sum of expenses.amount of the same category (UC097).
 -- 18. Feasibility (GBR-01): every change of the itinerary inserts a feasibility_checks row and
 --     copies its time and issues to trips.feasibility_checked_at / feasibility_warnings.
 -- 19. Places (GBR-04): the AI may only use places from the candidate list built from places
@@ -1165,20 +1394,29 @@ CREATE TABLE ad_daily_stats (
 --     google_place_id. Opening hours are refreshed when an itinerary is checked.
 -- 20. The itinerary and expenses of a COMPLETED trip cannot be changed (DR-24); a published
 --     trip shows only its itinerary and companion criteria (DR-13).
--- 21. Banners (BF-05): a partner with status BLOCKED cannot submit banners; the Admin approves a
---     banner only while fewer than 5 RUNNING banners use its placement; approval copies the
---     ad_prices row valid on that date into fixed_fee / cpc_price and opens cycle 1 (OPEN
---     ad_statements row). Each page load shows one random RUNNING banner per side whose
---     current cycle has no cap_reached_at.
--- 22. Valid click: there was an impression of that banner in the same session in the previous
---     30 minutes, no counted click of the same session and banner in the last 30 minutes, the
---     clicker is not the partner or an Admin, the banner is RUNNING and the cap is not reached.
--- 23. Cycle close (job, every hour): the OPEN statement gets its final totals, status UNPAID and
---     due_at = cycle_end + 7 days; if the banner is still RUNNING or PAUSED the next cycle opens.
---     Cancelling (UC139) closes the cycle at once with the full fixed fee. An APPROVED payment
---     makes the statement PAID. After due_at an UNPAID statement becomes OVERDUE: all RUNNING
---     banners of the partner become ENDED (their open cycles are closed) and the partner becomes
---     BLOCKED until every statement is PAID.
+-- 21. Partners and wallet (BR-26, BR-27): only an ID-verified Traveler (users.is_verified)
+--     registers a partner profile; partners.wallet_balance always equals the sum of its
+--     ad_wallet_transactions and is changed only together with a new transaction row, under a
+--     row lock of the partner (SELECT ... FOR UPDATE). Rows are never updated or deleted.
+-- 22. Top-up (BR-28): approving credits received_amount, sets approved_reference (unique) and
+--     adds one TOP_UP transaction; a bank code already approved cannot be approved again (MSG107).
+-- 23. Display (BR-30): a banner is shown when partner and campaign are ACTIVE, the banner is
+--     APPROVED, today is within the dates, the wallet holds one click and spent today / total plus
+--     one click stay within the budgets; per position and province (nationwide apart) only the 5
+--     earliest activated eligible campaigns are shown; least recently shown banner first. Every
+--     shown banner gets an ad_impressions row and a signed token valid 30 minutes.
+-- 24. Click (BR-31): one transaction locks the partner row, checks the rules of BR-31 again,
+--     inserts ad_clicks and, when valid, the CLICK_CHARGE transaction, the wallet debit, the
+--     campaign spending and ad_daily_stats. The visitor is always redirected to target_url.
+-- 25. Partner documents (BR-34): tax_code and licence_path are required at registration and the
+--     profile starts PENDING; the Admin approves (reviewed_by, reviewed_at) or rejects with
+--     reject_reason. Only APPROVED partners create top-ups and campaigns. Changing tax_code or
+--     licence_path, or saving a REJECTED profile, sets PENDING again; ACTIVE campaigns keep running.
+-- 26. AI coins (BR-36, BR-37): a wallet is created with 30 coins the first time it is read;
+--     ai_wallets.balance always equals SUM(ai_coin_transactions.amount) of the user. An AI action
+--     needs enough coins before the model is called and is charged only after it succeeded (a
+--     failed call or the rule-based fallback plan costs nothing). Every credit or debit has a unique
+--     idempotency_key, so a check-in, reward or charge is written at most once.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -1187,14 +1425,14 @@ CREATE TABLE ad_daily_stats (
 
 -- Violation categories shown in the report form (UC025, UC129 – UC132)
 INSERT INTO report_categories (name, description) VALUES
-  ('Spam',                  'Repeated or unwanted advertising content'),
-  ('Scam',                  'Attempts to cheat other users out of money or personal data'),
-  ('Harassment',            'Insults, threats or abusive behaviour towards other users'),
-  ('Inappropriate content', 'Offensive, violent or sexual content'),
-  ('Fake information',      'False or misleading trip or profile information'),
-  ('Other',                 'Any other violation, described by the reporter');
+  ('Quảng cáo rác',          'Đăng lặp lại hoặc quảng cáo không mong muốn'),
+  ('Lừa đảo',                'Tìm cách lấy tiền hoặc thông tin cá nhân của người khác'),
+  ('Quấy rối',               'Xúc phạm, đe dọa hoặc cư xử thô bạo với người khác'),
+  ('Nội dung không phù hợp', 'Nội dung phản cảm, bạo lực hoặc khiêu dâm'),
+  ('Thông tin sai sự thật',  'Thông tin chuyến đi hoặc hồ sơ sai hoặc gây hiểu nhầm'),
+  ('Khác',                   'Vi phạm khác, người báo cáo tự mô tả');
 
 -- Initial advertising prices (UC135, UC144)
-INSERT INTO ad_prices (placement, fixed_fee_per_cycle, cpc_price, effective_from) VALUES
-  ('LEFT',  300000, 2000, '2026-10-01'),
-  ('RIGHT', 300000, 2000, '2026-10-01');
+INSERT INTO ad_prices (placement, cpc_price, effective_from) VALUES
+  ('HOME',     2000, '2026-10-01'),
+  ('PROVINCE', 1500, '2026-10-01');

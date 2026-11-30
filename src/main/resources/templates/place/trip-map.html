@@ -23,7 +23,6 @@
         <p class="pl-sub"><span th:text="${map.title}">Đà Lạt</span> · <span th:text="${map.destination}">Đà Lạt</span></p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <a class="vm-btn vm-btn--outline" th:href="@{/itineraries/{id}/route(id=${map.tripId})}">Xem lộ trình &amp; thời gian di chuyển</a>
         <a class="vm-btn vm-btn--ghost" th:href="@{/places(tripId=${map.tripId},q=${map.destination})}">Tìm địa điểm</a>
       </div>
     </div>
@@ -31,7 +30,7 @@
     <div class="pl-notice" th:if="${map.missingPoints > 0}"
          th:text="${map.missingPoints} + ' hoạt động chưa có tọa độ nên không hiển thị trên bản đồ.'">2 hoạt động chưa có tọa độ.</div>
 
-    <div class="pl-layout">
+    <div class="pl-layout pl-layout--map-first">
       <div>
         <div class="pl-box">
           <strong>Vị trí trực tiếp</strong>
@@ -51,10 +50,17 @@
         <div class="pl-box">
           <strong>Lộ trình</strong>
           <p class="pl-empty" th:if="${#lists.isEmpty(map.stops)}">Lịch trình chưa có địa điểm nào có tọa độ.</p>
-          <div class="pl-people" style="margin-top: 8px;">
-            <div class="pl-person" th:each="s, st : ${map.stops}">
-              <span><b th:text="${st.count} + '.'">1.</b> <span th:text="${s.name}">Hồ Xuân Hương</span></span>
-              <span class="pl-sub" style="margin: 0;"
+          <div class="pl-people" style="margin-top: 8px;" th:unless="${#lists.isEmpty(map.stops)}">
+            <div class="pl-person pl-person--interactive" th:each="s, st : ${map.stops}"
+                 th:id="'map-stop-' + ${st.index}" tabindex="0">
+              <span class="pl-person__main">
+                <span class="pl-stop-badge pl-stop-badge--sm" th:text="${st.count}">1</span>
+                <span class="pl-person__text">
+                  <b class="pl-person__title" th:text="${s.name}">Hồ Xuân Hương</b>
+                  <small class="pl-person__sub" th:if="${s.address != null}" th:text="${s.address}">Đà Lạt</small>
+                </span>
+              </span>
+              <span class="pl-person__meta"
                     th:text="'Ngày ' + ${s.dayNumber} + (${s.startTime != null} ? ' · ' + ${#temporals.format(s.startTime, 'HH:mm')} : '')">Ngày 1 · 08:00</span>
             </div>
           </div>
@@ -75,15 +81,34 @@
   const base = /*[[@{/trips/{id}/group/map(id=${map.tripId})}]]*/ '';
   const csrfHeader = document.querySelector('meta[name=_csrf_header]').content;
   const csrfToken = document.querySelector('meta[name=_csrf]').content;
-  let gmap = null, people = {}, watchId = null, lastSent = 0;
+  let gmap = null, sync = null, people = {}, peopleRows = {}, watchId = null, lastSent = 0;
 
   window.initMap = function () {
     const el = document.getElementById('map');
     if (!el || typeof L === 'undefined') return;
     gmap = window.vmCreateMap(el, 16.05, 108.2, 5);
+    sync = window.vmCreateMapSync(gmap);
     const path = [];
     stops.forEach((s, i) => {
-      window.vmNumberMarker(gmap, s.latitude, s.longitude, String(i + 1), 'Ngày ' + s.dayNumber + ': ' + s.name);
+      const st = window.vmFmtTime(s.startTime);
+      const et = window.vmFmtTime(s.endTime);
+      const timeRange = st && et ? (st + ' – ' + et) : (st || et);
+      const marker = window.vmNumberMarker(gmap, s.latitude, s.longitude, String(i + 1), {
+        title: (i + 1) + '. ' + s.name,
+        statusText: 'Ngày ' + s.dayNumber + (timeRange ? ' · ' + timeRange : ''),
+        statusTone: 'info',
+        subText: s.address || '',
+        actionLabel: 'Chỉ đường ↗',
+        actionHref: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(s.latitude + ',' + s.longitude)
+      });
+      sync.register({
+        id: 'stop-' + i,
+        marker: marker,
+        card: document.getElementById('map-stop-' + i),
+        lat: s.latitude,
+        lng: s.longitude,
+        zoom: 16
+      });
       path.push([s.latitude, s.longitude]);
     });
     if (path.length > 1) {
@@ -161,40 +186,86 @@
       list = await res.json();
     } catch (e) { status('Mất kết nối, đang thử lại…'); return; }
     const box = document.getElementById('people');
+    peopleRows = {};
     if (box) {
       box.innerHTML = '';
       if (list.length === 0) box.textContent = 'Chưa có ai chia sẻ vị trí.';
       list.forEach(p => {
+        const key = 'person-' + p.userId;
         const row = document.createElement('div');
-        row.className = 'pl-person' + (p.stale ? ' is-stale' : '');
-        const name = document.createElement('span');
+        row.className = 'pl-person pl-person--interactive' + (p.stale ? ' is-stale' : '');
+        row.tabIndex = 0;
+
+        const left = document.createElement('span');
+        left.className = 'pl-person__main';
+        const dot = document.createElement('span');
+        const dotBg = p.stale ? '#9ca3af' : (p.me ? '#2563eb' : '#ea580c');
+        dot.style.cssText = 'width:9px;height:9px;border-radius:50%;flex-shrink:0;background:' + dotBg + ';';
+        const name = document.createElement('b');
+        name.className = 'pl-person__title';
         name.textContent = p.name + (p.me ? ' (bạn)' : '');
+        left.append(dot, name);
+
         const when = document.createElement('span');
+        when.className = 'pl-person__meta';
         const t = new Date(p.updatedAt);
         when.textContent = (p.stale ? 'Vị trí cũ · ' : '') + t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        row.append(name, when);
+        row.append(left, when);
+
+        row.addEventListener('pointerenter', () => { if (sync) sync.setHover(key, true); });
+        row.addEventListener('pointerleave', () => { if (sync) sync.setHover(key, false); });
+        row.addEventListener('click', () => { if (sync) sync.select(key, { source: 'list' }); });
+        row.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (sync) sync.select(key, { source: 'list' }); }
+        });
+
         box.append(row);
+        peopleRows[p.userId] = row;
       });
     }
     if (!gmap) return;
     const seen = new Set();
     list.forEach(p => {
       seen.add(p.userId);
-      const color = p.stale ? '#9aa0a6' : (p.me ? '#15803d' : '#ea580c');
+      const key = 'person-' + p.userId;
+      const tStr = new Date(p.updatedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      const dotOpts = {
+        me: !!p.me,
+        stale: !!p.stale,
+        title: p.name + (p.me ? ' (bạn)' : ''),
+        statusText: (p.stale ? 'Vị trí cũ · ' : 'Đang trực tuyến · ') + tStr,
+        statusTone: p.stale ? 'off' : 'ok',
+        actionLabel: 'Chỉ đường tới đây ↗',
+        actionHref: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.latitude + ',' + p.longitude)
+      };
       if (people[p.userId]) {
-        people[p.userId].setLatLng([p.latitude, p.longitude]);
-        people[p.userId].setStyle({ fillColor: color });
+        window.vmUpdateLiveDot(people[p.userId].marker, p.latitude, p.longitude, dotOpts);
+        people[p.userId].entry.lat = p.latitude;
+        people[p.userId].entry.lng = p.longitude;
+        people[p.userId].entry.card = peopleRows[p.userId] || null;
       } else {
-        people[p.userId] = L.circleMarker([p.latitude, p.longitude], {
-          radius: 8,
-          fillColor: color,
-          fillOpacity: 1,
-          color: '#fff',
-          weight: 2
-        }).addTo(gmap).bindPopup(p.name);
+        const marker = window.vmLiveDotMarker(gmap, p.latitude, p.longitude, dotOpts);
+        const entry = {
+          id: key,
+          marker: marker,
+          card: null,
+          lat: p.latitude,
+          lng: p.longitude,
+          zoom: 16,
+          baseZ: p.me ? 900 : 800
+        };
+        if (sync) sync.register(entry);
+        entry.card = peopleRows[p.userId] || null;
+        people[p.userId] = { marker: marker, entry: entry };
       }
     });
-    Object.keys(people).forEach(id => { if (!seen.has(+id)) { gmap.removeLayer(people[id]); delete people[id]; } });
+    Object.keys(people).forEach(id => {
+      if (!seen.has(+id)) {
+        gmap.removeLayer(people[id].marker);
+        if (sync) sync.remove('person-' + id);
+        delete people[id];
+      }
+    });
   }
 
   if (liveAllowed) {

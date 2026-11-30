@@ -1,0 +1,73 @@
+{
+ "scenario_id": 168,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 13.1,
+ "itinerary": {
+  "title": "Hà Nội Thong Thả: Bảo Tàng và Kiến Trúc Cổ",
+  "summary": "Một ngày khám phá Hà Nội dành cho gia đình có người lớn tuổi, tập trung vào các bảo tàng, di tích lịch sử và những không gian yên tĩnh, phù hợp với việc di chuyển thong thả và yêu thích chụp ảnh. Lịch trình ưu tiên các địa điểm cùng khu vực để tiết kiệm thời gian di chuyển.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Văn hóa và Lịch sử Quận Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, chụp ảnh các hiện vật nghệ thuật. Giá vé 3 người x 50,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1630",
+      "place_name": "Nhà hàng Salmonoid",
+      "estimated_cost": 1500000,
+      "reason": "Bữa trưa trong không gian biệt thự cổ, phù hợp với người lớn tuổi. Ước tính chi phí cho 3 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 90000,
+      "reason": "Tham quan, tìm hiểu về cuộc đời và sự nghiệp của Chủ tịch Hồ Chí Minh. Giá vé 3 người x 30,000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:35",
+      "place_id": "VNT-DEST-54",
+      "place_name": "Chùa Một Cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo, chụp ảnh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-176",
+      "place_name": "Nhà hàng GimBab Hàn Quốc",
+      "estimated_cost": 900000,
+      "reason": "Bữa tối với các món ăn nhẹ nhàng, phù hợp với khẩu vị đa dạng. Ước tính chi phí cho 3 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2640000,
+  "notes": [
+   "Lịch trình này tập trung vào Quận Ba Đình để giảm thiểu thời gian di chuyển, phù hợp với người lớn tuổi. Các địa điểm đều có giá trị lịch sử, văn hóa và nghệ thuật, thích hợp cho việc tham quan và chụp ảnh. Tổng chi phí ước tính dưới ngân sách 4,500,000 VND. Nên kiểm tra giờ mở cửa cụ thể của các bảo tàng trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": null
+ }
+}

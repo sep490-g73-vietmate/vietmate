@@ -1,0 +1,124 @@
+{
+ "scenario_id": 62,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.8,
+ "itinerary": {
+  "title": "Lịch trình 2 ngày khám phá Phú Thọ cho gia đình",
+  "summary": "Lịch trình 2 ngày tại Phú Thọ tập trung vào các điểm đến tâm linh, thiên nhiên và trải nghiệm văn hóa địa phương, phù hợp cho gia đình có trẻ nhỏ. Di chuyển hợp lý giữa các khu vực để tối ưu thời gian.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá tâm linh và núi rừng Mai Châu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-706",
+      "place_name": "Hang Chiều",
+      "estimated_cost": 0,
+      "reason": "Khám phá hang động tự nhiên, phù hợp với sở thích leo núi, trekking. Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2345",
+      "place_name": "Quán 3 chị em",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức ẩm thực địa phương, gần khu vực Hang Chiều. Mức giá trung bình cho gia đình 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-319",
+      "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
+      "estimated_cost": 0,
+      "reason": "Tiếp tục khám phá hang động và di tích lịch sử. Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan, ngắm cảnh thung lũng Mai Châu, tìm hiểu văn hóa địa phương. Miễn phí (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2371",
+      "place_name": "Lẩu nướng Hải Cẩm",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức lẩu nướng đặc sản tại Mai Châu. Mức giá trung bình cho gia đình 4 người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tâm linh và phong cảnh Cao Phong - Tân Lạc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-704",
+      "place_name": "Đền Bồng Lai",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền thờ linh thiêng, phù hợp với sở thích tâm linh. Miễn phí (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2349",
+      "place_name": "Nhà hàng Thuấn Mơ",
+      "estimated_cost": 400000,
+      "reason": "Thưởng thức ẩm thực núi rừng đặc trưng. Mức giá trung bình cho gia đình 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-336",
+      "place_name": "Động Thác Bờ",
+      "estimated_cost": 0,
+      "reason": "Khám phá động Thác Bờ với khung cảnh đẹp, gần đền Chúa Thác Bờ. Miễn phí (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-675",
+      "place_name": "Đèo Đá Trắng",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đèo Đá Trắng, điểm check-in nổi tiếng. Miễn phí (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2352",
+      "place_name": "Cá nướng đồ",
+      "estimated_cost": 350000,
+      "reason": "Thưởng thức đặc sản cá nướng tại khu vực Tân Lạc. Mức giá trung bình cho gia đình 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1600000,
+  "notes": [
+   "Lịch trình được thiết kế để tối ưu việc di chuyển giữa các khu vực (Mai Châu và Cao Phong/Tân Lạc) mỗi ngày. Các địa điểm được chọn phù hợp với sở thích tâm linh, leo núi và khám phá thiên nhiên. Chi phí ước tính chưa bao gồm chi phí di chuyển giữa các địa điểm và các chi phí phát sinh khác. Nên kiểm tra giờ mở cửa và giá vé thực tế trước khi đi."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

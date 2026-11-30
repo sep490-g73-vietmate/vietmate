@@ -63,6 +63,7 @@
 <div th:fragment="card(c, back)" class="tc">
   <a class="tc__cover vm-cover" th:href="@{/discover/{id}(id=${c.id})}" style="text-decoration: none;"
      th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(c.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${c.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
     <div class="tc__top">
       <span class="tc__chip" th:if="${c.match != null and c.match.percent != null}"
             th:classappend="${c.match.percent >= 70} ? 'is-ok' : (${c.match.percent >= 40} ? 'is-mid' : 'is-low')"
@@ -91,7 +92,7 @@
     <div class="tc__foot">
       <div class="tc__owner">
         <span class="tc__ava" th:text="${c.ownerName != null and !#strings.isEmpty(c.ownerName)} ? ${#strings.toUpperCase(#strings.substring(c.ownerName, 0, 1))} : '?'">A</span>
-        <span th:title="'Trưởng nhóm: ' + ${c.ownerName}"><span th:text="${c.ownerName}">An</span><span th:if="${c.ownerVerified}" title="Đã xác minh" style="color: #16a34a;"> ✔</span></span>
+        <span th:title="'Chủ chuyến: ' + ${c.ownerName}"><span th:text="${c.ownerName}">An</span><span th:if="${c.ownerVerified}" title="Đã xác minh" style="color: #16a34a;"> ✔</span></span>
       </div>
       <div class="tc__actions">
         <form sec:authorize="isAuthenticated()" th:action="@{/discover/{id}/favorite(id=${c.id})}" method="post">

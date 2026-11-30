@@ -1,0 +1,119 @@
+{
+ "scenario_id": 283,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.6,
+ "itinerary": {
+  "title": "Huế Thong Thả Cho Gia Đình",
+  "summary": "Hành trình 3 ngày khám phá Huế với bảo tàng, biển và ẩm thực cho gia đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Cố đô Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-84",
+      "place_name": "Kinh thành Huế",
+      "estimated_cost": 600000,
+      "reason": "Tìm hiểu lịch sử và kiến trúc triều Nguyễn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-243",
+      "place_name": "Bảo tàng Mỹ thuật Cung đình Huế",
+      "estimated_cost": 150000,
+      "reason": "Ngắm nhìn nghệ thuật cung đình xưa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Tản bộ ngắm sông Hương về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Biển xanh và di sản",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-93",
+      "place_name": "Bãi biển Lăng Cô",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí biển trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-438",
+      "place_name": "Ðàn Nam Giao",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc tâm linh cổ kính."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-502",
+      "place_name": "Nhà thờ dòng chúa Cứu Thế",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc tôn giáo."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và làng quê",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-507",
+      "place_name": "Vườn quốc gia Bạch Mã",
+      "estimated_cost": 180000,
+      "reason": "Ngắm nhìn thiên nhiên hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-269",
+      "place_name": "Làng cổ Phước Tích",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian làng cổ yên bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-496",
+      "place_name": "Phá Tam Giang",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn trên phá."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 930000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

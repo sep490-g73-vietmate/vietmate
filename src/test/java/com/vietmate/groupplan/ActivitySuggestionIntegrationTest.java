@@ -47,15 +47,15 @@ class ActivitySuggestionIntegrationTest {
     @Test
     @DisplayName("IT-12 (UC070 -> GBR-02 -> UC112): Thành viên đề xuất hoạt động -> Chặn non-owner duyệt -> Chủ chuyến duyệt thêm vào lịch trình thật")
     void shouldSuggestApproveAndCreateRealItineraryActivityEndToEnd() throws Exception {
-        Long tripId = 3L; // Seed Trip 3: UPCOMING, owner = an.nguyen@gmail.com, active member = hai.dang@gmail.com
-        Long ownerUserId = currentUserService.requireUserId("an.nguyen@gmail.com");
+        Long tripId = 3L; // Seed Trip 3: UPCOMING, owner = vietmate.contact+an@gmail.com, active member = vietmate.contact+hai@gmail.com
+        Long ownerUserId = currentUserService.requireUserId("vietmate.contact+an@gmail.com");
         ItineraryView beforeItinerary = itineraryService.view(tripId, ownerUserId);
         Long targetDayId = beforeItinerary.days().get(0).id();
         int beforeDay1Count = beforeItinerary.days().get(0).activities().size();
 
         // 1. Active member submits a new suggestion (UC070)
         mockMvc.perform(post("/trips/{tripId}/group/suggestions", tripId)
-                        .with(user("hai.dang@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+hai@gmail.com").roles("TRAVELER"))
                         .with(csrf())
                         .param("activityName", "Check-in Cột cờ Lũng Cú sáng sớm")
                         .param("description", "Leo 839 bậc thang ngắm toàn cảnh cực Bắc"))
@@ -72,14 +72,14 @@ class ActivitySuggestionIntegrationTest {
 
         // 2. Regular member attempting to approve receives 403 Forbidden (GBR-02, DR-31)
         mockMvc.perform(post("/trips/{tripId}/group/suggestions/{sid}/approve", tripId, created.getId())
-                        .with(user("hai.dang@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+hai@gmail.com").roles("TRAVELER"))
                         .with(csrf())
                         .param("dayId", targetDayId.toString()))
                 .andExpect(status().isForbidden());
 
         // 3. Trip Owner approves and places into Day 1 (UC112, DR-31)
         mockMvc.perform(post("/trips/{tripId}/group/suggestions/{sid}/approve", tripId, created.getId())
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf())
                         .param("dayId", targetDayId.toString())
                         .param("estimatedCost", "50000"))
@@ -105,7 +105,7 @@ class ActivitySuggestionIntegrationTest {
 
         // 1. Active member creates suggestion
         mockMvc.perform(post("/trips/{tripId}/group/suggestions", tripId)
-                        .with(user("chi.le@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+chi@gmail.com").roles("TRAVELER"))
                         .with(csrf())
                         .param("activityName", "Cắm trại qua đêm trên đỉnh đèo")
                         .param("description", "Nhiệt độ ban đêm xuống dưới 10 độ"))
@@ -118,7 +118,7 @@ class ActivitySuggestionIntegrationTest {
 
         // 2. Trip Owner rejects suggestion (UC113)
         mockMvc.perform(post("/trips/{tripId}/group/suggestions/{sid}/reject", tripId, created.getId())
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/trips/3/group/suggestions"))
@@ -131,7 +131,7 @@ class ActivitySuggestionIntegrationTest {
 
         // 3. Attempting to approve an already REJECTED suggestion flashes errorMessage and keeps REJECTED (DR-31)
         mockMvc.perform(post("/trips/{tripId}/group/suggestions/{sid}/approve", tripId, created.getId())
-                        .with(user("an.nguyen@gmail.com").roles("TRAVELER"))
+                        .with(user("vietmate.contact+an@gmail.com").roles("TRAVELER"))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(flash().attributeExists("errorMessage"));
@@ -141,10 +141,10 @@ class ActivitySuggestionIntegrationTest {
 
         // 4. Outsider/LEFT member cannot view SCR-27 (DR-30, GBR-07)
         mockMvc.perform(get("/trips/{tripId}/group/suggestions", tripId)
-                        .with(user("dung.pham@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+dung@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/trips/{tripId}/group/suggestions", 4L)
-                        .with(user("chi.le@gmail.com").roles("TRAVELER")))
+                        .with(user("vietmate.contact+chi@gmail.com").roles("TRAVELER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Chưa có đề xuất hoạt động nào")));
     }

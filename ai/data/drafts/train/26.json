@@ -1,0 +1,71 @@
+{
+ "scenario_id": 26,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "1 ngày khám phá tâm linh và biển đảo Ninh Hải",
+  "summary": "Hành trình 1 ngày dành cho cặp đôi khám phá tháp Chăm, chùa chiền trên núi và ngắm vịnh Vĩnh Hy thơ mộng.",
+  "total_days": 1,
+  "total_estimated_cost": 800000,
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tâm linh và biển đảo Ninh Hải",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-640",
+      "place_name": "Vịnh Vĩnh Hy",
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "estimated_cost": 100000,
+      "reason": "Ngắm cảnh một trong những vịnh biển đẹp nhất Việt Nam."
+     },
+     {
+      "place_id": "VNT-REST-237",
+      "place_name": "Quán Quý Cang",
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa trưa với các món đặc sản hải sản địa phương."
+     },
+     {
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng cụm tháp Chăm cổ kính Hòa Lai với kiến trúc độc đáo."
+     },
+     {
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "session": "AFTERNOON",
+      "start_time": "14:35",
+      "end_time": "15:50",
+      "estimated_cost": 0,
+      "reason": "Viếng chùa Trùng Sơn Cổ Tự tọa lạc trên núi Đá Chồng ngắm toàn cảnh."
+     },
+     {
+      "place_id": "VNT-REST-485",
+      "place_name": "Ninh Chu Bay Beach Club & Bar",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "estimated_cost": 400000,
+      "reason": "Bữa tối hải sản lãng mạn bên bờ biển thư thái."
+     }
+    ]
+   }
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

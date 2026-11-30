@@ -1,0 +1,148 @@
+{
+ "scenario_id": 61,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 8.3,
+ "itinerary": {
+  "title": "Hành trình khám phá ẩm thực và văn hóa Thanh Hóa",
+  "summary": "Lịch trình 3 ngày khám phá Thanh Hóa (Thành phố Sầm Sơn, Sầm Sơn) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Hòn Trống Mái – Bãi biển Sầm Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-86",
+      "place_name": "Hòn Trống Mái",
+      "estimated_cost": 0,
+      "reason": "Tham quan danh thắng Hòn Trống Mái, tìm hiểu truyền thuyết."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-801",
+      "place_name": "Nhà hàng Quy Sơn",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức ẩm thực địa phương và các món ăn đặc sản biển (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-22",
+      "place_name": "Bãi biển Sầm Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan, ngắm cảnh biển Sầm Sơn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-780",
+      "place_name": "Diệp Anh Restaurant",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Sầm Sơn, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan ĐỀN ĐỘC CƯỚC – ĐỀN THỜ HOÀNG MINH TỰ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1245",
+      "place_name": "ĐỀN ĐỘC CƯỚC",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-950",
+      "place_name": "Nhà Hàng Hải Sản Tý Tâm",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức hải sản và các món ăn đặc trưng của biển Sầm Sơn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1248",
+      "place_name": "ĐỀN THỜ HOÀNG MINH TỰ",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-803",
+      "place_name": "Nhà hàng Tuấn Năm",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Sầm Sơn, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan ĐỀN BÀ TRIỀU – KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1247",
+      "place_name": "ĐỀN BÀ TRIỀU",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2675",
+      "place_name": "Nhà hàng Dũng Quých",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức hải sản tươi ngon tại nhà hàng nổi tiếng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1253",
+      "place_name": "KHU LƯU NIỆM - NƠI THÀNH LẬP CHI BỘ ĐẢNG ĐẦU TIÊN CỦA SẦM SƠN",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử Đảng bộ Sầm Sơn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2598",
+      "place_name": "Nhà hàng Mái Lá Làng Chài",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Sầm Sơn, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

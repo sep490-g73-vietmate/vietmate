@@ -1,0 +1,127 @@
+{
+ "scenario_id": 575,
+ "model": "ground-truth/MIA.vn",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 16,
+ "source_url": "https://mia.vn/cam-nang-du-lich/chinh-phuc-lich-trinh-cat-ba-vinh-lan-ha-2n1d-trong-vong-mot-not-nhac-4798",
+ "itinerary": {
+  "title": "Hành trình khám phá Quận Lê Chân – Hải Phòng 2 ngày",
+  "summary": "Lịch trình 2 ngày khám phá Hải Phòng (Quận Lê Chân, Quận Hồng Bàng, Quận Đồ Sơn) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Đền Nghè – Quán Hoa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-305",
+      "place_name": "Đền Nghè",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Nghè, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-611",
+      "place_name": "Chùa Phổ Chiếu",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Phổ Chiếu, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2496",
+      "place_name": "Nhà hàng Mâm Son",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hồng Bàng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-637",
+      "place_name": "Quán Hoa",
+      "estimated_cost": 200000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Quán Hoa, phù hợp với hành trình của nhóm bạn (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2328",
+      "place_name": "Bánh mì cay ăn đêm Ms. Huyền",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hồng Bàng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Bến nghiêng - Bến tàu không số – Chùa Đỏ (Linh Độ Tự)",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-609",
+      "place_name": "Bến nghiêng - Bến tàu không số",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Bến nghiêng - Bến tàu không số, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:15",
+      "place_id": "VNT-DEST-38",
+      "place_name": "Thành phố Hải Phòng",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Thành phố Hải Phòng (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-2494",
+      "place_name": "Nhà hàng Number 9",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ngô Quyền, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-610",
+      "place_name": "Chùa Đỏ (Linh Độ Tự)",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Đỏ (Linh Độ Tự), điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2340",
+      "place_name": "Bánh bèo Hải Phòng",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ngô Quyền, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6000000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (MIA.vn): https://mia.vn/cam-nang-du-lich/chinh-phuc-lich-trinh-cat-ba-vinh-lan-ha-2n1d-trong-vong-mot-not-nhac-4798"
+ }
+}

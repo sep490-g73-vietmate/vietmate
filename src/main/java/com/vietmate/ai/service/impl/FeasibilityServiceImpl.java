@@ -62,7 +62,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             "nhà hàng|quán ăn|ẩm thực|ăn sáng|ăn trưa|ăn tối|bữa sáng|bữa trưa|bữa tối|bún|phở|cơm|lẩu|nướng|bánh mì|hải sản|đặc sản|quán nhậu",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern REST_KEYWORDS = Pattern.compile(
-            "nghỉ ngơi|khách sạn|homestay|resort|check-in khách sạn|nhận phòng|trả phòng",
+            "nghỉ ngơi|nghỉ đêm|nhà nghỉ|khách sạn|homestay|resort|lưu trú|check-in khách sạn|nhận phòng|trả phòng|khởi hành ngày mới",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -147,9 +147,10 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             for (Activity act : activities) {
                 Place cached = resolveCachedPlace(act);
                 boolean custom = act.getActivityType() == ActivityType.CUSTOM && !StringUtils.hasText(act.getPlaceId());
-                ResolvedPlace place = resolvePlace(act, cached, trip.getDestination(), custom);
+                ResolvedPlace place = resolvePlace(act, cached, day.destinationOr(trip.getDestination()), custom);
                 LatLng loc = place.location();
-                if (loc != null && (act.getLatitude() == null || act.getLongitude() == null)) {
+                if (loc != null && (act.getLatitude() == null || act.getLongitude() == null)
+                        && !com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
                     act.setLatitude(BigDecimal.valueOf(loc.latitude()).setScale(7, RoundingMode.HALF_UP));
                     act.setLongitude(BigDecimal.valueOf(loc.longitude()).setScale(7, RoundingMode.HALF_UP));
                 }
@@ -169,7 +170,9 @@ public class FeasibilityServiceImpl implements FeasibilityService {
             }
             days.add(new FeasibilityRules.Day(dayNum, date, stops));
         }
-        return FeasibilityRules.evaluate(new FeasibilityRules.Plan(trip.getBudget(), trip.getTravelStyle(), days));
+        java.util.Set<String> specialCodes = new java.util.LinkedHashSet<>(
+                com.vietmate.ai.service.SpecialRequestCatalog.splitCodes(trip.getAiOptions()));
+        return FeasibilityRules.evaluate(new FeasibilityRules.Plan(trip.getBudget(), trip.getTravelStyle(), days, specialCodes));
     }
 
     @Override
@@ -225,7 +228,7 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                         : null);
 
         LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
-        if (actLoc != null && destCenter != null && actLoc.haversineKm(destCenter) > 70.0) {
+        if (actLoc != null && destCenter != null && actLoc.haversineKm(destCenter) > 110.0) {
             // Out-of-province coordinates (e.g. matched Hanoi when destination is Nha Trang)
             actLoc = null;
             act.setLatitude(null);
@@ -239,6 +242,11 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         if (isCustom) {
             // A custom place keeps only the coordinates the user pinned (CUSTOM_PLACE warning)
             return new ResolvedPlace(actLoc, false, List.of(), null, true);
+        }
+
+        if (com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
+            // Unselected meal/lodging slot uses estimated area coordinates until the user selects a specific venue
+            return new ResolvedPlace(actLoc, false, List.of(), "06:00-23:59", true);
         }
 
         // Fast path: the place is cached with coordinates, no HTTP call
@@ -310,9 +318,17 @@ public class FeasibilityServiceImpl implements FeasibilityService {
     }
 
     static boolean isMealActivity(Activity a, Place cachedPlace) {
+        if (a != null && (a.getActivityType() == ActivityType.MEAL
+                || (a.getPlaceId() != null && a.getPlaceId().startsWith("PENDING_MEAL_")))) {
+            return true;
+        }
         if (cachedPlace != null && ("RESTAURANT".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "FOOD".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
+        }
+        // a whole-day place (Tràng An, Bà Nà…) says "ăn trưa ngay trong khu" in its note but is not a meal
+        if (a != null && com.vietmate.ai.service.SightTiming.isFullDay(null, a.getPlaceName())) {
+            return false;
         }
         String text = ((a.getPlaceName() == null ? "" : a.getPlaceName()) + " "
                 + (a.getDetails() == null ? "" : a.getDetails()) + " "
@@ -320,13 +336,24 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         return MEAL_KEYWORDS.matcher(text).find();
     }
 
-    static boolean isRestActivity(Activity a, Place cachedPlace) {
+    public static boolean isRestActivity(Activity a, Place cachedPlace) {
+        if (a == null) {
+            return false;
+        }
+        if (a.getActivityType() == ActivityType.STAY) {
+            return true;
+        }
         if (cachedPlace != null && ("HOTEL".equalsIgnoreCase(cachedPlace.getPlaceType())
                 || "LODGING".equalsIgnoreCase(cachedPlace.getPlaceType()))) {
             return true;
         }
+        if (StringUtils.hasText(a.getPlaceId())
+                && (a.getPlaceId().startsWith("stay_") || "PENDING_LODGING".equals(a.getPlaceId()))) {
+            return true;
+        }
         String text = ((a.getPlaceName() == null ? "" : a.getPlaceName()) + " "
-                + (a.getDetails() == null ? "" : a.getDetails()));
+                + (a.getDetails() == null ? "" : a.getDetails()) + " "
+                + (a.getReason() == null ? "" : a.getReason()));
         return REST_KEYWORDS.matcher(text).find();
     }
 
@@ -349,7 +376,8 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                 check.getCreatedAt() != null ? check.getCreatedAt() : LocalDateTime.now(),
                 FeasibilityRules.summary(errCount, warnCount, mapsFailedTwice),
                 issues,
-                suggestions
+                suggestions,
+                check.getTriggerType()
         );
     }
 

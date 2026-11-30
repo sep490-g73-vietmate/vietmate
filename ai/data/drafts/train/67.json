@@ -1,0 +1,106 @@
+{
+ "scenario_id": 67,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 8.2,
+ "itinerary": {
+  "title": "Lịch trình du lịch Quảng Ninh 2 ngày cho gia đình",
+  "summary": "Lịch trình 2 ngày khám phá Quảng Ninh với các hoạt động thiên nhiên, leo núi và trekking, phù hợp cho bố mẹ lớn tuổi. Tập trung vào khu vực Uông Bí và Hạ Long.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá thiên nhiên Uông Bí",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1110",
+      "place_name": "Thác Lựng Xanh",
+      "estimated_cost": 0,
+      "reason": "Khám phá thác nước và thiên nhiên hoang sơ, phù hợp sở thích trekking. Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-634",
+      "place_name": "Nhà hàng Góc Việt Quán",
+      "estimated_cost": 750000,
+      "reason": "Bữa trưa tại nhà hàng địa phương, thưởng thức ẩm thực Uông Bí. Ước tính 250.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-AREA-20",
+      "place_name": "Khu du lịch Hồ Yên Trung",
+      "estimated_cost": 0,
+      "reason": "Tham quan, đi dạo và tận hưởng không khí trong lành tại Hồ Yên Trung. Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-640",
+      "place_name": "Nhà hàng Thu Hà",
+      "estimated_cost": 750000,
+      "reason": "Bữa tối tại nhà hàng với không gian rộng rãi, thoải mái. Ước tính 250.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và danh thắng Hạ Long",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-1127",
+      "place_name": "Quần thể danh lam thắng cảnh Núi Mằn",
+      "estimated_cost": 0,
+      "reason": "Tham quan và khám phá danh lam thắng cảnh Núi Mằn, phù hợp với sở thích leo núi, trekking nhẹ. Miễn phí vé vào cửa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-596",
+      "place_name": "Nhà hàng Hoàng Quân",
+      "estimated_cost": 900000,
+      "reason": "Bữa trưa với các món ăn đa dạng từ đồng quê đến hải sản. Ước tính 300.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1125",
+      "place_name": "Thiên đường hoa Quảng La",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và chụp ảnh tại vườn hoa sinh thái. Ước tính 50.000 VND/người vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-649",
+      "place_name": "Thang Long Star Restaurant",
+      "estimated_cost": 1200000,
+      "reason": "Bữa tối hải sản tươi sống nổi tiếng tại Hạ Long. Ước tính 400.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3750000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tham quan thiên nhiên và hoạt động nhẹ nhàng phù hợp cho người lớn tuổi. Các bữa ăn được sắp xếp tại các nhà hàng địa phương có đánh giá tốt. Chi phí ước tính có thể thay đổi tùy thuộc vào lựa chọn món ăn và thời điểm."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

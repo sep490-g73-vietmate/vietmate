@@ -32,8 +32,20 @@ public class PlaceApiController {
                                                      @RequestParam double toLat, @RequestParam double toLng,
                                                      @RequestParam(defaultValue = "DRIVE") TravelMode mode) {
         Map<String, Object> body = new LinkedHashMap<>();
+        LatLng from = new LatLng(fromLat, fromLng);
+        LatLng to = new LatLng(toLat, toLng);
+        if (from.equals(to) || from.haversineKm(to) < 0.05) {
+            body.put("ok", true);
+            body.put("distanceMeters", 0);
+            body.put("durationMinutes", 5);
+            body.put("distanceText", "Cùng khu vực");
+            body.put("durationText", "~5 phút đi bộ");
+            body.put("referenceOnly", true);
+            body.put("mode", mode.name());
+            return ResponseEntity.ok(body);
+        }
         try {
-            Optional<RouteInfo> route = placeService.route(new LatLng(fromLat, fromLng), new LatLng(toLat, toLng), mode);
+            Optional<RouteInfo> route = placeService.route(from, to, mode);
             if (route.isEmpty()) {
                 body.put("ok", false);
                 body.put("message", "Không tìm thấy đường đi phù hợp với phương tiện này.");
@@ -43,8 +55,9 @@ public class PlaceApiController {
             body.put("ok", true);
             body.put("distanceMeters", r.distanceMeters());
             body.put("durationMinutes", r.durationMinutes());
-            body.put("distanceText", r.distanceText());
-            body.put("durationText", r.durationText());
+            body.put("distanceText", "~" + r.distanceText());
+            body.put("durationText", "~" + r.durationText());
+            body.put("referenceOnly", true);
             body.put("polyline", r.encodedPolyline());
             body.put("mode", r.mode().name());
             return ResponseEntity.ok(body);

@@ -1,0 +1,148 @@
+{
+ "scenario_id": 55,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.8,
+ "itinerary": {
+  "title": "Hành trình khám phá Cao Bằng 3 ngày 2 đêm",
+  "summary": "Lịch trình 3 ngày khám phá Cao Bằng (Thành phố Cao Bằng, Huyện Hoà An) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Chùa Đà Quận – Đền Kỳ Sầm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-866",
+      "place_name": "Chùa Đà Quận",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ, tìm hiểu lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2094",
+      "place_name": "NHÀ HÀNG VUA VỊT TRỜI",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức đặc sản vịt trời tại nhà hàng (ước tính cho 3 người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền thờ danh nhân lịch sử, tìm hiểu văn hóa địa phương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2091",
+      "place_name": "Xu Coffee Cao Bằng",
+      "estimated_cost": 750000,
+      "reason": "Ăn tối và thưởng thức đồ uống tại quán với thực đơn đa dạng (ước tính cho 3 người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Chùa Đống Lân – Di tích Hoàng Đình Giong",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-887",
+      "place_name": "Chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ có lịch sử lâu đời."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2086",
+      "place_name": "FUNNY BBQ",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-871",
+      "place_name": "Di tích Hoàng Đình Giong",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, tìm hiểu về cuộc đời và sự nghiệp của đồng chí Hoàng Đình Giong."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2090",
+      "place_name": "Ngọc Thạch Quán Cao Bằng",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức các món chè đặc sản, nghỉ ngơi trước khi kết thúc hành trình (ước tính cho 3 người)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Đền Vua Lê – Lễ hội Đền Kỳ Sầm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-877",
+      "place_name": "Đền Vua Lê",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Vua Lê, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2100",
+      "place_name": "Ngọc Quán – Bê Thui",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-882",
+      "place_name": "Lễ hội Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội Đền Kỳ Sầm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2560",
+      "place_name": "Nhà hàng Hiền Tú",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4990000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

@@ -72,6 +72,7 @@ class AdminUseCasesTest {
         when(emailService.send(anyString(), anyString(), anyString())).thenReturn(true);
         when(targets.find(ReportTargetType.MESSAGE, 70L)).thenReturn(Optional.of(
                 new Target(ReportTargetType.MESSAGE, 70L, "Chuyển cọc vào tài khoản lạ", AUTHOR, "VISIBLE")));
+        lenient().when(targets.visibleTo(any(), any(), any())).thenReturn(true);
     }
 
     private static UserRow row(Long id, String role, String status) {
@@ -122,6 +123,16 @@ class AdminUseCasesTest {
             when(reportRepository.existsByReporterIdAndTargetTypeAndTargetIdAndStatus(REPORTER, ReportTargetType.MESSAGE, 70L,
                     ReportStatus.PENDING)).thenReturn(true);
             assertThatThrownBy(() -> reports.submit(REPORTER, form(ReportTargetType.MESSAGE, 70L))).isInstanceOf(AdminRuleException.class);
+        }
+
+        @Test
+        @DisplayName("BR-07: someone outside the trip cannot open or send a report about its post (no hint that it exists)")
+        void outsiderCannotSeeTheContent() {
+            when(targets.visibleTo(ReportTargetType.POST, 5L, REPORTER)).thenReturn(false);
+            assertThatThrownBy(() -> reports.target(ReportTargetType.POST, 5L, REPORTER)).isInstanceOf(NotFoundException.class);
+            assertThatThrownBy(() -> reports.submit(REPORTER, form(ReportTargetType.POST, 5L))).isInstanceOf(NotFoundException.class);
+            verify(targets, never()).find(ReportTargetType.POST, 5L);
+            verify(reportRepository, never()).save(any());
         }
     }
 
@@ -214,8 +225,9 @@ class AdminUseCasesTest {
         @Test
         @DisplayName("GBR-10, DR-40: for a reported message the Admin sees only that message, not the chat")
         void onlyTheMessage() {
-            AdminViews.ReportTarget t = reports.target(ReportTargetType.MESSAGE, 70L);
+            AdminViews.ReportTarget t = reports.target(ReportTargetType.MESSAGE, 70L, REPORTER);
             assertThat(t.label()).isEqualTo("Chuyển cọc vào tài khoản lạ");
+            verify(targets).visibleTo(ReportTargetType.MESSAGE, 70L, REPORTER);
             verify(targets).find(ReportTargetType.MESSAGE, 70L);
             verifyNoMoreInteractions(targets);
         }

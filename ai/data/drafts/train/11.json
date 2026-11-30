@@ -1,0 +1,106 @@
+{
+ "scenario_id": 11,
+ "model": "gemini-3.5-flash",
+ "seconds": 27.2,
+ "itinerary": {
+  "title": "Hành trình nghỉ dưỡng và khám phá Hà Tĩnh nhẹ nhàng 2 ngày cho gia đình",
+  "summary": "Chuyến du lịch 2 ngày 1 đêm được thiết kế riêng cho gia đình có bố mẹ lớn tuổi, ưu tiên không gian yên tĩnh, cảnh sắc thơ mộng để thư giãn và chụp ảnh kỉ niệm. Lịch trình kết hợp giữa danh thắng tâm linh thanh tịnh, di tích lịch sử và các bãi biển êm đềm với nhịp độ di chuyển thư thái.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Danh thắng tâm linh và di tích lịch sử Can Lộc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-990",
+      "place_name": "Chùa Hương Tích",
+      "estimated_cost": 450000,
+      "reason": "Ngôi chùa cổ kính nằm trên dãy núi Hồng Lĩnh với không gian yên tĩnh, cảnh quan thiên nhiên đẹp rất thích hợp cho người lớn tuổi thưởng ngoạn và chụp ảnh (chi phí ước tính bao gồm vé và đi cáp treo/xe điện cho 3 người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2573",
+      "place_name": "Nhà hàng Thành Công",
+      "estimated_cost": 500000,
+      "reason": "Nhà hàng nằm tại Can Lộc với không gian rộng rãi, phục vụ các món ăn ngon miệng phù hợp cho bữa trưa gia đình (chi phí ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-163",
+      "place_name": "Khu di tích thanh niên xung phong Ngã ba Đồng Lộc",
+      "estimated_cost": 60000,
+      "reason": "Điểm đến lịch sử trang nghiêm, nhiều mảng xanh, địa hình dễ đi lại cho bố mẹ dâng hương và tìm hiểu lịch sử (chi phí ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2144",
+      "place_name": "Nhà hàng Đại hương Biển",
+      "estimated_cost": 600000,
+      "reason": "Nhà hàng hải sản phong phú tại TP. Hà Tĩnh, không gian thoáng mát thích hợp để gia đình thưởng thức bữa tối thư thái (chi phí ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa Đại thi hào và biển xanh Nghi Xuân",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-121",
+      "place_name": "Khu lưu niệm cụ Nguyễn Du",
+      "estimated_cost": 90000,
+      "reason": "Không gian cây xanh mát mẻ, yên tĩnh và giàu giá trị văn hóa lịch sử, thích hợp để bố mẹ tản bộ và chụp ảnh lưu niệm (chi phí ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-2567",
+      "place_name": "Nhà hàng Biển Quê",
+      "estimated_cost": 500000,
+      "reason": "Nhà hàng sát biển dưới hàng phi lao xanh mát, không gian thơ mộng để gia đình vừa dùng bữa trưa vừa đón gió biển (chi phí ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-458",
+      "place_name": "Bãi biển Xuân Thành",
+      "estimated_cost": 0,
+      "reason": "Bãi biển hoang sơ, làn nước xanh êm đềm, không khí trong lành rất lý tưởng cho người lớn tuổi nghỉ ngơi và chụp ảnh hoàng hôn (miễn phí vào cửa)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2572",
+      "place_name": "Nhà hàng Thái Bình",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức các món ăn bình dân đậm đà hương vị Việt tại trung tâm thành phố trước khi kết thúc chuyến đi (chi phí ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2650000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm di chuyển nhẹ nhàng, thích hợp cho người lớn tuổi. Nên mang theo ô che nắng, mũ rộng vành và thuốc cá nhân cần thiết cho bố mẹ."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

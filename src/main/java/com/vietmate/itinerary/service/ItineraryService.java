@@ -37,9 +37,80 @@ public interface ItineraryService {
 
     Long addActivity(Long tripId, Long dayId, Long userId, ActivityForm form);
 
+
     ActivityForm activityForm(Long tripId, Long activityId, Long userId);
 
     void updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form);
+
+    /**
+     * Overflow resolution policy when cascading or shifting activities pushes a stop past the end of the day (23:55).
+     * <ul>
+     *   <li>{@link #REJECT}: refuse the edit and return structured choices instead of clamping at 23:55 and causing overlap.</li>
+     *   <li>{@link #SHORTEN_DURATION}: shorten visit durations (down to >= 20m) so all stops fit cleanly before 23:55 without overlap.</li>
+     *   <li>{@link #MOVE_NEXT_DAY}: move activities that no longer fit in the current day to the start of the next day.</li>
+     *   <li>{@link #DROP_OVERFLOW}: remove unlocked activities that cannot fit before 23:55.</li>
+     * </ul>
+     */
+    enum OverflowPolicy {
+        REJECT,
+        SHORTEN_DURATION,
+        MOVE_NEXT_DAY,
+        DROP_OVERFLOW;
+
+        public static OverflowPolicy fromParam(String raw) {
+            if (raw == null || raw.isBlank()) {
+                return REJECT;
+            }
+            return switch (raw.trim().toUpperCase()) {
+                case "SHORTEN", "SHORTEN_DURATION" -> SHORTEN_DURATION;
+                case "MOVE_NEXT_DAY", "NEXT_DAY" -> MOVE_NEXT_DAY;
+                case "DROP", "DROP_OVERFLOW", "REMOVE" -> DROP_OVERFLOW;
+                default -> REJECT;
+            };
+        }
+    }
+
+    /**
+     * Updates an activity and, when {@code cascadeBelow} is true, shifts all subsequent unlocked activities
+     * in the same day to keep each stop's duration and reasonable travel gaps without touching locked stops.
+     *
+     * @return number of subsequent activities whose times were adjusted
+     */
+    default int updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form, boolean cascadeBelow) {
+        return updateActivity(tripId, activityId, userId, form, cascadeBelow, OverflowPolicy.REJECT);
+    }
+
+    default int updateActivity(Long tripId, Long activityId, Long userId, ActivityForm form,
+                               boolean cascadeBelow, OverflowPolicy overflowPolicy) {
+        updateActivity(tripId, activityId, userId, form);
+        return 0;
+    }
+
+    /**
+     * Inline time-only update for one activity on the itinerary page, optionally cascading to subsequent unlocked stops.
+     *
+     * @return number of subsequent activities whose times were adjusted
+     */
+    default int updateActivityTime(Long tripId, Long activityId, Long userId,
+                                   java.time.LocalTime startTime, java.time.LocalTime endTime, boolean cascadeBelow) {
+        return updateActivityTime(tripId, activityId, userId, startTime, endTime, cascadeBelow, OverflowPolicy.REJECT);
+    }
+
+    default int updateActivityTime(Long tripId, Long activityId, Long userId,
+                                   java.time.LocalTime startTime, java.time.LocalTime endTime,
+                                   boolean cascadeBelow, OverflowPolicy overflowPolicy) {
+        ActivityForm form = activityForm(tripId, activityId, userId);
+        form.setStartTime(startTime);
+        form.setEndTime(endTime);
+        return updateActivity(tripId, activityId, userId, form, cascadeBelow, overflowPolicy);
+    }
+
+    /**
+     * Counts unlocked activities positioned after {@code activityId} in the same day.
+     */
+    default int countSubsequentUnlockedActivities(Long tripId, Long activityId, Long userId) {
+        return 0;
+    }
 
     void deleteActivity(Long tripId, Long activityId, Long userId);
 

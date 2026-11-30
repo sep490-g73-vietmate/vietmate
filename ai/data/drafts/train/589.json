@@ -1,0 +1,117 @@
+{
+ "scenario_id": 589,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.8,
+ "itinerary": {
+  "title": "Lịch trình khám phá Đà Nẵng 3 ngày 2 đêm",
+  "summary": "Khám phá Đà Nẵng với biển, chùa chiền, tâm linh và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển xanh, cát trắng và tâm linh Sơn Trà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-954",
+      "place_name": "Chùa Linh Ứng Sơn Trà",
+      "estimated_cost": 0,
+      "reason": "Tâm linh, ngắm cảnh biển từ trên cao."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-110",
+      "place_name": "Cù lao Chàm",
+      "estimated_cost": 140000,
+      "reason": "Khám phá biển đảo, thiên nhiên hoang sơ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-955",
+      "place_name": "Công viên Châu Á",
+      "estimated_cost": 0,
+      "reason": "Vui chơi, ngắm cảnh về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên hùng vĩ và di sản văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 80000,
+      "reason": "Khám phá hang động, chùa chiền tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-304",
+      "place_name": "Di sản văn hóa Mỹ Sơn",
+      "estimated_cost": 300000,
+      "reason": "Tìm hiểu văn hóa Chăm cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "21:00",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ, không khí yên bình."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trải nghiệm Bà Nà Hills",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-7",
+      "place_name": "Khu du lịch Sunworld Bà Nà Hills",
+      "estimated_cost": 1900000,
+      "reason": "Khám phá Cầu Vàng, Làng Pháp, vườn hoa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 60000,
+      "reason": "Trải nghiệm sông nước, thiên nhiên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2380000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-110: 29 km from the previous place (max 25)",
+  "day 1: moves between too many areas (Quận Sơn Trà -> Thành phố Hội An -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2 VNT-DEST-304: 30 km from the previous place (max 25)",
+  "day 2: moves between too many areas (Quận Ngũ Hành Sơn -> Huyện Duy Xuyên -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 3 VNT-DEST-7: not a candidate (invented place)",
+  "total_estimated_cost 2380000 != sum of activities 580000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

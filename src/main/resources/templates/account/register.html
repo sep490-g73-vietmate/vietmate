@@ -121,6 +121,19 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* 19/11 youth refresh (W11-4.10): the form is shown in 3 steps by JS (one POST as before; without JS it is one long form). */
+  .vm-reg-steps { display: none; gap: 8px; margin: 4px 0 18px; }
+  .vm-form.is-steps ~ .vm-reg-steps, .vm-reg-steps.on { display: flex; }
+  .vm-reg-steps span { flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: var(--vm-text-3); }
+  .vm-reg-steps span::before { content: ""; display: block; height: 6px; border-radius: 999px; background: #e5e7eb; margin-bottom: 6px; transition: background .3s; }
+  .vm-reg-steps span.done::before, .vm-reg-steps span.now::before { background: linear-gradient(90deg, #ff7a59, #f43f5e); }
+  .vm-reg-steps span.now { color: var(--vm-text); }
+  .vm-form.is-steps [data-step]:not(.on) { display: none !important; }
+  .vm-form.is-steps .vm-reg-section { border: 0; padding: 0; margin: 0; }
+  .vm-reg-nav { display: none; gap: 10px; margin-top: 6px; }
+  .vm-form.is-steps .vm-reg-nav { display: flex; }
+  .vm-reg-nav .vm-btn { flex: 1; justify-content: center; }
+  .vm-reg-hi { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
 </style>
 
 <main class="vm-main">
@@ -148,6 +161,7 @@
         </div>
       </div>
 
+      <div class="vm-reg-steps" id="regSteps" aria-hidden="true"><span>1. Tài khoản</span><span>2. Về bạn</span><span>3. Gu du lịch</span></div>
       <form class="vm-form" th:action="@{/register}" th:object="${registerRequest}" method="post">
         <!-- PHẦN 1: THÔNG TIN TÀI KHOẢN -->
         <div class="vm-reg-grid-2">
@@ -166,7 +180,7 @@
             <input class="vm-input" th:field="*{username}" id="username" placeholder="nguyenvana" autocomplete="username"
                    pattern="[A-Za-z0-9._]{3,50}" title="3 – 50 ký tự: chữ cái không dấu, chữ số, dấu chấm hoặc gạch dưới"
                    th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
-            <span style="display:block;margin-top:4px;font-size:12px;color:var(--vm-text-muted);">Dùng để bạn bè mời bạn vào chuyến, không dùng để đăng nhập. Để trống thì tạo từ email.</span>
+            <span style="display:block;margin-top:4px;font-size:12px;color:var(--vm-text-muted);">Bạn bè dùng tên này để mời bạn vào chuyến. Có thể để trống.</span>
             <span class="vm-field__error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
           </div>
         </div>
@@ -178,7 +192,7 @@
             <span class="vm-input__icon-left">
               <img th:src="@{/images/icon-mail.svg}" alt="">
             </span>
-            <input class="vm-input" th:field="*{email}" id="email" type="email" placeholder="traveler@vietmate.vn" required autocomplete="email"
+            <input class="vm-input" th:field="*{email}" id="email" type="email" placeholder="ten.ban@gmail.com" required autocomplete="email"
                    th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
           </div>
           <span class="vm-field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
@@ -280,7 +294,7 @@
           </div>
 
           <!-- Ngân sách của một người cho một chuyến (dùng để tính độ phù hợp với chuyến công khai, GBR-21) -->
-          <div class="vm-reg-grid-2" style="margin-top: 14px;">
+          <div class="vm-reg-grid-2" style="margin-top: 14px;" data-reg-next>
             <div class="vm-field">
               <label class="vm-label" for="budget">NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN (VND) <span style="color:var(--vm-error)">*</span></label>
               <input class="vm-input" type="number" th:field="*{budget}" id="budget" placeholder="Ví dụ: 5000000" min="0" step="50000" required
@@ -307,11 +321,15 @@
         <div class="vm-field" style="margin-top: 8px;">
           <label class="vm-check">
             <input type="checkbox" th:field="*{agreeTerms}" id="agreeTerms" required>
-            <span>Tôi đồng ý với <strong style="font-weight:500">Điều khoản dịch vụ</strong> và <strong style="font-weight:500">Chính sách quyền riêng tư</strong> của VietMate</span>
+            <span>Tôi đồng ý với <a th:href="@{/terms}" target="_blank" rel="noopener" style="font-weight:600">Điều khoản sử dụng</a> của VietMate (gồm cách VietMate dùng thông tin cá nhân)</span>
           </label>
           <span class="vm-field__error" th:if="${#fields.hasErrors('agreeTerms')}" th:errors="*{agreeTerms}"></span>
         </div>
 
+        <div class="vm-reg-nav" id="regNav">
+          <button class="vm-btn vm-btn--secondary" type="button" data-reg-back>← Quay lại</button>
+          <button class="vm-btn vm-btn--accent" type="button" data-reg-go>Tiếp tục →</button>
+        </div>
         <!-- Submit Button -->
         <button class="vm-btn vm-btn--primary vm-btn--block" type="submit">Đăng ký →</button>
       </form>
@@ -336,6 +354,40 @@
       btn.style.opacity = '1';
     }
   }
+</script>
+<script>
+  /* Register in 3 steps (W11-4.10): groups the existing fields, checks each step before going on, opens the step of a server error. */
+  (function () {
+    var form = document.querySelector('form.vm-form[action$="/register"]'), sec = form && form.querySelector('.vm-reg-section');
+    var bar = document.getElementById('regSteps'), nav = document.getElementById('regNav');
+    if (!form || !sec || !bar || !nav) return;
+    var kids = Array.prototype.slice.call(form.children), at = kids.indexOf(sec), next = false;
+    kids.forEach(function (k, i) { if (k === nav || k.type === 'hidden') return; if (i < at) k.dataset.step = 1; else if (i > at) k.dataset.step = 3; });
+    Array.prototype.forEach.call(sec.children, function (k) { if (k.hasAttribute('data-reg-next')) next = true; k.dataset.step = next ? 3 : 2; });
+    sec.removeAttribute('data-step');
+    var submit = form.querySelector('button[type=submit]'); submit.dataset.step = 3;
+    var back = nav.querySelector('[data-reg-back]'), go = nav.querySelector('[data-reg-go]'), step = 1;
+    function show(n) {
+      step = n;
+      form.querySelectorAll('[data-step]').forEach(function (el) { el.classList.toggle('on', +el.dataset.step === n); });
+      bar.querySelectorAll('span').forEach(function (s, i) { s.className = i + 1 < n ? 'done' : (i + 1 === n ? 'now' : ''); });
+      back.style.visibility = n === 1 ? 'hidden' : 'visible'; go.style.display = n === 3 ? 'none' : '';
+      if (n === 3) { nav.after(submit); } else { form.appendChild(nav); }
+    }
+    function valid(n) {
+      var ok = true;
+      form.querySelectorAll('[data-step="' + n + '"] input, [data-step="' + n + '"] select').forEach(function (el) { if (ok && !el.checkValidity()) { el.reportValidity(); ok = false; } });
+      if (ok && n === 1) { var p = form.querySelector('#password'), c = form.querySelector('#confirmPassword');
+        if (p && c && p.value !== c.value) { c.setCustomValidity('Mật khẩu nhập lại chưa khớp'); c.reportValidity(); c.setCustomValidity(''); ok = false; } }
+      return ok;
+    }
+    go.addEventListener('click', function () { if (valid(step)) { show(step + 1); bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+    back.addEventListener('click', function () { show(step - 1); });
+    form.classList.add('is-steps'); bar.classList.add('on');
+    var err = form.querySelector('.vm-field__error'), first = 1;
+    if (err) { var holder = err.closest('[data-step]'); if (holder) first = +holder.dataset.step; }
+    show(first);
+  })();
 </script>
 </body>
 </html>
