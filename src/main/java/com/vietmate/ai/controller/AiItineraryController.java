@@ -10,6 +10,7 @@ import com.vietmate.ai.service.AiCoinPricing;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiRuleException;
 import com.vietmate.ai.service.FeasibilityService;
+import com.vietmate.ai.service.AiInputSafetyGuard;
 import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItineraryView;
@@ -88,6 +89,7 @@ public class AiItineraryController {
                         .orElse("Dữ liệu nhập chưa hợp lệ."));
             } else {
                 try {
+                    AiInputSafetyGuard.validateItineraryInputs(form, aiPrompt);
                     SpecialRequestCatalog.validateAndNormalize(form.getSpecialRequestCodes());
                     Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt);
                     ra.addFlashAttribute("successMessage", "✨ Đã tạo lịch trình bằng AI thành công! Bạn có thể tùy chỉnh thêm các điểm dừng bên dưới.");
@@ -179,6 +181,7 @@ public class AiItineraryController {
             return "ai/regenerate-section";
         }
         try {
+            AiInputSafetyGuard.validateRegenerateInputs(form);
             RegeneratePreview preview = aiItineraryService.previewRegenerate(tripId, userId, form);
             model.addAttribute("preview", preview);
         } catch (AiRuleException | ItineraryRuleException e) {

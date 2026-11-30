@@ -137,7 +137,9 @@ public final class SpecialRequestCatalog {
             List<OptionItem> items = OPTIONS_BY_CODE.values().stream()
                     .filter(o -> o.group() == g)
                     .toList();
-            groups.add(new OptionGroupView(g.name(), g.labelVi(), g.icon(), items));
+            if (!items.isEmpty()) {
+                groups.add(new OptionGroupView(g.name(), g.labelVi(), g.icon(), items));
+            }
         }
         return List.copyOf(groups);
     }
@@ -741,9 +743,6 @@ public final class SpecialRequestCatalog {
         add(m, "wheelchair", Group.COMPANION, "Có người khuyết tật/xe lăn",
                 "Có người dùng xe lăn: CHỈ chọn địa điểm bằng phẳng dễ tiếp cận (quảng trường, bảo tàng, công viên, cáp treo), loại bỏ điểm leo núi/hang động/nhiều bậc thang.",
                 List.of("bảo tàng", "công viên", "quảng trường", "bãi biển", "phố đi bộ"));
-        add(m, "pets", Group.COMPANION, "Đi cùng thú cưng",
-                "Đi cùng thú cưng: ưu tiên không gian mở ngoài trời, công viên, bãi biển, hồ, đồi cỏ thoáng đãng.",
-                List.of("công viên", "bãi biển", "hồ", "đồi", "ngoài trời"));
 
         // 2. Sức khỏe và nhịp độ
         add(m, "limit_walking", Group.HEALTH_PACE, "Hạn chế đi bộ nhiều",
@@ -763,26 +762,14 @@ public final class SpecialRequestCatalog {
         add(m, "vegetarian", Group.DIET, "Ăn chay",
                 "Ưu tiên nhà hàng/quán ăn chay thanh đạm hoặc có thực đơn chay phong phú.",
                 List.of("chay", "thuần chay", "ấm thực chay"));
-        add(m, "halal", Group.DIET, "Món Halal",
-                "Tuân thủ chế độ ăn Halal (không thịt heo, ưu tiên nhà hàng Halal hoặc hải sản/chay phù hợp).",
-                List.of("halal", "ấn độ", "chay"));
         add(m, "allergy_seafood", Group.DIET, "Dị ứng hải sản",
                 "Khách dị ứng hải sản: TUYỆT ĐỐI không chọn quán chuyên hải sản, ốc, cua, ghẹ.",
                 List.of("cơm niêu", "phở", "bún bò", "gà", "đặc sản"));
-        add(m, "allergy_peanut", Group.DIET, "Dị ứng đậu phộng",
-                "Lưu ý khách dị ứng đậu phộng/lạc khi gợi ý món ăn địa phương.",
-                List.of());
-        add(m, "no_spicy", Group.DIET, "Không ăn cay",
-                "Khách không ăn cay: ưu tiên món thanh vị hoặc dặn nhà hàng chế biến không cay.",
-                List.of("cơm", "phở", "hấp", "nướng"));
         add(m, "local_food", Group.DIET, "Ưu tiên món địa phương",
                 "Ưu tiên thưởng thức đặc sản bản địa lâu đời, quán ăn truyền thống nổi tiếng của vùng.",
                 List.of("đặc sản", "truyền thống", "gia truyền", "địa phương"));
 
         // 4. Sở thích
-        add(m, "food_lover", Group.INTEREST, "Ẩm thực",
-                "Tập trung khám phá ẩm thực, chợ truyền thống và các khu phố ẩm thực đặc sắc.",
-                List.of("ẩm thực", "đặc sản", "chợ", "phố ẩm thực"));
         add(m, "culture_history", Group.INTEREST, "Văn hóa - lịch sử",
                 "Ưu tiên di tích lịch sử, bảo tàng, kiến trúc cổ, làng nghề truyền thống.",
                 List.of("di tích", "lịch sử", "bảo tàng", "phố cổ", "hoàng thành", "làng cổ"));
@@ -809,28 +796,11 @@ public final class SpecialRequestCatalog {
         add(m, "budget_saving", Group.BUDGET, "Tiết kiệm",
                 "Ngân sách tiết kiệm: ưu tiên điểm tham quan miễn phí hoặc vé vào cửa thấp, quán ăn bình dân ngon-rẻ.",
                 List.of("công viên", "bãi biển", "quảng trường", "chợ", "phố cổ"));
-        add(m, "budget_medium", Group.BUDGET, "Trung bình",
-                "Ngân sách trung bình: cân đối hợp lý giữa các điểm có vé tham quan nổi bật và điểm miễn phí.",
-                List.of());
         add(m, "budget_luxury", Group.BUDGET, "Cao cấp",
                 "Ngân sách cao cấp: ưu tiên khu du lịch lớn, trải nghiệm chất lượng cao, nhà hàng sang trọng.",
                 List.of("khu du lịch", "resort", "cáp treo", "du thuyền"));
 
-        // 6. Di chuyển
-        add(m, "motorbike", Group.TRANSPORT, "Xe máy",
-                "Di chuyển bằng xe máy: linh hoạt các cung đường ngắm cảnh đẹp, bán kính vừa phải.",
-                List.of("đèo", "hồ", "đồi", "bãi biển"));
-        add(m, "car", Group.TRANSPORT, "Ô tô",
-                "Di chuyển bằng ô tô riêng: chọn điểm có đường lớn và bãi đỗ ô tô thuận tiện.",
-                List.of("khu du lịch", "bảo tàng", "quảng trường"));
-        add(m, "taxi_ridehail", Group.TRANSPORT, "Taxi/xe công nghệ",
-                "Di chuyển bằng taxi/xe công nghệ: gom các điểm theo cụm nội đô dễ gọi xe.",
-                List.of());
-        add(m, "public_transit", Group.TRANSPORT, "Phương tiện công cộng",
-                "Di chuyển bằng phương tiện công cộng: ưu tiên các điểm trung tâm gần trục đường chính.",
-                List.of("trung tâm", "bảo tàng", "công viên", "chợ"));
-
-        // 7. Khác
+        // 6. Khác
         add(m, "avoid_crowds", Group.OTHER, "Tránh nơi đông đúc",
                 "Tránh nơi quá đông đúc ồn ào: ưu tiên không gian yên tĩnh, thiên nhiên thoáng đãng hoặc khung giờ sớm.",
                 List.of("thiền viện", "hồ", "làng cổ", "bảo tàng", "rừng"));
@@ -880,20 +850,10 @@ public final class SpecialRequestCatalog {
         return List.of(
                 new ConflictRule("budget_saving", "budget_luxury", ConflictSeverity.BLOCK,
                         "Mức ngân sách \"Tiết kiệm\" và \"Cao cấp\" mâu thuẫn nhau — vui lòng chỉ chọn một mức ngân sách."),
-                new ConflictRule("budget_saving", "budget_medium", ConflictSeverity.BLOCK,
-                        "Mức ngân sách \"Tiết kiệm\" và \"Trung bình\" không chọn đồng thời — vui lòng chọn một mức ngân sách."),
-                new ConflictRule("budget_medium", "budget_luxury", ConflictSeverity.BLOCK,
-                        "Mức ngân sách \"Trung bình\" và \"Cao cấp\" không chọn đồng thời — vui lòng chọn một mức ngân sách."),
-                new ConflictRule("wheelchair", "motorbike", ConflictSeverity.BLOCK,
-                        "\"Có người khuyết tật/xe lăn\" mâu thuẫn với phương tiện \"Xe máy\" — vui lòng chọn Ô tô hoặc Taxi/xe công nghệ."),
                 new ConflictRule("elderly", "nightlife", ConflictSeverity.WARN,
                         "Lưu ý: Đoàn có người già nhưng chọn \"Cuộc sống về đêm\" — hệ thống sẽ chỉ gợi ý dạo phố nhẹ nhàng trước 21:00."),
                 new ConflictRule("baby_stroller", "nightlife", ConflictSeverity.WARN,
-                        "Lưu ý: Đoàn có em bé (xe đẩy) cùng \"Cuộc sống về đêm\" — nên hạn chế nơi ồn ào khuya muộn."),
-                new ConflictRule("baby_stroller", "motorbike", ConflictSeverity.WARN,
-                        "Lưu ý: Mang theo xe đẩy em bé khi đi \"Xe máy\" sẽ bất tiện, cân nhắc đổi sang Ô tô hoặc Taxi."),
-                new ConflictRule("pregnant", "motorbike", ConflictSeverity.WARN,
-                        "Lưu ý: Đoàn có người mang thai di chuyển bằng \"Xe máy\" nên giữ quãng đường ngắn và đường bằng phẳng.")
+                        "Lưu ý: Đoàn có em bé (xe đẩy) cùng \"Cuộc sống về đêm\" — nên hạn chế nơi ồn ào khuya muộn.")
         );
     }
 }
