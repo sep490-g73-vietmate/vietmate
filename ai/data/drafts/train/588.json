@@ -1,127 +1,90 @@
 {
  "scenario_id": 588,
- "model": "ground-truth/Mia.vn",
- "seconds": 0.0,
- "source_region": "TRUNG",
- "source_tour_no": 3,
- "source_url": "https://mia.vn/cam-nang-du-lich/lich-trinh-da-nang-2n1d-tu-tuc-thich-hop-cho-team-ban-ron-1977",
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.3,
  "itinerary": {
-  "title": "Lịch trình Đà Nẵng 2N1Đ tự túc thích hợp cho team bận rộn",
-  "summary": "Lịch trình 2 ngày khám phá Đà Nẵng (Huyện Hòa Vang, Quận Hải Châu, Quận Sơn Trà) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, chùa chiền, tâm linh, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "title": "Tour Đà Nẵng 2 ngày: Biển, Chùa và Ẩm thực",
+  "summary": "Khám phá Đà Nẵng với biển xanh, chùa thiêng và ẩm thực địa phương hấp dẫn.",
   "days": [
    {
     "day": 1,
-    "theme": "Hành trình tham quan Bà Nà - Núi Chúa – Đình làng Hải Châu",
+    "theme": "Sơn Trà và Ngũ Hành Sơn",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:00",
-      "place_id": "VNT-DEST-404",
-      "place_name": "Bà Nà - Núi Chúa",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-954",
+      "place_name": "Chùa Linh Ứng Sơn Trà",
       "estimated_cost": 0,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bà Nà - Núi Chúa."
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:20",
-      "end_time": "10:35",
-      "place_id": "VNT-AREA-7",
-      "place_name": "Khu du lịch Sunworld Bà Nà Hills",
-      "estimated_cost": 0,
-      "reason": "Tham quan, trải nghiệm không gian khu du lịch nổi bật tại Khu du lịch Sunworld Bà Nà Hills."
+      "reason": "Chiêm bái, ngắm cảnh bán đảo Sơn Trà."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:35",
-      "end_time": "12:50",
-      "place_id": "VNT-REST-2536",
-      "place_name": "Nhà hàng Nam Hoa Viên",
-      "estimated_cost": 1260000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho nhóm bạn (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:15",
-      "place_id": "VNT-DEST-956",
-      "place_name": "Đình làng Hải Châu",
-      "estimated_cost": 0,
-      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đình làng Hải Châu, điểm dừng chân thư thái cho nhóm bạn."
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 160000,
+      "reason": "Khám phá các hang động, chùa chiền tâm linh."
      },
      {
       "session": "EVENING",
       "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-2036",
-      "place_name": "Nhà hàng hải sản đặc sản Đông Dương",
-      "estimated_cost": 1540000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hải Châu, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 80000,
+      "reason": "Thưởng thức nghệ thuật và không khí buổi tối."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hành trình tham quan Chùa Linh Ứng Sơn Trà – Hội Quán Phước Kiến",
+    "theme": "Hội An Cổ Kính và Văn hóa",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:15",
-      "place_id": "VNT-DEST-954",
-      "place_name": "Chùa Linh Ứng Sơn Trà",
-      "estimated_cost": 0,
-      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Linh Ứng Sơn Trà, điểm dừng chân thư thái cho nhóm bạn."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-2529",
-      "place_name": "Nhà hàng Vĩnh Hưng",
-      "estimated_cost": 1260000,
-      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho nhóm bạn (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:15",
-      "end_time": "14:30",
+      "start_time": "09:00",
+      "end_time": "12:00",
       "place_id": "VNT-DEST-109",
       "place_name": "Khu phố cổ Hội An",
-      "estimated_cost": 0,
-      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu phố cổ Hội An, phù hợp với hành trình của nhóm bạn."
+      "estimated_cost": 320000,
+      "reason": "Dạo bước, khám phá kiến trúc cổ."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "14:50",
-      "end_time": "16:05",
+      "start_time": "13:30",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-1286",
       "place_name": "Hội Quán Phước Kiến",
-      "estimated_cost": 0,
-      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Hội Quán Phước Kiến, điểm dừng chân thư thái cho nhóm bạn."
+      "estimated_cost": 320000,
+      "reason": "Tìm hiểu văn hóa và kiến trúc tâm linh."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-2188",
-      "place_name": "Com Linh - Vietnamese Restaurant In Hoi An",
-      "estimated_cost": 1540000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hội An, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-1287",
+      "place_name": "Nhà cổ Phùng Hưng",
+      "estimated_cost": 320000,
+      "reason": "Trải nghiệm không gian cổ kính và ẩm thực."
      }
     ]
    }
   ],
-  "total_estimated_cost": 5600000,
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 1200000,
+  "notes": []
  },
- "errors": [],
- "rounds": 1,
+ "errors": [
+  "day 1 VNT-DEST-952: 18:30-20:00 outside opening hours 08:00-17:00",
+  "day 1: moves between too many areas (Quận Sơn Trà -> Quận Ngũ Hành Sơn -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2 VNT-DEST-1287: 17:00-18:30 outside opening hours 08:00-18:00"
+ ],
+ "rounds": 2,
  "review": {
-  "status": "APPROVED",
-  "reviewer": "team-ground-truth",
-  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/lich-trinh-da-nang-2n1d-tu-tuc-thich-hop-cho-team-ban-ron-1977"
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
  }
 }

@@ -12,11 +12,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:30",
       "place_id": "VNT-DEST-109",
       "place_name": "Khu phố cổ Hội An",
-      "estimated_cost": 0,
+      "estimated_cost": 320000,
       "reason": "Miễn phí tham quan. Các góc phố cổ đẹp để chụp ảnh."
      },
      {
@@ -43,7 +43,7 @@
       "end_time": "16:35",
       "place_id": "VNT-DEST-1286",
       "place_name": "Hội Quán Phước Kiến",
-      "estimated_cost": 0,
+      "estimated_cost": 320000,
       "reason": "Kiến trúc cổ kính, thích hợp chụp ảnh. (ước tính)"
      },
      {
@@ -67,7 +67,7 @@
       "end_time": "10:30",
       "place_id": "VNT-DEST-952",
       "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
-      "estimated_cost": 0,
+      "estimated_cost": 80000,
       "reason": "Miễn phí tham quan, phù hợp cho gia đình yêu nghệ thuật. (ước tính)"
      },
      {
@@ -142,7 +142,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 2700000,
+  "total_estimated_cost": 3420000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

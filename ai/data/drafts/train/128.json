@@ -1,10 +1,10 @@
 {
  "scenario_id": 128,
- "model": "google/gemini-2.5-flash",
- "seconds": 12.3,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.7,
  "itinerary": {
-  "title": "Khám phá văn hóa và bảo tàng Hà Nội trong 1 ngày",
-  "summary": "Hành trình một ngày khám phá các bảo tàng và di tích văn hóa nổi bật của Hà Nội, tập trung vào khu vực Ba Đình và Hoàn Kiếm, với ngân sách tiết kiệm.",
+  "title": "Hà Nội 1 Ngày Văn Hóa",
+  "summary": "Khám phá di sản văn hóa và lịch sử Hà Nội trong 1 ngày.",
   "days": [
    {
     "day": 1,
@@ -12,71 +12,42 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:00",
-      "place_id": "VNT-DEST-556",
-      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
-      "estimated_cost": 20000,
-      "reason": "Vé vào cửa (ước tính)"
-     },
-     {
-      "session": "MORNING",
-      "start_time": "09:20",
-      "end_time": "10:35",
-      "place_id": "VNT-DEST-54",
-      "place_name": "Chùa Một Cột",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
       "estimated_cost": 0,
-      "reason": "Miễn phí vé vào cửa"
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-1414",
-      "place_name": "Ming Restaurant",
-      "estimated_cost": 100000,
-      "reason": "Bữa trưa tại nhà hàng ở Quận Ba Đình (ước tính giá bình dân)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "13:15",
-      "end_time": "14:30",
+      "start_time": "13:00",
+      "end_time": "17:00",
       "place_id": "VNT-DEST-570",
       "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
       "estimated_cost": 40000,
-      "reason": "Vé vào cửa (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:50",
-      "end_time": "16:05",
-      "place_id": "VNT-DEST-26",
-      "place_name": "Đền Ngọc Sơn",
-      "estimated_cost": 30000,
-      "reason": "Vé vào cửa (ước tính)"
+      "reason": "Khám phá lịch sử Việt Nam qua các hiện vật."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-1384",
-      "place_name": "Nhà hàng Phủi Quán",
-      "estimated_cost": 100000,
-      "reason": "Bữa tối tại nhà hàng ở Quận Hoàn Kiếm (ước tính giá bình dân)"
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 50000,
+      "reason": "Tham quan đền cổ kính và ngắm cảnh Hồ Gươm."
      }
     ]
    }
   ],
-  "total_estimated_cost": 290000,
-  "notes": [
-   "Lịch trình này tập trung vào các điểm văn hóa và lịch sử, đảm bảo không vượt quá ngân sách 300.000 VND. Chi phí có thể thay đổi tùy theo giá vé thực tế và lựa chọn món ăn tại nhà hàng. Các điểm di chuyển trong khu vực Ba Đình và Hoàn Kiếm để tiết kiệm thời gian."
-  ]
+  "total_estimated_cost": 90000,
+  "notes": []
  },
  "errors": [],
  "rounds": 2,
  "review": {
   "status": "APPROVED",
-  "reviewer": "Tung",
-  "comment": "Normalized & validated clean"
+  "reviewer": "auto",
+  "comment": null
  }
 }

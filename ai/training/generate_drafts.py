@@ -26,6 +26,8 @@ def main():
     ap.add_argument("--split", default="train", choices=["train", "test"])
     ap.add_argument("--limit", type=int, default=0, help="stop after this many new drafts (0 = all)")
     ap.add_argument("--min-id", type=int, default=0, help="skip scenarios with id < min-id")
+    ap.add_argument("--ids", default="", help="comma-separated scenario IDs to generate (optional)")
+    ap.add_argument("--provinces", default="", help="comma-separated province names to include (optional)")
     ap.add_argument("--model", default="google/gemini-2.5-flash-lite")
     ap.add_argument("--no-schema", action="store_true", help="plain JSON mode (faster, avoids schema timeout)")
     ap.add_argument("--rpm", type=float, default=8)
@@ -49,9 +51,15 @@ def run(args, gemini, by_id, out):
     total_target = args.limit if args.limit else len(lines)
     provider = f"OpenRouter ({gemini.or_model})" if getattr(gemini, "or_key", None) else f"Gemini ({args.model})"
     print(f"Starting draft generation via {provider}, target={total_target} new drafts...", flush=True)
+    want_ids = {int(x.strip()) for x in args.ids.split(",") if x.strip()} if args.ids else None
+    want_provs = {x.strip().lower() for x in args.provinces.split(",") if x.strip()} if args.provinces else None
     for line in lines:
         sc = json.loads(line)
         if args.min_id and sc["id"] < args.min_id:
+            continue
+        if want_ids is not None and sc["id"] not in want_ids:
+            continue
+        if want_provs is not None and (sc.get("province") or "").lower() not in want_provs:
             continue
         path = os.path.join(out, f"{sc['id']}.json")
         if os.path.exists(path):

@@ -1,0 +1,53 @@
+{
+ "scenario_id": 650,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 1.8,
+ "itinerary": {
+  "title": "Lịch trình khám phá Ninh Bình 1 ngày",
+  "summary": "Tham quan các địa điểm tâm linh và lịch sử tại Ninh Bình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản Cố đô Hoa Lư",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-CURATED-86F4EC06",
+      "place_name": "Khu di tích lịch sử Cố đô Hoa Lư (Đền Vua Đinh – Vua Lê)",
+      "estimated_cost": 20000,
+      "reason": "Tìm hiểu lịch sử, văn hóa triều đại Đinh-Lê."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 100000,
+      "reason": "Chiêm ngưỡng cảnh quan thiên nhiên kỳ vĩ, thanh tịnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-CURATED-83FEFAB9",
+      "place_name": "Quảng trường Đinh Tiên Hoàng Đế",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh quảng trường về chiều."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 120000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "scenario_id": 651,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.9,
+ "itinerary": {
+  "title": "Tour Ninh Bình 3 Ngày 2 Đêm",
+  "summary": "Thư giãn tại Ninh Bình, khám phá vẻ đẹp thiên nhiên và lịch sử.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Cố đô Hoa Lư và vẻ đẹp thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-236",
+      "place_name": "Khu du lịch sinh thái Tràng An",
+      "estimated_cost": 900000,
+      "reason": "Ngắm cảnh sông nước hùng vĩ, di sản thế giới."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:00",
+      "place_id": "VNT-CURATED-86F4EC06",
+      "place_name": "Khu di tích lịch sử Cố đô Hoa Lư (Đền Vua Đinh – Vua Lê)",
+      "estimated_cost": 60000,
+      "reason": "Tìm hiểu lịch sử kinh đô đầu tiên của Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 300000,
+      "reason": "Chiêm ngưỡng hồ nước xanh ngọc và núi đá vôi."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm thiên nhiên hoang sơ và văn hóa tâm linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 750000,
+      "reason": "Ngồi thuyền ngắm cảnh đồng lúa và hang động kỳ ảo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-8D6E47A0",
+      "place_name": "CƠ SỞ BẢO TỒN GẤU Ninh Bình",
+      "estimated_cost": 150000,
+      "reason": "Tìm hiểu về bảo tồn gấu và động vật hoang dã."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-CURATED-FC9FE5BE",
+      "place_name": "Chùa Bái Đính cổ",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ ngàn năm tuổi."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá khu bảo tồn và không gian thành phố",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 300000,
+      "reason": "Đi thuyền ngắm chim và cảnh quan thiên nhiên yên bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-CURATED-83FEFAB9",
+      "place_name": "Quảng trường Đinh Tiên Hoàng Đế",
+      "estimated_cost": 0,
+      "reason": "Tản bộ, chụp ảnh tại quảng trường trung tâm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-CURATED-8F89E06D",
+      "place_name": "Hồ Kỳ Lân – Tháp Bạc",
+      "estimated_cost": 0,
+      "reason": "Thưởng ngoạn cảnh hồ và tháp về chiều."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2460000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

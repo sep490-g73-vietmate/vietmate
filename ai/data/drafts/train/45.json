@@ -12,11 +12,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:30",
       "place_id": "VNT-DEST-694",
       "place_name": "Hòn Thơm",
-      "estimated_cost": 1600000,
+      "estimated_cost": 3400000,
       "reason": "Vé cáp treo và các hoạt động tại Hòn Thơm. Ước tính 400.000 VND/người."
      },
      {
@@ -133,7 +133,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 7750000,
+  "total_estimated_cost": 9550000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

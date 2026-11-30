@@ -1,0 +1,121 @@
+{
+ "scenario_id": 300,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.8,
+ "itinerary": {
+  "title": "Hà Nội: Làng Nghề, Thiên Nhiên và Di Tích",
+  "summary": "Trải nghiệm 3 ngày khám phá làng nghề, thiên nhiên và di tích Hà Nội.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Ba Vì: Thiên nhiên và Làng cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-365",
+      "place_name": "Khu du lịch Đồng Mô",
+      "estimated_cost": 0,
+      "reason": "Thư giãn giữa thiên nhiên Đồng Mô trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-503",
+      "place_name": "Làng cổ Đường Lâm",
+      "estimated_cost": 60000,
+      "reason": "Tìm hiểu văn hóa và kiến trúc làng cổ độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-553",
+      "place_name": "Thành cổ Sơn Tây",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa dân tộc và Làng nghề Hoài Đức",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-286",
+      "place_name": "Làng Văn hóa - Du lịch các dân tộc Việt Nam",
+      "estimated_cost": 90000,
+      "reason": "Khám phá văn hóa đa dạng của các dân tộc Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-320",
+      "place_name": "Làng nghề mỹ nghệ Sơn Đồng",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề làm đồ mỹ nghệ truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-559",
+      "place_name": "Công viên Thiên đường Bảo Sơn",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức không gian giải trí và ẩm thực buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên Ba Vì và Di tích Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-284",
+      "place_name": "Khu du lịch sinh thái Thác Đa",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí mát mẻ và cảnh quan thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-291",
+      "place_name": "Làng đúc đồng Ngũ Xã",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề đúc đồng truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-61",
+      "place_name": "Hồ Trúc Bạch",
+      "estimated_cost": 0,
+      "reason": "Dạo bộ và ngắm cảnh hồ thơ mộng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 840000,
+  "notes": []
+ },
+ "errors": [
+  "total_estimated_cost 840000 != sum of activities 900000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

@@ -19,7 +19,7 @@
       "end_time": "10:30",
       "place_id": "VNT-DEST-83",
       "place_name": "Làng rau Trà Quế",
-      "estimated_cost": 0,
+      "estimated_cost": 70000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Làng rau Trà Quế."
      },
      {
@@ -57,11 +57,11 @@
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
+      "start_time": "09:00",
       "end_time": "10:30",
       "place_id": "VNT-DEST-109",
       "place_name": "Khu phố cổ Hội An",
-      "estimated_cost": 0,
+      "estimated_cost": 160000,
       "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu phố cổ Hội An, phù hợp với hành trình của cặp đôi."
      },
      {
@@ -79,7 +79,7 @@
       "end_time": "16:30",
       "place_id": "VNT-DEST-24",
       "place_name": "Hội quán Quảng Đông",
-      "estimated_cost": 0,
+      "estimated_cost": 160000,
       "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Hội quán Quảng Đông, phù hợp với hành trình của cặp đôi."
      },
      {
@@ -103,7 +103,7 @@
       "end_time": "10:30",
       "place_id": "VNT-DEST-112",
       "place_name": "Làng gốm Thanh Hà",
-      "estimated_cost": 0,
+      "estimated_cost": 70000,
       "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Làng gốm Thanh Hà, phù hợp với hành trình của cặp đôi."
      },
      {
@@ -136,7 +136,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 4200000,
+  "total_estimated_cost": 4660000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]

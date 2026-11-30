@@ -1,0 +1,125 @@
+{
+ "scenario_id": 421,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.2,
+ "itinerary": {
+  "title": "Khám phá An Giang: Biển, Ẩm thực và Thư giãn",
+  "summary": "3 ngày khám phá An Giang với biển xanh, ẩm thực địa phương và cảnh đẹp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển xanh vẫy gọi",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-695",
+      "place_name": "Hòn Mây Rút",
+      "estimated_cost": 0,
+      "reason": "Tắm biển, thư giãn trên bãi cát trắng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-696",
+      "place_name": "Hòn Gầm Ghì",
+      "estimated_cost": 0,
+      "reason": "Ngắm san hô, lặn biển."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản tươi ngon."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá đảo ngọc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-694",
+      "place_name": "Hòn Thơm",
+      "estimated_cost": 1700000,
+      "reason": "Trải nghiệm cáp treo, công viên nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-498",
+      "place_name": "Công viên Vinpearl Safari Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Tham quan vườn thú bán hoang dã."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Thiên nhiên và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-253",
+      "place_name": "Quần đảo Nam Du",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp hoang sơ của đảo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-697",
+      "place_name": "Hòn Một",
+      "estimated_cost": 0,
+      "reason": "Tắm biển, thư giãn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Bữa tối chia tay với đặc sản."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1700000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-456: 30 km from the previous place (max 25)",
+  "day 2 VNT-DEST-498: 13:30-16:30 outside opening hours 09:00-16:00",
+  "day 2 VNT-DEST-498: 45 km from the previous place (max 25)",
+  "day 2 VNT-DEST-498: cost 0 below the ticket price 850000 x 2",
+  "VNT-DEST-456: visited 3 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

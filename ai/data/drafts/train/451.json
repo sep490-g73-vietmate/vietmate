@@ -1,0 +1,98 @@
+{
+ "scenario_id": 451,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.3,
+ "itinerary": {
+  "title": "Tour Tuyên Quang 2 ngày 1 đêm cho gia đình",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và lịch sử Tuyên Quang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và Lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1009",
+      "place_name": "Ruộng bậc thang Hồng Thái",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn cảnh quan thiên nhiên yên bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-512",
+      "place_name": "Khu di tích lịch sử Tân Trào",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử hào hùng của dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-985",
+      "place_name": "Lán Nà Nưa",
+      "estimated_cost": 0,
+      "reason": "Tham quan nơi Bác Hồ làm việc và sống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành, yên tĩnh buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1006",
+      "place_name": "Thác Khuổi Nhi – điểm du lịch hấp dẫn",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp của thác nước hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Khám phá các hiện vật văn hóa, lịch sử địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1000",
+      "place_name": "Danh thắng Thượng Lâm",
+      "estimated_cost": 0,
+      "reason": "Thư giãn ngắm cảnh thiên nhiên tươi đẹp."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [
+  "day 1: moves between too many areas (Huyện Na Hang -> Huyện Sơn Dương -> Thành phố Tuyên Quang), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2: moves between too many areas (Huyện Lâm Bình -> Thành phố Tuyên Quang -> Huyện Lâm Bình), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

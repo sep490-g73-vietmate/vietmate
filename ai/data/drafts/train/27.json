@@ -1,158 +1,104 @@
 {
  "scenario_id": 27,
- "model": "google/gemini-2.5-flash",
- "seconds": 15.0,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.6,
  "itinerary": {
-  "title": "3 ngày nghỉ dưỡng gia đình thong thả tại Hà Nội",
-  "summary": "Lịch trình 3 ngày khám phá Hà Nội (Quận Hoàn Kiếm, Quận Ba Đình) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm biển, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
-  "total_days": 3,
-  "total_estimated_cost": 2680000,
+  "title": "Hà Nội 3 ngày 2 đêm cho gia đình",
+  "summary": "Khám phá văn hóa và thiên nhiên Hà Nội với lịch trình thong thả.",
   "days": [
    {
     "day": 1,
-    "theme": "Thong dong dạo bước trái tim thủ đô",
+    "theme": "Khám phá Hồ Gươm và văn hóa",
     "activities": [
      {
-      "place_id": "VNT-DEST-26",
-      "place_name": "Đền Ngọc Sơn",
       "session": "MORNING",
-      "start_time": "07:45",
-      "end_time": "09:15",
-      "estimated_cost": 60000,
-      "reason": "Cả nhà cùng đi cầu Thê Húc đỏ son vào viếng đền Ngọc Sơn cổ kính (ước tính)."
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu lịch sử Việt Nam."
      },
      {
-      "place_id": "VNT-DEST-170",
-      "place_name": "Nhà hát lớn Hà Nội",
-      "session": "MORNING",
-      "start_time": "09:35",
-      "end_time": "11:05",
-      "estimated_cost": 0,
-      "reason": "Check-in bên ngoài công trình kiến trúc biểu tượng của thủ đô."
-     },
-     {
-      "place_id": "VNT-REST-1407",
-      "place_name": "Nhà Hàng Long Đình",
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "estimated_cost": 370000,
-      "reason": "Thưởng thức dimsum và món ăn gia đình ấm cúng (ước tính)."
-     },
-     {
-      "place_id": "VNT-DEST-557",
-      "place_name": "Bảo tàng Phụ nữ Việt Nam",
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:30",
-      "estimated_cost": 80000,
-      "reason": "Tìm hiểu nét đẹp truyền thống và trang phục phụ nữ các dân tộc (ước tính)."
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 160000,
+      "reason": "Khám phá văn hóa và đời sống phụ nữ Việt Nam."
      },
      {
-      "place_id": "VNT-REST-1411",
-      "place_name": "Green Tangerine",
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "estimated_cost": 370000,
-      "reason": "Bữa tối ấm cúng cùng gia đình trong lòng phố cổ (ước tính)."
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 200000,
+      "reason": "Tham quan biểu tượng văn hóa Hà Nội."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Thế giới động vật và mỹ thuật",
+    "theme": "Thiên nhiên và giải trí cuối tuần",
     "activities": [
      {
-      "place_id": "VNT-DEST-357",
-      "place_name": "Vườn thú Hà Nội",
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:30",
-      "estimated_cost": 60000,
-      "reason": "Các bé thỏa thích ngắm nhìn các loài động vật hoang dã đáng yêu (ước tính)."
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-573",
+      "place_name": "Công viên Thiên đường Bảo Sơn",
+      "estimated_cost": 1000000,
+      "reason": "Vui chơi và khám phá thế giới động vật."
      },
      {
-      "place_id": "VNT-REST-176",
-      "place_name": "Nhà hàng GimBab Hàn Quốc",
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "estimated_cost": 370000,
-      "reason": "Bữa trưa ngon miệng với kimbap và cơm trộn hợp khẩu vị trẻ em (ước tính)."
-     },
-     {
-      "place_id": "VNT-DEST-556",
-      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:30",
-      "estimated_cost": 80000,
-      "reason": "Chiêm ngưỡng những kiệt tác nghệ thuật hội họa Việt Nam (ước tính)."
-     },
-     {
-      "place_id": "VNT-REST-1639",
-      "place_name": "Bò King Beefsteak",
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "estimated_cost": 370000,
-      "reason": "Thưởng thức món bít tết bò nóng hổi thơm ngon (ước tính)."
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-559",
+      "place_name": "Công viên Thiên đường Bảo Sơn",
+      "estimated_cost": 0,
+      "reason": "Tiếp tục vui chơi và trải nghiệm các trò chơi."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Hành trình tham quan Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội) – Điểm du lịch Bảo tàng Lịch sử quốc gia",
+    "theme": "Khám phá văn hóa và nghệ thuật",
     "activities": [
      {
       "session": "MORNING",
-      "start_time": "08:00",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-55",
-      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
-      "estimated_cost": 90000,
-      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội) (ước tính)."
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 160000,
+      "reason": "Ngắm nhìn các tác phẩm nghệ thuật đặc sắc."
      },
      {
-      "place_id": "VNT-REST-178",
-      "place_name": "Aozora Sushi",
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "estimated_cost": 370000,
-      "reason": "Bữa trưa sushi thanh nhẹ cho cả nhà (ước tính)."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-570",
-      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
-      "estimated_cost": 90000,
-      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Điểm du lịch Bảo tàng Lịch sử quốc gia, thuận tiện trên lộ trình trong ngày (ước tính)."
-     },
-     {
-      "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-1416",
-      "place_name": "Jacksons Steakhouse",
-      "estimated_cost": 370000,
-      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Hoàn Kiếm, thuận tiện di chuyển cho gia đình (ước tính)."
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "estimated_cost": 480000,
+      "reason": "Chiêm ngưỡng kiến trúc và tìm hiểu lịch sử."
      }
     ]
    }
   ],
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 1960000,
+  "notes": []
  },
- "errors": [],
- "rounds": 1,
+ "errors": [
+  "day 3 VNT-DEST-170: overlaps the previous activity",
+  "total_estimated_cost 1960000 != sum of activities 2160000"
+ ],
+ "rounds": 2,
  "review": {
-  "status": "APPROVED",
-  "reviewer": "Tung",
-  "comment": "Normalized & validated clean"
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
  }
 }

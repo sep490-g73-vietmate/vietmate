@@ -1,0 +1,53 @@
+{
+ "scenario_id": 417,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.1,
+ "itinerary": {
+  "title": "Hà Nội 1 ngày khám phá thiên nhiên và lịch sử",
+  "summary": "Khám phá thiên nhiên Ba Vì và các di tích lịch sử, văn hóa tại Ba Đình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và Lịch sử Ba Vì",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí trong lành và cảnh quan thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu về lịch sử quân sự Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-54",
+      "place_name": "Chùa Một Cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan biểu tượng kiến trúc văn hóa độc đáo."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 160000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

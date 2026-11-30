@@ -1,0 +1,86 @@
+{
+ "scenario_id": 350,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.3,
+ "itinerary": {
+  "title": "Lịch trình khám phá Tuyên Quang cho gia đình",
+  "summary": "Khám phá văn hóa, tâm linh và thiên nhiên Tuyên Quang trong 2 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Văn hóa và tâm linh thành phố",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-986",
+      "place_name": "Bảo tàng tỉnh Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử và văn hóa địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử quan trọng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khu du lịch Núi Dùm – Cổng Trời",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh và tận hưởng không khí trong lành."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và tâm linh Na Hang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-999",
+      "place_name": "Đền Pác Tạ",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm, cầu bình an và khám phá cảnh quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1009",
+      "place_name": "Ruộng bậc thang Hồng Thái",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp thiên nhiên hùng vĩ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh thác nước về chiều."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

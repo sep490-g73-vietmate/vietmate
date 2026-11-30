@@ -1,0 +1,110 @@
+{
+ "scenario_id": 284,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.2,
+ "itinerary": {
+  "title": "Hà Nội 3 Ngày Khám Phá Bảo Tàng",
+  "summary": "Khám phá các bảo tàng và di tích lịch sử của Hà Nội trong 3 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Bảo tàng và Lịch sử Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu nghệ thuật Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Khám phá cuộc đời Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-467",
+      "place_name": "Hậu Lâu",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử trong Hoàng thành."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản và Lịch sử Quân đội",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu lịch sử quân đội Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 40000,
+      "reason": "Khám phá lịch sử Việt Nam qua hiện vật."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 50000,
+      "reason": "Ngắm cảnh Hồ Gươm về chiều."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Bảo tàng Phụ nữ và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu vai trò phụ nữ Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-559",
+      "place_name": "Công viên Thiên đường Bảo Sơn",
+      "estimated_cost": 250000,
+      "reason": "Thư giãn và khám phá cảnh quan."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 465000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

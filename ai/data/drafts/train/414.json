@@ -1,0 +1,79 @@
+{
+ "scenario_id": 414,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.8,
+ "itinerary": {
+  "title": "Hành trình khám phá Tuyên Quang 2 ngày",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và lịch sử Tuyên Quang qua 2 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Na Hang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1009",
+      "place_name": "Ruộng bậc thang Hồng Thái",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng vẻ đẹp ruộng bậc thang hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-123",
+      "place_name": "Thác Mơ",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian thiên nhiên mát lành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-999",
+      "place_name": "Đền Pác Tạ",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, khám phá tâm linh về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Leo núi và tìm hiểu lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1012",
+      "place_name": "Khám phá động Song Long",
+      "estimated_cost": 0,
+      "reason": "Leo núi, khám phá hang động kỳ thú."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-988",
+      "place_name": "Thành cổ Tuyên Quang",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu lịch sử hào hùng của dân tộc."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 80000,
+  "notes": []
+ },
+ "errors": [
+  "day 2 VNT-DEST-1012: name 'Khám phá động Song Long' != 'Khu du lịch Núi Dùm – Cổng Trời'"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "scenario_id": 185,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.6,
+ "itinerary": {
+  "title": "Khám phá Đà Nẵng 2 ngày",
+  "summary": "Hành trình khám phá làng nghề và văn hóa Đà Nẵng 2 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Làng nghề và di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-112",
+      "place_name": "Làng gốm Thanh Hà",
+      "estimated_cost": 140000,
+      "reason": "Tham quan làng nghề làm gốm truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-83",
+      "place_name": "Làng rau Trà Quế",
+      "estimated_cost": 140000,
+      "reason": "Trải nghiệm không khí làng rau hữu tình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 120000,
+      "reason": "Thư giãn và khám phá rừng dừa."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa và kiến trúc cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-1287",
+      "place_name": "Nhà cổ Phùng Hưng",
+      "estimated_cost": 320000,
+      "reason": "Tìm hiểu kiến trúc nhà cổ trăm tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-315",
+      "place_name": "Làng cổ Tuý Loan",
+      "estimated_cost": 0,
+      "reason": "Khám phá nét đẹp làng cổ và di tích lịch sử."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 720000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-950: 17:00-19:00 outside opening hours 07:00-17:30"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

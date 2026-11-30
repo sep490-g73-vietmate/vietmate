@@ -1,148 +1,122 @@
 {
  "scenario_id": 59,
- "model": "google/gemini-2.5-flash",
- "seconds": 18.2,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.4,
  "itinerary": {
-  "title": "Chuyến du lịch tâm linh, thiên nhiên An Giang 3 ngày cho gia đình",
-  "summary": "Lịch trình 3 ngày khám phá An Giang (Thành phố Phú Quốc) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm chùa chiền, tâm linh, thiên nhiên, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "title": "Hành trình khám phá An Giang 3 ngày",
+  "summary": "Khám phá An Giang với chùa chiền, tâm linh, thiên nhiên và bảo tàng.",
   "days": [
    {
     "day": 1,
-    "theme": "Hành trình tham quan Công viên Vinpearl Safari Phú Quốc – Vườn Quốc gia Phú Quốc",
+    "theme": "Tâm linh và thiên nhiên An Giang",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-498",
-      "place_name": "Công viên Vinpearl Safari Phú Quốc",
-      "estimated_cost": 90000,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Công viên Vinpearl Safari Phú Quốc (ước tính)."
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1075",
+      "place_name": "Búng Bình Thiên",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng hồ nước trong xanh, cảnh đẹp thơ mộng."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-897",
-      "place_name": "Quán Ốc 343",
-      "estimated_cost": 350000,
-      "reason": "Ước tính bữa trưa cho 3 người tại nhà hàng bình dân (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-326",
-      "place_name": "Vườn Quốc gia Phú Quốc",
-      "estimated_cost": 90000,
-      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Phú Quốc (ước tính)."
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-692",
+      "place_name": "Hồ Tà Pạ",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hồ nước yên bình giữa vùng Thất Sơn."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-888",
-      "place_name": "Quán Nghêu Sò Phú Quốc",
-      "estimated_cost": 300000,
-      "reason": "Ước tính bữa tối cho 3 người tại nhà hàng bình dân (ước tính)"
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-1104",
+      "place_name": "Vườn Dâu Tằm Mỹ Khánh ở An Giang",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức trái cây và không khí trong lành."
      }
     ]
    },
    {
     "day": 2,
-    "theme": "Hành trình tham quan Làng chài Hàm Ninh – Hòn Gầm Ghì",
+    "theme": "Khám phá thiên nhiên và di tích",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:30",
-      "place_id": "VNT-DEST-456",
-      "place_name": "Làng chài Hàm Ninh",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1103",
+      "place_name": "Du lịch sinh thái Rừng tràm Tân Tuyến",
       "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Làng chài Hàm Ninh."
+      "reason": "Trải nghiệm vẻ đẹp hoang sơ của rừng tràm."
      },
      {
       "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-893",
-      "place_name": "Nhà hàng Biên Hải Quán",
-      "estimated_cost": 350000,
-      "reason": "Ước tính bữa trưa cho 3 người tại nhà hàng bình dân (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-696",
-      "place_name": "Hòn Gầm Ghì",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-51",
+      "place_name": "Nhà tù Phú Quốc",
       "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Gầm Ghì."
+      "reason": "Tìm hiểu lịch sử hào hùng tại di tích nhà tù."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-879",
-      "place_name": "Nhà hàng Xin Chào",
-      "estimated_cost": 350000,
-      "reason": "Ước tính bữa tối cho 3 người tại nhà hàng bình dân (ước tính)"
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản tươi ngon và không khí biển."
      }
     ]
    },
    {
     "day": 3,
-    "theme": "Hành trình tham quan Hòn Một – Hòn Thơm",
+    "theme": "Thiên nhiên và trải nghiệm",
     "activities": [
      {
       "session": "MORNING",
       "start_time": "08:00",
-      "end_time": "10:30",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-326",
+      "place_name": "Vườn Quốc gia Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Khám phá hệ sinh thái đa dạng của rừng quốc gia."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-697",
       "place_name": "Hòn Một",
       "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Một."
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "11:30",
-      "end_time": "12:45",
-      "place_id": "VNT-REST-906",
-      "place_name": "Nhà hàng Sunset",
-      "estimated_cost": 300000,
-      "reason": "Ước tính bữa trưa cho 3 người tại nhà hàng bình dân (ước tính)"
-     },
-     {
-      "session": "AFTERNOON",
-      "start_time": "14:00",
-      "end_time": "16:30",
-      "place_id": "VNT-DEST-694",
-      "place_name": "Hòn Thơm",
-      "estimated_cost": 0,
-      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Thơm."
+      "reason": "Thư giãn trên đảo nhỏ với rừng cây xanh mát."
      },
      {
       "session": "EVENING",
-      "start_time": "18:30",
-      "end_time": "19:45",
-      "place_id": "VNT-REST-881",
-      "place_name": "Nhà hàng Hương Biển",
-      "estimated_cost": 300000,
-      "reason": "Ước tính bữa tối cho 3 người tại nhà hàng bình dân (ước tính)"
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-693",
+      "place_name": "Hòn Móng Tay",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng bãi biển hoang sơ và làn nước xanh ngọc."
      }
     ]
    }
   ],
-  "total_estimated_cost": 2130000,
-  "notes": [
-   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
-  ]
+  "total_estimated_cost": 0,
+  "notes": []
  },
- "errors": [],
+ "errors": [
+  "day 3 VNT-DEST-693: 17:00-19:00 outside opening hours 07:30-17:00",
+  "day 3 VNT-DEST-693: 50 km from the previous place (max 25)"
+ ],
  "rounds": 2,
  "review": {
-  "status": "APPROVED",
-  "reviewer": "Tung",
-  "comment": "Normalized & validated clean"
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
  }
 }

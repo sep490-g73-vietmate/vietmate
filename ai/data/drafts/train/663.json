@@ -1,0 +1,142 @@
+{
+ "scenario_id": 663,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.2,
+ "itinerary": {
+  "title": "Hành trình khám phá Ninh Bình 3 ngày 2 đêm",
+  "summary": "Khám phá vẻ đẹp Ninh Bình với cảnh quan thiên nhiên và văn hóa độc đáo.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên kỳ vĩ và cảnh đẹp non nước",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 750000,
+      "reason": "Ngắm cảnh sông nước hữu tình, non nước"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-CURATED-C6D161E2",
+      "place_name": "Động Am Tiên (Tuyệt Tịnh Cốc)",
+      "estimated_cost": 300000,
+      "reason": "Chiêm ngưỡng hồ nước xanh ngọc bích"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-CURATED-B5A43EFB",
+      "place_name": "Hang Múa",
+      "estimated_cost": 450000,
+      "reason": "Ngắm toàn cảnh Ninh Bình từ trên cao"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "21:00",
+      "place_id": "seed-place-pho-di-bo-ninh-binh",
+      "place_name": "Phố đi bộ Đào Duy Từ",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực địa phương về đêm"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục đỉnh cao và khám phá nét văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-448",
+      "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
+      "estimated_cost": 450000,
+      "reason": "Khám phá hệ sinh thái đa dạng, chim trời"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-CURATED-6CE86E3E",
+      "place_name": "Làng nặn tò he Hà Dương",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề nặn tò he truyền thống"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-F5D5124D",
+      "place_name": "đình Hưng Lộc",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu tín ngưỡng địa phương"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-CURATED-8F89E06D",
+      "place_name": "Hồ Kỳ Lân – Tháp Bạc",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh hồ và tháp về đêm"
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di sản văn hóa và làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:00",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 0,
+      "reason": "Khám phá làng nghề gỗ mỹ nghệ"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "15:30",
+      "place_id": "VNT-CURATED-E9C3B61C",
+      "place_name": "Làng gốm Gia Thủy",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề truyền thống"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-CURATED-255D67C5",
+      "place_name": "Phố cổ Hoa Lư",
+      "estimated_cost": 0,
+      "reason": "Tham quan không gian văn hóa Đại Việt"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1500000,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Huyện Hoa Lư -> Xã Đồng Thịnh -> Thành phố Ninh Bình), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 3 VNT-CURATED-E9C3B61C: 27 km from the previous place (max 25)",
+  "day 3: moves between too many areas (Lâm -> Thịnh Vượng -> Thành phố Ninh Bình), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "total_estimated_cost 1500000 != sum of activities 1950000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

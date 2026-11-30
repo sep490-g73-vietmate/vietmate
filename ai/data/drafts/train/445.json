@@ -1,0 +1,110 @@
+{
+ "scenario_id": 445,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.1,
+ "itinerary": {
+  "title": "Huế: Lịch Sử, Thiên Nhiên và Nghỉ Dưỡng",
+  "summary": "Khám phá Huế 3 ngày với di tích lịch sử, thiên nhiên yên bình và suối khoáng nóng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di Sản Kinh Thành Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-352",
+      "place_name": "Kỳ Ðài Huế",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử, kiến trúc kinh thành Huế."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-371",
+      "place_name": "Ngọ Môn",
+      "estimated_cost": 0,
+      "reason": "Tham quan cổng chính và khám phá Đại Nội."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn cầu lung linh về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên Nhiên và Tâm Linh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-111",
+      "place_name": "Trung tâm văn hóa Huyền Trân",
+      "estimated_cost": 120000,
+      "reason": "Thăm quan, tìm hiểu văn hóa và không gian yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-438",
+      "place_name": "Ðàn Nam Giao",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc và ý nghĩa lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-959",
+      "place_name": "Chùa Từ Đàm",
+      "estimated_cost": 0,
+      "reason": "Tìm sự yên bình trong không gian tâm linh."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Nghỉ Dưỡng và Thư Giãn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-648",
+      "place_name": "Núi Bạch Mã",
+      "estimated_cost": 0,
+      "reason": "Trekking nhẹ nhàng, ngắm cảnh thiên nhiên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-487",
+      "place_name": "Khu nghỉ dưỡng suối nước khoáng nóng Thanh Tân",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, phục hồi năng lượng tại suối khoáng nóng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 120000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "scenario_id": 345,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.4,
+ "itinerary": {
+  "title": "Lâm Đồng: Khám phá Đà Lạt 2 ngày",
+  "summary": "Thưởng thức ẩm thực và cảnh đẹp Đà Lạt trong 2 ngày thong thả.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá trung tâm Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-444",
+      "place_name": "Nhà thờ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo của nhà thờ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-159",
+      "place_name": "Thung lũng Tình yêu",
+      "estimated_cost": 500000,
+      "reason": "Dạo chơi và chụp ảnh tại thắng cảnh nổi tiếng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-126",
+      "place_name": "Chợ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và văn hóa Đà Lạt",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1023",
+      "place_name": "Thác Prenn",
+      "estimated_cost": 440000,
+      "reason": "Ngắm cảnh thác nước hùng vĩ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-1020",
+      "place_name": "Đường hầm điêu khắc",
+      "estimated_cost": 240000,
+      "reason": "Chiêm ngưỡng các công trình điêu khắc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc chùa chiền đặc sắc."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1180000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

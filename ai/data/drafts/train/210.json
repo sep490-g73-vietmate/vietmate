@@ -1,0 +1,119 @@
+{
+ "scenario_id": 210,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.7,
+ "itinerary": {
+  "title": "Lâm Đồng - Thiên Nhiên & Biển Gọi",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và biển xanh tại Lâm Đồng trong 3 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Đà Lạt mộng mơ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-231",
+      "place_name": "Hồ Than Thở",
+      "estimated_cost": 300000,
+      "reason": "Tận hưởng không gian yên bình của hồ nước và rừng thông."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-159",
+      "place_name": "Thung lũng Tình yêu",
+      "estimated_cost": 500000,
+      "reason": "Chiêm ngưỡng cảnh quan lãng mạn và đa dạng của thung lũng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-679",
+      "place_name": "Cánh đồng Cẩm Tú Cầu",
+      "estimated_cost": 60000,
+      "reason": "Ngắm nhìn cánh đồng hoa cẩm tú cầu rực rỡ về chiều tà."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục đỉnh Langbian và Hồ Suối Vàng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-193",
+      "place_name": "Núi Lang Bian",
+      "estimated_cost": 100000,
+      "reason": "Leo núi, ngắm toàn cảnh Đà Lạt từ trên cao."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-221",
+      "place_name": "Hồ Suối Vàng",
+      "estimated_cost": 0,
+      "reason": "Thư giãn bên hồ nước trong xanh, không khí mát mẻ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-213",
+      "place_name": "Thành phố Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Tự do khám phá, thưởng thức ẩm thực Đà Lạt về đêm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình về biển Phan Thiết",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-98",
+      "place_name": "Thác Đatanla",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm vẻ đẹp hùng vĩ của thác nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-282",
+      "place_name": "Khu du lịch Non Nước",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian biển trong lành, cát trắng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-207",
+      "place_name": "Trung tâm Bùn khoáng nóng Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Thư giãn với dịch vụ tắm bùn khoáng nóng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 960000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

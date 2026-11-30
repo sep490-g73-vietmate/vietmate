@@ -1,0 +1,128 @@
+{
+ "scenario_id": 249,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.6,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Leo núi, Lịch sử và Biển cả",
+  "summary": "Hành trình 3 ngày khám phá Khánh Hòa với hoạt động leo núi, tìm hiểu lịch sử và thư giãn bên biển.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Huyện Ninh Phước: Thiên nhiên và Lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-893",
+      "place_name": "Hải đăng Mũi Dinh",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh biển, cảm nhận không khí biển cả."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-903",
+      "place_name": "Cồn cát trắng Tuấn Tú",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm vẻ đẹp độc đáo của cồn cát."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-904",
+      "place_name": "Vườn nho Ba Mọi",
+      "estimated_cost": 0,
+      "reason": "Tham quan vườn nho, thưởng thức đặc sản địa phương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-327",
+      "place_name": "Bia Võ Cạnh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử văn hóa cổ đại."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Chinh phục Vườn quốc gia Núi Chúa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-AREA-10",
+      "place_name": "Vườn quốc gia Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Leo núi, trekking, khám phá hệ sinh thái đa dạng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn cảnh quan thiên nhiên độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-411",
+      "place_name": "Làng du lịch Cà Ná",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm hoàng hôn trên biển."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Khám phá Nha Trang và Vịnh Vĩnh Hy",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo, tìm hiểu lịch sử."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-930",
+      "place_name": "Làng cổ Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa, kiến trúc làng cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-353",
+      "place_name": "Khu du lịch Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh vịnh biển tuyệt đẹp."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

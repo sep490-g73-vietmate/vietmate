@@ -1,0 +1,122 @@
+{
+ "scenario_id": 499,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.7,
+ "itinerary": {
+  "title": "Hành trình khám phá Hà Nội 3 ngày",
+  "summary": "Khám phá lịch sử và văn hóa Hà Nội qua 3 ngày với chi phí hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử và Di tích Thủ đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về cuộc đời và sự nghiệp Chủ tịch Hồ Chí Minh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 40000,
+      "reason": "Khám phá lịch sử quân đội Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan quảng trường lịch sử về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản Văn hóa và Lịch sử Hào hùng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu lịch sử Việt Nam từ thời tiền sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-568",
+      "place_name": "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+      "estimated_cost": 50000,
+      "reason": "Tham quan di tích lịch sử quan trọng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "estimated_cost": 120000,
+      "reason": "Ngắm kiến trúc cổ điển và không khí buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Văn hóa và Làng nghề truyền thống",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-503",
+      "place_name": "Làng cổ Đường Lâm",
+      "estimated_cost": 20000,
+      "reason": "Khám phá kiến trúc nhà cổ và văn hóa làng quê."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-286",
+      "place_name": "Làng Văn hóa - Du lịch các dân tộc Việt Nam",
+      "estimated_cost": 30000,
+      "reason": "Tìm hiểu văn hóa đa dạng của 54 dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu về vai trò của phụ nữ Việt Nam."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 310000,
+  "notes": []
+ },
+ "errors": [
+  "day 2 VNT-DEST-170: 17:00-18:00 outside opening hours 10:30-12:00",
+  "total_estimated_cost 310000 != sum of activities 340000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "scenario_id": 327,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.5,
+ "itinerary": {
+  "title": "Khám phá Đà Nẵng 1 ngày",
+  "summary": "Trải nghiệm biển đảo và di sản văn hóa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển xanh và Di sản",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-110",
+      "place_name": "Cù lao Chàm",
+      "estimated_cost": 280000,
+      "reason": "Khám phá biển đảo, vui chơi cho trẻ nhỏ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 320000,
+      "reason": "Tham quan di sản văn hóa, trải nghiệm không khí cổ kính."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 0,
+      "reason": "Dạo chơi, ăn tối trong phố cổ."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 600000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-109: cost 0 below the ticket price 80000 x 2",
+  "VNT-DEST-109: visited 2 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

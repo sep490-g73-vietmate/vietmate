@@ -1,0 +1,55 @@
+{
+ "scenario_id": 657,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.7,
+ "itinerary": {
+  "title": "Ninh Bình 1 ngày: Làng nghề và Thiên nhiên Hoa Lư",
+  "summary": "Khám phá Ninh Bình 1 ngày với làng nghề và thiên nhiên Hoa Lư.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Làng nghề và Thiên nhiên Hoa Lư",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 250000,
+      "reason": "Ngắm cảnh thiên nhiên sông nước, núi đá."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu làng nghề gỗ mỹ nghệ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:00",
+      "place_id": "VNT-CURATED-6BA545AA",
+      "place_name": "Làng gốm Bồ Bát",
+      "estimated_cost": 0,
+      "reason": "Tham quan không gian làng nghề gốm."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 250000,
+  "notes": []
+ },
+ "errors": [
+  "day 1: moves between too many areas (Huyện Hoa Lư -> Lâm -> Xã Đồng Thái), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

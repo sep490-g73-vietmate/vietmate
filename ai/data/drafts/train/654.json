@@ -1,0 +1,115 @@
+{
+ "scenario_id": 654,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.9,
+ "itinerary": {
+  "title": "Khám phá Ninh Bình: Làng nghề và Thiên nhiên",
+  "summary": "3 ngày khám phá làng nghề và thiên nhiên Ninh Bình yên tĩnh.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Làng nghề truyền thống và Suối nước nóng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-CURATED-6BA545AA",
+      "place_name": "Làng gốm Bồ Bát",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng gốm thủ công truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-172",
+      "place_name": "Suối nước nóng Kênh Gà",
+      "estimated_cost": 1400000,
+      "reason": "Thư giãn tại suối nước nóng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-CURATED-E9C3B61C",
+      "place_name": "Làng nặn tò he Hà Dương",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề nặn tò he truyền thống."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên Vân Long và Làng nghề chạm khắc gỗ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 400000,
+      "reason": "Khám phá hệ sinh thái đất ngập nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-CURATED-F780FAF3",
+      "place_name": "Làng nghề gỗ La Xuyên",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề chạm khắc gỗ mỹ nghệ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-CURATED-5010F300",
+      "place_name": "Làng nghề sơn mài Cát Đằng",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề sơn mài."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Di tích Chùa Bái Đính và Làng gốm Gia Thủy",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:30",
+      "end_time": "11:30",
+      "place_id": "VNT-CURATED-AF19A26F",
+      "place_name": "Chùa Bái Đính",
+      "estimated_cost": 0,
+      "reason": "Tham quan quần thể chùa lớn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-CURATED-E9C3B61C",
+      "place_name": "Làng gốm Gia Thủy",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu làng nghề gốm dân dụng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1800000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-CURATED-E9C3B61C: name 'Làng nặn tò he Hà Dương' != 'Làng gốm Gia Thủy'",
+  "day 1: moves between too many areas (Xã Đồng Thái -> Huyện Gia Viễn -> Thịnh Vượng), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2 VNT-CURATED-F780FAF3: 26 km from the previous place (max 25)",
+  "VNT-CURATED-E9C3B61C: visited 2 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

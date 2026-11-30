@@ -19,7 +19,7 @@
       "end_time": "10:30",
       "place_id": "VNT-DEST-95",
       "place_name": "Tam Cốc - Bích Động",
-      "estimated_cost": 0,
+      "estimated_cost": 1000000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Tam Cốc - Bích Động."
      },
      {
@@ -34,10 +34,10 @@
      {
       "session": "AFTERNOON",
       "start_time": "14:00",
-      "end_time": "16:30",
+      "end_time": "16:00",
       "place_id": "VNT-DEST-236",
       "place_name": "Khu du lịch sinh thái Tràng An",
-      "estimated_cost": 150000,
+      "estimated_cost": 1200000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái Tràng An (ước tính)."
      },
      {
@@ -61,7 +61,7 @@
       "end_time": "10:30",
       "place_id": "VNT-DEST-128",
       "place_name": "Động Thiên Hà",
-      "estimated_cost": 0,
+      "estimated_cost": 800000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Động Thiên Hà."
      },
      {
@@ -79,7 +79,7 @@
       "end_time": "16:30",
       "place_id": "VNT-DEST-448",
       "place_name": "Khu du lịch sinh thái vườn chim Thung Nham",
-      "estimated_cost": 150000,
+      "estimated_cost": 600000,
       "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái vườn chim Thung Nham (ước tính)."
      },
      {
@@ -94,7 +94,7 @@
     ]
    }
   ],
-  "total_estimated_cost": 3260000,
+  "total_estimated_cost": 6560000,
   "notes": [
    "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
   ]
