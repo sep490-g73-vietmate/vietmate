@@ -47,6 +47,18 @@ class PlanQualityGuardTest {
     }
 
     @Test
+    void duplicateNameKeepsTheCopyWithOpeningHours() {
+        CandidatePlace oldSeed = new CandidatePlace("seed-place-nha-vuong", "Dinh thự họ Vương", "bảo tàng", "MUSEUM",
+                "Hà Giang", "Sà Phìn, Đồng Văn", "", null, null, null, new BigDecimal("20000"), null);
+        CandidatePlace checked = new CandidatePlace("VNT-DEST-184", "Dinh thự họ Vương", "di tích lịch sử", "HISTORIC_SITE",
+                "Hà Giang", "Sà Phìn, Đồng Văn", "", "07:00-17:00", 23.2207, 105.2532, new BigDecimal("30000"), null);
+
+        List<CandidatePlace> out = PlanQualityGuard.cleanCandidates(List.of(oldSeed, checked), "Hà Giang", 1);
+
+        assertThat(out).singleElement().extracting(CandidatePlace::placeId).isEqualTo("VNT-DEST-184");
+    }
+
+    @Test
     void cleanCandidatesDropsCityNamesPlaceholdersDuplicateNamesAndSharedPoints() {
         List<CandidatePlace> in = List.of(
                 sight("c1", "Thành phố Đà Lạt", 11.94, 108.45),

@@ -2138,16 +2138,27 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             return new FinalPlanValidator.PlaceFacts(null, null);
         }
         CandidatePlace cp = candidateById == null ? null : candidateById.get(a.getPlaceId());
-        if (cp != null) {
+        if (cp != null && StringUtils.hasText(cp.openHours())) {
             return new FinalPlanValidator.PlaceFacts(cp.placeTypeCode(), cp.openHours());
         }
         try {
             return placeRepository.findByGooglePlaceId(a.getPlaceId())
-                    .map(p -> new FinalPlanValidator.PlaceFacts(p.getPlaceType(), p.getOpeningHours()))
+                    .map(p -> new FinalPlanValidator.PlaceFacts(p.getPlaceType(), StringUtils.hasText(p.getOpeningHours())
+                            ? p.getOpeningHours() : hoursOfSameSight(p)))
                     .orElse(new FinalPlanValidator.PlaceFacts(null, null));
         } catch (RuntimeException e) {
             return new FinalPlanValidator.PlaceFacts(null, null);
         }
+    }
+
+    /** Opening hours of another row of the same sight in the same province (checked data next to an old seed row). */
+    private String hoursOfSameSight(com.vietmate.place.entity.Place p) {
+        if (!StringUtils.hasText(p.getProvince()) || !StringUtils.hasText(p.getName())) {
+            return null;
+        }
+        List<com.vietmate.place.entity.Place> same = placeRepository.findByProvinceAndNameIgnoreCase(p.getProvince(), p.getName());
+        return same == null ? null : same.stream().map(com.vietmate.place.entity.Place::getOpeningHours)
+                .filter(StringUtils::hasText).findFirst().orElse(null);
     }
 
     /**

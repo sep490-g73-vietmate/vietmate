@@ -17,6 +17,9 @@ public interface PlaceRepository extends JpaRepository<Place, Long> {
 
     boolean existsByGooglePlaceId(String googlePlaceId);
 
+    /** Other rows of the same sight in a province (an old seed row next to a checked row with opening hours). */
+    List<Place> findByProvinceAndNameIgnoreCase(String province, String name);
+
     /** Candidate list for a destination (GBR-04); uses idx_places_province_type. */
     List<Place> findByProvinceAndPlaceType(String province, String placeType);
 
