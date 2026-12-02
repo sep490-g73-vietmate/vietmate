@@ -386,6 +386,124 @@
       }
     }
 
+    @keyframes nwShimmer {
+      0% { background-position: -320px 0; }
+      100% { background-position: 320px 0; }
+    }
+
+    .nw-ai-modal--live {
+      max-width: 680px !important;
+      width: 94% !important;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px !important;
+    }
+
+    .nw-ai-tip {
+      margin: 12px 0 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: left;
+      transition: opacity 0.25s ease;
+    }
+
+    .nw-ai-tip__label {
+      display: inline-block;
+      font-weight: 700;
+      color: #1d4ed8;
+      margin-right: 4px;
+    }
+
+    .nw-live-days {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 14px 0 10px;
+      text-align: left;
+    }
+
+    .nw-live-day {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+    }
+
+    .nw-live-day--ready {
+      background: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+    }
+
+    .nw-live-day__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .nw-live-day__badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .nw-live-day--ready .nw-live-day__badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .nw-skel-line {
+      height: 11px;
+      border-radius: 6px;
+      margin-bottom: 7px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 640px 100%;
+      animation: nwShimmer 1.3s infinite linear;
+    }
+
+    .nw-live-act {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      padding: 4px 0;
+      border-top: 1px dashed #e2e8f0;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .nw-live-act:first-of-type {
+      border-top: none;
+    }
+
+    .nw-live-act__time {
+      font-weight: 700;
+      color: #2563eb;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .nw-ai-actions-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
     .nw-ai-spinner-ico {
       font-size: 30px;
       line-height: 1;
@@ -1295,17 +1413,17 @@
     </div>
   </main>
 
-  <!-- Full-screen blocking modal shown while AI is generating the itinerary -->
+  <!-- Full-screen modal with Skeleton UI, Destination Tips, Live Day Streaming (SSE) & Background Mode -->
   <div class="nw-ai-overlay" id="aiLoadingOverlay" role="dialog" aria-modal="true" aria-labelledby="aiLoadingTitle">
-    <div class="nw-ai-modal">
-      <div class="nw-ai-spinner-wrap" id="aiSpinnerWrap">
+    <div class="nw-ai-modal nw-ai-modal--live">
+      <div class="nw-ai-spinner-wrap" id="aiSpinnerWrap" style="width:54px;height:54px;margin-bottom:10px;">
         <div class="nw-ai-spinner" id="aiSpinnerRing"></div>
-        <span class="nw-ai-spinner-ico" id="aiSpinnerIco">🤖</span>
+        <span class="nw-ai-spinner-ico" id="aiSpinnerIco" style="font-size:24px;">🤖</span>
       </div>
       <h3 id="aiLoadingTitle">VietMate AI đang thiết kế lịch trình</h3>
       <div class="nw-ai-modal__meta" id="aiLoadingMeta">Đang xử lý yêu cầu...</div>
       <div class="nw-ai-est" id="aiEstimateBox">
-        ⏳ Ước tính thời gian tạo: <strong id="aiEstimateText">khoảng 70 – 120 giây</strong>
+        ⚡ Tốc độ v3: <strong id="aiEstimateText">khoảng 15 – 40 giây</strong> · Hiển thị dần từng ngày ngay khi AI sinh xong
       </div>
       <div class="nw-ai-prog" aria-hidden="true">
         <div class="nw-ai-prog__bar" id="aiProgBar"></div>
@@ -1313,33 +1431,44 @@
       <div class="nw-ai-steps">
         <div class="nw-ai-step is-current" id="aiStep1">
           <span class="nw-ai-step__dot">1</span>
-          <span>Phân tích yêu cầu &amp; chọn lọc địa điểm theo sở thích (RAG)</span>
+          <span id="aiStep1Text">Tìm &amp; lọc điểm tham quan phù hợp (Hybrid RAG)</span>
         </div>
         <div class="nw-ai-step" id="aiStep2">
           <span class="nw-ai-step__dot">2</span>
-          <span>Mô hình AI lên lịch Sáng – Chiều – Tối, bữa ăn &amp; ngân sách</span>
+          <span id="aiStep2Text">AI ghép cụm khu vực &amp; sắp xếp khung giờ từng ngày</span>
         </div>
         <div class="nw-ai-step" id="aiStep3">
           <span class="nw-ai-step__dot">3</span>
-          <span>Gom cụm địa lý &amp; tính khoảng đệm thời gian di chuyển thực tế</span>
+          <span id="aiStep3Text">Đối chiếu giờ mở cửa &amp; đường đi thực tế (Geoapify)</span>
         </div>
         <div class="nw-ai-step" id="aiStep4">
           <span class="nw-ai-step__dot">4</span>
-          <span>Rà soát giờ mở cửa, tổng hợp chi phí &amp; lưu lịch trình</span>
+          <span id="aiStep4Text">Chèn chặng ăn/nghỉ, chia ngân sách &amp; lưu bản nháp</span>
         </div>
       </div>
-      <p class="nw-ai-timer" id="aiTimerLine">⏱ Đã xử lý: <strong id="aiElapsedSec">0s</strong> · Vui lòng giữ trang mở
-        trong lúc AI hoàn tất</p>
+
+      <!-- Mẹo du lịch theo đúng điểm đến đang chọn -->
+      <div class="nw-ai-tip" id="aiTipBox">
+        <span class="nw-ai-tip__label">💡 Mẹo du lịch:</span>
+        <span id="aiTipText">Đang tải gợi ý hữu ích cho điểm đến của bạn...</span>
+      </div>
+
+      <!-- Skeleton UI & Progressive Day Cards (thay thế dần khi SSE đẩy day_ready) -->
+      <div class="nw-live-days" id="aiLiveDaysContainer"></div>
+
+      <p class="nw-ai-timer" id="aiTimerLine">⏱ Đã xử lý: <strong id="aiElapsedSec">0s</strong> · Bạn có thể xem dần từng ngày hoặc cho chạy dưới nền</p>
       <div id="aiOvertimeNotice"
         style="display: none; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 12.5px; line-height: 1.45; text-align: left;">
-        <strong id="aiOvertimeTitle" style="display: block; color: #b45309; margin-bottom: 2px;">⏳ Đã vượt thời gian ước
-          tính ban đầu</strong>
-        <span id="aiOvertimeDesc">Mô hình AI đang kiểm tra kỹ khoảng cách di chuyển và lọc nhà hàng lân cận. Vui lòng
-          đợi thêm giây lát...</span>
+        <strong id="aiOvertimeTitle" style="display: block; color: #b45309; margin-bottom: 2px;">⏳ AI đang xử lý kỹ hơn dự kiến</strong>
+        <span id="aiOvertimeDesc">Hệ thống sẽ tự chuyển sang Cloud AI / bộ dự phòng nếu quá hạn (không trừ xu khi dùng bộ dự phòng).</span>
       </div>
-      <div class="nw-ai-cancel" id="aiTimeoutActions">
-        <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="aiCancelWaitBtn">✕ Hủy chờ &amp; Thử
-          lại</button>
+      <div class="nw-ai-actions-row">
+        <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="aiRunBackgroundBtn" style="display:none;">
+          🔔 Chạy dưới nền &amp; tiếp tục lướt
+        </button>
+        <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" id="aiCancelWaitBtn">
+          ✕ Đóng hộp thoại
+        </button>
       </div>
     </div>
   </div>
@@ -1700,22 +1829,171 @@
 
       let isSubmittingAi = false;
       let aiTimerId = null;
+      let aiTipTimerId = null;
+      let activeSse = null;
+      let activeJobMeta = null;
+
+      const DESTINATION_TIPS = {
+        'ha noi': [
+          'Phố đi bộ Hồ Gươm chỉ cấm xe từ tối thứ 6 đến hết Chủ Nhật — rất hợp dạo bộ và ăn kem Tràng Tiền.',
+          'Các di tích như Văn Miếu, Lăng Bác, Hoàng Thành thường đóng cửa tầm 16:30–17:00, nên ưu tiên đi buổi sáng.',
+          'Bữa sáng Hà Nội không nên bỏ qua Phở bò, Bún chả hoặc Xôi xéo quanh khu Hoàn Kiếm – Ba Đình.'
+        ],
+        'ninh binh': [
+          'Nên đi đò Tràng An hoặc Tam Cốc từ sáng sớm (07:30–08:30) để tránh nắng gắt và xếp hàng lâu.',
+          'Leo Hang Múa đẹp nhất vào khoảng 15:30–17:00 để ngắm hoàng hôn cánh đồng lúa Tam Cốc.',
+          'Đặc sản Ninh Bình nên thử: dê núi cơm cháy, miến lươn và ốc núi.'
+        ],
+        'ha giang': [
+          'Các cung đèo Mã Pí Lèng, Quản Bạ, Yên Minh đường dốc quanh co — nên xuất phát sớm và tránh chạy đèo sau 17:30.',
+          'Chợ phiên Đồng Văn, Mèo Vạc họp đông nhất vào sáng Chủ Nhật với đủ món thắng cố, mèn mén, bánh tam giác mạch.',
+          'Nhiệt độ buổi tối vùng cao nguyên đá xuống khá lạnh, nhớ mang theo áo khoác gió kể cả mùa hè.'
+        ],
+        'hue': [
+          'Đại Nội Huế và các lăng tẩm (Khải Định, Minh Mạng, Tự Đức) đóng cửa lúc 17:00–17:30, nên gom các lăng gần nhau trong cùng buổi.',
+          'Buổi tối ở Huế rất hợp đi thuyền rồng nghe ca Huế trên sông Hương và dạo cầu đi bộ gỗ lim.',
+          'Ẩm thực Huế giá rất mềm: bún bò Huế, bánh bèo – nậm – lọc, cơm hến và chè hẻm.'
+        ],
+        'da nang': [
+          'Cầu Rồng phun lửa và phun nước lúc 21:00 tối thứ 6, thứ 7 và Chủ Nhật hằng tuần.',
+          'Bà Nà Hills nên dành trọn 1 buổi sáng đến đầu chiều; chiều muộn về tắm biển Mỹ Khê và dạo bán đảo Sơn Trà.',
+          'Kết hợp Hội An buổi chiều tối (cách Đà Nẵng ~30 km) để ngắm phố cổ lên đèn lồng và thả hoa đăng.'
+        ],
+        'da lat': [
+          'Đà Lạt thường có mưa rào nhẹ vào buổi chiều mùa mưa — nên xếp các điểm ngoài trời, săn mây vào buổi sáng.',
+          'Các điểm cùng tuyến đường (như tuyến Hồ Tuyền Lâm – Thiền Viện Trúc Lâm – Thác Datanla) đi liền nhau sẽ tiết kiệm rất nhiều thời gian.',
+          'Buổi tối Đà Lạt trời se lạnh, rất hợp ăn lẩu gà lá é, bánh tráng nướng và dạo chợ đêm.'
+        ],
+        'phu quoc': [
+          'Nên chia Bắc Đảo (VinWonders, Safari, Grand World) và Nam Đảo (Cáp treo Hòn Thơm, Cầu Hôn, Bãi Sao) thành hai ngày riêng để không phải chạy ngược đường.',
+          'Hoàng hôn đẹp nhất ở bờ Tây (Sunset Sanato, Thị trấn Hoàng Hôn) vào khoảng 17:15–18:00.',
+          'Đặc sản Phú Quốc nhất định phải thử: bún quậy Kiến Xây, gỏi cá trích và hải sản chợ đêm Dương Đông.'
+        ],
+        'default': [
+          'VietMate AI tự động gom các điểm tham quan gần nhau trong cùng một ngày (tối đa 2 khu vực/ngày) để hạn chế di chuyển vòng vèo.',
+          'Các chặng ăn uống và nghỉ đêm được để sẵn ở dạng "Chưa chọn" kèm khung giá dự kiến — bạn có thể bấm "Gợi ý gần đây" để tự chọn quán ưng ý.',
+          'Sau khi tạo xong, bạn có thể khóa các điểm yêu thích rồi nhờ AI tạo lại riêng từng buổi hoặc từng ngày.'
+        ]
+      };
+
+      function getTipsForDestination(destText) {
+        const norm = (destText || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+        for (const key of Object.keys(DESTINATION_TIPS)) {
+          if (key !== 'default' && norm.indexOf(key) >= 0) {
+            return DESTINATION_TIPS[key].concat(DESTINATION_TIPS.default);
+          }
+        }
+        return DESTINATION_TIPS.default;
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderSkeletonDays(daysCount) {
+        const box = document.getElementById('aiLiveDaysContainer');
+        if (!box) return;
+        let html = '';
+        for (let d = 1; d <= daysCount; d++) {
+          html += '<div class="nw-live-day" id="aiLiveDay-' + d + '">'
+            + '<div class="nw-live-day__head">'
+            + '<span>Ngày ' + d + '</span>'
+            + '<span class="nw-live-day__badge">Đang thiết kế...</span>'
+            + '</div>'
+            + '<div class="nw-skel-line" style="width:82%"></div>'
+            + '<div class="nw-skel-line" style="width:68%"></div>'
+            + '<div class="nw-skel-line" style="width:54%;margin-bottom:0"></div>'
+            + '</div>';
+        }
+        box.innerHTML = html;
+      }
+
+      function renderStreamedDay(dayNum, theme, activities) {
+        const box = document.getElementById('aiLiveDaysContainer');
+        if (!box) return;
+        let card = document.getElementById('aiLiveDay-' + dayNum);
+        if (!card) {
+          card = document.createElement('div');
+          card.id = 'aiLiveDay-' + dayNum;
+          card.className = 'nw-live-day';
+          box.appendChild(card);
+        }
+        card.classList.add('nw-live-day--ready');
+        const titleText = 'Ngày ' + dayNum + (theme ? ' · ' + escapeHtml(theme) : '');
+        let actsHtml = '';
+        if (Array.isArray(activities) && activities.length > 0) {
+          activities.forEach(function (a) {
+            const timeStr = (a.startTime || '') + (a.endTime ? '–' + a.endTime : '');
+            actsHtml += '<div class="nw-live-act">'
+              + (timeStr ? '<span class="nw-live-act__time">' + escapeHtml(timeStr) + '</span>' : '')
+              + '<span><strong>' + escapeHtml(a.placeName || 'Điểm tham quan') + '</strong>'
+              + (a.reason ? ' — ' + escapeHtml(a.reason) : '') + '</span>'
+              + '</div>';
+          });
+        } else {
+          actsHtml = '<div class="nw-live-act"><span>Đã sắp xếp xong các điểm tham quan trong ngày.</span></div>';
+        }
+        card.innerHTML = '<div class="nw-live-day__head">'
+          + '<span>' + titleText + '</span>'
+          + '<span class="nw-live-day__badge">✓ Đã xong</span>'
+          + '</div>' + actsHtml;
+      }
+
+      function showInlineFormError(msg) {
+        let alertEl = document.getElementById('aiDynamicErrorAlert');
+        if (!alertEl) {
+          alertEl = document.createElement('div');
+          alertEl.id = 'aiDynamicErrorAlert';
+          alertEl.className = 'vm-alert vm-alert--error';
+          alertEl.style.marginBottom = '16px';
+          form.parentNode.insertBefore(alertEl, form);
+        }
+        alertEl.textContent = msg;
+        alertEl.style.display = 'block';
+        alertEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function closeActiveSse() {
+        if (activeSse) {
+          try { activeSse.close(); } catch (_) { }
+          activeSse = null;
+        }
+      }
+
       function resetAiOverlayUi() {
         if (aiTimerId) {
           clearInterval(aiTimerId);
           aiTimerId = null;
         }
+        if (aiTipTimerId) {
+          clearInterval(aiTipTimerId);
+          aiTipTimerId = null;
+        }
+        closeActiveSse();
         const progBar = document.getElementById('aiProgBar');
         const elapsedEl = document.getElementById('aiElapsedSec');
         const overtimeBox = document.getElementById('aiOvertimeNotice');
-        const timeoutActions = document.getElementById('aiTimeoutActions');
+        const bgBtn = document.getElementById('aiRunBackgroundBtn');
         if (progBar) {
-          progBar.style.width = '6%';
+          progBar.style.width = '8%';
           progBar.style.background = '';
         }
         if (elapsedEl) elapsedEl.textContent = '0s';
         if (overtimeBox) overtimeBox.style.display = 'none';
-        if (timeoutActions) timeoutActions.style.display = 'none';
+        if (bgBtn) bgBtn.style.display = 'none';
+      }
+
+      const bgRunBtn = document.getElementById('aiRunBackgroundBtn');
+      if (bgRunBtn) {
+        bgRunBtn.addEventListener('click', function () {
+          if (activeJobMeta) {
+            try {
+              sessionStorage.setItem('vietmate_active_ai_job', JSON.stringify(activeJobMeta));
+            } catch (_) { }
+          }
+          closeActiveSse();
+          window.location.href = '/itineraries';
+        });
       }
 
       const cancelWaitBtn = document.getElementById('aiCancelWaitBtn');
@@ -1730,7 +2008,6 @@
             submitBtn.disabled = false;
           }
           syncNightsAndRefresh();
-          try { window.stop(); } catch (e) { }
         });
       }
 
@@ -1751,7 +2028,13 @@
             e.preventDefault();
             return;
           }
-          // No start date: the draft keeps Ngày 1, Ngày 2… and the dates are fixed when the trip is published (DR-08).
+          // Intercept AI submit to use SSE streaming + Skeleton UI + Background Mode
+          if (typeof window.EventSource !== 'undefined' && typeof window.fetch !== 'undefined') {
+            e.preventDefault();
+          } else {
+            return; // Graceful fallback to traditional POST /itineraries/ai-generate
+          }
+
           syncNightsAndRefresh();
           const titleInput = document.getElementById('title');
           if (titleInput && !titleInput.value.trim()) {
@@ -1760,103 +2043,38 @@
           }
           isSubmittingAi = true;
           resetAiOverlayUi();
+          const errAlert = document.getElementById('aiDynamicErrorAlert');
+          if (errAlert) errAlert.style.display = 'none';
+
           if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.textContent = '⏳ AI đang tạo lịch trình...';
+            submitBtn.textContent = '⏳ Đang mở trang lịch trình...';
           }
 
-          const daysVal = clampDays(dayCount.value || 3);
-          const estMin = daysVal <= 2 ? 45 : (daysVal === 3 ? 70 : 95);
-          const estMax = daysVal <= 2 ? 85 : (daysVal === 3 ? 120 : 150);
-          const estTarget = Math.round((estMin + estMax) / 2);
-
-          const overlay = document.getElementById('aiLoadingOverlay');
-          const metaEl = document.getElementById('aiLoadingMeta');
-          const estTextEl = document.getElementById('aiEstimateText');
-          const progBar = document.getElementById('aiProgBar');
-          const elapsedEl = document.getElementById('aiElapsedSec');
-          const timerLine = document.getElementById('aiTimerLine');
-          const timeoutActions = document.getElementById('aiTimeoutActions');
-          const steps = [
-            document.getElementById('aiStep1'),
-            document.getElementById('aiStep2'),
-            document.getElementById('aiStep3'),
-            document.getElementById('aiStep4')
-          ];
-
-          if (metaEl) {
-            const destLabel = destInput.value.trim();
-            const durText = durationBadge ? durationBadge.textContent : (daysVal + ' ngày');
-            metaEl.textContent = '📍 ' + destLabel + ' · ' + durText;
-          }
-          if (estTextEl) {
-            estTextEl.textContent = 'khoảng ' + estMin + ' – ' + estMax + ' giây';
-          }
-          if (overlay) {
-            overlay.classList.add('is-active');
-            document.body.style.overflow = 'hidden';
-          }
-
-          function activateStep(activeIdx) {
-            steps.forEach((stEl, idx) => {
-              if (!stEl) return;
-              const dot = stEl.querySelector('.nw-ai-step__dot');
-              stEl.classList.remove('is-current', 'is-done');
-              if (idx < activeIdx) {
-                stEl.classList.add('is-done');
-                if (dot) dot.textContent = '✓';
-              } else if (idx === activeIdx) {
-                stEl.classList.add('is-current');
-                if (dot) dot.textContent = String(idx + 1);
-              } else {
-                if (dot) dot.textContent = String(idx + 1);
+          const formData = new FormData(form);
+          fetch('/api/ai/itineraries/jobs', {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin'
+          })
+            .then(function (resp) {
+              return resp.json().then(function (data) {
+                return { ok: resp.ok, data: data };
+              });
+            })
+            .then(function (res) {
+              if (!res.ok || !res.data || !res.data.jobId) {
+                throw new Error((res.data && res.data.error) || 'Không thể khởi tạo yêu cầu AI lúc này.');
               }
+              // Nhảy thẳng sang trang lịch trình đang thiết kế (full-page Skeleton + SSE stream từng ngày)
+              window.location.href = '/itineraries/ai-generating/' + encodeURIComponent(res.data.jobId);
+            })
+            .catch(function (err) {
+              isSubmittingAi = false;
+              if (submitBtn) submitBtn.disabled = false;
+              syncNightsAndRefresh();
+              showInlineFormError(err && err.message ? err.message : 'Không thể kết nối máy chủ AI.');
             });
-          }
-          activateStep(0);
-
-          let sec = 0;
-          const t1 = Math.max(4, Math.round(estTarget * 0.14));
-          const t2 = Math.max(16, Math.round(estTarget * 0.55));
-          const t3 = Math.max(30, Math.round(estTarget * 0.84));
-
-          aiTimerId = setInterval(function () {
-            sec++;
-            if (elapsedEl) elapsedEl.textContent = sec + 's';
-            if (progBar) {
-              const pct = sec <= estMax
-                ? Math.min(92, Math.round(6 + (sec / estMax) * 86))
-                : Math.min(97, 92 + Math.floor((sec - estMax) / 12));
-              progBar.style.width = pct + '%';
-            }
-            if (sec === t1) activateStep(1);
-            if (sec === t2) activateStep(2);
-            if (sec === t3) activateStep(3);
-
-            const overtimeBox = document.getElementById('aiOvertimeNotice');
-            const overtimeTitle = document.getElementById('aiOvertimeTitle');
-            const overtimeDesc = document.getElementById('aiOvertimeDesc');
-
-            if (sec > estMax) {
-              const extra = sec - estMax;
-              const hardWarnSec = estMax + 30;
-              if (overtimeBox) overtimeBox.style.display = 'block';
-              if (progBar) progBar.style.background = 'linear-gradient(90deg, #2563eb, #f59e0b)';
-              if (sec < hardWarnSec) {
-                if (overtimeTitle) overtimeTitle.textContent = '⏳ Đã vượt thời gian ước tính ' + extra + ' giây — AI vẫn đang xử lý';
-                if (overtimeDesc) {
-                  overtimeDesc.textContent = extra <= 20
-                    ? 'Mô hình đang rà soát khoảng cách di chuyển thực tế và điểm lưu trú cuối ngày. Vui lòng đợi thêm giây lát...'
-                    : 'Máy chủ AI phản hồi chậm hơn bình thường (quá thời gian chờ sẽ tự chuyển sang bộ lập lịch dự phòng an toàn).';
-                }
-                if (timeoutActions && extra >= 10) timeoutActions.style.display = 'block';
-              } else {
-                if (overtimeTitle) overtimeTitle.textContent = '⚠️ Đã quá thời gian chờ dự kiến (' + sec + 's)';
-                if (overtimeDesc) overtimeDesc.textContent = 'Máy chủ AI có thể đang quá tải — bạn có thể đóng hộp thoại để thử lại.';
-                if (timeoutActions) timeoutActions.style.display = 'block';
-              }
-              }
-            }, 1000);
         }
       });
 
