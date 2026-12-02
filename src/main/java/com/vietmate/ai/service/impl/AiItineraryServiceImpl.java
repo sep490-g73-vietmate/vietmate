@@ -161,6 +161,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
     private AiPlanCache planCache;
     private java.util.concurrent.Executor aiTaskExecutor;
+    private com.vietmate.place.client.TripadvisorTerraClient tripadvisorClient;
 
     @Autowired(required = false)
     public void setAiCoinService(AiCoinService aiCoinService) {
@@ -176,6 +177,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     public void setAiTaskExecutor(
             @org.springframework.beans.factory.annotation.Qualifier("aiTaskExecutor") java.util.concurrent.Executor aiTaskExecutor) {
         this.aiTaskExecutor = aiTaskExecutor;
+    }
+
+    @Autowired(required = false)
+    public void setTripadvisorClient(com.vietmate.place.client.TripadvisorTerraClient tripadvisorClient) {
+        this.tripadvisorClient = tripadvisorClient;
     }
 
     @Override
@@ -3948,21 +3954,37 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         List<CandidatePlace> near = withinRadius(found, anchor.loc(),
                 lodging ? STAY_RADIUS_KM : MEAL_RADIUS_KM, lodging ? STAY_RADIUS_WIDE_KM : MEAL_RADIUS_WIDE_KM);
 
+        Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> taByPlaceId =
+                enrichNearbyWithTripadvisor(near, dest);
+
         int party = trip.getPartySize() == null ? 1 : Math.max(1, trip.getPartySize().intValue());
         String costLabel = cardRangeLabel(targetAct, party);
         List<PlaceChoiceOption> options = new ArrayList<>();
         for (CandidatePlace cp : near) {
+            com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail ta =
+                    taByPlaceId.get(cp.placeId());
+            if (ta != null && ("CLOSED_PERMANENTLY".equalsIgnoreCase(ta.businessStatus())
+                    || "CLOSED_TEMPORARILY".equalsIgnoreCase(ta.businessStatus()))) {
+                log.debug("Skipping closed Tripadvisor candidate '{}' (status={})", cp.name(), ta.businessStatus());
+                continue;
+            }
             LatLng loc = new LatLng(cp.latitude(), cp.longitude());
             double km = Math.round(anchor.loc().haversineKm(loc) * 10.0) / 10.0;
             int minutes = computeTravelMinutesBetween(anchor.loc(), loc);
-            String rating = cp.rating() != null ? cp.rating().stripTrailingZeros().toPlainString() + " ★" : null;
+            String rating = formatPlaceRating(cp.rating(), ta);
+            String openHours = StringUtils.hasText(cp.openHours())
+                    ? cp.openHours()
+                    : (ta != null && StringUtils.hasText(ta.openingHoursSummary()) ? ta.openingHoursSummary() : null);
             List<String> highlights = new ArrayList<>();
             highlights.add("Cách " + anchor.name() + " ~" + km + " km (~" + minutes + " phút)");
             if (rating != null) {
                 highlights.add("Đánh giá " + rating);
             }
-            if (StringUtils.hasText(cp.openHours()) && !lodging) {
-                highlights.add("Giờ mở cửa: " + cp.openHours());
+            if (StringUtils.hasText(openHours) && !lodging) {
+                highlights.add("Giờ mở cửa: " + openHours);
+            }
+            if (ta != null && StringUtils.hasText(ta.priceLevel())) {
+                highlights.add("Mức giá tham khảo: " + ta.priceLevel());
             }
             String desc = StringUtils.hasText(cp.description()) ? " " + cp.description().trim() : "";
             String reason = (lodging ? "Chỗ nghỉ gần \"" : "Quán gần \"") + anchor.name() + "\", khoảng " + km
@@ -3972,7 +3994,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     cp.placeId(), cp.name(), lodging ? "LODGING" : "MEAL",
                     lodging ? "Khách sạn / chỗ nghỉ" : "Quán ăn / nhà hàng",
                     cp.address(), cp.latitude(), cp.longitude(), rating,
-                    lodging ? null : cp.openHours(),
+                    lodging ? null : openHours,
                     targetAct.getEstimatedCost() == null ? 0L : targetAct.getEstimatedCost().longValue(),
                     costLabel, km, minutes, highlights, limit(reason, 500),
                     "https://www.openstreetmap.org/?mlat=" + cp.latitude() + "&mlon=" + cp.longitude() + "#map=18/"
@@ -3980,6 +4002,77 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
         offers.put(offerKey(tripId, activityId), new Offer(List.copyOf(options), java.time.Instant.now()));
         return options;
+    }
+
+    private Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> enrichNearbyWithTripadvisor(
+            List<CandidatePlace> near, String dest) {
+        if (tripadvisorClient == null || !tripadvisorClient.isEnrichPlacesEnabled() || near == null || near.isEmpty()) {
+            return Map.of();
+        }
+        java.util.concurrent.Executor exec = aiTaskExecutor != null
+                ? aiTaskExecutor
+                : java.util.concurrent.ForkJoinPool.commonPool();
+        Map<String, java.util.concurrent.CompletableFuture<Optional<com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail>>> futures =
+                new LinkedHashMap<>();
+        for (CandidatePlace cp : near) {
+            if (cp == null || !StringUtils.hasText(cp.placeId()) || !StringUtils.hasText(cp.name())) {
+                continue;
+            }
+            futures.put(cp.placeId(), java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                try {
+                    return tripadvisorClient.lookupBestMatch(cp.name(), dest);
+                } catch (Exception ex) {
+                    log.debug("Tripadvisor enrich failed for '{}': {}", cp.name(), ex.getMessage());
+                    return Optional.<com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail>empty();
+                }
+            }, exec).orTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                    .exceptionally(ex -> Optional.empty()));
+        }
+        Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> enriched = new HashMap<>();
+        for (Map.Entry<String, java.util.concurrent.CompletableFuture<Optional<com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail>>> entry : futures.entrySet()) {
+            try {
+                entry.getValue().join().ifPresent(detail -> enriched.put(entry.getKey(), detail));
+            } catch (Exception ignored) {
+                // fallback silently to Geoapify/DB metadata
+            }
+        }
+        return enriched;
+    }
+
+    private static String formatPlaceRating(
+            BigDecimal candidateRating,
+            com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail ta) {
+        BigDecimal effectiveRating = candidateRating;
+        if (effectiveRating == null && ta != null && ta.rating() != null) {
+            effectiveRating = BigDecimal.valueOf(ta.rating()).setScale(1, RoundingMode.HALF_UP);
+        }
+        if (effectiveRating == null) {
+            return null;
+        }
+        String base = effectiveRating.stripTrailingZeros().toPlainString() + " ★";
+        if (ta != null && ta.reviewCount() != null && ta.reviewCount() > 0) {
+            return base + " (" + ta.reviewCount() + " đánh giá)";
+        }
+        return base;
+    }
+
+    private static BigDecimal parseLeadingRating(String ratingText) {
+        if (!StringUtils.hasText(ratingText)) {
+            return null;
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(ratingText);
+        if (!m.find()) {
+            return null;
+        }
+        try {
+            BigDecimal val = new BigDecimal(m.group(1));
+            if (val.compareTo(BigDecimal.ZERO) > 0 && val.compareTo(new BigDecimal("5.0")) <= 0) {
+                return val.setScale(1, RoundingMode.HALF_UP);
+            }
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+        return null;
     }
 
     /**
@@ -4155,7 +4248,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     isLodging ? "khách sạn, nhà nghỉ" : "nhà hàng, quán ăn",
                     isLodging ? "HOTEL" : "RESTAURANT",
                     destOf(trip, targetDay), picked.address(), null, picked.openHours(),
-                    picked.latitude(), picked.longitude(), null, null)));
+                    picked.latitude(), picked.longitude(), null, parseLeadingRating(picked.ratingLabel()))));
             targetAct.setPlaceId(picked.placeId());
             if (picked.latitude() != null && picked.longitude() != null) {
                 targetAct.setLatitude(BigDecimal.valueOf(picked.latitude()).setScale(7, RoundingMode.HALF_UP));
