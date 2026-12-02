@@ -1,6 +1,6 @@
 """Step 2: let a Gemini model (the "teacher") write a draft itinerary for each scenario, then check it.
 
-Usage: python3 generate_drafts.py [--split train] [--limit 10] [--model gemini-3.8-flash] [--rpm 8]
+Usage: python3 generate_drafts.py [--split train] [--limit 10] [--model gemini-2.5-flash] [--rpm 8]
 Needs GEMINI_API_KEY (environment or the project .env). Writes data/drafts/<split>/<id>.json and skips the
 ones already there, so a run stopped by the daily free-tier quota can be resumed the next day.
 

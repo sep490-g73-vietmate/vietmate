@@ -81,6 +81,16 @@ public final class PlanQualityGuard {
     }
 
     /**
+     * Compact alphanumeric ASCII key for deduplicating names that differ only in whitespace,
+     * punctuation, casing, or Vietnamese marks (e.g. "AnhTUẤN" vs "Anh TUẤN").
+     */
+    public static String compactNameKey(String s) {
+        String p = plain(s);
+        String compact = p.replaceAll("[^a-z0-9]+", "");
+        return compact.isEmpty() ? p : compact;
+    }
+
+    /**
      * A city, province, district, ward or the destination itself, not a place to
      * visit or to stay at.
      */

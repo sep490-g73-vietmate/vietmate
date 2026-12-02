@@ -51,4 +51,21 @@ class NearbyRadiusTest {
 
         assertThat(AiItineraryServiceImplAccess.withinRadius(found, HO_XUAN_HUONG, 2.0, 5.0)).hasSize(5);
     }
+
+    @Test
+    void excludesCityEntriesAndDeduplicatesSpacingVariants() {
+        List<CandidatePlace> found = List.of(
+                new CandidatePlace("city_dn", "Thành phố Đà Nẵng", "Khách sạn / chỗ nghỉ", "HOTEL", "Đà Nẵng",
+                        "Thành phố Đà Nẵng, Việt Nam", null, null, 11.9421, 108.4381, null, null),
+                new CandidatePlace("stay_1", "AnhTUẤN", "Khách sạn / chỗ nghỉ", "HOTEL", "Đà Nẵng",
+                        "57 Nguyễn Chí Thanh, Đà Nẵng", null, null, 11.9430, 108.4390, null, null),
+                new CandidatePlace("stay_2", "Anh TUẤN", "Khách sạn / chỗ nghỉ", "HOTEL", "Đà Nẵng",
+                        "55F Đường Thanh Sơn 2, Đà Nẵng", null, null, 11.9435, 108.4395, null, null),
+                new CandidatePlace("stay_3", "Otium hostel danang", "Khách sạn / chỗ nghỉ", "HOTEL", "Đà Nẵng",
+                        "73 Nguyễn Chí Thanh, Đà Nẵng", null, null, 11.9440, 108.4400, null, null));
+
+        List<CandidatePlace> near = AiItineraryServiceImplAccess.withinRadius(found, HO_XUAN_HUONG, 2.0, 5.0);
+
+        assertThat(near).extracting(CandidatePlace::placeId).containsExactly("stay_1", "stay_3");
+    }
 }

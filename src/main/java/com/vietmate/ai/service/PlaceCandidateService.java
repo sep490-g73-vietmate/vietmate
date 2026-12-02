@@ -348,7 +348,8 @@ public class PlaceCandidateService {
                     new PlaceSearchForm(truncateQuery(typeQuery), apiType, null, null, lat, lng));
             for (PlaceSummary ps : apiHits) {
                 CandidatePlace cp = fromPlaceSummary(ps, destination, wantsRestaurant ? "RESTAURANT" : "ATTRACTION");
-                if (cp != null && !isExcluded(cp, excluded, seenNames)
+                if (cp != null && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                        && !isExcluded(cp, excluded, seenNames)
                         && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                     pool.add(cp);
                     seenNames.add(normName(cp.name()));
@@ -365,7 +366,8 @@ public class PlaceCandidateService {
                     qdrantHits.stream().map(PlaceSearchResult::placeId).toList());
             for (PlaceSearchResult hit : qdrantHits) {
                 CandidatePlace cp = fromSearchResult(hit, metaById.get(hit.placeId()));
-                if (cp != null && !isExcluded(cp, excluded, seenNames) && (wantsRestaurant == cp.isRestaurant())) {
+                if (cp != null && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                        && !isExcluded(cp, excluded, seenNames) && (wantsRestaurant == cp.isRestaurant())) {
                     pool.add(cp);
                     seenNames.add(normName(cp.name()));
                 }
@@ -377,7 +379,8 @@ public class PlaceCandidateService {
         // 3. MySQL fallback
         if (pool.size() < max) {
             for (CandidatePlace cp : queryDatabaseCandidates(destination, typeQuery)) {
-                if (!isExcluded(cp, excluded, seenNames) && (wantsRestaurant == cp.isRestaurant())) {
+                if (!PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                        && !isExcluded(cp, excluded, seenNames) && (wantsRestaurant == cp.isRestaurant())) {
                     pool.add(cp);
                     seenNames.add(normName(cp.name()));
                     if (pool.size() >= max * 2) {
@@ -446,55 +449,68 @@ public class PlaceCandidateService {
         // Live Geoapify lodging search around the final evening activity of the day. The plain
         // "khách sạn <destination>" query is the one the place search page answers well; the area words of the
         // address ("Thành phố …", "Phường …") made the category search miss and return the city instead.
-        Double lat = anchor != null ? anchor.latitude() : (destCenter != null ? destCenter.latitude() : null);
-        Double lng = anchor != null ? anchor.longitude() : (destCenter != null ? destCenter.longitude() : null);
         for (String q : List.of("khách sạn " + destination, "nhà nghỉ homestay " + destination)) {
-            try {
-                List<PlaceSummary> hits = placeSearchClient.search(
-                        new PlaceSearchForm(truncateQuery(q), "lodging", null, null, lat, lng));
-                List<CandidatePlace> valid = new ArrayList<>();
-                for (PlaceSummary ps : hits) {
-                    if (ps == null || ps.location() == null
-                            || isClosedStatus(ps.businessStatus())
-                            || PlanQualityGuard.isAdministrativeName(ps.name(), destination)
-                            || PlanQualityGuard.isGenericStay(ps.name())
-                            || !isLodgingHit(ps)) {
-                        continue;   // a city / ward result or a non-lodging place is never an overnight stop
-                    }
-                    CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
-                    if (raw == null) {
-                        continue;
-                    }
-                    CandidatePlace cp = new CandidatePlace(
-                            raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
-                            raw.province(), raw.address(), raw.description(), "00:00-23:59",
-                            raw.latitude(), raw.longitude(), BigDecimal.ZERO, raw.rating());
-                    if (isExcluded(cp, excluded, seenNames)
-                            || !isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
-                        continue;
-                    }
-                    if (anchor != null && cp.latitude() != null && cp.longitude() != null) {
-                        double dKm = anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude()));
-                        if (dKm > 15.0) {
-                            continue;
-                        }
-                    }
-                    valid.add(cp);
-                    seenNames.add(normName(cp.name()));
-                }
-                if (!valid.isEmpty()) {
-                    if (anchor != null) {
-                        valid.sort(Comparator.comparingDouble(cp -> distanceKmOrDefault(anchor, cp, 20.0)));
-                    }
-                    return valid.get(0);
-                }
-            } catch (Exception e) {
-                log.info("Lodging lookup '{}' failed for day {}: {}", q, dayNumber, e.getMessage());
+            List<CandidatePlace> valid = searchGeoapifyLodging(
+                    q, destination, anchor, 15.0, excluded, seenNames, allowedProv, destCenter);
+            if (!valid.isEmpty()) {
+                return valid.get(0);
             }
         }
         log.info("No real lodging found near day {} of '{}' (area '{}')", dayNumber, destination, cleanArea);
         // No invented hotel: the caller adds an honest "choose your own hotel" stop without coordinates.
         return null;
+    }
+
+    /** Shared Geoapify lodging search that excludes cities, generic placeholders, closed places, and duplicates. */
+    private List<CandidatePlace> searchGeoapifyLodging(
+            String query,
+            String destination,
+            LatLng anchor,
+            double maxRadiusKm,
+            Set<String> excluded,
+            Set<String> seenNames,
+            Set<String> allowedProv,
+            LatLng destCenter) {
+        Double lat = anchor != null ? anchor.latitude() : (destCenter != null ? destCenter.latitude() : null);
+        Double lng = anchor != null ? anchor.longitude() : (destCenter != null ? destCenter.longitude() : null);
+        List<CandidatePlace> valid = new ArrayList<>();
+        try {
+            List<PlaceSummary> hits = placeSearchClient.search(
+                    new PlaceSearchForm(truncateQuery(query), "lodging", null, null, lat, lng));
+            for (PlaceSummary ps : hits) {
+                if (ps == null || ps.location() == null
+                        || isClosedStatus(ps.businessStatus())
+                        || PlanQualityGuard.isAdministrativeName(ps.name(), destination)
+                        || PlanQualityGuard.isGenericStay(ps.name())
+                        || !isLodgingHit(ps)) {
+                    continue;   // a city / ward result or a non-lodging place is never an overnight stop
+                }
+                CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
+                if (raw == null) {
+                    continue;
+                }
+                CandidatePlace cp = new CandidatePlace(
+                        raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
+                        raw.province(), raw.address(), raw.description(), "00:00-23:59",
+                        raw.latitude(), raw.longitude(), BigDecimal.ZERO, raw.rating());
+                if (isExcluded(cp, excluded, seenNames)
+                        || !isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
+                    continue;
+                }
+                if (maxRadiusKm > 0 && anchor != null && cp.latitude() != null && cp.longitude() != null
+                        && anchor.haversineKm(new LatLng(cp.latitude(), cp.longitude())) > maxRadiusKm) {
+                    continue;
+                }
+                valid.add(cp);
+                seenNames.add(normName(cp.name()));
+            }
+            if (anchor != null) {
+                valid.sort(Comparator.comparingDouble(cp -> distanceKmOrDefault(anchor, cp, 30.0)));
+            }
+        } catch (Exception e) {
+            log.debug("Lodging lookup '{}' failed for '{}': {}", query, destination, e.getMessage());
+        }
+        return valid;
     }
 
     /** A lodging result: Geoapify accommodation label, or a lodging word in the name. */
@@ -521,7 +537,8 @@ public class PlaceCandidateService {
 
         List<CandidatePlace> alts = findNearbyAlternatives(destination, null, "RESTAURANT", anchor, excluded, limit + 2);
         for (CandidatePlace cp : alts) {
-            if (!isExcluded(cp, excluded, seenNames)) {
+            if (!PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                    && !isExcluded(cp, excluded, seenNames)) {
                 results.add(cp);
                 seenNames.add(normName(cp.name()));
             }
@@ -529,7 +546,9 @@ public class PlaceCandidateService {
         if (results.size() < limit) {
             for (CandidatePlace cp : queryBundledPlaces(destination, List.of(destination == null ? "" : destination),
                     tokenize("nhà hàng quán ăn đặc sản " + ("BREAKFAST".equals(mealKind) ? "ăn sáng bún phở" : "")))) {
-                if (cp.isRestaurant() && !isExcluded(cp, excluded, seenNames)) {
+                if (cp.isRestaurant()
+                        && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                        && !isExcluded(cp, excluded, seenNames)) {
                     results.add(cp);
                     seenNames.add(normName(cp.name()));
                     if (results.size() >= limit * 2) {
@@ -559,41 +578,26 @@ public class PlaceCandidateService {
         Set<String> seenNames = new HashSet<>();
         LatLng destCenter = com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination);
         Set<String> allowedProv = allowedProvinceTokens(destination);
-        String cleanArea = StringUtils.hasText(areaHint) ? areaHint.trim() : "";
         List<CandidatePlace> valid = new ArrayList<>();
 
-        // 1. Live Geoapify lodging search
-        try {
-            String q = "khách sạn homestay nhà nghỉ " + (!cleanArea.isEmpty() ? cleanArea + " " : "") + destination;
-            Double lat = anchor != null ? anchor.latitude() : (destCenter != null ? destCenter.latitude() : null);
-            Double lng = anchor != null ? anchor.longitude() : (destCenter != null ? destCenter.longitude() : null);
-            List<PlaceSummary> hits = placeSearchClient.search(
-                    new PlaceSearchForm(truncateQuery(q), "lodging", null, null, lat, lng));
-            for (PlaceSummary ps : hits) {
-                CandidatePlace raw = fromPlaceSummary(ps, destination, "HOTEL");
-                if (raw == null) {
-                    continue;
-                }
-                CandidatePlace cp = new CandidatePlace(
-                        raw.placeId(), raw.name(), "khách sạn, nhà nghỉ", "HOTEL",
-                        raw.province(), raw.address(), raw.description(), "00:00-23:59",
-                        raw.latitude(), raw.longitude(), BigDecimal.ZERO,
-                        raw.rating());   // no rating is shown when the map has none (never invented)
-                if (!isExcluded(cp, excluded, seenNames)
-                        && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
-                    valid.add(cp);
-                    seenNames.add(normName(cp.name()));
-                }
+        // 1. Live Geoapify lodging search (plain destination queries avoid area-miss city fallbacks)
+        for (String q : List.of("khách sạn " + destination, "nhà nghỉ homestay " + destination)) {
+            valid.addAll(searchGeoapifyLodging(
+                    q, destination, anchor, -1.0, excluded, seenNames, allowedProv, destCenter));
+            if (valid.size() >= limit) {
+                break;
             }
-        } catch (Exception e) {
-            log.debug("Lodging options lookup via Geoapify failed for '{}': {}", destination, e.getMessage());
         }
 
         // 2. Bundled places_import.json + MySQL fallback for hotels/homestays
         if (valid.size() < limit) {
             for (CandidatePlace cp : queryBundledPlaces(destination, List.of(destination == null ? "" : destination),
                     tokenize("khách sạn resort homestay nhà nghỉ"))) {
-                if (cp.isLodging() && !isExcluded(cp, excluded, seenNames)) {
+                if (cp.isLodging()
+                        && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                        && !PlanQualityGuard.isGenericStay(cp.name())
+                        && !isExcluded(cp, excluded, seenNames)
+                        && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                     valid.add(cp);
                     seenNames.add(normName(cp.name()));
                 }
@@ -601,7 +605,11 @@ public class PlaceCandidateService {
         }
         if (valid.size() < limit) {
             for (CandidatePlace cp : queryDatabaseCandidates(destination, "khách sạn homestay resort nhà nghỉ")) {
-                if (cp.isLodging() && !isExcluded(cp, excluded, seenNames)) {
+                if (cp.isLodging()
+                        && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                        && !PlanQualityGuard.isGenericStay(cp.name())
+                        && !isExcluded(cp, excluded, seenNames)
+                        && isValidTourismCandidate(cp, allowedProv, List.of(), destCenter)) {
                     valid.add(cp);
                     seenNames.add(normName(cp.name()));
                 }
@@ -1380,6 +1388,9 @@ public class PlaceCandidateService {
         if (cp == null || !StringUtils.hasText(cp.name())) {
             return false;
         }
+        if (PlanQualityGuard.isAdministrativeName(cp.name(), "") || PlanQualityGuard.isGenericStay(cp.name())) {
+            return false;
+        }
         if (isClosedText(cp.name()) || isClosedText(cp.openHours())) {
             return false;
         }
@@ -1515,7 +1526,7 @@ public class PlaceCandidateService {
     }
 
     private static String normName(String name) {
-        return name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        return PlanQualityGuard.compactNameKey(name);
     }
 
     private static String buildSearchQuery(String destination, String interestsOrQuery) {

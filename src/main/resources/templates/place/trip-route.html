@@ -221,6 +221,7 @@
         </a>
       </div>
 
+      <!--/* Tạm ẩn bộ chọn phương tiện di chuyển (chưa xử lý hết các chế độ)
       <div class="pl-modes" role="group" aria-label="Chọn phương tiện di chuyển">
         <a th:each="m : ${modes}"
            class="pl-mode"
@@ -228,6 +229,7 @@
            th:href="@{/itineraries/{id}/route(id=${routeView.tripId},day=${routeView.selectedDay},mode=${m})}"
            th:text="#{${'place.mode.' + m}}">Ô tô</a>
       </div>
+      */-->
     </div>
 
     <!-- Collapsible Keyword Place Search Drawer (map-pinning now opens directly in the map popup) -->

@@ -2926,9 +2926,12 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 .thenComparing(a -> a.getStartTime() == null ? LocalTime.MAX : a.getStartTime()));
 
         // 1. Eliminate geographic ping-pong FIRST so sights stay grouped before
-        // snapping meals
+        // snapping meals (never reorder fixed meal/lodging cards or morning hotel departure)
         if (acts.size() >= 3 && acts.stream().noneMatch(Activity::isLocked)) {
             for (int i = 0; i + 2 < acts.size(); i++) {
+                if (!isReorderableSight(acts.get(i + 1)) || !isReorderableSight(acts.get(i + 2))) {
+                    continue;
+                }
                 LatLng a = locOf(acts.get(i));
                 LatLng b = locOf(acts.get(i + 1));
                 LatLng c = locOf(acts.get(i + 2));
@@ -3207,8 +3210,10 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 prevEndMin = cur.getEndTime().getHour() * 60 + cur.getEndTime().getMinute();
                 continue;
             }
-            String slotKind = FixedSlotScheduleHelper.slotKindOf(
-                    cur.getPlaceId(), cur.getPlaceName(), cur.getDetails(), cur.getReason(), cur.getStartTime());
+            String slotKind = cur.getActivityType() == ActivityType.STAY
+                    ? "LODGING"
+                    : FixedSlotScheduleHelper.slotKindOf(
+                            cur.getPlaceId(), cur.getPlaceName(), cur.getDetails(), cur.getReason(), cur.getStartTime());
             LocalTime fixedSlotSt = FixedSlotScheduleHelper.fixedStartForKind(slotKind);
             LocalTime fixedSlotEt = FixedSlotScheduleHelper.fixedEndForKind(slotKind);
 
@@ -3327,7 +3332,8 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             // If Day d already ends with a lodging/rest stop: keep if locked or still near
             // the preceding stop
             if (FeasibilityServiceImpl.isRestActivity(lastAct, null)) {
-                if (lastAct.isLocked() || currActs.size() == 1) {
+                boolean userChosenStay = !FixedSlotScheduleHelper.isPendingChoice(lastAct.getPlaceId(), lastAct.getPlaceName());
+                if (lastAct.isLocked() || currActs.size() == 1 || userChosenStay) {
                     stayAct = lastAct;
                 } else {
                     Activity beforeStay = currActs.get(currActs.size() - 2);
@@ -3420,7 +3426,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             if (!nextActs.isEmpty()) {
                 Activity firstNext = nextActs.get(0);
                 boolean isMorningRest = !firstNext.isLocked()
-                        && FeasibilityServiceImpl.isRestActivity(firstNext, null)
+                        && (FeasibilityServiceImpl.isRestActivity(firstNext, null) || isMorningDeparture(firstNext))
                         && (firstNext.getStartTime() == null || firstNext.getStartTime().isBefore(LocalTime.of(9, 0)));
                 if (isMorningRest) {
                     nextDay.getActivities().remove(firstNext);
@@ -3963,7 +3969,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                     : candidateService.findNearbyMealOptions(dest, anchor.loc(), slotKind, used, 20));
         }
         List<CandidatePlace> near = withinRadius(found, anchor.loc(),
-                lodging ? STAY_RADIUS_KM : MEAL_RADIUS_KM, lodging ? STAY_RADIUS_WIDE_KM : MEAL_RADIUS_WIDE_KM);
+                lodging ? STAY_RADIUS_KM : MEAL_RADIUS_KM, lodging ? STAY_RADIUS_WIDE_KM : MEAL_RADIUS_WIDE_KM, dest);
 
         Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> taByPlaceId =
                 enrichNearbyWithTripadvisor(near, dest);
@@ -4086,17 +4092,20 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         return null;
     }
 
-    /**
-     * Real places with coordinates inside the radius (widened when fewer than 3),
-     * nearest first, at most 5.
-     */
-    static List<CandidatePlace> withinRadius(List<CandidatePlace> found, LatLng anchor, double radiusKm,
-            double wideKm) {
+    /** Real places with coordinates inside the radius (widened when fewer than 3), nearest first, at most 5. */
+    static List<CandidatePlace> withinRadius(List<CandidatePlace> found, LatLng anchor, double radiusKm, double wideKm) {
+        return withinRadius(found, anchor, radiusKm, wideKm, "");
+    }
+
+    static List<CandidatePlace> withinRadius(
+            List<CandidatePlace> found, LatLng anchor, double radiusKm, double wideKm, String destination) {
         List<CandidatePlace> withLoc = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (CandidatePlace cp : found) {
             if (cp == null || cp.latitude() == null || cp.longitude() == null || !StringUtils.hasText(cp.name())
-                    || !seen.add(PlanQualityGuard.plain(cp.name()))) {
+                    || PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                    || PlanQualityGuard.isGenericStay(cp.name())
+                    || !seen.add(PlanQualityGuard.compactNameKey(cp.name()))) {
                 continue;
             }
             withLoc.add(cp);
@@ -4321,6 +4330,28 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (feasibilityService != null) {
             feasibilityService.check(tripId, userId, FeasibilityTriggerType.MANUAL_EDIT);
         }
+    }
+
+    private static boolean isMorningDeparture(Activity a) {
+        if (a == null) {
+            return false;
+        }
+        String r = a.getReason();
+        if (r != null && (r.startsWith("Trả phòng / Khởi hành") || r.contains("khởi hành ngày mới"))) {
+            return true;
+        }
+        String n = a.getPlaceName();
+        return n != null && n.startsWith("Khởi hành từ ");
+    }
+
+    private static boolean isReorderableSight(Activity a) {
+        return a != null
+                && !a.isLocked()
+                && a.getActivityType() == ActivityType.PLACE
+                && !FixedSlotScheduleHelper.isPendingChoice(a.getPlaceId(), a.getPlaceName())
+                && !FeasibilityServiceImpl.isMealActivity(a, null)
+                && !FeasibilityServiceImpl.isRestActivity(a, null)
+                && !isMorningDeparture(a);
     }
 
     private static String pendingIdOf(String slotKind) {

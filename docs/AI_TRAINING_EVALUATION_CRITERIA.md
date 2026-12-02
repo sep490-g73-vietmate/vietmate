@@ -5,7 +5,7 @@
 
 ## 1. TỔNG QUAN VÀ NGUYÊN TẮC ĐÁNH GIÁ
 
-Bộ tiêu chí này xác định các quy chuẩn đánh giá chất lượng mô hình AI (Large Language Models / Small Language Models như *Gemini `gemini-3.8-flash` / fallback `gemini-3.5-flash-lite`*, *Qwen2.5-7B/3B QLoRA*) khi sinh lịch trình du lịch tự động cho người dùng (UC041, UC042, UC044).
+Bộ tiêu chí này xác định các quy chuẩn đánh giá chất lượng mô hình AI (Large Language Models / Small Language Models như *Gemini `gemini-2.5-flash` / fallback `gemini-3.5-flash-lite`*, *Qwen2.5-7B/3B QLoRA*) khi sinh lịch trình du lịch tự động cho người dùng (UC041, UC042, UC044).
 
 Hệ thống đánh giá được tổ chức thành **hai tầng kiểm định nghiêm ngặt**:
 1. **Tầng 1 - Tiêu chí Liệt (Hard Constraints / Fatal Flaws - Zero Tolerance)**: Đây là các điều kiện bắt buộc tiên quyết. **Nếu vi phạm bất kỳ một tiêu chí liệt nào, câu trả lời sẽ bị TỪ CHỐI NGAY LẬP TỨC (Đánh giá 0 điểm / REJECT), loại bỏ khỏi tập huấn luyện hoặc kích hoạt cơ chế tự sửa (Self-Repair) / rơi về bộ sinh dự phòng (Fallback Planner) trên hệ thống thực tế.**
@@ -187,9 +187,9 @@ Bộ tiêu chí trên được chuẩn hóa trực tiếp tương thích với c
 1. **Pipeline huấn luyện Python (`ai/`)**:
    - [`common.py`](../ai/common.py): Chứa `validate(output, scenario, candidates)` kiểm tra tự động `HARD-01` (`wrong province`) – `HARD-10`, trích xuất `area_of(p)` / `area_key(p)` giới hạn tối đa 2 khu vực/ngày, kiểm tra `MAX_HOP_KM = 25` km giữa hai hoạt động liên tiếp và kiểm tra sàn giá vé `ticket_price_vnd * adults` (kết hợp `ticket_prices.csv`, `enrich_places.py`, `apply_place_data.py`).
    - [`evaluation/evaluate.py`](../ai/evaluation/evaluate.py): Tính toán ma trận kết quả trên 60 kịch bản (`scenarios_test.jsonl` mã `501 – 560`), tỉ lệ `valid_json`, `no_error`, `invented_place`, `over_budget`, độ trễ `median_s` và `p90_s`.
-   - [`service.py`](../ai/service.py): Mặc định dùng `gemini-3.8-flash` (hoặc Ollama `vietmate-itinerary` khi bật `AI_ENGINE=ollama`), trả HTTP 422 khi còn lỗi và kích hoạt 1 vòng tự sửa (Auto-repair).
+   - [`service.py`](../ai/service.py): Mặc định dùng `gemini-2.5-flash` (hoặc Ollama `vietmate-itinerary` khi bật `AI_ENGINE=ollama`), trả HTTP 422 khi còn lỗi và kích hoạt 1 vòng tự sửa (Auto-repair).
 2. **Backend Java Spring Boot (`src/main/java/com/vietmate/`)**:
-   - [`AiModelClient.java`](../src/main/java/com/vietmate/ai/client/AiModelClient.java): Gọi chuỗi model Gemini (`gemini-3.8-flash` mặc định, fallback sang `gemini-3.5-flash-lite` khi model chính lỗi), dịch vụ Python (`service.py`), hoặc Ollama (`vietmate-itinerary`), kèm retry 2 lần (timeout 60s) và 1 vòng self-repair.
+   - [`AiModelClient.java`](../src/main/java/com/vietmate/ai/client/AiModelClient.java): Gọi chuỗi model Gemini (`gemini-2.5-flash` mặc định, fallback sang `gemini-3.5-flash-lite` khi model chính lỗi), dịch vụ Python (`service.py`), hoặc Ollama (`vietmate-itinerary`), kèm retry 2 lần (timeout 60s) và 1 vòng self-repair.
    - [`CandidatePlace.java`](../src/main/java/com/vietmate/ai/dto/CandidatePlace.java) & [`PlaceCandidateService.java`](../src/main/java/com/vietmate/ai/service/PlaceCandidateService.java): Tuyển chọn tối đa 20 ứng viên (tối đa 6 nhà hàng), trích xuất trường `area` bằng `CandidatePlace.areaOf(address)`, lọc phạm vi tỉnh/bán kính 50 km (`BR-24`) và loại bỏ địa điểm vi phạm thuần phong mỹ tục / pháp luật (`BR-25`).
    - [`AiPromptBuilder.java`](../src/main/java/com/vietmate/ai/service/AiPromptBuilder.java): Đóng gói System Prompt (nhắc tối đa 2 `area`/ngày) và hàm `validatePlan()` / `buildGroundedFallbackPlan()`.
    - [`FeasibilityRules.java`](../src/main/java/com/vietmate/ai/service/FeasibilityRules.java) & [`FeasibilityServiceImpl.java`](../src/main/java/com/vietmate/ai/service/impl/FeasibilityServiceImpl.java): Tách biệt lớp quy tắc thuần `FeasibilityRules` (`ERROR = −15`, `WARNING = −5`, `INFO = 0`), cung cấp `evaluate(Trip)` kiểm tra bản nháp không cần lưu DB; chuyển `MAPS_UNAVAILABLE` (`MSG72`) sang mức `INFO` (0 điểm trừ) gắn trên từng hoạt động chưa tra được bản đồ, và hiển thị `MSG73_MAPS_DOWN` nếu bản đồ lỗi 2 lần kiểm tra liên tiếp.
