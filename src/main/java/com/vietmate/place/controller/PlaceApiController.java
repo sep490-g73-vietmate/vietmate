@@ -1,20 +1,16 @@
 package com.vietmate.place.controller;
 
-import com.vietmate.place.client.TripadvisorTerraClient;
 import com.vietmate.place.dto.LatLng;
 import com.vietmate.place.dto.RouteInfo;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.service.PlaceRuleException;
 import com.vietmate.place.service.PlaceService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -26,38 +22,9 @@ import java.util.Optional;
 public class PlaceApiController {
 
     private final PlaceService placeService;
-    private TripadvisorTerraClient tripadvisorClient;
 
     public PlaceApiController(PlaceService placeService) {
         this.placeService = placeService;
-    }
-
-    @Autowired(required = false)
-    public void setTripadvisorClient(TripadvisorTerraClient tripadvisorClient) {
-        this.tripadvisorClient = tripadvisorClient;
-    }
-
-    @GetMapping("/api/places/tripadvisor/search")
-    public ResponseEntity<Map<String, Object>> searchTripadvisor(
-            @RequestParam String query,
-            @RequestParam(required = false) String city) {
-        if (tripadvisorClient == null || !tripadvisorClient.isConfigured()) {
-            return ResponseEntity.ok(Map.of("ok", false, "message", "TRIPADVISOR_API_KEY chưa được cấu hình."));
-        }
-        List<TripadvisorTerraClient.TerraPlaceDetail> items = tripadvisorClient.searchLocations(query, city);
-        return ResponseEntity.ok(Map.of("ok", true, "count", items.size(), "data", items));
-    }
-
-    @GetMapping("/api/places/tripadvisor/{locationId}")
-    public ResponseEntity<Map<String, Object>> tripadvisorDetail(@PathVariable long locationId) {
-        if (tripadvisorClient == null || !tripadvisorClient.isConfigured()) {
-            return ResponseEntity.ok(Map.of("ok", false, "message", "TRIPADVISOR_API_KEY chưa được cấu hình."));
-        }
-        Optional<TripadvisorTerraClient.TerraPlaceDetail> detail = tripadvisorClient.getLocationDetail(locationId);
-        if (detail.isEmpty()) {
-            return ResponseEntity.ok(Map.of("ok", false, "message", "Không tìm thấy địa điểm trên Tripadvisor."));
-        }
-        return ResponseEntity.ok(Map.of("ok", true, "data", detail.get()));
     }
 
     @GetMapping("/places/route")

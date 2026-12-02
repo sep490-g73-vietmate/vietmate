@@ -161,7 +161,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
     private AiPlanCache planCache;
     private java.util.concurrent.Executor aiTaskExecutor;
-    private com.vietmate.place.client.TripadvisorTerraClient tripadvisorClient;
 
     @Autowired(required = false)
     public void setAiCoinService(AiCoinService aiCoinService) {
@@ -177,11 +176,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
     public void setAiTaskExecutor(
             @org.springframework.beans.factory.annotation.Qualifier("aiTaskExecutor") java.util.concurrent.Executor aiTaskExecutor) {
         this.aiTaskExecutor = aiTaskExecutor;
-    }
-
-    @Autowired(required = false)
-    public void setTripadvisorClient(com.vietmate.place.client.TripadvisorTerraClient tripadvisorClient) {
-        this.tripadvisorClient = tripadvisorClient;
     }
 
     @Override
@@ -3971,27 +3965,15 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         List<CandidatePlace> near = withinRadius(found, anchor.loc(),
                 lodging ? STAY_RADIUS_KM : MEAL_RADIUS_KM, lodging ? STAY_RADIUS_WIDE_KM : MEAL_RADIUS_WIDE_KM, dest);
 
-        Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> taByPlaceId =
-                enrichNearbyWithTripadvisor(near, dest);
-
         int party = trip.getPartySize() == null ? 1 : Math.max(1, trip.getPartySize().intValue());
         String costLabel = cardRangeLabel(targetAct, party);
         List<PlaceChoiceOption> options = new ArrayList<>();
         for (CandidatePlace cp : near) {
-            com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail ta =
-                    taByPlaceId.get(cp.placeId());
-            if (ta != null && ("CLOSED_PERMANENTLY".equalsIgnoreCase(ta.businessStatus())
-                    || "CLOSED_TEMPORARILY".equalsIgnoreCase(ta.businessStatus()))) {
-                log.debug("Skipping closed Tripadvisor candidate '{}' (status={})", cp.name(), ta.businessStatus());
-                continue;
-            }
             LatLng loc = new LatLng(cp.latitude(), cp.longitude());
             double km = Math.round(anchor.loc().haversineKm(loc) * 10.0) / 10.0;
             int minutes = computeTravelMinutesBetween(anchor.loc(), loc);
-            String rating = formatPlaceRating(cp.rating(), ta);
-            String openHours = StringUtils.hasText(cp.openHours())
-                    ? cp.openHours()
-                    : (ta != null && StringUtils.hasText(ta.openingHoursSummary()) ? ta.openingHoursSummary() : null);
+            String rating = cp.rating() != null ? cp.rating().stripTrailingZeros().toPlainString() + " ★" : null;
+            String openHours = StringUtils.hasText(cp.openHours()) ? cp.openHours() : null;
             List<String> highlights = new ArrayList<>();
             highlights.add("Cách " + anchor.name() + " ~" + km + " km (~" + minutes + " phút)");
             if (rating != null) {
@@ -3999,9 +3981,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             }
             if (StringUtils.hasText(openHours) && !lodging) {
                 highlights.add("Giờ mở cửa: " + openHours);
-            }
-            if (ta != null && StringUtils.hasText(ta.priceLevel())) {
-                highlights.add("Mức giá tham khảo: " + ta.priceLevel());
             }
             String desc = StringUtils.hasText(cp.description()) ? " " + cp.description().trim() : "";
             String reason = (lodging ? "Chỗ nghỉ gần \"" : "Quán gần \"") + anchor.name() + "\", khoảng " + km
@@ -4019,58 +3998,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         }
         offers.put(offerKey(tripId, activityId), new Offer(List.copyOf(options), java.time.Instant.now()));
         return options;
-    }
-
-    private Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> enrichNearbyWithTripadvisor(
-            List<CandidatePlace> near, String dest) {
-        if (tripadvisorClient == null || !tripadvisorClient.isEnrichPlacesEnabled() || near == null || near.isEmpty()) {
-            return Map.of();
-        }
-        java.util.concurrent.Executor exec = aiTaskExecutor != null
-                ? aiTaskExecutor
-                : java.util.concurrent.ForkJoinPool.commonPool();
-        Map<String, java.util.concurrent.CompletableFuture<Optional<com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail>>> futures =
-                new LinkedHashMap<>();
-        for (CandidatePlace cp : near) {
-            if (cp == null || !StringUtils.hasText(cp.placeId()) || !StringUtils.hasText(cp.name())) {
-                continue;
-            }
-            futures.put(cp.placeId(), java.util.concurrent.CompletableFuture.supplyAsync(() -> {
-                try {
-                    return tripadvisorClient.lookupBestMatch(cp.name(), dest);
-                } catch (Exception ex) {
-                    log.debug("Tripadvisor enrich failed for '{}': {}", cp.name(), ex.getMessage());
-                    return Optional.<com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail>empty();
-                }
-            }, exec).orTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
-                    .exceptionally(ex -> Optional.empty()));
-        }
-        Map<String, com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail> enriched = new HashMap<>();
-        for (Map.Entry<String, java.util.concurrent.CompletableFuture<Optional<com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail>>> entry : futures.entrySet()) {
-            try {
-                entry.getValue().join().ifPresent(detail -> enriched.put(entry.getKey(), detail));
-            } catch (Exception ignored) {
-                // fallback silently to Geoapify/DB metadata
-            }
-        }
-        return enriched;
-    }
-
-    private static String formatPlaceRating(
-            BigDecimal candidateRating,
-            com.vietmate.place.client.TripadvisorTerraClient.TerraPlaceDetail ta) {
-        BigDecimal effectiveRating = candidateRating;
-        if (effectiveRating == null && ta != null && ta.rating() != null) {
-            effectiveRating = BigDecimal.valueOf(ta.rating()).setScale(1, RoundingMode.HALF_UP);
-        }
-        if (effectiveRating == null) {
-            return null;
-        }
-        String base = effectiveRating.stripTrailingZeros().toPlainString() + " ★";
-        if (ta != null && ta.reviewCount() != null && ta.reviewCount() > 0) {
-            return base + " (" + ta.reviewCount() + " đánh giá)";
-        }
-        return base;
     }
 
     private static BigDecimal parseLeadingRating(String ratingText) {
