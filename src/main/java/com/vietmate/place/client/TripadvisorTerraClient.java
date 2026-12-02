@@ -126,11 +126,12 @@ public class TripadvisorTerraClient {
         if (!isConfigured() || query == null || query.isBlank()) {
             return List.of();
         }
+        // Terra finds nothing for Vietnamese marks ("Đà Nẵng", "Phở 29"), only for the plain spelling
         UriComponentsBuilder ub = UriComponentsBuilder.fromUriString(baseUrl + "/api/catalog/locations/search")
                 .queryParam("version", 1)
-                .queryParam("query", query.trim());
+                .queryParam("query", fold(query));
         if (geoName != null && !geoName.isBlank()) {
-            ub.queryParam("geo_name", geoName.trim());
+            ub.queryParam("geo_name", fold(geoName));
         }
         URI uri = ub.build().encode().toUri();
         try {
@@ -222,12 +223,59 @@ public class TripadvisorTerraClient {
 
         List<TerraPlaceDetail> hits = searchLocations(query, cityHint);
         Optional<TerraPlaceDetail> result = Optional.empty();
-        if (!hits.isEmpty()) {
-            TerraPlaceDetail best = hits.get(0);
-            result = getLocationDetail(best.locationId()).or(() -> Optional.of(best));
+        // only a hit whose name really is the place: "Dinh Bao Dai" must not take the hours of
+        // "RedDoorz Premium near Dinh III Bao Dai"
+        Optional<TerraPlaceDetail> match = hits.stream().filter(h -> sameName(query, h.name())).findFirst();
+        if (match.isPresent()) {
+            TerraPlaceDetail best = match.get();
+            // the detail call has no "overall_rating" (only "traveler_ratings"), so keep the rating of the search hit
+            result = getLocationDetail(best.locationId())
+                    .map(d -> d.rating() != null ? d : new TerraPlaceDetail(d.locationId(), d.name(), d.address(),
+                            d.location(), d.businessStatus(), d.openingPeriods(), d.openingHoursSummary(),
+                            best.rating(), best.reviewCount(), d.priceLevel() != null ? d.priceLevel() : best.priceLevel(),
+                            d.phone(), d.tripadvisorUrl()))
+                    .or(() -> Optional.of(best));
         }
         lookupCache.put(cacheKey, new CacheEntry<>(result, System.currentTimeMillis() + CACHE_TTL_MS));
         return result;
+    }
+
+    private static final java.util.Set<String> GENERIC_WORDS = java.util.Set.of(
+            "hotel", "homestay", "hostel", "resort", "villa", "restaurant", "cafe", "coffee", "bar",
+            "nha", "hang", "quan", "khach", "san", "the", "and", "an");
+
+    /** Plain spelling without Vietnamese marks ("Đà Nẵng" → "Da Nang"). */
+    static String fold(String s) {
+        if (s == null) {
+            return "";
+        }
+        String n = java.text.Normalizer.normalize(s.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "");
+        return n.replace('đ', 'd').replace('Đ', 'D');
+    }
+
+    private static java.util.Set<String> words(String s) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        for (String w : fold(s).toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+            if (!w.isEmpty() && !GENERIC_WORDS.contains(w)) {
+                out.add(w);
+            }
+        }
+        return out;
+    }
+
+    /** The Tripadvisor name is the same place: at least half of all distinct words are shared. */
+    static boolean sameName(String query, String hitName) {
+        java.util.Set<String> q = words(query);
+        java.util.Set<String> h = words(hitName);
+        if (q.isEmpty() || h.isEmpty()) {
+            return false;
+        }
+        java.util.Set<String> common = new java.util.HashSet<>(q);
+        common.retainAll(h);
+        java.util.Set<String> all = new java.util.HashSet<>(q);
+        all.addAll(h);
+        return common.size() * 2 >= all.size();
     }
 
     @SuppressWarnings("unchecked")
