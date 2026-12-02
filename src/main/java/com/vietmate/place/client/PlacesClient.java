@@ -37,10 +37,16 @@ public class PlacesClient {
 
     private final RestClient restClient;
     private final MapsProperties properties;
+    private TripadvisorTerraClient tripadvisorClient;
 
     public PlacesClient(@Qualifier("mapsRestClient") RestClient restClient, MapsProperties properties) {
         this.restClient = restClient;
         this.properties = properties;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTripadvisorClient(TripadvisorTerraClient tripadvisorClient) {
+        this.tripadvisorClient = tripadvisorClient;
     }
 
     /**
@@ -114,7 +120,27 @@ public class PlacesClient {
                 return Optional.of(new PlaceInfo(info.placeId(), info.name(), text, null, info.businessStatus(), info.openingPeriods()));
             }
         }
-        return Optional.of(info);
+        return Optional.of(enrichWithTripadvisor(info, query, cityHint));
+    }
+
+    private PlaceInfo enrichWithTripadvisor(PlaceInfo base, String query, String cityHint) {
+        if (base == null || tripadvisorClient == null || !tripadvisorClient.isEnrichPlacesEnabled()) {
+            return base;
+        }
+        if (base.hasOpeningHours() && base.businessStatus() != null) {
+            return base;
+        }
+        Optional<TripadvisorTerraClient.TerraPlaceDetail> taOpt = tripadvisorClient.lookupBestMatch(query, cityHint);
+        if (taOpt.isEmpty()) {
+            return base;
+        }
+        TripadvisorTerraClient.TerraPlaceDetail ta = taOpt.get();
+        String mergedStatus = ta.businessStatus() != null ? ta.businessStatus() : base.businessStatus();
+        List<OpeningPeriod> mergedPeriods = !base.openingPeriods().isEmpty()
+                ? base.openingPeriods()
+                : ta.openingPeriods();
+        LatLng mergedLoc = base.location() != null ? base.location() : ta.location();
+        return new PlaceInfo(base.placeId(), base.name(), base.address(), mergedLoc, mergedStatus, mergedPeriods);
     }
 
     /**
