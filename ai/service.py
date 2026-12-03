@@ -283,7 +283,7 @@ class Engine:
             ollama_url = raw_url if raw_url.startswith(("http://", "https://")) else "http://localhost:11434"
             self.llm = Ollama(ollama_url, self.model, timeout=timeout_s)
         else:
-            self.model = model or setting("GEMINI_MODEL", "gemini-3.8-flash")
+            self.model = model or setting("GEMINI_MODEL", "gemini-2.5-flash")
             self.llm = Gemini(self.model, rpm=60, use_schema=False, tries=2, timeout=min(55, timeout_s))
         self.retriever = Retriever()
 

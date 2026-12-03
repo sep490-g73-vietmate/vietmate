@@ -87,8 +87,10 @@ public final class FixedSlotScheduleHelper {
         String hay = " " + plain((placeName == null ? "" : placeName) + " "
                 + (details == null ? "" : details) + " "
                 + (reason == null ? "" : reason)) + " ";
-        // Morning departure from yesterday's hotel ("Khởi hành từ ...") is a transit anchor, not an evening lodging choice
-        if (placeName != null && placeName.startsWith("Khởi hành từ ")) {
+        // Morning checkout/departure from yesterday's hotel is a transit anchor, not an evening lodging check-in
+        if ((placeName != null && placeName.startsWith("Khởi hành từ "))
+                || hay.contains(" tra phong ")
+                || hay.contains(" khoi hanh ngay moi ")) {
             return null;
         }
         if (LODGING_TEXT.matcher(hay).find()) {

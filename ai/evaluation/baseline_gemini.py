@@ -1,6 +1,6 @@
 """Baseline: Gemini + the same prompt + the JSON schema (structured output) on the 40 test scenarios.
 
-Usage: python3 baseline_gemini.py [--model gemini-3.8-flash] [--no-schema] [--rpm 8]
+Usage: python3 baseline_gemini.py [--model gemini-2.5-flash] [--no-schema] [--rpm 8]
 Writes data/predictions_gemini.jsonl (resumable), the same format as the notebook's predictions, then:
   python3 evaluate.py data/predictions_gemini.jsonl data/predictions_finetuned.jsonl
 One call per scenario and no repair round, so the numbers compare fairly with the fine-tuned model.
@@ -16,7 +16,7 @@ from gemini import Gemini, GeminiError
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default="gemini-3.8-flash")
+    ap.add_argument("--model", default="gemini-2.5-flash")
     ap.add_argument("--no-schema", action="store_true", help="JSON mode only, the shape is described in the prompt")
     ap.add_argument("--rpm", type=float, default=8)
     args = ap.parse_args()

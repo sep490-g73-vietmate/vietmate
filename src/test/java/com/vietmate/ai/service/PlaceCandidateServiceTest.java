@@ -254,4 +254,30 @@ class PlaceCandidateServiceTest {
         assertThat(PlaceCandidateService.isClosedStatus("CLOSED_TEMPORARILY")).isTrue();
         assertThat(PlaceCandidateService.isClosedStatus("OPERATIONAL")).isFalse();
     }
+
+    @Test
+    void findNearbyLodgingOptionsExcludesCityHitsAndDuplicatesWithSpacingDifferences() {
+        when(placeSearchClient.search(any())).thenReturn(List.of(
+                new PlaceSummary("city_dn", "Thành phố Đà Nẵng", "Thành phố Đà Nẵng, Việt Nam",
+                        new LatLng(16.0680, 108.2120), null, null, "Nơi lưu trú", null, "OPERATIONAL"),
+                new PlaceSummary("dn_plain", "Đà Nẵng", "Thành phố Đà Nẵng, Việt Nam",
+                        new LatLng(16.0680, 108.2120), null, null, "Nơi lưu trú", null, "OPERATIONAL"),
+                new PlaceSummary("dn_stay_1", "AnhTUẤN",
+                        "57 Đường Nguyễn Chí Thanh, Hải Châu, Thành phố Đà Nẵng",
+                        new LatLng(16.0710, 108.2190), null, null, "Khách sạn", null, "OPERATIONAL"),
+                new PlaceSummary("dn_stay_2", "Anh TUẤN",
+                        "55F Đường Thanh Sơn 2, Hải Châu, Thành phố Đà Nẵng",
+                        new LatLng(16.0720, 108.2180), null, null, "Khách sạn", null, "OPERATIONAL"),
+                new PlaceSummary("dn_stay_3", "Otium hostel danang",
+                        "73 Đường Nguyễn Chí Thanh, Hải Châu, Thành phố Đà Nẵng",
+                        new LatLng(16.0705, 108.2195), null, null, "Nhà nghỉ / Hostel", null, "OPERATIONAL")
+        ));
+
+        List<CandidatePlace> lodgingOptions = service.findNearbyLodgingOptions(
+                "Đà Nẵng", new LatLng(16.0680, 108.2150), "Phường Hải Châu", Set.of(), 5);
+
+        assertThat(lodgingOptions).extracting(CandidatePlace::name)
+                .containsExactly("AnhTUẤN", "Otium hostel danang")
+                .doesNotContain("Thành phố Đà Nẵng", "Đà Nẵng", "Anh TUẤN");
+    }
 }

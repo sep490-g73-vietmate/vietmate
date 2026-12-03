@@ -7,6 +7,7 @@ import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
 import com.vietmate.ai.service.AiCoinPricing;
+import com.vietmate.ai.service.AiGenerationJobService;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiRuleException;
 import com.vietmate.ai.service.FeasibilityService;
@@ -41,6 +42,7 @@ public class AiItineraryController {
     private final FeasibilityService feasibilityService;
     private final ItineraryService itineraryService;
     private final CurrentUserService currentUserService;
+    private AiGenerationJobService aiGenerationJobService;
 
     public AiItineraryController(AiItineraryService aiItineraryService,
                                  FeasibilityService feasibilityService,
@@ -50,6 +52,44 @@ public class AiItineraryController {
         this.feasibilityService = feasibilityService;
         this.itineraryService = itineraryService;
         this.currentUserService = currentUserService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setAiGenerationJobService(AiGenerationJobService aiGenerationJobService) {
+        this.aiGenerationJobService = aiGenerationJobService;
+    }
+
+    /** Full-page live itinerary workspace shown immediately while AI streams each day over SSE. */
+    @GetMapping("/itineraries/ai-generating/{jobId}")
+    public String viewGeneratingItinerary(@PathVariable String jobId,
+                                          Authentication auth,
+                                          Model model,
+                                          RedirectAttributes ra) {
+        if (aiGenerationJobService == null) {
+            return "redirect:/itineraries";
+        }
+        Long userId = currentUserService.requireUserId(auth.getName());
+        try {
+            var st = aiGenerationJobService.status(jobId, userId);
+            if ("DONE".equals(st.get("status")) && st.get("redirectUrl") != null) {
+                return "redirect:" + st.get("redirectUrl");
+            }
+            if ("CANCELLED".equals(st.get("status"))) {
+                return "redirect:/itineraries/new?mode=ai";
+            }
+            model.addAttribute("jobId", jobId);
+            model.addAttribute("destination", st.get("destination"));
+            model.addAttribute("days", st.get("days"));
+            model.addAttribute("nights", st.get("nights"));
+            model.addAttribute("partySize", st.get("partySize"));
+            model.addAttribute("budgetPerPerson", st.get("budgetPerPerson"));
+            model.addAttribute("budgetTotal", st.get("budgetTotal"));
+            model.addAttribute("travelStyleLabel", st.get("travelStyleLabel"));
+            return "itinerary/ai-generating";
+        } catch (NoSuchElementException e) {
+            ra.addFlashAttribute("errorMessage", "Tác vụ tạo lịch trình đã hết hạn hoặc không tồn tại.");
+            return "redirect:/itineraries";
+        }
     }
 
     /** Backward-compatible overload for direct Java callers where specialRequestCodes are already bound on form. */
