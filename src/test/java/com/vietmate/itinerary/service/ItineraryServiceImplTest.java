@@ -870,4 +870,87 @@ class ItineraryServiceImplTest {
         assertThat(lunch.getActivityType()).isEqualTo(ActivityType.MEAL);
         assertThat(lunch.getEstimatedCost()).isEqualByComparingTo("600000");
     }
+
+    // ---- W13-2.3: preview, highlight and undo of a time change ----
+
+    @Test
+    void previewListsTheStopsThatWouldMoveAndTheLockedOnesThatKeepTheirTime() {
+        Trip t = trip(1);
+        ItineraryDay d = t.getDays().get(0);
+        activity(d, 1L, 1, "08:00", "09:30");
+        activity(d, 2L, 2, "10:00", "11:30");
+        activity(d, 3L, 3, "15:00", "16:30").setLocked(true);
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(d.getActivities().get(0)));
+
+        com.vietmate.itinerary.dto.TimeChange.Preview p =
+                service.previewActivityTime(TRIP, 1L, OWNER, LocalTime.of(9, 0), LocalTime.of(10, 30), true);
+
+        assertThat(p.ok()).isTrue();
+        assertThat(p.shifts()).extracting(com.vietmate.itinerary.dto.TimeChange.Shift::activityId).containsExactly(1L, 2L);
+        com.vietmate.itinerary.dto.TimeChange.Shift moved = p.shifts().get(1);
+        assertThat(moved.oldStart()).isEqualTo(LocalTime.of(10, 0));
+        assertThat(moved.newStart()).isEqualTo(LocalTime.of(11, 0));
+        assertThat(moved.label()).isEqualTo("+1 giờ");
+        assertThat(p.kept()).containsExactly("Stop 3");
+    }
+
+    @Test
+    void previewReturnsTheRuleErrorInsteadOfThrowing() {
+        Trip t = trip(1);
+        ItineraryDay d = t.getDays().get(0);
+        activity(d, 1L, 1, "08:00", "09:30");
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(d.getActivities().get(0)));
+
+        com.vietmate.itinerary.dto.TimeChange.Preview p =
+                service.previewActivityTime(TRIP, 1L, OWNER, LocalTime.of(10, 0), LocalTime.of(9, 0), true);
+
+        assertThat(p.ok()).isFalse();
+        assertThat(p.error()).isNotBlank();
+        assertThat(p.shifts()).isEmpty();
+    }
+
+    @Test
+    void restoreTimesPutsBackTheTimesAndOrderOfTheSnapshot() {
+        Trip t = trip(1);
+        ItineraryDay d = t.getDays().get(0);
+        Activity a1 = activity(d, 1L, 1, "08:00", "09:30");
+        Activity a2 = activity(d, 2L, 2, "10:00", "11:30");
+        ownerOf(t);
+        when(activityRepository.findById(1L)).thenReturn(Optional.of(a1));
+        List<com.vietmate.itinerary.dto.TimeChange.Snapshot> before = service.timeSnapshot(TRIP, OWNER);
+
+        service.updateActivityTime(TRIP, 1L, OWNER, LocalTime.of(9, 0), LocalTime.of(10, 30), true);
+        assertThat(a2.getStartTime()).isEqualTo(LocalTime.of(11, 0));
+
+        service.restoreTimes(TRIP, OWNER, before);
+
+        assertThat(a1.getStartTime()).isEqualTo(LocalTime.of(8, 0));
+        assertThat(a1.getEndTime()).isEqualTo(LocalTime.of(9, 30));
+        assertThat(a2.getStartTime()).isEqualTo(LocalTime.of(10, 0));
+        assertThat(a2.getSequence()).isEqualTo((short) 2);
+    }
+
+    @Test
+    void restoreTimesIsRefusedWhenAnActivityOfTheSnapshotWasDeleted() {
+        Trip t = trip(1);
+        ItineraryDay d = t.getDays().get(0);
+        activity(d, 1L, 1, "08:00", "09:30");
+        ownerOf(t);
+        List<com.vietmate.itinerary.dto.TimeChange.Snapshot> before = List.of(
+                new com.vietmate.itinerary.dto.TimeChange.Snapshot(99L, d.getId(), (short) 1,
+                        LocalTime.of(8, 0), LocalTime.of(9, 0), "Gone", false));
+
+        assertThatThrownBy(() -> service.restoreTimes(TRIP, OWNER, before))
+                .isInstanceOf(ItineraryRuleException.class);
+    }
+
+    @Test
+    void restoreTimesIsOnlyForTheTripOwner() {
+        doThrow(new AccessDeniedException("owner only")).when(permissionService).requireOwner(TRIP, MEMBER);
+
+        assertThatThrownBy(() -> service.restoreTimes(TRIP, MEMBER, List.of()))
+                .isInstanceOf(AccessDeniedException.class);
+    }
 }

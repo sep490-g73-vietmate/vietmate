@@ -6,6 +6,7 @@ import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
 import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
+import com.vietmate.itinerary.dto.TimeChange;
 import com.vietmate.itinerary.dto.TripBrief;
 import com.vietmate.itinerary.entity.TransportFileKind;
 import org.springframework.web.multipart.MultipartFile;
@@ -110,6 +111,25 @@ public interface ItineraryService {
      */
     default int countSubsequentUnlockedActivities(Long tripId, Long activityId, Long userId) {
         return 0;
+    }
+
+    /** W13-2.3: time, order and day of every activity of the trip (Trip Owner only), before / after a change. */
+    default List<TimeChange.Snapshot> timeSnapshot(Long tripId, Long userId) {
+        return List.of();
+    }
+
+    /**
+     * W13-2.3 (UC033 alternative flow): runs the time change without saving it and lists the activities that would move;
+     * locked activities below keep their time. A rule error is returned in the preview, not thrown.
+     */
+    default TimeChange.Preview previewActivityTime(Long tripId, Long activityId, Long userId,
+                                                   java.time.LocalTime startTime, java.time.LocalTime endTime,
+                                                   boolean cascadeBelow) {
+        return TimeChange.Preview.failed("Không xem trước được.");
+    }
+
+    /** W13-2.3 undo: puts back the times, order and days of a snapshot taken before the last change. */
+    default void restoreTimes(Long tripId, Long userId, List<TimeChange.Snapshot> snapshot) {
     }
 
     void deleteActivity(Long tripId, Long activityId, Long userId);
