@@ -5,7 +5,7 @@
      displaying primary tabs upfront and grouping secondary features cleanly inside the non-clipped "⋯ Thêm" menu. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<section class="ts" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
+<section class="ts" th:classappend="${active != 'itinerary'} ? 'ts--compact'" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
          isDraft=${h != null ? h.draft : draft},
          moments=${active == 'posts' or active == 'album'},
          more=${active == 'budget' or active == 'review' or active == 'publish' or moments or active == 'polls' or active == 'checklist' or active == 'suggestions' or active == 'map'}">
@@ -61,6 +61,14 @@
     .ts-sub a { padding: 7px 16px; border-radius: 999px; text-decoration: none; color: #475569; font-weight: 600; font-size: 13.5px; }
     .ts-sub a.on { background: #ff7a59; color: #fff; }
     .ts-bar { display: none; }
+    /* W13-2.4: only the itinerary tab shows the full cover; the other tabs keep a thin title strip so the page content comes first. */
+    .ts--compact .ts-cover { min-height: 0; padding: 10px 18px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; border-radius: 16px; }
+    .ts--compact .ts-cover__map, .ts--compact .ts-meta, .ts--compact .ts-faces, .ts--compact .vm-cover__photo { display: none; }
+    .ts--compact .ts-top { order: 2; margin-left: auto; }
+    .ts--compact .ts-top > a { display: none; }
+    .ts--compact .ts-title { margin: 0; font-size: 18px; }
+    .ts--compact .ts-bottom-row { margin: 0; order: 3; }
+    .ts--compact .ts-invite { padding: 6px 14px; font-size: 13px; }
     @media (max-width: 760px) {
       .ts { margin-top: -12px; }
       .ts-cover { border-radius: 18px; padding: 14px 16px 16px; min-height: 130px; }
@@ -105,7 +113,7 @@
         <span class="ts-face ts-face--more" th:if="${h.moreMembers() > 0}" th:text="'+' + ${h.moreMembers()}">+2</span>
         <span class="ts-count" th:text="${h.memberCount} + ' thành viên'">3 thành viên</span>
       </div>
-      <a class="ts-invite" th:href="@{/trips/{id}/members(id=${tripId})}">＋ Mời bạn</a>
+      <a class="ts-invite" th:if="${active == 'itinerary' or active == 'members'}" th:href="@{/trips/{id}/members(id=${tripId})}">＋ Mời bạn</a>
     </div>
   </div>
   </th:block>

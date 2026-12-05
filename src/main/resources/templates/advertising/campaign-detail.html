@@ -22,7 +22,12 @@
       <p class="pa-reason" th:if="${c.suspendedReason != null}" th:text="'Lý do tạm ngưng: ' + ${c.suspendedReason}"></p></div>
       <div class="pa-actions">
         <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${c.status.name() != 'CANCELLED'}" th:href="@{/campaigns/{id}/edit(id=${c.id})}">Sửa chiến dịch</a>
-        <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/campaigns/{id}/statistics.csv(id=${c.id},days=${d.days})}">Xuất CSV</a>
+        <details class="it-more it-pop">
+          <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
+          <div class="it-more__menu">
+            <a th:href="@{/campaigns/{id}/statistics.csv(id=${c.id},days=${d.days})}">⬇ Xuất CSV</a>
+          </div>
+        </details>
       </div></div>
 
     <div class="ad-period pa-nav">
@@ -79,6 +84,8 @@
           <tr th:each="r : ${d.invalid}"><td th:text="#{${'advertising.invalid.' + r.reason}}">Lý do</td><td class="num" th:text="${r.clicks}">0</td></tr>
         </table>
         <h2 style="margin-top: 20px;">Khiếu nại phí click</h2>
+        <details class="it-more it-fold" th:open="${errorMessage != null}">
+        <summary>＋ Gửi khiếu nại phí click</summary>
         <form class="it-form" th:action="@{/campaigns/{id}/disputes(id=${c.id})}" th:object="${disputeForm}" method="post">
           <div><label for="fromDate">Từ ngày</label><input id="fromDate" type="date" th:field="*{fromDate}" required></div>
           <div><label for="toDate">Đến ngày</label><input id="toDate" type="date" th:field="*{toDate}" required></div>
@@ -86,6 +93,7 @@
           <div class="it-wide pa-note">Chỉ khiếu nại được phí click trong 7 ngày gần nhất; nếu được chấp nhận, tiền hoàn được cộng vào ví.</div>
           <div class="it-wide"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Gửi khiếu nại</button></div>
         </form>
+        </details>
         <table class="pa-table" th:unless="${#lists.isEmpty(d.disputes)}" style="margin-top: 12px;">
           <tr><th>Ngày</th><th>Trạng thái</th><th>Kết quả</th></tr>
           <tr th:each="x : ${d.disputes}">
