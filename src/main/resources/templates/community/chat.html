@@ -165,30 +165,45 @@
       </div>
 
       <!-- CHAT WORKSPACE TOOLBAR -->
-      <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-3 sm:p-space-md mb-space-md flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="flex items-center justify-between md:justify-start gap-2 flex-wrap">
+      <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-3 sm:p-space-md mb-space-md flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low text-primary font-label-md text-label-md font-semibold">
             <span class="w-2 h-2 rounded-full bg-primary"></span>
-            <span>Lịch sử hội thoại nhóm</span>
             <span id="chat-toolbar-count"
-                  class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-xs font-bold"
+                  class="text-xs font-bold"
                   th:text="${#lists.size(messages) + ' tin nhắn'}">0 tin nhắn</span>
           </div>
-          <button id="btn-refresh-chat"
-                  type="button"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary font-label-md text-label-md transition-colors">
-            <span class="material-symbols-outlined text-[16px]">refresh</span>
-            <span>Làm mới</span>
-          </button>
         </div>
 
-        <!-- Search filter inside chat -->
-        <div class="relative w-full md:w-80">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
-          <input id="chat-search-input"
-                 type="text"
-                 placeholder="Tìm tin nhắn hoặc tên thành viên..."
-                 class="w-full h-10 pl-9 pr-4 rounded-xl bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all"/>
+        <div class="flex items-center gap-2 flex-1 justify-end">
+          <!-- Search filter inside chat -->
+          <div class="relative w-full max-w-xs">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+            <input id="chat-search-input"
+                   type="text"
+                   placeholder="Tìm tin nhắn..."
+                   class="w-full h-9 pl-9 pr-3 rounded-xl bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all"/>
+          </div>
+
+          <!-- Toolbar Overflow Menu ("⋯") -->
+          <div class="relative shrink-0">
+            <button type="button"
+                    onclick="const m=document.getElementById('chat-toolbar-menu'); if(m) m.classList.toggle('hidden'); event.stopPropagation();"
+                    aria-label="Tùy chọn trò chuyện"
+                    class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-lg">more_horiz</span>
+            </button>
+            <div id="chat-toolbar-menu"
+                 class="hidden absolute right-0 top-full mt-1 w-40 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1.5 z-30">
+              <button id="btn-refresh-chat"
+                      type="button"
+                      onclick="const m=document.getElementById('chat-toolbar-menu'); if(m) m.classList.add('hidden');"
+                      class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2 transition-colors">
+                <span class="material-symbols-outlined text-base text-primary">refresh</span>
+                <span>Làm mới</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -372,9 +387,9 @@
               </div>
 
               <div class="relative bg-surface-container-low rounded-2xl p-2.5 sm:p-3 shadow-sm focus-within:ring-2 focus-within:ring-primary/25 transition-all">
-                <!-- Composer Toolbar -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 px-1 border-b border-surface-container-high/60 mb-2">
-                  <div class="flex items-center gap-1 text-on-surface-variant flex-wrap">
+                <!-- Composer Toolbar (Compact) -->
+                <div class="flex items-center justify-between gap-2 pb-2 px-1 border-b border-surface-container-high/60 mb-2">
+                  <div class="flex items-center gap-1 text-on-surface-variant">
                     <button id="btn-attach-photo"
                             type="button"
                             th:title="#{chat.photos.hint}"
@@ -383,20 +398,20 @@
                       <span>Đính kèm ảnh</span>
                     </button>
 
-                    <div class="h-4 w-px bg-surface-container-high mx-1 hidden sm:block"></div>
-
-                    <!-- Quick travel reaction emojis -->
-                    <button type="button" data-emoji="👋 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Chào cả nhóm">👋</button>
-                    <button type="button" data-emoji="👍 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Đồng ý">👍</button>
-                    <button type="button" data-emoji="❤️ " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Yêu thích">❤️</button>
-                    <button type="button" data-emoji="📸 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Chụp ảnh">📸</button>
-                    <button type="button" data-emoji="🗺️ " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Lịch trình">🗺️</button>
+                    <!-- Collapsible Quick Emojis -->
+                    <details class="relative inline-block">
+                      <summary class="list-none cursor-pointer w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-base select-none" title="Biểu cảm nhanh">😊</summary>
+                      <div class="absolute left-0 bottom-full mb-1.5 flex items-center gap-1 bg-surface-container-lowest border border-surface-container rounded-xl shadow-lg p-1.5 z-30">
+                        <button type="button" data-emoji="👋 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Chào cả nhóm">👋</button>
+                        <button type="button" data-emoji="👍 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Đồng ý">👍</button>
+                        <button type="button" data-emoji="❤️ " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Yêu thích">❤️</button>
+                        <button type="button" data-emoji="📸 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Chụp ảnh">📸</button>
+                        <button type="button" data-emoji="🗺️ " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Lịch trình">🗺️</button>
+                      </div>
+                    </details>
                   </div>
 
-                  <div class="flex items-center gap-3 text-on-surface-variant font-label-sm text-label-sm">
-                    <span class="hidden md:inline">Enter để gửi • Shift+Enter xuống dòng</span>
-                    <span id="chat-char-counter" class="font-semibold text-on-surface-variant">0/1.000</span>
-                  </div>
+                  <span id="chat-char-counter" class="font-label-sm text-label-sm font-semibold text-on-surface-variant">0/1.000</span>
                 </div>
 
                 <!-- Textarea + Submit Button -->
@@ -416,33 +431,31 @@
                   </button>
                 </div>
               </div>
-
-              <p class="mt-1.5 px-1 font-label-sm text-label-sm text-on-surface-variant"
-                 th:text="#{chat.photos.hint}">
-                Đính kèm tối đa 5 ảnh (JPG, PNG, WEBP, tối đa 5MB/ảnh)
-              </p>
             </form>
 
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: ACTIVE MEMBERS & CHAT RULES -->
+        <!-- RIGHT COLUMN: ACTIVE MEMBERS (collapsed by default) -->
         <div class="lg:col-span-3 flex flex-col gap-space-md">
 
           <!-- ACTIVE TRIP MEMBERS CARD -->
-          <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-space-md flex flex-col">
-            <div class="flex items-center justify-between pb-space-sm mb-space-sm border-b border-surface-container-high">
+          <details class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-space-md group">
+            <summary class="cursor-pointer list-none flex items-center justify-between select-none">
               <div class="flex items-center gap-2">
                 <span class="font-title-md text-title-md text-on-surface font-semibold">Thành viên nhóm</span>
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-label-sm text-label-sm font-semibold"
-                    th:text="${(chatRoom?.activeMemberCount ?: 0) + ' hoạt động'}">
-                3 hoạt động
-              </span>
-            </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-label-sm text-label-sm font-semibold"
+                      th:text="${(chatRoom?.activeMemberCount ?: 0) + ' hoạt động'}">
+                  3 hoạt động
+                </span>
+                <span class="material-symbols-outlined text-base text-on-surface-variant transition-transform group-open:rotate-180">expand_more</span>
+              </div>
+            </summary>
 
-            <div class="flex flex-col space-y-2" th:if="${chatRoom != null and !#lists.isEmpty(chatRoom.members)}">
+            <div class="flex flex-col space-y-2 mt-space-sm pt-space-sm border-t border-surface-container-high" th:if="${chatRoom != null and !#lists.isEmpty(chatRoom.members)}">
               <a th:each="member : ${chatRoom.members}"
                  th:href="${member.username != null and !#strings.isEmpty(member.username)} ? @{/users/{u}(u=${member.userId})} : '#'"
                  class="flex items-center justify-between p-2 rounded-xl hover:bg-surface-container-low transition-colors">
@@ -477,10 +490,10 @@
             </div>
 
             <p th:if="${chatRoom == null or #lists.isEmpty(chatRoom.members)}"
-               class="font-body-sm text-body-sm text-on-surface-variant py-2">
+               class="font-body-sm text-body-sm text-on-surface-variant py-2 mt-2">
               Danh sách thành viên đang hoạt động của chuyến đi.
             </p>
-          </div>
+          </details>
 
 
         </div>
