@@ -23,7 +23,7 @@
               Quản lý thông tin hồ sơ của bạn để tăng độ tin cậy và tìm bạn đồng hành phù hợp.
             </p>
           </div>
-          <div>
+          <div style="display:flex; align-items:center; gap:8px;">
             <a th:href="@{/account/profile/edit}" id="btnEditProfile" class="vm-btn vm-btn--primary" style="display:inline-flex; align-items:center; gap:8px;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 20h9"/>
@@ -31,6 +31,25 @@
               </svg>
               <span>Chỉnh sửa hồ sơ</span>
             </a>
+            <div class="vm-dropdown">
+              <button type="button"
+                      onclick="const m=document.getElementById('profileActionMenu'); if(m) m.classList.toggle('show'); event.stopPropagation();"
+                      aria-label="Tùy chọn hồ sơ"
+                      class="vm-btn vm-btn--ghost" style="padding:8px 10px;">
+                ⋯
+              </button>
+              <div id="profileActionMenu" class="vm-dropdown__menu">
+                <a class="vm-dropdown__item" th:href="@{/id-verifications}">
+                  <span>🛡️ Chi tiết xác minh</span>
+                </a>
+                <a class="vm-dropdown__item" th:href="@{/settings(tab='privacy')}">
+                  <span>🔒 Quyền riêng tư</span>
+                </a>
+                <a class="vm-dropdown__item" th:href="@{/account/change-password}">
+                  <span>🔑 Đổi mật khẩu</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -189,15 +208,14 @@
           </div>
         </div>
 
-        <!-- Section 2: Sở thích & Du lịch -->
-        <div class="vm-card" style="padding: 24px; margin-bottom: 24px; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
-          <div style="border-bottom:1px solid var(--vm-border); padding-bottom:12px; margin-bottom:20px;">
-            <h3 style="font-size:16px; font-weight:700; margin:0; color:var(--vm-text);">
-              Sở thích &amp; Du lịch
-            </h3>
-          </div>
+        <!-- Section 2: Sở thích & Du lịch (collapsed by default) -->
+        <details class="vm-card" style="padding: 20px 24px; margin-bottom: 20px; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+          <summary style="cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:700; color:var(--vm-text); user-select:none;">
+            <span>Sở thích &amp; Du lịch</span>
+            <span style="font-size:13px; font-weight:500; color:var(--vm-text-3);">Xem chi tiết ▾</span>
+          </summary>
 
-          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; border-top:1px solid var(--vm-border); padding-top:16px; margin-top:14px;">
             <!-- Phong cách du lịch -->
             <div>
               <label style="font-size:13px; font-weight:600; color:var(--vm-text-3); display:block; margin-bottom:4px;">
@@ -251,25 +269,17 @@
               </div>
             </div>
           </div>
-        </div>
+        </details>
 
-        <!-- Section 3: Xác minh danh tính (Figma Iter1) -->
-        <div class="vm-card" style="padding: 24px; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
-          <div style="border-bottom:1px solid var(--vm-border); padding-bottom:12px; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
-            <div>
-              <h3 style="font-size:16px; font-weight:700; margin:0; color:var(--vm-text);">
-                Xác minh danh tính
-              </h3>
-              <p style="font-size:13px; color:var(--vm-text-3); margin-top:2px; margin-bottom:0;">
-                Nhận huy hiệu xác thực và mở khóa đầy đủ tính năng tạo &amp; công khai chuyến đi.
-              </p>
-            </div>
-            <div>
-              <a th:href="@{/id-verifications}" class="vm-btn vm-btn--secondary" style="font-size:13px; padding:8px 16px;">
-                Chi tiết xác minh
-              </a>
-            </div>
-          </div>
+        <!-- Section 3: Xác minh danh tính (collapsed by default) -->
+        <details class="vm-card" style="padding: 20px 24px; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+          <summary style="cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:700; color:var(--vm-text); user-select:none;">
+            <span>Xác minh danh tính</span>
+            <span style="font-size:13px; font-weight:500; color:var(--vm-text-3);"
+                  th:text="${profile.verified ? 'Đã xác minh ✓ ▾' : (profile.idVerificationStatus != null and profile.idVerificationStatus.name() == 'PENDING' ? 'Đang chờ duyệt ▾' : 'Chưa xác minh ▾')}">Trạng thái ▾</span>
+          </summary>
+
+          <div style="border-top:1px solid var(--vm-border); padding-top:16px; margin-top:14px;">
 
           <!-- Status highlight box -->
           <div th:if="${profile.verified}"
@@ -298,7 +308,8 @@
               <div style="font-size:13px; color:var(--vm-text-2); margin-top:2px;">Bạn chưa thực hiện xác minh danh tính. Hãy cung cấp ảnh CCCD để nhận tích xanh và xây dựng niềm tin với bạn đồng hành.</div>
             </div>
           </div>
-        </div>
+          </div>
+        </details>
 
       </div>
     </div>
@@ -306,5 +317,11 @@
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+  document.addEventListener('click', function () {
+    const m = document.getElementById('profileActionMenu');
+    if (m) m.classList.remove('show');
+  });
+</script>
 </body>
 </html>
