@@ -22,7 +22,7 @@ module, keeper or tables.
 | `discovery` | Tỉnh | Tỉnh: UC006 – UC009, UC023, UC024, UC051 – UC054, UC108 – UC110 public trips, match score, favourites, join requests (iter 2) | join_requests, favorite_trips |
 | `community` | Long | Long: UC068 – UC070, UC112, UC113 chat and activity suggestions; posts, comments, album (part of UC071 – UC096) (iter 2) | posts, photos, comments, messages |
 | `groupplan` | Long | Long: activity suggestions (iter 2) · Tỉnh: polls, notes, checklist (part of UC071 – UC096, iter 2; Long reviews) | activity_suggestions, polls, poll_options, poll_votes, checklist_items, group_notes |
-| `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 2) · Bắc: page layout SCR-31 (W10-3.17, 12/11) | expenses, expense_shares, settlements |
+| `expense` | Tỉnh | Tỉnh: UC097 – UC100, UC114 – UC116 shared expenses and settlement (iter 2) · Tỉnh: UC165 – UC167 split rounds with closing the books, report a wrong expense, split history SCR-58 (W13-2.1) · Bắc: page layout SCR-31 (W10-3.17, 12/11) | expense_splits, expenses, expense_shares, settlements |
 | `history` | Bắc | Long: UC055, UC056, UC067, UC117, UC118 trip history, ratings, recommended trips (iter 3; Bắc keeps the module and reviews, decided 11/11) | companion_reviews, recommended_trips |
 | `notification` | Long | Tỉnh: NotificationService used by every module (iter 1) · Ánh: notification page UC018 (iter 1) | notifications |
 | `admin` | Tỉnh | Tỉnh: UC025, UC120 – UC122, UC126 – UC132 reports, users (iter 2) · Bắc: UC119 overview and analytics tab (iter 2, moved 05/11), UC123 – UC125 ID verification review, JOB-05 (iter 1) · Bắc: Admin layout with the left menu (W10-3.18, 12/11) | report_categories, violation_reports |

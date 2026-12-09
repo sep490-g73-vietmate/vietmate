@@ -1,5 +1,6 @@
 package com.vietmate.expense.service.impl;
 
+import com.vietmate.expense.dto.ExpenseOverview;
 import com.vietmate.expense.entity.Expense;
 import com.vietmate.expense.entity.ExpenseShare;
 import com.vietmate.expense.entity.PaymentStatus;
@@ -48,5 +49,18 @@ public class ExpenseLedger {
         List<PaymentLine> confirmed = settlements.stream().filter(p -> p.getStatus() == PaymentStatus.CONFIRMED)
                 .map(p -> new PaymentLine(p.getDebtorId(), p.getCreditorId(), p.getAmount().longValueExact())).toList();
         return DebtCalculator.totals(lines, confirmed);
+    }
+
+    /** One line of the expense list; {@code names} maps user id to full name. */
+    public static ExpenseOverview.Row row(Expense e, Map<Long, String> names, boolean locked) {
+        List<ExpenseOverview.Part> parts = e.getShares().stream()
+                .map(s -> new ExpenseOverview.Part(s.getUserId(), name(names, s.getUserId()), s.getShareAmount().longValueExact()))
+                .toList();
+        return new ExpenseOverview.Row(e.getId(), e.getDescription(), e.getAmount().longValueExact(), e.getCategory(),
+                e.getSplitType(), e.getExpenseDate(), e.getPayerId(), name(names, e.getPayerId()), parts, locked);
+    }
+
+    public static String name(Map<Long, String> names, Long userId) {
+        return names.getOrDefault(userId, "Người dùng #" + userId);
     }
 }

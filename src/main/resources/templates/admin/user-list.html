@@ -37,19 +37,17 @@
     <div class="ad-box">
       <p class="ad-empty" th:if="${users.empty}">Không có tài khoản phù hợp.</p>
       <table class="ad-table" th:unless="${users.empty}">
-        <thead><tr><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Đăng nhập gần nhất</th></tr></thead>
+        <thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th></tr></thead>
         <tbody>
         <tr th:each="u : ${users.content}">
           <td>
             <a th:href="@{/admin/users/{id}(id=${u.id})}" th:text="${u.fullName}">Nguyễn An</a>
             <span class="ad-tag ad-tag--ok" th:if="${u.verified}">Đã xác minh</span>
-            <div class="ad-sub" style="margin: 0; font-size: 13px;" th:text="'@' + ${u.username}">@an</div>
+            <div class="ad-sub" style="margin: 0; font-size: 13px;" th:text="'@' + ${u.username} + ' · ' + ${u.email}">@an · an@gmail.com</div>
           </td>
-          <td th:text="${u.email}">an@gmail.com</td>
           <td th:text="#{${'admin.user.role.' + u.role}}">Du khách</td>
           <td><span class="ad-tag" th:classappend="${u.status == 'LOCKED'} ? 'ad-tag--bad' : (${u.status == 'ACTIVE'} ? 'ad-tag--ok' : 'ad-tag--muted')"
                     th:text="#{${'admin.user.status.' + u.status}}">Hoạt động</span></td>
-          <td th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy')}">01/10/2026</td>
           <td th:text="${u.lastLoginAt != null} ? ${#temporals.format(u.lastLoginAt, 'dd/MM/yyyy HH:mm')} : '–'">–</td>
         </tr>
         </tbody>
