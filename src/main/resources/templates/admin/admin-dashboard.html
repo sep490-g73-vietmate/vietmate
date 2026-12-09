@@ -48,6 +48,9 @@
   .ov-table th { text-align: left; font-size: 12px; text-transform: uppercase; color: var(--vm-text-3); background: var(--vm-bg); padding: 10px; }
   .ov-table td { padding: 12px 10px; border-top: 1px solid var(--vm-border); vertical-align: top; }
   .ov-cat { display: inline-block; font-size: 12px; background: #fef3c7; color: #92400e; border-radius: 6px; padding: 2px 8px; }
+  .ov-more summary { cursor: pointer; list-style: none; }
+  .ov-more summary::before { content: "▸ "; color: var(--vm-text-3); }
+  .ov-more[open] summary::before { content: "▾ "; }
   .ov-desc { color: var(--vm-text-2); max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
 
@@ -57,7 +60,7 @@
 
     <section class="ov-hello">
       <h1>Tổng quan hệ thống <span class="ov-live">Trực tiếp</span></h1>
-      <p>Số liệu đọc trực tiếp từ cơ sở dữ liệu.</p>
+      <p>Việc cần xử lý ở trên cùng; biểu đồ ở cuối trang.</p>
     </section>
 
     <div class="ov-kpis">
@@ -78,61 +81,6 @@
         <span th:text="${stats.pendingReports > 0} ? '⚠ Cần xử lý' : 'Không có báo cáo chờ'">Cần xử lý</span>
       </a>
     </div>
-
-    <div class="ov-charts">
-      <div class="ov-box" th:with="max=${userMax}">
-        <h2>Người dùng theo trạng thái</h2>
-        <p class="sub">Bấm vào tên trạng thái để xem danh sách.</p>
-        <div class="ov-bars">
-          <div class="ov-bar" th:each="e : ${stats.usersByStatus}">
-            <b th:text="${e.value}">13</b>
-            <i th:style="'height:' + ${max > 0 ? e.value * 100 / max : 0} + '%'"></i>
-          </div>
-        </div>
-        <div class="ov-labels">
-          <a th:each="e : ${stats.usersByStatus}" th:href="@{/admin/users(status=${e.key})}" th:text="#{${'admin.user.status.' + e.key}}">Đang hoạt động</a>
-        </div>
-      </div>
-      <div class="ov-box" th:with="max=${tripMax}">
-        <h2>Chuyến đi theo trạng thái</h2>
-        <p class="sub" th:text="${stats.pendingJoinRequests} + ' yêu cầu tham gia đang chờ · tổng chi tiêu đã ghi nhận ' + ${#numbers.formatInteger(stats.totalExpenses, 1, 'POINT')} + ' đ'">3 yêu cầu</p>
-        <div class="ov-bars">
-          <div class="ov-bar" th:each="e : ${stats.tripsByStatus}">
-            <b th:text="${e.value}">1</b>
-            <i th:style="'height:' + ${max > 0 ? e.value * 100 / max : 0} + '%'"></i>
-          </div>
-        </div>
-        <div class="ov-labels">
-          <span th:each="e : ${stats.tripsByStatus}" th:text="#{${'admin.trip.status.' + e.key}}">Sắp diễn ra</span>
-        </div>
-      </div>
-    </div>
-
-    <section class="ov-box ov-growth">
-      <div class="ov-reports-head">
-        <h2>Tăng trưởng</h2>
-        <div th:replace="~{admin/fragments/admin :: period('/admin', ${growth.days})}"></div>
-      </div>
-      <p class="sub" th:text="${growth.activeUsers} + ' người dùng đăng nhập trong ' + ${growth.days} + ' ngày qua'">3 người dùng đăng nhập</p>
-      <div class="ov-charts">
-        <div>
-          <b th:text="'Người dùng mới: ' + ${growth.newUsers}">Người dùng mới: 5</b>
-          <small class="ov-prev" th:text="'kỳ trước ' + ${growth.newUsersPrevious}">kỳ trước 3</small>
-          <div class="ov-trend" role="img" th:aria-label="'Người dùng mới theo ngày, tổng ' + ${growth.newUsers}">
-            <i th:each="d : ${growth.users}" th:title="${#temporals.format(d.date, 'dd/MM')} + ': ' + ${d.count}"
-               th:style="'height:' + ${usersPeak > 0 ? d.count * 100 / usersPeak : 0} + '%'"></i>
-          </div>
-        </div>
-        <div>
-          <b th:text="'Chuyến đi mới: ' + ${growth.newTrips}">Chuyến đi mới: 4</b>
-          <small class="ov-prev" th:text="'kỳ trước ' + ${growth.newTripsPrevious}">kỳ trước 2</small>
-          <div class="ov-trend" role="img" th:aria-label="'Chuyến đi mới theo ngày, tổng ' + ${growth.newTrips}">
-            <i th:each="d : ${growth.trips}" th:title="${#temporals.format(d.date, 'dd/MM')} + ': ' + ${d.count}"
-               th:style="'height:' + ${tripsPeak > 0 ? d.count * 100 / tripsPeak : 0} + '%'"></i>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section class="ov-box ov-growth">
       <div class="ov-reports-head">
@@ -164,6 +112,67 @@
         </tr>
       </table>
     </section>
+    <!--/* W13-2.6: charts and growth are reference only, folded under one line */-->
+    <details class="ov-box ov-growth ov-more">
+      <summary><h2 style="display: inline;">Biểu đồ và tăng trưởng</h2> <small class="ov-prev">người dùng, chuyến đi theo trạng thái và theo ngày</small></summary>
+      <div style="margin-top: 14px;">
+    <div class="ov-charts">
+      <div class="ov-box" th:with="max=${userMax}">
+        <h2>Người dùng theo trạng thái</h2>
+        <p class="sub">Bấm vào tên trạng thái để xem danh sách.</p>
+        <div class="ov-bars">
+          <div class="ov-bar" th:each="e : ${stats.usersByStatus}">
+            <b th:text="${e.value}">13</b>
+            <i th:style="'height:' + ${max > 0 ? e.value * 100 / max : 0} + '%'"></i>
+          </div>
+        </div>
+        <div class="ov-labels">
+          <a th:each="e : ${stats.usersByStatus}" th:href="@{/admin/users(status=${e.key})}" th:text="#{${'admin.user.status.' + e.key}}">Đang hoạt động</a>
+        </div>
+      </div>
+      <div class="ov-box" th:with="max=${tripMax}">
+        <h2>Chuyến đi theo trạng thái</h2>
+        <p class="sub" th:text="${stats.pendingJoinRequests} + ' yêu cầu tham gia đang chờ · tổng chi tiêu đã ghi nhận ' + ${#numbers.formatInteger(stats.totalExpenses, 1, 'POINT')} + ' đ'">3 yêu cầu</p>
+        <div class="ov-bars">
+          <div class="ov-bar" th:each="e : ${stats.tripsByStatus}">
+            <b th:text="${e.value}">1</b>
+            <i th:style="'height:' + ${max > 0 ? e.value * 100 / max : 0} + '%'"></i>
+          </div>
+        </div>
+        <div class="ov-labels">
+          <span th:each="e : ${stats.tripsByStatus}" th:text="#{${'admin.trip.status.' + e.key}}">Sắp diễn ra</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="ov-growth">
+      <div class="ov-reports-head">
+        <h2>Tăng trưởng</h2>
+        <div th:replace="~{admin/fragments/admin :: period('/admin', ${growth.days})}"></div>
+      </div>
+      <p class="sub" th:text="${growth.activeUsers} + ' người dùng đăng nhập trong ' + ${growth.days} + ' ngày qua'">3 người dùng đăng nhập</p>
+      <div class="ov-charts">
+        <div>
+          <b th:text="'Người dùng mới: ' + ${growth.newUsers}">Người dùng mới: 5</b>
+          <small class="ov-prev" th:text="'kỳ trước ' + ${growth.newUsersPrevious}">kỳ trước 3</small>
+          <div class="ov-trend" role="img" th:aria-label="'Người dùng mới theo ngày, tổng ' + ${growth.newUsers}">
+            <i th:each="d : ${growth.users}" th:title="${#temporals.format(d.date, 'dd/MM')} + ': ' + ${d.count}"
+               th:style="'height:' + ${usersPeak > 0 ? d.count * 100 / usersPeak : 0} + '%'"></i>
+          </div>
+        </div>
+        <div>
+          <b th:text="'Chuyến đi mới: ' + ${growth.newTrips}">Chuyến đi mới: 4</b>
+          <small class="ov-prev" th:text="'kỳ trước ' + ${growth.newTripsPrevious}">kỳ trước 2</small>
+          <div class="ov-trend" role="img" th:aria-label="'Chuyến đi mới theo ngày, tổng ' + ${growth.newTrips}">
+            <i th:each="d : ${growth.trips}" th:title="${#temporals.format(d.date, 'dd/MM')} + ': ' + ${d.count}"
+               th:style="'height:' + ${tripsPeak > 0 ? d.count * 100 / tripsPeak : 0} + '%'"></i>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      </div>
+    </details>
   </div>
 </main>
 
