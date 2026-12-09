@@ -24,7 +24,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** SCR-58 entry on the expense page: the Trip Owner sees "Chốt sổ đợt này" with the MSG126 confirmation (UC165). */
+/** SCR-58 entry on the expense page: the Trip Owner sees the "Chốt sổ đợt n" button with the MSG126 confirmation (UC165). */
 @SpringBootTest
 @AutoConfigureMockMvc
 class ExpenseBookPageTest {
@@ -48,7 +48,7 @@ class ExpenseBookPageTest {
 
         mockMvc.perform(get("/trips/2/group/expenses").with(user(EMAIL)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Chốt sổ đợt này")))
+                .andExpect(content().string(containsString("✔ Chốt sổ đợt 2")))
                 .andExpect(content().string(containsString("Chốt đợt 2? 2 khoản chi")));
     }
 
@@ -59,6 +59,6 @@ class ExpenseBookPageTest {
 
         mockMvc.perform(get("/trips/2/group/expenses").with(user(EMAIL)))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("Chốt sổ đợt này"))));
+                .andExpect(content().string(not(containsString("/group/expenses/close"))));
     }
 }
