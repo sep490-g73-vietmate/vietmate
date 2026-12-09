@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!-- SCR-58 Lịch sử chia tiền: UC166 list of closed rounds, UC167 one round (BR-42, BR-43). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lịch sử chia tiền')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{expense/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${history.tripId}, 'expenses', false)}"></aside>
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries}">Lịch trình của tôi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/trips/{id}/group/expenses(id=${history.tripId})}">Chi tiêu nhóm</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Lịch sử chia tiền</span>
+    </nav>
+
+    <section class="ex-hero">
+      <div>
+        <p class="ex-hero__kicker" th:text="${history.tripTitle}">Chuyến đi</p>
+        <h1>Lịch sử chia tiền</h1>
+        <p class="ex-hero__meta" th:text="${#lists.size(history.rounds)} + ' đợt đã chốt · ' + ${#numbers.formatInteger(history.closedTotal, 1, 'POINT')} + ' đ'">0 đợt</p>
+      </div>
+      <a class="vm-btn vm-btn--primary" th:href="@{/trips/{id}/group/expenses(id=${history.tripId})}">Về sổ chi tiêu</a>
+    </section>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <section class="ex-round-bar">
+      <span th:text="'Đợt đang mở: ' + ${history.openCount} + ' khoản · ' + ${#numbers.formatInteger(history.openTotal, 1, 'POINT')} + ' đ'">Đợt đang mở</span>
+      <form th:if="${history.canClose}" th:action="@{/trips/{t}/group/expenses/close(t=${history.tripId})}" method="post"
+            onsubmit="return confirm('Chốt sổ đợt đang mở? Sau khi chốt, các khoản chi của đợt không sửa hoặc xóa được.');">
+        <input type="text" name="note" maxlength="255" placeholder="Ghi chú đợt (không bắt buộc)">
+        <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chốt sổ đợt này</button>
+      </form>
+    </section>
+
+    <div class="ex-grid">
+      <section class="ex-box">
+        <h2>Các đợt đã chốt</h2>
+        <p class="ex-empty" th:if="${#lists.isEmpty(history.rounds)}">Chưa chốt sổ đợt nào. Chủ chuyến chốt sổ khi muốn cả nhóm thanh toán phần đã chi.</p>
+        <a class="ex-round" th:each="r : ${history.rounds}"
+           th:classappend="${detail != null and detail.round.id == r.id} ? 'on' : ''"
+           th:href="@{/trips/{t}/group/expenses/splits/{id}(t=${history.tripId},id=${r.id})}">
+          <span>
+            <b th:text="'Đợt ' + ${r.roundNo}">Đợt 1</b>
+            <span th:if="${r.note != null}" th:text="' · ' + ${r.note}"></span><br>
+            <small class="ex-parts" th:text="${r.count} + ' khoản · '
+                + (${r.fromDate != null} ? ${#temporals.format(r.fromDate, 'dd/MM')} + ' – ' + ${#temporals.format(r.toDate, 'dd/MM')} + ' · ' : '')
+                + 'chốt ' + ${#temporals.format(r.closedAt, 'dd/MM HH:mm')} + ' bởi ' + ${r.closedByName}">3 khoản</small>
+          </span>
+          <b th:text="${#numbers.formatInteger(r.total, 1, 'POINT')} + ' đ'">0 đ</b>
+        </a>
+      </section>
+
+      <div>
+        <p class="ex-sub" th:if="${detail == null and !#lists.isEmpty(history.rounds)}">Chọn một đợt để xem ai đã trả, phần của từng người và cách chuyển tiền cho đợt đó.</p>
+        <th:block th:if="${detail != null}">
+          <section class="ex-box">
+            <h2 th:text="'Đợt ' + ${detail.round.roundNo} + ' – ' + ${#numbers.formatInteger(detail.round.total, 1, 'POINT')} + ' đ'">Đợt 1</h2>
+            <p class="ex-sub" style="margin: 0 0 8px;">Số dư trong đợt này (đã trả trừ phần của mình). Số dư trên sổ chi tiêu cộng dồn mọi đợt và các khoản đã chuyển.</p>
+            <div class="ex-member" th:each="m : ${detail.members}">
+              <span class="ex-avatar" th:text="${#strings.substring(m.name, 0, 1)}">A</span>
+              <div class="ex-member__main">
+                <b th:text="${m.name}">An</b>
+                <small th:text="'Đã trả ' + ${#numbers.formatInteger(m.paid, 1, 'POINT')} + ' đ · phần của mình ' + ${#numbers.formatInteger(m.owed, 1, 'POINT')} + ' đ'">Đã trả</small>
+              </div>
+              <b class="ex-member__bal" th:classappend="${m.net > 0} ? 'ex-pos' : (${m.net < 0} ? 'ex-neg' : '')"
+                 th:text="(${m.net > 0} ? '+' : '') + ${#numbers.formatInteger(m.net, 1, 'POINT')} + ' đ'">0 đ</b>
+            </div>
+          </section>
+
+          <section class="ex-box" th:unless="${#lists.isEmpty(detail.transfers)}">
+            <h2>Chuyển tiền cho đợt này</h2>
+            <div class="ex-transfer" th:each="s : ${detail.transfers}">
+              <span class="ex-transfer__who"><b th:text="${s.fromName}">An</b><span class="ex-transfer__arrow">→</span><b th:text="${s.toName}">Bình</b></span>
+              <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">0 đ</b>
+            </div>
+          </section>
+
+          <section class="ex-box">
+            <h2>Các khoản chi của đợt</h2>
+            <div class="ex-transfer" th:each="e : ${detail.expenses}">
+              <span>
+                <b th:text="${e.description}">Ăn tối</b><br>
+                <small class="ex-parts" th:text="${#temporals.format(e.date, 'dd/MM')} + ' · ' + ${e.payerName} + ' trả · chia ' + ${#lists.size(e.parts)} + ' người'">01/11</small>
+              </span>
+              <b th:text="${#numbers.formatInteger(e.amount, 1, 'POINT')} + ' đ'">0 đ</b>
+            </div>
+          </section>
+        </th:block>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

@@ -18,6 +18,8 @@ public final class ExpenseMessages {
     public static final String MSG102_COMPLETED = "Chuyến đi đã kết thúc nên không thể thay đổi khoản chi.";
     public static final String MSG103_SETTLED = "Mọi khoản nợ đã được tất toán.";
     public static final String MSG105_CONFIRMED = "Đã xác nhận nhận tiền. Số dư đã được cập nhật.";
+    public static final String MSG106_CLOSED_ROUND = "Khoản chi này thuộc đợt đã chốt sổ nên không sửa hoặc xóa được.";
+    public static final String MSG107_NOTHING_TO_CLOSE = "Đợt hiện tại chưa có khoản chi nào để chốt sổ.";
     public static final String NOT_RECEIVED = "Đã báo người chuyển kiểm tra và chuyển lại.";
 
     /** MSG100 "The shares must add up to {amount}." */
@@ -28,6 +30,11 @@ public final class ExpenseMessages {
     /** MSG104 "{creditor} has been told that you sent {amount}." */
     public static String msg104Sent(String creditor, long amount) {
         return "Đã báo " + creditor + " rằng bạn đã chuyển " + money(amount) + ".";
+    }
+
+    /** MSG108 "Round {n} has been closed: {count} expenses, {total}." */
+    public static String msg108Closed(int roundNo, int count, long total) {
+        return "Đã chốt sổ đợt " + roundNo + ": " + count + " khoản chi, tổng " + money(total) + ".";
     }
 
     public static String money(long value) {

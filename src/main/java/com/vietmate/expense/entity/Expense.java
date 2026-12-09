@@ -39,6 +39,10 @@ public class Expense {
     @Column(name = "expense_date", nullable = false)
     private LocalDate expenseDate;
 
+    /** Closed round this expense belongs to (UC165, BR-42); {@code null} = the open round, still editable. */
+    @Column(name = "split_id")
+    private Long splitId;
+
     /** Trip Owner who recorded the expense (UC114, GBR-02). */
     @Column(name = "created_by")
     private Long createdBy;
@@ -102,6 +106,8 @@ public class Expense {
     public void setSplitType(SplitType splitType) { this.splitType = splitType; }
     public LocalDate getExpenseDate() { return expenseDate; }
     public void setExpenseDate(LocalDate expenseDate) { this.expenseDate = expenseDate; }
+    public Long getSplitId() { return splitId; }
+    public void setSplitId(Long splitId) { this.splitId = splitId; }
     public Long getCreatedBy() { return createdBy; }
     public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
     public LocalDateTime getCreatedAt() { return createdAt; }

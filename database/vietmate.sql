@@ -30,7 +30,7 @@
 --   ITINERARY REVIEW   itinerary_reviews (one per submission), review_votes (answers)
 --   OWNER ELECTION     owner_elections, owner_election_votes
 --   MEMBER RATING      companion_reviews (name kept: used by the JPA entity)
---   EXPENSE            expenses, expense_shares   SETTLEMENT       settlements
+--   EXPENSE            expense_splits, expenses, expense_shares   SETTLEMENT       settlements
 --   MESSAGE            messages                   POST             posts
 --   COMMENT            comments                   PHOTO            photos
 --   GROUP NOTE         group_notes                POLL             polls, poll_options, poll_votes
@@ -89,6 +89,7 @@ DROP TABLE IF EXISTS poll_options;
 DROP TABLE IF EXISTS poll_votes;
 DROP TABLE IF EXISTS checklist_items;
 DROP TABLE IF EXISTS group_notes;
+DROP TABLE IF EXISTS expense_splits;
 DROP TABLE IF EXISTS expenses;
 DROP TABLE IF EXISTS expense_shares;
 DROP TABLE IF EXISTS settlements;
@@ -918,6 +919,27 @@ CREATE TABLE location_shares (
 -- MODULE expense – owner: Tỉnh
 -- ---------------------------------------------------------------------
 
+CREATE TABLE expense_splits (
+  id            BIGINT        NOT NULL AUTO_INCREMENT COMMENT 'One closed round of the expense book (UC165 - UC167, SCR-58)',
+  trip_id       BIGINT        NOT NULL,
+  round_no      INT           NOT NULL COMMENT '1, 2, 3 ... per trip, in closing order (BR-42)',
+  note          VARCHAR(255)  NULL,
+  total_amount  DECIMAL(14,0) NOT NULL COMMENT 'Sum of the expenses of the round, copied when it is closed',
+  expense_count INT           NOT NULL,
+  from_date     DATE          NULL COMMENT 'First and last expense_date of the round',
+  to_date       DATE          NULL,
+  closed_by     BIGINT        NULL COMMENT 'Trip Owner who closed the books (BR-42)',
+  closed_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_expense_splits_trip_round (trip_id, round_no),
+  CONSTRAINT fk_expense_splits_trips FOREIGN KEY (trip_id)   REFERENCES trips (id) ON DELETE CASCADE,
+  CONSTRAINT fk_expense_splits_users FOREIGN KEY (closed_by) REFERENCES users (id) ON DELETE SET NULL,
+  CONSTRAINT chk_expense_splits_round CHECK (round_no > 0),
+  CONSTRAINT chk_expense_splits_total CHECK (total_amount >= 0 AND expense_count > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE expenses (
   id           BIGINT        NOT NULL AUTO_INCREMENT,
   trip_id      BIGINT        NOT NULL,
@@ -927,11 +949,14 @@ CREATE TABLE expenses (
   category     VARCHAR(20)   NOT NULL DEFAULT 'OTHER' COMMENT 'Same categories as budget_items (DR-55)',
   split_type   VARCHAR(20)   NOT NULL DEFAULT 'EQUAL' COMMENT 'EQUAL: remainder goes to the payer (DR-23)',
   expense_date DATE          NOT NULL,
+  split_id     BIGINT        NULL COMMENT 'Closed round (UC165); NULL = open round. Set: cannot be edited or deleted (BR-43)',
   created_by   BIGINT        NULL COMMENT 'Trip Owner who recorded it (UC114, GBR-02)',
   created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_expenses_trip_date (trip_id, expense_date),
+  KEY idx_expenses_split (split_id),
+  CONSTRAINT fk_expenses_splits  FOREIGN KEY (split_id)   REFERENCES expense_splits (id) ON DELETE SET NULL,
   CONSTRAINT fk_expenses_trips   FOREIGN KEY (trip_id)    REFERENCES trips (id) ON DELETE CASCADE,
   CONSTRAINT fk_expenses_users   FOREIGN KEY (payer_id)   REFERENCES users (id),
   CONSTRAINT fk_expenses_creator FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL,
@@ -1398,6 +1423,10 @@ CREATE TABLE ad_daily_stats (
 --     registers a partner profile; partners.wallet_balance always equals the sum of its
 --     ad_wallet_transactions and is changed only together with a new transaction row, under a
 --     row lock of the partner (SELECT ... FOR UPDATE). Rows are never updated or deleted.
+-- 22. Rounds with closing the books (UC165 - UC167, BR-42, BR-43): only the Trip Owner closes the
+--     open round (expenses.split_id IS NULL), which needs at least one expense; the expenses get
+--     the new expense_splits.id and can no longer be edited or deleted. Balances and suggested
+--     transfers still add up every round, so an unpaid debt carries over to the next round.
 -- 22. Top-up (BR-28): approving credits received_amount, sets approved_reference (unique) and
 --     adds one TOP_UP transaction; a bank code already approved cannot be approved again (MSG107).
 -- 23. Display (BR-30): a banner is shown when partner and campaign are ACTIVE, the banner is

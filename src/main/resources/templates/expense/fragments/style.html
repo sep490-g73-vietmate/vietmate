@@ -116,6 +116,26 @@
     .ex-fab { display: grid; place-items: center; position: fixed; right: 18px; bottom: 92px; z-index: 45; width: 56px; height: 56px; border-radius: 50%;
               background: #ff7a59; color: #fff; font-size: 30px; text-decoration: none; box-shadow: 0 10px 24px rgba(255,122,89,.45); }
   }
+  /* W13-2.2 big groups (20 people): overview tiles, filters, pages of 10; SCR-58 rounds */
+  .ex-ov { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ex-ov__tile { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 6px 18px rgba(15,23,42,.06); }
+  .ex-ov__tile span { display: block; font-size: 13px; color: #64748b; }
+  .ex-ov__tile b { display: block; font-size: 20px; margin-top: 2px; }
+  .ex-ov__tile small { color: #64748b; }
+  .ex-round-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+                  background: #eff6ff; border-radius: 16px; padding: 12px 16px; margin-bottom: 16px; }
+  .ex-round-bar form { display: flex; gap: 8px; margin: 0; flex-wrap: wrap; }
+  .ex-round-bar input { min-width: 200px; }
+  .ex-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+  .ex-filter input, .ex-filter select { padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; }
+  .ex-filter input[type=search] { flex: 1 1 160px; }
+  .ex-pager { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: #64748b; }
+  .ex-pager a, .ex-pager span.off { padding: 6px 12px; border-radius: 10px; background: #f1f5f9; text-decoration: none; }
+  .ex-pager span.off { opacity: .4; }
+  .ex-more summary { cursor: pointer; color: #2563eb; font-size: 14px; margin-top: 8px; }
+  .ex-round { display: flex; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 14px; background: #f6f7fb;
+              margin-top: 8px; text-decoration: none; color: inherit; }
+  .ex-round.on { outline: 2px solid #2563eb; }
 </style>
 
 <!--/* Expense form, used to add (action = list page) and to edit. Needs ${form}, ${book}, ${categories}. */-->
