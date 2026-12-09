@@ -295,4 +295,70 @@ class ItineraryControllerTest {
                     .andExpect(flash().attribute("errorMessage", containsString("đã kết thúc")));
         }
     }
+
+    // ---- W13-2.3: time change with preview, highlight and undo ----
+
+    private static com.vietmate.itinerary.dto.TimeChange.Snapshot snap(long id, String start, String end) {
+        return new com.vietmate.itinerary.dto.TimeChange.Snapshot(id, 100L, (short) id, LocalTime.parse(start), LocalTime.parse(end),
+                "Stop " + id, false);
+    }
+
+    @Test
+    void quickTimeHighlightsTheMovedStopsAndOffersUndo() throws Exception {
+        var before = List.of(snap(5, "14:00", "15:00"), snap(6, "16:00", "17:00"));
+        var after = List.of(snap(5, "14:30", "15:30"), snap(6, "16:30", "17:30"));
+        when(itineraryService.timeSnapshot(10L, 1L)).thenReturn(before, after);
+        var session = new org.springframework.mock.web.MockHttpSession();
+
+        mockMvc.perform(post("/itineraries/10/activities/5/quick-time").with(user(EMAIL)).with(csrf()).session(session)
+                        .param("dayId", "100").param("startTime", "14:30").param("endTime", "15:30").param("cascadeBelow", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("timeUndo", true))
+                .andExpect(flash().attribute("successMessage", containsString("dời giờ 1 địa điểm")));
+
+        mockMvc.perform(post("/itineraries/10/time-undo").with(user(EMAIL)).with(csrf()).session(session))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("successMessage", containsString("hoàn tác")));
+        verify(itineraryService).restoreTimes(10L, 1L, before);
+    }
+
+    @Test
+    void undoWithoutAStoredChangeShowsAMessage() throws Exception {
+        mockMvc.perform(post("/itineraries/10/time-undo").with(user(EMAIL)).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(flash().attribute("errorMessage", containsString("Không còn thay đổi")));
+        verify(itineraryService, never()).restoreTimes(any(), any(), any());
+    }
+
+    @Test
+    void previewAnswersWithTheOldAndNewTimes() throws Exception {
+        var shift = new com.vietmate.itinerary.dto.TimeChange.Shift(6L, "Chợ Đà Lạt", LocalTime.of(16, 0), LocalTime.of(17, 0),
+                LocalTime.of(16, 30), LocalTime.of(17, 30), false);
+        when(itineraryService.previewActivityTime(10L, 5L, 1L, LocalTime.of(14, 30), LocalTime.of(15, 30), true))
+                .thenReturn(new com.vietmate.itinerary.dto.TimeChange.Preview(true, null, List.of(shift), List.of("Khách sạn"), List.of()));
+
+        mockMvc.perform(get("/itineraries/10/activities/5/quick-time/preview").with(user(EMAIL))
+                        .param("startTime", "14:30").param("endTime", "15:30"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("16:00 – 17:00")))
+                .andExpect(content().string(containsString("16:30 – 17:30")))
+                .andExpect(content().string(containsString("+30 phút")))
+                .andExpect(content().string(containsString("Khách sạn")));
+    }
+
+    @Test
+    void movedStopShowsTheOldTimeStruckAndTheChip() throws Exception {
+        when(itineraryService.view(10L, 1L)).thenReturn(sampleView(true));
+        var shift = new com.vietmate.itinerary.dto.TimeChange.Shift(6L, "Chợ Đà Lạt", LocalTime.of(15, 30), LocalTime.of(16, 30),
+                LocalTime.of(16, 0), LocalTime.of(17, 0), false);
+
+        mockMvc.perform(get("/itineraries/10").with(user(EMAIL))
+                        .flashAttr("timeShifts", java.util.Map.of(6L, shift)).flashAttr("timeUndo", true)
+                        .flashAttr("successMessage", "Đã lưu giờ mới và dời giờ 1 địa điểm phía dưới."))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("it-act--shifted")))
+                .andExpect(content().string(containsString("15:30 – 16:30")))
+                .andExpect(content().string(containsString("+30 phút")))
+                .andExpect(content().string(containsString("Hoàn tác")));
+    }
 }

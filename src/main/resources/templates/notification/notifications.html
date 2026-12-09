@@ -25,11 +25,27 @@
 <div class="flex items-center gap-space-sm">
 <form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post">
 <input type="hidden" name="page" th:value="${notificationPage.number}">
-<button class="font-label-sm text-label-sm text-primary-container hover:text-primary font-medium cursor-pointer flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-surface-container-low" id="btn-mark-all-read" title="Đánh dấu tất cả thông báo đã đọc" type="submit">
+<button class="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm font-semibold cursor-pointer flex items-center gap-1 shadow-xs hover:opacity-95 transition-opacity" id="btn-mark-all-read" title="Đánh dấu tất cả thông báo đã đọc" type="submit">
 <span class="material-symbols-outlined text-[16px]">done_all</span>
 <span>Đã đọc tất cả</span>
 </button>
 </form>
+<div class="relative">
+<button type="button"
+        onclick="const m=document.getElementById('notif-header-menu'); if(m) m.classList.toggle('hidden'); event.stopPropagation();"
+        aria-label="Tùy chọn thông báo"
+        class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+<div id="notif-header-menu"
+     class="vm-notif-menu hidden absolute right-0 top-full mt-1 w-48 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1.5 z-30">
+<a class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2 no-underline"
+   th:href="@{/settings(tab='notifications')}">
+<span class="material-symbols-outlined text-base text-primary">tune</span>
+<span>Cài đặt thông báo</span>
+</a>
+</div>
+</div>
 </div>
 </div>
 <!-- NAVIGATION / FILTER TABS -->
@@ -101,11 +117,25 @@
    class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline flex items-center gap-0.5">
 Xem chi tiết <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
 </a>
-<form th:if="${!notification.read}" th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post">
+<div th:if="${!notification.read}" class="relative">
+<button type="button"
+        th:attr="data-notif-menu=${'notif-item-menu-' + notification.id}"
+        onclick="const id=this.getAttribute('data-notif-menu'); document.querySelectorAll('.vm-notif-menu').forEach(m=>{if(m.id!==id)m.classList.add('hidden');}); const t=document.getElementById(id); if(t) t.classList.toggle('hidden'); event.stopPropagation();"
+        aria-label="Tùy chọn"
+        class="w-7 h-7 rounded-lg text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-base">more_horiz</span>
+</button>
+<div th:id="${'notif-item-menu-' + notification.id}"
+     class="vm-notif-menu hidden absolute right-0 top-full mt-1 w-40 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1 z-30">
+<form th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post" class="m-0">
 <input type="hidden" name="page" th:value="${notificationPage.number}">
-<button class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline whitespace-nowrap" type="submit">Đánh dấu đã đọc</button>
+<button class="w-full px-3 py-1.5 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-1.5" type="submit">
+<span class="material-symbols-outlined text-sm text-primary">done</span>
+<span>Đánh dấu đã đọc</span>
+</button>
 </form>
-<span th:if="${notification.read}" class="font-label-sm text-label-sm text-on-surface-variant">Đã đọc</span>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -143,18 +173,15 @@ Không có thông báo chưa đọc trên trang này.
 <span>Khám phá chuyến đi mới</span>
 </a>
 </div>
-<!-- DRAWER FOOTER ACTIONS -->
-<div class="p-space-md bg-surface-container-lowest shrink-0 shadow-[0_-1px_4px_rgba(0,0,0,0.03)] flex items-center justify-between">
-<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary-container transition-colors flex items-center gap-1" th:href="@{/settings(tab='notifications')}">
-<span class="material-symbols-outlined text-[16px]">tune</span> Cài đặt thông báo
-      </a>
-</div>
 </section>
 </div>
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 <script>
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.vm-notif-menu').forEach(m => m.classList.add('hidden'));
+    });
     function switchTab(tab) {
       const tabAllBtn = document.getElementById('tab-all');
       const tabUnreadBtn = document.getElementById('tab-unread');

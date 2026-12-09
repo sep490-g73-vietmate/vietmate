@@ -181,12 +181,23 @@
                 <span class="material-symbols-outlined text-primary text-xl">folder_shared</span>
                 <span class="font-title-sm text-title-sm text-on-surface font-semibold">Thư mục ảnh</span>
               </div>
-              <button type="button"
-                      onclick="openCreateFolderModal()"
-                      class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary hover:text-on-primary font-label-sm text-label-sm font-semibold transition-colors flex items-center gap-1">
-                <span class="material-symbols-outlined text-base">create_new_folder</span>
-                <span th:text="#{album.folder.create}">Thư mục mới</span>
-              </button>
+              <div class="relative">
+                <button type="button"
+                        onclick="toggleAlbumHeaderMenu(event)"
+                        aria-label="Tùy chọn thư mục"
+                        class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-lg">more_horiz</span>
+                </button>
+                <div id="album-header-menu"
+                     class="hidden absolute right-0 top-full mt-1 w-44 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1.5 z-30">
+                  <button type="button"
+                          onclick="openCreateFolderModal()"
+                          class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-base text-primary">create_new_folder</span>
+                    <span th:text="#{album.folder.create}">Thư mục mới</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <!-- Folder Chips Horizontal Scroller -->
@@ -251,17 +262,11 @@
 
           <!-- UPLOAD ALBUM PHOTOS CARD (UC089, UC157) -->
           <div class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-space-sm">
-              <div>
-                <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
-                  <span class="material-symbols-outlined text-primary text-xl">photo_library</span>
-                  <span th:text="#{album.header.title}">Kho ảnh kỷ niệm chuyến đi</span>
-                </h2>
-                <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5"
-                   th:text="#{album.header.subtitle}">
-                  Mọi hình ảnh từ bài viết và tải lên trực tiếp của các thành viên trong chuyến đi.
-                </p>
-              </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-space-sm">
+              <h2 class="font-title-md text-title-md text-on-surface flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-xl">photo_library</span>
+                <span th:text="#{album.header.title}">Kho ảnh kỷ niệm chuyến đi</span>
+              </h2>
               <span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-md text-label-md font-semibold"
                     th:text="#{album.photo.count(${album != null ? #lists.size(album.photos) : 0})}">0 ảnh</span>
             </div>
@@ -369,18 +374,27 @@
                   </div>
                 </div>
 
-                <!-- Delete Photo Action (only Uploader or Trip Owner - UC090) -->
-                <div th:if="${photo.canDelete}" class="shrink-0">
-                  <form th:action="@{/trips/{tId}/album/photos/{pId}/delete(tId=${tripId},pId=${photo.id})}"
-                        method="post"
-                        class="m-0"
-                        th:attr="onsubmit=${'return confirm(''' + msg09Photo + ''');'}">
-                    <button type="submit"
-                            class="px-2.5 py-1.5 rounded-lg text-error hover:bg-error-container/30 font-label-sm text-label-sm flex items-center gap-1 transition-colors">
-                      <span class="material-symbols-outlined text-base">delete</span>
-                      <span th:text="#{album.photo.delete}">Xóa ảnh</span>
-                    </button>
-                  </form>
+                <!-- Delete Photo Action Menu ("⋯") (only Uploader or Trip Owner - UC090) -->
+                <div th:if="${photo.canDelete}" class="relative shrink-0">
+                  <button type="button"
+                          th:onclick="'togglePhotoMenu(' + ${photo.id} + ', event)'"
+                          aria-label="Tùy chọn ảnh"
+                          class="w-7 h-7 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors">
+                    <span class="material-symbols-outlined text-base">more_horiz</span>
+                  </button>
+                  <div th:id="'photo-menu-' + ${photo.id}"
+                       class="hidden absolute right-0 bottom-full mb-1 w-32 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1 z-30">
+                    <form th:action="@{/trips/{tId}/album/photos/{pId}/delete(tId=${tripId},pId=${photo.id})}"
+                          method="post"
+                          class="m-0"
+                          th:attr="onsubmit=${'return confirm(''' + msg09Photo + ''');'}">
+                      <button type="submit"
+                              class="w-full px-3 py-1.5 text-left text-label-sm font-label-sm text-error hover:bg-error-container/30 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                        <span th:text="#{album.photo.delete}">Xóa ảnh</span>
+                      </button>
+                    </form>
+                  </div>
                 </div>
               </div>
             </article>
@@ -388,19 +402,22 @@
 
         </div>
 
-        <!-- RIGHT COLUMN: ACTIVE TRIP MEMBERS SIDEBAR (4 cols) -->
+        <!-- RIGHT COLUMN: ACTIVE TRIP MEMBERS SIDEBAR (4 cols, collapsed by default) -->
         <aside class="lg:col-span-4 flex flex-col gap-space-md">
-          <div class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs">
-            <div class="flex items-center justify-between mb-space-md">
+          <details class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs group">
+            <summary class="cursor-pointer list-none flex items-center justify-between select-none">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-xl">groups</span>
                 <h2 class="font-title-sm text-title-sm text-on-surface" th:text="#{feed.members.title}">Thành viên chuyến đi</h2>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold"
-                    th:text="${(album?.activeMemberCount ?: 1) + '/' + (album?.partySize ?: 1)}">4/5</span>
-            </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold"
+                      th:text="${(album?.activeMemberCount ?: 1) + '/' + (album?.partySize ?: 1)}">4/5</span>
+                <span class="material-symbols-outlined text-base text-on-surface-variant transition-transform group-open:rotate-180">expand_more</span>
+              </div>
+            </summary>
 
-            <div class="space-y-3" th:if="${album != null and !#lists.isEmpty(album.members)}">
+            <div class="space-y-3 mt-space-md pt-space-sm border-t border-surface-container-low" th:if="${album != null and !#lists.isEmpty(album.members)}">
               <div th:each="member : ${album.members}" class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <img th:if="${member.avatarUrl != null and !#strings.isEmpty(member.avatarUrl)}"
@@ -427,7 +444,7 @@
                 </span>
               </div>
             </div>
-          </div>
+          </details>
         </aside>
 
       </div>
@@ -503,7 +520,7 @@
   function toggleFolderMenu(folderId, event) {
     if (event) event.stopPropagation();
     const menu = document.getElementById('folder-menu-' + folderId);
-    document.querySelectorAll('[id^="folder-menu-"]').forEach(m => {
+    document.querySelectorAll('[id^="folder-menu-"], [id^="photo-menu-"], #album-header-menu').forEach(m => {
       if (m !== menu) m.classList.add('hidden');
     });
     if (menu) {
@@ -511,8 +528,28 @@
     }
   }
 
+  function togglePhotoMenu(photoId, event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('photo-menu-' + photoId);
+    document.querySelectorAll('[id^="folder-menu-"], [id^="photo-menu-"], #album-header-menu').forEach(m => {
+      if (m !== menu) m.classList.add('hidden');
+    });
+    if (menu) {
+      menu.classList.toggle('hidden');
+    }
+  }
+
+  function toggleAlbumHeaderMenu(event) {
+    if (event) event.stopPropagation();
+    const menu = document.getElementById('album-header-menu');
+    document.querySelectorAll('[id^="folder-menu-"], [id^="photo-menu-"]').forEach(m => m.classList.add('hidden'));
+    if (menu) {
+      menu.classList.toggle('hidden');
+    }
+  }
+
   document.addEventListener('click', function () {
-    document.querySelectorAll('[id^="folder-menu-"]').forEach(m => m.classList.add('hidden'));
+    document.querySelectorAll('[id^="folder-menu-"], [id^="photo-menu-"], #album-header-menu').forEach(m => m.classList.add('hidden'));
   });
 
   function openCreateFolderModal() {

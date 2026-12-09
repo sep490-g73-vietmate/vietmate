@@ -15,7 +15,10 @@
 
     <th:block th:with="p=${w.partner}">
     <div class="it-head"><div><h1>Ví quảng cáo</h1><p class="it-sub" th:text="${p.businessName}">Đối tác</p></div>
-      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/wallet/transactions.csv}">Xuất giao dịch 30 ngày (CSV)</a></div>
+      <details class="it-more it-pop">
+        <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
+        <div class="it-more__menu"><a th:href="@{/wallet/transactions.csv}">⬇ Xuất giao dịch 30 ngày (CSV)</a></div>
+      </details></div>
 
     <div class="pa-stats">
       <div class="pa-stat pa-stat--hero"><span>Số dư</span><b th:text="${#numbers.formatInteger(p.walletBalance, 1, 'POINT')} + ' đ'">0 đ</b>

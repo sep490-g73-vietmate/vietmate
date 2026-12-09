@@ -274,28 +274,42 @@
                 </div>
               </div>
 
-              <!-- UC025: report a post written by someone else -->
-              <a th:if="${post.authorId != feed.currentUserId}" th:href="@{/reports/new(type='POST',id=${post.id})}"
-                 class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/30 font-label-sm text-label-sm flex items-center gap-1 transition-colors shrink-0 no-underline"
-                 title="Báo cáo bài viết vi phạm"><span class="material-symbols-outlined text-base">flag</span><span>Báo cáo</span></a>
-              <!-- Post Author / Trip Owner Actions (UC083, UC084) -->
-              <div th:if="${post.canManage}" class="flex items-center gap-1.5 shrink-0">
+              <!-- Post Actions Menu ("⋯") -->
+              <div th:if="${post.canManage or post.authorId != feed.currentUserId}" class="relative shrink-0">
                 <button type="button"
-                        th:attr="data-toggle-edit-post=${post.id}"
-                        class="px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1 transition-colors">
-                  <span class="material-symbols-outlined text-base">edit</span>
-                  <span th:text="#{feed.post.edit}">Sửa bài viết</span>
+                        th:attr="data-toggle-menu=${'post-menu-' + post.id}"
+                        aria-label="Tùy chọn bài viết"
+                        class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors">
+                  <span class="material-symbols-outlined text-lg">more_horiz</span>
                 </button>
-                <form th:action="@{/trips/{tId}/posts/{pId}/delete(tId=${tripId},pId=${post.id})}"
-                      method="post"
-                      class="m-0"
-                      th:attr="onsubmit=${'return confirm(''' + msg09Post + ''');'}">
-                  <button type="submit"
-                          class="px-2.5 py-1.5 rounded-lg text-error hover:bg-error-container/30 font-label-sm text-label-sm flex items-center gap-1 transition-colors">
-                    <span class="material-symbols-outlined text-base">delete</span>
-                    <span th:text="#{feed.post.delete}">Xóa bài viết</span>
+                <div th:id="${'post-menu-' + post.id}"
+                     class="vm-action-menu hidden absolute right-0 top-full mt-1 w-44 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1.5 z-30">
+                  <button th:if="${post.canManage}"
+                          type="button"
+                          th:attr="data-toggle-edit-post=${post.id}"
+                          class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2 transition-colors">
+                    <span class="material-symbols-outlined text-base text-primary">edit</span>
+                    <span th:text="#{feed.post.edit}">Sửa bài viết</span>
                   </button>
-                </form>
+                  <form th:if="${post.canManage}"
+                        th:action="@{/trips/{tId}/posts/{pId}/delete(tId=${tripId},pId=${post.id})}"
+                        method="post"
+                        class="m-0"
+                        th:attr="onsubmit=${'return confirm(''' + msg09Post + ''');'}">
+                    <button type="submit"
+                            class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-error hover:bg-error-container/30 flex items-center gap-2 transition-colors">
+                      <span class="material-symbols-outlined text-base">delete</span>
+                      <span th:text="#{feed.post.delete}">Xóa bài viết</span>
+                    </button>
+                  </form>
+                  <a th:if="${post.authorId != feed.currentUserId}"
+                     th:href="@{/reports/new(type='POST',id=${post.id})}"
+                     class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/30 flex items-center gap-2 transition-colors no-underline"
+                     title="Báo cáo bài viết vi phạm">
+                    <span class="material-symbols-outlined text-base">flag</span>
+                    <span>Báo cáo</span>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -341,88 +355,111 @@
               </div>
             </div>
 
-            <!-- Comment Count Header -->
-            <div class="flex items-center justify-between pt-space-xs border-t border-surface-container-low text-on-surface-variant font-label-md text-label-md">
-              <div class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-lg text-primary">chat_bubble</span>
-                <span th:text="#{feed.comment.count(${#lists.size(post.comments)})}">0 bình luận</span>
-              </div>
-            </div>
-
-            <!-- Comments Section (UC085–UC087) -->
-            <div class="pt-space-xs space-y-3">
-              <!-- Existing Visible Comments -->
-              <div th:each="comment : ${post.comments}"
-                   th:id="${'comment-' + comment.id}"
-                   class="flex items-start gap-2.5">
-                <img th:if="${comment.authorAvatar != null and !#strings.isEmpty(comment.authorAvatar)}"
-                     th:src="${comment.authorAvatar}"
-                     th:alt="${comment.authorName}"
-                     class="w-8 h-8 rounded-full object-cover mt-1 shrink-0"/>
-                <div th:if="${comment.authorAvatar == null or #strings.isEmpty(comment.authorAvatar)}"
-                     th:text="${comment.authorInitials}"
-                     class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold mt-1 shrink-0">
-                  TV
-                </div>
-
-                <div class="flex-1 min-w-0 bg-surface-container-low rounded-xl px-3.5 py-2.5">
-                  <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="font-label-md text-label-md text-on-surface font-semibold"
-                            th:text="${comment.authorName}">Bình Trần</span>
-                      <span th:if="${comment.authorOwner}"
-                            class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[11px] font-medium"
-                            th:text="${comment.authorRoleLabel}">Chủ chuyến</span>
-                      <span class="font-label-sm text-label-sm text-on-surface-variant"
-                            th:text="${comment.formattedTime}">19:00 · 01/10/2026</span>
+            <!-- Comments Section (UC085–UC087, collapsible list) -->
+            <div class="pt-space-xs border-t border-surface-container-low space-y-3">
+              <details th:if="${!#lists.isEmpty(post.comments)}" class="group">
+                <summary class="cursor-pointer list-none flex items-center justify-between text-on-surface-variant hover:text-primary font-label-md text-label-md py-1 select-none">
+                  <span class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-lg text-primary">chat_bubble</span>
+                    <span th:text="#{feed.comment.count(${#lists.size(post.comments)})}">0 bình luận</span>
+                  </span>
+                  <span class="material-symbols-outlined text-base transition-transform group-open:rotate-180">expand_more</span>
+                </summary>
+                <div class="space-y-3 mt-2">
+                  <!-- Existing Visible Comments -->
+                  <div th:each="comment : ${post.comments}"
+                       th:id="${'comment-' + comment.id}"
+                       class="flex items-start gap-2.5">
+                    <img th:if="${comment.authorAvatar != null and !#strings.isEmpty(comment.authorAvatar)}"
+                         th:src="${comment.authorAvatar}"
+                         th:alt="${comment.authorName}"
+                         class="w-8 h-8 rounded-full object-cover mt-1 shrink-0"/>
+                    <div th:if="${comment.authorAvatar == null or #strings.isEmpty(comment.authorAvatar)}"
+                         th:text="${comment.authorInitials}"
+                         class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold mt-1 shrink-0">
+                      TV
                     </div>
 
-                    <a th:if="${comment.authorId != feed.currentUserId}" th:href="@{/reports/new(type='COMMENT',id=${comment.id})}"
-                       class="text-label-sm font-label-sm text-on-surface-variant hover:text-error no-underline" title="Báo cáo bình luận vi phạm">Báo cáo</a>
-                    <!-- Comment Edit / Delete Controls (UC086, UC087) -->
-                    <div th:if="${comment.canManage}" class="flex items-center gap-2">
-                      <button type="button"
-                              th:attr="data-toggle-edit-comment=${comment.id}"
-                              class="text-label-sm font-label-sm text-on-surface-variant hover:text-primary transition-colors"
-                              th:text="#{feed.comment.edit}">Sửa</button>
-                      <form th:action="@{/trips/{tId}/posts/{pId}/comments/{cId}/delete(tId=${tripId},pId=${post.id},cId=${comment.id})}"
+                    <div class="flex-1 min-w-0 bg-surface-container-low rounded-xl px-3.5 py-2.5">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <span class="font-label-md text-label-md text-on-surface font-semibold"
+                                th:text="${comment.authorName}">Bình Trần</span>
+                          <span th:if="${comment.authorOwner}"
+                                class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-[11px] font-medium"
+                                th:text="${comment.authorRoleLabel}">Chủ chuyến</span>
+                          <span class="font-label-sm text-label-sm text-on-surface-variant"
+                                th:text="${comment.formattedTime}">19:00 · 01/10/2026</span>
+                        </div>
+
+                        <!-- Comment Actions Menu ("⋯") -->
+                        <div th:if="${comment.canManage or comment.authorId != feed.currentUserId}" class="relative shrink-0">
+                          <button type="button"
+                                  th:attr="data-toggle-menu=${'comment-menu-' + comment.id}"
+                                  aria-label="Tùy chọn bình luận"
+                                  class="w-7 h-7 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface flex items-center justify-center transition-colors">
+                            <span class="material-symbols-outlined text-base">more_horiz</span>
+                          </button>
+                          <div th:id="${'comment-menu-' + comment.id}"
+                               class="vm-action-menu hidden absolute right-0 top-full mt-1 w-36 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1 z-30">
+                            <button th:if="${comment.canManage}"
+                                    type="button"
+                                    th:attr="data-toggle-edit-comment=${comment.id}"
+                                    class="w-full px-3 py-1.5 text-left text-label-sm font-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2">
+                              <span class="material-symbols-outlined text-sm text-primary">edit</span>
+                              <span th:text="#{feed.comment.edit}">Sửa</span>
+                            </button>
+                            <form th:if="${comment.canManage}"
+                                  th:action="@{/trips/{tId}/posts/{pId}/comments/{cId}/delete(tId=${tripId},pId=${post.id},cId=${comment.id})}"
+                                  method="post"
+                                  class="m-0"
+                                  th:attr="onsubmit=${'return confirm(''' + msg09Comment + ''');'}">
+                              <button type="submit"
+                                      class="w-full px-3 py-1.5 text-left text-label-sm font-label-sm text-error hover:bg-error-container/30 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                                <span th:text="#{feed.comment.delete}">Xóa</span>
+                              </button>
+                            </form>
+                            <a th:if="${comment.authorId != feed.currentUserId}"
+                               th:href="@{/reports/new(type='COMMENT',id=${comment.id})}"
+                               class="w-full px-3 py-1.5 text-left text-label-sm font-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/30 flex items-center gap-2 no-underline"
+                               title="Báo cáo bình luận vi phạm">
+                              <span class="material-symbols-outlined text-sm">flag</span>
+                              <span>Báo cáo</span>
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+
+                      <p th:id="${'comment-content-display-' + comment.id}"
+                         class="font-body-sm text-body-sm text-on-surface mt-1 break-words whitespace-pre-line"
+                         th:text="${comment.content}">Ảnh đẹp quá anh ơi!</p>
+
+                      <!-- Inline Edit Comment Form (UC086) -->
+                      <form th:if="${comment.canManage}"
+                            th:id="${'edit-comment-form-' + comment.id}"
+                            th:action="@{/trips/{tId}/posts/{pId}/comments/{cId}/edit(tId=${tripId},pId=${post.id},cId=${comment.id})}"
                             method="post"
-                            class="m-0 inline"
-                            th:attr="onsubmit=${'return confirm(''' + msg09Comment + ''');'}">
-                        <button type="submit"
-                                class="text-label-sm font-label-sm text-error hover:underline"
-                                th:text="#{feed.comment.delete}">Xóa</button>
+                            class="hidden mt-2 space-y-2">
+                        <input type="text"
+                               name="content"
+                               maxlength="1000"
+                               class="w-full bg-surface-container-lowest rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface border border-outline-variant/50 focus:border-primary focus:ring-0"
+                               th:value="${comment.content}"/>
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button type="button"
+                                  th:attr="data-cancel-edit-comment=${comment.id}"
+                                  class="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm"
+                                  th:text="#{feed.comment.cancel}">Hủy</button>
+                          <button type="submit"
+                                  class="px-2.5 py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm"
+                                  th:text="#{feed.comment.save}">Lưu</button>
+                        </div>
                       </form>
                     </div>
                   </div>
-
-                  <p th:id="${'comment-content-display-' + comment.id}"
-                     class="font-body-sm text-body-sm text-on-surface mt-1 break-words whitespace-pre-line"
-                     th:text="${comment.content}">Ảnh đẹp quá anh ơi!</p>
-
-                  <!-- Inline Edit Comment Form (UC086) -->
-                  <form th:if="${comment.canManage}"
-                        th:id="${'edit-comment-form-' + comment.id}"
-                        th:action="@{/trips/{tId}/posts/{pId}/comments/{cId}/edit(tId=${tripId},pId=${post.id},cId=${comment.id})}"
-                        method="post"
-                        class="hidden mt-2 space-y-2">
-                    <input type="text"
-                           name="content"
-                           maxlength="1000"
-                           class="w-full bg-surface-container-lowest rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface border border-outline-variant/50 focus:border-primary focus:ring-0"
-                           th:value="${comment.content}"/>
-                    <div class="flex items-center justify-end gap-1.5">
-                      <button type="button"
-                              th:attr="data-cancel-edit-comment=${comment.id}"
-                              class="px-2.5 py-1 rounded-lg bg-surface-container-high text-on-surface font-label-sm text-label-sm"
-                              th:text="#{feed.comment.cancel}">Hủy</button>
-                      <button type="submit"
-                              class="px-2.5 py-1 rounded-lg bg-primary text-on-primary font-label-sm text-label-sm"
-                              th:text="#{feed.comment.save}">Lưu</button>
-                    </div>
-                  </form>
                 </div>
-              </div>
+              </details>
 
               <!-- Add Comment Form (UC085) -->
               <form th:action="@{/trips/{tId}/posts/{pId}/comments(tId=${tripId},pId=${post.id})}"
@@ -437,7 +474,7 @@
                          class="w-full bg-transparent border-none font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0 p-0"
                          th:placeholder="#{feed.comment.placeholder}"/>
                   <button type="submit"
-                          class="px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm hover:bg-primary-dim transition-colors shrink-0"
+                          class="px-3 py-1 rounded-full bg-surface-container-high text-primary hover:bg-primary hover:text-on-primary font-label-sm text-label-sm transition-colors shrink-0"
                           th:text="#{feed.comment.submit}">Gửi</button>
                 </div>
               </form>
@@ -446,19 +483,22 @@
 
         </div>
 
-        <!-- RIGHT COLUMN: ACTIVE TRIP MEMBERS SIDEBAR (4 cols) -->
+        <!-- RIGHT COLUMN: ACTIVE TRIP MEMBERS SIDEBAR (4 cols, collapsed by default) -->
         <aside class="lg:col-span-4 flex flex-col gap-space-md">
-          <div class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs">
-            <div class="flex items-center justify-between mb-space-md">
+          <details class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-md shadow-xs group">
+            <summary class="cursor-pointer list-none flex items-center justify-between select-none">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-primary text-xl">groups</span>
                 <h2 class="font-title-sm text-title-sm text-on-surface" th:text="#{feed.members.title}">Thành viên chuyến đi</h2>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold"
-                    th:text="${(feed?.activeMemberCount ?: 1) + '/' + (feed?.partySize ?: 1)}">4/5</span>
-            </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold"
+                      th:text="${(feed?.activeMemberCount ?: 1) + '/' + (feed?.partySize ?: 1)}">4/5</span>
+                <span class="material-symbols-outlined text-base text-on-surface-variant transition-transform group-open:rotate-180">expand_more</span>
+              </div>
+            </summary>
 
-            <div class="space-y-3" th:if="${feed != null and !#lists.isEmpty(feed.members)}">
+            <div class="space-y-3 mt-space-md pt-space-sm border-t border-surface-container-low" th:if="${feed != null and !#lists.isEmpty(feed.members)}">
               <div th:each="member : ${feed.members}" class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <img th:if="${member.avatarUrl != null and !#strings.isEmpty(member.avatarUrl)}"
@@ -485,7 +525,7 @@
                 </span>
               </div>
             </div>
-          </div>
+          </details>
         </aside>
 
       </div>
@@ -512,6 +552,24 @@
         }
       });
     }
+
+    document.querySelectorAll('[data-toggle-menu]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const menuId = btn.getAttribute('data-toggle-menu');
+        const target = document.getElementById(menuId);
+        document.querySelectorAll('.vm-action-menu').forEach(function (m) {
+          if (m.id !== menuId) m.classList.add('hidden');
+        });
+        if (target) target.classList.toggle('hidden');
+      });
+    });
+
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.vm-action-menu').forEach(function (m) {
+        m.classList.add('hidden');
+      });
+    });
 
     document.querySelectorAll('[data-toggle-edit-post]').forEach(function (btn) {
       btn.addEventListener('click', function () {

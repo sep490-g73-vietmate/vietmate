@@ -164,7 +164,9 @@
           <form th:action="@{/trips/{id}/invitation-links(id=${trip.id})}" method="post" style="margin: 4px 0 14px;">
             <button class="vm-btn vm-btn--accent" type="submit" style="width: 100%; justify-content: center;">🔗 Tạo link mời gửi qua Zalo / Messenger</button>
           </form>
-          <p class="it-sub" style="margin: 0 0 8px;">Hoặc mời bằng tên tài khoản / email:</p>
+          <!-- W13-2.4: one primary action (link); inviting by e-mail / account name is folded -->
+          <details class="it-fold">
+          <summary>Hoặc mời bằng email / tên tài khoản</summary>
           <form class="it-form" th:action="@{/trips/{id}/invitations(id=${trip.id})}" method="post">
             <div class="it-wide">
               <label for="target">Email hoặc tên tài khoản của bạn ấy *</label>
@@ -174,13 +176,13 @@
               <label for="message">Lời nhắn</label>
               <input id="message" name="message" maxlength="500">
             </div>
-            <div class="it-wide"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Gửi lời mời</button></div>
+            <div class="it-wide"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Gửi lời mời</button></div>
           </form>
+          </details>
         </section>
 
-        <section class="it-box">
-          <h2>Thành viên đề xuất</h2>
-          <p class="it-sub" th:if="${#lists.isEmpty(suggestions)}">Chưa có đề xuất nào.</p>
+        <section class="it-box" th:unless="${#lists.isEmpty(suggestions)}">
+          <h2 th:text="'Thành viên đề xuất (' + ${#lists.size(suggestions)} + ')'">Thành viên đề xuất</h2>
           <div class="it-row" th:each="s : ${suggestions}">
             <div class="it-row__main">
               <a th:href="@{/users/{id}(id=${s.userId})}"><b th:text="${s.fullName}">Hoàng Giang</b></a>
@@ -195,9 +197,9 @@
           </div>
         </section>
 
-        <section class="it-box">
-          <h2>Lời mời đang chờ</h2>
-          <p class="it-sub" th:if="${#lists.isEmpty(invitations)}">Không có lời mời nào đang chờ.</p>
+        <section class="it-box" th:unless="${#lists.isEmpty(invitations)}">
+          <details class="it-fold">
+          <summary th:text="'Lời mời đang chờ (' + ${#lists.size(invitations)} + ')'">Lời mời đang chờ</summary>
           <div class="it-row" th:each="i : ${invitations}">
             <div class="it-row__main">
               <b th:text="${i.invitee}">binh.tran</b>
@@ -207,6 +209,7 @@
               <button class="it-link it-link--danger" type="submit">Hủy</button>
             </form>
           </div>
+          </details>
         </section>
       </div>
     </div>
