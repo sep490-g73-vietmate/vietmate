@@ -2,6 +2,7 @@ package com.vietmate.expense.service;
 
 import com.vietmate.account.entity.User;
 import com.vietmate.account.repository.UserRepository;
+import com.vietmate.expense.dto.ExpenseFilter;
 import com.vietmate.expense.dto.ExpenseForm;
 import com.vietmate.expense.dto.ExpenseOverview;
 import com.vietmate.expense.entity.*;
@@ -256,4 +257,84 @@ class ExpenseServiceImplTest {
         verify(expenseRepository, never()).delete(any());
     }
 
+
+    // ------------------------------------------------------------------ W13: rounds (BR-43) and big groups (2.2)
+
+    @Test
+    @DisplayName("BR-43: an expense of a closed round cannot be edited or deleted (MSG106)")
+    void anExpenseOfAClosedRoundIsLocked() {
+        Expense e = expense(7L, 90_000, OWNER, Map.of(OWNER, 45_000L, BINH, 45_000L), LocalDateTime.of(2026, 11, 1, 9, 0));
+        e.setSplitId(1L);
+
+        assertThatThrownBy(() -> service.update(TRIP, 7L, OWNER, form(90_000, OWNER, OWNER, BINH)))
+                .isInstanceOf(ExpenseRuleException.class).hasMessage(ExpenseMessages.MSG106_CLOSED_ROUND);
+        assertThatThrownBy(() -> service.delete(TRIP, 7L, OWNER))
+                .isInstanceOf(ExpenseRuleException.class).hasMessage(ExpenseMessages.MSG106_CLOSED_ROUND);
+        assertThatThrownBy(() -> service.editForm(TRIP, 7L, OWNER)).isInstanceOf(ExpenseRuleException.class);
+        verify(expenseRepository, never()).delete(any());
+        assertThat(service.overview(TRIP, OWNER).expenses()).singleElement().extracting(ExpenseOverview.Row::locked).isEqualTo(true);
+    }
+
+    @Test
+    @DisplayName("BR-43: balances still add up the closed and the open round; overview counts the open round")
+    void balancesAddUpEveryRound() {
+        expense(1L, 100_000, OWNER, Map.of(OWNER, 50_000L, BINH, 50_000L), LocalDateTime.of(2026, 11, 1, 9, 0)).setSplitId(1L);
+        expense(2L, 40_000, BINH, Map.of(OWNER, 20_000L, BINH, 20_000L), LocalDateTime.of(2026, 11, 2, 9, 0));
+
+        ExpenseOverview o = service.overview(TRIP, BINH);
+
+        assertThat(o.myBalance()).isEqualTo(-30_000);   // -50.000 from round 1, +20.000 from the open round
+        assertThat(o.openTotal()).isEqualTo(40_000);
+        assertThat(o.openCount()).isEqualTo(1);
+        assertThat(o.roundCount()).isEqualTo(1);
+        assertThat(o.total()).isEqualTo(140_000);
+    }
+
+    @Test
+    @DisplayName("2.2: 23 expenses give 3 pages of 10; a page out of range is clamped; totals cover every expense")
+    void pagesOfTen() {
+        for (long i = 1; i <= 23; i++) {
+            expense(i, 1_000 * i, OWNER, Map.of(OWNER, 1_000 * i), LocalDateTime.of(2026, 11, 1, 9, 0));
+        }
+
+        ExpenseOverview first = service.overview(TRIP, OWNER, ExpenseFilter.none());
+        ExpenseOverview last = service.overview(TRIP, OWNER, new ExpenseFilter(null, null, null, null, null, 99));
+
+        assertThat(first.expenses()).hasSize(10);
+        assertThat(first.paging().totalPages()).isEqualTo(3);
+        assertThat(first.paging().hasPrev()).isFalse();
+        assertThat(first.paging().hasNext()).isTrue();
+        assertThat(last.paging().page()).isEqualTo(3);
+        assertThat(last.expenses()).hasSize(3);
+        assertThat(first.expenseCount()).isEqualTo(23);
+        assertThat(first.total()).isEqualTo(276_000);
+    }
+
+    @Test
+    @DisplayName("2.2: filters by category, payer, member who shares, round and text, all together")
+    void filters() {
+        Expense food = expense(1L, 60_000, OWNER, Map.of(OWNER, 30_000L, BINH, 30_000L), LocalDateTime.of(2026, 11, 1, 9, 0));
+        food.setCategory(ExpenseCategory.FOOD);
+        food.setDescription("Bún bò Huế");
+        Expense taxi = expense(2L, 80_000, BINH, Map.of(BINH, 80_000L), LocalDateTime.of(2026, 11, 1, 9, 0));
+        taxi.setCategory(ExpenseCategory.TRANSPORT);
+        taxi.setSplitId(4L);
+
+        assertThat(ids(new ExpenseFilter(ExpenseCategory.FOOD, null, null, null, null, 1))).containsExactly(1L);
+        assertThat(ids(new ExpenseFilter(null, BINH, null, null, null, 1))).containsExactly(2L);
+        assertThat(ids(new ExpenseFilter(null, null, OWNER, null, null, 1))).containsExactly(1L);
+        assertThat(ids(new ExpenseFilter(null, null, null, "closed", null, 1))).containsExactly(2L);
+        assertThat(ids(new ExpenseFilter(null, null, null, "open", null, 1))).containsExactly(1L);
+        assertThat(ids(new ExpenseFilter(null, null, null, null, "  BÚN ", 1))).containsExactly(1L);
+        assertThat(ids(new ExpenseFilter(ExpenseCategory.FOOD, BINH, null, null, null, 1))).isEmpty();
+        ExpenseOverview o = service.overview(TRIP, OWNER, new ExpenseFilter(null, BINH, null, null, null, 1));
+        assertThat(o.paging().matched()).isEqualTo(1);
+        assertThat(o.paging().matchedTotal()).isEqualTo(80_000);
+        assertThat(o.byCategory()).containsEntry(ExpenseCategory.FOOD, 60_000L).containsEntry(ExpenseCategory.TRANSPORT, 80_000L);
+        assertThat(new ExpenseFilter(null, null, null, null, " ", 1).active()).isFalse();
+    }
+
+    private List<Long> ids(ExpenseFilter filter) {
+        return service.overview(TRIP, OWNER, filter).expenses().stream().map(ExpenseOverview.Row::id).toList();
+    }
 }
