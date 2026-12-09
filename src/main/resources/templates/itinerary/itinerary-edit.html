@@ -585,6 +585,11 @@
       <input type="hidden" name="highlightsText" value="">
       <input type="hidden" name="recommendationReason" value="">
     </form>
+    <form id="itClosedPlaceForm" th:if="${it.canEdit}"
+          th:action="@{/itineraries/{id}/activities/0/place-options/closed(id=${it.id})}" method="post" hidden>
+      <input type="hidden" name="dayId" value="">
+      <input type="hidden" name="placeId" value="">
+    </form>
 
     <!-- Advertising of the destination's province (BR-30), kept below the itinerary -->
     <th:block th:replace="~{advertising/fragments/slot :: trip(${it.destination}, 'ITINERARY')}"></th:block>
@@ -826,6 +831,9 @@
           var chooseBtn = canEdit
             ? '<button type="button" class="vm-btn vm-btn--primary vm-btn--sm" onclick="submitChosenPlace(' + tripId + ',' + dayId + ',' + aid + ',' + idx + ')">✓ Chọn địa điểm này</button>'
             : '';
+          var closedBtn = canEdit
+            ? '<button type="button" class="it-chipbtn" style="font-size:12px;color:#b91c1c;" title="Báo nơi này đã đóng cửa để không gợi ý lại" onclick="reportClosedPlace(' + tripId + ',' + dayId + ',' + aid + ',' + idx + ')">🚫 Đã đóng cửa</button>'
+            : '';
           return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
             + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
             + '  <div>'
@@ -842,6 +850,7 @@
             + '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
             + '    <button type="button" class="it-chipbtn" style="font-size:12px;" onclick="var el=document.getElementById(\'' + reasonId + '\');if(el)el.hidden=!el.hidden;">🔎 Xem đặc điểm</button>'
             + (o.googleMapsUrl ? '<a class="it-link" style="font-size:12px;text-decoration:none;" target="_blank" rel="noopener" href="' + escHtml(o.googleMapsUrl) + '">📍 Xem bản đồ ↗</a>' : '')
+            + closedBtn
             + '  </div>'
             + chooseBtn
             + '</div>'
@@ -852,6 +861,17 @@
       .catch(function () {
         listEl.innerHTML = '<p style="margin:0;color:#b91c1c;">Không tải được danh sách gợi ý lúc này. Hãy thử lại hoặc bấm Nhập thủ công.</p>';
       });
+  }
+
+  function reportClosedPlace(tripId, dayId, aid, idx) {
+    var o = (vmLoadedPlaceOptions[aid] || [])[idx];
+    var form = document.getElementById('itClosedPlaceForm');
+    if (!o || !form) return;
+    if (!window.confirm('Báo "' + o.name + '" đã đóng cửa? Nơi này sẽ không được gợi ý lại cho mọi chuyến đi.')) return;
+    form.action = '/itineraries/' + tripId + '/activities/' + aid + '/place-options/closed';
+    form.querySelector('input[name="dayId"]').value = dayId || '';
+    form.querySelector('input[name="placeId"]').value = o.placeId || '';
+    form.submit();
   }
 
   function submitChosenPlace(tripId, dayId, aid, idx) {

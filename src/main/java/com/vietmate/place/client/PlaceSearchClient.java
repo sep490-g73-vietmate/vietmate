@@ -241,7 +241,7 @@ public class PlaceSearchClient {
                     p.ratingCount(),
                     labelOf(p.categories(), form.type()),
                     p.openNow(),
-                    "OPERATIONAL"));
+                    osmStatus(p.name(), p.datasource() == null ? null : p.datasource().raw())));
         }
         return out;
     }
@@ -555,8 +555,42 @@ public class PlaceSearchClient {
             String description,
             Double rating,
             Integer ratingCount,
-            Boolean openNow
+            Boolean openNow,
+            Datasource datasource
     ) { }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record Datasource(Map<String, Object> raw) { }
+
+    private static final List<String> OSM_GONE_PREFIXES =
+            List.of("disused:", "abandoned:", "was:", "demolished:", "razed:", "removed:", "destroyed:");
+
+    /**
+     * OpenStreetMap has no business status. A shop is taken as closed when its raw tags carry a lifecycle
+     * prefix (disused:amenity …), opening_hours "closed" / "off", or a closed mark in its name; otherwise
+     * OPERATIONAL as before.
+     */
+    static String osmStatus(String name, Map<String, Object> raw) {
+        String n = name == null ? "" : name.toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("đã đóng cửa") || n.contains("ngừng hoạt động") || n.contains("ngừng kinh doanh")
+                || n.contains("(closed)") || n.contains("permanently closed")) {
+            return "CLOSED_PERMANENTLY";
+        }
+        if (raw != null) {
+            for (Map.Entry<String, Object> e : raw.entrySet()) {
+                String k = e.getKey() == null ? "" : e.getKey().toLowerCase(java.util.Locale.ROOT);
+                if (OSM_GONE_PREFIXES.stream().anyMatch(k::startsWith)) {
+                    return "CLOSED_PERMANENTLY";
+                }
+                String v = e.getValue() == null ? "" : e.getValue().toString().trim().toLowerCase(java.util.Locale.ROOT);
+                if ((k.equals("opening_hours") && (v.equals("closed") || v.equals("off")))
+                        || (k.equals("end_date") && !v.isEmpty())) {
+                    return "CLOSED_PERMANENTLY";
+                }
+            }
+        }
+        return "OPERATIONAL";
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Contact(String phone, String website, String email) { }

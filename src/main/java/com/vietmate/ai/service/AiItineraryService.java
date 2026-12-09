@@ -72,6 +72,14 @@ public interface AiItineraryService {
     default void choosePlaceForActivity(Long tripId, Long activityId, Long userId, PlaceChoiceOption chosen) {
     }
 
+    /**
+     * The owner reports that a restaurant / hotel of the last offer for this card has closed: the place is
+     * stored as CLOSED_PERMANENTLY and is never offered again. Returns the place name.
+     */
+    default String reportClosedPlace(Long tripId, Long activityId, Long userId, String placeId) {
+        throw new UnsupportedOperationException();
+    }
+
     /** "Bỏ chọn": turns a meal / overnight card back into its generic form with the estimated price range. */
     default void clearPlaceForActivity(Long tripId, Long activityId, Long userId) {
     }
