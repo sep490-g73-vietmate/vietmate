@@ -46,9 +46,25 @@
   .adslot__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .adslot__body b { font-size: 14px; line-height: 1.35; }
   .adslot__label { font-size: 10.5px; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
-  /* Narrow screens and phones: cards in the flow of the page. */
-  .adrails { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; max-width: 1232px; margin: 16px auto; padding: 0 16px; }
+  /* Narrow screens: cards in the flow of the page, never wider than the page (DEF-54: inside the flex <main> the
+     grid took its max-content width, 4 x 260 px, and pushed the page sideways on phones). */
+  .adrails { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; width: 100%;
+             max-width: 1232px; min-width: 0; box-sizing: border-box; margin: 16px auto; padding: 0 16px; }
   .adrail { display: contents; }
+  /* Under the hero of a page the content block is pulled up over the wave (.pg-body margin-top -70px); with the
+     banners in between, the banners take that place and the content starts below them (DEF-54). */
+  @media (max-width: 1359px) {
+    .pg-hero + .adrails { position: relative; z-index: 3; margin-top: -70px; }
+    .adrails + .pg-body { margin-top: 6px; }
+  }
+  /* Phones: one card at a time in its own sideways strip, so several banners do not push the content far down. */
+  @media (max-width: 699px) {
+    .adrails { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding: 0 16px 6px; scrollbar-width: none; }
+    .adrails::-webkit-scrollbar { display: none; }
+    .adrails .adslot { flex: 0 0 calc(100% - 28px); scroll-snap-align: center; box-sizing: border-box; }
+    .adrails .adslot:only-child { flex-basis: 100%; }
+    .adslot img { width: 96px; height: 68px; }
+  }
   /* Wide screens: one column on each side of the page. */
   @media (min-width: 1360px) {
     .adrails { display: block; margin: 0; padding: 0; max-width: none; }
