@@ -6,6 +6,11 @@
 <body>
 <header th:replace="~{layout/main :: header('explore')}"></header>
 <style th:replace="~{discovery/fragments/discovery :: style}"></style>
+<style>
+  .pg-more { margin-bottom: 16px; }
+  .pg-more > summary { cursor: pointer; font-weight: 600; color: var(--vm-primary); margin-bottom: 10px; list-style: none; }
+  .pg-more > summary::-webkit-details-marker { display: none; }
+</style>
 
 <main class="vm-main pg">
   <form id="dcSearch" th:action="@{/discover}" method="get"></form>
@@ -25,8 +30,14 @@
           </div>
         </div>
         <div class="pg-actions" sec:authorize="isAuthenticated()">
-          <a class="pg-btn pg-btn--ghost" th:href="@{/favorites}">❤️ Yêu thích</a>
           <a class="pg-btn pg-btn--ghost" th:href="@{/join-requests}">🙋 Yêu cầu của tôi</a>
+          <details class="it-more it-pop">
+            <summary class="pg-btn pg-btn--ghost" aria-label="Thao tác khác">⋯</summary>
+            <div class="it-more__menu">
+              <a th:href="@{/favorites}">❤️ Chuyến đi yêu thích</a>
+              <a th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng</a>
+            </div>
+          </details>
         </div>
       </div>
       <div th:replace="~{common/fragments/page :: wave}"></div>
@@ -39,7 +50,10 @@
       <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
       <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-      <div class="pg-panel pg-filter">
+      <!--/* W13-2.6: only the sort is always shown; the other filters fold and open when one is in use */-->
+      <details class="pg-more" th:open="${filter.from != null or filter.to != null or filter.style != null or filter.minBudget != null or filter.maxBudget != null or filter.minRating != null}">
+        <summary>⚙ Bộ lọc nâng cao</summary>
+        <div class="pg-panel pg-filter">
         <div>
           <label for="from">Khởi hành từ</label>
           <input form="dcSearch" id="from" type="date" name="from" th:value="${filter.from}">
@@ -80,7 +94,8 @@
           </select>
         </div>
         <button form="dcSearch" class="pg-btn pg-btn--blue" type="submit">Áp dụng bộ lọc</button>
-      </div>
+        </div>
+      </details>
 
       <th:block th:if="${trips != null}">
         <div class="pg-result">

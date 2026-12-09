@@ -3,6 +3,7 @@ package com.vietmate.expense.service.impl;
 import com.vietmate.account.entity.User;
 import com.vietmate.account.repository.UserRepository;
 import com.vietmate.common.exception.NotFoundException;
+import com.vietmate.expense.dto.ExpenseFilter;
 import com.vietmate.expense.dto.ExpenseForm;
 import com.vietmate.expense.dto.ExpenseOverview;
 import com.vietmate.expense.entity.*;
@@ -66,7 +67,10 @@ public class ExpenseServiceImpl implements ExpenseService {
 
     @Override
     @Transactional(readOnly = true)
-    public ExpenseOverview overview(Long tripId, Long userId) {
+    public ExpenseOverview overview(Long tripId, Long userId, ExpenseFilter filter) {
+        if (filter == null) {
+            filter = ExpenseFilter.none();
+        }
         permissionService.requireMember(tripId, userId);
         Trip trip = tripRepository.findById(tripId).orElseThrow(() -> new NotFoundException("Trip " + tripId));
         List<Expense> expenses = expenseRepository.findByTripIdOrderByExpenseDateDescIdDesc(tripId);
@@ -88,24 +92,33 @@ public class ExpenseServiceImpl implements ExpenseService {
         Set<Long> active = people.stream().filter(m -> m.getStatus() == MemberStatus.ACTIVE)
                 .map(TripMember::getUserId).collect(Collectors.toSet());
 
-        LocalDateTime lastConfirmed = payments.stream()
-                .filter(p -> p.getStatus() == PaymentStatus.CONFIRMED && p.getConfirmedAt() != null)
-                .map(Settlement::getConfirmedAt).max(Comparator.naturalOrder()).orElse(null);
-
-        List<ExpenseOverview.Row> rows = new ArrayList<>();
         Map<ExpenseCategory, Long> byCategory = new EnumMap<>(ExpenseCategory.class);
         long total = 0;
+        long openTotal = 0;
+        int openCount = 0;
+        Set<Long> rounds = new HashSet<>();
         for (Expense e : expenses) {
             long amount = e.getAmount().longValueExact();
             total += amount;
             byCategory.merge(e.getCategory(), amount, Long::sum);
-            List<ExpenseOverview.Part> parts = e.getShares().stream()
-                    .map(s -> new ExpenseOverview.Part(s.getUserId(), name(names, s.getUserId()), s.getShareAmount().longValueExact()))
-                    .toList();
-            boolean locked = lastConfirmed != null && e.getCreatedAt() != null && e.getCreatedAt().isBefore(lastConfirmed);
-            rows.add(new ExpenseOverview.Row(e.getId(), e.getDescription(), amount, e.getCategory(), e.getSplitType(),
-                    e.getExpenseDate(), e.getPayerId(), name(names, e.getPayerId()), parts, locked));
+            if (e.getSplitId() == null) {
+                openTotal += amount;
+                openCount++;
+            } else {
+                rounds.add(e.getSplitId());
+            }
         }
+
+        final ExpenseFilter f = filter;
+        List<Expense> matched = expenses.stream().filter(e -> matches(e, f)).toList();
+        long matchedTotal = matched.stream().mapToLong(e -> e.getAmount().longValueExact()).sum();
+        int totalPages = Math.max(1, (matched.size() + ExpenseFilter.PAGE_SIZE - 1) / ExpenseFilter.PAGE_SIZE);
+        int page = Math.min(Math.max(1, filter.page()), totalPages);
+        List<ExpenseOverview.Row> rows = matched.stream()
+                .skip((long) (page - 1) * ExpenseFilter.PAGE_SIZE).limit(ExpenseFilter.PAGE_SIZE)
+                .map(e -> ExpenseLedger.row(e, names, e.getSplitId() != null))   // BR-43
+                .toList();
+        ExpenseOverview.Paging paging = new ExpenseOverview.Paging(filter, page, totalPages, matched.size(), matchedTotal);
 
         Map<Long, Totals> totals = ExpenseLedger.totals(expenses, payments);
         people.forEach(m -> totals.putIfAbsent(m.getUserId(), new Totals(0, 0, 0, 0)));
@@ -138,7 +151,30 @@ public class ExpenseServiceImpl implements ExpenseService {
         boolean settled = balanceMap.values().stream().allMatch(b -> b == 0);
         boolean canManage = permissionService.isOwner(tripId, userId) && trip.getStatus() != TripStatus.COMPLETED;
         return new ExpenseOverview(tripId, trip.getTitle(), userId, canManage,
-                total, byCategory, rows, balances, suggestions, paymentRows, members, myBalance, settled);
+                total, byCategory, rows, balances, suggestions, paymentRows, members, myBalance, settled,
+                expenses.size(), openTotal, openCount, rounds.size(), paging);
+    }
+
+    /** Filters of the list (all must match). */
+    private static boolean matches(Expense e, ExpenseFilter f) {
+        if (f.category() != null && e.getCategory() != f.category()) {
+            return false;
+        }
+        if (f.payerId() != null && !f.payerId().equals(e.getPayerId())) {
+            return false;
+        }
+        if (f.memberId() != null && e.getShares().stream().noneMatch(s -> f.memberId().equals(s.getUserId()))) {
+            return false;
+        }
+        if ("open".equals(f.round()) && e.getSplitId() != null) {
+            return false;
+        }
+        if ("closed".equals(f.round()) && e.getSplitId() == null) {
+            return false;
+        }
+        String q = f.query();
+        return q.isEmpty() || (e.getDescription() != null
+                && e.getDescription().toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT)));
     }
 
     // ------------------------------------------------------------------ expenses (Trip Owner)
@@ -256,10 +292,10 @@ public class ExpenseServiceImpl implements ExpenseService {
         });
     }
 
+    /** BR-43: an expense of a closed split round cannot be changed (MSG101); open expenses can. */
     private void requireNotLocked(Expense e) {
-        if (e.getCreatedAt() != null && paymentRepository.existsByTripIdAndStatusAndConfirmedAtAfter(
-                e.getTripId(), PaymentStatus.CONFIRMED, e.getCreatedAt())) {
-            throw new ExpenseRuleException(MSG101_LOCKED);
+        if (e.getSplitId() != null) {
+            throw new ExpenseRuleException(MSG101_CLOSED);
         }
     }
 
@@ -300,6 +336,6 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     private static String name(Map<Long, String> names, Long userId) {
-        return names.getOrDefault(userId, "Người dùng #" + userId);
+        return ExpenseLedger.name(names, userId);
     }
 }

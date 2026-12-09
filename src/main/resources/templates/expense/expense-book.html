@@ -25,17 +25,48 @@
       <div>
         <p class="ex-hero__kicker">💸 Chi tiêu chung của chuyến</p>
         <h1>Chi tiêu nhóm</h1>
-        <p class="ex-hero__meta" th:text="${#lists.size(book.expenses)} + ' khoản chi · ' + ${#lists.size(book.balances)} + ' thành viên'">5 khoản chi · 4 thành viên</p>
+        <p class="ex-hero__meta" th:text="${book.expenseCount} + ' khoản chi · ' + ${#lists.size(book.balances)} + ' thành viên'">5 khoản chi · 4 thành viên</p>
       </div>
       <div class="ex-hero__right">
-        <div class="ex-hero__total" th:with="people=${#lists.size(book.balances)}">
-          <span>Trung bình mỗi người</span>
-          <b><span data-count th:data-count="${people > 0 ? book.total / people : 0}" th:text="${#numbers.formatInteger(people > 0 ? book.total / people : 0, 1, 'POINT')}">0</span> đ</b>
-          <small th:text="'Cả nhóm ' + ${people} + ' người: ' + ${#numbers.formatInteger(book.total, 1, 'POINT')} + ' đ'">Cả nhóm 4 người: 0 đ</small>
-        </div>
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
               th:text="${book.myBalance == 0} ? 'Bạn không nợ ai' : ((${book.myBalance > 0} ? 'Bạn được nhận ' : 'Bạn cần trả ') + ${#numbers.formatInteger(T(java.lang.Math).abs(book.myBalance), 1, 'POINT')} + ' đ')">Bạn đã cân bằng</span>
       </div>
+    </section>
+
+    <!--/* W13-2.2 overview block: the four numbers a group of 20 needs first */-->
+    <section class="ex-ov" th:with="people=${#lists.size(book.balances)}">
+      <div class="ex-ov__tile">
+        <span>Tổng chi cả nhóm</span>
+        <b th:text="${#numbers.formatInteger(book.total, 1, 'POINT')} + ' đ'">0 đ</b>
+        <small th:text="${book.expenseCount} + ' khoản'">0 khoản</small>
+      </div>
+      <div class="ex-ov__tile">
+        <span>Trung bình mỗi người</span>
+        <b th:text="${#numbers.formatInteger(people > 0 ? book.total / people : 0, 1, 'POINT')} + ' đ'">0 đ</b>
+        <small th:text="${people} + ' người'">0 người</small>
+      </div>
+      <div class="ex-ov__tile">
+        <span>Đợt đang mở</span>
+        <b th:text="${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ'">0 đ</b>
+        <small th:text="${book.openCount} + ' khoản chưa chốt sổ'">0 khoản</small>
+      </div>
+      <div class="ex-ov__tile">
+        <span>Cần chuyển để hết nợ</span>
+        <b th:text="${#lists.size(book.suggestions)} + ' lần chuyển'">0</b>
+        <small th:text="${book.settled} ? 'Cả nhóm đã cân bằng' : 'Xem mục Ai nợ ai'">—</small>
+      </div>
+    </section>
+
+    <!--/* UC165 close the books of the open round (BR-42, MSG126); UC167 history (SCR-58) */-->
+    <section class="ex-round-bar">
+      <a th:href="@{/trips/{t}/group/expenses/splits(t=${book.tripId})}"
+         th:text="'📒 Lịch sử chia tiền' + (${book.roundCount > 0} ? ' (' + ${book.roundCount} + ' đợt đã chốt)' : '')">📒 Lịch sử chia tiền</a>
+      <form th:if="${book.canManage and book.openCount > 0}" th:action="@{/trips/{t}/group/expenses/close(t=${book.tripId})}" method="post"
+            th:data-confirm="${closeConfirm}"
+            onsubmit="return confirm(this.dataset.confirm);">
+        <input type="text" name="note" maxlength="255" placeholder="Ghi chú đợt (không bắt buộc)">
+        <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chốt sổ đợt này</button>
+      </form>
     </section>
 
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
@@ -116,13 +147,33 @@
         <section class="ex-box">
           <div class="ex-box__head">
             <h2>Các khoản chi</h2>
-            <div class="ex-chips" th:unless="${#lists.isEmpty(book.expenses)}">
-              <button type="button" class="ex-chip on" data-cat="">Tất cả</button>
-              <button type="button" class="ex-chip" th:each="c : ${book.byCategory}" th:attr="data-cat=${c.key}"
-                      th:text="#{${'expense.category.' + c.key}}">Ăn uống</button>
-            </div>
+            <span class="ex-sub" th:text="${book.paging.matched} + ' khoản · ' + ${#numbers.formatInteger(book.paging.matchedTotal, 1, 'POINT')} + ' đ'">0 khoản</span>
           </div>
-          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses)}">Chưa có khoản chi nào. Chủ chuyến thêm khoản đầu tiên ở nút "Thêm khoản chi".</p>
+          <form class="ex-filter" method="get" th:action="@{/trips/{t}/group/expenses(t=${book.tripId})}" th:if="${book.expenseCount > 0}">
+            <input type="search" name="q" th:value="${filter.q}" placeholder="Tìm theo nội dung" aria-label="Tìm theo nội dung">
+            <select name="category" aria-label="Hạng mục">
+              <option value="">Mọi hạng mục</option>
+              <option th:each="c : ${categories}" th:value="${c}" th:selected="${filter.category == c}" th:text="#{${'expense.category.' + c}}">Ăn uống</option>
+            </select>
+            <select name="payerId" aria-label="Người trả">
+              <option value="">Ai trả cũng được</option>
+              <option th:each="b : ${book.balances}" th:value="${b.userId}" th:selected="${filter.payerId == b.userId}" th:text="${b.name} + ' trả'">An</option>
+            </select>
+            <select name="memberId" aria-label="Có phần của">
+              <option value="">Phần của mọi người</option>
+              <option th:each="b : ${book.balances}" th:value="${b.userId}" th:selected="${filter.memberId == b.userId}"
+                      th:text="${b.userId == book.viewerId} ? 'Có phần của tôi' : 'Có phần của ' + ${b.name}">An</option>
+            </select>
+            <select name="round" aria-label="Đợt">
+              <option value="">Mọi đợt</option>
+              <option value="open" th:selected="${filter.round == 'open'}">Đợt đang mở</option>
+              <option value="closed" th:selected="${filter.round == 'closed'}">Đã chốt sổ</option>
+            </select>
+            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lọc</button>
+            <a class="ex-link" th:if="${filter.active()}" th:href="@{/trips/{t}/group/expenses(t=${book.tripId})}">Bỏ lọc</a>
+          </form>
+          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses) and book.expenseCount == 0}">Chưa có khoản chi nào. Chủ chuyến thêm khoản đầu tiên ở nút "Thêm khoản chi".</p>
+          <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses) and book.expenseCount > 0}">Không có khoản chi nào khớp bộ lọc.</p>
 
           <th:block th:each="e, st : ${book.expenses}">
             <div class="ex-day" th:if="${st.first or !book.expenses[st.index - 1].date.equals(e.date)}"
@@ -134,7 +185,7 @@
                 <b th:text="${e.description}">Ăn tối</b>
                 <span class="ex-item__meta">
                   <span th:text="${e.payerName} + ' đã trả · ' + #{${'expense.category.' + e.category}}">An đã trả · Ăn uống</span>
-                  <span class="ex-tag ex-tag--muted" th:if="${e.locked}" title="Đã dùng để quyết toán, không sửa được">Đã khóa</span>
+                  <span class="ex-tag ex-tag--muted" th:if="${e.locked}" title="Thuộc đợt đã chốt sổ, không sửa hoặc xóa được">Đã khóa</span>
                 </span>
                 <details class="ex-split">
                   <summary th:text="'Chia cho ' + ${#lists.size(e.parts)} + ' người'">Chia cho 3 người</summary>
@@ -145,6 +196,14 @@
               </div>
               <div class="ex-item__right">
                 <b th:text="${#numbers.formatInteger(e.amount, 1, 'POINT')} + ' đ'">300.000 đ</b>
+                <!--/* UC166: a member reports an open expense as wrong to the Trip Owner (BR-43, MSG129) */-->
+                <details class="ex-report" th:if="${!book.canManage and !e.locked}">
+                  <summary class="ex-link">Báo sai</summary>
+                  <form th:action="@{/trips/{t}/group/expenses/{id}/report(t=${book.tripId},id=${e.id})}" method="post">
+                    <textarea name="reason" maxlength="255" rows="2" required placeholder="Lý do (tối đa 255 ký tự)"></textarea>
+                    <button class="vm-btn vm-btn--sm" type="submit">Gửi</button>
+                  </form>
+                </details>
                 <div class="ex-tools" th:if="${book.canManage and !e.locked}">
                   <a class="ex-link" th:href="@{/trips/{t}/group/expenses/{id}/edit(t=${book.tripId},id=${e.id})}">Sửa</a>
                   <form th:action="@{/trips/{t}/group/expenses/{id}/delete(t=${book.tripId},id=${e.id})}" method="post"
@@ -155,6 +214,14 @@
               </div>
             </article>
           </th:block>
+          <!--/* W13-2.2: 10 expenses a page, filters kept in the links */-->
+          <nav class="ex-pager" th:if="${book.paging.totalPages > 1}" th:with="f=${book.paging.filter}">
+            <a th:if="${book.paging.hasPrev()}" th:href="@{/trips/{t}/group/expenses(t=${book.tripId},q=${f.q},category=${f.category},payerId=${f.payerId},memberId=${f.memberId},round=${f.round},page=${book.paging.page - 1})}">← Trước</a>
+            <span class="off" th:unless="${book.paging.hasPrev()}">← Trước</span>
+            <span th:text="'Trang ' + ${book.paging.page} + ' / ' + ${book.paging.totalPages}">Trang 1 / 3</span>
+            <a th:if="${book.paging.hasNext()}" th:href="@{/trips/{t}/group/expenses(t=${book.tripId},q=${f.q},category=${f.category},payerId=${f.payerId},memberId=${f.memberId},round=${f.round},page=${book.paging.page + 1})}">Sau →</a>
+            <span class="off" th:unless="${book.paging.hasNext()}">Sau →</span>
+          </nav>
         </section>
       </div>
 
@@ -183,7 +250,7 @@
         <section class="ex-box">
           <h2>Số dư thành viên</h2>
           <p class="ex-sub" th:if="${book.settled}" style="margin: 0 0 8px;">Mọi khoản nợ đã được tất toán.</p>
-          <div class="ex-member" th:each="b : ${book.balances}">
+          <div class="ex-member" th:each="b, st : ${book.balances}" th:if="${st.index < 8}">
             <span class="ex-avatar" th:text="${#strings.substring(b.name, 0, 1)}">A</span>
             <div class="ex-member__main">
               <b th:text="${b.name}">An</b>
@@ -193,11 +260,24 @@
             <b class="ex-member__bal" th:classappend="${b.balance > 0} ? 'ex-pos' : (${b.balance < 0} ? 'ex-neg' : '')"
                th:text="(${b.balance > 0} ? '+' : '') + ${#numbers.formatInteger(b.balance, 1, 'POINT')} + ' đ'">0 đ</b>
           </div>
+          <details class="ex-more" th:if="${#lists.size(book.balances) > 8}">
+            <summary th:text="'Xem thêm ' + (${#lists.size(book.balances)} - 8) + ' thành viên'">Xem thêm</summary>
+            <div class="ex-member" th:each="b, st : ${book.balances}" th:if="${st.index >= 8}">
+            <span class="ex-avatar" th:text="${#strings.substring(b.name, 0, 1)}">A</span>
+            <div class="ex-member__main">
+              <b th:text="${b.name}">An</b>
+              <span class="ex-tag ex-tag--muted" th:if="${b.left}">Đã rời nhóm</span>
+              <small th:text="'Đã trả ' + ${#numbers.formatInteger(b.paid, 1, 'POINT')} + ' đ · phần của mình ' + ${#numbers.formatInteger(b.owed, 1, 'POINT')} + ' đ'">Đã trả 0 · phải chịu 0</small>
+            </div>
+            <b class="ex-member__bal" th:classappend="${b.balance > 0} ? 'ex-pos' : (${b.balance < 0} ? 'ex-neg' : '')"
+               th:text="(${b.balance > 0} ? '+' : '') + ${#numbers.formatInteger(b.balance, 1, 'POINT')} + ' đ'">0 đ</b>
+          </div>
+          </details>
         </section>
 
         <section class="ex-box" th:unless="${#lists.isEmpty(book.payments)}">
           <h2>Lịch sử thanh toán</h2>
-          <div class="ex-transfer" th:each="p : ${book.payments}">
+          <div class="ex-transfer" th:each="p : ${book.payments}" th:if="${pStat.index < 5 or #lists.size(book.payments) <= 6}">
             <span>
               <span th:text="${p.payerName} + ' → ' + ${p.payeeName}">An → Bình</span>
               <small class="ex-parts" th:text="${#temporals.format(p.createdAt, 'dd/MM HH:mm')}">01/11 10:00</small>
@@ -208,6 +288,20 @@
               <span class="ex-tag ex-tag--wait" th:if="${p.status.name() == 'PENDING'}">Chờ xác nhận</span>
             </span>
           </div>
+          <details class="ex-more" th:if="${#lists.size(book.payments) > 6}">
+            <summary th:text="'Xem thêm ' + (${#lists.size(book.payments)} - 5) + ' lần thanh toán'">Xem thêm</summary>
+          <div class="ex-transfer" th:each="p : ${book.payments}" th:if="${pStat.index >= 5 and #lists.size(book.payments) > 6}">
+            <span>
+              <span th:text="${p.payerName} + ' → ' + ${p.payeeName}">An → Bình</span>
+              <small class="ex-parts" th:text="${#temporals.format(p.createdAt, 'dd/MM HH:mm')}">01/11 10:00</small>
+            </span>
+            <span style="text-align: right;">
+              <b th:text="${#numbers.formatInteger(p.amount, 1, 'POINT')} + ' đ'">100.000 đ</b><br>
+              <span class="ex-tag ex-tag--ok" th:if="${p.status.name() == 'CONFIRMED'}">Đã xác nhận</span>
+              <span class="ex-tag ex-tag--wait" th:if="${p.status.name() == 'PENDING'}">Chờ xác nhận</span>
+            </span>
+          </div>
+          </details>
         </section>
       </div>
     </div>
@@ -215,23 +309,6 @@
   <a class="ex-fab" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
 </main>
 
-<script>
-  // Category filter of the expense list (client side only).
-  document.querySelectorAll('.ex-chip').forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      var cat = chip.getAttribute('data-cat');
-      document.querySelectorAll('.ex-chip').forEach(function (c) { c.classList.toggle('on', c === chip); });
-      document.querySelectorAll('.ex-item').forEach(function (it) {
-        it.style.display = !cat || it.getAttribute('data-cat') === cat ? '' : 'none';
-      });
-      document.querySelectorAll('.ex-day').forEach(function (day) {
-        var n = day.nextElementSibling, any = false;
-        while (n && n.classList.contains('ex-item')) { if (n.style.display !== 'none') any = true; n = n.nextElementSibling; }
-        day.style.display = any ? '' : 'none';
-      });
-    });
-  });
-</script>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 </body>

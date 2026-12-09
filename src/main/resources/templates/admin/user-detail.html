@@ -46,6 +46,10 @@
           <dd th:if="${u.lockReason != null}" th:text="${u.lockReason} + (${u.lockedAt != null} ? ' (' + ${#temporals.format(u.lockedAt, 'dd/MM/yyyy HH:mm')} + ')' : '')">Spam</dd>
           <dt>Email đã xác thực</dt><dd th:text="${u.emailVerified} ? 'Có' : 'Chưa'">Có</dd>
           <dt>Danh tính đã xác minh</dt><dd th:text="${u.verified} ? 'Có' : 'Chưa'">Chưa</dd>
+        </dl>
+        <details class="ad-more">
+          <summary style="cursor: pointer; color: var(--vm-primary); font-size: 14px; margin: 8px 0;">Xem thêm thông tin</summary>
+        <dl class="ad-dl">
           <dt>Ngày tạo</dt><dd th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy HH:mm')}">01/10/2026</dd>
           <dt>Đăng nhập gần nhất</dt><dd th:text="${u.lastLoginAt != null} ? ${#temporals.format(u.lastLoginAt, 'dd/MM/yyyy HH:mm')} : 'Chưa đăng nhập'">–</dd>
           <dt>Chuyến đi đã tạo</dt><dd th:text="${detail.ownedTrips}">0</dd>
@@ -53,6 +57,7 @@
           <dt>Báo cáo chờ xử lý</dt>
           <dd><a th:href="@{/admin/reports(type='PROFILE')}" th:text="${detail.reportsAgainst}">0</a></dd>
         </dl>
+        </details>
       </div>
       <div class="ad-box">
         <h2>Hồ sơ xác minh</h2>
