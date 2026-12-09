@@ -166,6 +166,16 @@ public class PlaceEmbeddingService {
         return collection;
     }
 
+    /** Exact number of vectors currently stored in Qdrant Cloud, or -1 if Qdrant cannot be reached. */
+    public int qdrantPointCount() {
+        try {
+            return qdrant.countPoints(collection);
+        } catch (Exception e) {
+            log.debug("Could not fetch Qdrant point count for {}: {}", collection, e.getMessage());
+            return -1;
+        }
+    }
+
     /** Summary of one sync run. */
     public record IndexResult(int totalPlaces, int embedded, int unchanged, int deleted) { }
 
@@ -228,6 +238,7 @@ public class PlaceEmbeddingService {
 
         // Keep only new / changed places (also refresh legacy points lacking content_hash if they now have hours/coords/prices)
         List<Map<String, Object>> changed = new ArrayList<>();
+        List<Object[]> backfillVectorIds = new ArrayList<>();
         for (Map<String, Object> row : rows) {
             Map<String, Object> payload = toPayload(row);
             long id = rowId(row);
@@ -240,7 +251,15 @@ public class PlaceEmbeddingService {
             if (!alreadyIndexed) {
                 row.put("_payload", payload);
                 changed.add(row);
+            } else {
+                backfillVectorIds.add(new Object[] { String.valueOf(id), id });
             }
+        }
+
+        if (!backfillVectorIds.isEmpty()) {
+            jdbc.batchUpdate(
+                    "UPDATE places SET vector_id = ? WHERE id = ? AND (vector_id IS NULL OR TRIM(vector_id) = '')",
+                    backfillVectorIds);
         }
 
         int alreadyDone = rows.size() - changed.size();
@@ -275,6 +294,38 @@ public class PlaceEmbeddingService {
         IndexResult result = new IndexResult(rows.size(), changed.size(), alreadyDone, stale.size());
         log.info("Qdrant sync of {}: {}", collection, result);
         return result;
+    }
+
+    /**
+     * Embeds and upserts a single PLACE_DB row to Qdrant immediately after creation/edit,
+     * and writes its point id back to {@code places.vector_id}.
+     */
+    public boolean indexSinglePlace(long placeId) {
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT id, google_place_id, name, address, province, place_type, description,
+                       opening_hours, ticket_price, rating, latitude, longitude
+                FROM places
+                WHERE id = ? AND source = 'PLACE_DB'
+                """, placeId);
+        if (rows.isEmpty()) {
+            return false;
+        }
+        Map<String, Object> row = rows.get(0);
+        ensureCollection(false);
+        cachedProvinces = List.of();
+
+        Map<String, Object> payload = toPayload(row);
+        List<List<Float>> vectors = embeddings.embedDocuments(List.of(toEmbeddingText(row)));
+        if (vectors == null || vectors.isEmpty()) {
+            return false;
+        }
+        long id = rowId(row);
+        qdrant.upsert(collection, List.of(Map.of(
+                "id", id,
+                "vector", vectors.get(0),
+                "payload", payload)));
+        jdbc.update("UPDATE places SET vector_id = ? WHERE id = ?", String.valueOf(id), id);
+        return true;
     }
 
     private static long rowId(Map<String, Object> row) {

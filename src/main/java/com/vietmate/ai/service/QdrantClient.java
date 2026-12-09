@@ -59,6 +59,20 @@ public class QdrantClient {
         return Boolean.TRUE.equals(((Map<String, Object>) res.get("result")).get("exists"));
     }
 
+    /** POST /collections/{name}/points/count – fast exact vector count on Qdrant Cloud. */
+    @SuppressWarnings("unchecked")
+    public int countPoints(String name) {
+        Map<String, Object> res = rest.post().uri("/collections/{name}/points/count", name)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("exact", true))
+                .retrieve().body(JSON);
+        if (res == null || !(res.get("result") instanceof Map<?, ?> result)) {
+            return 0;
+        }
+        Object count = result.get("count");
+        return count instanceof Number n ? n.intValue() : 0;
+    }
+
     /** Keyword index on a payload field, so filters on it stay fast. */
     public Map<String, Object> createKeywordIndex(String collection, String field) {
         return rest.put().uri("/collections/{name}/index?wait=true", collection)
