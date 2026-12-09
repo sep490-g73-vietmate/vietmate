@@ -62,7 +62,7 @@
       <a th:href="@{/trips/{t}/group/expenses/splits(t=${book.tripId})}"
          th:text="'📒 Lịch sử chia tiền' + (${book.roundCount > 0} ? ' (' + ${book.roundCount} + ' đợt đã chốt)' : '')">📒 Lịch sử chia tiền</a>
       <form th:if="${book.canManage and book.openCount > 0}" th:action="@{/trips/{t}/group/expenses/close(t=${book.tripId})}" method="post"
-            th:data-confirm="${T(com.vietmate.expense.service.ExpenseMessages).msg126Confirm(book.roundCount + 1, book.openCount, book.openTotal)}"
+            th:data-confirm="${closeConfirm}"
             onsubmit="return confirm(this.dataset.confirm);">
         <input type="text" name="note" maxlength="255" placeholder="Ghi chú đợt (không bắt buộc)">
         <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chốt sổ đợt này</button>

@@ -1,6 +1,7 @@
 package com.vietmate.expense.controller;
 
 import com.vietmate.expense.dto.ExpenseFilter;
+import com.vietmate.expense.dto.ExpenseOverview;
 import com.vietmate.expense.dto.ExpenseForm;
 import com.vietmate.expense.entity.ExpenseCategory;
 import com.vietmate.expense.service.ExpenseRuleException;
@@ -206,7 +207,10 @@ public class ExpenseController {
     private String page(Long tripId, Long userId, Model model) {
         ExpenseFilter filter = model.containsAttribute("filter") ? (ExpenseFilter) model.getAttribute("filter") : ExpenseFilter.none();
         model.addAttribute("filter", filter);
-        model.addAttribute("book", expenseService.overview(tripId, userId, filter));
+        ExpenseOverview book = expenseService.overview(tripId, userId, filter);
+        model.addAttribute("book", book);
+        // MSG126: built here because Thymeleaf 3.1 does not allow static calls in data-* attributes
+        model.addAttribute("closeConfirm", ExpenseMessages.msg126Confirm(book.roundCount() + 1, book.openCount(), book.openTotal()));
         model.addAttribute("categories", ExpenseCategory.values());
         return "expense/expense-book";
     }
