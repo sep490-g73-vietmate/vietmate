@@ -121,13 +121,39 @@
       border-radius: 14px; background: #fff; margin-bottom: 10px;
       animation: agFadeIn .3s ease;
     }
+    .ag-act-row--meal {
+      border-color: #fde68a; border-left-color: #f59e0b; background: #fffbeb;
+    }
+    .ag-act-row--stay {
+      border-color: #ddd6fe; border-left-color: #7c3aed; background: #f5f3ff;
+    }
     .ag-act-num {
       width: 28px; height: 28px; border-radius: 50%; background: #2563eb; color: #fff;
       display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
     }
+    .ag-act-row--meal .ag-act-num { background: #f59e0b; }
+    .ag-act-row--stay .ag-act-num { background: #7c3aed; }
     .ag-act-time { font-weight: 700; font-size: 13px; color: #2563eb; min-width: 96px; }
-    .ag-act-name { font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 3px; }
+    .ag-act-row--meal .ag-act-time { color: #b45309; }
+    .ag-act-row--stay .ag-act-time { color: #6d28d9; }
+    .ag-act-name { font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ag-act-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    }
+    .ag-act-badge--stay { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
     .ag-act-reason { font-size: 13px; color: #475569; line-height: 1.45; }
+    .ag-done-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: #f0fdf4; border: 1px solid #86efac; color: #166534;
+      border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
+      animation: agFadeIn .25s ease;
+    }
+    @keyframes agSpin { to { transform: rotate(360deg); } }
+    .ag-spinner {
+      display: inline-block; width: 15px; height: 15px; border: 2px solid #86efac;
+      border-top-color: #15803d; border-radius: 50%; animation: agSpin .75s linear infinite; vertical-align: -2px; margin-right: 6px;
+    }
     .ag-btn-danger {
       background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
     }
@@ -176,6 +202,14 @@
       <div id="agErrorBox" class="vm-alert vm-alert--error" style="display:none; margin-bottom:16px;">
         <div id="agErrorText" style="margin-bottom:10px;"></div>
         <a th:href="@{/itineraries/new(mode='ai')}" class="vm-btn vm-btn--secondary vm-btn--sm">← Quay lại tạo lịch trình</a>
+      </div>
+
+      <div id="agDoneBanner" class="ag-done-banner" role="status" aria-live="polite">
+        <div style="font-size: 14px; font-weight: 700;">
+          <span class="ag-spinner" aria-hidden="true"></span>
+          <span id="agDoneText">Lịch trình đã hoàn tất 100%! Đang tải trang chi tiết và bản đồ, vui lòng chờ trong giây lát...</span>
+        </div>
+        <a id="agDoneLink" href="/itineraries" class="vm-btn vm-btn--primary vm-btn--sm">Mở lịch trình ngay →</a>
       </div>
 
       <!-- 3. 3 ô KPI + 2 nút lựa chọn rõ ràng (giống hệt .it-quick của trang chính thức) -->
@@ -334,6 +368,82 @@
       const tipEl = document.getElementById('agTipText');
       const steps = [1, 2, 3, 4].map(i => document.getElementById('agStep' + i));
 
+      function parseMinutes(t) {
+        const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+        return m ? (Number(m[1]) * 60 + Number(m[2])) : 9999;
+      }
+
+      function classifyActivity(a) {
+        const name = String(a?.placeName || '').toLowerCase();
+        const type = String(a?.activityType || a?.kind || '').toUpperCase();
+        if (type === 'STAY' || type === 'LODGING' || /khách sạn|nhà nghỉ|lưu trú|nghỉ đêm|homestay|resort/.test(name)) {
+          return 'STAY';
+        }
+        if (type === 'MEAL' || /ăn sáng|ăn trưa|ăn tối|ăn khuya|nhà hàng|quán ăn|bữa /.test(name)) {
+          return 'MEAL';
+        }
+        return 'PLACE';
+      }
+
+      function buildDayTimeline(rawActs, dayNum) {
+        const list = (rawActs || []).map(function (a, idx) {
+          return {
+            kind: classifyActivity(a),
+            startTime: a.startTime || '',
+            endTime: a.endTime || '',
+            placeName: a.placeName || 'Điểm tham quan',
+            reason: a.reason || '',
+            sortMin: parseMinutes(a.startTime),
+            order: idx,
+            placeholder: false
+          };
+        });
+
+        const hasSlotInWindow = function (kind, minStart, minEnd) {
+          return list.some(function (it) {
+            return it.kind === kind && it.sortMin >= minStart && it.sortMin <= minEnd;
+          });
+        };
+
+        if (!hasSlotInWindow('MEAL', 360, 570)) {
+          list.push({
+            kind: 'MEAL', startTime: '07:30', endTime: '08:30',
+            placeName: 'Ăn sáng (Chưa chọn quán)',
+            reason: 'Chặng bữa ăn dự kiến — bạn có thể bấm "Gợi ý gần đây" để chọn quán thật sau khi mở lịch trình.',
+            sortMin: 450, order: 100, placeholder: true
+          });
+        }
+        if (!hasSlotInWindow('MEAL', 660, 840)) {
+          list.push({
+            kind: 'MEAL', startTime: '12:00', endTime: '13:00',
+            placeName: 'Ăn trưa (Chưa chọn quán)',
+            reason: 'Chặng bữa ăn dự kiến — hệ thống tự gợi ý quán ăn gần điểm tham quan buổi sáng.',
+            sortMin: 720, order: 101, placeholder: true
+          });
+        }
+        if (!hasSlotInWindow('MEAL', 1050, 1230)) {
+          list.push({
+            kind: 'MEAL', startTime: '18:30', endTime: '19:30',
+            placeName: 'Ăn tối (Chưa chọn quán)',
+            reason: 'Chặng bữa ăn dự kiến — bạn có thể chọn quán địa phương gần khu vực buổi chiều/tối.',
+            sortMin: 1110, order: 102, placeholder: true
+          });
+        }
+        if (dayNum < totalDays && !list.some(function (it) { return it.kind === 'STAY'; })) {
+          list.push({
+            kind: 'STAY', startTime: '21:30', endTime: '07:00',
+            placeName: 'Nghỉ đêm tại Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)',
+            reason: 'Chặng lưu trú dự kiến — bấm "Gợi ý gần đây" trên trang chi tiết để chọn khách sạn phù hợp ngân sách.',
+            sortMin: 1290, order: 103, placeholder: true
+          });
+        }
+
+        list.sort(function (a, b) {
+          return a.sortMin !== b.sortMin ? (a.sortMin - b.sortMin) : (a.order - b.order);
+        });
+        return list;
+      }
+
       function renderTabs() {
         let html = '';
         for (let d = 1; d <= totalDays; d++) {
@@ -357,39 +467,59 @@
       function renderDayPanel() {
         const info = dayData[selectedDay];
         if (!info) {
+          const skelLabels = [
+            { badge: '🍽 Ăn sáng (Chưa chọn quán)', kind: 'MEAL', time: '07:30 – 08:30' },
+            { badge: '📍 Điểm tham quan buổi sáng', kind: 'PLACE', time: '08:45 – 11:30' },
+            { badge: '🍽 Ăn trưa (Chưa chọn quán)', kind: 'MEAL', time: '12:00 – 13:00' },
+            { badge: '📍 Điểm tham quan buổi chiều', kind: 'PLACE', time: '13:45 – 17:30' },
+            { badge: '🍽 Ăn tối (Chưa chọn quán)', kind: 'MEAL', time: '18:30 – 19:30' }
+          ];
+          if (selectedDay < totalDays) {
+            skelLabels.push({ badge: '🏨 Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)', kind: 'STAY', time: '21:30 – 07:00' });
+          }
           panelEl.innerHTML = '<div class="ag-day-panel__head">'
-            + '<div style="font-size:16px;font-weight:700;color:#0f172a;">Ngày ' + selectedDay + ' <span style="font-size:13px;font-weight:500;color:#64748b;">· AI đang sắp xếp các điểm tham quan...</span></div>'
+            + '<div style="font-size:16px;font-weight:700;color:#0f172a;">Ngày ' + selectedDay + ' <span style="font-size:13px;font-weight:500;color:#64748b;">· AI đang sắp xếp điểm tham quan cùng các chặng ăn uống &amp; lưu trú...</span></div>'
             + '<span class="ag-skel" style="width:130px;height:28px;"></span>'
             + '</div>'
-            + [1, 2, 3, 4].map(function () {
-              return '<div class="ag-skel-row">'
-                + '<div class="ag-skel" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"></div>'
-                + '<div class="ag-skel" style="width:92px;height:16px;margin-top:4px;flex-shrink:0;"></div>'
+            + skelLabels.map(function (s, idx) {
+              const cls = s.kind === 'MEAL' ? ' ag-act-row--meal' : (s.kind === 'STAY' ? ' ag-act-row--stay' : '');
+              return '<div class="ag-skel-row' + cls + '">'
+                + '<span class="ag-act-num" style="opacity:.75;">' + (idx + 1) + '</span>'
+                + '<div class="ag-act-time" style="opacity:.8;">' + s.time + '</div>'
                 + '<div style="flex:1;">'
-                + '<div class="ag-skel" style="width:52%;height:16px;margin-bottom:8px;"></div>'
-                + '<div class="ag-skel" style="width:82%;height:12px;"></div>'
+                + '<div style="font-size:13.5px;font-weight:700;color:#334155;margin-bottom:6px;">' + s.badge + '</div>'
+                + '<div class="ag-skel" style="width:68%;height:12px;"></div>'
                 + '</div></div>';
             }).join('');
           return;
         }
 
-        const acts = info.activities || [];
+        const timeline = buildDayTimeline(info.activities || [], selectedDay);
+        const sightCount = timeline.filter(function (x) { return x.kind === 'PLACE'; }).length;
+        const mealCount = timeline.filter(function (x) { return x.kind === 'MEAL'; }).length;
+        const stayCount = timeline.filter(function (x) { return x.kind === 'STAY'; }).length;
         let rows = '';
-        acts.forEach(function (a, i) {
+        timeline.forEach(function (a, i) {
           const timeStr = (a.startTime || '') + (a.endTime ? ' – ' + a.endTime : '');
-          rows += '<div class="ag-act-row">'
+          const rowCls = a.kind === 'MEAL' ? ' ag-act-row--meal' : (a.kind === 'STAY' ? ' ag-act-row--stay' : '');
+          const badgeHtml = a.kind === 'MEAL'
+            ? '<span class="ag-act-badge">🍽 Nhà hàng / Quán ăn</span>'
+            : (a.kind === 'STAY' ? '<span class="ag-act-badge ag-act-badge--stay">🏨 Khách sạn / Chỗ nghỉ</span>' : '');
+          rows += '<div class="ag-act-row' + rowCls + '">'
             + '<span class="ag-act-num">' + (i + 1) + '</span>'
             + '<div class="ag-act-time">' + esc(timeStr || 'Trong ngày') + '</div>'
             + '<div style="flex:1;">'
-            + '<div class="ag-act-name">' + esc(a.placeName || 'Điểm tham quan') + '</div>'
+            + '<div class="ag-act-name"><span>' + esc(a.placeName) + '</span>' + badgeHtml + '</div>'
             + (a.reason ? '<div class="ag-act-reason">' + esc(a.reason) + '</div>' : '')
             + '</div></div>';
         });
+        const summaryParts = [sightCount + ' điểm tham quan', mealCount + ' bữa ăn'];
+        if (stayCount > 0) summaryParts.push(stayCount + ' chỗ nghỉ');
         panelEl.innerHTML = '<div class="ag-day-panel__head">'
           + '<div style="font-size:16px;font-weight:700;color:#0f172a;">Ngày ' + selectedDay
           + (info.theme ? ' · ' + esc(info.theme) : '')
-          + ' <span style="font-size:12.5px;font-weight:600;color:#166534;background:#dcfce7;padding:3px 10px;border-radius:999px;margin-left:6px;">' + acts.length + ' điểm tham quan</span></div>'
-          + '<span style="font-size:12.5px;color:#64748b;">Chặng ăn/nghỉ &amp; giờ di chuyển sẽ tự ghép ở bước cuối</span>'
+          + ' <span style="font-size:12.5px;font-weight:600;color:#166534;background:#dcfce7;padding:3px 10px;border-radius:999px;margin-left:6px;">' + summaryParts.join(' · ') + '</span></div>'
+          + '<span style="font-size:12.5px;color:#64748b;">Chặng ăn uống &amp; khách sạn chưa chọn sẽ có nút "Gợi ý gần đây" sau khi lưu</span>'
           + '</div>' + rows;
       }
 
@@ -496,12 +626,27 @@
         try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
         setProgress(100);
         activateStep(4);
+
+        let targetUrl = '/itineraries';
         try {
           const d = JSON.parse(ev.data);
-          window.location.replace(d.redirectUrl || ('/itineraries/' + d.tripId));
-        } catch (_) {
-          window.location.replace('/itineraries');
+          targetUrl = d.redirectUrl || ('/itineraries/' + d.tripId);
+        } catch (_) {}
+
+        if (statusLine) {
+          statusLine.style.color = '#15803d';
+          statusLine.innerHTML = '<span class="ag-spinner" aria-hidden="true"></span>Đã tạo xong lịch trình (100%)! Đang mở trang chi tiết, vui lòng chờ trong giây lát...';
         }
+        const doneBanner = document.getElementById('agDoneBanner');
+        const doneLink = document.getElementById('agDoneLink');
+        if (doneLink) doneLink.href = targetUrl;
+        if (doneBanner) doneBanner.style.display = 'flex';
+        const bgBtn = document.getElementById('agBackgroundBtn');
+        const cancelBtn = document.getElementById('agCancelBtn');
+        if (bgBtn) bgBtn.disabled = true;
+        if (cancelBtn) cancelBtn.disabled = true;
+
+        window.location.replace(targetUrl);
       });
 
       sse.addEventListener('error_msg', function (ev) {
