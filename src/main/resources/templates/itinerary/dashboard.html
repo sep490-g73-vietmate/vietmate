@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<!-- SCR-10 Traveler Dashboard. Owner: Bắc. W10-3.19 (Bắc 13/11): same look as the landing page, not the mockup –
-     gradient hero, counters, the next trip with a countdown, other trips as cards (UC012), drafts, notifications (UC018). -->
+<!-- SCR-10 Traveler Dashboard = "Lịch trình của tôi" (UC012). Owner: Bắc. W10-3.19 (Bắc 13/11): gradient hero, counters,
+     the next trip with a countdown, drafts, notifications (UC018).
+     W14 (Bắc 09/12): merged with the old My Itineraries page – the counters are filters; clicking one shows the list of
+     own and joined itineraries of that status, clicking "Tổng quan" (or the same counter again) brings the overview back. -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head('Tổng quan')}"></head>
+<head th:replace="~{layout/main :: head('Lịch trình của tôi')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('dashboard')}"></header>
 
@@ -23,14 +25,29 @@
   </section>
 
   <div class="vm-container pg-body">
-    <div class="pg-stats">
-      <a class="pg-stat" href="#sap-toi"><i>✈️</i><div><b data-count th:data-count="${upcomingCount}" th:text="${upcomingCount}">2</b><span>Chuyến sắp đi</span></div></a>
-      <a class="pg-stat" href="#ban-nhap"><i>📝</i><div><b data-count th:data-count="${draftCount}" th:text="${draftCount}">3</b><span>Lịch trình nháp</span></div></a>
-      <a class="pg-stat" th:href="@{/itineraries}"><i>🏁</i><div><b data-count th:data-count="${completedCount}" th:text="${completedCount}">1</b><span>Chuyến đã đi</span></div></a>
-      <a class="pg-stat" th:href="@{/favorites}" th:with="fav=${favoriteCount != null ? favoriteCount : 0}"><i>❤️</i><div><b data-count th:data-count="${fav}" th:text="${fav}">1</b><span>Chuyến yêu thích</span></div></a>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="pg-stats pg-stats--5" id="dbFilters" th:data-view="${view}">
+      <button type="button" class="pg-stat" data-f="all"><i>🗂️</i><div><b data-count th:data-count="${itineraryCount}" th:text="${itineraryCount}">6</b><span>Tất cả lịch trình</span></div></button>
+      <button type="button" class="pg-stat" data-f="active"><i>✈️</i><div><b data-count th:data-count="${upcomingCount}" th:text="${upcomingCount}">2</b><span>Sắp đi &amp; đang đi</span></div></button>
+      <button type="button" class="pg-stat" data-f="DRAFT"><i>📝</i><div><b data-count th:data-count="${draftCount}" th:text="${draftCount}">3</b><span>Bản nháp</span></div></button>
+      <button type="button" class="pg-stat" data-f="COMPLETED"><i>🏁</i><div><b data-count th:data-count="${completedCount}" th:text="${completedCount}">1</b><span>Đã đi</span></div></button>
+      <button type="button" class="pg-stat" data-f="member"><i>🙋</i><div><b data-count th:data-count="${memberCount}" th:text="${memberCount}">1</b><span>Tôi tham gia</span></div></button>
     </div>
 
-    <div class="db2">
+    <div id="dbList" hidden>
+      <div class="pg-sec">
+        <h2 id="dbListTitle">Tất cả lịch trình</h2>
+        <button type="button" class="vm-btn vm-btn--ghost" id="dbBack">← Tổng quan</button>
+      </div>
+      <div class="pg-grid" id="itGrid">
+        <th:block th:each="i : ${itineraries}"><a th:replace="~{itinerary/fragments/cards :: trip(${i}, ${today})}"></a></th:block>
+      </div>
+      <p class="pg-empty" id="itNone" style="padding: 20px;" hidden>Không có lịch trình nào trong mục này.</p>
+    </div>
+
+    <div class="db2" id="dbOverview">
       <div>
         <div class="pg-empty" th:unless="${hasItineraries}">
           <div class="pg-empty__ico">🧭</div>
@@ -45,7 +62,7 @@
         <th:block th:if="${hasItineraries}">
           <div class="pg-sec" id="sap-toi">
             <h2>Chuyến đi tiếp theo</h2>
-            <a th:href="@{/itineraries}" th:text="'Tất cả lịch trình (' + ${itineraryCount} + ') →'">Tất cả →</a>
+            <a href="#" data-show="all" th:text="'Tất cả lịch trình (' + ${itineraryCount} + ') →'">Tất cả →</a>
           </div>
 
           <div class="pg-empty" style="padding: 26px;" th:if="${#lists.isEmpty(upcoming)}">
@@ -130,16 +147,47 @@
         <div class="pg-panel">
           <h3>⚡ Lối tắt</h3>
           <div class="db2-quick">
-            <a th:href="@{/itineraries}"><i>🗂️</i>Lịch trình của tôi</a>
             <a th:href="@{/invitations}"><i>💌</i>Lời mời</a>
             <a th:href="@{/join-requests}"><i>🙋</i>Yêu cầu tham gia</a>
-            <a th:href="@{/favorites}"><i>❤️</i>Yêu thích</a>
+            <a th:href="@{/favorites}"><i>❤️</i><th:block th:text="${favoriteCount != null} ? 'Yêu thích (' + ${favoriteCount} + ')' : 'Yêu thích'">Yêu thích</th:block></a>
+            <a th:href="@{/ai/coins}"><i>🪙</i>Ví Xu AI</a>
           </div>
         </div>
       </aside>
     </div>
   </div>
 </main>
+
+<script>
+  (function () {
+    var bar = document.getElementById('dbFilters'), list = document.getElementById('dbList'), over = document.getElementById('dbOverview');
+    if (!bar) return;
+    function show(f) {
+      bar.querySelectorAll('.pg-stat').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-f') === f); });
+      if (!f) { list.hidden = true; over.hidden = false; return; }
+      var b = bar.querySelector('[data-f="' + f + '"]'), shown = 0;
+      document.getElementById('dbListTitle').textContent = b.querySelector('span').textContent;
+      document.querySelectorAll('#itGrid .tc').forEach(function (c) {
+        var s = c.getAttribute('data-status'), owner = c.getAttribute('data-owner') === 'true';
+        var ok = f === 'all' || (f === 'active' && (s === 'UPCOMING' || s === 'ONGOING')) || f === s || (f === 'member' && !owner);
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      document.getElementById('itNone').hidden = shown > 0;
+      list.hidden = false; over.hidden = true;
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('.pg-stat');
+      if (b) show(b.classList.contains('on') ? null : b.getAttribute('data-f'));
+    });
+    document.getElementById('dbBack').addEventListener('click', function () { show(null); });
+    document.querySelectorAll('[data-show]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); show(a.getAttribute('data-show')); });
+    });
+    var v = bar.getAttribute('data-view');
+    if (v && bar.querySelector('[data-f="' + v + '"]')) show(v);
+  })();
+</script>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 </body>

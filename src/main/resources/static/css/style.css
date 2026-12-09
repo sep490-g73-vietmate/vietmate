@@ -2569,3 +2569,23 @@ details > summary.vm-add::before { content: "+"; display: inline-grid; place-ite
 details > summary.vm-add:hover { border-color: #6366f1; background: #eef2ff; box-shadow: 0 6px 16px rgba(99, 102, 241, .15); }
 details[open] > summary.vm-add { border-style: solid; background: #eef2ff; margin-bottom: 12px; }
 details[open] > summary.vm-add::before { transform: rotate(45deg); }
+
+/* W14 (Bắc 09/12): dashboard = Lịch trình của tôi – 5 counters that filter the list */
+.pg-stats--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+button.pg-stat { border: 2px solid transparent; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+button.pg-stat.on { border-color: #1d4ed8; box-shadow: 0 16px 32px -18px rgba(29,78,216,.55); }
+.pg-stat:nth-child(5) i { background: #fff7ed; }
+@media (max-width: 1100px) { .pg-stats--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .pg-stats--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pg-stats--5 .pg-stat { padding: 12px; gap: 10px; }
+  .pg-stats--5 .pg-stat i { flex-basis: 38px; height: 38px; font-size: 18px; }
+  .pg-stats--5 .pg-stat b { font-size: 22px; line-height: 26px; }
+}
+/* DEF-54 (09/12): small phones – the signed-in header (logo text, coin pill, bell, avatar, menu) was 24 px wider than a
+   375 px screen; keep the logo icon only and tighten the right side. */
+@media (max-width: 420px) {
+  .vm-header__inner .vm-brand__text { display: none; }
+  .vm-header__actions, .vm-header__right { gap: 8px; }
+  .vm-header__actions > a[href$="/ai/coins"] { padding: 4px 9px !important; }
+}

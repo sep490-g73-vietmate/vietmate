@@ -83,15 +83,9 @@ class ItineraryControllerTest {
     }
 
     @Test
-    void listShowsTheItineraries() throws Exception {
-        when(itineraryService.listMine(1L)).thenReturn(List.of(new ItinerarySummary(10L, "Đà Lạt cuối tuần", "Đà Lạt",
-                LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 3), null, TripStatus.DRAFT, false, true)));
-
+    void listForwardsToTheMergedDashboard() throws Exception {
         mockMvc.perform(get("/itineraries").with(user(EMAIL)))
-                .andExpect(status().isOk())
-                .andExpect(view().name("itinerary/my-itineraries"))
-                .andExpect(content().string(containsString("Đà Lạt cuối tuần")))
-                .andExpect(content().string(containsString("3 ngày")));
+                .andExpect(forwardedUrl("/dashboard?view=all"));
     }
 
     @Test

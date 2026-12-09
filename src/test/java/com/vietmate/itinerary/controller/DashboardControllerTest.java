@@ -72,7 +72,8 @@ class DashboardControllerTest {
                 .andExpect(model().attribute("completedCount", 1L))
                 .andExpect(content().string(containsString("Trần Bình</em> 👋")))
                 .andExpect(content().string(containsString("Đà Lạt sắp tới")))
-                .andExpect(content().string(not(containsString("Huế đã xong"))))
+                .andExpect(content().string(containsString("Huế đã xong")))   // in the filtered list (W14 merge)
+                .andExpect(model().attribute("memberCount", 0L))
                 .andExpect(content().string(containsString("/itineraries/10")))
                 .andExpect(content().string(containsString("/logout")))
                 .andExpect(content().string(not(containsString("Minh Long"))));
