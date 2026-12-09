@@ -52,6 +52,11 @@
           <input id="openSlots" type="number" min="1" max="50" th:field="*{openSlots}" required>
           <div class="it-err" th:errors="*{openSlots}"></div>
         </div>
+        <!-- W13-2.4: only the number of places is needed; the other criteria are folded -->
+        <details class="it-wide it-fold"
+                 th:open="${#fields.hasErrors('minAge') or #fields.hasErrors('maxAge') or #fields.hasErrors('minBudget') or #fields.hasErrors('maxBudget') or #fields.hasErrors('interests') or form.minAge != null or form.maxAge != null or form.minBudget != null or form.maxBudget != null or form.travelStyle != null or (form.interests != null and !#strings.isEmpty(form.interests)) or (form.gender != null and form.gender != 'ANY')}">
+        <summary>Tiêu chí thêm (không bắt buộc): giới tính, tuổi, ngân sách, phong cách, sở thích</summary>
+        <div class="it-fold__grid">
         <div>
           <label for="gender">Giới tính</label>
           <select id="gender" th:field="*{gender}">
@@ -92,6 +97,8 @@
           <input id="interests" maxlength="500" th:field="*{interests}" placeholder="Ví dụ: ẩm thực, chụp ảnh">
           <div class="it-err" th:errors="*{interests}"></div>
         </div>
+        </div>
+        </details>
         <div class="it-wide it-tools">
           <button class="vm-btn vm-btn--primary" type="submit" th:disabled="${!verified}"
                   th:text="${trip.published} ? 'Lưu tiêu chí' : 'Công khai chuyến đi'">Công khai chuyến đi</button>

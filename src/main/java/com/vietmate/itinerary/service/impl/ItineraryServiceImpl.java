@@ -4,6 +4,7 @@ import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
 import com.vietmate.itinerary.dto.ItinerarySummary;
 import com.vietmate.itinerary.dto.ItineraryView;
+import com.vietmate.itinerary.dto.TimeChange;
 import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
 import com.vietmate.itinerary.dto.TripBrief;
@@ -313,6 +314,97 @@ public class ItineraryServiceImpl implements ItineraryService {
         a.setStartTime(startTime);
         a.setEndTime(endTime);
         return shifted;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TimeChange.Snapshot> timeSnapshot(Long tripId, Long userId) {
+        return snapshotOf(editable(tripId, userId));
+    }
+
+    private static List<TimeChange.Snapshot> snapshotOf(Trip trip) {
+        List<TimeChange.Snapshot> out = new ArrayList<>();
+        for (ItineraryDay d : trip.getDays()) {
+            for (Activity a : d.getActivities()) {
+                out.add(new TimeChange.Snapshot(a.getId(), d.getId(), a.getSequence(), a.getStartTime(), a.getEndTime(),
+                        a.getPlaceName(), a.isLocked()));
+            }
+        }
+        return out;
+    }
+
+    @Override
+    @Transactional
+    public TimeChange.Preview previewActivityTime(Long tripId, Long activityId, Long userId,
+                                                  LocalTime startTime, LocalTime endTime, boolean cascadeBelow) {
+        Activity edited = editableActivity(tripId, activityId, userId);
+        Trip trip = edited.getDay().getTrip();
+        List<TimeChange.Snapshot> before = snapshotOf(trip);
+        try {
+            updateActivityTime(tripId, activityId, userId, startTime, endTime, cascadeBelow, OverflowPolicy.REJECT);
+            List<TimeChange.Snapshot> after = snapshotOf(trip);
+            List<TimeChange.Shift> shifts = TimeChange.diff(before, after);
+            // locked activities after the edited one in the same day keep their time (BR-20)
+            List<String> kept = new ArrayList<>();
+            Short seq = edited.getSequence();
+            for (Activity a : edited.getDay().getActivities()) {
+                if (a.isLocked() && seq != null && a.getSequence() != null && a.getSequence() > seq) {
+                    kept.add(a.getPlaceName());
+                }
+            }
+            List<String> warnings = new ArrayList<>();
+            for (TimeChange.Shift s : shifts) {
+                if (s.late()) {
+                    warnings.add("\"" + s.placeName() + "\" kết thúc sau 22:00 – kiểm tra giờ đóng cửa.");
+                }
+            }
+            return new TimeChange.Preview(true, null, shifts, kept, warnings);
+        } catch (ItineraryRuleException e) {
+            String msg = e.getMessage() == null ? "" : e.getMessage()
+                    .replaceFirst("^(DAY_OVERFLOW|OVERFLOW_NO_NEXT_DAY):\\s*", "");
+            return TimeChange.Preview.failed(msg);
+        } finally {
+            rollbackOnly();
+        }
+    }
+
+    /** The preview never saves anything. */
+    private static void rollbackOnly() {
+        try {
+            org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        } catch (org.springframework.transaction.NoTransactionException ignored) {
+            // unit tests call the service without a transaction
+        }
+    }
+
+    @Override
+    @Transactional
+    public void restoreTimes(Long tripId, Long userId, List<TimeChange.Snapshot> snapshot) {
+        Trip trip = editable(tripId, userId);
+        if (snapshot == null || snapshot.isEmpty()) {
+            throw new ItineraryRuleException("Không còn thay đổi giờ nào để hoàn tác.");
+        }
+        Map<Long, ItineraryDay> days = trip.getDays().stream()
+                .collect(Collectors.toMap(ItineraryDay::getId, d -> d));
+        Map<Long, Activity> acts = new java.util.HashMap<>();
+        trip.getDays().forEach(d -> d.getActivities().forEach(a -> acts.put(a.getId(), a)));
+        for (TimeChange.Snapshot s : snapshot) {
+            if (!acts.containsKey(s.activityId()) || !days.containsKey(s.dayId())) {
+                // MSG135
+                throw new ItineraryRuleException("Lịch trình đã thay đổi sau lần đổi giờ đó, không hoàn tác được.");
+            }
+        }
+        for (TimeChange.Snapshot s : snapshot) {
+            Activity a = acts.get(s.activityId());
+            ItineraryDay target = days.get(s.dayId());
+            if (a.getDay() != target) {
+                a.getDay().getActivities().remove(a);
+                target.addActivity(a);
+            }
+            a.setSequence(s.sequence());
+            a.setStartTime(s.start());
+            a.setEndTime(s.end());
+        }
     }
 
     @Override

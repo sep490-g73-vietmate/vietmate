@@ -43,7 +43,7 @@ flowchart TD
         L1["1. Python service.py (nếu cấu hình AI_SERVICE_URL)"]
         L2["2. Ollama Local/Colab T4\nvietmate-itinerary (Qwen2.5-7B QLoRA v3, stream=true)"]
         L3["3. OpenRouter\ngoogle/gemini-2.5-flash-lite"]
-        L4["4. Gemini Direct API\ngemini-3.8-flash -> 3.5-flash-lite"]
+        L4["4. Gemini Direct API\ngemini-2.5-flash -> 3.5-flash-lite"]
         L5["5. GroundedFallbackPlan\n(3 tầng: Real tours -> Drafts -> Nearest-neighbor)"]
         L1 -->|"Lỗi/Không cấu hình"| L2
         L2 -->|"Lỗi/Timeout 130s"| L3
@@ -77,7 +77,7 @@ flowchart TD
 | **Database** | MySQL (`mysql-connector-j`) | Lưu `places`, `trips`, `itinerary_days`, `activities`, `feasibility_checks`, ví Xu AI | `pom.xml:83`, `application.properties` |
 | **JSON** | Jackson (`jackson-databind`, `jsr310`) | Parse/serialize JSON giữa Java, Qdrant, Ollama, OpenRouter | `pom.xml:99-110` |
 | **LLM Fine-tuned (Chính)** | `Qwen2.5-7B-Instruct` + QLoRA **v3** (`Q4_K_M`, ~4.7 GB) | Sinh lịch trình `sights-only` JSON gọn qua Ollama | `ai/training/finetune_qlora.ipynb:42,204`, `application.properties:51` |
-| **LLM Fallback Cloud** | OpenRouter (`google/gemini-2.5-flash-lite`) & Gemini Direct (`gemini-3.8-flash` / `3.5-flash-lite`) | Dự phòng tự động khi Ollama quá tải/rớt mạng; Teacher model sinh draft | `AiModelClient.java:57-61`, `application.properties:53-54`, `ai/gemini.py:17-18` |
+| **LLM Fallback Cloud** | OpenRouter (`google/gemini-2.5-flash-lite`) & Gemini Direct (`gemini-2.5-flash` / `3.5-flash-lite`) | Dự phòng tự động khi Ollama quá tải/rớt mạng; Teacher model sinh draft | `AiModelClient.java:57-61`, `application.properties:53-54`, `ai/gemini.py:17-18` |
 | **Embedding Model** | `gemini-embedding-001` (cắt `768` chiều, L2-normalize) | Tạo vector ngữ nghĩa cho địa điểm và truy vấn RAG | `EmbeddingService.java:28,88-98`, `ai/gemini.py:182-211` |
 | **Vector Database** | Qdrant Cloud (collection `vietmate_places`, `Cosine`) | Lưu trữ & tìm kiếm vector kèm payload filter | `application.properties:39-41`, `QdrantClient.java:47` |
 | **Maps & Routing** | Geoapify Places & Routing API (timeout `10s`) | Geocode tọa độ, tìm quán ăn/khách sạn quanh điểm, tính phút di chuyển | `application.properties:35-36`, `FeasibilityServiceImpl.java:295-307` |
@@ -135,7 +135,7 @@ Luồng thực thi thực tế khi người dùng bấm **"Tạo lịch trình v
      1. Python `service.py` (nếu `AI_SERVICE_URL` có giá trị, tối đa 2 lần thử).
      2. Ollama `vietmate-itinerary` (v3) qua `/api/chat` (`stream: true`, `format: "json"`, `temperature: 0.2`, cấp tối đa `OLLAMA_SHARE_SECONDS = 130s` nếu có cloud fallback).
      3. OpenRouter (`google/gemini-2.5-flash-lite`, `temperature: 0.25`).
-     4. Gemini Direct (`gemini-3.8-flash` → `gemini-3.5-flash-lite`, `temperature: 0.4`).
+     4. Gemini Direct (`gemini-2.5-flash` → `gemini-3.5-flash-lite`, `temperature: 0.4`).
    - Chạy `autoNormalizePlan(...)` (<1ms) + `validatePlan(...)`. Nếu còn lỗi nghiêm trọng (`json:`, thiếu ngày, ngày rỗng, hoặc **bịa địa điểm không khớp candidate**) **VÀ** thời gian lượt 1 `< 40%` timeout (`< 72s`), chạy thêm **tối đa 1 vòng Self-Repair** (`[user, model, user(repairPrompt)]`).
    - Nếu toàn bộ LLM đều thất bại/timeout → `usedRealAi = false`, fallback sang `AiPromptBuilder.buildGroundedFallbackPlan(...)` (3 tầng: tour thật `>=561.json` → draft `<561.json` → heuristic nearest-neighbor).
 

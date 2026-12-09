@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout/main :: head('Đang thiết kế: ' + ${destination})}"></head>
+
+<body>
+  <header th:replace="~{layout/main :: header('itineraries')}"></header>
+  <style th:replace="~{itinerary/fragments/style :: style}"></style>
+  <style>
+    @keyframes agShimmer {
+      0% { background-position: -480px 0; }
+      100% { background-position: 480px 0; }
+    }
+    @keyframes agFadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Match trip-nav cover + tabs + itinerary-edit 1-for-1 */
+    .ag-container { max-width: 1264px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+    .ag-cover {
+      position: relative; border-radius: 22px; overflow: hidden; color: #fff;
+      padding: 18px 22px 20px; min-height: 150px; margin-bottom: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 55%, #1d4ed8 100%);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
+    }
+    .ag-cover::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.35));
+      pointer-events: none;
+    }
+    .ag-cover > * { position: relative; z-index: 1; }
+    .ag-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13px; }
+    .ag-top a { color: #fff; text-decoration: none; opacity: .9; }
+    .ag-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.22); backdrop-filter: blur(6px);
+    }
+    .ag-title { margin: 12px 0 4px; font-size: 30px; line-height: 1.15; font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,.18); }
+    .ag-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; opacity: .95; }
+    .ag-bottom-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    .ag-face {
+      width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; background: #2563eb;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #fff;
+    }
+
+    .ag-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+    .ag-tab {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px;
+      color: #64748b; font-weight: 600; font-size: 13.5px; background: #fff; border: 1px solid #e2e8f0;
+      opacity: .75; cursor: not-allowed;
+    }
+    .ag-tab.on { background: #0f172a; border-color: #0f172a; color: #fff; opacity: 1; cursor: default; }
+
+    /* AI live status bar matching the "Tạo lại bằng AI" strip */
+    .ag-ai-bar {
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #bfdbfe; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px;
+    }
+    .ag-ai-bar__head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .ag-prog { width: 100%; height: 8px; background: #dbeafe; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .ag-prog__bar {
+      height: 100%; width: 12%; border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #0ea5e9); transition: width 0.45s ease;
+    }
+    .ag-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 768px) { .ag-steps { grid-template-columns: 1fr 1fr; } }
+    .ag-step {
+      display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px;
+      background: #fff; border: 1px solid #e2e8f0; font-size: 12px; color: #64748b;
+    }
+    .ag-step.is-current { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; font-weight: 700; }
+    .ag-step.is-done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+    .ag-step__dot {
+      width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0; background: #e2e8f0; color: #475569;
+    }
+    .ag-step.is-current .ag-step__dot { background: #2563eb; color: #fff; }
+    .ag-step.is-done .ag-step__dot { background: #16a34a; color: #fff; }
+    .ag-tip { font-size: 13px; color: #1e3a8a; padding-top: 6px; border-top: 1px dashed #bfdbfe; }
+
+    /* Day tabs matching itinerary-edit */
+    .ag-day-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 14px;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 14px;
+    }
+    .ag-day-tab {
+      border: 1px solid transparent; background: #f8fafc; color: #334155;
+      padding: 8px 16px; border-radius: 10px; cursor: pointer; text-align: left;
+      transition: all .15s; min-width: 96px;
+    }
+    .ag-day-tab:hover { background: #eff6ff; border-color: #bfdbfe; }
+    .ag-day-tab.is-active { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .ag-day-tab__num { display: block; font-weight: 700; font-size: 13.5px; }
+    .ag-day-tab__sub { display: block; font-size: 11.5px; opacity: .85; margin-top: 2px; }
+
+    /* Day panel & activity cards matching itinerary-edit */
+    .ag-day-panel {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px 20px;
+      animation: agFadeIn .25s ease;
+    }
+    .ag-day-panel__head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid #f1f5f9;
+    }
+    .ag-skel-row {
+      display: flex; gap: 14px; align-items: flex-start; padding: 14px;
+      border: 1px solid #f1f5f9; border-radius: 14px; background: #f8fafc; margin-bottom: 10px;
+    }
+    .ag-skel {
+      border-radius: 8px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 960px 100%; animation: agShimmer 1.3s infinite linear;
+    }
+    .ag-act-row {
+      display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px;
+      border: 1px solid #e2e8f0; border-left: 4px solid #2563eb;
+      border-radius: 14px; background: #fff; margin-bottom: 10px;
+      animation: agFadeIn .3s ease;
+    }
+    .ag-act-num {
+      width: 28px; height: 28px; border-radius: 50%; background: #2563eb; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .ag-act-time { font-weight: 700; font-size: 13px; color: #2563eb; min-width: 96px; }
+    .ag-act-name { font-weight: 700; font-size: 15px; color: #0f172a; margin-bottom: 3px; }
+    .ag-act-reason { font-size: 13px; color: #475569; line-height: 1.45; }
+    .ag-btn-danger {
+      background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;
+    }
+    .ag-btn-danger:hover { background: #fee2e2; color: #991b1b; }
+  </style>
+
+  <main class="vm-main" style="padding: 20px 0 48px;"
+        th:with="destText=${destination != null and !#strings.isEmpty(destination) ? destination : 'Việt Nam'},
+                 daysVal=${days != null and days > 0 ? days : 3},
+                 nightsVal=${nights != null ? nights : (daysVal > 1 ? daysVal - 1 : 0)},
+                 partyVal=${partySize != null and partySize > 0 ? partySize : 1},
+                 styleVal=${travelStyleLabel != null and !#strings.isEmpty(travelStyleLabel) ? travelStyleLabel : 'Tự do'},
+                 durText=${nightsVal > 0 ? (daysVal + ' ngày ' + nightsVal + ' đêm') : (daysVal + ' ngày')}">
+    <div class="ag-container">
+      <!-- 1. Banner giống hệt trip-nav trên trang chính thức -->
+      <section class="ag-cover">
+        <div class="ag-top">
+          <a th:href="@{/itineraries}">← Chuyến của tôi</a>
+          <span class="ag-chip">🤖 Đang thiết kế bằng AI</span>
+        </div>
+        <div>
+          <h1 class="ag-title" th:text="${destText} + ' ' + ${durText}">Hà Nội 3 ngày 2 đêm</h1>
+          <div class="ag-meta">
+            <span th:text="'📍 ' + ${destText}">📍 Hà Nội</span>
+            <span th:text="'📅 ' + ${durText}">📅 3 ngày 2 đêm</span>
+            <span>⏱ <strong id="agElapsedSec">0s</strong></span>
+          </div>
+        </div>
+        <div class="ag-bottom-row">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="ag-face">A</span>
+            <span style="font-size:13.5px;font-weight:600;" th:text="${partyVal} + ' thành viên'">1 thành viên</span>
+          </div>
+          <span style="font-size:12.5px;opacity:.9;">Lịch trình sẽ tự mở trang chính thức ngay khi AI hoàn tất</span>
+        </div>
+      </section>
+
+      <!-- 2. Tabs giống trang chính thức -->
+      <div class="ag-tabs">
+        <span class="ag-tab on">📅 Lịch trình</span>
+        <span class="ag-tab" title="Sẽ mở sau khi AI tạo xong">🗺 Lộ trình &amp; Bản đồ</span>
+        <span class="ag-tab" title="Sẽ mở sau khi AI tạo xong">👥 Thành viên</span>
+        <span class="ag-tab" title="Sẽ mở sau khi AI tạo xong">⋯ Thêm</span>
+      </div>
+
+      <div id="agErrorBox" class="vm-alert vm-alert--error" style="display:none; margin-bottom:16px;">
+        <div id="agErrorText" style="margin-bottom:10px;"></div>
+        <a th:href="@{/itineraries/new(mode='ai')}" class="vm-btn vm-btn--secondary vm-btn--sm">← Quay lại tạo lịch trình</a>
+      </div>
+
+      <!-- 3. 3 ô KPI + 2 nút lựa chọn rõ ràng (giống hệt .it-quick của trang chính thức) -->
+      <section class="it-quick">
+        <div class="it-quick__top">
+          <div class="it-quick__facts">
+            <div class="it-fact it-fact--money">
+              <small>💳 Ngân sách / người</small>
+              <b th:if="${budgetPerPerson != null and budgetPerPerson > 0}"
+                 th:text="${#numbers.formatInteger(budgetPerPerson, 1, 'POINT')} + ' đ'">3.000.000 đ</b>
+              <b th:unless="${budgetPerPerson != null and budgetPerPerson > 0}">Linh hoạt</b>
+              <span th:if="${budgetTotal != null and budgetTotal > 0}"
+                    th:text="'Nhóm ' + ${partyVal} + ' người: ' + ${#numbers.formatInteger(budgetTotal, 1, 'POINT')} + ' đ'">Cả nhóm</span>
+            </div>
+            <div class="it-fact">
+              <small>🧾 Dự kiến chi / người</small>
+              <div class="ag-skel" style="width:120px;height:20px;margin:4px 0 6px;"></div>
+              <small style="display:block;font-size:11px;color:#0369a1;font-weight:500;">ℹ️ Đang tính theo điểm tham quan &amp; ngân sách.</small>
+            </div>
+            <div class="it-fact">
+              <small>✨ Nhịp độ &amp; Quy mô</small>
+              <b th:text="${styleVal} + ' · ' + ${durText}">Tự do · 3 ngày 2 đêm</b>
+              <span th:text="'👥 ' + ${partyVal} + ' thành viên'">1 thành viên</span>
+            </div>
+          </div>
+
+          <!-- 2 lựa chọn rõ ràng: Thoát nhưng AI vẫn tạo vs Hủy tạo -->
+          <div class="it-quick__actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="agBackgroundBtn"
+                    title="Thoát sang trang khác, AI vẫn tiếp tục chạy và hiển thị thanh tiến trình ở góc màn hình">
+              🔔 Thoát (AI vẫn tạo)
+            </button>
+            <button type="button" class="vm-btn vm-btn--sm ag-btn-danger" id="agCancelBtn"
+                    title="Dừng hẳn việc tạo lịch trình này và không trừ Xu AI">
+              ✕ Hủy tạo lịch trình
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Thanh tiến trình AI 4 bước + Mẹo du lịch đúng điểm đến -->
+      <section class="ag-ai-bar">
+        <div class="ag-ai-bar__head">
+          <div style="font-size:13.5px;font-weight:700;color:#1d4ed8;" id="agStatusLine">
+            🤖 Đang tìm điểm tham quan phù hợp...
+          </div>
+          <div style="font-size:12.5px;color:#475569;">
+            Tiến độ: <strong id="agPctText">12%</strong> · <strong id="agDaysDoneText">0</strong>/<span th:text="${days}">3</span> ngày
+          </div>
+        </div>
+        <div class="ag-prog" aria-hidden="true">
+          <div class="ag-prog__bar" id="agProgBar"></div>
+        </div>
+        <div class="ag-steps">
+          <div class="ag-step is-current" id="agStep1"><span class="ag-step__dot">1</span><span>Tìm điểm tham quan (RAG)</span></div>
+          <div class="ag-step" id="agStep2"><span class="ag-step__dot">2</span><span>AI ghép tuyến từng ngày</span></div>
+          <div class="ag-step" id="agStep3"><span class="ag-step__dot">3</span><span>Giờ mở cửa &amp; đường đi</span></div>
+          <div class="ag-step" id="agStep4"><span class="ag-step__dot">4</span><span>Chèn ăn/nghỉ &amp; lưu nháp</span></div>
+        </div>
+        <div class="ag-tip">
+          <strong>💡 Mẹo du lịch:</strong> <span id="agTipText">Đang tải gợi ý hữu ích cho điểm đến của bạn...</span>
+        </div>
+      </section>
+
+      <!-- 5. Tab Ngày 1 / Ngày 2 / Ngày 3 giống trang chính thức -->
+      <div class="ag-day-tabs" id="agDayTabs"></div>
+
+      <!-- 6. Khung hiển thị ngày đang chọn (Skeleton → Điểm thật khi SSE stream tới) -->
+      <section class="ag-day-panel" id="agDayPanel"></section>
+    </div>
+  </main>
+
+  <script th:inline="javascript">
+    (function () {
+      const jobId = /*[[${jobId}]]*/ '';
+      const destination = /*[[${destination}]]*/ '';
+      const totalDays = Number(/*[[${days}]]*/ 3) || 3;
+      const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content') || '';
+      const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content') || 'X-CSRF-TOKEN';
+
+      // Tự động đăng ký job đang chạy vào sessionStorage để nếu user bấm bất kỳ link nào rời trang thì ô tiến trình toàn hệ thống vẫn theo dõi!
+      try {
+        sessionStorage.setItem('vietmate_active_ai_job', JSON.stringify({
+          jobId: jobId, destination: destination, days: totalDays
+        }));
+      } catch (_) {}
+
+      const DESTINATION_TIPS = {
+        'ha noi': [
+          'Phố đi bộ Hồ Gươm cấm xe từ tối thứ 6 đến hết Chủ Nhật — rất hợp dạo bộ và ăn kem Tràng Tiền.',
+          'Văn Miếu, Lăng Bác, Hoàng Thành thường đóng cửa tầm 16:30–17:00, nên ưu tiên đi buổi sáng.',
+          'Bữa sáng Hà Nội không nên bỏ qua Phở bò, Bún chả hoặc Xôi xéo quanh khu Hoàn Kiếm – Ba Đình.'
+        ],
+        'ninh binh': [
+          'Nên đi đò Tràng An hoặc Tam Cốc từ sáng sớm (07:30–08:30) để tránh nắng gắt và xếp hàng lâu.',
+          'Leo Hang Múa đẹp nhất khoảng 15:30–17:00 để ngắm hoàng hôn cánh đồng lúa Tam Cốc.',
+          'Đặc sản Ninh Bình nên thử: dê núi cơm cháy, miến lươn và ốc núi.'
+        ],
+        'ha giang': [
+          'Các cung đèo Mã Pí Lèng, Quản Bạ, Yên Minh đường dốc quanh co — nên xuất phát sớm và tránh chạy đèo sau 17:30.',
+          'Chợ phiên Đồng Văn, Mèo Vạc họp đông nhất sáng Chủ Nhật với thắng cố, mèn mén, bánh tam giác mạch.',
+          'Nhiệt độ buổi tối vùng cao nguyên đá xuống khá lạnh, nhớ mang theo áo khoác gió kể cả mùa hè.'
+        ],
+        'hue': [
+          'Đại Nội Huế và các lăng tẩm (Khải Định, Minh Mạng, Tự Đức) đóng cửa 17:00–17:30, nên gom các lăng gần nhau trong cùng buổi.',
+          'Buổi tối ở Huế rất hợp đi thuyền rồng nghe ca Huế trên sông Hương và dạo cầu đi bộ gỗ lim.',
+          'Ẩm thực Huế giá rất mềm: bún bò Huế, bánh bèo – nậm – lọc, cơm hến và chè hẻm.'
+        ],
+        'da nang': [
+          'Cầu Rồng phun lửa và phun nước lúc 21:00 tối thứ 6, thứ 7 và Chủ Nhật hằng tuần.',
+          'Bà Nà Hills nên dành trọn 1 buổi sáng đến đầu chiều; chiều muộn về tắm biển Mỹ Khê và dạo Sơn Trà.',
+          'Kết hợp Hội An buổi chiều tối (cách Đà Nẵng ~30 km) để ngắm phố cổ lên đèn lồng và thả hoa đăng.'
+        ],
+        'da lat': [
+          'Đà Lạt thường có mưa rào nhẹ vào buổi chiều mùa mưa — nên xếp các điểm ngoài trời, săn mây vào buổi sáng.',
+          'Các điểm cùng tuyến đường (Hồ Tuyền Lâm – Thiền Viện Trúc Lâm – Thác Datanla) đi liền nhau sẽ tiết kiệm rất nhiều thời gian.',
+          'Buổi tối Đà Lạt trời se lạnh, rất hợp ăn lẩu gà lá é, bánh tráng nướng và dạo chợ đêm.'
+        ],
+        'phu quoc': [
+          'Nên chia Bắc Đảo (VinWonders, Safari, Grand World) và Nam Đảo (Hòn Thơm, Cầu Hôn, Bãi Sao) thành hai ngày riêng để không chạy ngược đường.',
+          'Hoàng hôn đẹp nhất ở bờ Tây (Sunset Sanato, Thị trấn Hoàng Hôn) vào khoảng 17:15–18:00.',
+          'Đặc sản Phú Quốc nên thử: bún quậy Kiến Xây, gỏi cá trích và hải sản chợ đêm Dương Đông.'
+        ],
+        'default': [
+          'VietMate AI tự động gom các điểm tham quan gần nhau trong cùng ngày (tối đa 2 khu vực/ngày) để hạn chế di chuyển vòng vèo.',
+          'Các chặng ăn uống và nghỉ đêm được để sẵn ở dạng "Chưa chọn" kèm khung giá dự kiến — bạn có thể bấm "Gợi ý gần đây" để tự chọn quán ưng ý.',
+          'Sau khi tạo xong, bạn có thể khóa các điểm yêu thích rồi nhờ AI tạo lại riêng từng buổi hoặc từng ngày.'
+        ]
+      };
+
+      function getTips(destText) {
+        const norm = (destText || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase();
+        for (const k of Object.keys(DESTINATION_TIPS)) {
+          if (k !== 'default' && norm.indexOf(k) >= 0) {
+            return DESTINATION_TIPS[k].concat(DESTINATION_TIPS.default);
+          }
+        }
+        return DESTINATION_TIPS.default;
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      const dayData = {};
+      let selectedDay = 1;
+      let readyCount = 0;
+
+      const tabsEl = document.getElementById('agDayTabs');
+      const panelEl = document.getElementById('agDayPanel');
+      const progBar = document.getElementById('agProgBar');
+      const pctText = document.getElementById('agPctText');
+      const daysDoneText = document.getElementById('agDaysDoneText');
+      const statusLine = document.getElementById('agStatusLine');
+      const elapsedEl = document.getElementById('agElapsedSec');
+      const tipEl = document.getElementById('agTipText');
+      const steps = [1, 2, 3, 4].map(i => document.getElementById('agStep' + i));
+
+      function renderTabs() {
+        let html = '';
+        for (let d = 1; d <= totalDays; d++) {
+          const info = dayData[d];
+          const sub = info ? ('✓ ' + (info.activities?.length || 0) + ' điểm') : 'Đang tạo...';
+          html += '<button type="button" class="ag-day-tab' + (d === selectedDay ? ' is-active' : '') + '" data-day="' + d + '">'
+            + '<span class="ag-day-tab__num">Ngày ' + d + '</span>'
+            + '<span class="ag-day-tab__sub">' + sub + '</span>'
+            + '</button>';
+        }
+        tabsEl.innerHTML = html;
+        tabsEl.querySelectorAll('.ag-day-tab').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            selectedDay = Number(btn.dataset.day) || 1;
+            renderTabs();
+            renderDayPanel();
+          });
+        });
+      }
+
+      function renderDayPanel() {
+        const info = dayData[selectedDay];
+        if (!info) {
+          panelEl.innerHTML = '<div class="ag-day-panel__head">'
+            + '<div style="font-size:16px;font-weight:700;color:#0f172a;">Ngày ' + selectedDay + ' <span style="font-size:13px;font-weight:500;color:#64748b;">· AI đang sắp xếp các điểm tham quan...</span></div>'
+            + '<span class="ag-skel" style="width:130px;height:28px;"></span>'
+            + '</div>'
+            + [1, 2, 3, 4].map(function () {
+              return '<div class="ag-skel-row">'
+                + '<div class="ag-skel" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"></div>'
+                + '<div class="ag-skel" style="width:92px;height:16px;margin-top:4px;flex-shrink:0;"></div>'
+                + '<div style="flex:1;">'
+                + '<div class="ag-skel" style="width:52%;height:16px;margin-bottom:8px;"></div>'
+                + '<div class="ag-skel" style="width:82%;height:12px;"></div>'
+                + '</div></div>';
+            }).join('');
+          return;
+        }
+
+        const acts = info.activities || [];
+        let rows = '';
+        acts.forEach(function (a, i) {
+          const timeStr = (a.startTime || '') + (a.endTime ? ' – ' + a.endTime : '');
+          rows += '<div class="ag-act-row">'
+            + '<span class="ag-act-num">' + (i + 1) + '</span>'
+            + '<div class="ag-act-time">' + esc(timeStr || 'Trong ngày') + '</div>'
+            + '<div style="flex:1;">'
+            + '<div class="ag-act-name">' + esc(a.placeName || 'Điểm tham quan') + '</div>'
+            + (a.reason ? '<div class="ag-act-reason">' + esc(a.reason) + '</div>' : '')
+            + '</div></div>';
+        });
+        panelEl.innerHTML = '<div class="ag-day-panel__head">'
+          + '<div style="font-size:16px;font-weight:700;color:#0f172a;">Ngày ' + selectedDay
+          + (info.theme ? ' · ' + esc(info.theme) : '')
+          + ' <span style="font-size:12.5px;font-weight:600;color:#166534;background:#dcfce7;padding:3px 10px;border-radius:999px;margin-left:6px;">' + acts.length + ' điểm tham quan</span></div>'
+          + '<span style="font-size:12.5px;color:#64748b;">Chặng ăn/nghỉ &amp; giờ di chuyển sẽ tự ghép ở bước cuối</span>'
+          + '</div>' + rows;
+      }
+
+      renderTabs();
+      renderDayPanel();
+
+      function setProgress(pct) {
+        const cur = parseInt(progBar.style.width, 10) || 0;
+        const next = Math.max(cur, Math.min(100, pct));
+        progBar.style.width = next + '%';
+        if (pctText) pctText.textContent = next + '%';
+      }
+
+      function activateStep(activeIdx) {
+        steps.forEach(function (el, idx) {
+          if (!el) return;
+          const dot = el.querySelector('.ag-step__dot');
+          el.classList.remove('is-current', 'is-done');
+          if (idx < activeIdx) {
+            el.classList.add('is-done');
+            if (dot) dot.textContent = '✓';
+          } else if (idx === activeIdx) {
+            el.classList.add('is-current');
+            if (dot) dot.textContent = String(idx + 1);
+          } else {
+            if (dot) dot.textContent = String(idx + 1);
+          }
+        });
+      }
+
+      const tips = getTips(destination);
+      let tipIdx = 0;
+      if (tipEl) tipEl.textContent = tips[0];
+      const tipTimer = setInterval(function () {
+        tipIdx = (tipIdx + 1) % tips.length;
+        if (tipEl) tipEl.textContent = tips[tipIdx];
+      }, 4500);
+
+      let sec = 0;
+      const clockTimer = setInterval(function () {
+        sec++;
+        if (elapsedEl) elapsedEl.textContent = sec + 's';
+      }, 1000);
+
+      const sse = new EventSource('/api/ai/itineraries/jobs/' + encodeURIComponent(jobId) + '/stream');
+
+      // Lựa chọn 1: Thoát ra nhưng AI vẫn tạo
+      document.getElementById('agBackgroundBtn').addEventListener('click', function () {
+        try { sse.close(); } catch (_) {}
+        window.location.href = '/itineraries';
+      });
+
+      // Lựa chọn 2: Hủy tạo lịch trình thật sự trên server (0 xu)
+      document.getElementById('agCancelBtn').addEventListener('click', function () {
+        if (!confirm('Bạn có chắc muốn hủy tạo lịch trình này? Xu AI sẽ không bị trừ.')) {
+          return;
+        }
+        const cancelBtn = document.getElementById('agCancelBtn');
+        cancelBtn.disabled = true;
+        cancelBtn.textContent = 'Đang hủy...';
+        try { sse.close(); } catch (_) {}
+        try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+        const headers = {};
+        if (csrfToken) headers[csrfHeader] = csrfToken;
+        fetch('/api/ai/itineraries/jobs/' + encodeURIComponent(jobId) + '/cancel', {
+          method: 'POST',
+          headers: headers,
+          credentials: 'same-origin'
+        }).finally(function () {
+          window.location.href = '/itineraries/new?mode=ai';
+        });
+      });
+
+      sse.addEventListener('stage', function (ev) {
+        try {
+          const d = JSON.parse(ev.data);
+          const idx = Math.max(0, Math.min(3, (Number(d.step) || 1) - 1));
+          activateStep(idx);
+          if (d.message && statusLine) statusLine.textContent = '🤖 ' + d.message;
+          setProgress([16, 35, 80, 93][idx] || 20);
+        } catch (_) {}
+      });
+
+      sse.addEventListener('day_ready', function (ev) {
+        try {
+          const d = JSON.parse(ev.data);
+          const dayNum = Number(d.day) || 1;
+          if (!dayData[dayNum]) readyCount++;
+          dayData[dayNum] = { theme: d.theme, activities: d.activities || [] };
+          if (daysDoneText) daysDoneText.textContent = String(readyCount);
+          setProgress(Math.min(76, 35 + Math.round((readyCount / Math.max(1, totalDays)) * 40)));
+          if (selectedDay === dayNum || readyCount === 1) {
+            selectedDay = dayNum;
+          }
+          renderTabs();
+          renderDayPanel();
+        } catch (_) {}
+      });
+
+      sse.addEventListener('done', function (ev) {
+        clearInterval(tipTimer);
+        clearInterval(clockTimer);
+        try { sse.close(); } catch (_) {}
+        try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+        setProgress(100);
+        activateStep(4);
+        try {
+          const d = JSON.parse(ev.data);
+          window.location.replace(d.redirectUrl || ('/itineraries/' + d.tripId));
+        } catch (_) {
+          window.location.replace('/itineraries');
+        }
+      });
+
+      sse.addEventListener('error_msg', function (ev) {
+        clearInterval(tipTimer);
+        clearInterval(clockTimer);
+        try { sse.close(); } catch (_) {}
+        try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+        let msg = 'Chưa tạo được lịch trình bằng AI lúc này. Vui lòng thử lại sau ít phút (0 xu bị trừ).';
+        try {
+          const d = JSON.parse(ev.data);
+          if (d && d.message) msg = d.message;
+        } catch (_) {}
+        const errBox = document.getElementById('agErrorBox');
+        const errText = document.getElementById('agErrorText');
+        if (errText) errText.textContent = msg;
+        if (errBox) errBox.style.display = 'block';
+        if (statusLine) statusLine.textContent = '⚠️ Không thể hoàn tất lịch trình.';
+      });
+    })();
+  </script>
+</body>
+</html>

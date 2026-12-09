@@ -101,11 +101,14 @@
             <p>Chụp lại theo mẹo bên dưới rồi gửi lại nhé.</p>
           </div>
 
-          <div class="idv-perks" th:if="${!status.verified and !pending}">
-            <div class="idv-perk">✅<b>Tích xanh trên hồ sơ</b>Mọi người tin bạn hơn khi xin vào chuyến.</div>
-            <div class="idv-perk">🌏<b>Công khai chuyến đi</b>Mở chuyến để tìm bạn đồng hành.</div>
-            <div class="idv-perk">🔒<b>Ảnh được xóa</b>Ảnh chỉ để duyệt, xóa ngay sau khi xong.</div>
-          </div>
+          <details class="idv-safe" th:if="${!status.verified and !pending}" style="margin: 14px 0;">
+            <summary style="cursor:pointer; font-weight:600; list-style:none;">ℹ️ Quyền lợi &amp; bảo mật khi xác minh danh tính ▾</summary>
+            <div class="idv-perks" style="margin: 12px 0 4px;">
+              <div class="idv-perk">✅<b>Tích xanh trên hồ sơ</b>Mọi người tin bạn hơn khi xin vào chuyến.</div>
+              <div class="idv-perk">🌏<b>Công khai chuyến đi</b>Mở chuyến để tìm bạn đồng hành.</div>
+              <div class="idv-perk">🔒<b>Ảnh được xóa</b>Ảnh chỉ để duyệt, xóa ngay sau khi xong.</div>
+            </div>
+          </details>
 
           <form th:if="${status.canSubmit()}" th:action="@{/id-verifications}" method="post" enctype="multipart/form-data">
             <div class="idv-steps">
@@ -144,7 +147,7 @@
               </div>
             </div>
             <div class="idv-actions">
-              <a class="vm-btn vm-btn--secondary" th:href="@{/account/profile}">Để sau</a>
+              <a style="align-self:center; font-size:14px; color:var(--vm-text-3); text-decoration:none; margin-right:8px;" th:href="@{/account/profile}">Để sau</a>
               <button class="vm-btn vm-btn--accent" type="submit">🚀 Gửi xác minh</button>
             </div>
           </form>

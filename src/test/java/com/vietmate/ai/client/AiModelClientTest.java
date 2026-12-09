@@ -53,7 +53,7 @@ class AiModelClientTest {
                         org.springframework.test.web.client.match.MockRestRequestMatchers.anything())
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
         AiModelClient client = new AiModelClient(
-                builder.build(), "gemini-key", "gemini-3.8-flash", "", "", "", "vietmate-itinerary", 3);
+                builder.build(), "gemini-key", "gemini-2.5-flash", "", "", "", "vietmate-itinerary", 3);
 
         long t0 = System.currentTimeMillis();
         assertThatThrownBy(() -> client.chatWithRetry(List.of(new AiModelClient.ChatMessage("user", "xin chào"))))
@@ -104,7 +104,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess(serviceResponse, MediaType.APPLICATION_JSON));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-3.8-flash", "http://localhost:8001", "secret", "", "vietmate-itinerary", 60);
+                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "secret", "", "vietmate-itinerary", 60);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -135,7 +135,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess("{\"message\":{\"content\":" + new ObjectMapper().valueToTree(repairedJson) + "}}", MediaType.APPLICATION_JSON));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 60);
+                builder.build(), "", "gemini-2.5-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 60);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Prompt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -155,7 +155,7 @@ class AiModelClientTest {
                 .andRespond(withStatus(HttpStatus.GATEWAY_TIMEOUT));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-3.8-flash", "http://localhost:8001", "", "", "", 60);
+                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "", "", "", 60);
 
         assertThatThrownBy(() -> client.generateItinerary("Prompt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates()))
                 .isInstanceOf(AiServiceException.class);
@@ -201,7 +201,7 @@ class AiModelClientTest {
 
         AiModelClient client = new AiModelClient(
                 builder.build(), "test-or-key", "google/gemini-2.5-flash",
-                "test-gemini-key", "gemini-3.8-flash", "", "", "", "vietmate-itinerary", 60);
+                "test-gemini-key", "gemini-2.5-flash", "", "", "", "vietmate-itinerary", 60);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -230,13 +230,13 @@ class AiModelClientTest {
                 .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
 
         // Falls back to Gemini direct API
-        server.expect(once(), requestTo(startsWith(AiModelClient.GEMINI_BASE_URL + "/models/gemini-3.8-flash:generateContent")))
+        server.expect(once(), requestTo(startsWith(AiModelClient.GEMINI_BASE_URL + "/models/gemini-2.5-flash:generateContent")))
                 .andExpect(header("x-goog-api-key", "test-gemini-key"))
                 .andRespond(withSuccess(geminiResponse, MediaType.APPLICATION_JSON));
 
         AiModelClient client = new AiModelClient(
                 builder.build(), "test-or-key", "google/gemini-2.5-flash",
-                "test-gemini-key", "gemini-3.8-flash", "", "", "", "vietmate-itinerary", 60);
+                "test-gemini-key", "gemini-2.5-flash", "", "", "", "vietmate-itinerary", 60);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -259,7 +259,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess(serviceResponse, MediaType.APPLICATION_OCTET_STREAM));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-3.8-flash", "http://localhost:8001", "", "", "vietmate-itinerary", 180);
+                builder.build(), "", "gemini-2.5-flash", "http://localhost:8001", "", "", "vietmate-itinerary", 180);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Đi Đà Nẵng", "Đà Nẵng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -287,7 +287,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess(ndjsonStream, MediaType.APPLICATION_NDJSON));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
+                builder.build(), "", "gemini-2.5-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Chuyến Đà Lạt 1 ngày", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -317,7 +317,7 @@ class AiModelClientTest {
                 .andRespond(withSuccess(ndjson, MediaType.APPLICATION_NDJSON));
 
         AiModelClient client = new AiModelClient(
-                builder.build(), "", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 65);
+                builder.build(), "", "gemini-2.5-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 65);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Chuyến Đà Lạt", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());
@@ -355,7 +355,7 @@ class AiModelClientTest {
 
         AiModelClient client = new AiModelClient(
                 builder.build(), "test-or-key", "google/gemini-2.5-flash-lite",
-                "test-gemini-key", "gemini-3.8-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
+                "test-gemini-key", "gemini-2.5-flash", "", "", "http://localhost:11434", "vietmate-itinerary", 180);
 
         AiItineraryPlan plan = client.generateItinerary(
                 "Hội An bắt đầu lúc 10h", "Lâm Đồng", 1, 2000000L, "NORMAL", sampleCandidates());

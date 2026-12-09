@@ -42,12 +42,17 @@
               <span class="pa-reason" th:if="${r.pendingBanners > 0}" th:text="${r.pendingBanners} + ' banner chờ duyệt'">chờ duyệt</span></td>
           <td><div class="pa-actions">
             <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/campaigns/{id}(id=${c.id})}">Thống kê</a>
-            <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${c.status.name() != 'CANCELLED'}" th:href="@{/campaigns/{id}/edit(id=${c.id})}">Sửa</a>
-            <form th:if="${c.status.name() == 'ACTIVE'}" th:action="@{/campaigns/{id}/pause(id=${c.id})}" method="post"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tạm dừng</button></form>
             <form th:if="${c.status.name() == 'PAUSED'}" th:action="@{/campaigns/{id}/resume(id=${c.id})}" method="post"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chạy lại</button></form>
-            <form th:if="${c.status.name() != 'CANCELLED'}" th:action="@{/campaigns/{id}/cancel(id=${c.id})}" method="post"
-                  onsubmit="return confirm('Hủy chiến dịch này? Tiền còn lại vẫn ở trong ví để dùng cho chiến dịch khác.');">
-              <button class="vm-btn vm-btn--danger vm-btn--sm" type="submit">Hủy</button></form>
+            <details class="it-more it-pop" th:if="${c.status.name() != 'CANCELLED'}">
+              <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
+              <div class="it-more__menu">
+                <a th:href="@{/campaigns/{id}/edit(id=${c.id})}">✎ Sửa chiến dịch</a>
+                <form th:if="${c.status.name() == 'ACTIVE'}" th:action="@{/campaigns/{id}/pause(id=${c.id})}" method="post"><button type="submit">⏸ Tạm dừng</button></form>
+                <form th:action="@{/campaigns/{id}/cancel(id=${c.id})}" method="post"
+                      onsubmit="return confirm('Hủy chiến dịch này? Tiền còn lại vẫn ở trong ví để dùng cho chiến dịch khác.');">
+                  <button class="it-danger" type="submit">✕ Hủy chiến dịch</button></form>
+              </div>
+            </details>
           </div></td>
         </tr>
       </table>

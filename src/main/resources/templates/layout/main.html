@@ -246,6 +246,113 @@
         });
       } catch (_) {}
     })();
+
+    (function initBackgroundAiJobTracker() {
+      // Không hiện ô nổi khi đang đứng chính trên trang chờ tạo lịch trình
+      if (window.location.pathname.indexOf('/itineraries/ai-generating/') === 0) return;
+
+      let job = null;
+      try {
+        const raw = sessionStorage.getItem('vietmate_active_ai_job');
+        if (raw) job = JSON.parse(raw);
+      } catch (_) {}
+
+      function startTracking(activeJob) {
+        if (!activeJob || !activeJob.jobId) return;
+        if (document.getElementById('vmBgAiJobCard')) return;
+
+        const card = document.createElement('a');
+        card.id = 'vmBgAiJobCard';
+        card.href = activeJob.waitingUrl || ('/itineraries/ai-generating/' + encodeURIComponent(activeJob.jobId));
+        card.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9999;background:#0f172a;color:#fff;padding:12px 16px;border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,0.3);font-size:13px;display:block;width:300px;text-decoration:none;border:1px solid rgba(148,163,184,0.28);transition:transform .15s ease;';
+        card.onmouseenter = function() { card.style.transform = 'translateY(-2px)'; };
+        card.onmouseleave = function() { card.style.transform = ''; };
+        card.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">'
+          + '<strong id="vmBgAiTitle" style="font-size:13px;">🤖 Đang tạo: ' + (activeJob.destination || 'Lịch trình AI') + '</strong>'
+          + '<span id="vmBgAiPct" style="font-size:11.5px;font-weight:700;color:#93c5fd;">15%</span>'
+          + '</div>'
+          + '<div style="width:100%;height:6px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;margin-bottom:6px;">'
+          + '<div id="vmBgAiBar" style="height:100%;width:15%;background:linear-gradient(90deg,#38bdf8,#3b82f6);transition:width .4s ease;"></div>'
+          + '</div>'
+          + '<div id="vmBgAiSub" style="font-size:11.5px;color:#cbd5e1;display:flex;justify-content:space-between;gap:6px;">'
+          + '<span>Bước 1/4</span><span style="color:#93c5fd;font-weight:600;">Xem chi tiết →</span>'
+          + '</div>';
+        document.body.appendChild(card);
+
+        function pollJob() {
+          fetch('/api/ai/itineraries/jobs/' + encodeURIComponent(activeJob.jobId), { credentials: 'same-origin' })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(d) {
+              if (!d || d.status === 'CANCELLED') {
+                try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+                card.remove();
+                return;
+              }
+              const titleEl = document.getElementById('vmBgAiTitle');
+              const pctEl = document.getElementById('vmBgAiPct');
+              const barEl = document.getElementById('vmBgAiBar');
+              const subEl = document.getElementById('vmBgAiSub');
+              if (d.status === 'DONE' && d.redirectUrl) {
+                try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+                card.href = d.redirectUrl;
+                card.style.background = '#166534';
+                card.style.borderColor = '#4ade80';
+                if (titleEl) titleEl.textContent = '✨ ' + (d.destination || 'Lịch trình') + ' đã sẵn sàng!';
+                if (pctEl) { pctEl.textContent = '100%'; pctEl.style.color = '#bbf7d0'; }
+                if (barEl) { barEl.style.width = '100%'; barEl.style.background = '#4ade80'; }
+                if (subEl) subEl.innerHTML = '<span>Hoàn tất tạo lịch trình</span><strong style="color:#fff;">Mở ngay →</strong>';
+                return;
+              }
+              if (d.status === 'FAILED') {
+                try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+                card.href = '/itineraries/new?mode=ai';
+                card.style.background = '#991b1b';
+                if (titleEl) titleEl.textContent = '⚠️ Tạo lịch trình chưa thành công';
+                if (pctEl) pctEl.textContent = '0 xu';
+                if (subEl) subEl.innerHTML = '<span>' + (d.errorMessage || 'Vui lòng thử lại') + '</span>';
+                setTimeout(function() { card.remove(); }, 8000);
+                return;
+              }
+              const step = Number(d.step) || 1;
+              const daysTotal = Math.max(1, Number(d.days) || 1);
+              const readyDays = Number(d.readyDaysCount) || 0;
+              const pct = step === 1 ? 18
+                : (step === 2 ? Math.min(76, 32 + Math.round((readyDays / daysTotal) * 42))
+                  : (step === 3 ? 82 : 93));
+              if (pctEl) pctEl.textContent = pct + '%';
+              if (barEl) barEl.style.width = pct + '%';
+              if (subEl) {
+                const progressLabel = 'Bước ' + step + '/4' + (readyDays > 0 ? ' · ' + readyDays + '/' + daysTotal + ' ngày' : '');
+                subEl.innerHTML = '<span>' + progressLabel + '</span><span style="color:#93c5fd;font-weight:600;">Xem chi tiết →</span>';
+              }
+              setTimeout(pollJob, 3500);
+            })
+            .catch(function() {
+              setTimeout(pollJob, 6000);
+            });
+        }
+        pollJob();
+      }
+
+      if (job && job.jobId) {
+        startTracking(job);
+      } else {
+        // Đồng bộ cả khi người dùng mở tab mới hoặc rời trang bất ngờ
+        fetch('/api/ai/itineraries/jobs/active', { credentials: 'same-origin' })
+          .then(function(r) { return r.status === 200 ? r.json() : null; })
+          .then(function(d) {
+            if (d && d.jobId && d.status === 'RUNNING') {
+              try {
+                sessionStorage.setItem('vietmate_active_ai_job', JSON.stringify({
+                  jobId: d.jobId, destination: d.destination, days: d.days, waitingUrl: d.waitingUrl
+                }));
+              } catch (_) {}
+              startTracking(d);
+            }
+          })
+          .catch(function() {});
+      }
+    })();
   </script>
 </th:block>
 </header>

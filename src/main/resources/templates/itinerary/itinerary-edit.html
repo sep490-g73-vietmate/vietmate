@@ -63,7 +63,12 @@
       <p class="it-quick__desc" th:if="${it.description != null and !#strings.isEmpty(it.description)}" th:text="${it.description}">Mô tả</p>
     </section>
 
-    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 14px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--success it-undo" th:if="${successMessage != null}" style="margin-bottom: 14px;">
+      <span th:text="${successMessage}">OK</span>
+      <form th:if="${timeUndo == true and it.canEdit}" th:action="@{/itineraries/{id}/time-undo(id=${it.id})}" method="post" class="it-undo__form">
+        <button type="submit" class="it-undo__btn">↶ Hoàn tác</button>
+      </form>
+    </div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 14px;"><span th:text="${errorMessage}">Lỗi</span></div>
     <div class="vm-alert vm-alert--success" th:if="${shareLink != null}" style="margin-bottom: 14px;">
       <span>Link chỉ xem (chỉ hiện một lần, tạo link mới thì link cũ hết tác dụng): </span>
@@ -156,8 +161,8 @@
 
             <div class="it-act it-act--agenda" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked and !a.slot()} ? 'true' : null"
                  th:style="${a.pendingChoice} ? 'border: 1.5px dashed #3b82f6; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);' : null"
-                 th:with="feasIssues=${feasibility != null and feasibility.showPanel()} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
-                 th:classappend="${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')">
+                 th:with="shift=${timeShifts != null ? timeShifts.get(a.id) : null}, feasIssues=${feasibility != null and feasibility.showPanel()} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
+                 th:classappend="(${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')) + (${shift != null} ? ' it-act--shifted' : '')">
 
               <!-- Left Time & Session Rail -->
               <div class="it-act__rail">
@@ -167,19 +172,20 @@
                         th:style="${it.canEdit} ? 'cursor: pointer; border-bottom: 1px dashed #94a3b8;' : null"
                         th:title="${it.canEdit} ? 'Nhấn để sửa nhanh khung giờ' : null"
                         th:onclick="${it.canEdit} ? 'toggleQuickTime(' + ${a.id} + ')' : null"
+                        th:classappend="${shift != null} ? 'it-act__clock--new' : ''"
                         th:text="${#temporals.format(a.startTime, 'HH:mm')} + (${a.endTime != null} ? ' – ' + ${#temporals.format(a.endTime, 'HH:mm')} : '')">08:00 – 09:30</span>
                   <span class="it-act__clock it-act__clock--empty" th:if="${a.startTime == null}"
                         th:style="${it.canEdit} ? 'cursor: pointer; border-bottom: 1px dashed #94a3b8;' : null"
                         th:onclick="${it.canEdit} ? 'toggleQuickTime(' + ${a.id} + ')' : null">Chưa đặt giờ</span>
                   <span class="it-grip" th:if="${it.canEdit and !a.locked}" title="Kéo để đổi thứ tự" aria-hidden="true">⠿</span>
                 </div>
+                <div class="it-shift" th:if="${shift != null}">
+                  <s class="it-shift__old" th:if="${shift.oldStart() != null}"
+                     th:text="${#temporals.format(shift.oldStart(), 'HH:mm')} + (${shift.oldEnd() != null} ? ' – ' + ${#temporals.format(shift.oldEnd(), 'HH:mm')} : '')">08:00 – 09:00</s>
+                  <span class="it-shift__chip" th:text="${shift.label()}">+30 phút</span>
+                </div>
                 <span class="it-tag it-tag--session" th:if="${a.startTime != null}"
                       th:text="${a.startTime.hour < 11} ? '🌅 Buổi sáng' : (${a.startTime.hour < 14} ? '☀️ Buổi trưa' : (${a.startTime.hour < 18} ? '🌇 Buổi chiều' : '🌙 Buổi tối'))">🌅 Buổi sáng</span>
-                <button type="button" th:if="${it.canEdit}"
-                        th:onclick="'toggleQuickTime(' + ${a.id} + ')'"
-                        style="margin-top: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 6px; padding: 2px 7px; font-size: 11.5px; cursor: pointer; width: fit-content;">
-                  ⏱️ Sửa giờ
-                </button>
               </div>
 
               <!-- Right Activity Content -->
@@ -220,6 +226,8 @@
                   <div class="js-time-order-msg" hidden style="margin-top: 6px; font-size: 12px; font-weight: 600; color: #dc2626;">
                     ⚠️ Giờ kết thúc phải sau giờ bắt đầu.
                   </div>
+                  <div class="it-preview js-qtime-preview" th:unless="${st.last}" hidden
+                       th:data-url="@{/itineraries/{id}/activities/{aid}/quick-time/preview(id=${it.id},aid=${a.id})}"></div>
                   <!-- Explicit Overflow Resolution Choices when cascading pushes subsequent activities past 23:55 -->
                   <div th:if="${overflowActivityId != null and overflowActivityId == a.id}"
                        style="margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e;">
@@ -258,10 +266,6 @@
                     <span th:if="${a.pendingChoice}"
                           style="padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #dbeafe; color: #1d4ed8;">
                       ⏳ Nhấn để chọn địa điểm
-                    </span>
-                    <span th:if="${a.mealOrLodgingSlot}"
-                          style="padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: #f1f5f9; color: #334155;">
-                      ⏱️ Giờ cố định
                     </span>
                     <span class="it-tag it-tag--lock" th:if="${a.locked}">🔒 Đã khóa</span>
                     <span class="it-tag it-tag--muted" th:if="${a.custom}">📌 Địa điểm tự thêm</span>
@@ -376,13 +380,13 @@
                       </button>
                       <a class="it-chipbtn" th:unless="${a.mealOrLodgingSlot}"
                          th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
-                      <form th:unless="${a.mealOrLodgingSlot}" th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
-                        <input type="hidden" name="activityId" th:value="${a.id}">
-                        <button class="it-chipbtn" type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
-                      </form>
                       <details class="it-more it-pop">
                         <summary class="it-chipbtn" aria-label="Thao tác khác">⋯</summary>
                         <div class="it-more__menu">
+                          <form th:unless="${a.mealOrLodgingSlot}" th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
+                            <input type="hidden" name="activityId" th:value="${a.id}">
+                            <button type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
+                          </form>
                           <form th:unless="${st.first}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
                             <input type="hidden" name="direction" value="UP"><button type="submit">↑ Đưa lên trước</button>
                           </form>
@@ -686,6 +690,47 @@
           }
         })
         .catch(function () { /* the arrow stays without the distance */ });
+    });
+
+    // W13-2.3: preview of the activities that would move (old → new) before saving; nothing is saved
+    document.querySelectorAll('form.js-time-order-form').forEach(function (form) {
+      var box = form.querySelector('.js-qtime-preview');
+      var st = form.querySelector('input[name="startTime"]');
+      var et = form.querySelector('input[name="endTime"]');
+      if (!box || !st || !et) { return; }
+      var timer = null;
+      function esc(t) { var d = document.createElement('span'); d.textContent = t == null ? '' : t; return d.innerHTML; }
+      function load() {
+        if (!st.value || !et.value || (st.value === st.dataset.orig && et.value === et.dataset.orig)) { box.hidden = true; return; }
+        var url = box.dataset.url + (box.dataset.url.indexOf('?') < 0 ? '?' : '&') + 'startTime=' + encodeURIComponent(st.value)
+          + '&endTime=' + encodeURIComponent(et.value) + '&cascadeBelow=true';
+        fetch(url, { headers: { Accept: 'application/json' } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (r) {
+            if (!r) { box.hidden = true; return; }
+            var h = '<strong>Nếu bấm "Lưu &amp; cập nhật các điểm bên dưới":</strong>';
+            if (!r.ok) {
+              h += '<p class="it-preview__err">⚠️ ' + esc(r.error) + '</p>';
+            } else if (!r.shifts.length) {
+              h += '<p>Không địa điểm nào phía dưới bị dời giờ.</p>';
+            } else {
+              h += '<ul>' + r.shifts.map(function (s) {
+                return '<li' + (s.late ? ' class="it-preview__late"' : '') + '>' + esc(s.name) + ': <s>' + esc(s.oldTime) + '</s> → <b>'
+                  + esc(s.newTime) + '</b> <span class="it-shift__chip">' + esc(s.label) + '</span></li>';
+              }).join('') + '</ul>';
+            }
+            if (r.kept && r.kept.length) {
+              h += '<p>🔒 Giữ nguyên giờ: ' + r.kept.map(esc).join(', ') + '</p>';
+            }
+            (r.warnings || []).forEach(function (w) { h += '<p class="it-preview__err">⚠️ ' + esc(w) + '</p>'; });
+            box.innerHTML = h;
+            box.hidden = false;
+          })
+          .catch(function () { box.hidden = true; });
+      }
+      [st, et].forEach(function (inp) {
+        inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(load, 350); });
+      });
     });
 
     // Live start/end time validation: warn immediately & block submit button when endTime <= startTime

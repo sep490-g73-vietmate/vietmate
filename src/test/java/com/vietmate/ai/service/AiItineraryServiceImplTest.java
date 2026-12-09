@@ -751,7 +751,11 @@ class AiItineraryServiceImplTest {
                 Activity day2Start = saved.getDays().get(1).getActivities().get(0);
                 assertThat(day2Start.getPlaceId()).isEqualTo("hotel_dong_van");
                 assertThat(day2Start.getPlaceName()).isEqualTo("Khách sạn Hoa Cương Đồng Văn");
+                assertThat(day2Start.getStartTime()).isBefore(LocalTime.of(9, 0));
                 assertThat(day2Start.getEndTime()).isBeforeOrEqualTo(saved.getDays().get(1).getActivities().get(1).getStartTime());
+                assertThat(com.vietmate.ai.service.FixedSlotScheduleHelper.slotKindOf(
+                                null, "Evelyn Hotel", null, "Trả phòng / Khởi hành ngày mới từ điểm nghỉ đêm cuối Ngày 1",
+                                LocalTime.of(7, 30))).isNull();
         }
 
         @Test

@@ -8,6 +8,7 @@ import com.vietmate.ai.service.FixedSlotScheduleHelper;
 import com.vietmate.ai.service.SpecialRequestCatalog;
 import com.vietmate.itinerary.dto.ActivityForm;
 import com.vietmate.itinerary.dto.ItineraryForm;
+import com.vietmate.itinerary.dto.TimeChange;
 import com.vietmate.itinerary.dto.TransportFile;
 import com.vietmate.itinerary.dto.TransportForm;
 import com.vietmate.itinerary.entity.FeasibilityTriggerType;
@@ -17,6 +18,7 @@ import com.vietmate.itinerary.entity.VehicleType;
 import com.vietmate.itinerary.service.ItineraryRuleException;
 import com.vietmate.itinerary.service.ItineraryService;
 import com.vietmate.member.service.CurrentUserService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -232,10 +234,11 @@ public class ItineraryController {
                                  @Valid @ModelAttribute("activityForm") ActivityForm form, BindingResult result,
                                  @RequestParam(value = "cascadeBelow", defaultValue = "false") boolean cascadeBelow,
                                  @RequestParam(value = "overflowPolicy", required = false) String overflowPolicy,
-                                 Authentication auth, Model model, RedirectAttributes ra) {
+                                 Authentication auth, Model model, RedirectAttributes ra, HttpSession session) {
         Long userId = currentUserService.requireUserId(auth.getName());
         if (!result.hasErrors()) {
             try {
+                List<TimeChange.Snapshot> before = snapshot(id, userId);
                 int cascaded = 0;
                 ItineraryService.OverflowPolicy policy = ItineraryService.OverflowPolicy.fromParam(overflowPolicy);
                 if (cascadeBelow) {
@@ -243,9 +246,10 @@ public class ItineraryController {
                 } else {
                     itineraryService.updateActivity(id, activityId, userId, form);
                 }
+                int moved = recordShifts(id, userId, activityId, before, session, ra);
                 recheckAfterManualEdit(id, userId);
-                ra.addFlashAttribute("successMessage", cascaded > 0
-                        ? "Đã lưu hoạt động và tự động cập nhật giờ cho " + cascaded + " địa điểm bên dưới."
+                ra.addFlashAttribute("successMessage", moved > 0
+                        ? "Đã lưu hoạt động và dời giờ " + moved + " địa điểm bên dưới."
                         : "Đã lưu hoạt động.");
                 return "redirect:/itineraries/" + id;
             } catch (ItineraryRuleException e) {
@@ -278,15 +282,17 @@ public class ItineraryController {
                                           @RequestParam(value = "cascadeBelow", defaultValue = "false") boolean cascadeBelow,
                                           @RequestParam(value = "overflowPolicy", required = false) String overflowPolicy,
                                           Authentication auth,
-                                          RedirectAttributes ra) {
+                                          RedirectAttributes ra, HttpSession session) {
         Long userId = currentUserService.requireUserId(auth.getName());
         String anchor = dayId != null ? "#day-" + dayId : "";
         try {
             ItineraryService.OverflowPolicy policy = ItineraryService.OverflowPolicy.fromParam(overflowPolicy);
-            int cascaded = itineraryService.updateActivityTime(id, activityId, userId, startTime, endTime, cascadeBelow, policy);
+            List<TimeChange.Snapshot> before = snapshot(id, userId);
+            itineraryService.updateActivityTime(id, activityId, userId, startTime, endTime, cascadeBelow, policy);
+            int moved = recordShifts(id, userId, activityId, before, session, ra);
             recheckAfterManualEdit(id, userId);
-            ra.addFlashAttribute("successMessage", cascaded > 0
-                    ? "⏱️ Đã cập nhật giờ và tự động điều chỉnh " + cascaded + " địa điểm phía dưới cho phù hợp."
+            ra.addFlashAttribute("successMessage", moved > 0
+                    ? "⏱️ Đã lưu giờ mới và dời giờ " + moved + " địa điểm phía dưới."
                     : "⏱️ Đã cập nhật khung giờ hoạt động.");
         } catch (ItineraryRuleException e) {
             String msg = e.getMessage() == null ? "" : e.getMessage();
@@ -326,13 +332,112 @@ public class ItineraryController {
     /** UC035: the day page posts the new order after a drag and drop. */
     @PostMapping("/{id}/days/{dayId}/reorder")
     public String reorderDay(@PathVariable Long id, @PathVariable Long dayId, @RequestParam("activityIds") List<Long> activityIds,
-                             Authentication auth, RedirectAttributes ra) {
+                             Authentication auth, RedirectAttributes ra, HttpSession session) {
         Long userId = currentUserService.requireUserId(auth.getName());
-        return run(ra, "/itineraries/" + id + "#day-" + dayId, "Đã đổi thứ tự, giờ các hoạt động được tính lại.",
+        return run(ra, "/itineraries/" + id + "#day-" + dayId, null,
                 () -> {
+                    List<TimeChange.Snapshot> before = snapshot(id, userId);
                     itineraryService.reorderActivities(id, dayId, userId, activityIds);
+                    int moved = recordShifts(id, userId, null, before, session, ra);
                     recheckAfterManualEdit(id, userId);
+                    ra.addFlashAttribute("successMessage", moved > 0
+                            ? "Đã đổi thứ tự và dời giờ " + moved + " địa điểm."
+                            : "Đã đổi thứ tự.");
                 }, null);
+    }
+
+    /** W13-2.3: activities that would move if the new time were saved (UC033 alternative flow); nothing is saved. */
+    @GetMapping(value = "/{id}/activities/{activityId}/quick-time/preview", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public java.util.Map<String, Object> previewTime(@PathVariable Long id, @PathVariable Long activityId,
+                                                     @RequestParam("startTime")
+                                                     @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME)
+                                                     java.time.LocalTime startTime,
+                                                     @RequestParam("endTime")
+                                                     @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.TIME)
+                                                     java.time.LocalTime endTime,
+                                                     @RequestParam(value = "cascadeBelow", defaultValue = "true") boolean cascadeBelow,
+                                                     Authentication auth) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        TimeChange.Preview p;
+        try {
+            p = itineraryService.previewActivityTime(id, activityId, userId, startTime, endTime, cascadeBelow);
+        } catch (ItineraryRuleException e) {
+            p = TimeChange.Preview.failed(e.getMessage());
+        }
+        List<java.util.Map<String, Object>> shifts = new java.util.ArrayList<>();
+        for (TimeChange.Shift s : p.shifts()) {
+            if (activityId.equals(s.activityId())) {
+                continue;
+            }
+            java.util.Map<String, Object> m = new java.util.LinkedHashMap<>();
+            m.put("name", s.placeName());
+            m.put("oldTime", hhmm(s.oldStart()) + (s.oldEnd() != null ? " – " + hhmm(s.oldEnd()) : ""));
+            m.put("newTime", hhmm(s.newStart()) + (s.newEnd() != null ? " – " + hhmm(s.newEnd()) : ""));
+            m.put("label", s.label());
+            m.put("late", s.late());
+            shifts.add(m);
+        }
+        java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("ok", p.ok());
+        out.put("error", p.error());
+        out.put("shifts", shifts);
+        out.put("kept", p.kept());
+        out.put("warnings", p.warnings());
+        return out;
+    }
+
+    /** W13-2.3: puts back the times of the last change (time change or drag and drop) of this trip. */
+    @PostMapping("/{id}/time-undo")
+    public String undoTimes(@PathVariable Long id, Authentication auth, HttpSession session, RedirectAttributes ra) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        Object saved = session.getAttribute(TIME_UNDO);
+        if (!(saved instanceof TimeUndo undo) || !undo.tripId().equals(id)) {
+            ra.addFlashAttribute("errorMessage", "Không còn thay đổi giờ nào để hoàn tác.");
+            return "redirect:/itineraries/" + id;
+        }
+        return run(ra, "/itineraries/" + id, "Đã hoàn tác, giờ các địa điểm trở lại như trước.", () -> {
+            itineraryService.restoreTimes(id, userId, undo.snapshot());
+            session.removeAttribute(TIME_UNDO);
+            recheckAfterManualEdit(id, userId);
+        }, null);
+    }
+
+    static final String TIME_UNDO = "vm.itinerary.timeUndo";
+
+    /** The snapshot the undo button puts back; one per session, the last change only. */
+    record TimeUndo(Long tripId, List<TimeChange.Snapshot> snapshot) implements java.io.Serializable {
+    }
+
+    private List<TimeChange.Snapshot> snapshot(Long tripId, Long userId) {
+        List<TimeChange.Snapshot> s = itineraryService.timeSnapshot(tripId, userId);
+        return s == null ? List.of() : List.copyOf(s);
+    }
+
+    /**
+     * Compares the trip with the snapshot taken before the change: the moved cards are highlighted on the page and the
+     * snapshot is kept for "Hoàn tác". Returns how many activities other than {@code editedId} moved.
+     */
+    private int recordShifts(Long tripId, Long userId, Long editedId, List<TimeChange.Snapshot> before,
+                             HttpSession session, RedirectAttributes ra) {
+        if (before.isEmpty()) {
+            return 0;
+        }
+        List<TimeChange.Snapshot> after = snapshot(tripId, userId);
+        List<TimeChange.Shift> shifts = TimeChange.diff(before, after);
+        if (shifts.isEmpty()) {
+            return 0;
+        }
+        ra.addFlashAttribute("timeShifts", TimeChange.byActivity(shifts));
+        if (TimeChange.sameActivities(before, after)) {
+            session.setAttribute(TIME_UNDO, new TimeUndo(tripId, new java.util.ArrayList<>(before)));
+            ra.addFlashAttribute("timeUndo", true);
+        }
+        return (int) shifts.stream().filter(s -> !s.activityId().equals(editedId)).count();
+    }
+
+    private static String hhmm(java.time.LocalTime t) {
+        return t == null ? "--:--" : String.format("%02d:%02d", t.getHour(), t.getMinute());
     }
 
     @PostMapping("/{id}/activities/{activityId}/lock")

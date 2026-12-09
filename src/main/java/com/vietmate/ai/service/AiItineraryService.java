@@ -22,6 +22,14 @@ public interface AiItineraryService {
     Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt);
 
     /**
+     * Streaming-aware overload that emits stage updates and completed days to {@code listener} while generating.
+     */
+    default Long generateItinerary(Long userId, ItineraryForm form, String extraPrompt,
+                                   AiGenerationProgressListener listener) {
+        return generateItinerary(userId, form, extraPrompt);
+    }
+
+    /**
      * Generates a side-by-side preview of AI-regenerated activities for one day or session while keeping
      * all locked activities intact (UC042 Steps 1-6).
      */
