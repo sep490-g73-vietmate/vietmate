@@ -23,6 +23,8 @@
   .ex-fold > summary { cursor: pointer; color: #2563eb; font-size: 14px; list-style: none; }
   .ex-fold > summary::-webkit-details-marker { display: none; }
   .ex-me-row { font-weight: 700; color: #0f172a; }
+  .ex-scroll { max-height: 300px; overflow-y: auto; padding-right: 4px; }
+  .ex-find { width: 100%; margin: 8px 0 4px; padding: 7px 12px; border: 1px solid #e2e8f0; border-radius: 999px; font-size: 14px; }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px;"
@@ -137,15 +139,28 @@
     <details id="draft" class="ex-draft" th:if="${book.openCount > 0}" th:open="${param.draft != null}" style="margin: 0 0 16px;">
       <summary th:text="${book.canManage} ? '💰 Chia tiền đợt ' + ${nextRound} + ' – xem bản nháp và chốt sổ' : '💰 Bản nháp chia tiền đợt ' + ${nextRound}">💰 Chia tiền</summary>
       <div class="ex-draft__body">
-        <div class="ex-draft__col">
+        <div class="ex-draft__col"
+             th:with="mineT=${book.suggestions.?[fromId == __${book.viewerId}__ or toId == __${book.viewerId}__]},
+                      othersT=${book.suggestions.?[fromId != __${book.viewerId}__ and toId != __${book.viewerId}__]}">
           <h3>Ai cần chuyển cho ai</h3>
           <p class="ex-sub" th:if="${#lists.isEmpty(book.suggestions)}" style="margin: 0;">Không ai cần chuyển tiền.</p>
-          <div class="ex-transfer" th:each="s : ${book.suggestions}"
-               th:classappend="${s.fromId == book.viewerId or s.toId == book.viewerId} ? 'ex-me-row'">
+          <!--/* The viewer's own transfers first; with 20 members there are up to 19 lines, the others are folded and scroll */-->
+          <div class="ex-transfer ex-me-row" th:each="s : ${mineT}">
             <span class="ex-transfer__who"><b th:text="${s.fromId == book.viewerId} ? 'Bạn' : ${s.fromName}">An</b><span class="ex-transfer__arrow">→</span>
               <b th:text="${s.toId == book.viewerId} ? 'Bạn' : ${s.toName}">Bình</b></span>
             <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
           </div>
+          <details class="ex-fold ex-others" th:unless="${#lists.isEmpty(othersT)}"
+                   th:open="${#lists.isEmpty(mineT) and #lists.size(othersT) <= 5}" style="margin-top: 6px;">
+            <summary th:text="(${#lists.isEmpty(mineT)} ? 'Xem các lượt chuyển (' : 'Xem lượt chuyển của người khác (') + ${#lists.size(othersT)} + ') ▾'">Xem lượt chuyển</summary>
+            <input class="ex-find" type="search" th:if="${#lists.size(othersT) > 6}" placeholder="Tìm theo tên…" aria-label="Tìm theo tên">
+            <div class="ex-scroll">
+              <div class="ex-transfer" th:each="s : ${othersT}">
+                <span class="ex-transfer__who"><b th:text="${s.fromName}">An</b><span class="ex-transfer__arrow">→</span><b th:text="${s.toName}">Bình</b></span>
+                <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>
+              </div>
+            </div>
+          </details>
         </div>
         <div class="ex-draft__col">
           <details class="ex-fold">
@@ -291,6 +306,7 @@
         </div>
         <div th:unless="${#lists.isEmpty(book.payments)}">
           <h2>Lịch sử chuyển tiền</h2>
+          <div class="ex-scroll">
           <div class="ex-transfer" th:each="p : ${book.payments}">
             <span>
               <span th:text="${p.payerName} + ' → ' + ${p.payeeName}">An → Bình</span>
@@ -302,10 +318,22 @@
               <span class="ex-tag ex-tag--wait" th:if="${p.status.name() == 'PENDING'}">Chờ xác nhận</span>
             </span>
           </div>
+          </div>
         </div>
       </div>
     </details>
   </div>
+  <script>
+    // Filter the folded transfer lines by a member's name (large groups, up to 19 lines)
+    document.querySelectorAll('.ex-others .ex-find').forEach(function (box) {
+      box.addEventListener('input', function () {
+        var q = box.value.trim().toLowerCase();
+        box.parentElement.querySelectorAll('.ex-scroll .ex-transfer').forEach(function (row) {
+          row.style.display = !q || row.textContent.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+        });
+      });
+    });
+  </script>
   <a class="ex-fab" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
 </main>
 
