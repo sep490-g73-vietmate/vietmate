@@ -12,8 +12,10 @@ import java.util.Map;
 /**
  * Everything the expense page shows (SCR-31); built inside the transaction because open-in-view is off.
  *
- * @param canManage  the viewer is the Trip Owner of a trip that is not COMPLETED and may add, edit and delete
- *                   expenses (GBR-02, DR-24)
+ * @param owner      the viewer is the Trip Owner
+ * @param canManage  the viewer is the Trip Owner and the book is not locked (DR-24): may add, edit, delete and close
+ * @param finalCloseUntil for a COMPLETED trip whose book is still open: last day of the final round, else null
+ * @param bookLocked the trip is COMPLETED and its final round is over: nothing can be added, changed, reported or closed
  * @param members    ACTIVE members, offered as payer and participants in the form
  * @param myBalance  the viewer's balance: positive = gets back, negative = owes
  * @param settled    every balance is 0
@@ -22,7 +24,7 @@ import java.util.Map;
  * @param openTotal  sum of the expenses of the open round, not closed yet (UC165)
  * @param roundCount number of closed rounds
  */
-public record ExpenseOverview(Long tripId, String tripTitle, Long viewerId, boolean canManage,
+public record ExpenseOverview(Long tripId, String tripTitle, Long viewerId, boolean owner, boolean canManage, LocalDate finalCloseUntil, boolean bookLocked,
                               long total, Map<ExpenseCategory, Long> byCategory,
                               List<Row> expenses, List<Balance> balances, List<Suggestion> suggestions,
                               List<Payment> payments, List<Person> members, long myBalance, boolean settled,

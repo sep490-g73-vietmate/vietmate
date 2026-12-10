@@ -49,7 +49,7 @@
       <div>
         <p class="ex-hero__kicker">💸 Chi tiêu chung của chuyến</p>
         <h1>Chi tiêu nhóm</h1>
-        <span class="ex-role" th:text="${book.canManage} ? '👑 Bạn là chủ chuyến' : '👤 Bạn là thành viên'">👤 Bạn là thành viên</span>
+        <span class="ex-role" th:text="${book.owner} ? '👑 Bạn là chủ chuyến' : '👤 Bạn là thành viên'">👤 Bạn là thành viên</span>
       </div>
       <div class="ex-hero__right">
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
@@ -64,6 +64,8 @@
     <section class="ex-now" th:with="hasTodo=${!(#lists.isEmpty(myPays) and #lists.isEmpty(myGets) and #lists.isEmpty(toConfirm) and #lists.isEmpty(waiting))}"
              th:classappend="${!hasTodo and book.openCount == 0} ? 'ex-now--calm'">
       <h2>Việc của bạn bây giờ</h2>
+      <p class="ex-now__msg" th:if="${book.finalCloseUntil != null}">🏁 Chuyến đã kết thúc. Sổ chi tiêu còn mở đến hết
+        <b th:text="${#temporals.format(book.finalCloseUntil, 'dd/MM')}">17/12</b> để chủ chuyến chốt sổ lần cuối; sau ngày này sổ sẽ khóa.</p>
 
       <th:block th:unless="${hasTodo and book.openCount == 0}">
         <p class="ex-now__msg" th:if="${book.canManage and book.expenseCount == 0}">
@@ -71,9 +73,11 @@
         <p class="ex-now__msg" th:if="${book.canManage and book.expenseCount > 0 and book.openCount > 0}">
           <b th:text="${book.openCount} + ' khoản'">2 khoản</b> (<span th:text="${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ'">0 đ</span>) chưa chia.
           Bấm <b>Chia tiền</b> khi muốn tính tiền.</p>
-        <p class="ex-now__msg" th:if="${!book.canManage and book.openCount > 0}">
+        <p class="ex-now__msg" th:if="${!book.canManage and !book.bookLocked and book.openCount > 0}">
           Xem <b>phần của bạn</b> ở các khoản bên dưới. Khoản nào sai thì bấm <b>Báo sai</b>.</p>
         <p class="ex-now__msg" th:if="${!book.canManage and book.expenseCount == 0}">Chưa có khoản chi nào.</p>
+        <p class="ex-now__msg" th:if="${book.bookLocked and book.openCount > 0}">
+          Chuyến đã kết thúc và sổ chi tiêu đã khóa: <b th:text="${book.openCount} + ' khoản'">2 khoản</b> chưa chốt không chia được nữa.</p>
         <p class="ex-now__msg" th:if="${!hasTodo and book.expenseCount > 0 and book.openCount == 0}">✅ Bạn không có việc gì cần làm.</p>
       </th:block>
 
@@ -136,7 +140,7 @@
     </section>
 
     <!--/* The split draft and the close form (UC165: only the Trip Owner closes the round, BR-42) */-->
-    <details id="draft" class="ex-draft" th:if="${book.openCount > 0}" th:open="${param.draft != null}" style="margin: 0 0 16px;">
+    <details id="draft" class="ex-draft" th:if="${book.openCount > 0 and !book.bookLocked}" th:open="${param.draft != null}" style="margin: 0 0 16px;">
       <summary th:text="${book.canManage} ? '💰 Chia tiền đợt ' + ${nextRound} + ' – xem bản nháp và chốt sổ' : '💰 Bản nháp chia tiền đợt ' + ${nextRound}">💰 Chia tiền</summary>
       <div class="ex-draft__body">
         <div class="ex-draft__col"
@@ -263,7 +267,7 @@
           <div class="ex-item__right">
             <b th:text="${#numbers.formatInteger(e.amount, 1, 'POINT')} + ' đ'">300.000 đ</b>
             <!--/* UC166: a member reports an open expense as wrong to the Trip Owner (BR-43, MSG129) */-->
-            <details class="ex-report" th:if="${!book.canManage and !e.locked}">
+            <details class="ex-report" th:if="${!book.canManage and !book.bookLocked and !e.locked}">
               <summary class="ex-link">Báo sai</summary>
               <form th:action="@{/trips/{t}/group/expenses/{id}/report(t=${book.tripId},id=${e.id})}" method="post">
                 <textarea name="reason" maxlength="255" rows="2" required placeholder="Sai ở đâu? Ví dụ: tôi không ăn bữa này"></textarea>

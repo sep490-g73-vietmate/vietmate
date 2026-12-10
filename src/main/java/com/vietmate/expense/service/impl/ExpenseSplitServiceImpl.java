@@ -12,6 +12,7 @@ import com.vietmate.expense.repository.ExpenseRepository;
 import com.vietmate.expense.repository.ExpenseSplitRepository;
 import com.vietmate.expense.repository.TripMemberLookup;
 import com.vietmate.expense.service.DebtCalculator;
+import com.vietmate.expense.service.ExpenseBookLock;
 import com.vietmate.expense.service.ExpenseRuleException;
 import com.vietmate.expense.service.ExpenseSplitService;
 import com.vietmate.itinerary.entity.Trip;
@@ -30,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -71,8 +73,8 @@ public class ExpenseSplitServiceImpl implements ExpenseSplitService {
     @Transactional
     public int close(Long tripId, Long userId, String note) {
         permissionService.requireOwner(tripId, userId);                                  // BR-42 (MSG07)
-        if (trip(tripId).getStatus() == TripStatus.COMPLETED) {
-            throw new ExpenseRuleException(MSG102_COMPLETED);                             // DR-24
+        if (ExpenseBookLock.locked(trip(tripId), LocalDate.now(clock))) {
+            throw new ExpenseRuleException(MSG102_COMPLETED);                             // DR-24 (final round allowed)
         }
         List<Expense> open = expenseRepository.findByTripIdOrderByExpenseDateDescIdDesc(tripId).stream()
                 .filter(e -> e.getSplitId() == null).toList();
@@ -124,8 +126,8 @@ public class ExpenseSplitServiceImpl implements ExpenseSplitService {
             throw new AccessDeniedException("Not an active member of trip " + tripId);   // MSG07
         }
         Trip trip = trip(tripId);
-        if (trip.getStatus() == TripStatus.COMPLETED) {
-            throw new ExpenseRuleException(MSG102_COMPLETED);                             // DR-24
+        if (ExpenseBookLock.locked(trip, LocalDate.now(clock))) {
+            throw new ExpenseRuleException(MSG102_COMPLETED);                             // DR-24 (final round allowed)
         }
         Expense expense = expenseRepository.findByIdAndTripId(expenseId, tripId)
                 .orElseThrow(() -> new NotFoundException("Expense " + expenseId));

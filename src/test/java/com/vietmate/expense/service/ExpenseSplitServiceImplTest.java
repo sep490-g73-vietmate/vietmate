@@ -270,14 +270,28 @@ class ExpenseSplitServiceImplTest {
     }
 
     @Test
-    @DisplayName("UC165, DR-24: a COMPLETED trip cannot close a round (MSG102)")
+    @DisplayName("UC165, DR-24: a COMPLETED trip cannot close a round once the 7 days after its end are over (MSG102)")
     void completedTripCannotClose() {
-        expense(1L, 100_000, OWNER, Map.of(OWNER, 100_000L), LocalDate.of(2026, 12, 1), null);
-        tripRepository.findById(TRIP).orElseThrow().setStatus(TripStatus.COMPLETED);
+        expense(1L, 100_000, OWNER, Map.of(OWNER, 100_000L), LocalDate.of(2026, 11, 28), null);
+        Trip trip = tripRepository.findById(TRIP).orElseThrow();
+        trip.setStatus(TripStatus.COMPLETED);
+        trip.setEndDate(LocalDate.of(2026, 11, 30));   // final round ended 07/12, today is 08/12
 
         assertThatThrownBy(() -> service.close(TRIP, OWNER, null))
                 .isInstanceOf(ExpenseRuleException.class).hasMessage(ExpenseMessages.MSG102_COMPLETED);
         verify(splitRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    @DisplayName("UC165, DR-24: within 7 days after the end of a COMPLETED trip the owner can still close the final round")
+    void completedTripClosesTheFinalRound() {
+        expense(1L, 100_000, OWNER, Map.of(OWNER, 50_000L, BINH, 50_000L), LocalDate.of(2026, 12, 4), null);
+        Trip trip = tripRepository.findById(TRIP).orElseThrow();
+        trip.setStatus(TripStatus.COMPLETED);
+        trip.setEndDate(LocalDate.of(2026, 12, 1));    // last day of the final round 08/12 = today
+
+        assertThat(service.close(TRIP, OWNER, null)).isEqualTo(1);
+        verify(expenseRepository).assignToSplit(anyLong(), eq(TRIP), eq(List.of(1L)));
     }
 
     @Test
