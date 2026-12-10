@@ -13,15 +13,8 @@
   .ex-now--calm { border-left-color: #10b981; }
   .ex-now h2 { margin: 0 0 6px; font-size: 18px; }
   .ex-now__msg { margin: 0; color: #334155; font-size: 15px; line-height: 1.55; }
-  .ex-now__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .ex-now .ex-todo__row { border-top: 1px solid #f1f5f9; }
   .ex-now .ex-todo__row:first-of-type { border-top: 0; }
-  .ex-how { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; padding: 0; }
-  .ex-how li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #f6f7fb; border: 1px solid transparent; }
-  .ex-how li.is-now { background: #eef6ff; border-color: #93c5fd; }
-  .ex-how li.is-done { background: #ecfdf5; }
-  .ex-how b { display: block; font-size: 14px; }
-  .ex-how small { color: #64748b; font-size: 12.5px; }
   .ex-who { display: inline-block; margin-bottom: 3px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fef3c7; color: #92400e; }
   .ex-who--all { background: #e0f2fe; color: #075985; }
   .ex-mine { font-size: 13px; font-weight: 600; color: #0f766e; }
@@ -30,7 +23,6 @@
   .ex-fold > summary { cursor: pointer; color: #2563eb; font-size: 14px; list-style: none; }
   .ex-fold > summary::-webkit-details-marker { display: none; }
   .ex-me-row { font-weight: 700; color: #0f172a; }
-  @media (max-width: 760px) { .ex-how { grid-template-columns: 1fr; gap: 6px; } .ex-how li { padding: 8px 12px; } .ex-how small { display: none; } .ex-how li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .ex-how b { order: -1; flex: 1 1 100%; } }
 </style>
 
 <main class="vm-main" style="padding: 24px 0 48px;"
@@ -55,7 +47,7 @@
       <div>
         <p class="ex-hero__kicker">💸 Chi tiêu chung của chuyến</p>
         <h1>Chi tiêu nhóm</h1>
-        <span class="ex-role" th:text="${book.canManage} ? '👑 Bạn là chủ chuyến: bạn ghi khoản chi và chốt sổ' : '👤 Bạn là thành viên: bạn kiểm tra khoản chi và trả phần của mình'">👤 Bạn là thành viên</span>
+        <span class="ex-role" th:text="${book.canManage} ? '👑 Bạn là chủ chuyến' : '👤 Bạn là thành viên'">👤 Bạn là thành viên</span>
       </div>
       <div class="ex-hero__right">
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
@@ -73,22 +65,20 @@
 
       <th:block th:unless="${hasTodo and book.openCount == 0}">
         <p class="ex-now__msg" th:if="${book.canManage and book.expenseCount == 0}">
-          Mỗi khi có người trả tiền cho cả nhóm (ăn uống, xe, phòng, vé…), bấm <b>Thêm khoản chi</b> bên dưới và ghi ai đã trả, chia cho những ai.</p>
+          Chưa có khoản chi nào. Bấm <b>Thêm khoản chi</b> khi có người trả tiền cho cả nhóm.</p>
         <p class="ex-now__msg" th:if="${book.canManage and book.expenseCount > 0 and book.openCount > 0}">
-          Có <b th:text="${book.openCount} + ' khoản'">2 khoản</b> (<span th:text="${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ'">0 đ</span>) chưa chia.
-          Có khoản mới thì bấm <b>Thêm khoản chi</b>. Khi muốn tính tiền, bấm nút <b>Chia tiền</b> bên dưới để cả nhóm xem bản nháp, rồi bấm <b>Chốt sổ</b>.</p>
+          <b th:text="${book.openCount} + ' khoản'">2 khoản</b> (<span th:text="${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ'">0 đ</span>) chưa chia.
+          Bấm <b>Chia tiền</b> khi muốn tính tiền.</p>
         <p class="ex-now__msg" th:if="${!book.canManage and book.openCount > 0}">
-          Chủ chuyến đã ghi <b th:text="${book.openCount} + ' khoản'">2 khoản</b> chưa chốt. Xem các khoản có <b>phần của bạn</b> ở danh sách bên dưới;
-          khoản nào sai thì bấm <b>Báo sai</b>. Bạn chỉ chuyển tiền sau khi chủ chuyến chốt sổ.</p>
-        <p class="ex-now__msg" th:if="${!book.canManage and book.expenseCount == 0}">
-          Chưa có khoản chi nào. Chủ chuyến sẽ ghi các khoản chung; bạn không cần làm gì lúc này.</p>
-        <p class="ex-now__msg" th:if="${!hasTodo and book.expenseCount > 0 and book.openCount == 0}">
-          Bạn không có việc gì cần làm. Các khoản đã được chốt sổ<span th:unless="${book.settled}">; vài người khác còn đang chuyển tiền cho nhau</span>.</p>      </th:block>
+          Xem <b>phần của bạn</b> ở các khoản bên dưới. Khoản nào sai thì bấm <b>Báo sai</b>.</p>
+        <p class="ex-now__msg" th:if="${!book.canManage and book.expenseCount == 0}">Chưa có khoản chi nào.</p>
+        <p class="ex-now__msg" th:if="${!hasTodo and book.expenseCount > 0 and book.openCount == 0}">✅ Bạn không có việc gì cần làm.</p>
+      </th:block>
 
       <div class="ex-todo__row" th:each="p : ${toConfirm}">
         <span class="ex-dot ex-dot--warn"></span>
         <div class="ex-todo__text"><b th:text="${p.payerName}">An</b> báo đã chuyển cho bạn
-          <b th:text="${#numbers.formatInteger(p.amount, 1, 'POINT')} + ' đ'">100.000 đ</b>. Kiểm tra tài khoản rồi bấm:</div>
+          <b th:text="${#numbers.formatInteger(p.amount, 1, 'POINT')} + ' đ'">100.000 đ</b></div>
         <div class="ex-tools">
           <!--/* UC100: only the creditor answers; "Chưa nhận được" asks MSG09 first */-->
           <form th:action="@{/trips/{t}/group/expenses/payments/{id}/confirm(t=${book.tripId},id=${p.id})}" method="post">
@@ -102,8 +92,7 @@
       </div>
       <div class="ex-todo__row" th:each="s : ${myPays}">
         <span class="ex-dot ex-dot--bad"></span>
-        <div class="ex-todo__text">Chuyển <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b> cho <b th:text="${s.toName}">Bình</b>
-          (chuyển khoản hoặc tiền mặt), xong bấm:</div>
+        <div class="ex-todo__text">Chuyển <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b> cho <b th:text="${s.toName}">Bình</b></div>
         <!--/* UC099: only the debtor; MSG09 with the creditor's name and the amount */-->
         <form th:action="@{/trips/{t}/group/expenses/payments(t=${book.tripId})}" method="post"
               th:data-confirm="'Bạn có chắc chắn đã chuyển ' + ${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ cho ' + ${s.toName} + '?'"
@@ -118,7 +107,7 @@
         <div class="ex-todo__text"><b th:text="${s.fromName}">An</b> sẽ chuyển cho bạn
           <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">100.000 đ</b></div>
         <!--/* UC100: the creditor confirms after the debtor reports the transfer (UC099) */-->
-        <span class="ex-parts">Bạn chưa cần làm gì – chờ người này báo đã chuyển</span>
+        <span class="ex-parts">Chờ người này chuyển</span>
       </div>
       <div class="ex-todo__row" th:each="p : ${waiting}">
         <span class="ex-dot"></span>
@@ -144,25 +133,10 @@
       </details>
     </section>
 
-    <!--/* 3. How a round works, with who does each step (BF-04: record → split draft → the Trip Owner closes, UC165, BR-42) */-->
-    <ol class="ex-how">
-      <li th:classappend="${book.openCount > 0} ? 'is-done' : 'is-now'">
-        <div><span class="ex-who">👑 Chủ chuyến</span><b>1. Ghi khoản chi</b><small>Ai đã trả, bao nhiêu, chia cho những ai</small></div>
-      </li>
-      <li th:classappend="${book.openCount > 0} ? 'is-now' : ''">
-        <div><span class="ex-who ex-who--all">👥 Cả nhóm</span><b>2. Xem bản nháp chia tiền</b><small>Thấy khoản sai thì bấm "Báo sai" ở khoản đó</small></div>
-      </li>
-      <li th:classappend="${book.roundCount > 0 and book.openCount == 0 and !book.settled} ? 'is-now' : ''">
-        <div><span class="ex-who">👑 Chốt sổ</span> <span class="ex-who ex-who--all">👥 Trả tiền</span><b>3. Chốt sổ và trả tiền</b>
-          <small>Người nợ chuyển tiền rồi bấm "Đã chuyển", người nhận bấm "Đã nhận"</small></div>
-      </li>
-    </ol>
-
     <!--/* The split draft and the close form (UC165: only the Trip Owner closes the round, BR-42) */-->
     <details id="draft" class="ex-draft" th:if="${book.openCount > 0}" th:open="${param.draft != null}" style="margin: 0 0 16px;">
       <summary th:text="${book.canManage} ? '💰 Chia tiền đợt ' + ${nextRound} + ' – xem bản nháp và chốt sổ' : '💰 Bản nháp chia tiền đợt ' + ${nextRound}">💰 Chia tiền</summary>
       <div class="ex-draft__body">
-        <p class="ex-draft__note">Bản nháp, tính trên các khoản chưa chốt và nợ còn lại của các đợt trước. Số tiền còn thay đổi nếu có khoản mới hoặc khoản được sửa.</p>
         <div class="ex-draft__col">
           <h3>Ai cần chuyển cho ai</h3>
           <p class="ex-sub" th:if="${#lists.isEmpty(book.suggestions)}" style="margin: 0;">Không ai cần chuyển tiền.</p>
@@ -191,7 +165,7 @@
         <div class="ex-close" th:if="${book.canManage}">
           <div>
             <h3 th:text="'Chốt sổ đợt ' + ${nextRound}">Chốt sổ đợt 1</h3>
-            <p th:text="'Bấm khi cả nhóm đã đồng ý. ' + ${book.openCount} + ' khoản (' + ${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ) sẽ bị khóa; sau đó mọi người chuyển tiền theo bảng bên trái.'">2 khoản sẽ bị khóa</p>
+            <p th:text="${book.openCount} + ' khoản (' + ${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ) sẽ được khóa lại.'">2 khoản sẽ bị khóa</p>
           </div>
           <form th:action="@{/trips/{t}/group/expenses/close(t=${book.tripId})}" method="post"
                 th:data-confirm="${closeConfirm}" onsubmit="return confirm(this.dataset.confirm);">
@@ -199,7 +173,7 @@
             <button class="vm-btn vm-btn--primary" type="submit" th:text="'✔ Chốt sổ đợt ' + ${nextRound}">Chốt sổ</button>
           </form>
         </div>
-        <p class="ex-sub" th:unless="${book.canManage}" style="grid-column: 1 / -1; margin: 0;">Chủ chuyến sẽ chốt sổ khi cả nhóm đồng ý. Sau khi chốt, phần "Việc của bạn bây giờ" sẽ cho biết bạn cần chuyển cho ai.</p>
+        <p class="ex-sub" th:unless="${book.canManage}" style="grid-column: 1 / -1; margin: 0;">Chủ chuyến sẽ chốt sổ khi cả nhóm đồng ý.</p>
       </div>
     </details>
 
