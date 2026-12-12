@@ -1373,6 +1373,9 @@ public class PlaceCandidateService {
         if (cp == null || !StringUtils.hasText(cp.placeId()) || !StringUtils.hasText(cp.name())) {
             return true;
         }
+        if (!com.vietmate.place.client.PlaceSearchClient.isLatin(cp.name())) {
+            return true;   // a name in Korean / Chinese / Japanese … letters (e.g. a row cached earlier) is never offered
+        }
         if (excludedIds.contains(cp.placeId())
                 || excludedIds.contains(CLOSED_NAME_PREFIX + normName(cp.name()))) {
             return true;

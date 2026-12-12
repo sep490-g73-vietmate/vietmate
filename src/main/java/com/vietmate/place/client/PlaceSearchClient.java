@@ -232,9 +232,13 @@ public class PlaceSearchClient {
             if (p == null || p.name() == null || p.name().isBlank()) {
                 continue;   // unnamed shops are no use as a suggestion
             }
+            String shown = displayName(p.name(), p.datasource() == null ? null : p.datasource().raw());
+            if (shown == null) {
+                continue;   // only a Korean / Chinese / Japanese ... name, no Vietnamese or Latin one
+            }
             out.add(new PlaceSummary(
                     p.placeId(),
-                    p.name().trim(),
+                    shown,
                     firstNonBlank(p.formatted(), p.addressLine2(), ""),
                     extractLocation(p, f.geometry()),
                     p.rating(),
@@ -306,7 +310,16 @@ public class PlaceSearchClient {
         }
         List<PlaceSummary> summaries = new ArrayList<>();
         for (GeocodeItem item : response.results()) {
-            summaries.add(toSummary(item, form.type()));
+            if (item.name() != null && !item.name().isBlank() && readableName(item.name()) == null) {
+                continue;   // a name only in a foreign script cannot be read by the users
+            }
+            PlaceSummary s = toSummary(item, form.type());
+            if (s.name() != null && !isLatin(s.name())) {
+                String clean = readableName(s.name());
+                s = new PlaceSummary(s.placeId(), clean, s.address(), s.location(), s.rating(), s.ratingCount(),
+                        s.type(), s.openNow(), s.businessStatus());
+            }
+            summaries.add(s);
         }
         return summaries;
     }
@@ -348,7 +361,8 @@ public class PlaceSearchClient {
             return fallbackFromCache(placeId);
         }
         String id = p.placeId() != null ? p.placeId() : placeId;
-        String name = firstNonBlank(p.name(), p.addressLine1(), "Địa điểm");
+        String name = firstNonBlank(displayName(p.name(), p.datasource() == null ? null : p.datasource().raw()),
+                readableName(p.addressLine1()), "Địa điểm");
         String address = firstNonBlank(p.formatted(), p.addressLine2(), "");
         LatLng loc = extractLocation(p, feature.geometry());
         String type = mapCategoryLabel(p.categories() != null && !p.categories().isEmpty() ? p.categories().get(0) : p.category(), null);
@@ -561,6 +575,67 @@ public class PlaceSearchClient {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Datasource(Map<String, Object> raw) { }
+
+    private static final java.util.regex.Pattern FOREIGN_SCRIPT = java.util.regex.Pattern.compile(
+            "[\\p{IsHangul}\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsCyrillic}\\p{IsThai}\\p{IsArabic}]");
+    private static final List<String> FALLBACK_NAME_TAGS = List.of("name:en", "int_name", "alt_name", "official_name");
+
+    /** True when the text has no Korean, Chinese, Japanese, Cyrillic, Thai or Arabic letters. */
+    public static boolean isLatin(String text) {
+        return text != null && !FOREIGN_SCRIPT.matcher(text).find();
+    }
+
+    /**
+     * The Latin part of a mixed name: "XÓM MỚI GARDEN ĐÀ NẴNG (씀모이가든 다낭)" gives "XÓM MỚI GARDEN ĐÀ NẴNG".
+     * Brackets and words holding foreign letters are dropped; null when fewer than 3 Latin letters remain.
+     */
+    public static String readableName(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        if (isLatin(name)) {
+            return name.trim();
+        }
+        java.util.regex.Matcher br = java.util.regex.Pattern.compile("[(\\[（【][^)\\]）】]*[)\\]）】]").matcher(name);
+        StringBuilder sb = new StringBuilder();
+        while (br.find()) {
+            br.appendReplacement(sb, isLatin(br.group()) ? java.util.regex.Matcher.quoteReplacement(br.group()) : " ");
+        }
+        br.appendTail(sb);
+        String kept = Arrays.stream(sb.toString().split("\\s+"))
+                .filter(w -> !w.isBlank() && isLatin(w))
+                .collect(Collectors.joining(" "))
+                .replaceAll("^[\\s\\-–—|,.:/]+|[\\s\\-–—|,.:/]+$", "");
+        return kept.codePoints().filter(Character::isLetter).count() >= 3 ? kept : null;
+    }
+
+    /**
+     * Name shown to Vietnamese users: the OpenStreetMap "name:vi" tag when there is one, else the main name
+     * when it is written in Latin letters, else the English / international name. Null when the place has
+     * only a name in a foreign script (for example a Korean restaurant tagged only in Hangul); no name is
+     * ever made up or translated.
+     */
+    static String displayName(String name, Map<String, Object> raw) {
+        String vi = tag(raw, "name:vi");
+        if (vi != null && isLatin(vi)) {
+            return vi;
+        }
+        if (name != null && !name.isBlank() && isLatin(name)) {
+            return name.trim();
+        }
+        for (String key : FALLBACK_NAME_TAGS) {
+            String v = tag(raw, key);
+            if (v != null && isLatin(v)) {
+                return v;
+            }
+        }
+        return readableName(name);
+    }
+
+    private static String tag(Map<String, Object> raw, String key) {
+        Object v = raw == null ? null : raw.get(key);
+        return v == null || v.toString().isBlank() ? null : v.toString().trim();
+    }
 
     private static final List<String> OSM_GONE_PREFIXES =
             List.of("disused:", "abandoned:", "was:", "demolished:", "razed:", "removed:", "destroyed:");
