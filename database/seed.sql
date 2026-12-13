@@ -503,8 +503,8 @@ INSERT INTO ad_campaigns (id, partner_id, name, placement, target_province, star
 INSERT INTO ad_banners (id, campaign_id, title, image_path, target_url, status, reviewed_by, reviewed_at, last_shown_at) VALUES
   (1, 1, 'Homestay Phố Núi – giảm 15% cho nhóm', 'banners/seed-phonui-left.jpg',  'https://phonui.example.com',       'APPROVED', 1, @today - INTERVAL 10 DAY, NOW() - INTERVAL 2 HOUR),
   (2, 1, 'Tour săn mây Đà Lạt lúc bình minh',    'banners/seed-phonui-right.jpg', 'https://phonui.example.com/tour',  'APPROVED', 1, @today - INTERVAL 10 DAY, NOW() - INTERVAL 1 HOUR),
-  (3, 1, 'Cà phê view đồi thông',                'banners/seed-phonui-left.jpg',  'https://phonui.example.com/cafe',  'PENDING',  NULL, NULL, NULL),
-  (4, 2, 'Phòng 6 người cho nhóm bạn',           'banners/seed-phonui-right.jpg', 'https://phonui.example.com/group', 'APPROVED', 1, @today - INTERVAL 9 DAY, NULL),
+  (3, 1, 'Cà phê view đồi thông',                'banners/seed-phonui-cafe.jpg',  'https://phonui.example.com/cafe',  'PENDING',  NULL, NULL, NULL),
+  (4, 2, 'Phòng 6 người cho nhóm bạn',           'banners/seed-phonui-group.jpg', 'https://phonui.example.com/group', 'APPROVED', 1, @today - INTERVAL 9 DAY, NULL),
   (5, 3, 'Thuê xe máy Hà Giang 150.000 đ / ngày', 'banners/seed-hagiang-1.jpg', 'https://hagiangloop.example.com',  'APPROVED', 1, @today - INTERVAL 3 DAY, NOW() - INTERVAL 30 MINUTE),
   (6, 4, 'Tour Hà Giang 3 ngày 2 đêm',           'banners/seed-hagiang-2.jpg', 'https://hagiangloop.example.com/tour', 'PENDING', NULL, NULL, NULL),
   (7,  5,  'Hải sản tươi sống – giảm 10% nhóm từ 6 người', 'banners/seed-biendong-1.jpg', 'https://biendong.example.com',           'APPROVED', 1, @today - INTERVAL 7 DAY, NOW() - INTERVAL 3 HOUR),
