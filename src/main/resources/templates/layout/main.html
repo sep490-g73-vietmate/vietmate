@@ -61,7 +61,7 @@
       </a>
       <nav class="vm-nav">
         <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
-        <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Tổng quan</a>
+        <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' or ${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
       </nav>
     </div>
@@ -93,10 +93,6 @@
               <p class="vm-dropdown__user-email" th:text="${#authentication.name}">user@vietmate.vn</p>
             </div>
             <div class="vm-dropdown__divider"></div>
-            <a class="vm-dropdown__item" th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'is-active'">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
-              <span>Lịch trình của tôi</span>
-            </a>
             <a class="vm-dropdown__item" th:href="@{/ai/coins}">
               <span style="width: 18px; text-align: center; font-size: 15px;">🪙</span>
               <span>Ví Xu AI &amp; Nhiệm vụ</span>
@@ -135,10 +131,9 @@
   <div class="vm-mobile-menu" id="vmMobileMenuAuth" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
     <nav class="vm-mobile-nav">
       <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
-      <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' ? 'active'">Tổng quan</a>
+      <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' or ${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
       <div class="vm-dropdown__divider"></div>
-      <a th:href="@{/itineraries}" th:classappend="${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/ai/coins}">🪙 Ví Xu AI &amp; Nhiệm vụ</a>
       <a th:href="@{/account/profile}">Hồ sơ</a>
       <a th:href="@{/settings(tab='privacy')}">Cài đặt</a>

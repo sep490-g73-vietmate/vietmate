@@ -31,16 +31,16 @@ public class AdSlots {
         this.users = users;
     }
 
-    /** Columns of the home page: nationwide HOME campaigns. */
+    /** Home slots (two shown at a time, taking turns): nationwide HOME campaigns. */
     public List<AdViews.ShownBanner> home(int count) {
         return pick(AdEnums.Placement.HOME, null, AdEnums.AdPage.HOME, count);
     }
 
-    /** Trip and itinerary pages (one column on each side): PROVINCE campaigns of the destination's province / city and the nationwide ones. */
+    /** Trip and itinerary pages (two slots that take turns, up to six banners): PROVINCE campaigns of the destination's province / city and the nationwide ones. */
     public List<AdViews.ShownBanner> trip(String destination, String page) {
         try {
             String province = display.provinceOf(destination).orElse(null);
-            return pick(AdEnums.Placement.PROVINCE, province, AdEnums.AdPage.valueOf(page), 2);
+            return pick(AdEnums.Placement.PROVINCE, province, AdEnums.AdPage.valueOf(page), 6);
         } catch (RuntimeException e) {
             log.warn("No banner for {}: {}", destination, e.toString());
             return List.of();

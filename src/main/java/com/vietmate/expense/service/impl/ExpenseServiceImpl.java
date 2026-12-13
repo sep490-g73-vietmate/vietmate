@@ -10,6 +10,7 @@ import com.vietmate.expense.entity.*;
 import com.vietmate.expense.repository.ExpenseRepository;
 import com.vietmate.expense.repository.SettlementRepository;
 import com.vietmate.expense.repository.TripMemberLookup;
+import com.vietmate.expense.service.ExpenseBookLock;
 import com.vietmate.expense.service.ExpenseRuleException;
 import com.vietmate.expense.service.ExpenseService;
 
@@ -30,6 +31,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -41,6 +44,8 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ExpenseServiceImpl implements ExpenseService {
+
+    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final ExpenseRepository expenseRepository;
     private final SettlementRepository paymentRepository;
@@ -149,8 +154,10 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         long myBalance = balanceMap.getOrDefault(userId, 0L);
         boolean settled = balanceMap.values().stream().allMatch(b -> b == 0);
-        boolean canManage = permissionService.isOwner(tripId, userId) && trip.getStatus() != TripStatus.COMPLETED;
-        return new ExpenseOverview(tripId, trip.getTitle(), userId, canManage,
+        boolean owner = permissionService.isOwner(tripId, userId);
+        boolean locked = ExpenseBookLock.locked(trip, today());                            // DR-24, final round
+        LocalDate finalUntil = locked ? null : ExpenseBookLock.finalCloseUntil(trip);
+        return new ExpenseOverview(tripId, trip.getTitle(), userId, owner, owner && !locked, finalUntil, locked,
                 total, byCategory, rows, balances, suggestions, paymentRows, members, myBalance, settled,
                 expenses.size(), openTotal, openCount, rounds.size(), paging);
     }
@@ -285,11 +292,15 @@ public class ExpenseServiceImpl implements ExpenseService {
                 .map(en -> new ExpenseShare(en.getKey(), BigDecimal.valueOf(en.getValue()))).toList());
     }
 
-    /** DR-24: the expenses of a COMPLETED trip cannot be changed (settling the debts is still allowed). */
+    /** DR-24: the expenses of a COMPLETED trip cannot be changed after its final round (settling the debts is still allowed). */
     private void requireNotCompleted(Long tripId) {
-        tripRepository.findById(tripId).filter(t -> t.getStatus() == TripStatus.COMPLETED).ifPresent(t -> {
+        tripRepository.findById(tripId).filter(t -> ExpenseBookLock.locked(t, today())).ifPresent(t -> {
             throw new ExpenseRuleException(MSG102_COMPLETED);
         });
+    }
+
+    private static LocalDate today() {
+        return LocalDate.now(ZONE);
     }
 
     /** BR-43: an expense of a closed split round cannot be changed (MSG101); open expenses can. */

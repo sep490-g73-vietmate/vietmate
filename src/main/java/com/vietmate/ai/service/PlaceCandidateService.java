@@ -347,6 +347,9 @@ public class PlaceCandidateService {
             List<PlaceSummary> apiHits = placeSearchClient.search(
                     new PlaceSearchForm(truncateQuery(typeQuery), apiType, null, null, lat, lng));
             for (PlaceSummary ps : apiHits) {
+                if (ps == null || isClosedStatus(ps.businessStatus())) {
+                    continue;
+                }
                 CandidatePlace cp = fromPlaceSummary(ps, destination, wantsRestaurant ? "RESTAURANT" : "ATTRACTION");
                 if (cp != null && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
                         && !isExcluded(cp, excluded, seenNames)
@@ -1370,7 +1373,11 @@ public class PlaceCandidateService {
         if (cp == null || !StringUtils.hasText(cp.placeId()) || !StringUtils.hasText(cp.name())) {
             return true;
         }
-        if (excludedIds.contains(cp.placeId())) {
+        if (!com.vietmate.place.client.PlaceSearchClient.isLatin(cp.name())) {
+            return true;   // a name in Korean / Chinese / Japanese … letters (e.g. a row cached earlier) is never offered
+        }
+        if (excludedIds.contains(cp.placeId())
+                || excludedIds.contains(CLOSED_NAME_PREFIX + normName(cp.name()))) {
             return true;
         }
         return seenNames.contains(normName(cp.name()));
@@ -1615,7 +1622,7 @@ public class PlaceCandidateService {
         }
         try {
             List<Map<String, Object>> rows = jdbc.queryForList("""
-                    SELECT google_place_id
+                    SELECT google_place_id, name
                     FROM places
                     WHERE business_status IN ('CLOSED_PERMANENTLY', 'CLOSED_TEMPORARILY')
                       AND google_place_id IS NOT NULL
@@ -1626,6 +1633,10 @@ public class PlaceCandidateService {
                 if (StringUtils.hasText(gid)) {
                     ids.add(gid.trim());
                 }
+                String closedName = asString(r.get("name"));
+                if (StringUtils.hasText(closedName)) {
+                    ids.add(CLOSED_NAME_PREFIX + normName(closedName));   // same place under another id (Qdrant, OSM)
+                }
             }
             closedPlaceIdsCache = Set.copyOf(ids);
             closedPlaceIdsLoadedAtMs = now;
@@ -1633,6 +1644,37 @@ public class PlaceCandidateService {
         } catch (Exception e) {
             return Set.of();
         }
+    }
+
+    static final String CLOSED_NAME_PREFIX = "closed-name:";
+
+    /**
+     * Stores a place reported as closed (CLOSED_PERMANENTLY) so it is left out of every later suggestion,
+     * by its id and by its name. A place already in the table only gets the new status.
+     */
+    public void markPlaceClosed(String placeId, String name, String address, String province,
+                                String placeType, Double latitude, Double longitude) {
+        if (jdbc == null || !StringUtils.hasText(placeId) || !StringUtils.hasText(name)) {
+            return;
+        }
+        jdbc.update("""
+                INSERT INTO places (google_place_id, source, name, address, province, place_type,
+                                    latitude, longitude, business_status)
+                VALUES (?, 'GOOGLE', ?, ?, ?, ?, ?, ?, 'CLOSED_PERMANENTLY')
+                ON DUPLICATE KEY UPDATE business_status = 'CLOSED_PERMANENTLY'
+                """,
+                cut(placeId.trim(), 255), cut(name.trim(), 200), cut(address, 300), cut(province, 100),
+                placeType, latitude, longitude);
+        closedPlaceIdsLoadedAtMs = 0L;   // reload the closed list on the next search
+        log.info("Place {} '{}' reported closed", placeId, name);
+    }
+
+    private static String cut(String s, int max) {
+        if (s == null) {
+            return null;
+        }
+        String t = s.trim();
+        return t.length() <= max ? t : t.substring(0, max);
     }
 
     static boolean isClosedStatus(String businessStatus) {

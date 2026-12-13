@@ -11,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -18,7 +19,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * SCR-10 Traveler Dashboard. Owner: Bắc.
+ * SCR-10 Traveler Dashboard, shown as "Lịch trình của tôi" (UC012). Owner: Bắc.
+ * W14 (Bắc 09/12): the old My Itineraries page is merged in – the full list is on this page,
+ * the counters filter it; GET /itineraries forwards here (view=all).
  * Layout of the iteration 1 Figma mockup; every block shows real data
  * (upcoming trips and draft itineraries UC012, notifications UC018, favourites UC051).
  * Preparation progress and companions of the mockup are not in the SRS and are left out.
@@ -47,7 +50,7 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard")
-    public String dashboard(Authentication auth, Model model) {
+    public String dashboard(@RequestParam(required = false) String view, Authentication auth, Model model) {
         if (auth.getAuthorities().stream().anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()))) {
             return "redirect:/admin";   // the Admin has no trips; the Admin dashboard is SCR-36
         }
@@ -62,6 +65,9 @@ public class DashboardController {
         List<ItinerarySummary> drafts = mine.stream().filter(i -> i.status() == TripStatus.DRAFT).toList();
 
         model.addAttribute("fullName", orNull(() -> profileService.getProfileView(auth.getName()).getFullName()));
+        model.addAttribute("itineraries", mine);
+        model.addAttribute("memberCount", mine.stream().filter(i -> !i.owner()).count());
+        model.addAttribute("view", view);
         model.addAttribute("hasItineraries", !mine.isEmpty());
         model.addAttribute("itineraryCount", mine.size());
         model.addAttribute("upcomingCount", upcoming.size());

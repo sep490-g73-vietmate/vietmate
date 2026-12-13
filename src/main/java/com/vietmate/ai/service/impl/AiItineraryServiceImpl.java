@@ -4168,6 +4168,29 @@ public class AiItineraryServiceImpl implements AiItineraryService {
 
     @Override
     @Transactional
+    public String reportClosedPlace(Long tripId, Long activityId, Long userId, String placeId) {
+        Trip trip = editableTrip(tripId, userId); // only the person who chooses the places reports them (BR-02)
+        ItineraryDay targetDay = dayOf(trip, activityId);
+        Activity targetAct = activityIn(targetDay, activityId);
+        String slotKind = slotKindOfCard(targetAct);
+        Offer offer = offers.get(offerKey(tripId, activityId));
+        PlaceChoiceOption reported = slotKind == null || offer == null || !StringUtils.hasText(placeId) ? null
+                : offer.options().stream().filter(o -> placeId.equals(o.placeId())).findFirst().orElse(null);
+        if (reported == null) {
+            throw new AiRuleException("Danh sách gợi ý đã cũ. Hãy mở lại \"Gợi ý gần đây\" rồi báo lại.");
+        }
+        if (candidateService != null) {
+            candidateService.markPlaceClosed(reported.placeId(), reported.name(), reported.address(),
+                    destOf(trip, targetDay), "LODGING".equals(slotKind) ? "HOTEL" : "RESTAURANT",
+                    reported.latitude(), reported.longitude());
+        }
+        List<PlaceChoiceOption> left = offer.options().stream().filter(o -> o != reported).toList();
+        offers.put(offerKey(tripId, activityId), new Offer(left, offer.at()));
+        return reported.name();
+    }
+
+    @Override
+    @Transactional
     public void choosePlaceForActivity(Long tripId, Long activityId, Long userId, PlaceChoiceOption chosen) {
         if (chosen == null || !StringUtils.hasText(chosen.name())) {
             throw new AiRuleException("Vui lòng chọn một địa điểm hợp lệ.");

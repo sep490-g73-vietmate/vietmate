@@ -76,9 +76,7 @@ public class ItineraryController {
         if (create) {
             return "redirect:/itineraries/new";   // old links of the dashboard
         }
-        Long userId = currentUserService.requireUserId(auth.getName());
-        model.addAttribute("itineraries", itineraryService.listMine(userId));
-        return "itinerary/my-itineraries";
+        return "forward:/dashboard?view=all";   // W14 (Bắc 09/12): My Itineraries is merged into the dashboard
     }
 
     /** UC027 create page (mockup "Tạo lịch trình mới"); the AI choice stays locked until UC042 is built. */
