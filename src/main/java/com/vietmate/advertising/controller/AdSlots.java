@@ -31,12 +31,12 @@ public class AdSlots {
         this.users = users;
     }
 
-    /** Home slots (two shown at a time, taking turns): nationwide HOME campaigns. */
+    /** Home slots (two boxes on each side, taking turns): nationwide HOME campaigns. */
     public List<AdViews.ShownBanner> home(int count) {
         return pick(AdEnums.Placement.HOME, null, AdEnums.AdPage.HOME, count);
     }
 
-    /** Trip and itinerary pages (two slots that take turns, up to six banners): PROVINCE campaigns of the destination's province / city and the nationwide ones. */
+    /** Trip and itinerary pages (two boxes on each side that take turns, up to six banners): PROVINCE campaigns of the destination's province / city and the nationwide ones. */
     public List<AdViews.ShownBanner> trip(String destination, String page) {
         try {
             String province = display.provinceOf(destination).orElse(null);

@@ -56,7 +56,7 @@
       </section>
       <section class="it-box" th:if="${campaignId == null}">
         <h2>3. Banner (1 – 3 mẫu)</h2>
-        <p class="pa-note">Tiêu đề tối đa 60 ký tự, ảnh JPG / PNG / WebP tối đa 2 MB (chọn ảnh bất kỳ, VietMate tự cắt về tỉ lệ 3:2, cỡ 1200×800 px và cho bạn xem trước), liên kết http / https tới trang của bạn (không trỏ vào VietMate). Các mẫu được xoay vòng để bạn so sánh mẫu nào hiệu quả hơn.</p>
+        <p class="pa-note">Tiêu đề tối đa 60 ký tự, ảnh JPG / PNG / WebP tối đa 2 MB (ảnh dọc có sẵn chữ và giá như một tờ quảng cáo; chọn ảnh bất kỳ, VietMate tự cắt về tỉ lệ 3:4, cỡ 600×800 px và cho bạn xem trước), liên kết http / https tới trang của bạn (không trỏ vào VietMate). Các mẫu được xoay vòng để bạn so sánh mẫu nào hiệu quả hơn.</p>
         <div class="it-form" th:each="i : ${#numbers.sequence(0, 2)}" style="border-top: 1px solid var(--vm-border); padding-top: 12px; margin-top: 12px;">
           <div><label th:for="${'t' + i}" th:text="'Tiêu đề mẫu ' + ${i + 1} + (${i == 0} ? '' : ' (không bắt buộc)')">Tiêu đề</label>
             <input th:id="${'t' + i}" th:name="${'bannerTitles[' + i + ']'}" th:value="${form.bannerTitles.size() > i} ? ${form.bannerTitles[i]} : ''" maxlength="60" th:required="${i == 0}"></div>
