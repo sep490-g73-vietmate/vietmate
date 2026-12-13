@@ -604,14 +604,14 @@
               }
               if (rgOvertime) rgOvertime.classList.add('is-visible');
 
-              if (sec < 65) {
+              if (sec < 180) {
                 if (rgStepMsg) rgStepMsg.textContent = 'Đang hoàn tất bước kiểm tra lộ trình và lựa chọn thay thế...';
                 if (extra <= 20) {
                   if (rgOvertimeTitle) rgOvertimeTitle.textContent = '⏳ Đã vượt ước tính ' + extra + ' giây — AI vẫn đang xử lý';
                   if (rgOvertimeDesc) rgOvertimeDesc.textContent = 'Mô hình đang rà soát khoảng cách di chuyển thực tế và điểm lưu trú cuối ngày. Bạn có thể đợi thêm hoặc hủy bên dưới.';
                 } else {
                   if (rgOvertimeTitle) rgOvertimeTitle.textContent = '⚠️ Máy chủ AI đang xử lý lâu hơn bình thường (' + sec + ' giây)';
-                  if (rgOvertimeDesc) rgOvertimeDesc.textContent = 'Hệ thống vẫn đang chờ kết quả (quá 65 giây sẽ tự chuyển sang bộ lập lịch dự phòng 0 Xu).';
+                  if (rgOvertimeDesc) rgOvertimeDesc.textContent = 'Hệ thống vẫn đang chờ kết quả (quá 180 giây sẽ tự chuyển sang bộ lập lịch dự phòng 0 Xu).';
                 }
                 if (rgCancelWrap && extra >= 8) rgCancelWrap.style.display = 'block';
               } else {
