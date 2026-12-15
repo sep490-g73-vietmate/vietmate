@@ -2589,3 +2589,19 @@ button.pg-stat.on { border-color: #1d4ed8; box-shadow: 0 16px 32px -18px rgba(29
   .vm-header__actions, .vm-header__right { gap: 8px; }
   .vm-header__actions > a[href$="/ai/coins"] { padding: 4px 9px !important; }
 }
+
+/* Lucian UX/UI micro-interactions: hover lift for trip cards & smooth alert entrance */
+.tc, .db2-next, .db2-draft {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.tc:hover, .db2-next:hover, .db2-draft:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.10);
+}
+.vm-alert {
+  animation: vmAlertSlide 0.28s ease-out;
+}
+@keyframes vmAlertSlide {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
