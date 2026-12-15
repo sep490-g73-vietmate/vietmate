@@ -78,12 +78,18 @@
 
     <section th:replace="~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}"></section>
 
-    <!-- Single Unified AI Re-plan Bar (replaces duplicate AI regenerate buttons across header/feasibility/daybars) -->
-    <section th:if="${it.canEdit}"
-             style="background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px;">
+    <!-- Compact Collapsible AI Re-plan Strip (keeps itinerary schedule immediately visible above the fold) -->
+    <details th:if="${it.canEdit}"
+             style="background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 10px 16px; margin-bottom: 14px;">
+      <summary style="list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; color: #1d4ed8;">
+        <span style="display: inline-flex; align-items: center; gap: 8px;">
+          <img th:src="@{/images/ai-mascot.png}" alt="VietMate AI" style="width:22px;height:22px;object-fit:contain;">
+          <span>Tạo lại hoặc tối ưu lịch trình bằng AI</span>
+        </span>
+        <span style="font-size: 12px; font-weight: 600; color: #2563eb; background: #fff; padding: 4px 10px; border-radius: 999px; border: 1px solid #bfdbfe;">Mở nhanh ▾</span>
+      </summary>
       <form th:action="@{/trips/{id}/regenerate(id=${it.id})}" method="post"
-            style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0;">
-        <span style="font-size: 13px; font-weight: 700; color: #1d4ed8; white-space: nowrap;">🤖 Tạo lại bằng AI:</span>
+            style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed #bfdbfe;">
         <select name="scope" id="itQuickRegenScope" style="height: 36px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 8px; background: #fff; font: inherit; font-size: 13px;">
           <option value="ALL_TRIP">Tạo lại toàn bộ các ngày</option>
           <option value="ALL_DAY">Cả ngày đang chọn</option>
@@ -100,7 +106,7 @@
            th:data-base="@{/trips/{id}/regenerate(id=${it.id})}"
            style="font-size: 12.5px; font-weight: 600; color: #2563eb; text-decoration: none; white-space: nowrap;">Tùy chọn chi tiết →</a>
       </form>
-    </section>
+    </details>
 
     <div class="it-schedule">
       <nav class="it-tabs" id="day-tabs" th:data-trip="${it.id}" aria-label="Các ngày của lịch trình">

@@ -43,12 +43,20 @@ TYPE_VI_TO_CODE = {
 
 SHEET_TO_PROVINCE = {
     "Đà Lạt": "Lâm Đồng",
+    "Nha Trang": "Khánh Hòa",
+    "Quy Nhơn": "Gia Lai",
     "Đà Nẵng – Hội An": "Đà Nẵng",
-    "Hà Giang": "Hà Giang",
-    "Phú Quốc": "Kiên Giang",
+    "Hạ Long": "Quảng Ninh",
+    "Hải Phòng – Cát Bà": "Hải Phòng",
     "Hà Nội": "Hà Nội",
     "Ninh Bình": "Ninh Bình",
+    "TP Hồ Chí Minh": "Hồ Chí Minh",
+    "Hà Giang": "Hà Giang",
+    "Sa Pa": "Lào Cai",
+    "Vũng Tàu": "Hồ Chí Minh",
+    "Phú Quốc": "An Giang",
     "Huế": "Huế",
+    "Cần Thơ": "Cần Thơ",
 }
 
 

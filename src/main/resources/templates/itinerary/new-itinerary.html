@@ -1112,7 +1112,7 @@
           <span class="nw-pill" id="pillAi" th:classappend="${aiMode == true} ? 'nw-pill--on' : ''"
             th:text="${aiMode == true} ? 'Đang chọn' : 'Nhanh &amp; Tự động'">Nhanh &amp; Tự động</span>
           <span hidden>Sắp ra mắt</span>
-          <div class="nw-ico">🤖</div>
+          <div class="nw-ico"><img th:src="@{/images/ai-mascot.png}" alt="VietMate AI" style="width:42px;height:42px;object-fit:contain;"></div>
           <h3>Tạo bằng AI</h3>
           <p>Chỉ cần chọn nơi đến và ngày đi — AI tự đặt tên chuyến, xếp lịch Sáng/Chiều/Tối và kiểm tra khả thi.</p>
         </div>
@@ -1365,7 +1365,7 @@
         <div class="nw-aibox" id="nwAiExtra" th:hidden="${aiMode != true}">
           <div
             style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <div class="nw-aibox__badge" style="margin-bottom: 0;">🤖 VietMate AI</div>
+            <div class="nw-aibox__badge" style="margin-bottom: 0; display: inline-flex; align-items: center; gap: 6px;"><img th:src="@{/images/ai-mascot.png}" alt="VietMate AI" style="width:20px;height:20px;object-fit:contain;"> VietMate AI</div>
             <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;">
               <span
                 style="padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 700;"
@@ -1418,7 +1418,7 @@
     <div class="nw-ai-modal nw-ai-modal--live">
       <div class="nw-ai-spinner-wrap" id="aiSpinnerWrap" style="width:54px;height:54px;margin-bottom:10px;">
         <div class="nw-ai-spinner" id="aiSpinnerRing"></div>
-        <span class="nw-ai-spinner-ico" id="aiSpinnerIco" style="font-size:24px;">🤖</span>
+        <span class="nw-ai-spinner-ico" id="aiSpinnerIco" style="display:inline-flex;align-items:center;justify-content:center;"><img th:src="@{/images/ai-mascot.png}" alt="VietMate AI" style="width:32px;height:32px;object-fit:contain;"></span>
       </div>
       <h3 id="aiLoadingTitle">VietMate AI đang thiết kế lịch trình</h3>
       <div class="nw-ai-modal__meta" id="aiLoadingMeta">Đang xử lý yêu cầu...</div>

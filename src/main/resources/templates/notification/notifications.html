@@ -77,8 +77,10 @@
       th:text="${notificationPage.numberOfElements + ' thông báo trên trang'}">5 thông báo trên trang</span>
 </div>
 <article th:each="notification : ${notificationPage.content}"
-         class="notification-item relative p-space-md rounded-xl hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] group flex gap-space-md"
-         th:classappend="${notification.read} ? ' read bg-surface-container-lowest' : ' unread bg-primary-fixed/20'">
+         class="notification-item relative p-space-md rounded-xl hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] group flex gap-space-md cursor-pointer"
+         th:classappend="${notification.read} ? ' read bg-surface-container-lowest' : ' unread bg-primary-fixed/20'"
+         th:attr="data-open-url=@{/notifications/{id}/open(id=${notification.id},next=${notification.link != null and notification.link.startsWith('/') and !notification.link.startsWith('//') and !notification.link.contains('\\') ? notification.link : '/notifications'})}"
+         onclick="if (!event.target.closest('button, form, a')) { window.location.href = this.getAttribute('data-open-url'); }">
 <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary-container shrink-0 flex items-center justify-center shadow-sm">
 <span class="material-symbols-outlined text-[20px]" th:switch="${notification.type.name()}">
 <span th:case="'INVITATION'">confirmation_number</span>
@@ -113,7 +115,7 @@
 </span>
 <div class="flex items-center gap-space-sm">
 <a th:if="${notification.link != null and notification.link.startsWith('/') and !notification.link.startsWith('//') and !notification.link.contains('\\')}"
-   th:href="${notification.link}"
+   th:href="@{/notifications/{id}/open(id=${notification.id},next=${notification.link})}"
    class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline flex items-center gap-0.5">
 Xem chi tiết <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
 </a>
