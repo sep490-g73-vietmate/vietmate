@@ -68,14 +68,14 @@
         <b th:text="${#temporals.format(book.finalCloseUntil, 'dd/MM')}">17/12</b> để chủ chuyến chốt sổ lần cuối; sau ngày này sổ sẽ khóa.</p>
 
       <th:block th:unless="${hasTodo and book.openCount == 0}">
-        <p class="ex-now__msg" th:if="${book.canManage and book.expenseCount == 0}">
-          Chưa có khoản chi nào. Bấm <b>Thêm khoản chi</b> khi có người trả tiền cho cả nhóm.</p>
+        <p class="ex-now__msg" th:if="${book.canAdd and book.expenseCount == 0}">
+          Chưa có khoản chi nào. Ai trả tiền cho nhóm thì bấm <b>Thêm khoản chi</b> để ghi lại.</p>
         <p class="ex-now__msg" th:if="${book.canManage and book.expenseCount > 0 and book.openCount > 0}">
           <b th:text="${book.openCount} + ' khoản'">2 khoản</b> (<span th:text="${#numbers.formatInteger(book.openTotal, 1, 'POINT')} + ' đ'">0 đ</span>) chưa chia.
           Bấm <b>Chia tiền</b> khi muốn tính tiền.</p>
         <p class="ex-now__msg" th:if="${!book.canManage and !book.bookLocked and book.openCount > 0}">
-          Xem <b>phần của bạn</b> ở các khoản bên dưới. Khoản nào sai thì bấm <b>Báo sai</b>.</p>
-        <p class="ex-now__msg" th:if="${!book.canManage and book.expenseCount == 0}">Chưa có khoản chi nào.</p>
+          Bạn trả tiền cho nhóm thì bấm <b>Thêm khoản chi</b>. Khoản người khác ghi sai thì bấm <b>Báo sai</b>.</p>
+        <p class="ex-now__msg" th:if="${!book.canAdd and book.expenseCount == 0}">Chưa có khoản chi nào.</p>
         <p class="ex-now__msg" th:if="${book.bookLocked and book.openCount > 0}">
           Chuyến đã kết thúc và sổ chi tiêu đã khóa: <b th:text="${book.openCount} + ' khoản'">2 khoản</b> chưa chốt không chia được nữa.</p>
         <p class="ex-now__msg" th:if="${!hasTodo and book.expenseCount > 0 and book.openCount == 0}">✅ Bạn không có việc gì cần làm.</p>
@@ -196,8 +196,8 @@
       </div>
     </details>
 
-    <!--/* 4. The expenses: the add form for the owner, then the list with the viewer's share on each line */-->
-    <details id="add" class="ex-box ex-add" th:if="${book.canManage}" th:open="${openForm != null}">
+    <!--/* 4. The expenses: the add form (every member, UC114), then the list with the viewer's share on each line */-->
+    <details id="add" class="ex-box ex-add" th:if="${book.canAdd}" th:open="${openForm != null}">
       <summary class="vm-add">Thêm khoản chi</summary>
       <div style="margin-top: 16px;">
         <th:block th:replace="~{expense/fragments/style :: form(@{/trips/{id}/group/expenses(id=${book.tripId})}, 'Thêm khoản chi')}"></th:block>
@@ -240,7 +240,7 @@
         </form>
       </details>
       <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses) and book.expenseCount == 0}"
-         th:text="${book.canManage} ? 'Chưa có khoản chi nào. Bấm “Thêm khoản chi” để ghi khoản đầu tiên.' : 'Chưa có khoản chi nào.'">Chưa có khoản chi nào.</p>
+         th:text="${book.canAdd} ? 'Chưa có khoản chi nào. Bấm “Thêm khoản chi” để ghi khoản đầu tiên.' : 'Chưa có khoản chi nào.'">Chưa có khoản chi nào.</p>
       <p class="ex-empty" th:if="${#lists.isEmpty(book.expenses) and book.expenseCount > 0}">Không có khoản chi nào khớp bộ lọc.</p>
 
       <th:block th:each="e, st : ${book.expenses}">
@@ -253,6 +253,8 @@
             <b th:text="${e.description}">Ăn tối</b>
             <span class="ex-item__meta">
               <span th:text="(${e.payerId == book.viewerId} ? 'Bạn' : ${e.payerName}) + ' đã trả · chia ' + ${#lists.size(e.parts)} + ' người'">An đã trả · chia 3 người</span>
+              <span th:if="${e.createdById != null and e.createdById != e.payerId}"
+                    th:text="'· ' + (${e.createdById == book.viewerId} ? 'bạn' : ${e.createdByName}) + ' ghi'">· Bình ghi</span>
               <span class="ex-tag ex-tag--muted" th:if="${e.locked}" title="Thuộc đợt đã chốt sổ, không sửa hoặc xóa được">🔒 Đã chốt</span>
             </span>
             <span class="ex-mine" th:unless="${#lists.isEmpty(mine)}" th:text="'Phần của bạn: ' + ${#numbers.formatInteger(mine[0].amount, 1, 'POINT')} + ' đ'">Phần của bạn: 100.000 đ</span>
@@ -267,14 +269,14 @@
           <div class="ex-item__right">
             <b th:text="${#numbers.formatInteger(e.amount, 1, 'POINT')} + ' đ'">300.000 đ</b>
             <!--/* UC166: a member reports an open expense as wrong to the Trip Owner (BR-43, MSG129) */-->
-            <details class="ex-report" th:if="${!book.canManage and !book.bookLocked and !e.locked}">
+            <details class="ex-report" th:if="${!e.canEdit and !book.bookLocked and !e.locked}">
               <summary class="ex-link">Báo sai</summary>
               <form th:action="@{/trips/{t}/group/expenses/{id}/report(t=${book.tripId},id=${e.id})}" method="post">
                 <textarea name="reason" maxlength="255" rows="2" required placeholder="Sai ở đâu? Ví dụ: tôi không ăn bữa này"></textarea>
                 <button class="vm-btn vm-btn--sm" type="submit">Gửi cho chủ chuyến</button>
               </form>
             </details>
-            <div class="ex-tools" th:if="${book.canManage and !e.locked}">
+            <div class="ex-tools" th:if="${e.canEdit}">
               <a class="ex-link" th:href="@{/trips/{t}/group/expenses/{id}/edit(t=${book.tripId},id=${e.id})}">Sửa</a>
               <form th:action="@{/trips/{t}/group/expenses/{id}/delete(t=${book.tripId},id=${e.id})}" method="post"
                     onsubmit="return confirm('Bạn có chắc chắn muốn xóa khoản chi này?');">
@@ -338,7 +340,7 @@
       });
     });
   </script>
-  <a class="ex-fab" th:if="${book.canManage}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
+  <a class="ex-fab" th:if="${book.canAdd}" href="#add" onclick="document.getElementById('add').open = true;" aria-label="Thêm khoản chi">＋</a>
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>

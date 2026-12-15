@@ -3,7 +3,8 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{layout/main :: head(${it.title})}"></head>
 <body>
-<header th:if="${recommendedTripId != null}" th:replace="~{layout/main :: header('recommended')}"></header>
+<!-- th:replace runs before th:if on the same tag, so the condition needs its own block -->
+<th:block th:if="${recommendedTripId != null}"><header th:replace="~{layout/main :: header('recommended')}"></header></th:block>
 <style th:replace="~{itinerary/fragments/style :: style}"></style>
 <style>
   .it-print { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -12,7 +13,7 @@
   .it-print table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .it-print td, .it-print th { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--vm-border); vertical-align: top; }
   .it-print th { font-size: 12px; color: var(--vm-text-3); }
-  @media print { .it-noprint { display: none !important; } .it-print { padding: 0; } }
+  @media print { .it-noprint, .vm-header { display: none !important; } .it-print { padding: 0; } }
 </style>
 <main class="it-print">
   <div class="it-noprint it-tools" style="margin-bottom: 16px;">

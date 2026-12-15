@@ -43,13 +43,15 @@ class ItineraryServiceImplTest {
     @Mock TripRepository tripRepository;
     @Mock ActivityRepository activityRepository;
     @Mock TripPermissionService permissionService;
+    @Mock
+    com.vietmate.member.service.TripCriteriaService criteriaService;
     @Mock TransportFileStore fileStore;
 
     private ItineraryServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new ItineraryServiceImpl(tripRepository, activityRepository, permissionService, fileStore);
+        service = new ItineraryServiceImpl(tripRepository, activityRepository, permissionService, fileStore, criteriaService);
     }
 
     private static ItineraryForm form(LocalDate start, LocalDate end) {
@@ -235,6 +237,43 @@ class ItineraryServiceImplTest {
         assertThat(v.canEdit()).isFalse();
         assertThat(v.days()).hasSize(2);
         assertThat(v.totalCost()).isEqualByComparingTo("50000");
+    }
+
+    @Test
+    void unknownItineraryIsNotFoundAndNotForbidden() {
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.view(TRIP, MEMBER)).isInstanceOf(java.util.NoSuchElementException.class);
+        verify(permissionService, never()).requireMember(any(), any());
+    }
+
+    @Test
+    void smallerPartySizeLimitsTheOpenPlacesAndHidesAFullTrip() {
+        Trip t = trip(2);
+        t.setPartySize((byte) 5);
+        t.setPublished(true);
+        ownerOf(t);
+        com.vietmate.member.entity.TripCriteria c = new com.vietmate.member.entity.TripCriteria(TRIP);
+        c.setOpenSlots((byte) 2);
+        when(criteriaService.find(TRIP)).thenReturn(Optional.of(c));
+        when(permissionService.activeMemberCount(TRIP)).thenReturn(4L);
+
+        service.update(TRIP, OWNER, form(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2)));   // party size 4
+
+        assertThat(c.getOpenSlots()).isEqualTo((byte) 0);
+        assertThat(t.isPublished()).isFalse();
+        verify(criteriaService).save(c);
+    }
+
+    @Test
+    void unchangedPartySizeKeepsTheOpenPlaces() {
+        Trip t = trip(2);
+        t.setPartySize((byte) 4);
+        ownerOf(t);
+
+        service.update(TRIP, OWNER, form(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 2)));
+
+        verifyNoInteractions(criteriaService);
     }
 
     @Test

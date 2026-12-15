@@ -76,6 +76,7 @@ public class ExpenseSplitServiceImpl implements ExpenseSplitService {
         if (ExpenseBookLock.locked(trip(tripId), LocalDate.now(clock))) {
             throw new ExpenseRuleException(MSG102_COMPLETED);                             // DR-24 (final round allowed)
         }
+        expenseRepository.lockOpen(tripId);                                               // nobody edits them meanwhile
         List<Expense> open = expenseRepository.findByTripIdOrderByExpenseDateDescIdDesc(tripId).stream()
                 .filter(e -> e.getSplitId() == null).toList();
         if (open.isEmpty()) {
@@ -189,6 +190,9 @@ public class ExpenseSplitServiceImpl implements ExpenseSplitService {
         }
         expenses.forEach(e -> {
             ids.add(e.getPayerId());
+            if (e.getCreatedBy() != null) {
+                ids.add(e.getCreatedBy());
+            }
             e.getShares().forEach(s -> ids.add(s.getUserId()));
         });
         Map<Long, String> names = names(ids);
@@ -205,7 +209,7 @@ public class ExpenseSplitServiceImpl implements ExpenseSplitService {
                 .map(t -> new ExpenseOverview.Suggestion(t.from(), ExpenseLedger.name(names, t.from()),
                         t.to(), ExpenseLedger.name(names, t.to()), t.amount()))
                 .toList();
-        List<ExpenseOverview.Row> rows = expenses.stream().map(e -> ExpenseLedger.row(e, names, true)).toList();
+        List<ExpenseOverview.Row> rows = expenses.stream().map(e -> ExpenseLedger.row(e, names, true, false)).toList();
         return new SplitDetail(tripId, trip.getTitle(), round(split, names), members, transfers, rows);
     }
 
