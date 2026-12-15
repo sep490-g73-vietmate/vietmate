@@ -4,14 +4,100 @@
 <head th:replace="~{layout/main :: head('Đăng nhập')}"></head>
 <body>
 <div th:replace="~{layout/main :: header('')}"></div>
+<style>
+  .vm-auth-split {
+    display: grid; grid-template-columns: 1.05fr 1fr;
+    max-width: 960px; width: 100%; margin: 0 auto;
+    background: #ffffff; border-radius: 24px; overflow: hidden;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.10);
+    position: relative; z-index: 2;
+  }
+  .vm-auth-aside {
+    background: linear-gradient(145deg, #004ac6 0%, #2563eb 52%, #0ea5e9 100%);
+    color: #fff; padding: 44px 38px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 28px;
+    position: relative; overflow: hidden;
+  }
+  .vm-auth-aside::after {
+    content: ""; position: absolute; right: -60px; bottom: -60px;
+    width: 240px; height: 240px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10); pointer-events: none;
+  }
+  .vm-auth-aside__brand { display: flex; align-items: center; gap: 12px; }
+  .vm-auth-aside__brand img {
+    width: 44px; height: 44px; background: #fff; border-radius: 12px; padding: 5px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+  }
+  .vm-auth-aside__brand span { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+  .vm-auth-aside h2 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; font-weight: 800; }
+  .vm-auth-aside p { margin: 0; font-size: 14.5px; line-height: 1.55; opacity: 0.92; }
+  .vm-auth-perks { display: flex; flex-direction: column; gap: 12px; margin-top: 22px; }
+  .vm-auth-perk {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px);
+    font-size: 13.5px; font-weight: 500;
+  }
+  .vm-auth-perk__ico {
+    width: 32px; height: 32px; border-radius: 9px; background: rgba(255, 255, 255, 0.22);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .vm-auth-mascot {
+    display: flex; align-items: center; gap: 12px;
+    padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 13px; opacity: 0.95;
+  }
+  .vm-auth-mascot img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.18)); }
+  .vm-auth-split .vm-card {
+    box-shadow: none; border: none; border-radius: 0; max-width: none; width: 100%;
+    padding: 40px 38px; margin: 0;
+  }
+  @media (max-width: 820px) {
+    .vm-auth-split { grid-template-columns: 1fr; max-width: 460px; }
+    .vm-auth-aside { display: none; }
+  }
+</style>
 
 <main class="vm-main">
-  <section class="vm-auth">
-    <!-- Ambient Lighting Blobs (Figma 23:1326 & 23:1325) -->
+  <section class="vm-auth" style="padding: 36px 16px;">
+    <!-- Ambient Lighting Blobs -->
     <div class="vm-auth__blob-1" aria-hidden="true"></div>
     <div class="vm-auth__blob-2" aria-hidden="true"></div>
 
-    <div class="vm-card">
+    <div class="vm-auth-split">
+      <div class="vm-auth-aside">
+        <div>
+          <div class="vm-auth-aside__brand">
+            <img th:src="@{/images/logo.png}" alt="VietMate">
+            <span>VietMate</span>
+          </div>
+          <div style="margin-top: 28px;">
+            <h2>Lên lịch trình AI chuẩn thực tế, đi cùng nhau thật dễ</h2>
+            <p>Biến ý tưởng du lịch rời rạc thành lịch trình đã kiểm tra giờ mở cửa, quãng đường và chia tiền minh bạch.</p>
+          </div>
+          <div class="vm-auth-perks">
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">⚡</span>
+              <span>AI xếp lịch trình chi tiết trong ~15 giây từ 3,981 điểm thật</span>
+            </div>
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">👥</span>
+              <span>Chat nhóm, bình chọn, album ảnh &amp; chia tiền tối ưu</span>
+            </div>
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">🛡️</span>
+              <span>Xác minh danh tính CCCD &amp; điểm tương hợp bạn đồng hành</span>
+            </div>
+          </div>
+        </div>
+        <div class="vm-auth-mascot">
+          <img th:src="@{/images/ai-mascot.png}" alt="VietMate AI">
+          <span>Trợ lý <strong>VietMate AI</strong> luôn sẵn sàng thiết kế chuyến đi tiếp theo cho bạn.</span>
+        </div>
+      </div>
+
+      <div class="vm-card">
       <div class="vm-card__head">
         <span class="vm-pill">✈️ Chào mừng trở lại</span>
         <h1>Đăng nhập</h1>
@@ -118,6 +204,7 @@
 
       <!-- Switch to Register Link -->
       <p class="vm-switch">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký</a></p>
+      </div>
     </div>
   </section>
 </main>
