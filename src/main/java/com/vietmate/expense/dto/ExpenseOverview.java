@@ -13,7 +13,8 @@ import java.util.Map;
  * Everything the expense page shows (SCR-31); built inside the transaction because open-in-view is off.
  *
  * @param owner      the viewer is the Trip Owner
- * @param canManage  the viewer is the Trip Owner and the book is not locked (DR-24): may add, edit, delete and close
+ * @param canManage  the viewer is the Trip Owner and the book is not locked (DR-24): may edit every open expense and close the round
+ * @param canAdd     the book is not locked: every ACTIVE member may record an expense (UC114)
  * @param finalCloseUntil for a COMPLETED trip whose book is still open: last day of the final round, else null
  * @param bookLocked the trip is COMPLETED and its final round is over: nothing can be added, changed, reported or closed
  * @param members    ACTIVE members, offered as payer and participants in the form
@@ -24,7 +25,7 @@ import java.util.Map;
  * @param openTotal  sum of the expenses of the open round, not closed yet (UC165)
  * @param roundCount number of closed rounds
  */
-public record ExpenseOverview(Long tripId, String tripTitle, Long viewerId, boolean owner, boolean canManage, LocalDate finalCloseUntil, boolean bookLocked,
+public record ExpenseOverview(Long tripId, String tripTitle, Long viewerId, boolean owner, boolean canManage, boolean canAdd, LocalDate finalCloseUntil, boolean bookLocked,
                               long total, Map<ExpenseCategory, Long> byCategory,
                               List<Row> expenses, List<Balance> balances, List<Suggestion> suggestions,
                               List<Payment> payments, List<Person> members, long myBalance, boolean settled,
@@ -41,9 +42,14 @@ public record ExpenseOverview(Long tripId, String tripTitle, Long viewerId, bool
         }
     }
 
-    /** @param locked in a closed split round: cannot be edited or deleted (BR-43) */
+    /**
+     * @param locked      in a closed split round: cannot be edited or deleted (BR-43)
+     * @param createdById the member who recorded the expense, or {@code null} for old rows
+     * @param canEdit     the viewer recorded it or is the Trip Owner (GBR-02), and it is still open
+     */
     public record Row(Long id, String description, long amount, ExpenseCategory category, SplitType splitType,
-                      LocalDate date, Long payerId, String payerName, List<Part> parts, boolean locked) {
+                      LocalDate date, Long payerId, String payerName, List<Part> parts, boolean locked,
+                      Long createdById, String createdByName, boolean canEdit) {
     }
 
     public record Part(Long userId, String name, long amount) {

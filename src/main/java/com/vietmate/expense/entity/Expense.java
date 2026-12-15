@@ -43,7 +43,7 @@ public class Expense {
     @Column(name = "split_id")
     private Long splitId;
 
-    /** Trip Owner who recorded the expense (UC114, GBR-02). */
+    /** Member who recorded the expense (UC114); they and the Trip Owner may edit or delete it (GBR-02). */
     @Column(name = "created_by")
     private Long createdBy;
 
