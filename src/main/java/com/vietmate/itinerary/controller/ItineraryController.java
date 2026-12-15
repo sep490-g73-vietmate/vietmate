@@ -500,7 +500,7 @@ public class ItineraryController {
 
     @ExceptionHandler(NoSuchElementException.class)
     public String notFound(RedirectAttributes ra) {
-        ra.addFlashAttribute("errorMessage", "Không tìm thấy lịch trình hoặc hoạt động.");
+        ra.addFlashAttribute("errorMessage", "Không tìm thấy lịch trình hoặc lịch trình đã bị xóa.");
         return "redirect:/itineraries";
     }
 
