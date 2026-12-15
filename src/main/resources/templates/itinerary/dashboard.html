@@ -47,7 +47,7 @@
       <p class="pg-empty" id="itNone" style="padding: 20px;" hidden>Không có lịch trình nào trong mục này.</p>
     </div>
 
-    <div class="db2" id="dbOverview">
+    <div class="db2" id="dbOverview" style="grid-template-columns: 1fr;">
       <div>
         <div class="pg-empty" th:unless="${hasItineraries}">
           <div class="pg-empty__ico">🧭</div>
@@ -102,7 +102,9 @@
                 <b th:if="${n.budget != null}" th:text="(${n.budgetMin != null} ? ${#numbers.formatInteger(n.budgetMin, 1, 'POINT')} + ' – ' : '') + ${#numbers.formatInteger(n.perPerson(), 1, 'POINT')} + ' đ'">3.690.000 đ</b>
                 <b th:if="${n.budget == null}" style="color: var(--vm-text-3); font-size: 14px;">Chưa đặt ngân sách</b>
               </div>
-              <span class="pg-btn pg-btn--blue" style="align-self: flex-start;">Vào chuyến đi →</span>
+              <div style="display: flex; justify-content: flex-end; margin-top: auto;">
+                <span class="pg-btn pg-btn--blue">Vào chuyến đi →</span>
+              </div>
             </div>
           </a>
 
@@ -132,28 +134,15 @@
         </th:block>
       </div>
 
-      <aside>
-        <div class="pg-panel" id="thong-bao">
-          <h3><span>🔔 Thông báo <span class="pg-count" th:if="${unreadNotifications != null and unreadNotifications > 0}" th:text="${unreadNotifications} + ' mới'">2 mới</span></span>
-            <a th:href="@{/notifications}">Xem tất cả</a></h3>
-          <p style="color: var(--vm-text-3); margin: 0;" th:if="${#lists.isEmpty(notifications)}">Chưa có thông báo nào.</p>
-          <a class="db2-note" th:each="n : ${notifications}" th:classappend="${n.read} ? 'db2-note--read'"
-             th:href="${n.link != null and n.link.startsWith('/')} ? @{${n.link}} : @{/notifications}">
-            <i></i>
-            <span><p><b th:if="${n.title != null}" th:text="${n.title} + ' '">Tiêu đề</b><span th:text="${n.content}">Nội dung</span></p>
-              <small th:text="${#temporals.format(n.createdAt, 'HH:mm dd/MM/yyyy')}">20:54 29/10/2026</small></span>
-          </a>
+      <div class="pg-panel" style="margin-top: 20px;">
+        <h3>⚡ Lối tắt</h3>
+        <div class="db2-quick" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+          <a th:href="@{/invitations}"><i>💌</i>Lời mời</a>
+          <a th:href="@{/join-requests}"><i>🙋</i>Yêu cầu tham gia</a>
+          <a th:href="@{/favorites}"><i>❤️</i><th:block th:text="${favoriteCount != null} ? 'Yêu thích (' + ${favoriteCount} + ')' : 'Yêu thích'">Yêu thích</th:block></a>
+          <a th:href="@{/ai/coins}"><i>🪙</i>Ví Xu AI</a>
         </div>
-        <div class="pg-panel">
-          <h3>⚡ Lối tắt</h3>
-          <div class="db2-quick">
-            <a th:href="@{/invitations}"><i>💌</i>Lời mời</a>
-            <a th:href="@{/join-requests}"><i>🙋</i>Yêu cầu tham gia</a>
-            <a th:href="@{/favorites}"><i>❤️</i><th:block th:text="${favoriteCount != null} ? 'Yêu thích (' + ${favoriteCount} + ')' : 'Yêu thích'">Yêu thích</th:block></a>
-            <a th:href="@{/ai/coins}"><i>🪙</i>Ví Xu AI</a>
-          </div>
-        </div>
-      </aside>
+      </div>
     </div>
   </div>
 </main>
