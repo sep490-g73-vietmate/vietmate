@@ -86,6 +86,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         people.forEach(m -> ids.add(m.getUserId()));
         expenses.forEach(e -> {
             ids.add(e.getPayerId());
+            if (e.getCreatedBy() != null) {
+                ids.add(e.getCreatedBy());
+            }
             e.getShares().forEach(s -> ids.add(s.getUserId()));
         });
         payments.forEach(p -> {
@@ -114,6 +117,9 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
         }
 
+        boolean owner = permissionService.isOwner(tripId, userId);
+        boolean locked = ExpenseBookLock.locked(trip, today());                            // DR-24, final round
+
         final ExpenseFilter f = filter;
         List<Expense> matched = expenses.stream().filter(e -> matches(e, f)).toList();
         long matchedTotal = matched.stream().mapToLong(e -> e.getAmount().longValueExact()).sum();
@@ -121,7 +127,8 @@ public class ExpenseServiceImpl implements ExpenseService {
         int page = Math.min(Math.max(1, filter.page()), totalPages);
         List<ExpenseOverview.Row> rows = matched.stream()
                 .skip((long) (page - 1) * ExpenseFilter.PAGE_SIZE).limit(ExpenseFilter.PAGE_SIZE)
-                .map(e -> ExpenseLedger.row(e, names, e.getSplitId() != null))   // BR-43
+                .map(e -> ExpenseLedger.row(e, names, e.getSplitId() != null,    // BR-43
+                        !locked && e.getSplitId() == null && (owner || userId.equals(e.getCreatedBy()))))   // GBR-02
                 .toList();
         ExpenseOverview.Paging paging = new ExpenseOverview.Paging(filter, page, totalPages, matched.size(), matchedTotal);
 
@@ -154,10 +161,8 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         long myBalance = balanceMap.getOrDefault(userId, 0L);
         boolean settled = balanceMap.values().stream().allMatch(b -> b == 0);
-        boolean owner = permissionService.isOwner(tripId, userId);
-        boolean locked = ExpenseBookLock.locked(trip, today());                            // DR-24, final round
         LocalDate finalUntil = locked ? null : ExpenseBookLock.finalCloseUntil(trip);
-        return new ExpenseOverview(tripId, trip.getTitle(), userId, owner, owner && !locked, finalUntil, locked,
+        return new ExpenseOverview(tripId, trip.getTitle(), userId, owner, owner && !locked, !locked, finalUntil, locked,
                 total, byCategory, rows, balances, suggestions, paymentRows, members, myBalance, settled,
                 expenses.size(), openTotal, openCount, rounds.size(), paging);
     }
@@ -184,12 +189,12 @@ public class ExpenseServiceImpl implements ExpenseService {
                 && e.getDescription().toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT)));
     }
 
-    // ------------------------------------------------------------------ expenses (Trip Owner)
+    // ------------------------------------------------------------------ expenses (every ACTIVE member, UC114 – UC116)
 
     @Override
     @Transactional
     public Long add(Long tripId, Long userId, ExpenseForm form) {
-        permissionService.requireOwner(tripId, userId);
+        permissionService.requireMember(tripId, userId);
         requireNotCompleted(tripId);
         Expense expense = new Expense();
         expense.setTripId(tripId);
@@ -203,8 +208,9 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     @Transactional(readOnly = true)
     public ExpenseForm editForm(Long tripId, Long expenseId, Long userId) {
-        permissionService.requireOwner(tripId, userId);
+        permissionService.requireMember(tripId, userId);
         Expense e = expense(tripId, expenseId);
+        requireCreatorOrOwner(e, userId);
         requireNotLocked(e);
         ExpenseForm form = new ExpenseForm();
         form.setDescription(e.getDescription());
@@ -223,9 +229,11 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     @Transactional
     public void update(Long tripId, Long expenseId, Long userId, ExpenseForm form) {
-        permissionService.requireOwner(tripId, userId);
-        requireNotCompleted(tripId);
+        permissionService.requireMember(tripId, userId);
+        expenseRepository.lockOne(expenseId);
         Expense e = expense(tripId, expenseId);
+        requireCreatorOrOwner(e, userId);
+        requireNotCompleted(tripId);
         requireNotLocked(e);
         fill(e, tripId, form);
         expenseRepository.save(e);
@@ -235,9 +243,11 @@ public class ExpenseServiceImpl implements ExpenseService {
     @Override
     @Transactional
     public void delete(Long tripId, Long expenseId, Long userId) {
-        permissionService.requireOwner(tripId, userId);
-        requireNotCompleted(tripId);
+        permissionService.requireMember(tripId, userId);
+        expenseRepository.lockOne(expenseId);
         Expense e = expense(tripId, expenseId);
+        requireCreatorOrOwner(e, userId);
+        requireNotCompleted(tripId);
         requireNotLocked(e);
         expenseRepository.delete(e);
     }
@@ -299,6 +309,13 @@ public class ExpenseServiceImpl implements ExpenseService {
         });
     }
 
+    /** GBR-02: the member who recorded the expense and the Trip Owner may change it; anybody else gets MSG07 (403). */
+    private void requireCreatorOrOwner(Expense e, Long userId) {
+        if (!userId.equals(e.getCreatedBy()) && !permissionService.isOwner(e.getTripId(), userId)) {
+            throw new AccessDeniedException("Not the recorder of expense " + e.getId() + " nor the Trip Owner");
+        }
+    }
+
     private static LocalDate today() {
         return LocalDate.now(ZONE);
     }
@@ -328,9 +345,14 @@ public class ExpenseServiceImpl implements ExpenseService {
         return value.longValue();
     }
 
-    /** UC114 step 7, UC115: the people who share the expense are told (by their expense notification setting, UC015). */
-    private void notifyShares(Expense e, Long ownerId, String title) {
-        List<Long> people = e.getShares().stream().map(ExpenseShare::getUserId).filter(id -> !id.equals(ownerId)).toList();
+    /**
+     * UC114 step 7, UC115: the payer and the people who share the expense are told (by their expense notification
+     * setting, UC015), except {@code actorId} who made the change.
+     */
+    private void notifyShares(Expense e, Long actorId, String title) {
+        List<Long> people = java.util.stream.Stream.concat(java.util.stream.Stream.of(e.getPayerId()),
+                        e.getShares().stream().map(ExpenseShare::getUserId))
+                .distinct().filter(id -> !id.equals(actorId)).toList();
         if (!people.isEmpty()) {
             notificationService.notifyAll(people, NotificationType.EXPENSE, title,
                     "\"" + e.getDescription() + "\" " + money(e.getAmount().longValueExact()) + " – xem phần của bạn trong sổ chi tiêu.",

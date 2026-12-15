@@ -176,13 +176,71 @@ class ExpenseServiceImplTest {
         assertThatThrownBy(() -> service.update(TRIP, 1L, OWNER, form(1, OWNER, OWNER))).hasMessage(ExpenseMessages.MSG102_COMPLETED);
         assertThatThrownBy(() -> service.delete(TRIP, 1L, OWNER)).hasMessage(ExpenseMessages.MSG102_COMPLETED);
         assertThat(service.overview(TRIP, OWNER).canManage()).isFalse();
+        assertThat(service.overview(TRIP, BINH).canAdd()).isFalse();
     }
 
     @Test
-    @DisplayName("UC114, GBR-02: a member who is not the Trip Owner is refused (MSG07, 403)")
-    void onlyTheOwnerRecordsExpenses() {
-        assertThatThrownBy(() -> service.add(TRIP, BINH, form(100_000, BINH, BINH))).isInstanceOf(AccessDeniedException.class);
+    @DisplayName("UC114: every ACTIVE member records an expense; the payer and the people who share it are told")
+    void everyMemberRecordsExpenses() {
+        service.add(TRIP, BINH, form(100_000, CHI_ACTIVE, OWNER, BINH));
+
+        ArgumentCaptor<Expense> saved = ArgumentCaptor.forClass(Expense.class);
+        verify(expenseRepository).save(saved.capture());
+        assertThat(saved.getValue().getCreatedBy()).isEqualTo(BINH);
+        verify(notificationService).notifyAll(eq(List.of(CHI_ACTIVE, OWNER)), eq(com.vietmate.notification.entity.NotificationType.EXPENSE),
+                anyString(), contains("Ăn tối"), eq("/trips/10/group/expenses"));
+    }
+
+    @Test
+    @DisplayName("UC114: someone who is not an ACTIVE member is refused (MSG07, 403)")
+    void strangersCannotRecordExpenses() {
+        assertThatThrownBy(() -> service.add(TRIP, STRANGER, form(100_000, OWNER, OWNER))).isInstanceOf(AccessDeniedException.class);
         verify(expenseRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("UC115, UC116, GBR-02: the recorder edits and deletes their own expense")
+    void theRecorderChangesTheirOwnExpense() {
+        expense(1, 90_000, OWNER, Map.of(OWNER, 45_000L, BINH, 45_000L), LocalDateTime.now()).setCreatedBy(BINH);
+
+        assertThat(service.editForm(TRIP, 1L, BINH).getAmount()).isEqualByComparingTo("90000");
+        service.update(TRIP, 1L, BINH, form(80_000, OWNER, OWNER, BINH));
+        service.delete(TRIP, 1L, BINH);
+
+        verify(expenseRepository).save(any());
+        verify(expenseRepository).delete(any());
+    }
+
+    @Test
+    @DisplayName("UC115, UC116, GBR-02: another member cannot change it (MSG07, 403); the Trip Owner can")
+    void anotherMemberCannotChangeAnExpense() {
+        expense(1, 90_000, OWNER, Map.of(OWNER, 45_000L, BINH, 45_000L), LocalDateTime.now()).setCreatedBy(BINH);
+
+        assertThatThrownBy(() -> service.editForm(TRIP, 1L, CHI_ACTIVE)).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> service.update(TRIP, 1L, CHI_ACTIVE, form(1, OWNER, OWNER))).isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> service.delete(TRIP, 1L, CHI_ACTIVE)).isInstanceOf(AccessDeniedException.class);
+        verify(expenseRepository, never()).save(any());
+        verify(expenseRepository, never()).delete(any());
+
+        service.delete(TRIP, 1L, OWNER);
+        verify(expenseRepository).delete(any());
+    }
+
+    @Test
+    @DisplayName("UC097: each row tells whether the viewer may edit it; a closed round is read-only for the recorder too")
+    void rowsTellWhoMayEdit() {
+        expense(1, 90_000, OWNER, Map.of(OWNER, 90_000L), LocalDateTime.now()).setCreatedBy(BINH);
+        expense(2, 50_000, OWNER, Map.of(OWNER, 50_000L), LocalDateTime.now()).setCreatedBy(OWNER);
+        Expense closed = expense(3, 10_000, BINH, Map.of(BINH, 10_000L), LocalDateTime.now());
+        closed.setCreatedBy(BINH);
+        closed.setSplitId(1L);
+
+        ExpenseOverview member = service.overview(TRIP, BINH);
+        assertThat(member.canAdd()).isTrue();
+        assertThat(member.canManage()).isFalse();
+        assertThat(member.expenses()).extracting(ExpenseOverview.Row::canEdit).containsExactly(true, false, false);
+        assertThat(member.expenses().get(0).createdByName()).isEqualTo("Bình");
+        assertThat(service.overview(TRIP, OWNER).expenses()).extracting(ExpenseOverview.Row::canEdit).containsExactly(true, true, false);
     }
 
     @Test

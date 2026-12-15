@@ -950,7 +950,7 @@ CREATE TABLE expenses (
   split_type   VARCHAR(20)   NOT NULL DEFAULT 'EQUAL' COMMENT 'EQUAL: remainder goes to the payer (DR-23)',
   expense_date DATE          NOT NULL,
   split_id     BIGINT        NULL COMMENT 'Closed round (UC165); NULL = open round. Set: cannot be edited or deleted (BR-43)',
-  created_by   BIGINT        NULL COMMENT 'Trip Owner who recorded it (UC114, GBR-02)',
+  created_by   BIGINT        NULL COMMENT 'Member who recorded it (UC114); that member and the Trip Owner may edit or delete it (GBR-02)',
   created_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

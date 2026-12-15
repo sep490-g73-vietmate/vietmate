@@ -51,13 +51,14 @@ public class ExpenseLedger {
         return DebtCalculator.totals(lines, confirmed);
     }
 
-    /** One line of the expense list; {@code names} maps user id to full name. */
-    public static ExpenseOverview.Row row(Expense e, Map<Long, String> names, boolean locked) {
+    /** One line of the expense list; {@code names} maps user id to full name, {@code canEdit} see {@link ExpenseOverview.Row}. */
+    public static ExpenseOverview.Row row(Expense e, Map<Long, String> names, boolean locked, boolean canEdit) {
         List<ExpenseOverview.Part> parts = e.getShares().stream()
                 .map(s -> new ExpenseOverview.Part(s.getUserId(), name(names, s.getUserId()), s.getShareAmount().longValueExact()))
                 .toList();
         return new ExpenseOverview.Row(e.getId(), e.getDescription(), e.getAmount().longValueExact(), e.getCategory(),
-                e.getSplitType(), e.getExpenseDate(), e.getPayerId(), name(names, e.getPayerId()), parts, locked);
+                e.getSplitType(), e.getExpenseDate(), e.getPayerId(), name(names, e.getPayerId()), parts, locked,
+                e.getCreatedBy(), e.getCreatedBy() == null ? null : name(names, e.getCreatedBy()), canEdit);
     }
 
     public static String name(Map<Long, String> names, Long userId) {

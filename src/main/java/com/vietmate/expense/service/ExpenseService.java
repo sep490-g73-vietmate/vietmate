@@ -9,7 +9,8 @@ import java.math.BigDecimal;
  * Shared expenses of a trip (SCR-31: UC097 view, UC114 add, UC115 edit, UC116 delete). Settling debts (UC098 – UC100)
  * is {@link SettlementService}.
  * <ul>
- *   <li>Every ACTIVE member sees the book; only the Trip Owner adds, edits and deletes expenses (GBR-02).</li>
+ *   <li>Every ACTIVE member sees the book; and records expenses (UC114).</li>
+ *   <li>The member who recorded an expense and the Trip Owner may edit and delete it (GBR-02).</li>
  *   <li>An expense of a closed round (UC165) can no longer be edited or deleted (BR-43, MSG101).</li>
  *   <li>A member who left keeps their balance until it is settled.</li>
  *   <li>The expenses of a COMPLETED trip cannot be changed (DR-24, MSG102); its debts can still be settled.</li>

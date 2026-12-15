@@ -15,6 +15,7 @@ import com.vietmate.itinerary.service.ActivityTimes;
 import com.vietmate.itinerary.service.ItineraryRuleException;
 import com.vietmate.itinerary.service.ItineraryService;
 import com.vietmate.itinerary.service.TransportFileStore;
+import com.vietmate.member.service.TripCriteriaService;
 import com.vietmate.member.service.TripPermissionService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -50,13 +51,16 @@ public class ItineraryServiceImpl implements ItineraryService {
     private final ActivityRepository activityRepository;
     private final TripPermissionService permissionService;
     private final TransportFileStore fileStore;
+    private final TripCriteriaService criteriaService;
 
     public ItineraryServiceImpl(TripRepository tripRepository, ActivityRepository activityRepository,
-                                TripPermissionService permissionService, TransportFileStore fileStore) {
+                                TripPermissionService permissionService, TransportFileStore fileStore,
+                                TripCriteriaService criteriaService) {
         this.tripRepository = tripRepository;
         this.activityRepository = activityRepository;
         this.permissionService = permissionService;
         this.fileStore = fileStore;
+        this.criteriaService = criteriaService;
     }
 
     @Override
@@ -93,8 +97,8 @@ public class ItineraryServiceImpl implements ItineraryService {
     @Override
     @Transactional(readOnly = true)
     public ItineraryView view(Long tripId, Long userId) {
+        Trip t = load(tripId);   // UC028: an unknown itinerary is "not found" (MSG49), not "no permission"
         permissionService.requireMember(tripId, userId);
-        Trip t = load(tripId);
         boolean canEdit = permissionService.isOwner(tripId, userId) && t.getStatus() != TripStatus.COMPLETED;
         return ItineraryViews.of(t, canEdit);
     }
@@ -193,7 +197,25 @@ public class ItineraryServiceImpl implements ItineraryService {
                 trip.addDay(new ItineraryDay(i + 1, date));
             }
         }
+        int oldSize = trip.getPartySize() == null ? 1 : trip.getPartySize();
         apply(trip, form);
+        if (trip.getPartySize() < oldSize) {
+            limitOpenSlots(trip);
+        }
+    }
+
+    /** A smaller party leaves fewer open places: never more than party size - members (UC020, UC022, DR-15). */
+    private void limitOpenSlots(Trip trip) {
+        criteriaService.find(trip.getId()).ifPresent(c -> {
+            int free = (int) Math.max(0, trip.getPartySize() - permissionService.activeMemberCount(trip.getId()));
+            if (c.getOpenSlots() > free) {
+                c.setOpenSlots((byte) free);
+                criteriaService.save(c);
+                if (free == 0) {
+                    trip.setPublished(false);   // DR-12
+                }
+            }
+        });
     }
 
     @Override

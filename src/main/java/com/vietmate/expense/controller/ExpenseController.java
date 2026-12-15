@@ -23,7 +23,8 @@ import java.time.LocalDate;
 
 /**
  * SCR-31 Expenses & Debts: UC097, UC114 – UC116 (expenses), UC098 – UC100 (settling up), UC165 close a round, UC166 report a wrong expense; SCR-58 Lịch sử chia tiền: UC167. Owner: Tỉnh.
- * Members see the book and settle their debts; only the Trip Owner records expenses (BR-02, BR-23, BR-42, BR-43).
+ * Every member records expenses and settles debts; an expense is changed by the member who recorded it or the Trip Owner,
+ * and only the Trip Owner closes a round (BR-02, BR-23, BR-42, BR-43).
  */
 @Controller
 @RequestMapping("/trips/{tripId}/group/expenses")
