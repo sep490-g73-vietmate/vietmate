@@ -130,7 +130,9 @@ public class ItineraryForm {
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
     public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
+    public void setDescription(String description) {
+        this.description = description == null ? null : description.replace("\r\n", "\n").replace("\r", "\n");
+    }
     public String getDestination() { return destination; }
     public void setDestination(String destination) { this.destination = destination; }
     public Integer getDayCount() { return dayCount; }
@@ -151,7 +153,9 @@ public class ItineraryForm {
     public TripTravelStyle getTravelStyle() { return travelStyle; }
     public void setTravelStyle(TripTravelStyle travelStyle) { this.travelStyle = travelStyle; }
     public String getInterests() { return interests; }
-    public void setInterests(String interests) { this.interests = interests; }
+    public void setInterests(String interests) {
+        this.interests = interests == null ? null : interests.replace("\r\n", "\n").replace("\r", "\n");
+    }
     public List<String> getSpecialRequestCodes() { return specialRequestCodes; }
     public void setSpecialRequestCodes(List<String> specialRequestCodes) {
         this.specialRequestCodes = specialRequestCodes == null ? new ArrayList<>() : new ArrayList<>(specialRequestCodes);

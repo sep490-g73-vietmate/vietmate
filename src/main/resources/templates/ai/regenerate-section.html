@@ -394,8 +394,9 @@
       <span id="rgOvertimeDesc">Mô hình AI đang đối chiếu tọa độ thực tế và chọn quán ăn lân cận để tránh đi vòng xa. Vui lòng đợi thêm giây lát...</span>
     </div>
 
-    <div id="rgCancelWrap" style="display: none; margin-top: 12px;">
-      <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="rgCancelWaitBtn">✕ Hủy chờ &amp; Thử lại</button>
+    <div id="rgCancelWrap" style="margin-top: 12px;">
+      <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm" id="rgCancelWaitBtn"
+              th:data-cancel-url="${it != null} ? @{/trips/{id}/regenerate/cancel(id=${it.id})} : ''">✕ Hủy chờ</button>
     </div>
   </div>
 </div>
@@ -557,14 +558,39 @@
 
     if (rgCancelBtn) {
       rgCancelBtn.addEventListener('click', function () {
-        if (timerId) { clearInterval(timerId); timerId = null; }
-        try { window.stop(); } catch (e) {}
-        if (rgOverlay) rgOverlay.classList.remove('is-active');
-        document.body.style.overflow = '';
-        document.querySelectorAll('form.rg-trigger-loading button[type="submit"]').forEach(function (b) {
-          b.disabled = false;
-        });
-        refreshImpact();
+        var cancelUrl = rgCancelBtn.getAttribute('data-cancel-url');
+        rgCancelBtn.disabled = true;
+        rgCancelBtn.textContent = 'Đang hủy...';
+        var csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content') || '';
+        var csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.getAttribute('content') || 'X-CSRF-TOKEN';
+        var headers = {};
+        if (csrfToken) headers[csrfHeader] = csrfToken;
+        var doneCancel = function () {
+          if (timerId) { clearInterval(timerId); timerId = null; }
+          try { window.stop(); } catch (e) {}
+          if (rgOverlay) rgOverlay.classList.remove('is-active');
+          document.body.style.overflow = '';
+          rgCancelBtn.disabled = false;
+          rgCancelBtn.textContent = '✕ Hủy chờ';
+          document.querySelectorAll('form.rg-trigger-loading button[type="submit"]').forEach(function (b) {
+            b.disabled = false;
+          });
+          refreshImpact();
+        };
+        if (cancelUrl) {
+          fetch(cancelUrl, { method: 'POST', headers: headers, credentials: 'same-origin' })
+            .then(function (r) {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              doneCancel();
+            })
+            .catch(function () {
+              rgCancelBtn.disabled = false;
+              rgCancelBtn.textContent = '✕ Hủy chờ';
+              if (rgStepMsg) rgStepMsg.textContent = '⚠️ Chưa gửi được yêu cầu hủy lên máy chủ. Vui lòng thử lại.';
+            });
+        } else {
+          doneCancel();
+        }
       });
     }
 
@@ -577,7 +603,7 @@
 
         if (rgEstLabel) rgEstLabel.textContent = 'Ước tính: ~' + estMin + ' – ' + estMax + ' giây';
         if (rgOvertime) rgOvertime.classList.remove('is-visible');
-        if (rgCancelWrap) rgCancelWrap.style.display = 'none';
+        if (rgCancelWrap) rgCancelWrap.style.display = 'block';
         if (rgFill) { rgFill.style.width = '10%'; rgFill.style.background = 'linear-gradient(90deg, #2563eb, #06b6d4)'; }
 
         var btn = f.querySelector('button[type="submit"]');

@@ -181,6 +181,10 @@ public class ItineraryServiceImpl implements ItineraryService {
         if (form.getStartDate() == null && trip.isPublished()) {
             throw new ItineraryRuleException("Chuyến đã công khai phải có ngày đi.");
         }
+        long currentMembers = permissionService.activeMemberCount(tripId);
+        if (form.getPartySize() != null && form.getPartySize() < currentMembers) {
+            throw new ItineraryRuleException("Số người không được ít hơn số thành viên hiện tại (" + currentMembers + " người).");
+        }
         int newCount = form.days();
         List<ItineraryDay> days = trip.getDays();
         for (int i = days.size() - 1; i >= newCount; i--) {
@@ -915,6 +919,12 @@ public class ItineraryServiceImpl implements ItineraryService {
 
     /** UC027 steps 4 – 5: days 1 – 30 (MSG43), nights = days or days - 1 (MSG04), budget range not reversed (MSG04). */
     private static void checkForm(ItineraryForm f) {
+        if (f.getStartDate() != null && (f.getStartDate().getYear() < 1900 || f.getStartDate().getYear() > 2100)) {
+            throw new ItineraryRuleException("Ngày bắt đầu không hợp lệ (năm phải từ 1900 đến 2100).");
+        }
+        if (f.getEndDate() != null && (f.getEndDate().getYear() < 1900 || f.getEndDate().getYear() > 2100)) {
+            throw new ItineraryRuleException("Ngày kết thúc không hợp lệ (năm phải từ 1900 đến 2100).");
+        }
         if (f.getDayCount() == null && f.getStartDate() != null && f.getEndDate() != null && f.getEndDate().isBefore(f.getStartDate())) {
             throw new ItineraryRuleException("Ngày kết thúc không được trước ngày bắt đầu.");
         }

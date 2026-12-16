@@ -269,7 +269,13 @@ public final class FeasibilityRules {
         if (mapsFailedTwice) {
             return MSG73_MAPS_DOWN;
         }
-        return errors + warnings == 0 ? MSG71_FEASIBLE : String.format(MSG70_HAS_ISSUES, errors, warnings);
+        if (errors + warnings == 0) {
+            return MSG71_FEASIBLE;
+        }
+        if (errors == 0) {
+            return String.format("Lịch trình có %d điều nên xem lại. Các hoạt động được đánh dấu cần xem lại.", warnings);
+        }
+        return String.format(MSG70_HAS_ISSUES, errors, warnings);
     }
 
     /** Activities a day, without meals and rest: 4 relaxed, 5 balanced (also when unknown), 6 adventurous. */
