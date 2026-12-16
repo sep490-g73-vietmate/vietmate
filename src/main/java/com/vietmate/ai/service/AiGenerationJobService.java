@@ -164,6 +164,11 @@ public class AiGenerationJobService {
             }
 
             @Override
+            public boolean isCancelled() {
+                return record.cancelled;
+            }
+
+            @Override
             public void onDayReady(int dayNumber, String theme, List<Map<String, Object>> activities) {
                 if (record.cancelled || Thread.currentThread().isInterrupted()) {
                     throw new java.util.concurrent.CancellationException("Job cancelled by user");

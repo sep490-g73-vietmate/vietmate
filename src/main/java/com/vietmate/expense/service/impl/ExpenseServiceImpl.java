@@ -76,7 +76,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         if (filter == null) {
             filter = ExpenseFilter.none();
         }
-        permissionService.requireMember(tripId, userId);
+        boolean activeViewer = permissionService.isActiveMember(tripId, userId);
         Trip trip = tripRepository.findById(tripId).orElseThrow(() -> new NotFoundException("Trip " + tripId));
         List<Expense> expenses = expenseRepository.findByTripIdOrderByExpenseDateDescIdDesc(tripId);
         List<Settlement> payments = paymentRepository.findByTripIdOrderBySentAtDesc(tripId);
@@ -117,7 +117,17 @@ public class ExpenseServiceImpl implements ExpenseService {
             }
         }
 
-        boolean owner = permissionService.isOwner(tripId, userId);
+        // DEF-64: someone who left or was removed keeps this page only while they owe, are owed or wait for a transfer
+        boolean leftTrip = !activeViewer;
+        if (leftTrip) {
+            boolean pending = payments.stream().anyMatch(p -> p.getStatus() == PaymentStatus.PENDING
+                    && (userId.equals(p.getDebtorId()) || userId.equals(p.getCreditorId())));
+            long balance = ExpenseLedger.balances(expenses, payments).getOrDefault(userId, 0L);
+            if (balance == 0 && !pending) {
+                throw new AccessDeniedException("Not a member of trip " + tripId);
+            }
+        }
+        boolean owner = !leftTrip && permissionService.isOwner(tripId, userId);
         boolean locked = ExpenseBookLock.locked(trip, today());                            // DR-24, final round
 
         final ExpenseFilter f = filter;
@@ -125,7 +135,7 @@ public class ExpenseServiceImpl implements ExpenseService {
         long matchedTotal = matched.stream().mapToLong(e -> e.getAmount().longValueExact()).sum();
         int totalPages = Math.max(1, (matched.size() + ExpenseFilter.PAGE_SIZE - 1) / ExpenseFilter.PAGE_SIZE);
         int page = Math.min(Math.max(1, filter.page()), totalPages);
-        List<ExpenseOverview.Row> rows = matched.stream()
+        List<ExpenseOverview.Row> rows = leftTrip ? List.of() : matched.stream()
                 .skip((long) (page - 1) * ExpenseFilter.PAGE_SIZE).limit(ExpenseFilter.PAGE_SIZE)
                 .map(e -> ExpenseLedger.row(e, names, e.getSplitId() != null,    // BR-43
                         !locked && e.getSplitId() == null && (owner || userId.equals(e.getCreatedBy()))))   // GBR-02
@@ -162,9 +172,9 @@ public class ExpenseServiceImpl implements ExpenseService {
         long myBalance = balanceMap.getOrDefault(userId, 0L);
         boolean settled = balanceMap.values().stream().allMatch(b -> b == 0);
         LocalDate finalUntil = locked ? null : ExpenseBookLock.finalCloseUntil(trip);
-        return new ExpenseOverview(tripId, trip.getTitle(), userId, owner, owner && !locked, !locked, finalUntil, locked,
+        return new ExpenseOverview(tripId, trip.getTitle(), userId, owner, owner && !locked, !locked && !leftTrip, finalUntil, locked,
                 total, byCategory, rows, balances, suggestions, paymentRows, members, myBalance, settled,
-                expenses.size(), openTotal, openCount, rounds.size(), paging);
+                expenses.size(), openTotal, openCount, rounds.size(), paging, leftTrip);
     }
 
     /** Filters of the list (all must match). */

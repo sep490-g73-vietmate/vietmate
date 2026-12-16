@@ -297,6 +297,29 @@ class ExpenseServiceImplTest {
     }
 
     @Test
+    @DisplayName("DEF-64: a member who left and still owes money keeps a page with only their own payments")
+    void aMemberWhoLeftWithADebtStillSeesTheirPayments() {
+        expense(1, 300_000, OWNER, Map.of(OWNER, 100_000L, BINH, 100_000L, CHI, 100_000L), LocalDateTime.now());
+
+        ExpenseOverview o = service.overview(TRIP, CHI);
+
+        assertThat(o.leftTrip()).isTrue();
+        assertThat(o.myBalance()).isEqualTo(-100_000);
+        assertThat(o.owner()).isFalse();
+        assertThat(o.canManage()).isFalse();
+        assertThat(o.canAdd()).isFalse();
+        assertThat(o.expenses()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("DEF-64: a member who left with nothing owed either way no longer opens the page")
+    void aMemberWhoLeftWithoutDebtsIsRefused() {
+        expense(1, 200_000, OWNER, Map.of(OWNER, 100_000L, BINH, 100_000L), LocalDateTime.now());
+
+        assertThatThrownBy(() -> service.overview(TRIP, CHI)).isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
     @DisplayName("UC097: someone outside the trip is refused (MSG07, 403)")
     void strangersCannotSeeTheBook() {
         assertThatThrownBy(() -> service.overview(TRIP, STRANGER)).isInstanceOf(AccessDeniedException.class);

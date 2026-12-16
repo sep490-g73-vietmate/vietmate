@@ -19,6 +19,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -322,6 +323,7 @@ public class AiModelClient {
 
         AiItineraryPlan bestPlan = firstPlan;
         long elapsedFirstMs = System.currentTimeMillis() - t0;
+        checkCancelled();   // DEF-89: no second (repair) request after a cancel
         if (requiresSelfRepair(firstPlan, firstErrors, candidates) && elapsedFirstMs < (timeoutSeconds * 400L)) {
             log.info(
                     "AI itinerary first pass ({} ms) had {} critical validation issue(s): {}; running 1 self-repair round",
@@ -340,6 +342,9 @@ public class AiModelClient {
                     bestPlan = secondPlan;
                 }
             } catch (Exception repairEx) {
+                if (causedByCancel(repairEx)) {
+                    throw new CancellationException("AI request cancelled by user");
+                }
                 log.warn("AI self-repair round failed ({}), keeping first pass if valid JSON", repairEx.getMessage());
             }
         } else if (!firstErrors.isEmpty()) {
@@ -449,12 +454,26 @@ public class AiModelClient {
         if (left < 3) {
             throw new AiTimeoutException("No time left for " + what + " (AI_TIMEOUT_SECONDS=" + timeoutSeconds + ")");
         }
+        checkCancelled();
         CompletableFuture<String> f = CompletableFuture.supplyAsync(call);
+        long end = System.currentTimeMillis() + left * 1000L;
         try {
-            return f.get(left, TimeUnit.SECONDS);
-        } catch (TimeoutException e) {
-            f.cancel(true);
-            throw new AiTimeoutException(what + " did not answer within the remaining " + left + "s");
+            // DEF-89: wait in short steps so a cancel by the user ends the wait at once
+            while (true) {
+                long rest = end - System.currentTimeMillis();
+                if (rest <= 0) {
+                    f.cancel(true);
+                    throw new AiTimeoutException(what + " did not answer within the remaining " + left + "s");
+                }
+                try {
+                    return f.get(Math.min(rest, 500L), TimeUnit.MILLISECONDS);
+                } catch (TimeoutException e) {
+                    if (isCancelled()) {
+                        f.cancel(true);
+                        throw new CancellationException("AI request cancelled by user");
+                    }
+                }
+            }
         } catch (ExecutionException e) {
             Throwable c = e.getCause();
             if (c instanceof RuntimeException re) {
@@ -462,9 +481,31 @@ public class AiModelClient {
             }
             throw new AiServiceException(what + " failed: " + c, c);
         } catch (InterruptedException e) {
+            f.cancel(true);
             Thread.currentThread().interrupt();
-            throw new AiServiceException(what + " was interrupted", e);
+            throw new CancellationException("AI request cancelled by user");
         }
+    }
+
+    /** DEF-89: the request of this thread was cancelled (job cancelled or thread interrupted). */
+    private static boolean isCancelled() {
+        AiGenerationProgressListener listener = PROGRESS_LISTENER.get();
+        return Thread.currentThread().isInterrupted() || (listener != null && listener.isCancelled());
+    }
+
+    private static void checkCancelled() {
+        if (isCancelled()) {
+            throw new CancellationException("AI request cancelled by user");
+        }
+    }
+
+    private static boolean causedByCancel(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof CancellationException || t instanceof InterruptedException) {
+                return true;
+            }
+        }
+        return isCancelled();
     }
 
     private String chatWithinDeadline(
@@ -475,13 +516,19 @@ public class AiModelClient {
             int ollamaAttempts = hasCloudFallback() ? 1 : MAX_ATTEMPTS;
             for (int attempt = 1; attempt <= ollamaAttempts; attempt++) {
                 try {
+                    checkCancelled();
                     return callOllama(messages, maxPredictTokens, numCtx);
+                } catch (CancellationException ce) {
+                    throw ce;   // DEF-89: no retry and no cloud fallback after a cancel
                 } catch (AiTimeoutException te) {
                     log.warn("Ollama call timed out after {}s on attempt {}/{}: {}",
                             effectiveOllamaTimeoutSeconds(), attempt, ollamaAttempts, te.getMessage());
                     lastException = te;
                     break;
                 } catch (Exception e) {
+                    if (causedByCancel(e)) {
+                        throw new CancellationException("AI request cancelled by user");
+                    }
                     lastException = (e instanceof AiServiceException ase)
                             ? ase
                             : new AiServiceException("AI call attempt " + attempt + " failed: " + e.getMessage(), e);
@@ -824,6 +871,7 @@ public class AiModelClient {
                                         java.nio.charset.StandardCharsets.UTF_8))) {
                             String line;
                             while ((line = reader.readLine()) != null) {
+                                checkCancelled();   // DEF-89: stop reading the stream once the user cancelled
                                 String trimmed = line.trim();
                                 if (trimmed.isEmpty()) {
                                     continue;

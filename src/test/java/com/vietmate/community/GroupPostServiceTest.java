@@ -518,6 +518,26 @@ class GroupPostServiceTest {
     }
 
     @Test
+    @DisplayName("Rule 4 (Invalid): Editing a post to more than 5,000 characters is refused, not a server error (DEF-76)")
+    void shouldRejectEditPostLongerThanTheLimit() {
+        Long tripId = 1L;
+        Long postId = 2L;
+        when(userRepository.findByEmail(memberBinh.getEmail())).thenReturn(Optional.of(memberBinh));
+        doNothing().when(tripPermissionService).requireMember(tripId, memberBinh.getId());
+
+        Post post2 = new Post(tripId, memberBinh.getId(), "Cao lầu Hội An ngon nhất từng ăn!");
+        post2.setId(postId);
+        when(postRepository.findByIdAndTripId(postId, tripId)).thenReturn(Optional.of(post2));
+
+        assertThatThrownBy(() -> groupPostService.editPost(
+                tripId, postId, memberBinh.getEmail(), new EditPostForm("ả".repeat(5001))))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("5.000");
+
+        verify(postRepository, never()).save(any());
+    }
+
+    @Test
     @DisplayName("Rule 4 (Invalid): Editing post with blank content is rejected with MSG02")
     void shouldRejectEditPostWithMsg02WhenEditedContentIsBlank() {
         Long tripId = 1L;

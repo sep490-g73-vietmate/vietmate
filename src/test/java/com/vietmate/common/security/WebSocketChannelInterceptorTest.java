@@ -45,6 +45,31 @@ class WebSocketChannelInterceptorTest {
         activeUser = new User();
         activeUser.setId(100L);
         activeUser.setEmail("an.nguyen@gmail.com");
+        lenient().when(userRepository.findByEmail("an.nguyen@gmail.com")).thenReturn(Optional.of(activeUser));
+    }
+
+    @Test
+    @DisplayName("SEND: an account locked while its chat page is open cannot send any more (DEF-61)")
+    void shouldBlockSendFromLockedAccount() {
+        activeUser.setStatus(com.vietmate.account.entity.UserStatus.LOCKED);
+        Principal principal = () -> "an.nguyen@gmail.com";
+        Message<?> message = createStompMessage(StompCommand.SEND, "/app/trips/1/chat", principal);
+
+        assertThatThrownBy(() -> interceptor.preSend(message, messageChannel))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("is not active");
+        verify(tripPermissionService, never()).isActiveMember(any(), any());
+    }
+
+    @Test
+    @DisplayName("CONNECT: a deactivated account cannot open a new connection (DEF-61)")
+    void shouldBlockConnectFromDeactivatedAccount() {
+        activeUser.setStatus(com.vietmate.account.entity.UserStatus.DEACTIVATED);
+        Principal principal = () -> "an.nguyen@gmail.com";
+        Message<?> message = createStompMessage(StompCommand.CONNECT, null, principal);
+
+        assertThatThrownBy(() -> interceptor.preSend(message, messageChannel))
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     private Message<?> createStompMessage(StompCommand command, String destination, Principal principal) {

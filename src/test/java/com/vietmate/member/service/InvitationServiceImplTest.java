@@ -198,7 +198,7 @@ class InvitationServiceImplTest {
     @Test
     void aFullTripRefusesTheInvitation() {
         when(itineraryService.brief(TRIP)).thenReturn(trip(LocalDate.now().plusDays(5), 2));
-        when(permissionService.activeMemberCount(TRIP)).thenReturn(2L);
+        when(memberRepository.countActiveForUpdate(TRIP)).thenReturn(2L);
         when(invitationRepository.findById(5L)).thenReturn(Optional.of(pending(InvitationType.USER)));
 
         assertThatThrownBy(() -> service.accept(5L, GUEST)).isInstanceOf(MemberRuleException.class);
