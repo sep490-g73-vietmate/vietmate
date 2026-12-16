@@ -75,4 +75,54 @@
   }
   document.addEventListener('DOMContentLoaded', toasts);
   document.addEventListener('vm:swap', toasts);
+
+  /* DEF-71: Preserve form textarea drafts across session expiration & re-login */
+  var DRAFT_KEY = 'vm_form_draft:' + window.location.pathname;
+  function restoreFormDraft() {
+    try {
+      var key = 'vm_form_draft:' + window.location.pathname;
+      if (document.querySelector('.vm-alert--success, .vm-toast')) {
+        sessionStorage.removeItem(key);
+        return;
+      }
+      var raw = sessionStorage.getItem(key);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || (Date.now() - (saved.ts || 0)) > 15 * 60 * 1000) {
+        sessionStorage.removeItem(key);
+        return;
+      }
+      var restored = false;
+      Object.keys(saved.fields || {}).forEach(function (name) {
+        var el = document.querySelector('form textarea[name="' + name + '"]');
+        if (el && !el.value) {
+          el.value = saved.fields[name];
+          restored = true;
+        }
+      });
+      if (restored) {
+        sessionStorage.removeItem(key);
+        toast('Đã khôi phục nội dung bạn đang soạn trước khi hết phiên.');
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('submit', function (ev) {
+    var form = ev.target;
+    if (!form || !form.method || form.method.toUpperCase() !== 'POST') return;
+    try {
+      var fields = {};
+      var hasText = false;
+      form.querySelectorAll('textarea[name]').forEach(function (ta) {
+        if (ta.value && ta.value.trim().length > 0 && ta.value.length <= 20000) {
+          fields[ta.name] = ta.value;
+          hasText = true;
+        }
+      });
+      if (hasText) {
+        sessionStorage.setItem('vm_form_draft:' + window.location.pathname, JSON.stringify({ ts: Date.now(), fields: fields }));
+      }
+    } catch (_) {}
+  }, true);
+  document.addEventListener('DOMContentLoaded', restoreFormDraft);
+  document.addEventListener('vm:swap', restoreFormDraft);
 })();

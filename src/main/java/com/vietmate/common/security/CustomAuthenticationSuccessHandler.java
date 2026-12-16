@@ -28,7 +28,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
                                         Authentication authentication) throws IOException, ServletException {
-        // Reset failed login count and record last login timestamp
+        // Reset failed login count, record last login timestamp, and stamp session password fingerprint (DEF-72)
         String email = authentication.getName();
         if (email != null) {
             userRepository.findByEmail(email.toLowerCase()).ifPresent(user -> {
@@ -36,15 +36,21 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
                 user.setLockUntil(null);
                 user.setLastLoginAt(LocalDateTime.now());
                 userRepository.save(user);
+                if (user.getPasswordHash() != null) {
+                    request.getSession(true).setAttribute(DeactivatedAccountFilter.SESSION_PWD_FP, user.getPasswordHash());
+                }
             });
         }
 
-        // UC003: the page the user asked for before signing in (e.g. an invitation link) comes first
+        // UC003 + DEF-85: return to the user's saved page, ignoring background/API/WebSocket endpoints
         SavedRequest saved = requestCache.getRequest(request, response);
         if (saved != null) {
             requestCache.removeRequest(request, response);
-            response.sendRedirect(saved.getRedirectUrl());
-            return;
+            String redirectUrl = saved.getRedirectUrl();
+            if (isSafeUserPageRedirect(redirectUrl)) {
+                response.sendRedirect(redirectUrl);
+                return;
+            }
         }
 
         // W10-3.16: TRAVELER -> home page (/), ADMIN -> /admin
@@ -56,5 +62,34 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
         } else {
             response.sendRedirect(request.getContextPath() + "/");
         }
+    }
+
+    static boolean isSafeUserPageRedirect(String redirectUrl) {
+        if (redirectUrl == null || redirectUrl.isBlank()) {
+            return false;
+        }
+        String path;
+        try {
+            path = java.net.URI.create(redirectUrl).getPath();
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+        if (path == null || path.isBlank()) {
+            return false;
+        }
+        if (path.startsWith("/ws")
+                || path.startsWith("/api/")
+                || path.startsWith("/notifications/api/")
+                || path.startsWith("/ads/")
+                || path.startsWith("/map-tiles/")
+                || path.startsWith("/actuator/")
+                || path.startsWith("/error")
+                || path.equals("/favicon.ico")
+                || path.endsWith(".json")
+                || path.endsWith(".js")
+                || path.endsWith(".css")) {
+            return false;
+        }
+        return true;
     }
 }

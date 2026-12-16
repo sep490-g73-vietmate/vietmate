@@ -77,9 +77,9 @@
       th:text="${notificationPage.numberOfElements + ' thông báo trên trang'}">5 thông báo trên trang</span>
 </div>
 <article th:each="notification : ${notificationPage.content}"
-         class="notification-item relative p-space-md rounded-xl hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] group flex gap-space-md cursor-pointer"
-         th:classappend="${notification.read} ? ' read bg-surface-container-lowest' : ' unread bg-primary-fixed/20'"
-         th:attr="data-open-url=@{/notifications/{id}/open(id=${notification.id},next=${notification.link != null and notification.link.startsWith('/') and !notification.link.startsWith('//') and !notification.link.contains('\\') ? notification.link : '/notifications'})}"
+         class="notification-item relative p-space-md rounded-xl hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] border group flex gap-space-md cursor-pointer"
+         th:classappend="${notification.read} ? ' read bg-surface-container-lowest border-outline-variant/30' : ' unread bg-primary-fixed/20 border-primary/25'"
+         th:data-open-url="@{/notifications/{id}/open(id=${notification.id},next=${notification.link})}"
          onclick="if (!event.target.closest('button, form, a')) { window.location.href = this.getAttribute('data-open-url'); }">
 <div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary-container shrink-0 flex items-center justify-center shadow-sm">
 <span class="material-symbols-outlined text-[20px]" th:switch="${notification.type.name()}">
@@ -119,25 +119,6 @@
    class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline flex items-center gap-0.5">
 Xem chi tiết <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
 </a>
-<div th:if="${!notification.read}" class="relative">
-<button type="button"
-        th:attr="data-notif-menu=${'notif-item-menu-' + notification.id}"
-        onclick="const id=this.getAttribute('data-notif-menu'); document.querySelectorAll('.vm-notif-menu').forEach(m=>{if(m.id!==id)m.classList.add('hidden');}); const t=document.getElementById(id); if(t) t.classList.toggle('hidden'); event.stopPropagation();"
-        aria-label="Tùy chọn"
-        class="w-7 h-7 rounded-lg text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-colors">
-<span class="material-symbols-outlined text-base">more_horiz</span>
-</button>
-<div th:id="${'notif-item-menu-' + notification.id}"
-     class="vm-notif-menu hidden absolute right-0 top-full mt-1 w-40 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1 z-30">
-<form th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post" class="m-0">
-<input type="hidden" name="page" th:value="${notificationPage.number}">
-<button class="w-full px-3 py-1.5 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-1.5" type="submit">
-<span class="material-symbols-outlined text-sm text-primary">done</span>
-<span>Đánh dấu đã đọc</span>
-</button>
-</form>
-</div>
-</div>
 </div>
 </div>
 </div>

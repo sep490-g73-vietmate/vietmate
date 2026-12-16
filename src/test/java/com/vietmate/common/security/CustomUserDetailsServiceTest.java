@@ -71,40 +71,49 @@ class CustomUserDetailsServiceTest {
     }
 
     @Test
-    @DisplayName("Chặn đăng nhập khi tài khoản chưa xác thực email (BR-03 & BR-07)")
+    @DisplayName("DEF-73: Không lộ trạng thái chưa xác thực trước khi kiểm tra mật khẩu; chặn ở bước hậu xác thực")
     void testLoadUserUnverifiedEmail() {
         activeUser.setEmailVerified(false);
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(activeUser));
 
-        assertThatThrownBy(() -> userDetailsService.loadUserByUsername("traveler@vietmate.vn"))
+        UserDetails loaded = userDetailsService.loadUserByUsername("traveler@vietmate.vn");
+        assertThat(loaded).isNotNull();
+
+        assertThatThrownBy(() -> userDetailsService.verifyPostAuthenticationStatus(loaded))
                 .isInstanceOf(DisabledException.class)
                 .hasMessageStartingWith("UNVERIFIED:");
     }
 
     @Test
-    @DisplayName("Chặn đăng nhập khi tài khoản bị khóa / BANNED (BR-07)")
+    @DisplayName("DEF-73: Không lộ trạng thái bị khóa trước khi kiểm tra mật khẩu; chặn ở bước hậu xác thực")
     void testLoadUserBannedAccount() {
         activeUser.setStatus(UserStatus.LOCKED);
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(activeUser));
 
-        assertThatThrownBy(() -> userDetailsService.loadUserByUsername("traveler@vietmate.vn"))
+        UserDetails loaded = userDetailsService.loadUserByUsername("traveler@vietmate.vn");
+        assertThat(loaded).isNotNull();
+
+        assertThatThrownBy(() -> userDetailsService.verifyPostAuthenticationStatus(loaded))
                 .isInstanceOf(DisabledException.class)
                 .hasMessageStartingWith("BANNED:");
     }
 
     @Test
-    @DisplayName("Chặn đăng nhập khi tài khoản đang trong thời gian bị tạm khóa (brute-force)")
+    @DisplayName("DEF-73: Không lộ trạng thái tạm khóa trước khi kiểm tra mật khẩu; chặn ở bước hậu xác thực")
     void testLoadUserTemporarilyLocked() {
         activeUser.setLockUntil(LocalDateTime.now().plusMinutes(10));
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(activeUser));
 
-        assertThatThrownBy(() -> userDetailsService.loadUserByUsername("traveler@vietmate.vn"))
+        UserDetails loaded = userDetailsService.loadUserByUsername("traveler@vietmate.vn");
+        assertThat(loaded).isNotNull();
+
+        assertThatThrownBy(() -> userDetailsService.verifyPostAuthenticationStatus(loaded))
                 .isInstanceOf(LockedException.class)
                 .hasMessageContaining("tạm khóa");
     }
 
     @Test
-    @DisplayName("Tự động mở khóa khi đã qua thời gian tạm khóa")
+    @DisplayName("Tự động mở khóa khi đã qua thời gian tạm khóa ở bước hậu xác thực")
     void testLoadUserAutoUnlockExpiredLock() {
         activeUser.setLockUntil(LocalDateTime.now().minusMinutes(2)); // Đã hết hạn khóa
         activeUser.setFailedLoginCount(5);
@@ -112,6 +121,7 @@ class CustomUserDetailsServiceTest {
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(activeUser));
 
         UserDetails userDetails = userDetailsService.loadUserByUsername("traveler@vietmate.vn");
+        userDetailsService.verifyPostAuthenticationStatus(userDetails);
 
         assertThat(userDetails).isNotNull();
         assertThat(activeUser.getLockUntil()).isNull();

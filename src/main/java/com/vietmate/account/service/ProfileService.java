@@ -216,10 +216,13 @@ public class ProfileService {
             profile.setSpecialNeeds(null);
         }
 
-        // Ngân sách & mức ngân sách
+        // Ngân sách & mức ngân sách (DEF-75: tối đa 12 chữ số)
         if (form.getBudget() != null) {
             if (form.getBudget().compareTo(BigDecimal.ZERO) < 0) {
                 throw new IllegalArgumentException("Ngân sách dự kiến không được là số âm.");
+            }
+            if (form.getBudget().compareTo(new BigDecimal("999999999999")) > 0) {
+                throw new IllegalArgumentException("Ngân sách dự kiến tối đa 12 chữ số.");
             }
             profile.setBudget(form.getBudget());
         } else {
@@ -327,6 +330,37 @@ public class ProfileService {
         if (contentType != null && !ALLOWED_CONTENT_TYPES.contains(contentType.toLowerCase())) {
             throw new IllegalArgumentException("Loại tệp không được hỗ trợ.");
         }
+
+        // DEF-80: verify actual image magic bytes so renamed non-image files (e.g. a.txt -> a.jpg) are rejected
+        byte[] head;
+        try (java.io.InputStream in = file.getInputStream()) {
+            head = in.readNBytes(12);
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Không thể đọc nội dung tệp ảnh.");
+        }
+        if (!hasValidImageSignature(head)) {
+            throw new IllegalArgumentException("Nội dung tệp không phải là ảnh hợp lệ (chỉ nhận JPG, PNG, WEBP).");
+        }
+    }
+
+    private static boolean hasValidImageSignature(byte[] b) {
+        if (b == null || b.length < 3) {
+            return false;
+        }
+        // JPEG: FF D8 FF
+        if ((b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
+            return true;
+        }
+        // PNG: 89 50 4E 47 0D 0A 1A 0A
+        if (b.length >= 8
+                && (b[0] & 0xFF) == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47
+                && b[4] == 0x0D && b[5] == 0x0A && b[6] == 0x1A && b[7] == 0x0A) {
+            return true;
+        }
+        // WEBP: RIFF....WEBP
+        return b.length >= 12
+                && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
+                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P';
     }
 
     private String storeAvatarFile(MultipartFile file) throws IOException {
