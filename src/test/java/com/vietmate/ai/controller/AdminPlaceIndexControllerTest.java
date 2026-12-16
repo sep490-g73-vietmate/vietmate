@@ -81,6 +81,7 @@ class AdminPlaceIndexControllerTest {
 
     @Test
     void startAsyncTriggersBackgroundReindexWithValidConfirmKey() {
+        when(placeService.isWriteEnabled()).thenReturn(true);
         when(placeService.startAsyncIndex(true)).thenReturn(true);
         when(placeService.collection()).thenReturn("vietmate_places");
         when(placeService.isRunning()).thenReturn(true);
@@ -98,6 +99,7 @@ class AdminPlaceIndexControllerTest {
 
     @Test
     void startAsyncRejectsRecreateWhenConfirmKeyIsMissingOrWrong() {
+        when(placeService.isWriteEnabled()).thenReturn(true);
         when(placeService.collection()).thenReturn("vietmate_places");
         when(placeService.isRunning()).thenReturn(false);
         when(placeService.progressMessage()).thenReturn("IDLE");
@@ -113,7 +115,24 @@ class AdminPlaceIndexControllerTest {
     }
 
     @Test
+    void startAsyncRejectsWhenQdrantWriteDisabled() {
+        when(placeService.isWriteEnabled()).thenReturn(false);
+        when(placeService.collection()).thenReturn("vietmate_places");
+        when(placeService.isRunning()).thenReturn(false);
+        when(placeService.progressMessage()).thenReturn("IDLE");
+        when(jdbc.queryForMap(anyString())).thenReturn(Map.of("total", 211, "indexed", 200));
+
+        AdminPlaceIndexController controller = new AdminPlaceIndexController(placeService, jdbc);
+        var res = controller.startAsync(false, null);
+
+        verify(placeService, never()).startAsyncIndex(anyBoolean());
+        assertThat(res.getStatusCode().value()).isEqualTo(403);
+        assertThat(res.getBody()).containsEntry("error", "Chỉ đồng bộ được trên máy chủ");
+    }
+
+    @Test
     void reindexFormSetsErrorFlashWhenAlreadyRunning() {
+        when(placeService.isWriteEnabled()).thenReturn(true);
         when(placeService.startAsyncIndex(false)).thenReturn(false);
 
         AdminPlaceIndexController controller = new AdminPlaceIndexController(placeService, jdbc);
@@ -166,6 +185,7 @@ class AdminPlaceIndexControllerTest {
                     kh.getKeyList().add(Map.of("GENERATED_KEY", 999L));
                     return 1;
                 });
+        when(placeService.isWriteEnabled()).thenReturn(true);
         when(placeService.indexSinglePlace(999L)).thenReturn(true);
 
         AdminPlaceCreateForm form = new AdminPlaceCreateForm();
@@ -241,6 +261,7 @@ class AdminPlaceIndexControllerTest {
                     kh.getKeyList().add(Map.of("GENERATED_KEY", 1001L));
                     return 1;
                 });
+        when(placeService.isWriteEnabled()).thenReturn(true);
         when(placeService.indexSinglePlace(1001L)).thenReturn(true);
 
         AdminPlaceCreateForm f = new AdminPlaceCreateForm();

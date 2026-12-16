@@ -13,6 +13,8 @@ import com.vietmate.member.repository.TripMemberRepository;
 import com.vietmate.member.service.CurrentUserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,7 +48,12 @@ public class TripSpace {
      * @param tileUrl map tile around the first place of the itinerary, or null
      */
     public record Header(Long id, String title, String destination, String when, String countdown, String status,
-                         boolean draft, int cover, String tileUrl, List<Face> faces, int memberCount) {
+                         boolean draft, int cover, String tileUrl, List<Face> faces, int memberCount, boolean owner) {
+
+        public Header(Long id, String title, String destination, String when, String countdown, String status,
+                      boolean draft, int cover, String tileUrl, List<Face> faces, int memberCount) {
+            this(id, title, destination, when, countdown, status, draft, cover, tileUrl, faces, memberCount, true);
+        }
 
         public int moreMembers() {
             return Math.max(0, memberCount - faces.size());
@@ -80,8 +87,19 @@ public class TripSpace {
                 faces.add(new Face(name, initial(name), u.avatarUrl(), Math.floorMod(name.hashCode(), 6), m.getRole() == TripRole.OWNER));
             }
             String dest = t.getDestination() == null ? "" : t.getDestination();
+            boolean isOwner = false;
+            try {
+                Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+                if (auth != null && auth.isAuthenticated() && auth.getName() != null
+                        && !"anonymousUser".equals(auth.getName())) {
+                    Long uid = users.findByEmail(auth.getName()).map(UserBrief::id).orElse(null);
+                    isOwner = uid != null && uid.equals(t.getOwnerId());
+                }
+            } catch (RuntimeException ignored) {
+                isOwner = false;
+            }
             return new Header(t.getId(), t.getTitle(), dest, when(t), countdown(t, LocalDate.now()), status(t.getStatus()),
-                    t.getStatus() == TripStatus.DRAFT, Math.floorMod(dest.hashCode(), 6), tile(t), faces, active.size());
+                    t.getStatus() == TripStatus.DRAFT, Math.floorMod(dest.hashCode(), 6), tile(t), faces, active.size(), isOwner);
         } catch (RuntimeException e) {
             log.warn("Trip header {} not available: {}", tripId, e.toString());
             return null;

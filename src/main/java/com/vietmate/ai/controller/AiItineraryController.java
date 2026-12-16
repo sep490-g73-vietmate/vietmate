@@ -43,6 +43,8 @@ public class AiItineraryController {
     private final ItineraryService itineraryService;
     private final CurrentUserService currentUserService;
     private AiGenerationJobService aiGenerationJobService;
+    private final java.util.concurrent.ConcurrentHashMap<String, Thread> activeRegenerateThreads =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     public AiItineraryController(AiItineraryService aiItineraryService,
                                  FeasibilityService feasibilityService,
@@ -220,14 +222,39 @@ public class AiItineraryController {
             model.addAttribute("errorMessage", result.getAllErrors().get(0).getDefaultMessage());
             return "ai/regenerate-section";
         }
+        String key = userId + ":" + tripId;
+        activeRegenerateThreads.put(key, Thread.currentThread());
         try {
             AiInputSafetyGuard.validateRegenerateInputs(form);
             RegeneratePreview preview = aiItineraryService.previewRegenerate(tripId, userId, form);
             model.addAttribute("preview", preview);
+        } catch (java.util.concurrent.CancellationException e) {
+            Thread.interrupted();
+            model.addAttribute("errorMessage", "Đã hủy yêu cầu làm lại lịch trình bằng AI (0 Xu bị trừ).");
         } catch (AiRuleException | ItineraryRuleException e) {
             model.addAttribute("errorMessage", e.getMessage());
+        } finally {
+            activeRegenerateThreads.remove(key, Thread.currentThread());
+            Thread.interrupted();
         }
         return "ai/regenerate-section";
+    }
+
+    /** DEF-60: Cancel an in-flight AI regenerate call on the server so it stops and charges 0 coins. */
+    @PostMapping({"/trips/{tripId}/regenerate/cancel", "/itineraries/{tripId}/regenerate/cancel"})
+    @ResponseBody
+    public org.springframework.http.ResponseEntity<java.util.Map<String, Object>> cancelRegenerate(
+            @PathVariable Long tripId,
+            Authentication auth) {
+        Long userId = currentUserService.requireUserId(auth.getName());
+        String key = userId + ":" + tripId;
+        Thread running = activeRegenerateThreads.remove(key);
+        if (running != null) {
+            running.interrupt();
+        }
+        return org.springframework.http.ResponseEntity.ok(java.util.Map.of(
+                "cancelled", true,
+                "message", "Đã hủy yêu cầu làm lại lịch trình (0 Xu bị trừ)."));
     }
 
     /** SCR-15 Regenerate Section – UC042: Apply the AI-regenerated preview and run UC043 feasibility check. */

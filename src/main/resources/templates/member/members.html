@@ -19,7 +19,7 @@
         <details class="it-more it-pop">
           <summary class="vm-btn vm-btn--secondary" aria-label="Thao tác khác">⋯</summary>
           <div class="it-more__menu" style="left: auto; right: 0;">
-            <a th:href="@{/trips/{id}/review(id=${trip.id})}">✅ Nhóm duyệt lịch trình</a>
+            <a th:href="@{/trips/{id}/review(id=${trip.id})}">✅ Hỏi ý cả nhóm</a>
             <form th:unless="${isOwner}" th:action="@{/trips/{id}/leave(id=${trip.id})}" method="post"
                   onsubmit="return confirm('Rời chuyến đi này? Các khoản chi bạn đã ghi vẫn được giữ trong sổ chi tiêu của nhóm.');">
               <button class="it-danger" type="submit">🚪 Rời chuyến</button>

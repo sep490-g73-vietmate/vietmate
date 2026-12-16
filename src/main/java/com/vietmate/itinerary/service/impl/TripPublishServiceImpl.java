@@ -87,6 +87,25 @@ public class TripPublishServiceImpl implements TripPublishService {
         if (!start.isAfter(LocalDate.now())) {
             throw new ItineraryRuleException("Ngày đi phải sau hôm nay; chỉ công khai được chuyến đi chưa bắt đầu.");
         }
+        if (start.getYear() > 2100) {
+            throw new ItineraryRuleException("Năm khởi hành không hợp lệ (tối đa năm 2100).");
+        }
+        int partySize = trip.getPartySize() == null ? 1 : trip.getPartySize();
+        int currentMembers = Math.max(1, (int) permissionService.activeMemberCount(tripId));
+        int maxOpenSlots = Math.max(0, partySize - currentMembers);
+        if (maxOpenSlots <= 0) {
+            throw new ItineraryRuleException("Chuyến đi đã đủ " + partySize + " thành viên, không còn chỗ trống để công khai.");
+        }
+        if (f.getOpenSlots() == null || f.getOpenSlots() < 1 || f.getOpenSlots() > maxOpenSlots) {
+            throw new ItineraryRuleException("Số chỗ tìm thêm chỉ được từ 1 đến " + maxOpenSlots + " (theo số chỗ còn trống của chuyến).");
+        }
+        java.math.BigDecimal maxAllowedBudget = new java.math.BigDecimal("999999999999");
+        if (f.getMinBudget() != null && f.getMinBudget().compareTo(maxAllowedBudget) > 0) {
+            throw new ItineraryRuleException("Ngân sách tối thiểu tối đa 12 chữ số.");
+        }
+        if (f.getMaxBudget() != null && f.getMaxBudget().compareTo(maxAllowedBudget) > 0) {
+            throw new ItineraryRuleException("Ngân sách tối đa tối đa 12 chữ số.");
+        }
         if (f.getMinAge() != null && f.getMaxAge() != null && f.getMaxAge() < f.getMinAge()) {
             throw new ItineraryRuleException("Tuổi tối đa phải lớn hơn hoặc bằng tuổi tối thiểu.");
         }

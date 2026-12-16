@@ -1,5 +1,6 @@
 package com.vietmate.member.service.impl;
 
+import com.vietmate.expense.service.SettlementService;
 import com.vietmate.history.repository.CompanionReviewRepository;
 import com.vietmate.itinerary.dto.TripBrief;
 import com.vietmate.itinerary.entity.TripStatus;
@@ -64,6 +65,22 @@ public class TripMemberServiceImpl implements TripMemberService {
         this.invitationService = invitationService;
         this.notificationService = notificationService;
         this.clock = clock.orElseGet(Clock::systemDefaultZone);
+    }
+
+    /** DEF-64: optional so the member module does not need the expense module in its unit tests. */
+    private SettlementService settlementService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSettlementService(@org.springframework.context.annotation.Lazy SettlementService settlementService) {
+        this.settlementService = settlementService;
+    }
+
+    private boolean hasOpenBalance(Long tripId, Long userId) {
+        return settlementService != null && settlementService.hasOpenBalance(tripId, userId);
+    }
+
+    private static String expensePage(Long tripId) {
+        return "/trips/" + tripId + "/group/expenses";
     }
 
     @Override
@@ -173,6 +190,11 @@ public class TripMemberServiceImpl implements TripMemberService {
         notificationService.notify(trip.ownerId(), NotificationType.SYSTEM, "Thành viên rời chuyến",
                 currentUserService.brief(userId).fullName() + " đã rời chuyến \"" + trip.title() + "\".",
                 "/trips/" + tripId + "/members");
+        if (hasOpenBalance(tripId, userId)) {   // DEF-64: the expense page stays open until the debts are settled
+            notificationService.notify(userId, NotificationType.SYSTEM, "Bạn đã rời chuyến đi",
+                    "Bạn đã rời chuyến \"" + trip.title() + "\" nhưng còn khoản chi chưa thanh toán xong. "
+                            + "Mở trang Chi tiêu của chuyến để trả hoặc xác nhận đã nhận tiền.", expensePage(tripId));
+        }
         return true;
     }
 
@@ -191,8 +213,11 @@ public class TripMemberServiceImpl implements TripMemberService {
         m.setStatus(MemberStatus.REMOVED);
         m.setLeftAt(LocalDateTime.now(clock));
         memberRepository.save(m);
+        boolean debts = hasOpenBalance(tripId, memberUserId);   // DEF-64
         notificationService.notify(memberUserId, NotificationType.SYSTEM, "Bạn không còn trong chuyến đi",
-                "Chủ chuyến đã xóa bạn khỏi chuyến \"" + trip.title() + "\".", "/itineraries");
+                "Chủ chuyến đã xóa bạn khỏi chuyến \"" + trip.title() + "\"."
+                        + (debts ? " Bạn còn khoản chi chưa thanh toán xong, mở trang Chi tiêu của chuyến để trả hoặc xác nhận đã nhận tiền." : ""),
+                debts ? expensePage(tripId) : "/itineraries");
     }
 
     // ------------------------------------------------------------------ helpers

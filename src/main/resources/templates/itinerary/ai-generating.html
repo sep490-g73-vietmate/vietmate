@@ -276,9 +276,9 @@
           <div class="ag-prog__bar" id="agProgBar"></div>
         </div>
         <div class="ag-steps">
-          <div class="ag-step is-current" id="agStep1"><span class="ag-step__dot">1</span><span>Tìm điểm tham quan (RAG)</span></div>
+          <div class="ag-step is-current" id="agStep1"><span class="ag-step__dot">1</span><span>Đang tìm chỗ chơi</span></div>
           <div class="ag-step" id="agStep2"><span class="ag-step__dot">2</span><span>AI ghép tuyến từng ngày</span></div>
-          <div class="ag-step" id="agStep3"><span class="ag-step__dot">3</span><span>Giờ mở cửa &amp; đường đi</span></div>
+          <div class="ag-step" id="agStep3"><span class="ag-step__dot">3</span><span>Đang xem giờ mở cửa và đường đi</span></div>
           <div class="ag-step" id="agStep4"><span class="ag-step__dot">4</span><span>Chèn ăn/nghỉ &amp; lưu nháp</span></div>
         </div>
         <div class="ag-tip">
@@ -584,7 +584,7 @@
         window.location.href = '/itineraries';
       });
 
-      // Lựa chọn 2: Hủy tạo lịch trình thật sự trên server (0 xu)
+      // Lựa chọn 2: Hủy tạo lịch trình thật sự trên server (0 xu) — chỉ thoát khi server xác nhận đã hủy (DEF-60)
       document.getElementById('agCancelBtn').addEventListener('click', function () {
         if (!confirm('Bạn có chắc muốn hủy tạo lịch trình này? Xu AI sẽ không bị trừ.')) {
           return;
@@ -592,16 +592,25 @@
         const cancelBtn = document.getElementById('agCancelBtn');
         cancelBtn.disabled = true;
         cancelBtn.textContent = 'Đang hủy...';
-        try { sse.close(); } catch (_) {}
-        try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
         const headers = {};
         if (csrfToken) headers[csrfHeader] = csrfToken;
         fetch('/api/ai/itineraries/jobs/' + encodeURIComponent(jobId) + '/cancel', {
           method: 'POST',
           headers: headers,
           credentials: 'same-origin'
-        }).finally(function () {
+        }).then(function (res) {
+          if (!res.ok) {
+            throw new Error('HTTP ' + res.status);
+          }
+          clearInterval(tipTimer);
+          clearInterval(clockTimer);
+          try { sse.close(); } catch (_) {}
+          try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
           window.location.href = '/itineraries/new?mode=ai';
+        }).catch(function () {
+          cancelBtn.disabled = false;
+          cancelBtn.textContent = '✕ Hủy tạo lịch trình';
+          if (statusLine) statusLine.textContent = '⚠️ Chưa gửi được yêu cầu hủy lên máy chủ. Vui lòng bấm Hủy lại.';
         });
       });
 
@@ -636,6 +645,7 @@
         clearInterval(clockTimer);
         try { sse.close(); } catch (_) {}
         try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+        try { sessionStorage.removeItem('vietmate_ai_form_draft'); } catch (_) {}
         setProgress(100);
         activateStep(4);
 

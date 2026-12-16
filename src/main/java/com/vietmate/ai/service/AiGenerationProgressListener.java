@@ -21,4 +21,9 @@ public interface AiGenerationProgressListener {
     void onStage(int step, int totalSteps, String message);
 
     void onDayReady(int dayNumber, String theme, List<Map<String, Object>> activities);
+
+    /** DEF-89: the user cancelled the request; the AI client stops reading the answer and sends no further request. */
+    default boolean isCancelled() {
+        return false;
+    }
 }

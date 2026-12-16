@@ -341,7 +341,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             trip.addDay(day);
         }
 
-        progress.onStage(3, 4, "Đang kiểm tra giờ mở cửa & tính thời gian di chuyển (Geoapify)...");
+        progress.onStage(3, 4, "Đang xem giờ mở cửa và đường đi...");
         // Parallelize per-day coordinate resolution & road travel-time alignment across
         // multi-day trips
         if (builtDays.size() > 1) {
@@ -372,6 +372,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         // UC042 re-plans reuse the options ticked on the form
         trip.setAiOptions(SpecialRequestCatalog.joinCodes(specialCodes));
 
+        if (Thread.currentThread().isInterrupted()) {
+            throw new java.util.concurrent.CancellationException("Cancelled by user");
+        }
         Trip saved = tripRepository.save(trip);
         permissionService.addOwner(saved.getId(), userId);
 
@@ -527,6 +530,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                 effectiveNightCount(trip, trip.getDays().size()), regenConstraints, dayNumber, scope.name(), candidates,
                 SpecialRequestCatalog.hasLongNoonRest(regenCodes), regenCodes);
 
+        if (Thread.currentThread().isInterrupted()) {
+            throw new java.util.concurrent.CancellationException("Cancelled by user");
+        }
         if (aiCoinService != null && usedRealAi) {
             aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_REGENERATE, tripId,
                     "REGEN:" + tripId + ":" + dayNumber + ":" + scope.name() + ":" + System.nanoTime(),
@@ -687,6 +693,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             plan = aiModelClient.generateItinerary(req.toString(), trip.getDestination(), numDays, remainingBudget,
                     pace, candidates);
         } catch (AiServiceException e) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new java.util.concurrent.CancellationException("Cancelled by user");
+            }
             usedRealAi = false;
             log.warn(
                     "AI full-trip regenerate timed out or unavailable for trip {}, using grounded candidate planner: {}",
@@ -783,6 +792,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             List<ItineraryDay> orderedDays, int numDays, AiItineraryPlan plan,
             List<CandidatePlace> candidates, boolean usedRealAi,
             UserPromptConstraints fullRegenConstraints) {
+        if (Thread.currentThread().isInterrupted()) {
+            throw new java.util.concurrent.CancellationException("Cancelled by user");
+        }
         if (aiCoinService != null && usedRealAi) {
             aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_REGENERATE, trip.getId(),
                     "REGEN_ALL:" + trip.getId() + ":" + System.nanoTime(),

@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.MediaType;
@@ -18,21 +19,41 @@ import org.springframework.web.client.RestClient;
 @Service
 public class QdrantClient {
 
+    public static final String WRITE_DISABLED_MESSAGE = "Chỉ đồng bộ được trên máy chủ";
+
     private static final ParameterizedTypeReference<Map<String, Object>> JSON =
             new ParameterizedTypeReference<>() { };
 
     private final RestClient rest;
+    private final boolean writeEnabled;
 
-    public QdrantClient(@Value("${vietmate.qdrant.url}") String url,
-                        @Value("${vietmate.qdrant.api-key}") String apiKey) {
+    public QdrantClient(String url, String apiKey) {
+        this(url, apiKey, false);
+    }
+
+    @Autowired
+    public QdrantClient(@Value("${vietmate.qdrant.url:}") String url,
+                        @Value("${vietmate.qdrant.api-key:}") String apiKey,
+                        @Value("${vietmate.qdrant.write-enabled:false}") boolean writeEnabled) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(10));
+        factory.setConnectTimeout(Duration.ofSeconds(15));
         factory.setReadTimeout(Duration.ofSeconds(45));
         this.rest = RestClient.builder()
                 .requestFactory(factory)
-                .baseUrl(url.trim().replaceAll("/+$", ""))
-                .defaultHeader("api-key", apiKey.trim())
+                .baseUrl((url == null ? "" : url).trim().replaceAll("/+$", ""))
+                .defaultHeader("api-key", (apiKey == null ? "" : apiKey).trim())
                 .build();
+        this.writeEnabled = writeEnabled;
+    }
+
+    public boolean isWriteEnabled() {
+        return writeEnabled;
+    }
+
+    private void requireWriteEnabled(String operation) {
+        if (!writeEnabled) {
+            throw new IllegalStateException(WRITE_DISABLED_MESSAGE + " (đã chặn thao tác ghi Qdrant: " + operation + ").");
+        }
     }
 
     /** GET /collections – also serves as a connectivity / auth check. */
@@ -42,6 +63,7 @@ public class QdrantClient {
 
     /** Create a collection using cosine distance. */
     public Map<String, Object> createCollection(String name, int vectorSize) {
+        requireWriteEnabled("createCollection");
         return rest.put().uri("/collections/{name}", name)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("vectors", Map.of("size", vectorSize, "distance", "Cosine")))
@@ -49,6 +71,7 @@ public class QdrantClient {
     }
 
     public Map<String, Object> deleteCollection(String name) {
+        requireWriteEnabled("deleteCollection");
         return rest.delete().uri("/collections/{name}", name).retrieve().body(JSON);
     }
 
@@ -75,6 +98,7 @@ public class QdrantClient {
 
     /** Keyword index on a payload field, so filters on it stay fast. */
     public Map<String, Object> createKeywordIndex(String collection, String field) {
+        requireWriteEnabled("createKeywordIndex");
         return rest.put().uri("/collections/{name}/index?wait=true", collection)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("field_name", field, "field_schema", "keyword"))
@@ -83,6 +107,7 @@ public class QdrantClient {
 
     /** Numeric/float index on a payload field so range & bounding-box pre-filters stay fast (Requirement 2.2). */
     public Map<String, Object> createFloatIndex(String collection, String field) {
+        requireWriteEnabled("createFloatIndex");
         return rest.put().uri("/collections/{name}/index?wait=true", collection)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("field_name", field, "field_schema", "float"))
@@ -94,6 +119,7 @@ public class QdrantClient {
 
     /** Points: each map has "id", "vector" and optional "payload". */
     public Map<String, Object> upsert(String collection, List<Map<String, Object>> points) {
+        requireWriteEnabled("upsert");
         return rest.put().uri("/collections/{name}/points?wait=true", collection)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("points", points))
@@ -102,6 +128,7 @@ public class QdrantClient {
 
     /** Delete points by id. */
     public Map<String, Object> deletePoints(String collection, List<Long> ids) {
+        requireWriteEnabled("deletePoints");
         return rest.post().uri("/collections/{name}/points/delete?wait=true", collection)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("points", ids))

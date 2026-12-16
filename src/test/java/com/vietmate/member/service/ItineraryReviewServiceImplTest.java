@@ -159,7 +159,7 @@ class ItineraryReviewServiceImplTest {
     @Test
     void aChangeRequestNeedsAReasonAndSendsTheRoundBackToTheOwner() {
         ItineraryReview r = openRound(NOW.minusHours(1));
-        assertThatThrownBy(() -> service.requestChanges(TRIP, 2L, "  ")).isInstanceOf(MemberRuleException.class).hasMessageContaining("MSG02");
+        assertThatThrownBy(() -> service.requestChanges(TRIP, 2L, "  ")).isInstanceOf(MemberRuleException.class).hasMessageContaining("lý do");
         assertThatThrownBy(() -> service.requestChanges(TRIP, 2L, "x".repeat(501))).isInstanceOf(MemberRuleException.class).hasMessageContaining("MSG03");
 
         service.requestChanges(TRIP, 2L, "Ngày 2 đi quá nhiều");

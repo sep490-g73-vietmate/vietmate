@@ -295,11 +295,12 @@ class ProfileServiceTest {
         when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(testUser));
         when(travelProfileRepository.findByUser(testUser)).thenReturn(Optional.of(testProfile));
 
+        byte[] validPng = new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0};
         MockMultipartFile avatar = new MockMultipartFile(
                 "avatarFile",
                 "my_photo.png",
                 "image/png",
-                "fake image content".getBytes()
+                validPng
         );
 
         ProfileUpdateForm form = new ProfileUpdateForm();
@@ -311,5 +312,26 @@ class ProfileServiceTest {
         assertThat(testUser.getAvatarUrl()).startsWith("/uploads/avatars/avatar_");
         assertThat(testUser.getAvatarUrl()).endsWith(".png");
         verify(userRepository).save(testUser);
+    }
+
+    @Test
+    @DisplayName("DEF-80: Chặn tệp đổi đuôi thành .png nhưng nội dung không phải ảnh thật")
+    void updateProfile_WithSpoofedAvatarBytes_ThrowsException() {
+        when(userRepository.findByEmail("traveler@vietmate.vn")).thenReturn(Optional.of(testUser));
+
+        MockMultipartFile spoofed = new MockMultipartFile(
+                "avatarFile",
+                "evil.png",
+                "image/png",
+                "not a real png file".getBytes()
+        );
+
+        ProfileUpdateForm form = new ProfileUpdateForm();
+        form.setFullName("Nguyen Van A");
+        form.setAvatarFile(spoofed);
+
+        assertThatThrownBy(() -> profileService.updateProfile("traveler@vietmate.vn", form))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("không phải là ảnh hợp lệ");
     }
 }

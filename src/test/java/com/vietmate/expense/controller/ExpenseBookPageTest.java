@@ -43,7 +43,7 @@ class ExpenseBookPageTest {
     private ExpenseOverview overview(boolean owner, int openCount, LocalDate finalUntil, boolean locked) {
         return new ExpenseOverview(2L, "Hà Giang", 2L, owner, owner && !locked, !locked, finalUntil, locked, 300_000, Map.of(), List.of(), List.of(), List.of(),
                 List.of(), List.of(), 0, true, openCount, 300_000, openCount, 1,
-                new ExpenseOverview.Paging(ExpenseFilter.none(), 1, 1, openCount, 300_000));
+                new ExpenseOverview.Paging(ExpenseFilter.none(), 1, 1, openCount, 300_000), false);
     }
 
     @Test

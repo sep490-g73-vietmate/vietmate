@@ -35,8 +35,10 @@
                people=${#lists.size(book.balances)},
                nextRound=${book.roundCount + 1}">
   <div class="vm-container">
+    <th:block th:unless="${book.leftTrip}">
     <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${book.tripId}, 'expenses', false)}"></aside>
-    <nav class="vm-breadcrumb">
+    </th:block>
+    <nav class="vm-breadcrumb" th:unless="${book.leftTrip}">
       <a th:href="@{/itineraries}">Lịch trình của tôi</a>
       <span class="vm-breadcrumb__sep">/</span>
       <a th:href="@{/itineraries/{id}(id=${book.tripId})}" th:text="${book.tripTitle}">Chuyến đi</a>
@@ -49,7 +51,7 @@
       <div>
         <p class="ex-hero__kicker">💸 Chi tiêu chung của chuyến</p>
         <h1>Chi tiêu nhóm</h1>
-        <span class="ex-role" th:text="${book.owner} ? '👑 Bạn là chủ chuyến' : '👤 Bạn là thành viên'">👤 Bạn là thành viên</span>
+        <span class="ex-role" th:text="${book.leftTrip} ? ('🚪 Bạn đã rời chuyến ' + ${book.tripTitle} + ' – chỉ còn việc trả hoặc nhận tiền') : (${book.owner} ? '👑 Bạn là chủ chuyến' : '👤 Bạn là thành viên')">👤 Bạn là thành viên</span>
       </div>
       <div class="ex-hero__right">
         <span class="ex-me" th:classappend="${book.myBalance > 0} ? 'ex-me--pos' : (${book.myBalance < 0} ? 'ex-me--neg' : '')"
@@ -139,6 +141,8 @@
       </details>
     </section>
 
+    <!--/* DEF-64: a member who left sees only the section above */-->
+    <th:block th:unless="${book.leftTrip}">
     <!--/* The split draft and the close form (UC165: only the Trip Owner closes the round, BR-42) */-->
     <details id="draft" class="ex-draft" th:if="${book.openCount > 0 and !book.bookLocked}" th:open="${param.draft != null}" style="margin: 0 0 16px;">
       <summary th:text="${book.canManage} ? '💰 Chia tiền đợt ' + ${nextRound} + ' – xem bản nháp và chốt sổ' : '💰 Bản nháp chia tiền đợt ' + ${nextRound}">💰 Chia tiền</summary>
@@ -328,6 +332,7 @@
         </div>
       </div>
     </details>
+    </th:block>
   </div>
   <script>
     // Filter the folded transfer lines by a member's name (large groups, up to 19 lines)

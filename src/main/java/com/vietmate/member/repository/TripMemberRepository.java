@@ -15,6 +15,10 @@ public interface TripMemberRepository extends JpaRepository<TripMember, Long> {
 
     long countByTripIdAndStatus(Long tripId, MemberStatus status);
 
+    /** DEF-63: locking read, so a join that waited for the trip lock counts the members committed by the joins before it. */
+    @Query(value = "select count(*) from trip_members where trip_id = :tripId and status = 'ACTIVE' for update", nativeQuery = true)
+    long countActiveForUpdate(@Param("tripId") Long tripId);
+
     List<TripMember> findByTripIdAndStatus(Long tripId, MemberStatus status);
 
     /** Whether the two users are ACTIVE members of a same trip (UC014 invite permission TRIP_MEMBERS). */

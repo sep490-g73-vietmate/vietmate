@@ -88,12 +88,21 @@ public class BudgetServiceImpl implements BudgetService {
     }
 
     private static BigDecimal parse(BudgetCategory c, String raw) {
-        String s = raw == null ? "" : raw.replace(".", "").replace(",", "").replace(" ", "").trim();
-        if (s.isEmpty()) {
+        String trimmed = raw == null ? "" : raw.trim();
+        if (trimmed.isEmpty()) {
             return BigDecimal.ZERO;
         }
-        if (!s.matches("[0-9]{1,12}")) {
-            throw new ItineraryRuleException("Số tiền dự kiến của mục \"" + c.label() + "\" phải là số đồng không âm, tối đa 12 chữ số.");
+        // DEF-70: only strip separators when formatted as valid thousands groups (e.g. 500.000, 1,200,000, 500 000)
+        boolean validNumber = trimmed.matches("[0-9]{1,12}")
+                || trimmed.matches("[0-9]{1,3}(\\.[0-9]{3})+")
+                || trimmed.matches("[0-9]{1,3}(,[0-9]{3})+")
+                || trimmed.matches("[0-9]{1,3}( [0-9]{3})+");
+        if (!validNumber) {
+            throw new ItineraryRuleException("Số tiền dự kiến của mục \"" + c.label() + "\" phải là số nguyên đồng (VD: 500000 hoặc 500.000), không nhập số thập phân.");
+        }
+        String s = trimmed.replace(".", "").replace(",", "").replace(" ", "");
+        if (s.length() > 12) {
+            throw new ItineraryRuleException("Số tiền dự kiến của mục \"" + c.label() + "\" tối đa 12 chữ số.");
         }
         BigDecimal v = new BigDecimal(s);
         if (v.compareTo(MAX) > 0) {

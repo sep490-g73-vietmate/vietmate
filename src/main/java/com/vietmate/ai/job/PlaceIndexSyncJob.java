@@ -32,6 +32,10 @@ public class PlaceIndexSyncJob {
             log.debug("Place index sync skipped: Qdrant is not configured");
             return;
         }
+        if (!places.isWriteEnabled()) {
+            log.info("Place index sync skipped: Qdrant write is disabled on this machine (vietmate.qdrant.write-enabled=false)");
+            return;
+        }
         try {
             if (places.startAsyncIndex(false)) {
                 log.info("Place index sync started");

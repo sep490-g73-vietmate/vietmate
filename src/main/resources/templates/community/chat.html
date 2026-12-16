@@ -283,9 +283,14 @@
                             th:text="${msg.senderName}">Thành viên</span>
                       <span class="font-label-sm text-label-sm text-on-surface-variant"
                             th:text="${msg.formattedDateTime}">09:15</span>
-                      <!-- UC025: report a message of another member -->
-                      <a class="chat-report font-label-sm text-label-sm text-on-surface-variant hover:text-error opacity-70 hover:opacity-100 no-underline"
-                         th:href="@{/reports/new(type='MESSAGE',id=${msg.id})}" title="Báo cáo tin nhắn vi phạm">⚑ Báo cáo</a>
+                      <!-- UC025 + Mục 4: report link tucked inside ⋯ menu so messages stay clean -->
+                      <details class="relative inline-block">
+                        <summary class="list-none cursor-pointer px-1.5 py-0.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-sm text-label-sm select-none" aria-label="Tùy chọn tin nhắn">⋯</summary>
+                        <div class="absolute left-0 top-full mt-1 z-20 min-w-[120px] rounded-xl bg-surface-container-lowest border border-surface-container shadow-lg py-1">
+                          <a class="chat-report block px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/20 no-underline"
+                             th:href="@{/reports/new(type='MESSAGE',id=${msg.id})}" title="Báo cáo tin nhắn vi phạm">⚑ Báo cáo</a>
+                        </div>
+                      </details>
                     </div>
 
                     <div class="p-3 sm:p-space-md rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm space-y-2.5">
@@ -792,13 +797,24 @@
         meta.appendChild(nameSpan);
         meta.appendChild(timeSpan);
         if (msg.id != null) {
-          // UC025: report a message of another member
+          // UC025 + Mục 4: report link tucked inside ⋯ menu
+          const details = document.createElement('details');
+          details.className = 'relative inline-block';
+          const summary = document.createElement('summary');
+          summary.className = 'list-none cursor-pointer px-1.5 py-0.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-sm text-label-sm select-none';
+          summary.setAttribute('aria-label', 'Tùy chọn tin nhắn');
+          summary.textContent = '⋯';
+          const menu = document.createElement('div');
+          menu.className = 'absolute left-0 top-full mt-1 z-20 min-w-[120px] rounded-xl bg-surface-container-lowest border border-surface-container shadow-lg py-1';
           const report = document.createElement('a');
-          report.className = 'chat-report font-label-sm text-label-sm text-on-surface-variant hover:text-error opacity-70 hover:opacity-100 no-underline';
+          report.className = 'chat-report block px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/20 no-underline';
           report.href = '/reports/new?type=MESSAGE&id=' + encodeURIComponent(msg.id);
           report.title = 'Báo cáo tin nhắn vi phạm';
           report.textContent = '⚑ Báo cáo';
-          meta.appendChild(report);
+          menu.appendChild(report);
+          details.appendChild(summary);
+          details.appendChild(menu);
+          meta.appendChild(details);
         }
       }
 

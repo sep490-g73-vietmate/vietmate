@@ -449,7 +449,7 @@ INSERT INTO notifications (user_id, type, title, content, link, is_read, created
   (3, 'MESSAGE',      NULL,                  'Hoàng Thu Giang: Có ai mang áo mưa không?',                    '/trips/2/group/chat',     TRUE,  NOW() - INTERVAL 1 HOUR),
   (6, 'EXPENSE',      'Còn khoản chưa trả',  'Bạn còn nợ 2.800.000đ trong chuyến Đà Nẵng – Hội An.',          '/trips/1/group/expenses', FALSE, NOW() - INTERVAL 5 DAY),
   (5, 'VERIFICATION', 'Xác minh tài khoản',  'Yêu cầu xác minh tài khoản của bạn bị từ chối.',               '/profile',                TRUE,  @today - INTERVAL 20 DAY),
-  (5, 'AD_PAYMENT',   'Thanh toán quảng cáo','Thanh toán kỳ 1 của banner "Homestay Phố Núi" đã được duyệt.', '/partner/statements',     TRUE,  @today - INTERVAL 5 DAY);
+  (5, 'AD_PAYMENT',   'Thanh toán quảng cáo','Thanh toán kỳ 1 của banner "Homestay Phố Núi" đã được duyệt.', '/wallet',                TRUE,  @today - INTERVAL 5 DAY);
 
 -- ---------------------------------------------------------------------
 -- admin (report_categories 1–6 are created by vietmate.sql)

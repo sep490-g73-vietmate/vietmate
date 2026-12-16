@@ -138,7 +138,7 @@ public class ItineraryReviewServiceImpl implements ItineraryReviewService {
     public void requestChanges(Long tripId, Long userId, String reason) {
         String text = reason == null ? "" : reason.trim();
         if (text.isEmpty()) {
-            throw new MemberRuleException("Hãy nhập lý do cần sửa (MSG02).");
+            throw new MemberRuleException("Hãy nhập lý do cần sửa.");
         }
         if (text.length() > MAX_REASON) {
             throw new MemberRuleException("Lý do tối đa " + MAX_REASON + " ký tự (MSG03).");

@@ -194,6 +194,7 @@
                   <textarea name="content"
                             id="postContentInput"
                             rows="3"
+                            maxlength="5000"
                             class="w-full bg-surface-container-low rounded-xl p-space-md font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant border border-transparent focus:border-primary focus:bg-surface-container-lowest focus:ring-0 transition-all resize-none"
                             th:placeholder="#{feed.composer.placeholder}"></textarea>
                   <div id="selectedPhotosInfo" class="hidden mt-2 text-label-sm font-label-sm text-primary flex items-center gap-1.5">
@@ -329,6 +330,7 @@
                   class="hidden space-y-2 bg-surface-container-low p-3 rounded-xl">
               <textarea name="content"
                         rows="3"
+                        maxlength="5000"
                         class="w-full bg-surface-container-lowest rounded-lg p-3 font-body-md text-body-md text-on-surface border border-outline-variant/50 focus:border-primary focus:ring-0 resize-none"
                         th:text="${post.content}"></textarea>
               <div class="flex items-center justify-end gap-2">

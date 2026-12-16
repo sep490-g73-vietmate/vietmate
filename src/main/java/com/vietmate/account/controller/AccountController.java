@@ -21,6 +21,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -45,6 +46,12 @@ public class AccountController {
 
     private final AuthService authService;
     private final AccountLifecycleService accountLifecycleService;
+    private com.vietmate.account.repository.UserRepository userRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setUserRepository(com.vietmate.account.repository.UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
     public AccountController(AuthService authService,
             AccountLifecycleService accountLifecycleService) {
@@ -53,12 +60,22 @@ public class AccountController {
     }
 
     @GetMapping("/sign-in")
-    public String login(Model model) {
+    public String login(Model model, CsrfToken csrfToken) {
+        if (csrfToken != null) {
+            csrfToken.getToken();
+        }
+        if (!model.containsAttribute("registerRequest")) {
+            model.addAttribute("registerRequest", new RegisterRequest());
+        }
+        addRegisterReferenceAttributes(model);
         return "account/sign-in";
     }
 
     @GetMapping("/register")
-    public String registerPage(Model model) {
+    public String registerPage(Model model, CsrfToken csrfToken) {
+        if (csrfToken != null) {
+            csrfToken.getToken();
+        }
         if (!model.containsAttribute("registerRequest")) {
             model.addAttribute("registerRequest", new RegisterRequest());
         }
@@ -198,9 +215,17 @@ public class AccountController {
             authService.resendVerificationCode(cleanEmail);
             redirectAttributes.addAttribute("resent", "true");
             redirectAttributes.addFlashAttribute("infoMessage",
-                    "Mã xác thực đã được gửi tới " + cleanEmail + ".");
+                    "Nếu email này đã đăng ký và chưa xác thực, mã xác thực mới đã được gửi tới " + cleanEmail + ".");
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            String msg = ex.getMessage();
+            // DEF-73: do not reveal whether an email has an account or is already verified
+            if (msg != null && (msg.contains("Không tìm thấy tài khoản") || msg.contains("đã được xác thực"))) {
+                redirectAttributes.addAttribute("resent", "true");
+                redirectAttributes.addFlashAttribute("infoMessage",
+                        "Nếu email này đã đăng ký và chưa xác thực, mã xác thực mới đã được gửi tới " + cleanEmail + ".");
+            } else {
+                redirectAttributes.addFlashAttribute("errorMessage", msg);
+            }
         }
 
         return "redirect:/verify-email";
@@ -315,6 +340,7 @@ public class AccountController {
     public String processChangePassword(@Valid @ModelAttribute("form") ChangePasswordForm form,
             BindingResult bindingResult,
             Authentication authentication,
+            HttpServletRequest httpRequest,
             Model model,
             RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
@@ -323,13 +349,23 @@ public class AccountController {
 
         try {
             authService.changePassword(authentication.getName(), form);
+            // DEF-72: keep THIS session valid with the new password hash; all other sessions will be signed out
+            if (userRepository != null && httpRequest != null) {
+                var sess = httpRequest.getSession(false);
+                if (sess != null) {
+                    userRepository.findByEmail(authentication.getName().toLowerCase())
+                            .ifPresent(u -> sess.setAttribute(
+                                    com.vietmate.common.security.DeactivatedAccountFilter.SESSION_PWD_FP,
+                                    u.getPasswordHash()));
+                }
+            }
             redirectAttributes.addFlashAttribute("successMessage", "Đã đổi mật khẩu");
             return "redirect:/account/password";
         } catch (IllegalArgumentException e) {
             String msg = e.getMessage();
             if (msg.contains("Mật khẩu hiện tại không đúng")) {
                 bindingResult.rejectValue("currentPassword", "MSG25", msg);
-            } else if (msg.contains("Mật khẩu mới phải khác") || msg.contains("ít nhất 8 ký tự")) {
+            } else if (msg.contains("Mật khẩu mới phải khác") || msg.contains("ít nhất 8 ký tự") || msg.contains("tối đa 72")) {
                 bindingResult.rejectValue("newPassword", "MSG12", msg);
             } else if (msg.contains("không khớp")) {
                 bindingResult.rejectValue("confirmPassword", "MSG13", msg);

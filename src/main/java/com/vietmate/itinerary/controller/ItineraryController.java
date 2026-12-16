@@ -79,11 +79,14 @@ public class ItineraryController {
         return "forward:/dashboard?view=all";   // W14 (Bắc 09/12): My Itineraries is merged into the dashboard
     }
 
-    /** UC027 create page (mockup "Tạo lịch trình mới"); the AI choice stays locked until UC042 is built. */
+    /** UC027 create page (mockup "Tạo lịch trình mới"); respects ?mode=ai (DEF-74). */
     @GetMapping("/new")
-    public String newItinerary(Model model) {
+    public String newItinerary(@RequestParam(value = "mode", required = false) String mode, Model model) {
         if (!model.containsAttribute("form")) {
             model.addAttribute("form", new ItineraryForm());
+        }
+        if ("ai".equalsIgnoreCase(mode)) {
+            model.addAttribute("aiMode", true);
         }
         model.addAttribute("styles", TripTravelStyle.values());
         model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());

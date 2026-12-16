@@ -55,6 +55,7 @@ class TripPublishServiceImplTest {
         t.setOwnerId(OWNER);
         t.setTitle("Đà Lạt");
         t.setDestination("Đà Lạt");
+        t.setPartySize((byte) 5);
         t.setStartDate(start);
         t.setEndDate(start.plusDays(1));
         return t;
@@ -93,6 +94,7 @@ class TripPublishServiceImplTest {
         Trip t = new Trip();
         t.setId(TRIP);
         t.setOwnerId(OWNER);
+        t.setPartySize((byte) 5);
         t.setDayCount((byte) 3);
         t.addDay(new ItineraryDay(1, null));
         t.addDay(new ItineraryDay(2, null));
@@ -113,6 +115,24 @@ class TripPublishServiceImplTest {
         assertThat(t.getEndDate()).isEqualTo(start.plusDays(2));
         assertThat(t.getDays()).extracting(ItineraryDay::getDate).containsExactly(start, start.plusDays(1), start.plusDays(2));
         assertThat(t.isPublished()).isTrue();
+    }
+
+    @Test
+    void openSlotsCannotExceedRemainingSeats() {
+        Trip t = trip(LocalDate.now().plusDays(5));
+        t.setPartySize((byte) 4);
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
+        when(permissionService.activeMemberCount(TRIP)).thenReturn(2L);
+        verified(true);
+
+        PublishForm f = form();
+        f.setOpenSlots(3); // only 4 - 2 = 2 free seats
+
+        assertThatThrownBy(() -> service.publish(TRIP, OWNER, f))
+                .isInstanceOf(ItineraryRuleException.class)
+                .hasMessageContaining("1 đến 2");
+        assertThat(t.isPublished()).isFalse();
+        verify(criteriaService, never()).save(any());
     }
 
     @Test

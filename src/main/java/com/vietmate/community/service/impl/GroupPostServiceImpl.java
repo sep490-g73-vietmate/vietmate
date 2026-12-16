@@ -72,6 +72,9 @@ import java.util.stream.Collectors;
 public class GroupPostServiceImpl implements GroupPostService {
 
     public static final int MAX_PHOTOS_PER_POST = 10;
+    /** DEF-76: posts.content limit, the same for a new post and an edited one. */
+    public static final int MAX_POST_CONTENT = 5000;
+    private static final String POST_TOO_LONG = "Nội dung bài viết tối đa 5.000 ký tự.";
     public static final long MAX_PHOTO_BYTES = 5L * 1024 * 1024;
     public static final int MAX_COMMENT_LENGTH = 1000;
 
@@ -385,12 +388,18 @@ public class GroupPostServiceImpl implements GroupPostService {
         User currentUser = getCurrentUser(currentUserEmail);
         requireActiveMember(tripId, currentUser.getId());
 
-        String trimmedContent = form != null && form.getContent() != null ? form.getContent().trim() : "";
+        String trimmedContent = form != null && form.getContent() != null
+                ? form.getContent().replace("\r\n", "\n").replace("\r", "\n").trim()
+                : "";
         List<MultipartFile> selectedPhotos = extractSelectedPhotos(photos);
 
         // Rule 3 (UC082): Must have text content or at least one valid photo
         if (!StringUtils.hasText(trimmedContent) && selectedPhotos.isEmpty()) {
             throw new BusinessException(msg("community.MSG02"));
+        }
+        // DEF-76: guard against oversized posts causing DB truncation HTTP 500
+        if (trimmedContent.length() > MAX_POST_CONTENT) {
+            throw new BusinessException(POST_TOO_LONG);
         }
 
         if (selectedPhotos.size() > MAX_PHOTOS_PER_POST) {
@@ -459,9 +468,15 @@ public class GroupPostServiceImpl implements GroupPostService {
         Post post = getVisiblePostInTrip(tripId, postId);
         requireAuthorOrTripOwner(tripId, post.getAuthorId(), currentUser.getId());
 
-        String trimmedContent = form != null && form.getContent() != null ? form.getContent().trim() : "";
+        String trimmedContent = form != null && form.getContent() != null
+                ? form.getContent().replace("\r\n", "\n").replace("\r", "\n").trim()
+                : "";
         if (!StringUtils.hasText(trimmedContent)) {
             throw new BusinessException(msg("community.MSG02"));
+        }
+        // DEF-76: the same 5,000-character limit as a new post
+        if (trimmedContent.length() > MAX_POST_CONTENT) {
+            throw new BusinessException(POST_TOO_LONG);
         }
 
         post.setContent(trimmedContent);
@@ -863,12 +878,14 @@ public class GroupPostServiceImpl implements GroupPostService {
             validatePostPhoto(photo);
         }
 
-        // Resolve target folder (UC157)
+        // Resolve target folder (UC157 + DEF-77: if folder was concurrently deleted, fall back to "Chung")
         Long targetFolderId = folderId;
-        if (targetFolderId == null && albumFolderRepository != null) {
-            AlbumFolder defaultFolder = getOrCreateDefaultFolder(tripId, currentUser.getId());
-            if (defaultFolder != null) {
-                targetFolderId = defaultFolder.getId();
+        if (albumFolderRepository != null) {
+            boolean folderMissing = targetFolderId == null
+                    || albumFolderRepository.findByIdAndTripId(targetFolderId, tripId).isEmpty();
+            if (folderMissing) {
+                AlbumFolder defaultFolder = getOrCreateDefaultFolder(tripId, currentUser.getId());
+                targetFolderId = defaultFolder != null ? defaultFolder.getId() : null;
             }
         }
 

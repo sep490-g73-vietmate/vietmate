@@ -107,57 +107,62 @@
                 </div>
               </div>
             </div>
-            <div class="pl-tools" th:if="${p.location != null}">
-              <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="from">Chọn làm điểm đi</button>
-              <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="to">Chọn làm điểm đến</button>
-              <a class="vm-btn vm-btn--ghost vm-btn--sm"
-                 th:href="@{/places/{id}(id=${p.placeId},tripId=${selectedTripId},dayId=${selectedDayId})}">Xem chi tiết</a>
+            <!-- Mục 4: keep 1 primary button "Thêm vào chuyến" per place; tuck secondary route/detail actions into "⋯" -->
+            <div style="display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-top: 10px;">
+              <details class="pl-add" th:if="${editableTrips != null and !#lists.isEmpty(editableTrips)}" style="margin-top: 0; flex: 1 1 220px;">
+                <summary class="vm-add" style="background: var(--vm-primary); color: #fff; border-color: var(--vm-primary);">＋ Thêm vào chuyến</summary>
+                <form class="pl-add__grid" th:action="@{/places/add-to-itinerary}" method="post">
+                  <input type="hidden" name="placeId" th:value="${p.placeId}">
+                  <input type="hidden" name="placeName" th:value="${p.name}">
+                  <input type="hidden" name="address" th:value="${p.address}">
+                  <input type="hidden" name="latitude" th:if="${p.location != null}" th:value="${p.location.latitude}">
+                  <input type="hidden" name="longitude" th:if="${p.location != null}" th:value="${p.location.longitude}">
+                  <input type="hidden" name="tripId" class="js-trip-id" th:value="${selectedTripId != null ? selectedTripId : editableTrips[0].tripId}">
+
+                  <div class="pl-add__wide">
+                    <label>Chọn chuyến đi &amp; ngày *</label>
+                    <select name="dayId" class="js-day-select" required onchange="syncTripId(this)">
+                      <optgroup th:each="t : ${editableTrips}" th:label="${t.title + ' (' + t.destination + ')'}" th:data-trip-id="${t.tripId}">
+                        <option th:each="d : ${t.days}"
+                                th:value="${d.dayId}"
+                                th:data-trip-id="${t.tripId}"
+                                th:selected="${selectedDayId != null ? d.dayId == selectedDayId : (selectedTripId != null and t.tripId == selectedTripId and d.dayNumber == 1)}"
+                                th:text="${'Ngày ' + d.dayNumber + ' (' + #temporals.format(d.date, 'dd/MM/yyyy') + ')'}">Ngày 1</option>
+                      </optgroup>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Bắt đầu</label>
+                    <input type="time" name="startTime">
+                  </div>
+                  <div>
+                    <label>Kết thúc</label>
+                    <input type="time" name="endTime">
+                  </div>
+                  <div>
+                    <label>Chi phí dự kiến (đ)</label>
+                    <input type="number" name="estimatedCost" min="0" step="1000" placeholder="0">
+                  </div>
+                  <div class="pl-add__wide">
+                    <label>Ghi chú</label>
+                    <input type="text" name="details" maxlength="500" placeholder="Ghi chú hoạt động">
+                  </div>
+                  <div class="pl-add__wide">
+                    <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Thêm vào lịch trình</button>
+                  </div>
+                </form>
+              </details>
+
+              <details th:if="${p.location != null}" style="position: relative;">
+                <summary class="vm-btn vm-btn--ghost vm-btn--sm" style="list-style: none; cursor: pointer;" aria-label="Thao tác khác">⋯ Khác</summary>
+                <div class="pl-tools" style="margin-top: 6px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;">
+                  <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="from">Chọn làm điểm đi</button>
+                  <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm" th:data-index="${st.index}" data-role="to">Chọn làm điểm đến</button>
+                  <a class="vm-btn vm-btn--ghost vm-btn--sm"
+                     th:href="@{/places/{id}(id=${p.placeId},tripId=${selectedTripId},dayId=${selectedDayId})}">Xem chi tiết</a>
+                </div>
+              </details>
             </div>
-
-            <!-- Add to itinerary panel (UC031 / SCR-14) -->
-            <details class="pl-add" th:if="${editableTrips != null and !#lists.isEmpty(editableTrips)}">
-              <summary class="vm-add">Thêm vào lịch trình</summary>
-              <form class="pl-add__grid" th:action="@{/places/add-to-itinerary}" method="post">
-                <input type="hidden" name="placeId" th:value="${p.placeId}">
-                <input type="hidden" name="placeName" th:value="${p.name}">
-                <input type="hidden" name="address" th:value="${p.address}">
-                <input type="hidden" name="latitude" th:if="${p.location != null}" th:value="${p.location.latitude}">
-                <input type="hidden" name="longitude" th:if="${p.location != null}" th:value="${p.location.longitude}">
-                <input type="hidden" name="tripId" class="js-trip-id" th:value="${selectedTripId != null ? selectedTripId : editableTrips[0].tripId}">
-
-                <div class="pl-add__wide">
-                  <label>Chọn chuyến đi &amp; ngày *</label>
-                  <select name="dayId" class="js-day-select" required onchange="syncTripId(this)">
-                    <optgroup th:each="t : ${editableTrips}" th:label="${t.title + ' (' + t.destination + ')'}" th:data-trip-id="${t.tripId}">
-                      <option th:each="d : ${t.days}"
-                              th:value="${d.dayId}"
-                              th:data-trip-id="${t.tripId}"
-                              th:selected="${selectedDayId != null ? d.dayId == selectedDayId : (selectedTripId != null and t.tripId == selectedTripId and d.dayNumber == 1)}"
-                              th:text="${'Ngày ' + d.dayNumber + ' (' + #temporals.format(d.date, 'dd/MM/yyyy') + ')'}">Ngày 1</option>
-                    </optgroup>
-                  </select>
-                </div>
-                <div>
-                  <label>Bắt đầu</label>
-                  <input type="time" name="startTime">
-                </div>
-                <div>
-                  <label>Kết thúc</label>
-                  <input type="time" name="endTime">
-                </div>
-                <div>
-                  <label>Chi phí dự kiến (đ)</label>
-                  <input type="number" name="estimatedCost" min="0" step="1000" placeholder="0">
-                </div>
-                <div class="pl-add__wide">
-                  <label>Ghi chú</label>
-                  <input type="text" name="details" maxlength="500" placeholder="Ghi chú hoạt động">
-                </div>
-                <div class="pl-add__wide">
-                  <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Thêm vào lịch trình</button>
-                </div>
-              </form>
-            </details>
           </div>
         </div>
       </div>

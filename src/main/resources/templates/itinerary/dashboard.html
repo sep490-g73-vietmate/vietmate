@@ -28,12 +28,10 @@
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
-    <div class="pg-stats pg-stats--5" id="dbFilters" th:data-view="${view}">
+    <div class="pg-stats" style="grid-template-columns: repeat(3, minmax(0, 1fr));" id="dbFilters" th:data-view="${view}">
       <button type="button" class="pg-stat" data-f="all"><i>🗂️</i><div><b data-count th:data-count="${itineraryCount}" th:text="${itineraryCount}">6</b><span>Tất cả lịch trình</span></div></button>
       <button type="button" class="pg-stat" data-f="active"><i>✈️</i><div><b data-count th:data-count="${upcomingCount}" th:text="${upcomingCount}">2</b><span>Sắp đi &amp; đang đi</span></div></button>
       <button type="button" class="pg-stat" data-f="DRAFT"><i>📝</i><div><b data-count th:data-count="${draftCount}" th:text="${draftCount}">3</b><span>Bản nháp</span></div></button>
-      <button type="button" class="pg-stat" data-f="COMPLETED"><i>🏁</i><div><b data-count th:data-count="${completedCount}" th:text="${completedCount}">1</b><span>Đã đi</span></div></button>
-      <button type="button" class="pg-stat" data-f="member"><i>🙋</i><div><b data-count th:data-count="${memberCount}" th:text="${memberCount}">1</b><span>Tôi tham gia</span></div></button>
     </div>
 
     <div id="dbList" hidden>

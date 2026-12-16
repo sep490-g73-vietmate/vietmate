@@ -1,6 +1,7 @@
 package com.vietmate.common.security;
 
 import com.vietmate.account.entity.User;
+import com.vietmate.account.entity.UserStatus;
 import com.vietmate.account.repository.UserRepository;
 import com.vietmate.member.service.TripPermissionService;
 import org.slf4j.Logger;
@@ -61,11 +62,13 @@ public class WebSocketChannelInterceptor implements ChannelInterceptor {
             if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
                 throw new AccessDeniedException("User must be authenticated to connect to WebSocket");
             }
+            requireActiveAccount(principal.getName());
         } else if (command == StompCommand.SUBSCRIBE || command == StompCommand.SEND) {
             Principal principal = accessor.getUser();
             if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
                 throw new AccessDeniedException("User must be authenticated for " + command);
             }
+            requireActiveAccount(principal.getName());
 
             String destination = accessor.getDestination();
             if (destination != null) {
@@ -74,6 +77,15 @@ public class WebSocketChannelInterceptor implements ChannelInterceptor {
         }
 
         return message;
+    }
+
+    /** DEF-61: an open chat page of an account locked or deactivated meanwhile can no longer connect, subscribe or send. */
+    private void requireActiveAccount(String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new AccessDeniedException("User not found: " + userEmail));
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new AccessDeniedException("Account " + userEmail + " is not active");
+        }
     }
 
     private void validateDestinationAccess(StompCommand command, String destination, String userEmail) {

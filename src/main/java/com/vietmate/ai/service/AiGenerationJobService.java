@@ -150,6 +150,9 @@ public class AiGenerationJobService {
         AiGenerationProgressListener listener = new AiGenerationProgressListener() {
             @Override
             public void onStage(int step, int totalSteps, String message) {
+                if (record.cancelled || Thread.currentThread().isInterrupted()) {
+                    throw new java.util.concurrent.CancellationException("Job cancelled by user");
+                }
                 record.step = step;
                 record.totalSteps = totalSteps;
                 record.stageMessage = message;
@@ -161,7 +164,15 @@ public class AiGenerationJobService {
             }
 
             @Override
+            public boolean isCancelled() {
+                return record.cancelled;
+            }
+
+            @Override
             public void onDayReady(int dayNumber, String theme, List<Map<String, Object>> activities) {
+                if (record.cancelled || Thread.currentThread().isInterrupted()) {
+                    throw new java.util.concurrent.CancellationException("Job cancelled by user");
+                }
                 record.readyDaysCount++;
                 Map<String, Object> payload = new LinkedHashMap<>();
                 payload.put("day", dayNumber);

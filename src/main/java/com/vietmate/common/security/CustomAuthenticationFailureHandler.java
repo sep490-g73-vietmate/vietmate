@@ -63,6 +63,15 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
         if (email != null && !email.trim().isEmpty()) {
             String normalizedEmail = email.trim().toLowerCase();
             userRepository.findByEmail(normalizedEmail).ifPresent(user -> {
+                LocalDateTime now = LocalDateTime.now();
+                if (user.getLockUntil() != null) {
+                    if (user.getLockUntil().isAfter(now)) {
+                        return;   // still blocked: a wrong password during the block does not extend it
+                    }
+                    // DEF-88: the 15-minute block is over, so the user gets 5 new tries
+                    user.setLockUntil(null);
+                    user.setFailedLoginCount(0);
+                }
                 int failed = user.getFailedLoginCount() + 1;
                 user.setFailedLoginCount(failed);
                 if (failed >= 5) {

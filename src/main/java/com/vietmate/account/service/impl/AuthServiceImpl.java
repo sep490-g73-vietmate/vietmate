@@ -128,9 +128,12 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException(MSG11);
         }
 
-        // UC001 Step 4: Kiểm tra độ mạnh mật khẩu (MSG12) và xác nhận mật khẩu (MSG13)
+        // UC001 Step 4: Kiểm tra độ mạnh mật khẩu (MSG12), giới hạn 72 byte của BCrypt (DEF-78) và xác nhận mật khẩu (MSG13)
         if (request.getPassword() == null || !PASSWORD_PATTERN.matcher(request.getPassword()).matches()) {
             throw new IllegalArgumentException(MSG12);
+        }
+        if (request.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Mật khẩu tối đa 72 ký tự.");
         }
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             throw new IllegalArgumentException(MSG13);
@@ -447,6 +450,9 @@ public class AuthServiceImpl implements AuthService {
         if (newPassword == null || !PASSWORD_PATTERN.matcher(newPassword).matches()) {
             throw new IllegalArgumentException(MSG12);
         }
+        if (newPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Mật khẩu tối đa 72 ký tự.");
+        }
 
         if (confirmPassword == null || !confirmPassword.equals(newPassword)) {
             throw new IllegalArgumentException(MSG13);
@@ -492,9 +498,12 @@ public class AuthServiceImpl implements AuthService {
             throw new IllegalArgumentException("Mật khẩu mới phải khác mật khẩu hiện tại.");
         }
 
-        // Kiểm tra độ mạnh mật khẩu mới (MSG12)
+        // Kiểm tra độ mạnh mật khẩu mới (MSG12) và giới hạn 72 byte của BCrypt (DEF-78)
         if (form.getNewPassword() == null || !PASSWORD_PATTERN.matcher(form.getNewPassword()).matches()) {
             throw new IllegalArgumentException(MSG12);
+        }
+        if (form.getNewPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException("Mật khẩu tối đa 72 ký tự.");
         }
 
         // Kiểm tra mật khẩu nhập lại (MSG13)

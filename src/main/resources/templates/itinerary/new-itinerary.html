@@ -319,6 +319,63 @@
       color: var(--vm-text-3);
     }
 
+    .nw-more-opts {
+      margin-top: 18px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #f8fafc;
+      padding: 12px 16px;
+    }
+
+    .nw-more-opts[open] {
+      border-style: solid;
+      border-color: #93c5fd;
+      background: #ffffff;
+    }
+
+    .nw-more-opts > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+      user-select: none;
+    }
+
+    .nw-more-opts > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .nw-more-opts__hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .nw-more-opts__body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .nw-coin-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12.5px;
+    }
+
     /* Full-screen blocking AI generation popup/overlay */
     .nw-ai-overlay {
       position: fixed;
@@ -1157,42 +1214,8 @@
           </div>
         </div>
 
-        <!-- UC041: điểm đến thứ hai (các ngày cuối) hoặc 1 ngày đi điểm lân cận – chỉ khi tạo bằng AI -->
-        <div id="aiSecondBlock" class="nw-second" th:hidden="${aiMode != true}">
-          <div class="nw-row">
-            <div>
-              <label class="l" for="secondDestination"><span>Điểm đến thứ hai (không bắt buộc)</span></label>
-              <input type="text" id="secondDestination" th:field="*{secondDestination}" maxlength="100"
-                list="nwKnownDest" placeholder="Ví dụ: Ninh Bình">
-              <datalist id="nwKnownDest">
-                <!-- same names as TripLegs.KNOWN_DESTINATIONS -->
-                <option value="Hà Nội"></option><option value="Ninh Bình"></option><option value="Hạ Long"></option>
-                <option value="Hải Phòng"></option><option value="Sa Pa"></option><option value="Hà Giang"></option>
-                <option value="Cao Bằng"></option><option value="Tuyên Quang"></option><option value="Mộc Châu"></option>
-                <option value="Điện Biên"></option><option value="Huế"></option><option value="Đà Nẵng"></option>
-                <option value="Hội An"></option><option value="Quảng Bình"></option><option value="Quy Nhơn"></option>
-                <option value="Phú Yên"></option><option value="Nha Trang"></option><option value="Đà Lạt"></option>
-                <option value="Buôn Ma Thuột"></option><option value="Gia Lai"></option><option value="Phan Thiết"></option>
-                <option value="Vũng Tàu"></option><option value="TP. Hồ Chí Minh"></option><option value="Cần Thơ"></option>
-                <option value="Phú Quốc"></option>
-              </datalist>
-              <div class="it-err" th:if="${#fields.hasErrors('secondDestination')}" th:errors="*{secondDestination}"></div>
-            </div>
-            <div>
-              <label class="l" for="secondDays"><span>Số ngày ở điểm thứ hai</span></label>
-              <input type="number" id="secondDays" th:field="*{secondDays}" min="1" max="29"
-                placeholder="Mặc định: nửa chuyến">
-            </div>
-          </div>
-          <p class="nw-second__hint">Các ngày cuối của chuyến sẽ ở điểm đến thứ hai; sáng ngày chuyển có thẻ
-            “Di chuyển” và đêm nghỉ theo nơi của ngày đó.</p>
-          <label class="nw-second__check">
-            <input type="checkbox" id="nearbyDay" th:field="*{nearbyDay}">
-            <span>Gợi ý điểm lân cận: ngày cuối đi một điểm nổi tiếng gần đó (40 – 130 km, chuyến từ 3 ngày)</span>
-          </label>
-        </div>
-
-        <!-- UC027: số ngày & số đêm đồng bộ chặt chẽ (chỉ N-1 hoặc N đêm); ngày đi không bắt buộc khi tự tạo -->
+        <!-- 4 Ô CHÍNH: Đi đâu, mấy ngày/đêm, mấy người, ngân sách -->
+        <!-- UC027: số ngày & số đêm đồng bộ chặt chẽ (chỉ N-1 hoặc N đêm) -->
         <div class="nw-row">
           <div>
             <label class="l" for="dayCount">
@@ -1232,21 +1255,8 @@
             <div class="it-err" th:if="${#fields.hasErrors('nightCount')}" th:errors="*{nightCount}"></div>
           </div>
         </div>
+
         <div class="nw-row">
-          <div>
-            <label class="l" for="startDate">
-              <span id="nwStartLabel"
-                th:text="${aiMode == true} ? 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)' : 'Ngày đi (không bắt buộc)'">Ngày
-                đi (không bắt buộc)</span>
-              <span class="nw-chip-tag" id="nwNights" hidden></span>
-            </label>
-            <input type="date" id="startDate" th:field="*{startDate}">
-            <input type="hidden" id="endDate" th:field="*{endDate}">
-            <small class="nw-sub" style="display:block;margin:4px 0 0;">Để trống nếu chưa chốt ngày; ngày về được tính
-              tự động theo số ngày.</small>
-            <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
-            <div class="it-err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
-          </div>
           <div>
             <label class="l" for="partySize">Số người đi *</label>
             <div class="nw-stepper">
@@ -1256,152 +1266,208 @@
             </div>
             <div class="it-err" th:if="${#fields.hasErrors('partySize')}" th:errors="*{partySize}"></div>
           </div>
-        </div>
-
-        <!-- Ngân sách dạng thanh kéo (Range Slider) trực quan -->
-        <div>
-          <label class="l" for="budgetSlider">
-            <span>Ngân sách / chi phí dự kiến mỗi người</span>
-            <small style="font-weight: 500; color: #0369a1;">ℹ️ Chi phí chưa bao gồm đi lại/di chuyển.</small>
-          </label>
-          <div class="nw-budget-box">
-            <div class="nw-budget-head">
-              <span class="nw-budget-val" id="budgetSliderLabel">Tự do (AI tự cân đối)</span>
-              <small class="nw-sub" id="nwPerPerson" style="margin: 0; font-weight: 600; color: #334155;"></small>
-            </div>
-            <input type="range" class="nw-budget-slider" id="budgetSlider" min="0" max="15000000" step="250000"
-              value="0">
-            <div class="nw-budget-ticks">
-              <span>Tự do</span>
-              <span>3 triệu</span>
-              <span>6 triệu</span>
-              <span>9 triệu</span>
-              <span>12 triệu</span>
-              <span>15 triệu</span>
-            </div>
-            <input type="hidden" id="budgetMin" th:field="*{budgetMinPerPerson}">
-            <input type="hidden" id="budget" th:field="*{budgetPerPerson}">
-            <div class="nw-quickbar" id="aiBudgetQuick">
-              <button type="button" class="nw-qbtn" data-budget="0">✨ Tự cân đối</button>
-              <button type="button" class="nw-qbtn" data-budget="1000000">1 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="2000000">2 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="3000000">3 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="5000000">5 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="8000000">8 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="10000000">10 triệu</button>
-              <button type="button" class="nw-qbtn" data-budget="15000000">15 triệu</button>
-              <button type="button" class="nw-qbtn" id="nwCustomBudgetBtn"
-                style="font-weight: 700; color: #1d4ed8; border-color: #93c5fd; background: #eff6ff;">✏️ Tự nhập số
-                tiền</button>
-            </div>
-            <div id="nwCustomBudgetBox" hidden
-              style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
-              <div class="nw-row" style="gap: 12px;">
-                <div>
-                  <label class="l" for="nwCustomBudgetMax" style="margin: 0 0 4px; font-size: 12.5px;">Ngân sách tối đa
-                    / người (VNĐ — không giới hạn 15 triệu)</label>
-                  <input type="number" id="nwCustomBudgetMax" min="0" step="100000"
-                    placeholder="VD: 20000000, 35000000..." style="height: 40px;">
-                </div>
-                <div>
-                  <label class="l" for="nwCustomBudgetMin" style="margin: 0 0 4px; font-size: 12.5px;">Mức tối thiểu /
-                    người (tùy chọn)</label>
-                  <input type="number" id="nwCustomBudgetMin" min="0" step="100000" placeholder="Để trống nếu không cần"
-                    style="height: 40px;">
-                </div>
-              </div>
-              <div class="nw-quickbar" style="margin-top: 8px;">
-                <span style="font-size: 12px; color: #64748b; align-self: center;">Mức cao:</span>
-                <button type="button" class="nw-qbtn" data-budget="20000000">20 triệu</button>
-                <button type="button" class="nw-qbtn" data-budget="30000000">30 triệu</button>
-                <button type="button" class="nw-qbtn" data-budget="50000000">50 triệu</button>
-              </div>
-            </div>
-            <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}">
-            </div>
-            <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
-            <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
-          </div>
-        </div>
-
-        <!-- Manual-only: Mô tả & Sở thích chi tiết -->
-        <div id="manualDescBlock" th:hidden="${aiMode == true}">
-          <label class="l" for="description">Mô tả</label>
-          <textarea id="description" th:field="*{description}" maxlength="1000"
-            placeholder="Mục tiêu chuyến đi, ghi chú cho cả nhóm"></textarea>
-        </div>
-
-        <div class="nw-prefs" id="manualPrefsBlock" th:hidden="${aiMode == true}">
-          <h3>Sở thích &amp; phong cách chuyến đi</h3>
-          <p class="nw-sub" style="margin-bottom: 0;">Dùng để gợi ý chuyến phù hợp và cho AI ở các bước sau.</p>
-          <div class="nw-chips">
-            <label
-              th:each="i : ${ {'Thiên nhiên', 'Ẩm thực', 'Cà phê', 'Văn hóa & Lịch sử', 'Biển', 'Leo núi', 'Chụp ảnh', 'Nghỉ dưỡng'} }">
-              <input type="checkbox" class="nw-int" th:value="${i}"
-                th:checked="${form.interests != null and #strings.contains(form.interests, i)}"><span th:text="${i}">Ẩm
-                thực</span>
+          <div>
+            <label class="l" for="budgetSlider">
+              <span>Ngân sách dự kiến / người</span>
+              <small style="font-weight: 500; color: #0369a1;">Chưa gồm di chuyển</small>
             </label>
-          </div>
-          <input type="text" id="nwOther" maxlength="200" placeholder="Sở thích khác, cách nhau bằng dấu phẩy"
-            style="height: 38px;">
-          <input type="hidden" th:field="*{interests}" id="nwInterests">
-
-          <p style="margin: 16px 0 0; font-size: 13px; font-weight: 600;">Nhịp độ di chuyển mong muốn</p>
-          <div class="nw-pace">
-            <label th:each="s : ${styles}">
-              <input type="radio" th:field="*{travelStyle}" th:value="${s}">
-              <div>
-                <b th:text="#{${'itinerary.style.' + s}}">Cân bằng</b>
-                <small
-                  th:text="${s.name() == 'RELAXED'} ? '1 – 2 điểm/ngày, nhiều thời gian nghỉ.'
-                     : (${s.name() == 'BALANCED'} ? '3 – 4 điểm/ngày, cân đối tham quan và ăn uống.' : '5+ điểm/ngày, đi nhiều nơi nhất có thể.')">3
-                  – 4 điểm/ngày</small>
+            <div class="nw-budget-box" style="padding: 10px 14px;">
+              <div class="nw-budget-head" style="margin-bottom: 6px;">
+                <span class="nw-budget-val" id="budgetSliderLabel" style="font-size: 16px;">Tự do (AI tự cân đối)</span>
+                <small class="nw-sub" id="nwPerPerson" style="margin: 0; font-weight: 600; color: #334155;"></small>
               </div>
-            </label>
+              <input type="range" class="nw-budget-slider" id="budgetSlider" min="0" max="15000000" step="250000"
+                value="0">
+              <div class="nw-budget-ticks" style="margin-bottom: 4px;">
+                <span>Tự do</span>
+                <span>3tr</span>
+                <span>6tr</span>
+                <span>9tr</span>
+                <span>12tr</span>
+                <span>15tr</span>
+              </div>
+              <input type="hidden" id="budgetMin" th:field="*{budgetMinPerPerson}">
+              <input type="hidden" id="budget" th:field="*{budgetPerPerson}">
+              <div class="nw-quickbar" id="aiBudgetQuick">
+                <button type="button" class="nw-qbtn" data-budget="0">✨ Tự cân đối</button>
+                <button type="button" class="nw-qbtn" data-budget="1000000">1 triệu</button>
+                <button type="button" class="nw-qbtn" data-budget="2000000">2 triệu</button>
+                <button type="button" class="nw-qbtn" data-budget="3000000">3 triệu</button>
+                <button type="button" class="nw-qbtn" data-budget="5000000">5 triệu</button>
+                <button type="button" class="nw-qbtn" data-budget="10000000">10 triệu</button>
+                <button type="button" class="nw-qbtn" id="nwCustomBudgetBtn"
+                  style="font-weight: 700; color: #1d4ed8; border-color: #93c5fd; background: #eff6ff;">✏️ Tự nhập</button>
+              </div>
+              <div id="nwCustomBudgetBox" hidden
+                style="margin-top: 10px; padding-top: 10px; border-top: 1px dashed #cbd5e1;">
+                <div class="nw-row" style="gap: 10px;">
+                  <div>
+                    <label class="l" for="nwCustomBudgetMax" style="margin: 0 0 4px; font-size: 12px;">Tối đa / người (VNĐ)</label>
+                    <input type="number" id="nwCustomBudgetMax" min="0" step="100000"
+                      placeholder="VD: 20000000" style="height: 38px;">
+                  </div>
+                  <div>
+                    <label class="l" for="nwCustomBudgetMin" style="margin: 0 0 4px; font-size: 12px;">Tối thiểu (tùy chọn)</label>
+                    <input type="number" id="nwCustomBudgetMin" min="0" step="100000" placeholder="Để trống nếu không cần"
+                      style="height: 38px;">
+                  </div>
+                </div>
+                <div class="nw-quickbar" style="margin-top: 8px;">
+                  <span style="font-size: 12px; color: #64748b; align-self: center;">Mức cao:</span>
+                  <button type="button" class="nw-qbtn" data-budget="15000000">15 triệu</button>
+                  <button type="button" class="nw-qbtn" data-budget="20000000">20 triệu</button>
+                  <button type="button" class="nw-qbtn" data-budget="30000000">30 triệu</button>
+                  <button type="button" class="nw-qbtn" data-budget="50000000">50 triệu</button>
+                </div>
+              </div>
+              <div class="it-err" th:if="${#fields.hasErrors('budgetMinPerPerson')}" th:errors="*{budgetMinPerPerson}"></div>
+              <div class="it-err" th:if="${#fields.hasErrors('budgetPerPerson')}" th:errors="*{budgetPerPerson}"></div>
+              <div class="it-err" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Việc 1: Nút mở pop-up chọn nhanh Yêu cầu đặc biệt + hiển thị gọn tag đã chọn -->
-        <div class="nw-aibox" id="nwAiExtra" th:hidden="${aiMode != true}">
-          <div
-            style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
-            <div class="nw-aibox__badge" style="margin-bottom: 0; display: inline-flex; align-items: center; gap: 6px;"><img th:src="@{/images/ai-mascot.png}" alt="VietMate AI" style="width:20px;height:20px;object-fit:contain;"> VietMate AI</div>
-            <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px;">
-              <span
-                style="padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 700;"
-                id="nwAiCoinCostBadge">🪙 Chi phí: 10 Xu</span>
-              <a th:href="@{/ai/coins}"
-                style="padding: 3px 10px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; text-decoration: none;">
-                Số dư: <span th:text="${aiCoinBalance != null ? aiCoinBalance : 30}">30</span> Xu · Kiếm thêm →
-              </a>
-            </div>
-          </div>
-
-          <div class="nw-sreq-trigger-row">
+        <!-- Các tùy chọn nâng cao gấp gọn vào mục "Thêm tùy chọn" -->
+        <details class="nw-more-opts" id="nwMoreOptions"
+          th:open="${#fields.hasErrors('startDate') or #fields.hasErrors('endDate') or #fields.hasErrors('secondDestination') or #fields.hasErrors('description') or #fields.hasErrors('interests')}">
+          <summary>
+            <span>⚙️ Thêm tùy chọn</span>
+            <span class="nw-more-opts__hint">Ngày đi, điểm đến thứ 2, sở thích, nhịp độ, mô tả, yêu cầu riêng ▾</span>
+          </summary>
+          <div class="nw-more-opts__body">
             <div>
-              <strong style="font-size: 14px; color: #0f172a; display: block;">Yêu cầu đặc biệt cho chuyến đi (tùy chọn)</strong>
-              <span style="font-size: 12.5px; color: #475569;">Chọn nhanh đối tượng đi cùng, chế độ ăn, nhịp độ, phương tiện hoặc ghi chú riêng.</span>
+              <label class="l" for="startDate" style="margin-top: 0;">
+                <span id="nwStartLabel"
+                  th:text="${aiMode == true} ? 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)' : 'Ngày đi (không bắt buộc)'">Ngày
+                  đi (không bắt buộc)</span>
+                <span class="nw-chip-tag" id="nwNights" hidden></span>
+              </label>
+              <input type="date" id="startDate" th:field="*{startDate}">
+              <input type="hidden" id="endDate" th:field="*{endDate}">
+              <small class="nw-sub" style="display:block;margin:4px 0 0;">Để trống nếu chưa chốt ngày; ngày về được tính tự động theo số ngày.</small>
+              <div class="it-err" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></div>
+              <div class="it-err" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></div>
             </div>
-            <button type="button" class="nw-sreq-open-btn" id="openSpecialReqBtn">
-              <span>✨ Thêm yêu cầu đặc biệt</span>
-              <span class="nw-sreq-badge" id="specialReqCountBadge" hidden>0</span>
-            </button>
+
+            <!-- UC041: điểm đến thứ hai (các ngày cuối) hoặc 1 ngày đi điểm lân cận – chỉ khi tạo bằng AI -->
+            <div id="aiSecondBlock" class="nw-second" style="margin-top: 14px;" th:hidden="${aiMode != true}">
+              <div class="nw-row">
+                <div>
+                  <label class="l" for="secondDestination" style="margin-top: 0;"><span>Điểm đến thứ hai (không bắt buộc)</span></label>
+                  <input type="text" id="secondDestination" th:field="*{secondDestination}" maxlength="100"
+                    list="nwKnownDest" placeholder="Ví dụ: Ninh Bình">
+                  <datalist id="nwKnownDest">
+                    <!-- same names as TripLegs.KNOWN_DESTINATIONS -->
+                    <option value="Hà Nội"></option><option value="Ninh Bình"></option><option value="Hạ Long"></option>
+                    <option value="Hải Phòng"></option><option value="Sa Pa"></option><option value="Hà Giang"></option>
+                    <option value="Cao Bằng"></option><option value="Tuyên Quang"></option><option value="Mộc Châu"></option>
+                    <option value="Điện Biên"></option><option value="Huế"></option><option value="Đà Nẵng"></option>
+                    <option value="Hội An"></option><option value="Quảng Bình"></option><option value="Quy Nhơn"></option>
+                    <option value="Phú Yên"></option><option value="Nha Trang"></option><option value="Đà Lạt"></option>
+                    <option value="Buôn Ma Thuột"></option><option value="Gia Lai"></option><option value="Phan Thiết"></option>
+                    <option value="Vũng Tàu"></option><option value="TP. Hồ Chí Minh"></option><option value="Cần Thơ"></option>
+                    <option value="Phú Quốc"></option>
+                  </datalist>
+                  <div class="it-err" th:if="${#fields.hasErrors('secondDestination')}" th:errors="*{secondDestination}"></div>
+                </div>
+                <div>
+                  <label class="l" for="secondDays" style="margin-top: 0;"><span>Số ngày ở điểm thứ hai</span></label>
+                  <input type="number" id="secondDays" th:field="*{secondDays}" min="1" max="29"
+                    placeholder="Mặc định: nửa chuyến">
+                </div>
+              </div>
+              <p class="nw-second__hint">Các ngày cuối của chuyến sẽ ở điểm đến thứ hai; sáng ngày chuyển có thẻ
+                “Di chuyển” và đêm nghỉ theo nơi của ngày đó.</p>
+              <label class="nw-second__check">
+                <input type="checkbox" id="nearbyDay" th:field="*{nearbyDay}">
+                <span>Gợi ý điểm lân cận: ngày cuối đi một điểm nổi tiếng gần đó (40 – 130 km, chuyến từ 3 ngày)</span>
+              </label>
+            </div>
+
+            <!-- Manual-only: Mô tả & Sở thích chi tiết -->
+            <div id="manualDescBlock" th:hidden="${aiMode == true}">
+              <label class="l" for="description">Mô tả</label>
+              <textarea id="description" th:field="*{description}" maxlength="1000"
+                placeholder="Mục tiêu chuyến đi, ghi chú cho cả nhóm"></textarea>
+              <span class="it-err" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+            </div>
+
+            <div class="nw-prefs" id="manualPrefsBlock" th:hidden="${aiMode == true}">
+              <h3>Sở thích &amp; phong cách chuyến đi</h3>
+              <p class="nw-sub" style="margin-bottom: 0;">Dùng để gợi ý chuyến phù hợp và cho AI ở các bước sau.</p>
+              <div class="nw-chips">
+                <label
+                  th:each="i : ${ {'Thiên nhiên', 'Ẩm thực', 'Cà phê', 'Văn hóa & Lịch sử', 'Biển', 'Leo núi', 'Chụp ảnh', 'Nghỉ dưỡng'} }">
+                  <input type="checkbox" class="nw-int" th:value="${i}"
+                    th:checked="${form.interests != null and #strings.contains(form.interests, i)}"><span th:text="${i}">Ẩm
+                    thực</span>
+                </label>
+              </div>
+              <input type="text" id="nwOther" maxlength="200" placeholder="Sở thích khác, cách nhau bằng dấu phẩy"
+                style="height: 38px;">
+              <input type="hidden" th:field="*{interests}" id="nwInterests">
+              <span class="it-err" th:if="${#fields.hasErrors('interests')}" th:errors="*{interests}"></span>
+
+              <p style="margin: 16px 0 0; font-size: 13px; font-weight: 600;">Nhịp độ di chuyển mong muốn</p>
+              <div class="nw-pace">
+                <label th:each="s : ${styles}">
+                  <input type="radio" th:field="*{travelStyle}" th:value="${s}">
+                  <div>
+                    <b th:text="#{${'itinerary.style.' + s}}">Cân bằng</b>
+                    <small
+                      th:text="${s.name() == 'RELAXED'} ? '1 – 2 điểm/ngày, nhiều thời gian nghỉ.'
+                         : (${s.name() == 'BALANCED'} ? '3 – 4 điểm/ngày, cân đối tham quan và ăn uống.' : '5+ điểm/ngày, đi nhiều nơi nhất có thể.')">3
+                      – 4 điểm/ngày</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Việc 1: Nút mở pop-up chọn nhanh Yêu cầu đặc biệt + hiển thị gọn tag đã chọn -->
+            <div class="nw-aibox" id="nwAiExtra" th:hidden="${aiMode != true}">
+              <div class="nw-sreq-trigger-row" style="margin-top: 0;">
+                <div>
+                  <strong style="font-size: 14px; color: #0f172a; display: block;">Yêu cầu đặc biệt cho chuyến đi (tùy chọn)</strong>
+                  <span style="font-size: 12.5px; color: #475569;">Chọn nhanh đối tượng đi cùng, chế độ ăn, nhịp độ, phương tiện hoặc ghi chú riêng.</span>
+                </div>
+                <button type="button" class="nw-sreq-open-btn" id="openSpecialReqBtn">
+                  <span>✨ Thêm yêu cầu đặc biệt</span>
+                  <span class="nw-sreq-badge" id="specialReqCountBadge" hidden>0</span>
+                </button>
+              </div>
+
+              <!-- Hiển thị gọn các yêu cầu đã chọn dạng tag xóa được từng cái -->
+              <div class="nw-sreq-tags" id="selectedSpecialReqTags" aria-live="polite"></div>
+
+              <!-- Dữ liệu gửi lên backend: danh sách mã cố định tách biệt với văn bản tự do aiPrompt -->
+              <div id="specialReqHiddenContainer">
+                <th:block th:if="${form.specialRequestCodes != null}">
+                  <input type="hidden" name="specialRequestCodes" th:each="c : ${form.specialRequestCodes}" th:value="${c}">
+                </th:block>
+              </div>
+              <input type="hidden" id="aiPrompt" name="aiPrompt" th:value="${aiPrompt}">
+
+              <small class="nw-sub" style="display:block; margin: 12px 0 0;">
+                ✓ AI tự đặt tên chuyến đi &amp; tóm tắt · ✓ Tìm chỗ chơi &amp; quán ăn phù hợp · ✓ Xem giờ mở cửa và đường đi.
+              </small>
+            </div>
           </div>
+        </details>
 
-          <!-- Hiển thị gọn các yêu cầu đã chọn dạng tag xóa được từng cái -->
-          <div class="nw-sreq-tags" id="selectedSpecialReqTags" aria-live="polite"></div>
-
-          <!-- Dữ liệu gửi lên backend: danh sách mã cố định tách biệt với văn bản tự do aiPrompt -->
-          <div id="specialReqHiddenContainer">
-            <th:block th:if="${form.specialRequestCodes != null}">
-              <input type="hidden" name="specialRequestCodes" th:each="c : ${form.specialRequestCodes}" th:value="${c}">
-            </th:block>
+        <!-- Thanh thông tin Xu AI luôn hiển thị gọn khi ở chế độ AI -->
+        <div class="nw-coin-strip" id="nwAiCoinBar" th:hidden="${aiMode != true}">
+          <div class="nw-aibox__badge" style="margin-bottom: 0; display: inline-flex; align-items: center; gap: 6px;">
+            <img th:src="@{/images/ai-mascot.png}" alt="VietMate AI" style="width:20px;height:20px;object-fit:contain;"> VietMate AI
           </div>
-          <input type="hidden" id="aiPrompt" name="aiPrompt" th:value="${aiPrompt}">
-
-          <small class="nw-sub" style="display:block; margin: 12px 0 0;">
-            ✓ AI tự đặt tên chuyến đi &amp; tóm tắt · ✓ Lọc địa điểm phù hợp yêu cầu (RAG) · ✓ Kiểm tra lịch trình &amp; giờ mở cửa.
-          </small>
+          <div style="display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span
+              style="padding: 3px 10px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 700;"
+              id="nwAiCoinCostBadge">🪙 Chi phí: 10 Xu</span>
+            <a th:href="@{/ai/coins}"
+              style="padding: 3px 10px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; text-decoration: none;">
+              Số dư: <span th:text="${aiCoinBalance != null ? aiCoinBalance : 30}">30</span> Xu · Kiếm thêm →
+            </a>
+          </div>
         </div>
 
         <div class="nw-foot">
@@ -1431,7 +1497,7 @@
       <div class="nw-ai-steps">
         <div class="nw-ai-step is-current" id="aiStep1">
           <span class="nw-ai-step__dot">1</span>
-          <span id="aiStep1Text">Tìm &amp; lọc điểm tham quan phù hợp (Hybrid RAG)</span>
+          <span id="aiStep1Text">Đang tìm chỗ chơi &amp; quán ăn phù hợp</span>
         </div>
         <div class="nw-ai-step" id="aiStep2">
           <span class="nw-ai-step__dot">2</span>
@@ -1439,7 +1505,7 @@
         </div>
         <div class="nw-ai-step" id="aiStep3">
           <span class="nw-ai-step__dot">3</span>
-          <span id="aiStep3Text">Đối chiếu giờ mở cửa &amp; đường đi thực tế (Geoapify)</span>
+          <span id="aiStep3Text">Đang xem giờ mở cửa và đường đi</span>
         </div>
         <div class="nw-ai-step" id="aiStep4">
           <span class="nw-ai-step__dot">4</span>
@@ -1611,6 +1677,7 @@
       const aiDaysQuick = document.getElementById('aiDaysQuick');
       const aiBudgetQuick = document.getElementById('aiBudgetQuick');
       const aiExtra = document.getElementById('nwAiExtra');
+      const aiCoinBar = document.getElementById('nwAiCoinBar');
       const submitBtn = document.getElementById('nwSubmitBtn');
       let isAiMode = modeAi && modeAi.classList.contains('nw-mode--on');
 
@@ -1637,6 +1704,7 @@
           if (startLabelAi) startLabelAi.textContent = 'Ngày đi (không bắt buộc, chốt khi công khai chuyến)';
           if (aiBudgetQuick) aiBudgetQuick.hidden = false;
           if (aiExtra) aiExtra.hidden = false;
+          if (aiCoinBar) aiCoinBar.hidden = false;
           if (submitBtn) submitBtn.textContent = '✨ Tạo lịch trình bằng AI';
           if (dayCount && Number(dayCount.value) > 10) {
             dayCount.value = 10;
@@ -1660,6 +1728,7 @@
           const startLabel = document.getElementById('nwStartLabel');
           if (startLabel) startLabel.textContent = 'Ngày đi (không bắt buộc)';
           if (aiExtra) aiExtra.hidden = true;
+          if (aiCoinBar) aiCoinBar.hidden = true;
           if (submitBtn) submitBtn.textContent = 'Tạo lịch trình';
         }
       }
@@ -2052,6 +2121,19 @@
           }
 
           const formData = new FormData(form);
+          // DEF-74: save typed AI form inputs so cancelling or failing restores them cleanly
+          try {
+            const draft = {};
+            formData.forEach(function (val, key) {
+              if (key === '_csrf') return;
+              if (draft[key] !== undefined) {
+                draft[key] = Array.isArray(draft[key]) ? draft[key].concat(val) : [draft[key], val];
+              } else {
+                draft[key] = val;
+              }
+            });
+            sessionStorage.setItem('vietmate_ai_form_draft', JSON.stringify(draft));
+          } catch (_) {}
           fetch('/api/ai/itineraries/jobs', {
             method: 'POST',
             body: formData,
@@ -2284,6 +2366,41 @@
           syncNightsAndRefresh();
         });
       });
+      // DEF-74: honor ?mode=ai and restore saved draft inputs after cancel/fail
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'ai') {
+          if (!isAiMode) setMode(true);
+          const rawDraft = sessionStorage.getItem('vietmate_ai_form_draft');
+          if (rawDraft && (!destInput || !destInput.value.trim())) {
+            const draft = JSON.parse(rawDraft);
+            Object.keys(draft).forEach(function (k) {
+              const val = draft[k];
+              if (k === 'specialRequestCodes') {
+                const arr = Array.isArray(val) ? val : [val];
+                committedCodes = arr.filter(Boolean);
+                sreqCheckboxes.forEach(cb => { cb.checked = committedCodes.indexOf(cb.value) >= 0; });
+                return;
+              }
+              const els = form.querySelectorAll('[name="' + k + '"]');
+              els.forEach(function (el) {
+                if (el.type === 'radio') {
+                  el.checked = (el.value === String(val));
+                } else if (el.type === 'checkbox') {
+                  el.checked = (val === true || val === 'true' || val === el.value);
+                } else if (typeof val === 'string') {
+                  el.value = val;
+                }
+              });
+            });
+            if (aiPrompt && sreqFreeText && aiPrompt.value) {
+              sreqFreeText.value = aiPrompt.value;
+            }
+            renderCommittedSpecialRequests();
+            syncNightsAndRefresh();
+          }
+        }
+      } catch (_) {}
     })();
   </script>
 

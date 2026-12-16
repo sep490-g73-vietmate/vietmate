@@ -237,7 +237,9 @@
                        class="hidden absolute right-0 top-full mt-1 w-36 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1 z-30 text-on-surface">
                     <button th:if="${folder.canEdit}"
                             type="button"
-                            th:onclick="'openRenameFolderModal(' + ${folder.id} + ', ''' + ${#strings.escapeJavaScript(folder.name)} + ''')'"
+                            th:data-folder-id="${folder.id}"
+                            th:data-folder-name="${folder.name}"
+                            onclick="openRenameFolderModal(this.dataset.folderId, this.dataset.folderName)"
                             class="w-full px-3 py-1.5 text-left text-body-sm font-body-sm hover:bg-surface-container flex items-center gap-2">
                       <span class="material-symbols-outlined text-base text-primary">edit</span>
                       <span th:text="#{album.folder.rename}">Đổi tên</span>

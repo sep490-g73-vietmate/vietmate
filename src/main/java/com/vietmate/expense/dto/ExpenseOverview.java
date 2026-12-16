@@ -24,12 +24,15 @@ import java.util.Map;
  * @param expenseCount every expense of the trip
  * @param openTotal  sum of the expenses of the open round, not closed yet (UC165)
  * @param roundCount number of closed rounds
+ * @param leftTrip   the viewer left or was removed from the trip but still owes, is owed or has a PENDING transfer (DEF-64):
+ *                   the page shows only what the viewer has to pay or confirm
  */
 public record ExpenseOverview(Long tripId, String tripTitle, Long viewerId, boolean owner, boolean canManage, boolean canAdd, LocalDate finalCloseUntil, boolean bookLocked,
                               long total, Map<ExpenseCategory, Long> byCategory,
                               List<Row> expenses, List<Balance> balances, List<Suggestion> suggestions,
                               List<Payment> payments, List<Person> members, long myBalance, boolean settled,
-                              int expenseCount, long openTotal, int openCount, int roundCount, Paging paging) {
+                              int expenseCount, long openTotal, int openCount, int roundCount, Paging paging,
+                              boolean leftTrip) {
 
     /** The page of the filtered list: {@code matched} expenses for {@code matchedTotal} đồng. */
     public record Paging(ExpenseFilter filter, int page, int totalPages, int matched, long matchedTotal) {

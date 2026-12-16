@@ -75,7 +75,7 @@ public class OwnerElectionServiceImpl implements OwnerElectionService {
         }
         List<TripMember> candidates = candidates(tripId, ownerId);
         if (candidates.isEmpty()) {
-            throw new MemberRuleException("Chuyến không còn thành viên nào khác nên bạn chưa rời được; bạn chỉ có thể xóa chuyến (BR-11).");
+            throw new MemberRuleException("Chuyến không còn thành viên nào khác nên bạn chưa rời được; bạn chỉ có thể xóa chuyến.");
         }
         OwnerElection election = elections.save(new OwnerElection(tripId, ownerId, now()));
         String owner = users.brief(ownerId).fullName();

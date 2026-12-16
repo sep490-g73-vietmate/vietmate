@@ -117,6 +117,9 @@ public class AdminPlaceIndexController {
 
         model.addAttribute("active", "place-index");
         model.addAttribute("collection", placeService.collection());
+        model.addAttribute("qdrantWriteEnabled", placeService.isWriteEnabled());
+        model.addAttribute("pendingDeleteCount", placeService.pendingDeleteCount());
+        model.addAttribute("maxAutoDelete", placeService.maxAutoDelete());
         model.addAttribute("running", placeService.isRunning());
         model.addAttribute("progress", placeService.progressMessage());
         model.addAttribute("totalPlaces", stats.totalPlaces());
@@ -177,13 +180,20 @@ public class AdminPlaceIndexController {
     @PostMapping("/reindex")
     public String reindexForm(@RequestParam(defaultValue = "false") boolean recreate,
                               @RequestParam(required = false) String confirmKey,
+                              @RequestParam(defaultValue = "false") boolean confirmBulkDelete,
                               RedirectAttributes ra) {
+        if (!placeService.isWriteEnabled()) {
+            ra.addFlashAttribute("errorMessage", com.vietmate.ai.service.QdrantClient.WRITE_DISABLED_MESSAGE);
+            return "redirect:/admin/places-index";
+        }
         if (recreate && !isValidConfirmKey(confirmKey)) {
             ra.addFlashAttribute("errorMessage",
                     "Mã xác nhận không đúng. Vui lòng nhập đúng khóa xác nhận để xóa và xây lại toàn bộ chỉ mục.");
             return "redirect:/admin/places-index";
         }
-        boolean started = placeService.startAsyncIndex(recreate);
+        boolean started = confirmBulkDelete
+                ? placeService.startAsyncIndex(recreate, true)
+                : placeService.startAsyncIndex(recreate);
         if (started) {
             ra.addFlashAttribute("successMessage", recreate
                     ? "Đã bắt đầu xây lại toàn bộ chỉ mục địa điểm AI (Recreate) chạy nền."
@@ -194,20 +204,37 @@ public class AdminPlaceIndexController {
         return "redirect:/admin/places-index";
     }
 
+    public String reindexForm(boolean recreate, String confirmKey, RedirectAttributes ra) {
+        return reindexForm(recreate, confirmKey, false, ra);
+    }
+
     @PostMapping("/start")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> startAsync(@RequestParam(defaultValue = "false") boolean recreate,
-                                                          @RequestParam(required = false) String confirmKey) {
+                                                          @RequestParam(required = false) String confirmKey,
+                                                          @RequestParam(defaultValue = "false") boolean confirmBulkDelete) {
+        if (!placeService.isWriteEnabled()) {
+            Map<String, Object> err = statusPayload();
+            err.put("startedNewRun", false);
+            err.put("error", com.vietmate.ai.service.QdrantClient.WRITE_DISABLED_MESSAGE);
+            return ResponseEntity.status(403).body(err);
+        }
         if (recreate && !isValidConfirmKey(confirmKey)) {
             Map<String, Object> err = statusPayload();
             err.put("startedNewRun", false);
             err.put("error", "Mã xác nhận không đúng. Vui lòng nhập đúng khóa xác nhận để xóa và xây lại toàn bộ chỉ mục.");
             return ResponseEntity.badRequest().body(err);
         }
-        boolean started = placeService.startAsyncIndex(recreate);
+        boolean started = confirmBulkDelete
+                ? placeService.startAsyncIndex(recreate, true)
+                : placeService.startAsyncIndex(recreate);
         Map<String, Object> body = statusPayload();
         body.put("startedNewRun", started);
         return ResponseEntity.ok(body);
+    }
+
+    public ResponseEntity<Map<String, Object>> startAsync(boolean recreate, String confirmKey) {
+        return startAsync(recreate, confirmKey, false);
     }
 
     private boolean isValidConfirmKey(String provided) {
@@ -339,10 +366,14 @@ public class AdminPlaceIndexController {
         boolean indexed = false;
         String syncWarning = null;
         if (form.isSyncNow() && newId > 0) {
-            try {
-                indexed = placeService.indexSinglePlace(newId);
-            } catch (Exception e) {
-                syncWarning = "Đã lưu vào DB nhưng chưa đồng bộ được lên Qdrant: " + e.getMessage();
+            if (!placeService.isWriteEnabled()) {
+                syncWarning = "Đã lưu vào cơ sở dữ liệu. " + com.vietmate.ai.service.QdrantClient.WRITE_DISABLED_MESSAGE + ".";
+            } else {
+                try {
+                    indexed = placeService.indexSinglePlace(newId);
+                } catch (Exception e) {
+                    syncWarning = "Đã lưu vào DB nhưng chưa đồng bộ được lên Qdrant: " + e.getMessage();
+                }
             }
         }
 
@@ -516,7 +547,9 @@ public class AdminPlaceIndexController {
         int indexedNow = 0;
         boolean startedBackgroundSync = false;
         if (req.syncNow() && !insertedIds.isEmpty()) {
-            if (insertedIds.size() <= 5) {
+            if (!placeService.isWriteEnabled()) {
+                errors.add(com.vietmate.ai.service.QdrantClient.WRITE_DISABLED_MESSAGE + " (đã lưu địa điểm vào DB cục bộ).");
+            } else if (insertedIds.size() <= 5) {
                 for (Long id : insertedIds) {
                     try {
                         if (placeService.indexSinglePlace(id)) {
@@ -684,6 +717,8 @@ public class AdminPlaceIndexController {
         IndexStats stats = loadStats();
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("collection", placeService.collection());
+        body.put("qdrantWriteEnabled", placeService.isWriteEnabled());
+        body.put("pendingDeleteCount", placeService.pendingDeleteCount());
         body.put("running", placeService.isRunning());
         body.put("progress", placeService.progressMessage());
         body.put("totalPlaces", stats.totalPlaces());

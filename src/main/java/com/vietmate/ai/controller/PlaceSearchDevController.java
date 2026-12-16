@@ -31,9 +31,16 @@ public class PlaceSearchDevController {
      */
     @GetMapping("/reindex")
     public Map<String, Object> reindex(@RequestParam(defaultValue = "false") boolean recreate) {
-        boolean started = placeService.startAsyncIndex(recreate);
         Map<String, Object> body = new java.util.LinkedHashMap<>();
         body.put("collection", placeService.collection());
+        if (!placeService.isWriteEnabled()) {
+            body.put("startedNewRun", false);
+            body.put("running", false);
+            body.put("error", com.vietmate.ai.service.QdrantClient.WRITE_DISABLED_MESSAGE);
+            body.put("progress", com.vietmate.ai.service.QdrantClient.WRITE_DISABLED_MESSAGE);
+            return body;
+        }
+        boolean started = placeService.startAsyncIndex(recreate);
         body.put("startedNewRun", started);
         body.put("running", placeService.isRunning());
         body.put("progress", placeService.progressMessage());

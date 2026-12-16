@@ -116,10 +116,29 @@
       <div class="pi-status-line">
         <h2 style="margin: 0;">Đồng bộ chỉ mục</h2>
         <div class="ad-tools">
-          <button type="button" id="pi-btn-sync" class="vm-btn vm-btn--primary" th:disabled="${running}" onclick="startReindex(false)">
-            Đồng bộ điểm mới / thay đổi
+          <button type="button" id="pi-btn-sync" class="vm-btn vm-btn--primary"
+                  th:disabled="${running or !qdrantWriteEnabled}"
+                  th:title="${!qdrantWriteEnabled} ? 'Chỉ đồng bộ được trên máy chủ' : ''"
+                  onclick="startReindex(false)">
+            <span th:text="${!qdrantWriteEnabled} ? '🔒 Chỉ đồng bộ được trên máy chủ' : 'Đồng bộ điểm mới / thay đổi'">Đồng bộ điểm mới / thay đổi</span>
           </button>
         </div>
+      </div>
+
+      <div th:if="${!qdrantWriteEnabled}" class="vm-alert vm-alert--info" style="margin-top: 10px;">
+        <strong>Chỉ đồng bộ được trên máy chủ.</strong>
+        Máy cá nhân chỉ được tìm kiếm trên kho Qdrant dùng chung để tránh ghi đè dữ liệu. Để bật đồng bộ trên máy chủ hoặc kho riêng, đặt <code>QDRANT_WRITE_ENABLED=true</code>.
+      </div>
+
+      <div id="pi-confirm-delete-box" class="vm-alert vm-alert--error"
+           th:style="${pendingDeleteCount != null and pendingDeleteCount > 0} ? 'margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;' : 'margin-top:10px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;'">
+        <div id="pi-confirm-delete-msg"
+             th:text="'Cảnh báo: Sắp xóa ' + ${pendingDeleteCount} + ' địa điểm khỏi Qdrant (vượt quá ' + ${maxAutoDelete} + '). Bạn có chắc chắn muốn tiếp tục xóa?'">
+          Cảnh báo sắp xóa nhiều địa điểm khỏi Qdrant.
+        </div>
+        <button type="button" class="vm-btn vm-btn--danger vm-btn--sm" onclick="confirmBulkDeleteSync()">
+          Xác nhận xóa &amp; đồng bộ
+        </button>
       </div>
 
       <p class="ad-sub" style="margin-top: 6px;">
@@ -139,8 +158,10 @@
         </p>
         <div class="ad-tools" style="align-items: center;">
           <input type="password" id="pi-confirm-key" class="pi-key-input" autocomplete="off"
+                 th:disabled="${!qdrantWriteEnabled}"
                  placeholder="Nhập mã xác nhận">
-          <button type="button" id="pi-btn-recreate" class="ad-link ad-link--danger" style="height: 38px; padding: 0 16px;" th:disabled="${running}" onclick="confirmRecreate()">
+          <button type="button" id="pi-btn-recreate" class="ad-link ad-link--danger" style="height: 38px; padding: 0 16px;"
+                  th:disabled="${running or !qdrantWriteEnabled}" onclick="confirmRecreate()">
             Xóa &amp; xây lại toàn bộ
           </button>
         </div>
@@ -211,8 +232,8 @@
 
           <div class="pi-form-actions">
             <label class="pi-check">
-              <input type="checkbox" id="pi-excel-sync-now" checked>
-              <span>Tạo vector AI ngay sau khi lưu</span>
+              <input type="checkbox" id="pi-excel-sync-now" th:checked="${qdrantWriteEnabled}" th:disabled="${!qdrantWriteEnabled}">
+              <span th:text="${qdrantWriteEnabled} ? 'Tạo vector AI ngay sau khi lưu' : 'Chỉ đồng bộ được trên máy chủ (chỉ lưu DB cục bộ)'">Tạo vector AI ngay sau khi lưu</span>
             </label>
             <div class="ad-tools">
               <span id="pi-excel-selected-count" style="font-size: 13px; color: var(--vm-text-2); font-weight: 600;">Đã chọn: 0</span>
@@ -364,8 +385,8 @@
 
         <div class="pi-form-actions">
           <label class="pi-check">
-            <input type="checkbox" id="pf-sync-now" name="syncNow" value="true" checked>
-            <span>Tạo vector AI ngay sau khi lưu</span>
+            <input type="checkbox" id="pf-sync-now" name="syncNow" value="true" th:checked="${qdrantWriteEnabled}" th:disabled="${!qdrantWriteEnabled}">
+            <span th:text="${qdrantWriteEnabled} ? 'Tạo vector AI ngay sau khi lưu' : 'Chỉ đồng bộ được trên máy chủ (chỉ lưu DB cục bộ)'">Tạo vector AI ngay sau khi lưu</span>
           </label>
           <div class="ad-tools">
             <button type="button" class="ad-link" style="height: 38px;" onclick="resetNewPlaceForm()">Làm mới</button>
@@ -448,6 +469,7 @@
   const csrfHeader = /*[[${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}]]*/ 'X-CSRF-TOKEN';
   const currentPage = /*[[${page}]]*/ 0;
   const currentSize = /*[[${size}]]*/ 10;
+  let qdrantWriteEnabled = /*[[${qdrantWriteEnabled}]]*/ false;
   let pollTimer = null;
 
   function computePercent(progress, total, indexed, running) {
@@ -490,8 +512,25 @@
     fill.style.width = computePercent(progress, total, effectiveIndexed, running) + '%';
     fill.classList.toggle('pi-bar__fill--pulse', running);
 
-    document.getElementById('pi-btn-sync').disabled = running;
-    document.getElementById('pi-btn-recreate').disabled = running;
+    if (typeof data.qdrantWriteEnabled === 'boolean') {
+      qdrantWriteEnabled = data.qdrantWriteEnabled;
+    }
+    const pendingDelete = Number(data.pendingDeleteCount || 0);
+    const confirmDelBox = document.getElementById('pi-confirm-delete-box');
+    const confirmDelMsg = document.getElementById('pi-confirm-delete-msg');
+    if (confirmDelBox) {
+      if (pendingDelete > 0 && !running) {
+        if (confirmDelMsg) {
+          confirmDelMsg.textContent = 'Cảnh báo: Sắp xóa ' + pendingDelete + ' địa điểm khỏi Qdrant. Vui lòng kiểm tra lại DB hoặc xác nhận nếu chắc chắn muốn xóa.';
+        }
+        confirmDelBox.style.display = 'flex';
+      } else {
+        confirmDelBox.style.display = 'none';
+      }
+    }
+
+    document.getElementById('pi-btn-sync').disabled = running || !qdrantWriteEnabled;
+    document.getElementById('pi-btn-recreate').disabled = running || !qdrantWriteEnabled;
 
     if (Array.isArray(data.provinces)) {
       renderProvinces(data.provinces);
@@ -527,7 +566,11 @@
     } catch (e) { /* ignore transient poll errors */ }
   }
 
-  async function startReindex(recreate, confirmKey) {
+  async function startReindex(recreate, confirmKey, confirmBulkDelete) {
+    if (!qdrantWriteEnabled) {
+      document.getElementById('pi-progress').textContent = 'Chỉ đồng bộ được trên máy chủ';
+      return;
+    }
     const errBox = document.getElementById('pi-recreate-err');
     if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
     const headers = {
@@ -538,6 +581,7 @@
     const form = new URLSearchParams();
     form.set('recreate', recreate ? 'true' : 'false');
     if (recreate && confirmKey) form.set('confirmKey', confirmKey);
+    if (confirmBulkDelete) form.set('confirmBulkDelete', 'true');
 
     document.getElementById('pi-btn-sync').disabled = true;
     document.getElementById('pi-btn-recreate').disabled = true;
@@ -565,13 +609,19 @@
         } else {
           document.getElementById('pi-progress').textContent = 'ERROR: ' + (data.error || ('HTTP ' + res.status));
         }
-        document.getElementById('pi-btn-sync').disabled = false;
-        document.getElementById('pi-btn-recreate').disabled = false;
+        document.getElementById('pi-btn-sync').disabled = !qdrantWriteEnabled;
+        document.getElementById('pi-btn-recreate').disabled = !qdrantWriteEnabled;
       }
     } catch (e) {
       document.getElementById('pi-progress').textContent = 'ERROR: ' + e.message;
-      document.getElementById('pi-btn-sync').disabled = false;
-      document.getElementById('pi-btn-recreate').disabled = false;
+      document.getElementById('pi-btn-sync').disabled = !qdrantWriteEnabled;
+      document.getElementById('pi-btn-recreate').disabled = !qdrantWriteEnabled;
+    }
+  }
+
+  function confirmBulkDeleteSync() {
+    if (window.confirm('Bạn có chắc chắn muốn xóa các địa điểm thừa khỏi Qdrant và tiếp tục đồng bộ không?')) {
+      startReindex(false, null, true);
     }
   }
 

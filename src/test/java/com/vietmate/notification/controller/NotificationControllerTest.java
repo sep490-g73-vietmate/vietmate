@@ -68,7 +68,7 @@ class NotificationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("notification/notifications"))
                 .andExpect(content().string(containsString("Bữa tối 900.000 đ")))
-                .andExpect(content().string(containsString("/notifications/9/read")))
+                .andExpect(content().string(containsString("/notifications/9/open")))
                 .andExpect(content().string(containsString("/notifications/read-all")))
                 .andExpect(content().string(containsString("/trips/3/group/expenses")))
                 .andExpect(content().string(not(containsString("Minh Long"))))

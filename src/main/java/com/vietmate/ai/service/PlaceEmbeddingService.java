@@ -145,21 +145,45 @@ public class PlaceEmbeddingService {
         }
     }
 
+    public static final int DEFAULT_MAX_AUTO_DELETE = 20;
+
     private final JdbcTemplate jdbc;
     private final EmbeddingService embeddings;
     private final QdrantClient qdrant;
     private final String collection;
+    private final int maxAutoDelete;
 
     private final AtomicBoolean running = new AtomicBoolean(false);
     private volatile String progressMessage = "IDLE";
+    private volatile int pendingDeleteCount = 0;
     private volatile List<String> cachedProvinces = List.of();
 
     public PlaceEmbeddingService(JdbcTemplate jdbc, EmbeddingService embeddings, QdrantClient qdrant,
-                                 @Value("${vietmate.qdrant.places-collection}") String collection) {
+                                 String collection) {
+        this(jdbc, embeddings, qdrant, collection, DEFAULT_MAX_AUTO_DELETE);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public PlaceEmbeddingService(JdbcTemplate jdbc, EmbeddingService embeddings, QdrantClient qdrant,
+                                 @Value("${vietmate.qdrant.places-collection}") String collection,
+                                 @Value("${vietmate.qdrant.max-auto-delete:20}") int maxAutoDelete) {
         this.jdbc = jdbc;
         this.embeddings = embeddings;
         this.qdrant = qdrant;
         this.collection = collection;
+        this.maxAutoDelete = maxAutoDelete > 0 ? maxAutoDelete : DEFAULT_MAX_AUTO_DELETE;
+    }
+
+    public boolean isWriteEnabled() {
+        return qdrant != null && qdrant.isWriteEnabled();
+    }
+
+    public int pendingDeleteCount() {
+        return pendingDeleteCount;
+    }
+
+    public int maxAutoDelete() {
+        return maxAutoDelete;
     }
 
     public String collection() {
@@ -192,16 +216,28 @@ public class PlaceEmbeddingService {
      * Prevents browser timeouts / auto-retries from spawning duplicate indexing threads.
      */
     public boolean startAsyncIndex(boolean recreate) {
+        return startAsyncIndex(recreate, false);
+    }
+
+    public boolean startAsyncIndex(boolean recreate, boolean confirmBulkDelete) {
+        if (!isWriteEnabled()) {
+            progressMessage = QdrantClient.WRITE_DISABLED_MESSAGE;
+            return false;
+        }
         if (!running.compareAndSet(false, true)) {
             return false;
         }
+        pendingDeleteCount = 0;
         progressMessage = "STARTING";
         Thread.ofVirtual().name("qdrant-indexer").start(() -> {
             try {
-                IndexResult r = indexAllPlaces(recreate);
-                progressMessage = "DONE: embedded=" + r.embedded()
-                        + ", unchanged=" + r.unchanged()
-                        + ", total=" + r.totalPlaces();
+                IndexResult r = indexAllPlaces(recreate, confirmBulkDelete);
+                if (pendingDeleteCount <= 0) {
+                    progressMessage = "DONE: embedded=" + r.embedded()
+                            + ", unchanged=" + r.unchanged()
+                            + ", deleted=" + r.deleted()
+                            + ", total=" + r.totalPlaces();
+                }
             } catch (Exception e) {
                 progressMessage = "ERROR: " + e.getMessage();
                 log.error("Background Qdrant sync failed", e);
@@ -212,14 +248,22 @@ public class PlaceEmbeddingService {
         return true;
     }
 
+    public IndexResult indexAllPlaces(boolean recreate) {
+        return indexAllPlaces(recreate, false);
+    }
+
     /**
      * Sync PLACE_DB places from MySQL to Qdrant. Only new or changed places are sent to Gemini
      * (detected with a hash of the payload stored in Qdrant), and points of deleted places are removed.
      * Point id = places.id. Each chunk is saved right away, so a failed run can simply be re-run.
      *
      * @param recreate drop and rebuild the collection first (re-embeds everything)
+     * @param confirmBulkDelete explicit Admin confirmation when more than {@code maxAutoDelete} points would be deleted
      */
-    public IndexResult indexAllPlaces(boolean recreate) {
+    public IndexResult indexAllPlaces(boolean recreate, boolean confirmBulkDelete) {
+        if (!isWriteEnabled()) {
+            throw new IllegalStateException(QdrantClient.WRITE_DISABLED_MESSAGE);
+        }
         ensureCollection(recreate);
         cachedProvinces = List.of();
 
@@ -228,10 +272,19 @@ public class PlaceEmbeddingService {
         log.info("Found {} existing points in Qdrant collection {}, {} PLACE_DB rows in MySQL",
                 indexed.size(), collection, rows.size());
 
-        // Remove points whose place no longer exists in MySQL
+        // Remove points whose place no longer exists in MySQL (DEF-87: stop & ask Admin if deleting > maxAutoDelete)
         Set<Long> dbIds = new HashSet<>();
         rows.forEach(r -> dbIds.add(rowId(r)));
         List<Long> stale = indexed.keySet().stream().filter(id -> !dbIds.contains(id)).toList();
+        if (stale.size() > maxAutoDelete && !confirmBulkDelete) {
+            pendingDeleteCount = stale.size();
+            progressMessage = "CONFIRM_DELETE: Sắp xóa " + stale.size()
+                    + " địa điểm khỏi Qdrant (vượt quá ngưỡng an toàn " + maxAutoDelete
+                    + "). Đã tạm dừng — vui lòng kiểm tra lại DB hoặc xác nhận nếu chắc chắn muốn xóa.";
+            log.warn("Stopping Qdrant sync: {} stale points exceeds threshold {}", stale.size(), maxAutoDelete);
+            return new IndexResult(rows.size(), 0, indexed.size(), 0);
+        }
+        pendingDeleteCount = 0;
         if (!stale.isEmpty()) {
             qdrant.deletePoints(collection, stale);
         }
@@ -301,6 +354,9 @@ public class PlaceEmbeddingService {
      * and writes its point id back to {@code places.vector_id}.
      */
     public boolean indexSinglePlace(long placeId) {
+        if (!isWriteEnabled()) {
+            throw new IllegalStateException(QdrantClient.WRITE_DISABLED_MESSAGE);
+        }
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT id, google_place_id, name, address, province, place_type, description,
                        opening_hours, ticket_price, rating, latitude, longitude

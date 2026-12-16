@@ -29,4 +29,10 @@ public interface SettlementService {
 
     /** UC100 alternative flow: the creditor has not received the money; the PENDING settlement is deleted and the debtor told. */
     void notReceived(Long tripId, Long settlementId, Long creditorId);
+
+    /**
+     * DEF-64: the user still owes money, is still owed money or has a PENDING settlement in this trip. A member who left
+     * or was removed keeps the expense page of the trip while this is true.
+     */
+    boolean hasOpenBalance(Long tripId, Long userId);
 }

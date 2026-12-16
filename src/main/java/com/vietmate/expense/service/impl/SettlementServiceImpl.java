@@ -104,6 +104,17 @@ public class SettlementServiceImpl implements SettlementService {
                         + ". Hãy kiểm tra lại giao dịch và báo đã chuyển khi chuyển lại.", link(tripId));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean hasOpenBalance(Long tripId, Long userId) {
+        if (ledger.balances(tripId).getOrDefault(userId, 0L) != 0) {
+            return true;
+        }
+        return settlementRepository.findByTripIdOrderBySentAtDesc(tripId).stream()
+                .anyMatch(s -> s.getStatus() == PaymentStatus.PENDING
+                        && (s.getDebtorId().equals(userId) || s.getCreditorId().equals(userId)));
+    }
+
     // ------------------------------------------------------------------ helpers
 
     /** The settlement of this trip, addressed to {@code creditorId} (MSG07 otherwise) and still PENDING (MSG92 otherwise). */

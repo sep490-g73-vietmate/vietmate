@@ -12,26 +12,25 @@
   <div class="vm-container">
     <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${it.id}, 'itinerary', ${it.status.name() == 'DRAFT'})}"></aside>
 
-    <!-- Compact trip summary strip: key metrics + non-duplicated primary actions -->
+    <!-- Compact 1-row trip summary strip so the first activity is immediately visible -->
     <section class="it-quick">
       <div class="it-quick__top">
         <div class="it-quick__facts">
           <div class="it-fact it-fact--money">
-            <small>💳 Ngân sách / người</small>
-            <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span data-count th:data-count="${it.perPersonMax()}" th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ</b>
+            <small>💳 Ngân sách:</small>
+            <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span data-count th:data-count="${it.perPersonMax()}" th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ/người</b>
             <b th:unless="${it.perPersonMax() != null}">Chưa đặt</b>
-            <span th:if="${it.budget != null}" th:text="'Nhóm ' + ${it.partySize} + ' người: ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ'">Cả nhóm</span>
+            <span th:if="${it.budget != null}" th:text="'(nhóm ' + ${it.partySize} + ': ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ)'">Cả nhóm</span>
+          </div>
+          <div class="it-fact" title="Chi phí chưa bao gồm đi lại/di chuyển">
+            <small>🧾 Dự kiến chi:</small>
+            <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ/người</b>
+            <span th:text="'(tổng ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ · chưa gồm di chuyển)'">Cả nhóm</span>
           </div>
           <div class="it-fact">
-            <small>🧾 Dự kiến chi / người</small>
-            <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ</b>
-            <span th:text="'Tổng nhóm: ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ'">Cả nhóm</span>
-            <small style="display: block; font-size: 11px; color: #0369a1; font-weight: 500; margin-top: 2px;">ℹ️ Chi phí chưa bao gồm đi lại/di chuyển.</small>
-          </div>
-          <div class="it-fact">
-            <small>✨ Nhịp độ &amp; Quy mô</small>
+            <small>✨ Nhịp độ:</small>
             <b th:text="(${it.travelStyle != null} ? #{${'itinerary.style.' + it.travelStyle}} : 'Tự do') + ' · ' + ${it.durationLabel()}">Cân bằng · 3 ngày 2 đêm</b>
-            <span th:text="${it.published} ? '🌐 Đang công khai tìm bạn' : ('👥 ' + ${it.partySize} + ' thành viên')">Nhóm</span>
+            <span th:text="${it.published} ? '· 🌐 Đang tìm bạn' : ('· 👥 ' + ${it.partySize} + ' người')">Nhóm</span>
           </div>
         </div>
 
@@ -293,18 +292,7 @@
 
                 <ul th:replace="~{ai/fragments/feasibility :: activityIssues(${feasibility}, ${a.id})}"></ul>
 
-                <p class="it-act__addr" th:if="${a.address != null and !#strings.isEmpty(a.address)}">
-                  <span>📍</span>
-                  <span th:text="${a.address}">Địa chỉ</span>
-                </p>
-
-                <!-- Regular sightseeing notes/reasons -->
-                <p class="it-act__desc" th:if="${!a.mealOrLodgingSlot and a.details != null and !#strings.isEmpty(a.details)}" th:text="${a.details}">Ghi chú</p>
-                <p class="it-act__reason" th:if="${!a.mealOrLodgingSlot and a.reason != null and !#strings.isEmpty(a.reason)}">
-                  <b>✨ Gợi ý:</b> <span th:text="${a.reason}">Lý do</span>
-                </p>
-
-                <!-- Pending choice prompt banner -->
+                <!-- Pending choice prompt banner (always visible until chosen) -->
                 <div th:if="${a.pendingChoice}"
                      style="margin: 6px 0 8px; padding: 8px 12px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 12.5px; color: #1e3a8a; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                   <span th:text="${a.reason != null and !#strings.isEmpty(a.reason)} ? ${a.reason} : 'Hệ thống đang dùng vị trí ước tính. Hãy chọn địa điểm cụ thể để tính lại quãng đường &amp; giờ thực tế.'">Nhấn để chọn địa điểm</span>
@@ -314,19 +302,6 @@
                     🍽️ Xem &amp; chọn nhà hàng
                   </button>
                 </div>
-
-                <!-- Expandable "Xem đặc điểm" box for an already-selected meal/lodging venue -->
-                <div th:if="${a.mealOrLodgingSlot and !a.pendingChoice}"
-                     th:id="'feat-box-' + ${a.id}" hidden
-                     style="margin: 6px 0 8px; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 13px; color: #14532d;">
-                  <strong style="display: block; margin-bottom: 4px;">🔎 Đặc điểm nổi bật &amp; Lý do đề xuất:</strong>
-                  <p th:if="${a.details != null and !#strings.isEmpty(a.details)}" style="margin: 0 0 4px; font-weight: 600;" th:text="${a.details}">Đặc điểm</p>
-                  <p th:if="${a.reason != null and !#strings.isEmpty(a.reason)}" style="margin: 0;" th:text="${a.reason}">Lý do đề xuất</p>
-                </div>
-                <form th:if="${it.canEdit and a.slot() and !a.pendingChoice}" method="post" style="margin: 4px 0 8px;"
-                      th:action="@{/itineraries/{id}/activities/{aid}/clear-place(id=${it.id},aid=${a.id},dayId=${d.id})}">
-                  <button type="submit" class="it-chipbtn" style="font-size: 12px;">↩ Bỏ chọn, về dạng ghi chung</button>
-                </form>
 
                 <!-- Inline comparison drawer for comparing & picking/changing restaurants or hotels -->
                 <div th:if="${a.mealOrLodgingSlot}"
@@ -354,112 +329,142 @@
                   </div>
                 </div>
 
-                <p class="it-transport" th:if="${a.transport != null}">
-                  <span th:text="'🚍 ' + #{${'itinerary.vehicle.' + a.transport.vehicleType}}">Xe khách</span>
-                  <span th:if="${a.transport.departureTime != null}" th:text="' · đi ' + ${#temporals.format(a.transport.departureTime, 'dd/MM HH:mm')}"></span>
-                  <span th:if="${a.transport.arrivalTime != null}" th:text="' · đến ' + ${#temporals.format(a.transport.arrivalTime, 'dd/MM HH:mm')}"></span>
-                  <span th:if="${a.transport.note != null}" th:text="' · ' + ${a.transport.note}"></span>
-                  <a class="it-link" th:if="${a.transport.hasPhoto}" target="_blank" rel="noopener"
-                     th:href="@{/itineraries/{id}/activities/{aid}/transport/files/vehicle-photo(id=${it.id},aid=${a.id})}"> · Ảnh xe</a>
-                  <a class="it-link" th:if="${a.transport.hasReceipt}" target="_blank" rel="noopener"
-                     th:href="@{/itineraries/{id}/activities/{aid}/transport/files/receipt(id=${it.id},aid=${a.id})}"> · Hóa đơn</a>
-                </p>
+                <!-- Expandable details & actions drawer (keeps each stop concise: name, time, price) -->
+                <details class="it-act-fold">
+                  <summary>Chi tiết, bản đồ &amp; thao tác ▾</summary>
+                  <div class="it-act-fold__body">
+                    <p class="it-act__addr" th:if="${a.address != null and !#strings.isEmpty(a.address)}">
+                      <span>📍</span>
+                      <span th:text="${a.address}">Địa chỉ</span>
+                    </p>
 
-                <div class="it-act__footer">
-                  <div class="it-tools it-tools--act">
-                    <a class="it-gmap-chip" th:unless="${a.pendingChoice}" target="_blank" rel="noopener"
-                       th:href="${a.googleMapsPlaceUrl()}"
-                       title="Xem địa điểm này trên Google Maps">📍 Mở trong Google Maps ↗</a>
+                    <!-- Regular sightseeing notes/reasons -->
+                    <p class="it-act__desc" th:if="${!a.mealOrLodgingSlot and a.details != null and !#strings.isEmpty(a.details)}" th:text="${a.details}">Ghi chú</p>
+                    <p class="it-act__reason" th:if="${!a.mealOrLodgingSlot and a.reason != null and !#strings.isEmpty(a.reason)}">
+                      <b>✨ Gợi ý:</b> <span th:text="${a.reason}">Lý do</span>
+                    </p>
 
-                    <button type="button" class="it-chipbtn"
-                            th:if="${a.mealOrLodgingSlot and !a.pendingChoice and ((a.reason != null and !#strings.isEmpty(a.reason)) or (a.details != null and !#strings.isEmpty(a.details)))}"
-                            th:onclick="'toggleFeatureBox(' + ${a.id} + ')'"
-                            style="background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600;">
-                      🔎 Xem đặc điểm
-                    </button>
+                    <!-- Expandable "Xem đặc điểm" box for an already-selected meal/lodging venue -->
+                    <div th:if="${a.mealOrLodgingSlot and !a.pendingChoice}"
+                         th:id="'feat-box-' + ${a.id}" hidden
+                         style="margin: 6px 0 8px; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 13px; color: #14532d;">
+                      <strong style="display: block; margin-bottom: 4px;">🔎 Đặc điểm nổi bật &amp; Lý do đề xuất:</strong>
+                      <p th:if="${a.details != null and !#strings.isEmpty(a.details)}" style="margin: 0 0 4px; font-weight: 600;" th:text="${a.details}">Đặc điểm</p>
+                      <p th:if="${a.reason != null and !#strings.isEmpty(a.reason)}" style="margin: 0;" th:text="${a.reason}">Lý do đề xuất</p>
+                    </div>
+                    <form th:if="${it.canEdit and a.slot() and !a.pendingChoice}" method="post" style="margin: 4px 0 8px;"
+                          th:action="@{/itineraries/{id}/activities/{aid}/clear-place(id=${it.id},aid=${a.id},dayId=${d.id})}">
+                      <button type="submit" class="it-chipbtn" style="font-size: 12px;">↩ Bỏ chọn, về dạng ghi chung</button>
+                    </form>
 
-                    <th:block th:if="${it.canEdit}">
-                      <button type="button" class="it-chipbtn" th:if="${a.mealOrLodgingSlot}"
-                              th:onclick="'togglePlacePicker(' + ${it.id} + ',' + ${d.id} + ',' + ${a.id} + ',true)'"
-                              th:text="${a.pendingChoice} ? '✏️ Chọn địa điểm' : '✏️ Sửa (đổi lựa chọn)'">
-                        ✏️ Sửa
-                      </button>
-                      <a class="it-chipbtn" th:unless="${a.mealOrLodgingSlot}"
-                         th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
-                      <details class="it-more it-pop">
-                        <summary class="it-chipbtn" aria-label="Thao tác khác">⋯</summary>
-                        <div class="it-more__menu">
-                          <form th:unless="${a.mealOrLodgingSlot}" th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
-                            <input type="hidden" name="activityId" th:value="${a.id}">
-                            <button type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
+                    <p class="it-transport" th:if="${a.transport != null}">
+                      <span th:text="'🚍 ' + #{${'itinerary.vehicle.' + a.transport.vehicleType}}">Xe khách</span>
+                      <span th:if="${a.transport.departureTime != null}" th:text="' · đi ' + ${#temporals.format(a.transport.departureTime, 'dd/MM HH:mm')}"></span>
+                      <span th:if="${a.transport.arrivalTime != null}" th:text="' · đến ' + ${#temporals.format(a.transport.arrivalTime, 'dd/MM HH:mm')}"></span>
+                      <span th:if="${a.transport.note != null}" th:text="' · ' + ${a.transport.note}"></span>
+                      <a class="it-link" th:if="${a.transport.hasPhoto}" target="_blank" rel="noopener"
+                         th:href="@{/itineraries/{id}/activities/{aid}/transport/files/vehicle-photo(id=${it.id},aid=${a.id})}"> · Ảnh xe</a>
+                      <a class="it-link" th:if="${a.transport.hasReceipt}" target="_blank" rel="noopener"
+                         th:href="@{/itineraries/{id}/activities/{aid}/transport/files/receipt(id=${it.id},aid=${a.id})}"> · Hóa đơn</a>
+                    </p>
+
+                    <div class="it-act__footer">
+                      <div class="it-tools it-tools--act">
+                        <a class="it-gmap-chip" th:unless="${a.pendingChoice}" target="_blank" rel="noopener"
+                           th:href="${a.googleMapsPlaceUrl()}"
+                           title="Xem địa điểm này trên Google Maps">📍 Mở trong Google Maps ↗</a>
+
+                        <button type="button" class="it-chipbtn"
+                                th:if="${a.mealOrLodgingSlot and !a.pendingChoice and ((a.reason != null and !#strings.isEmpty(a.reason)) or (a.details != null and !#strings.isEmpty(a.details)))}"
+                                th:onclick="'toggleFeatureBox(' + ${a.id} + ')'"
+                                style="background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600;">
+                          🔎 Xem đặc điểm
+                        </button>
+
+                        <th:block th:if="${it.canEdit}">
+                          <button type="button" class="it-chipbtn" th:if="${a.mealOrLodgingSlot}"
+                                  th:onclick="'togglePlacePicker(' + ${it.id} + ',' + ${d.id} + ',' + ${a.id} + ',true)'"
+                                  th:text="${a.pendingChoice} ? '✏️ Chọn địa điểm' : '✏️ Sửa (đổi lựa chọn)'">
+                            ✏️ Sửa
+                          </button>
+                          <a class="it-chipbtn" th:unless="${a.mealOrLodgingSlot}"
+                             th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">✏️ Sửa</a>
+                          <details class="it-more it-pop">
+                            <summary class="it-chipbtn" aria-label="Thao tác khác">⋯</summary>
+                            <div class="it-more__menu">
+                              <form th:unless="${a.mealOrLodgingSlot}" th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post">
+                                <input type="hidden" name="activityId" th:value="${a.id}">
+                                <button type="submit" title="Gợi ý 3 – 5 địa điểm thay thế ở gần (3 Xu AI)">💡 Đổi điểm gần (3 Xu)</button>
+                              </form>
+                              <form th:unless="${st.first}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
+                                <input type="hidden" name="direction" value="UP"><button type="submit">↑ Đưa lên trước</button>
+                              </form>
+                              <form th:unless="${st.last}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
+                                <input type="hidden" name="direction" value="DOWN"><button type="submit">↓ Để xuống sau</button>
+                              </form>
+                              <form th:action="@{/itineraries/{id}/activities/{aid}/lock(id=${it.id},aid=${a.id})}" method="post">
+                                <button type="submit" th:text="${a.locked} ? '🔓 Mở khóa (AI được thay đổi)' : '🔒 Khóa cố định (AI giữ nguyên)'">Khóa</button>
+                              </form>
+                              <form th:action="@{/itineraries/{id}/activities/{aid}/delete(id=${it.id},aid=${a.id})}" method="post" onsubmit="return confirm('Xóa điểm dừng này khỏi lịch trình?');">
+                                <button class="it-danger" type="submit">🗑 Xóa điểm dừng</button>
+                              </form>
+                            </div>
+                          </details>
+                        </th:block>
+                      </div>
+
+                      <details class="it-more" style="margin: 0;" th:if="${it.canEdit}">
+                        <summary style="margin-top: 0; font-size: 12px; padding: 4px 10px;" th:text="${a.transport == null} ? '🚍 Phương tiện' : '🚍 Sửa phương tiện'">Phương tiện</summary>
+                        <form class="it-form js-time-order-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post" enctype="multipart/form-data">
+                          <div>
+                            <label>Phương tiện *</label>
+                            <select name="vehicleType" required>
+                              <option th:each="v : ${vehicles}" th:value="${v}" th:text="#{${'itinerary.vehicle.' + v}}"
+                                      th:selected="${a.transport != null and a.transport.vehicleType == v}">Xe khách</option>
+                            </select>
+                          </div>
+                          <div>
+                            <label>Khởi hành</label>
+                            <input type="datetime-local" name="departureTime" th:value="${a.transport != null and a.transport.departureTime != null} ? ${a.transport.departureTime.toString().substring(0, 16)} : ''">
+                          </div>
+                          <div>
+                            <label>Đến nơi</label>
+                            <input type="datetime-local" name="arrivalTime" th:value="${a.transport != null and a.transport.arrivalTime != null} ? ${a.transport.arrivalTime.toString().substring(0, 16)} : ''">
+                          </div>
+                          <div class="it-wide js-time-order-msg" hidden style="margin-top: -4px; font-size: 12px; font-weight: 600; color: #dc2626;">
+                            ⚠️ Giờ đến nơi phải sau giờ khởi hành.
+                          </div>
+                          <div class="it-wide">
+                            <label>Ghi chú (số hiệu chuyến, ghế…)</label>
+                            <input name="note" maxlength="500" th:value="${a.transport != null} ? ${a.transport.note} : ''">
+                          </div>
+                          <div>
+                            <label th:text="${a.transport != null and a.transport.hasPhoto} ? 'Thay ảnh xe (JPG, PNG, PDF ≤ 5 MB)' : 'Ảnh xe (JPG, PNG, PDF ≤ 5 MB)'">Ảnh xe</label>
+                            <input type="file" name="vehiclePhoto" accept=".jpg,.jpeg,.png,.pdf">
+                          </div>
+                          <div>
+                            <label th:text="${a.transport != null and a.transport.hasReceipt} ? 'Thay hóa đơn (JPG, PNG, PDF ≤ 5 MB)' : 'Hóa đơn đặt chỗ (JPG, PNG, PDF ≤ 5 MB)'">Hóa đơn</label>
+                            <input type="file" name="receipt" accept=".jpg,.jpeg,.png,.pdf">
+                          </div>
+                          <div class="it-wide it-tools">
+                            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu phương tiện</button>
+                          </div>
+                        </form>
+                        <div class="it-tools" th:if="${a.transport != null and (a.transport.hasPhoto or a.transport.hasReceipt)}" style="margin-top: 6px;">
+                          <form th:if="${a.transport.hasPhoto}" th:action="@{/itineraries/{id}/activities/{aid}/transport/files/vehicle-photo/delete(id=${it.id},aid=${a.id})}" method="post">
+                            <button class="it-link it-link--danger" type="submit">Xóa ảnh xe</button>
                           </form>
-                          <form th:unless="${st.first}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
-                            <input type="hidden" name="direction" value="UP"><button type="submit">↑ Đưa lên trước</button>
-                          </form>
-                          <form th:unless="${st.last}" th:action="@{/itineraries/{id}/activities/{aid}/move(id=${it.id},aid=${a.id})}" method="post">
-                            <input type="hidden" name="direction" value="DOWN"><button type="submit">↓ Để xuống sau</button>
-                          </form>
-                          <form th:action="@{/itineraries/{id}/activities/{aid}/lock(id=${it.id},aid=${a.id})}" method="post">
-                            <button type="submit" th:text="${a.locked} ? '🔓 Mở khóa (AI được thay đổi)' : '🔒 Khóa cố định (AI giữ nguyên)'">Khóa</button>
-                          </form>
-                          <form th:action="@{/itineraries/{id}/activities/{aid}/delete(id=${it.id},aid=${a.id})}" method="post" onsubmit="return confirm('Xóa điểm dừng này khỏi lịch trình?');">
-                            <button class="it-danger" type="submit">🗑 Xóa điểm dừng</button>
+                          <form th:if="${a.transport.hasReceipt}" th:action="@{/itineraries/{id}/activities/{aid}/transport/files/receipt/delete(id=${it.id},aid=${a.id})}" method="post">
+                            <button class="it-link it-link--danger" type="submit">Xóa hóa đơn</button>
                           </form>
                         </div>
+                        <form th:if="${a.transport != null}" th:action="@{/itineraries/{id}/activities/{aid}/transport/delete(id=${it.id},aid=${a.id})}" method="post" style="margin-top: 6px;">
+                          <button class="it-link it-link--danger" type="submit">Xóa phương tiện</button>
+                        </form>
                       </details>
-                    </th:block>
-                  </div>
-
-                  <details class="it-more" style="margin: 0;" th:if="${it.canEdit}">
-                    <summary style="margin-top: 0; font-size: 12px; padding: 4px 10px;" th:text="${a.transport == null} ? '🚍 Phương tiện' : '🚍 Sửa phương tiện'">Phương tiện</summary>
-                    <form class="it-form js-time-order-form" style="margin-top: 10px;" th:action="@{/itineraries/{id}/activities/{aid}/transport(id=${it.id},aid=${a.id})}" method="post" enctype="multipart/form-data">
-                      <div>
-                        <label>Phương tiện *</label>
-                        <select name="vehicleType" required>
-                          <option th:each="v : ${vehicles}" th:value="${v}" th:text="#{${'itinerary.vehicle.' + v}}"
-                                  th:selected="${a.transport != null and a.transport.vehicleType == v}">Xe khách</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label>Khởi hành</label>
-                        <input type="datetime-local" name="departureTime" th:value="${a.transport != null and a.transport.departureTime != null} ? ${a.transport.departureTime.toString().substring(0, 16)} : ''">
-                      </div>
-                      <div>
-                        <label>Đến nơi</label>
-                        <input type="datetime-local" name="arrivalTime" th:value="${a.transport != null and a.transport.arrivalTime != null} ? ${a.transport.arrivalTime.toString().substring(0, 16)} : ''">
-                      </div>
-                      <div class="it-wide js-time-order-msg" hidden style="margin-top: -4px; font-size: 12px; font-weight: 600; color: #dc2626;">
-                        ⚠️ Giờ đến nơi phải sau giờ khởi hành.
-                      </div>
-                      <div class="it-wide">
-                        <label>Ghi chú (số hiệu chuyến, ghế…)</label>
-                        <input name="note" maxlength="500" th:value="${a.transport != null} ? ${a.transport.note} : ''">
-                      </div>
-                      <div>
-                        <label th:text="${a.transport != null and a.transport.hasPhoto} ? 'Thay ảnh xe (JPG, PNG, PDF ≤ 5 MB)' : 'Ảnh xe (JPG, PNG, PDF ≤ 5 MB)'">Ảnh xe</label>
-                        <input type="file" name="vehiclePhoto" accept=".jpg,.jpeg,.png,.pdf">
-                      </div>
-                      <div>
-                        <label th:text="${a.transport != null and a.transport.hasReceipt} ? 'Thay hóa đơn (JPG, PNG, PDF ≤ 5 MB)' : 'Hóa đơn đặt chỗ (JPG, PNG, PDF ≤ 5 MB)'">Hóa đơn</label>
-                        <input type="file" name="receipt" accept=".jpg,.jpeg,.png,.pdf">
-                      </div>
-                      <div class="it-wide it-tools">
-                        <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu phương tiện</button>
-                      </div>
-                    </form>
-                    <div class="it-tools" th:if="${a.transport != null and (a.transport.hasPhoto or a.transport.hasReceipt)}" style="margin-top: 6px;">
-                      <form th:if="${a.transport.hasPhoto}" th:action="@{/itineraries/{id}/activities/{aid}/transport/files/vehicle-photo/delete(id=${it.id},aid=${a.id})}" method="post">
-                        <button class="it-link it-link--danger" type="submit">Xóa ảnh xe</button>
-                      </form>
-                      <form th:if="${a.transport.hasReceipt}" th:action="@{/itineraries/{id}/activities/{aid}/transport/files/receipt/delete(id=${it.id},aid=${a.id})}" method="post">
-                        <button class="it-link it-link--danger" type="submit">Xóa hóa đơn</button>
-                      </form>
                     </div>
-                    <form th:if="${a.transport != null}" th:action="@{/itineraries/{id}/activities/{aid}/transport/delete(id=${it.id},aid=${a.id})}" method="post" style="margin-top: 6px;">
-                      <button class="it-link it-link--danger" type="submit">Xóa phương tiện</button>
-                    </form>
-                  </details>
-                </div>
+                  </div>
+                </details>
               </div>
             </div>
           </th:block>
