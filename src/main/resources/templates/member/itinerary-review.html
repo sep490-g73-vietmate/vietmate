@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- SCR-45 Itinerary Group Review: UC059, UC060, UC103, GBR-22. Owner: Bắc. -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head('Nhóm duyệt lịch trình')}"></head>
+<head th:replace="~{layout/main :: head('Hỏi ý cả nhóm')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('itineraries')}"></header>
 <style th:replace="~{itinerary/fragments/style :: style}"></style>
@@ -32,12 +32,12 @@
       <span class="vm-breadcrumb__sep">/</span>
       <a th:href="@{/itineraries/{id}(id=${page.tripId})}" th:text="${page.tripTitle}">Đà Lạt</a>
       <span class="vm-breadcrumb__sep">/</span>
-      <span class="vm-breadcrumb__curr">Nhóm duyệt lịch trình</span>
+      <span class="vm-breadcrumb__curr">Hỏi ý cả nhóm</span>
     </nav>
 
     <div class="it-head">
       <div>
-        <h1>Nhóm duyệt lịch trình</h1>
+        <h1>Hỏi ý cả nhóm</h1>
         <p class="it-sub">Lịch trình được chốt khi quá nửa thành viên đồng ý, hoặc sau 48 giờ không ai yêu cầu sửa.</p>
       </div>
     </div>

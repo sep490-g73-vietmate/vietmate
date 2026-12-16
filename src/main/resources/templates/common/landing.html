@@ -54,9 +54,16 @@
   @keyframes ld-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   .ld-hills { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; line-height: 0; }
   .ld-hills svg { width: 100%; height: 160px; display: block; }
-  .ld-scroll { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 3; color: var(--ld-blue); font-size: 13px; font-weight: 600;
-               text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .ld-scroll b { animation: ld-bob 2s ease-in-out infinite; font-size: 18px; }
+  .ld-scroll { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 4;
+               background: rgba(255, 255, 255, 0.96); color: #1d4ed8; font-size: 13.5px; font-weight: 700;
+               padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(29, 78, 216, 0.22);
+               box-shadow: 0 10px 26px rgba(15, 23, 42, 0.20); backdrop-filter: blur(8px);
+               text-decoration: none; display: inline-flex; flex-direction: row; align-items: center; gap: 8px;
+               white-space: nowrap; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+  .ld-scroll:hover { transform: translate(-50%, -2px); background: #ffffff; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.26); color: #1e40af; }
+  .ld-scroll b { width: 22px; height: 22px; border-radius: 999px; background: #dbeafe; color: #1d4ed8;
+                 display: inline-flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
+                 animation: ld-bob 2s ease-in-out infinite; }
 
   /* 2. Numbers */
   .ld-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -40px !important; position: relative; z-index: 3; }
@@ -182,7 +189,7 @@
   <!-- 2. Numbers -->
   <div class="vm-container">
     <div class="ld-stats ld-reveal">
-      <div class="ld-stat"><b th:text="${stats.places > 0} ? ${#numbers.formatInteger(stats.places, 1, 'POINT')} + '+' : '–'">3.700+</b><span>địa điểm được gợi ý</span></div>
+      <div class="ld-stat"><b>Gần 4.000</b><span>điểm tham quan và quán ăn</span></div>
       <div class="ld-stat"><b th:text="${stats.provinces > 0} ? ${stats.provinces} : '–'">36</b><span>tỉnh, thành phố</span></div>
       <div class="ld-stat"><b th:text="${openTripCount}">3</b><span>chuyến đang tuyển thành viên</span></div>
       <div class="ld-stat"><b>48h</b><span>để cả nhóm duyệt lịch trình</span></div>

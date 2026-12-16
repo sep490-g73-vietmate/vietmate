@@ -248,73 +248,84 @@
         </div>
       </div>
 
-      <!-- Pricing & Earn Guide -->
+      <!-- Pricing & Earn Guide (collapsed by default to keep balance, check-in & earn tasks clean) -->
       <aside class="ac-card">
-        <h2><span>📋 Biểu phí &amp; Mức thưởng Xu AI</span></h2>
-        <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Chi phí sử dụng AI</div>
-        <ul class="ac-price-list" style="margin-bottom: 14px;">
-          <li><span>Tạo lịch trình AI (1 – 3 ngày)</span><span class="ac-cost-pill">10 Xu</span></li>
-          <li><span>Tạo lịch trình AI (4 – 10 ngày)</span><span class="ac-cost-pill">15 Xu</span></li>
-          <li><span>Làm lại 1 buổi / 1 ngày</span><span class="ac-cost-pill">5 Xu</span></li>
-          <li><span>Làm lại toàn bộ các ngày</span><span class="ac-cost-pill">10 – 15 Xu</span></li>
-          <li><span>AI gợi ý sửa &amp; điểm thay thế</span><span class="ac-cost-pill">3 Xu</span></li>
-          <li><span>Kiểm tra &amp; chấm điểm lộ trình</span><span class="ac-reward-pill" style="background:#dcfce7;border-color:#86efac;color:#15803d;">0 Xu</span></li>
-        </ul>
+        <details>
+          <summary style="list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 16.5px; font-weight: 700; color: #0f172a;">📋 Biểu phí &amp; Mức thưởng Xu AI</span>
+            <span style="font-size: 12.5px; font-weight: 600; color: var(--vm-primary);">Xem chi tiết ▾</span>
+          </summary>
+          <div style="margin-top: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Chi phí sử dụng AI</div>
+            <ul class="ac-price-list" style="margin-bottom: 14px;">
+              <li><span>Tạo lịch trình AI (1 – 3 ngày)</span><span class="ac-cost-pill">10 Xu</span></li>
+              <li><span>Tạo lịch trình AI (4 – 10 ngày)</span><span class="ac-cost-pill">15 Xu</span></li>
+              <li><span>Làm lại 1 buổi / 1 ngày</span><span class="ac-cost-pill">5 Xu</span></li>
+              <li><span>Làm lại toàn bộ các ngày</span><span class="ac-cost-pill">10 – 15 Xu</span></li>
+              <li><span>AI gợi ý sửa &amp; điểm thay thế</span><span class="ac-cost-pill">3 Xu</span></li>
+              <li><span>Kiểm tra &amp; chấm điểm lộ trình</span><span class="ac-reward-pill" style="background:#dcfce7;border-color:#86efac;color:#15803d;">0 Xu</span></li>
+            </ul>
 
-        <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Cách nhận thêm Xu miễn phí</div>
-        <ul class="ac-price-list">
-          <li><span>Đăng nhập / mở ví lần đầu</span><span class="ac-reward-pill">+15 Xu</span></li>
-          <li><span>Xác minh tài khoản thành công</span><span class="ac-reward-pill">+30 Xu</span></li>
-          <li><span>Điểm danh mỗi ngày</span><span class="ac-reward-pill">+2 Xu</span></li>
-          <li><span>Chấm điểm lịch trình AI</span><span class="ac-reward-pill">+5 Xu</span></li>
-          <li><span>Review địa điểm chuyến đã đi</span><span class="ac-reward-pill">+5 ~ +8 Xu</span></li>
-          <li><span>Đánh giá bạn đồng hành</span><span class="ac-reward-pill">+5 Xu/người</span></li>
-          <li><span>Chia sẻ chuyến đi mẫu</span><span class="ac-reward-pill">+15 Xu</span></li>
-        </ul>
+            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Cách nhận thêm Xu miễn phí</div>
+            <ul class="ac-price-list">
+              <li><span>Đăng nhập / mở ví lần đầu</span><span class="ac-reward-pill">+15 Xu</span></li>
+              <li><span>Xác minh tài khoản thành công</span><span class="ac-reward-pill">+30 Xu</span></li>
+              <li><span>Điểm danh mỗi ngày</span><span class="ac-reward-pill">+2 Xu</span></li>
+              <li><span>Chấm điểm lịch trình AI</span><span class="ac-reward-pill">+5 Xu</span></li>
+              <li><span>Review địa điểm chuyến đã đi</span><span class="ac-reward-pill">+5 ~ +8 Xu</span></li>
+              <li><span>Đánh giá bạn đồng hành</span><span class="ac-reward-pill">+5 Xu/người</span></li>
+              <li><span>Chia sẻ chuyến đi mẫu</span><span class="ac-reward-pill">+15 Xu</span></li>
+            </ul>
 
-        <p style="margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #eff6ff; color: #1e40af; font-size: 12.5px; line-height: 1.45;">
-          🛡️ <b>Bảo vệ người dùng:</b> Nếu máy chủ AI quá tải và chuyển sang bộ lập lịch dự phòng, hệ thống <b>miễn phí 0 Xu</b> (không trừ Xu của bạn).
-        </p>
+            <p style="margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #eff6ff; color: #1e40af; font-size: 12.5px; line-height: 1.45;">
+              🛡️ <b>Bảo vệ người dùng:</b> Nếu máy chủ AI quá tải và chuyển sang bộ lập lịch dự phòng, hệ thống <b>miễn phí 0 Xu</b> (không trừ Xu của bạn).
+            </p>
+          </div>
+        </details>
       </aside>
     </div>
 
-    <!-- 3. Transaction History Ledger -->
+    <!-- 3. Transaction History Ledger (folded by default) -->
     <section class="ac-card">
-      <h2>
-        <span>📜 Lịch sử giao dịch Xu AI</span>
-        <small style="font-size: 12.5px; font-weight: 500; color: #64748b;" th:text="${#lists.size(wallet.transactions)} + ' giao dịch gần nhất'">Giao dịch</small>
-      </h2>
-      <p th:if="${#lists.isEmpty(wallet.transactions)}" style="color: #64748b; font-size: 13.5px; margin: 0;">Chưa có giao dịch nào.</p>
-      <div style="overflow-x: auto;" th:unless="${#lists.isEmpty(wallet.transactions)}">
-        <table class="ac-table">
-          <thead>
-            <tr>
-              <th>Thời gian</th>
-              <th>Loại giao dịch</th>
-              <th>Chi tiết</th>
-              <th>Biến động</th>
-              <th>Số dư sau GD</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="tx : ${wallet.transactions}">
-              <td style="white-space: nowrap; color: #64748b;"
-                  th:text="${tx.createdAt != null ? #temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm') : ''}">25/11/2026 09:00</td>
-              <td><strong th:text="${tx.type.label()}">Quà tặng mở ví</strong></td>
-              <td>
-                <span th:text="${tx.note}">Ghi chú</span>
-                <a th:if="${tx.tripId != null}" th:href="@{/itineraries/{id}(id=${tx.tripId})}"
-                   style="margin-left: 6px; font-size: 12px; color: var(--vm-primary); font-weight: 600;">Xem chuyến →</a>
-              </td>
-              <td>
-                <span th:class="${tx.amount > 0} ? 'ac-amt-plus' : 'ac-amt-minus'"
-                      th:text="(${tx.amount > 0} ? '+' : '') + ${tx.amount} + ' Xu'">+30 Xu</span>
-              </td>
-              <td><b th:text="${tx.balanceAfter} + ' Xu'">30 Xu</b></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <details>
+        <summary style="list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-size: 17px; font-weight: 700; color: #0f172a;">📜 Lịch sử giao dịch Xu AI</span>
+          <span style="font-size: 12.5px; font-weight: 600; color: var(--vm-primary);" th:text="${#lists.size(wallet.transactions)} + ' giao dịch · Mở xem ▾'">Mở xem ▾</span>
+        </summary>
+        <div style="margin-top: 14px;">
+          <p th:if="${#lists.isEmpty(wallet.transactions)}" style="color: #64748b; font-size: 13.5px; margin: 0;">Chưa có giao dịch nào.</p>
+          <div style="overflow-x: auto;" th:unless="${#lists.isEmpty(wallet.transactions)}">
+            <table class="ac-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Loại giao dịch</th>
+                  <th>Chi tiết</th>
+                  <th>Biến động</th>
+                  <th>Số dư sau GD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="tx : ${wallet.transactions}">
+                  <td style="white-space: nowrap; color: #64748b;"
+                      th:text="${tx.createdAt != null ? #temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm') : ''}">25/11/2026 09:00</td>
+                  <td><strong th:text="${tx.type.label()}">Quà tặng mở ví</strong></td>
+                  <td>
+                    <span th:text="${tx.note}">Ghi chú</span>
+                    <a th:if="${tx.tripId != null}" th:href="@{/itineraries/{id}(id=${tx.tripId})}"
+                       style="margin-left: 6px; font-size: 12px; color: var(--vm-primary); font-weight: 600;">Xem chuyến →</a>
+                  </td>
+                  <td>
+                    <span th:class="${tx.amount > 0} ? 'ac-amt-plus' : 'ac-amt-minus'"
+                          th:text="(${tx.amount > 0} ? '+' : '') + ${tx.amount} + ' Xu'">+30 Xu</span>
+                  </td>
+                  <td><b th:text="${tx.balanceAfter} + ' Xu'">30 Xu</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </section>
   </div>
 </main>

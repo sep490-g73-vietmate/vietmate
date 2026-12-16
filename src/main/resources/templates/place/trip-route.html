@@ -167,6 +167,17 @@
   .rt-res-item p { margin: 0; font-size: 12.5px; color: var(--vm-text-3); }
   .vm-map-pin--search { background: #059669; }
   .vm-map-pin--custom { background: #7c3aed; }
+  .pl-tab { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease; }
+  .pl-tab:active { transform: scale(0.97); }
+  .pl-tab.is-active { box-shadow: 0 6px 16px -6px rgba(37, 99, 235, 0.55); }
+  #rtDayPane, #rtStatsStrip { transition: opacity 0.2s ease, transform 0.2s ease; }
+  #rtDayPane.is-switching, #rtStatsStrip.is-switching { opacity: 0.45; transform: translateY(4px); pointer-events: none; }
+  .rt-day-enter { animation: rtDayIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes rtDayIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .rt-day-enter { animation: none; }
+    #rtDayPane, #rtStatsStrip, .pl-tab { transition: none; }
+  }
   @media (max-width: 900px) {
     .rt-search-bar { grid-template-columns: 1fr 1fr; }
   }
@@ -357,7 +368,7 @@
     </details>
 
     <!-- Compact inline route summary strip -->
-    <div class="rt-stats-strip">
+    <div class="rt-stats-strip" id="rtStatsStrip">
       <span>📍 Đã ghim bản đồ: <b th:text="${#lists.size(routeView.stops)} + ' điểm'">3 điểm</b></span>
       <span>·</span>
       <span>🛣️ Tổng quãng đường: <b th:text="'~' + ${routeView.totalDistanceText()}">~12,4 km</b></span>
@@ -371,7 +382,7 @@
     </p>
 
     <div class="pl-layout pl-layout--map-first">
-      <div>
+      <div id="rtDayPane">
         <div class="pl-box">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
             <h2 style="font-size: 16.5px; margin: 0;" th:text="'Các chặng Ngày ' + ${routeView.selectedDay}">Các chặng Ngày 1</h2>
@@ -437,13 +448,16 @@
 
 <footer th:replace="~{layout/main :: footer}"></footer>
 
+<script id="rtStopsJson" type="application/json" th:inline="javascript">/*[[${routeView.stops}]]*/ []</script>
+<script id="rtLegsJson" type="application/json" th:inline="javascript">/*[[${routeView.legs}]]*/ []</script>
+<script id="rtMetaJson" type="application/json" th:inline="javascript">{"day":/*[[${routeView.selectedDay}]]*/ 1,"mode":/*[[${routeView.mode != null ? routeView.mode.name() : 'DRIVE'}]]*/ "DRIVE"}</script>
 <script th:inline="javascript">
-  const stops = /*[[${routeView.stops}]]*/ [];
-  const legs = /*[[${routeView.legs}]]*/ [];
+  let stops = /*[[${routeView.stops}]]*/ [];
+  let legs = /*[[${routeView.legs}]]*/ [];
   const searchResults = /*[[${searchResults}]]*/ [];
-  const routeMode = /*[[${routeView.mode != null ? routeView.mode.name() : 'DRIVE'}]]*/ 'DRIVE';
+  let routeMode = /*[[${routeView.mode != null ? routeView.mode.name() : 'DRIVE'}]]*/ 'DRIVE';
   const routeTripId = /*[[${routeView.tripId}]]*/ 0;
-  const routeSelectedDay = /*[[${routeView.selectedDay}]]*/ 1;
+  let routeSelectedDay = /*[[${routeView.selectedDay}]]*/ 1;
   const routeDays = /*[[${routeView.days}]]*/ [];
   const canAddStop = /*[[${selectedDayId != null}]]*/ false;
   const addActionUrl = /*[[@{/places/add-to-itinerary}]]*/ '/places/add-to-itinerary';
@@ -467,6 +481,7 @@
     const el = document.getElementById('map');
     if (!el || typeof L === 'undefined') return;
     const map = window.vmCreateMap(el, 16.05, 108.2, 6);
+    const routeLayerGroup = L.layerGroup().addTo(map);
     let customPin = null;
     let customClickSeq = 0;
     let currentPinState = null;
@@ -479,96 +494,211 @@
       currentPinState = null;
     }
 
-    const sync = window.vmCreateMapSync(map, {
+    let sync = window.vmCreateMapSync(map, {
       onAnySelect: function () {
         removeCustomPin();
       }
     });
-    const bounds = [];
 
-    stops.forEach((s, i) => {
-      const pinNum = s.sequence != null ? s.sequence : s.order;
-      const st = window.vmFmtTime(s.startTime);
-      const et = window.vmFmtTime(s.endTime);
-      const timeRange = st && et ? (st + ' – ' + et) : (st || et);
-      const marker = window.vmNumberMarker(map, s.latitude, s.longitude, String(pinNum), {
-        title: pinNum + '. ' + s.name,
-        statusText: timeRange ? ('Khung giờ · ' + timeRange) : ('Điểm dừng #' + pinNum + ' trong ngày'),
-        statusTone: timeRange ? 'ok' : 'info',
-        subText: s.address || '',
-        actionLabel: 'Chỉ đường ↗',
-        actionHref: gmapsDirTo(s.latitude, s.longitude)
-      });
-      sync.register({
-        id: 'stop-' + i,
-        marker: marker,
-        card: document.getElementById('stop-' + i),
-        lat: s.latitude,
-        lng: s.longitude,
-        zoom: 16
-      });
-      bounds.push([s.latitude, s.longitude]);
-    });
-
-    legs.forEach(leg => {
-      if (leg.straightLine) {
-        L.polyline([
-          [leg.from.latitude, leg.from.longitude],
-          [leg.to.latitude, leg.to.longitude]
-        ], { color: '#d97706', weight: 4, dashArray: '8, 8' }).addTo(map);
-      } else if (leg.encodedPolyline) {
-        const path = window.vmDecodePolyline(leg.encodedPolyline);
-        if (path.length > 0) {
-          L.polyline(path, { color: '#2563eb', weight: 5, opacity: 0.9 }).addTo(map);
-          path.forEach(pt => bounds.push(pt));
+    function renderDayOnMap(dayStops, dayLegs, animateFly) {
+      routeLayerGroup.clearLayers();
+      removeCustomPin();
+      sync = window.vmCreateMapSync(map, {
+        onAnySelect: function () {
+          removeCustomPin();
         }
-      } else {
-        L.polyline([
-          [leg.from.latitude, leg.from.longitude],
-          [leg.to.latitude, leg.to.longitude]
-        ], { color: '#2563eb', weight: 4, opacity: 0.8 }).addTo(map);
-      }
-    });
+      });
+      const bounds = [];
 
-    if (Array.isArray(searchResults)) {
-      searchResults.forEach((p, idx) => {
-        if (!p.location || p.location.latitude == null || p.location.longitude == null) return;
-        const isClosed = p.openNow === false || p.businessStatus === 'CLOSED_PERMANENTLY';
-        const statusText = p.businessStatus === 'CLOSED_PERMANENTLY'
-          ? 'Đã đóng cửa vĩnh viễn'
-          : (p.openNow === true ? 'Đang mở cửa' : (p.openNow === false ? 'Đang đóng cửa' : (p.rating ? '★ ' + p.rating : 'Gợi ý tìm kiếm')));
-        const m = window.vmNumberMarker(map, p.location.latitude, p.location.longitude, '★', {
-          variant: 'search',
-          isOff: isClosed,
-          title: p.name,
-          statusText: statusText,
-          statusTone: isClosed ? 'off' : 'ok',
-          subText: p.address || '',
+      (dayStops || []).forEach((s, i) => {
+        const pinNum = s.sequence != null ? s.sequence : s.order;
+        const st = window.vmFmtTime(s.startTime);
+        const et = window.vmFmtTime(s.endTime);
+        const timeRange = st && et ? (st + ' – ' + et) : (st || et);
+        const marker = window.vmNumberMarker(routeLayerGroup, s.latitude, s.longitude, String(pinNum), {
+          title: pinNum + '. ' + s.name,
+          statusText: timeRange ? ('Khung giờ · ' + timeRange) : ('Điểm dừng #' + pinNum + ' trong ngày'),
+          statusTone: timeRange ? 'ok' : 'info',
+          subText: s.address || '',
           actionLabel: 'Chỉ đường ↗',
-          actionHref: gmapsDirTo(p.location.latitude, p.location.longitude)
+          actionHref: gmapsDirTo(s.latitude, s.longitude)
         });
-        const card = document.getElementById('search-res-' + idx);
         sync.register({
-          id: 'search-' + idx,
-          marker: m,
-          card: card,
-          lat: p.location.latitude,
-          lng: p.location.longitude,
-          zoom: 16,
-          onSelect: function (entry, source) {
-            if (source === 'map') {
-              const drawer = document.getElementById('rtSearchDrawer');
-              if (drawer) drawer.open = true;
-              if (card) {
-                const det = card.querySelector('details');
-                if (det) det.open = true;
+          id: 'stop-' + i,
+          marker: marker,
+          card: document.getElementById('stop-' + i),
+          lat: s.latitude,
+          lng: s.longitude,
+          zoom: 16
+        });
+        bounds.push([s.latitude, s.longitude]);
+      });
+
+      (dayLegs || []).forEach(leg => {
+        if (leg.straightLine) {
+          L.polyline([
+            [leg.from.latitude, leg.from.longitude],
+            [leg.to.latitude, leg.to.longitude]
+          ], { color: '#d97706', weight: 4, dashArray: '8, 8' }).addTo(routeLayerGroup);
+        } else if (leg.encodedPolyline) {
+          const path = window.vmDecodePolyline(leg.encodedPolyline);
+          if (path.length > 0) {
+            L.polyline(path, { color: '#2563eb', weight: 5, opacity: 0.9 }).addTo(routeLayerGroup);
+            path.forEach(pt => bounds.push(pt));
+          }
+        } else {
+          L.polyline([
+            [leg.from.latitude, leg.from.longitude],
+            [leg.to.latitude, leg.to.longitude]
+          ], { color: '#2563eb', weight: 4, opacity: 0.8 }).addTo(routeLayerGroup);
+        }
+      });
+
+      if (Array.isArray(searchResults)) {
+        searchResults.forEach((p, idx) => {
+          if (!p.location || p.location.latitude == null || p.location.longitude == null) return;
+          const isClosed = p.openNow === false || p.businessStatus === 'CLOSED_PERMANENTLY';
+          const statusText = p.businessStatus === 'CLOSED_PERMANENTLY'
+            ? 'Đã đóng cửa vĩnh viễn'
+            : (p.openNow === true ? 'Đang mở cửa' : (p.openNow === false ? 'Đang đóng cửa' : (p.rating ? '★ ' + p.rating : 'Gợi ý tìm kiếm')));
+          const m = window.vmNumberMarker(routeLayerGroup, p.location.latitude, p.location.longitude, '★', {
+            variant: 'search',
+            isOff: isClosed,
+            title: p.name,
+            statusText: statusText,
+            statusTone: isClosed ? 'off' : 'ok',
+            subText: p.address || '',
+            actionLabel: 'Chỉ đường ↗',
+            actionHref: gmapsDirTo(p.location.latitude, p.location.longitude)
+          });
+          const card = document.getElementById('search-res-' + idx);
+          sync.register({
+            id: 'search-' + idx,
+            marker: m,
+            card: card,
+            lat: p.location.latitude,
+            lng: p.location.longitude,
+            zoom: 16,
+            onSelect: function (entry, source) {
+              if (source === 'map') {
+                const drawer = document.getElementById('rtSearchDrawer');
+                if (drawer) drawer.open = true;
+                if (card) {
+                  const det = card.querySelector('details');
+                  if (det) det.open = true;
+                }
               }
             }
-          }
+          });
+          bounds.push([p.location.latitude, p.location.longitude]);
         });
-        bounds.push([p.location.latitude, p.location.longitude]);
-      });
+      }
+
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (bounds.length === 1) {
+        if (animateFly && !reduceMotion) map.flyTo(bounds[0], 15, { duration: 0.65, easeLinearity: 0.25 });
+        else map.setView(bounds[0], 15);
+      } else if (bounds.length > 1) {
+        if (animateFly && !reduceMotion) map.flyToBounds(bounds, { padding: [34, 34], duration: 0.7, easeLinearity: 0.25 });
+        else map.fitBounds(bounds, { padding: [32, 32] });
+      }
     }
+
+    renderDayOnMap(stops, legs, false);
+
+    // Smooth in-place day switching: keeps Leaflet map alive, glides camera with flyToBounds & cross-fades stops
+    let daySwitchBusy = false;
+    function switchRouteDay(url, pushHistory) {
+      if (daySwitchBusy) return;
+      daySwitchBusy = true;
+      const pane = document.getElementById('rtDayPane');
+      const stats = document.getElementById('rtStatsStrip');
+      if (pane) pane.classList.add('is-switching');
+      if (stats) stats.classList.add('is-switching');
+
+      fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'vm-route-day' } })
+        .then(function (res) {
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || ct.indexOf('text/html') < 0) throw new Error('fallback');
+          return res.text().then(function (html) { return { html: html, finalUrl: res.url || url }; });
+        })
+        .then(function (payload) {
+          const doc = new DOMParser().parseFromString(payload.html, 'text/html');
+          const newPane = doc.getElementById('rtDayPane');
+          const newStats = doc.getElementById('rtStatsStrip');
+          const newStopsEl = doc.getElementById('rtStopsJson');
+          const newLegsEl = doc.getElementById('rtLegsJson');
+          if (!newPane || !newStats || !newStopsEl || !newLegsEl) throw new Error('fallback');
+
+          const newStops = JSON.parse(newStopsEl.textContent || '[]');
+          const newLegs = JSON.parse(newLegsEl.textContent || '[]');
+          const newMetaEl = doc.getElementById('rtMetaJson');
+          if (newMetaEl) {
+            try {
+              const meta = JSON.parse(newMetaEl.textContent || '{}');
+              if (meta.day) routeSelectedDay = meta.day;
+              if (meta.mode) routeMode = meta.mode;
+            } catch (_) {}
+          }
+
+          const curTop = document.querySelector('.rt-top');
+          const newTop = doc.querySelector('.rt-top');
+          if (curTop && newTop) curTop.innerHTML = newTop.innerHTML;
+
+          const curTabs = document.querySelector('.pl-tabs');
+          const newTabs = doc.querySelector('.pl-tabs');
+          if (curTabs && newTabs) curTabs.innerHTML = newTabs.innerHTML;
+
+          const curDrawer = document.getElementById('rtSearchDrawer');
+          const newDrawer = doc.getElementById('rtSearchDrawer');
+          if (curDrawer && newDrawer && !curDrawer.open) {
+            curDrawer.innerHTML = newDrawer.innerHTML;
+          }
+
+          stats.innerHTML = newStats.innerHTML;
+          pane.innerHTML = newPane.innerHTML;
+          // Ensure .pl-box inside swapped pane is immediately visible (skip fx.js hidden initial state)
+          pane.querySelectorAll('.pl-box').forEach(function (b) {
+            b.classList.remove('fx-wait');
+            b.classList.add('fx-in');
+          });
+
+          stats.classList.remove('is-switching');
+          pane.classList.remove('is-switching');
+          pane.classList.remove('rt-day-enter');
+          void pane.offsetWidth;
+          pane.classList.add('rt-day-enter');
+
+          stops = newStops;
+          legs = newLegs;
+          renderDayOnMap(stops, legs, true);
+          if (pushHistory && window.history && window.history.pushState) {
+            window.history.pushState({ vmRouteDay: true, url: payload.finalUrl }, '', payload.finalUrl);
+          }
+          daySwitchBusy = false;
+        })
+        .catch(function () {
+          daySwitchBusy = false;
+          window.location.href = url;
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+      const tab = e.target.closest ? e.target.closest('.pl-tabs a.pl-tab') : null;
+      if (!tab || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (tab.classList.contains('is-active')) { e.preventDefault(); return; }
+      e.preventDefault();
+      document.querySelectorAll('.pl-tabs a.pl-tab').forEach(function (t) {
+        t.classList.toggle('is-active', t === tab);
+      });
+      switchRouteDay(tab.href, true);
+    });
+
+    window.addEventListener('popstate', function () {
+      if (window.location.pathname.endsWith('/route')) {
+        switchRouteDay(window.location.href, false);
+      }
+    });
 
     // Allow clicking on map to preview nearest place first, and only open the form when "+ Thêm vào lộ trình" is clicked
     function fmtDayLabel(d) {
@@ -809,12 +939,6 @@
       if (e.target.closest('.pl-map, .leaflet-popup')) return;
       removeCustomPin();
     });
-
-    if (bounds.length === 1) {
-      map.setView(bounds[0], 15);
-    } else if (bounds.length > 1) {
-      map.fitBounds(bounds, { padding: [32, 32] });
-    }
   }
   window.initMap = initMap;
 
