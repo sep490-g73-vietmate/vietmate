@@ -34,6 +34,10 @@ class PlaceSemanticSearchEvaluationIT {
 
     @BeforeAll
     void indexPlaces() {
+        if (!placeService.isWriteEnabled()) {
+            System.out.println("DEF-87: Qdrant writes disabled — running read-only evaluation against existing index");
+            return;
+        }
         int count = placeService.indexAllPlaces(false).totalPlaces();
         System.out.println("Indexed places: " + count);
         assertTrue(count > 0, "places table has no PLACE_DB rows");

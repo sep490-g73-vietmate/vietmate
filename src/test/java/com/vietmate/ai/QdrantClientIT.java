@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -26,6 +27,8 @@ class QdrantClientIT {
 
     @Test
     void connectCreateUpsertSearchDelete() {
+        Assumptions.assumeTrue(qdrant.isWriteEnabled(),
+                "DEF-87: Skipping Qdrant write IT unless QDRANT_WRITE_ENABLED=true against a dedicated test cluster");
         // 1. Connection + API key
         Map<String, Object> list = qdrant.listCollections();
         System.out.println("Collections: " + list.get("result"));

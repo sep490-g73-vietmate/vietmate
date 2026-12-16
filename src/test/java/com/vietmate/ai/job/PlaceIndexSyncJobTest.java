@@ -11,13 +11,25 @@ import static org.mockito.Mockito.when;
 class PlaceIndexSyncJobTest {
 
     @Test
-    void startsIncrementalSyncWhenQdrantIsConfigured() {
+    void startsIncrementalSyncWhenQdrantIsConfiguredAndWriteEnabled() {
         PlaceEmbeddingService places = mock(PlaceEmbeddingService.class);
+        when(places.isWriteEnabled()).thenReturn(true);
         when(places.startAsyncIndex(false)).thenReturn(true);
 
         new PlaceIndexSyncJob(places, "https://qdrant.example").run();
 
         verify(places).startAsyncIndex(false);
+    }
+
+    @Test
+    void skipsWhenWriteIsDisabledOnDeveloperMachine() {
+        PlaceEmbeddingService places = mock(PlaceEmbeddingService.class);
+        when(places.isWriteEnabled()).thenReturn(false);
+
+        new PlaceIndexSyncJob(places, "https://qdrant.example").run();
+
+        verify(places).isWriteEnabled();
+        org.mockito.Mockito.verifyNoMoreInteractions(places);
     }
 
     @Test
