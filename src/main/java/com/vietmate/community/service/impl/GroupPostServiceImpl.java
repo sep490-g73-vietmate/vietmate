@@ -385,12 +385,18 @@ public class GroupPostServiceImpl implements GroupPostService {
         User currentUser = getCurrentUser(currentUserEmail);
         requireActiveMember(tripId, currentUser.getId());
 
-        String trimmedContent = form != null && form.getContent() != null ? form.getContent().trim() : "";
+        String trimmedContent = form != null && form.getContent() != null
+                ? form.getContent().replace("\r\n", "\n").replace("\r", "\n").trim()
+                : "";
         List<MultipartFile> selectedPhotos = extractSelectedPhotos(photos);
 
         // Rule 3 (UC082): Must have text content or at least one valid photo
         if (!StringUtils.hasText(trimmedContent) && selectedPhotos.isEmpty()) {
             throw new BusinessException(msg("community.MSG02"));
+        }
+        // DEF-76: guard against oversized posts causing DB truncation HTTP 500
+        if (trimmedContent.length() > 5000) {
+            throw new BusinessException("Nội dung bài viết tối đa 5.000 ký tự.");
         }
 
         if (selectedPhotos.size() > MAX_PHOTOS_PER_POST) {
@@ -863,12 +869,14 @@ public class GroupPostServiceImpl implements GroupPostService {
             validatePostPhoto(photo);
         }
 
-        // Resolve target folder (UC157)
+        // Resolve target folder (UC157 + DEF-77: if folder was concurrently deleted, fall back to "Chung")
         Long targetFolderId = folderId;
-        if (targetFolderId == null && albumFolderRepository != null) {
-            AlbumFolder defaultFolder = getOrCreateDefaultFolder(tripId, currentUser.getId());
-            if (defaultFolder != null) {
-                targetFolderId = defaultFolder.getId();
+        if (albumFolderRepository != null) {
+            boolean folderMissing = targetFolderId == null
+                    || albumFolderRepository.findByIdAndTripId(targetFolderId, tripId).isEmpty();
+            if (folderMissing) {
+                AlbumFolder defaultFolder = getOrCreateDefaultFolder(tripId, currentUser.getId());
+                targetFolderId = defaultFolder != null ? defaultFolder.getId() : null;
             }
         }
 

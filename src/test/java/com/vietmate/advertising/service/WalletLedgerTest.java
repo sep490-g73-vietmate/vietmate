@@ -43,7 +43,7 @@ class WalletLedgerTest {
         WalletLedger ledger = new WalletLedger(partners, transactions);
         Partner p = partner(1, 3, 1000);
         assertThatThrownBy(() -> ledger.post(p, TransactionType.ADJUSTMENT, BigDecimal.valueOf(-1001), NOW, x -> x))
-                .isInstanceOf(AdRuleException.class).hasMessageContaining("BR-27");
+                .isInstanceOf(AdRuleException.class).hasMessageContaining("âm");
         assertThatThrownBy(() -> ledger.post(p, TransactionType.ADJUSTMENT, BigDecimal.ZERO, NOW, x -> x))
                 .isInstanceOf(AdRuleException.class);
         assertThat(p.getWalletBalance()).isEqualByComparingTo("1000");

@@ -212,6 +212,10 @@ class AlbumFolderServiceTest {
         StoredFile stored = new StoredFile("trips/100/album/photo1.jpg", "test.jpg", "image/jpeg", (long) validJpgBytes.length);
         when(fileStorageService.store(any(), anyString(), any())).thenReturn(stored);
 
+        AlbumFolder targetFolder = new AlbumFolder(tripId, "Checkin", userId, false);
+        targetFolder.setId(7L);
+        when(albumFolderRepository.findByIdAndTripId(7L, tripId)).thenReturn(Optional.of(targetFolder));
+
         Photo saved = new Photo(tripId, userId, null, 7L, stored.path(), null);
         saved.setId(99L);
         when(photoRepository.save(any())).thenReturn(saved);
@@ -222,6 +226,31 @@ class AlbumFolderServiceTest {
         assertEquals(1, result.size());
         assertEquals(7L, result.get(0).getFolderId());
         verify(photoRepository).save(argThat(p -> p.getFolderId() != null && p.getFolderId().equals(7L)));
+    }
+
+    @Test
+    @DisplayName("DEF-77: uploadAlbumPhotos tự chuyển về thư mục mặc định 'Chung' khi thư mục chọn đã bị xóa")
+    void uploadAlbumPhotos_deletedFolderFallsBackToDefault() throws Exception {
+        byte[] validJpgBytes = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0, 0, 0};
+        MockMultipartFile file = new MockMultipartFile("photos", "test.jpg", "image/jpeg", validJpgBytes);
+        StoredFile stored = new StoredFile("trips/100/album/photo2.jpg", "test.jpg", "image/jpeg", (long) validJpgBytes.length);
+        when(fileStorageService.store(any(), anyString(), any())).thenReturn(stored);
+
+        when(albumFolderRepository.findByIdAndTripId(7L, tripId)).thenReturn(Optional.empty());
+        AlbumFolder defaultFolder = new AlbumFolder(tripId, "Chung", userId, true);
+        defaultFolder.setId(1L);
+        when(albumFolderRepository.findByTripIdAndIsDefaultTrue(tripId)).thenReturn(Optional.of(defaultFolder));
+
+        Photo saved = new Photo(tripId, userId, null, 1L, stored.path(), null);
+        saved.setId(100L);
+        when(photoRepository.save(any())).thenReturn(saved);
+
+        List<PhotoViewDto> result = service.uploadAlbumPhotos(tripId, 7L, userEmail, List.of(file));
+
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(1L, result.get(0).getFolderId());
+        verify(photoRepository).save(argThat(p -> p.getFolderId() != null && p.getFolderId().equals(1L)));
     }
 
     @Test

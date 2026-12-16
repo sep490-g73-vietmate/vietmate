@@ -89,7 +89,16 @@
   .ad-pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; font-size: 14px; }
   .ad-empty { color: var(--vm-text-3); padding: 8px 0; }
   .ad-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-  @media (max-width: 900px) { .ad-grid { grid-template-columns: 1fr; } .ad-dl { grid-template-columns: 1fr; } .ad-table { font-size: 13px; } }
+  @media (max-width: 900px) {
+    .ad-grid { grid-template-columns: 1fr; }
+    .ad-dl { grid-template-columns: 1fr; }
+    .ad-box { padding: 14px; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+    .ad-table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 13px; }
+    .ad-head h1 { font-size: 22px; line-height: 28px; }
+    .ad-filter > *, .ad-filter input, .ad-filter select { max-width: 100%; }
+    body:has(.ad-side) .vm-main { overflow-x: hidden; }
+    body:has(.ad-side) .vm-container { padding-left: 12px; padding-right: 12px; max-width: 100%; box-sizing: border-box; }
+  }
 </style>
 
 <!--/* Left navigation of the Admin layout (supervisor 08/11: separate Admin layout with a left menu).

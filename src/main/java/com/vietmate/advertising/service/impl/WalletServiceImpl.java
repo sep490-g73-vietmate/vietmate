@@ -87,6 +87,9 @@ public class WalletServiceImpl implements WalletService {
         if (amount == null || amount.compareTo(AdRules.MIN_TOP_UP) < 0) {
             throw new AdRuleException(AdRules.MSG106);
         }
+        if (amount.compareTo(new BigDecimal("999999999999")) > 0) {
+            throw new AdRuleException("Số tiền nạp tối đa 12 chữ số.");
+        }
         if (amount.scale() > 0 && amount.stripTrailingZeros().scale() > 0) {
             throw new AdRuleException("Số tiền nạp phải là số nguyên đồng.");
         }

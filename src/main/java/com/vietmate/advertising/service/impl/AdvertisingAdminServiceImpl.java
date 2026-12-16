@@ -245,6 +245,9 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
         if (received.signum() <= 0 || received.stripTrailingZeros().scale() > 0) {
             throw new AdRuleException("Số tiền thực nhận phải là số nguyên dương.");
         }
+        if (received.compareTo(new BigDecimal("999999999999")) > 0) {
+            throw new AdRuleException("Số tiền thực nhận tối đa 12 chữ số.");
+        }
         LocalDateTime now = clock.now();
         Partner p = ledger.lock(t.getPartnerId());
         t.setStatus(TopUpStatus.APPROVED);
@@ -454,6 +457,9 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
         String why = reason(reason);
         if (amount == null || amount.signum() == 0 || amount.stripTrailingZeros().scale() > 0) {
             throw new AdRuleException("Số tiền điều chỉnh phải là số nguyên khác 0.");
+        }
+        if (amount.abs().compareTo(new BigDecimal("999999999999")) > 0) {
+            throw new AdRuleException("Số tiền điều chỉnh tối đa 12 chữ số.");
         }
         Partner p = ledger.lock(partnerId);
         ledger.post(p, AdEnums.TransactionType.ADJUSTMENT, amount, clock.now(), tx -> tx.note(why).by(adminId));

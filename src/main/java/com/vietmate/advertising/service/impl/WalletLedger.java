@@ -49,7 +49,7 @@ public class WalletLedger {
         }
         BigDecimal after = locked.getWalletBalance().add(amount);
         if (after.signum() < 0) {
-            throw new AdRuleException("Số dư ví không đủ: ví không bao giờ được âm (BR-27).");
+            throw new AdRuleException("Số dư ví không đủ: ví không được phép âm.");
         }
         locked.setWalletBalance(after);
         partners.save(locked);

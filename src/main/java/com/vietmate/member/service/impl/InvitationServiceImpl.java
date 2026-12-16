@@ -52,6 +52,12 @@ public class InvitationServiceImpl implements InvitationService {
     private final NotificationService notificationService;
     private final EmailService emailService;
     private final CompanionReviewRepository reviewRepository;
+    private com.vietmate.itinerary.repository.TripRepository tripRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTripRepository(com.vietmate.itinerary.repository.TripRepository tripRepository) {
+        this.tripRepository = tripRepository;
+    }
 
     public InvitationServiceImpl(InvitationRepository invitationRepository, TripMemberRepository memberRepository,
                                  TripCriteriaRepository criteriaRepository, TripPermissionService permissionService,
@@ -86,7 +92,12 @@ public class InvitationServiceImpl implements InvitationService {
             throw new MemberRuleException("Không tìm thấy tên tài khoản này.");
         }
         Invitation i = newInvitation(tripId, ownerId, byEmail ? InvitationType.EMAIL : InvitationType.USER);
-        i.setMessage(message == null || message.isBlank() ? null : message.trim());
+        // DEF-68: normalize line breaks (\r\n -> \n) and check 500-char limit cleanly before saving
+        String cleanMessage = message == null ? null : message.replace("\r\n", "\n").replace("\r", "\n").trim();
+        if (cleanMessage != null && cleanMessage.length() > 500) {
+            throw new MemberRuleException("Lời nhắn mời tối đa 500 ký tự.");
+        }
+        i.setMessage(cleanMessage == null || cleanMessage.isEmpty() ? null : cleanMessage);
         if (user.isPresent()) {
             Long inviteeId = user.get().id();
             if (permissionService.isActiveMember(tripId, inviteeId)) {
@@ -270,6 +281,10 @@ public class InvitationServiceImpl implements InvitationService {
     private void join(Invitation i, Long userId) {
         requireUsable(i);
         Long tripId = i.getTripId();
+        // DEF-63: serialize concurrent joins on the same trip before counting active members / slots
+        if (tripRepository != null) {
+            tripRepository.findByIdForUpdate(tripId);
+        }
         if (permissionService.isActiveMember(tripId, userId)) {
             if (i.getType() != InvitationType.LINK) {
                 respond(i, InvitationStatus.ACCEPTED);
