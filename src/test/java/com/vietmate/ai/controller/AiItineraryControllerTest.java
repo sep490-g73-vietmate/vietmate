@@ -521,7 +521,7 @@ class AiItineraryControllerTest {
             newForm.setDayCount(3);
             newForm.setNightCount(2);
             newForm.setPartySize(4);
-            newForm.setSpecialRequestCodes(List.of("elderly", "vegetarian"));
+            newForm.setSpecialRequestCodes(List.of("elderly", "kids"));
             java.util.Map<String, Object> newModel = new java.util.HashMap<>();
             newModel.put("form", newForm);
             newModel.put("aiMode", true);
@@ -540,7 +540,7 @@ class AiItineraryControllerTest {
                     .contains("specialReqOverlay")
                     .contains("Người đi cùng")
                     .contains("Sức khỏe và nhịp độ")
-                    .contains("Ăn uống")
+                    .doesNotContain("data-label=\"Ăn chay\"")
                     .contains("Bỏ chọn tất cả")
                     .contains("Xác nhận")
                     .contains("Yêu cầu khác")

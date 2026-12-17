@@ -215,9 +215,11 @@
       }
     });
     revealHash();
-    window.addEventListener('hashchange', revealHash);
     titleCutText();
   }
+  window.addEventListener('hashchange', revealHash);
+  // nav.js swaps the page body in place: page the lists of the new page (the old ones are gone)
+  document.addEventListener('vm:swap', function () { lists = []; setup(); });
 
   // Rows whose text ends with "…" (style.css "List rows"): the full text as a tooltip.
   var CUT = '.ac-task__row > :first-child > strong, .ac-task__row > :first-child > div, .it-row__main > b, '

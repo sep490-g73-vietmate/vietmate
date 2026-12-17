@@ -5,15 +5,22 @@
      displaying primary tabs upfront and grouping secondary features cleanly inside the non-clipped "⋯ Thêm" menu. -->
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<section class="ts" th:classappend="${active != 'itinerary'} ? 'ts--compact'" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
+<section class="ts" th:fragment="nav(tripId, active, draft)" th:with="h=${@tripSpace.header(tripId)},
          isDraft=${h != null ? h.draft : draft},
          moments=${active == 'posts' or active == 'album'},
          more=${active == 'route' or active == 'members' or active == 'posts' or active == 'album' or active == 'checklist' or active == 'polls' or active == 'budget' or active == 'review' or active == 'publish' or active == 'suggestions' or active == 'map'}">
   <style>
-    .ts { margin: 0 0 20px; }
-    main > .ts { width: 100%; max-width: 1264px; box-sizing: border-box; margin: 16px auto 4px; padding: 0 16px; align-self: center; }
+    html:has(.ts) { scrollbar-gutter: stable; }
+    /* app.css (Tailwind pages) hides the scrollbar: one thin scrollbar on every trip tab keeps the tabs at the same place */
+    html:has(.ts) { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+    .ts { margin: 0 0 20px; line-height: 22px; }
+    /* Every tab of a trip opens like a sub-tab of one big tab: same width, same top gap, same cover. The ad rails of the
+       itinerary page widen .vm-container to 1440 px, so the trip width is pinned here for all pages. */
+    main.vm-main:has(.ts) { padding-top: 20px !important; }
+    main > .ts { width: 100%; max-width: 1264px; box-sizing: border-box; margin: 0 auto 4px; padding: 0 16px; align-self: center; }
     main > .ts ~ .vm-container { max-width: 1264px; padding-left: 16px; padding-right: 16px; }
-    .vm-container:has(.ts) { max-width: 1264px; padding-left: 16px; padding-right: 16px; }
+    .vm-container:has(> .ts) { max-width: 1264px !important; padding-left: 16px; padding-right: 16px; }
+    body:has(.adrails) main .vm-container:has(> .ts) { max-width: min(1264px, calc(100vw - 356px)) !important; }
     /* The trip header already names the trip and the tab: page breadcrumbs and repeated page titles are not shown. */
     body:has(.ts) .vm-breadcrumb, body:has(.ts) .vm-grouphead { display: none; }
     main > .ts .ts-tabs { background: transparent; }
@@ -61,14 +68,6 @@
     .ts-sub a { padding: 7px 16px; border-radius: 999px; text-decoration: none; color: #475569; font-weight: 600; font-size: 13.5px; }
     .ts-sub a.on { background: #ff7a59; color: #fff; }
     .ts-bar { display: none; }
-    /* W13-2.4: only the itinerary tab shows the full cover; the other tabs keep a thin title strip so the page content comes first. */
-    .ts--compact .ts-cover { min-height: 0; padding: 10px 18px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; border-radius: 16px; }
-    .ts--compact .ts-cover__map, .ts--compact .ts-meta, .ts--compact .ts-faces, .ts--compact .vm-cover__photo { display: none; }
-    .ts--compact .ts-top { order: 2; margin-left: auto; }
-    .ts--compact .ts-top > a { display: none; }
-    .ts--compact .ts-title { margin: 0; font-size: 18px; }
-    .ts--compact .ts-bottom-row { margin: 0; order: 3; }
-    .ts--compact .ts-invite { padding: 6px 14px; font-size: 13px; }
     @media (max-width: 760px) {
       .ts { margin-top: -12px; }
       .ts-cover { border-radius: 18px; padding: 14px 16px 16px; min-height: 130px; }
@@ -92,7 +91,7 @@
 
   <th:block th:if="${h != null}">
   <div class="ts-cover vm-cover" th:classappend="'vm-cover-' + ${h.cover}">
-<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${h.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+<img class="vm-cover__photo" alt="" th:src="@{/destination-photos(name=${h.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
     <div class="ts-cover__map" th:if="${h.tileUrl != null}" th:style="|background-image: url('@{${h.tileUrl}}')|"></div>
     <div class="ts-top">
       <a th:href="@{/itineraries}">← Chuyến của tôi</a>
@@ -113,7 +112,7 @@
         <span class="ts-face ts-face--more" th:if="${h.moreMembers() > 0}" th:text="'+' + ${h.moreMembers()}">+2</span>
         <span class="ts-count" th:text="${h.memberCount} + ' thành viên'">3 thành viên</span>
       </div>
-      <a class="ts-invite" th:if="${active == 'itinerary' or active == 'members'}" th:href="@{/trips/{id}/members(id=${tripId})}">＋ Mời bạn</a>
+      <a class="ts-invite" th:href="@{/trips/{id}/members(id=${tripId})}">＋ Mời bạn</a>
     </div>
   </div>
   </th:block>

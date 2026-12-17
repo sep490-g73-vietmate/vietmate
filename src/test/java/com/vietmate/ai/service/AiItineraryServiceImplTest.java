@@ -851,6 +851,48 @@ class AiItineraryServiceImplTest {
         }
 
         @Test
+        void applyAfternoonProposalKeepsTheLunchCardOfThatDay() {
+                // DEF-92: lunch (12:00) lies inside "Buổi chiều"; a proposal with sights only must not delete it
+                Trip trip = new Trip();
+                trip.setId(TRIP_ID);
+                trip.setOwnerId(USER_ID);
+                trip.setDestination("Đà Lạt");
+                ItineraryDay d1 = new ItineraryDay(1, LocalDate.of(2026, 11, 5));
+                d1.setId(100L);
+
+                Activity lunch = new Activity();
+                lunch.setId(1L);
+                lunch.setSequence((short) 1);
+                lunch.setPlaceId(FixedSlotScheduleHelper.PENDING_MEAL_LUNCH);
+                lunch.setActivityType(com.vietmate.itinerary.entity.ActivityType.MEAL);
+                lunch.setPlaceName("Ăn trưa (Chưa chọn nhà hàng)");
+                lunch.setStartTime(LocalTime.of(12, 0));
+                lunch.setEndTime(LocalTime.of(13, 0));
+                d1.addActivity(lunch);
+
+                Activity oldSight = new Activity();
+                oldSight.setId(2L);
+                oldSight.setSequence((short) 2);
+                oldSight.setPlaceName("Ga Đà Lạt");
+                oldSight.setStartTime(LocalTime.of(13, 30));
+                oldSight.setEndTime(LocalTime.of(15, 0));
+                d1.addActivity(oldSight);
+                trip.addDay(d1);
+                when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+
+                String afternoonJson = """
+                                [{"session":"AFTERNOON","start_time":"14:00","end_time":"17:00","place_id":"dl_02","place_name":"Hồ Tuyền Lâm","estimated_cost":0,"reason":"Mới"}]
+                                """;
+                service.rememberPreview(TRIP_ID, USER_ID, afternoonJson);
+                service.applyRegenerate(TRIP_ID, USER_ID, 1, RegenerateScope.AFTERNOON, afternoonJson);
+
+                assertThat(d1.getActivities()).extracting(Activity::getPlaceName)
+                                .containsExactly("Ăn trưa (Chưa chọn nhà hàng)", "Hồ Tuyền Lâm");
+                assertThat(d1.getActivities().get(0).getStartTime()).isEqualTo(LocalTime.of(12, 0));
+                assertThat(d1.getActivities().get(1).getStartTime()).isAfterOrEqualTo(LocalTime.of(13, 0));
+        }
+
+        @Test
         void generateFixSuggestionsBuildsRankedPlaceTimeAndBudgetFixesAndCharges3Coins() {
                 AiCoinService coinService = mock(AiCoinService.class);
                 service.setAiCoinService(coinService);

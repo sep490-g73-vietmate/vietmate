@@ -30,6 +30,18 @@ class SpecialRequestCatalogTest {
     }
 
     @Test
+    void formHidesDietCodesThatChangeNothingButOldTripsKeepThem() {
+        List<String> shown = SpecialRequestCatalog.groupedOptions().stream()
+                .flatMap(g -> g.options().stream()).map(SpecialRequestCatalog.OptionItem::code).toList();
+        assertThat(shown).doesNotContain("vegetarian", "allergy_seafood", "local_food", "indoor_rain")
+                .contains("elderly", "wheelchair", "relaxed_pace", "motion_sick", "nearby_cluster", "late_night");
+        assertThat(shown).hasSize(SpecialRequestCatalog.allOptions().size() - 4);
+        // trips.ai_options written before the change still read back
+        assertThat(SpecialRequestCatalog.splitCodes("vegetarian,elderly")).containsExactly("vegetarian", "elderly");
+        assertThat(SpecialRequestCatalog.isValidCode("allergy_seafood")).isTrue();
+    }
+
+    @Test
     void validateAndNormalizeBlocksMutuallyExclusiveBudgetAndRejectsRemovedCodes() {
         assertThatThrownBy(() -> SpecialRequestCatalog.validateAndNormalize(List.of("budget_saving", "budget_luxury")))
                 .isInstanceOf(AiRuleException.class)

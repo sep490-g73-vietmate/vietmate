@@ -131,11 +131,23 @@ public final class SpecialRequestCatalog {
         return findOption(code) != null;
     }
 
+    /**
+     * Codes kept in the catalog (trips created earlier still carry them in trips.ai_options) but no longer offered on
+     * the AI form, because nothing in the plan changes when they are ticked: since the v3 sights-only contract the AI
+     * picks sights only and every meal is a generic "Ăn sáng / trưa / tối" card added by code, so a diet choice
+     * (vegetarian, seafood allergy, local food) never reaches a restaurant. Show them again once meal cards are
+     * filled with real restaurants that respect these codes. indoor_rain: the app has no weather data, so it
+     * could only prefer indoor places on every day, not "when it rains".
+     */
+    static final Set<String> HIDDEN_ON_FORM = Set.of("vegetarian", "allergy_seafood", "local_food", "indoor_rain");
+
+    /** Options shown on the AI form, by group (hidden codes left out, empty groups dropped). */
     public static List<OptionGroupView> groupedOptions() {
         List<OptionGroupView> groups = new ArrayList<>();
         for (Group g : Group.values()) {
             List<OptionItem> items = OPTIONS_BY_CODE.values().stream()
                     .filter(o -> o.group() == g)
+                    .filter(o -> !HIDDEN_ON_FORM.contains(o.code()))
                     .toList();
             if (!items.isEmpty()) {
                 groups.add(new OptionGroupView(g.name(), g.labelVi(), g.icon(), items));
@@ -213,6 +225,23 @@ public final class SpecialRequestCatalog {
             return TripTravelStyle.RELAXED;
         }
         return null;
+    }
+
+    /**
+     * Most sights a day for the selected codes: 2 for a relaxed pace, 3 for walking limits, elderly, pregnancy or
+     * motion sickness, otherwise 6. Used by {@link #enforceOnPlan} and by the idle-session filler of
+     * {@link FixedSlotScheduleHelper}, which must not add places beyond it (DEF-91).
+     */
+    public static int maxSightsPerDay(Collection<String> rawCodes) {
+        Set<String> codes = toSet(rawCodes);
+        if (codes.contains("relaxed_pace")) {
+            return 2;
+        }
+        if (codes.contains("limit_walking") || codes.contains("elderly")
+                || codes.contains("pregnant") || codes.contains(MOTION_SICK)) {
+            return 3;
+        }
+        return 6;
     }
 
     public static boolean hasLongNoonRest(Collection<String> codes) {
@@ -445,10 +474,7 @@ public final class SpecialRequestCatalog {
                 || codes.contains("limit_walking") || codes.contains("pregnant")
                 || codes.contains("baby_stroller") || codes.contains("wheelchair");
         boolean forbidAnySteep = codes.contains("wheelchair") || codes.contains("avoid_stairs");
-        boolean capSightsRelaxed = codes.contains("relaxed_pace");
-        boolean capSightsModerate = codes.contains("limit_walking") || codes.contains("elderly")
-                || codes.contains("pregnant") || codes.contains(MOTION_SICK);
-        int maxSightsPerDay = capSightsRelaxed ? 2 : (capSightsModerate ? 3 : 6);
+        int maxSightsPerDay = maxSightsPerDay(codes);
         boolean enforceTightCluster = codes.contains("nearby_cluster") || codes.contains(MOTION_SICK);
         boolean motionSick = codes.contains(MOTION_SICK);
         boolean avoidNoonSun = codes.contains(AVOID_NOON_SUN);
@@ -833,7 +859,7 @@ public final class SpecialRequestCatalog {
                 "Ghi chú mặc kín đáo ở các điểm tâm linh.",
                 List.of());
 
-        return Map.copyOf(m);
+        return Collections.unmodifiableMap(m); // keeps the order written above (Map.copyOf shuffled the form)
     }
 
     private static void add(

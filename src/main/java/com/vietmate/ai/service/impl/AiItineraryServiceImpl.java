@@ -933,10 +933,16 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         validateProposedActivitiesList(proposed, dayNumber);
 
         // Remove only UNLOCKED activities inside the chosen scope; keep locked
-        // activities and out-of-scope activities
+        // activities and out-of-scope activities. DEF-92: a part proposal usually holds sights only, so the
+        // meal / overnight cards of that part (lunch is at 12:00, inside "Buổi chiều") stay unless the proposal
+        // brings its own card.
+        boolean proposalHasCards = proposed.stream()
+                .anyMatch(pa -> activityTypeOf(pa.placeId()) == ActivityType.MEAL
+                        || activityTypeOf(pa.placeId()) == ActivityType.STAY);
         List<Activity> current = new ArrayList<>(targetDay.getActivities());
         for (Activity a : current) {
-            if (!a.isLocked() && scope.includes(a.getStartTime())) {
+            boolean card = a.getActivityType() == ActivityType.MEAL || a.getActivityType() == ActivityType.STAY;
+            if (!a.isLocked() && scope.includes(a.getStartTime()) && (proposalHasCards || !card)) {
                 targetDay.getActivities().remove(a);
             }
         }
