@@ -43,7 +43,7 @@
         <p class="ad-empty" th:if="${#lists.isEmpty(report.destinations)}">Chưa có chuyến đi mới trong khoảng thời gian này.</p>
         <table class="ad-table" th:unless="${#lists.isEmpty(report.destinations)}">
           <tr><th>Điểm đến</th><th>Số chuyến</th></tr>
-          <tr th:each="d : ${report.destinations}"><td th:text="${d.name}">Đà Lạt</td><td th:text="${d.trips}">3</td></tr>
+          <tr data-pg-item="10" th:each="d : ${report.destinations}"><td th:text="${d.name}">Đà Lạt</td><td th:text="${d.trips}">3</td></tr>
         </table>
       </section>
       <section class="ad-box">

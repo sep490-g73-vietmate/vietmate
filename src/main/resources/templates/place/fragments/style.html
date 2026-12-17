@@ -667,6 +667,7 @@
         }
 
         if (source === 'map' && entry.card) {
+          if (window.VmPager) window.VmPager.reveal(entry.card);
           entry.card.scrollIntoView({
             behavior: window.vmReducedMotion() ? 'auto' : 'smooth',
             block: 'nearest'

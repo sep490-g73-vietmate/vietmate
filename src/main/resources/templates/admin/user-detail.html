@@ -63,7 +63,7 @@
         <h2>Hồ sơ xác minh</h2>
         <p class="ad-empty" th:if="${#lists.isEmpty(detail.verifications)}">Chưa gửi hồ sơ xác minh.</p>
         <table class="ad-table" th:unless="${#lists.isEmpty(detail.verifications)}">
-          <tr th:each="v : ${detail.verifications}">
+          <tr data-pg-item="10" th:each="v : ${detail.verifications}">
             <td><a th:href="@{/admin/id-verifications/{id}(id=${v.id})}" th:text="${#temporals.format(v.createdAt, 'dd/MM/yyyy')}">01/10</a></td>
             <td><span class="ad-tag" th:text="#{${'admin.verification.status.' + v.status}}">Chờ duyệt</span></td>
           </tr>

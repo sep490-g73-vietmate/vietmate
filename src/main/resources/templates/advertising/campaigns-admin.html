@@ -19,7 +19,7 @@
       <p class="ad-empty" th:if="${#lists.isEmpty(campaigns)}">Chưa có chiến dịch nào.</p>
       <table class="ad-table" th:unless="${#lists.isEmpty(campaigns)}">
         <tr><th>Chiến dịch · đối tác</th><th>Vị trí</th><th>Ngân sách</th><th>Đã chi</th><th>Trạng thái</th><th>Xử lý</th></tr>
-        <tr th:each="r : ${campaigns}" th:with="c=${r.campaign}">
+        <tr data-pg-item="10" th:each="r : ${campaigns}" th:with="c=${r.campaign}">
           <td><b th:text="${c.name}">Chiến dịch</b><br>
               <a th:if="${r.partner != null}" th:href="@{/admin/advertising/partners/{id}(id=${r.partner.id})}" th:text="${r.partner.businessName}">Đối tác</a></td>
           <td><span th:text="#{${'advertising.placement.' + c.placement}}">Vị trí</span><br><small th:text="${c.targetProvince != null} ? ${c.targetProvince} : 'Toàn quốc'">Toàn quốc</small></td>

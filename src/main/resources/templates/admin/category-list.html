@@ -17,7 +17,7 @@
         <table class="ad-table">
           <thead><tr><th>Tên</th><th>Mô tả</th><th style="white-space: nowrap;">Đã dùng</th><th>Trạng thái</th><th></th></tr></thead>
           <tbody>
-          <tr th:each="c : ${categories}">
+          <tr data-pg-item="10" th:each="c : ${categories}">
             <td th:text="${c.name}">Spam</td>
             <td th:text="${c.description != null ? c.description : ''}">Mô tả</td>
             <td class="num" th:text="${c.usage}">0</td>

@@ -33,7 +33,7 @@
     </div>
 
     <div class="rv-list">
-      <article class="rv-card" th:each="r : ${reviews}" th:classappend="${r.hasReviewed} ? 'is-done'">
+      <article data-pg-item="6" class="rv-card" th:each="r : ${reviews}" th:classappend="${r.hasReviewed} ? 'is-done'">
         <header class="rv-card__head">
           <span class="rv-ava" th:text="${#strings.isEmpty(r.revieweeName)} ? '?' : ${#strings.substring(r.revieweeName, 0, 1)}">B</span>
           <div class="rv-card__who">
@@ -46,7 +46,7 @@
         <th:block th:if="${r.hasReviewed}">
           <p class="rv-stars-static" th:text="${#strings.repeat('★', r.rating)} + ${#strings.repeat('☆', 5 - r.rating)}">★★★★★</p>
           <p class="rv-muted" th:if="${r.revieweeOwner and r.criteriaScore != null}" th:text="'Giữ đúng tiêu chí chuyến đi: ' + ${r.criteriaScore} + ' / 5'">Giữ đúng tiêu chí: 5 / 5</p>
-          <p class="rv-comment" th:if="${!#strings.isEmpty(r.comment)}" th:text="${r.comment}">Quản lý chi tiêu rất minh bạch.</p>
+          <p class="rv-comment" th:if="${!#strings.isEmpty(r.comment)}" data-ico-keep th:text="${r.comment}">Quản lý chi tiêu rất minh bạch.</p>
         </th:block>
 
         <form th:unless="${r.hasReviewed}" th:action="@{/trips/{id}/reviews(id=${trip.id})}" method="post" class="rv-form">

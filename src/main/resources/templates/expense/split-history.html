@@ -42,7 +42,7 @@
       <section class="ex-box">
         <h2>Các đợt đã chốt</h2>
         <p class="ex-empty" th:if="${#lists.isEmpty(history.rounds)}">Không tìm thấy kết quả. Chưa có đợt nào được chốt sổ.</p>
-        <a class="ex-round" th:each="r : ${history.rounds}"
+        <a data-pg-item="8" class="ex-round" th:each="r : ${history.rounds}"
            th:classappend="${detail != null and detail.round.id == r.id} ? 'on' : ''"
            th:href="@{/trips/{t}/group/expenses/splits/{id}(t=${history.tripId},id=${r.id})}">
           <span>
@@ -75,7 +75,7 @@
 
           <section class="ex-box" th:unless="${#lists.isEmpty(detail.transfers)}">
             <h2>Chuyển tiền cho đợt này</h2>
-            <div class="ex-transfer" th:each="s : ${detail.transfers}">
+            <div data-pg-item="8" class="ex-transfer" th:each="s : ${detail.transfers}">
               <span class="ex-transfer__who"><b th:text="${s.fromName}">An</b><span class="ex-transfer__arrow">→</span><b th:text="${s.toName}">Bình</b></span>
               <b th:text="${#numbers.formatInteger(s.amount, 1, 'POINT')} + ' đ'">0 đ</b>
             </div>
@@ -83,9 +83,9 @@
 
           <section class="ex-box">
             <h2>Các khoản chi của đợt</h2>
-            <div class="ex-transfer" th:each="e : ${detail.expenses}">
+            <div data-pg-item="8" class="ex-transfer" th:each="e : ${detail.expenses}">
               <span>
-                <b th:text="${e.description}">Ăn tối</b><br>
+                <b data-ico-keep th:text="${e.description}">Ăn tối</b><br>
                 <small class="ex-parts" th:text="${#temporals.format(e.date, 'dd/MM')} + ' · ' + ${e.payerName} + ' trả · chia ' + ${#lists.size(e.parts)} + ' người'">01/11</small>
               </span>
               <b th:text="${#numbers.formatInteger(e.amount, 1, 'POINT')} + ' đ'">0 đ</b>

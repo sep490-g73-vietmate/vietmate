@@ -27,7 +27,7 @@
       <table class="dc-table" th:unless="${#lists.isEmpty(r.pending)}">
         <thead><tr><th>Người gửi</th><th>Phù hợp</th><th>Hết hạn</th><th></th></tr></thead>
         <tbody>
-        <tr th:each="q : ${r.pending}">
+        <tr data-pg-item="10" th:each="q : ${r.pending}">
           <td>
             <a th:href="@{/users/{id}(id=${q.userId})}" th:text="${q.userName}">Bình</a>
             <div th:if="${q.suggestion()}" style="font-size: 12px; color: var(--vm-text-3);"
@@ -73,7 +73,7 @@
       <summary style="cursor: pointer;"><h2 style="display: inline;" th:text="'Đã xử lý (' + ${#lists.size(r.history)} + ')'">Đã xử lý</h2></summary>
       <table class="dc-table">
         <tbody>
-        <tr th:each="q : ${r.history}">
+        <tr data-pg-item="10" th:each="q : ${r.history}">
           <td th:text="${q.userName}">Bình</td>
           <td th:text="${#temporals.format(q.createdAt, 'dd/MM HH:mm')}">01/10</td>
           <td><span th:replace="~{discovery/fragments/discovery :: request-status(${q})}"></span></td>

@@ -31,7 +31,7 @@
   </div>
   <h1 th:text="${it.title}">Đà Lạt cuối tuần</h1>
   <p class="it-sub" th:text="${it.destination} + ' · ' + (${it.hasDates()} ? ${#temporals.format(it.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(it.endDate, 'dd/MM/yyyy')} : ${it.durationLabel()})">Đà Lạt</p>
-  <p class="it-sub" th:if="${it.description != null}" th:text="${it.description}">Mô tả</p>
+  <p class="it-sub" th:if="${it.description != null}" data-ico-keep th:text="${it.description}">Mô tả</p>
   <section th:each="d : ${it.days}">
     <h2 th:text="'Ngày ' + ${d.dayNumber} + (${d.date != null} ? ' · ' + ${#temporals.format(d.date, 'dd/MM/yyyy')} : '')">Ngày 1</h2>
     <p class="it-sub" th:if="${#lists.isEmpty(d.activities)}">Chưa có hoạt động.</p>

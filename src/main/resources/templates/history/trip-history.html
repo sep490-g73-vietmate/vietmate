@@ -37,7 +37,7 @@
 
     <div class="hs" th:unless="${#lists.isEmpty(trips)}">
       <aside class="hs-list" aria-label="Chuyến đã đi">
-        <a th:each="t : ${trips}" class="hs-item" th:href="@{/history(tripId=${t.id})}"
+        <a data-pg-item="8" th:each="t : ${trips}" class="hs-item" th:href="@{/history(tripId=${t.id})}"
            th:classappend="${selectedTrip != null and selectedTrip.id == t.id} ? 'is-on'">
           <span class="hs-item__dest" th:text="${t.destination}">Đà Nẵng</span>
           <b th:text="${t.title}">Đà Nẵng – Hội An 4 ngày</b>

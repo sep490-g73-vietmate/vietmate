@@ -59,7 +59,7 @@
       </div>
       <p class="it-lowbudget" th:if="${it.perPersonMax() != null and it.perPerson(it.totalCost).compareTo(it.perPersonMax()) > 0}"
          th:text="'Dự kiến chi mỗi người vượt ngân sách ' + ${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')} + ' đ.'">Vượt ngân sách</p>
-      <p class="it-quick__desc" th:if="${it.description != null and !#strings.isEmpty(it.description)}" th:text="${it.description}">Mô tả</p>
+      <p class="it-quick__desc" th:if="${it.description != null and !#strings.isEmpty(it.description)}" data-ico-keep th:text="${it.description}">Mô tả</p>
     </section>
 
     <div class="vm-alert vm-alert--success it-undo" th:if="${successMessage != null}" style="margin-bottom: 14px;">

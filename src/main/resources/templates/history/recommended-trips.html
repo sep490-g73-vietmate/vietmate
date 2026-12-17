@@ -34,7 +34,7 @@
     </div>
 
     <div class="rt-grid" th:unless="${#lists.isEmpty(recommendedTrips)}">
-      <article class="rt-card" th:each="r : ${recommendedTrips}">
+      <article data-pg-item="6" class="rt-card" th:each="r : ${recommendedTrips}">
         <a class="rt-card__cover" th:href="@{/recommended-trips/{id}(id=${r.tripId})}">
           <span class="rt-card__dest" th:text="'📍 ' + ${r.destination}">📍 Đà Nẵng</span>
           <span class="rt-card__days" th:if="${r.startDate != null and r.endDate != null}"
@@ -42,7 +42,7 @@
         </a>
         <div class="rt-card__body">
           <h3><a th:href="@{/recommended-trips/{id}(id=${r.tripId})}" th:text="${r.title}">Đà Nẵng – Hội An 4 ngày</a></h3>
-          <p class="rt-card__sum" th:if="${!#strings.isEmpty(r.summary)}" th:text="${r.summary}">Lịch trình nhẹ nhàng cho nhóm bạn.</p>
+          <p class="rt-card__sum" th:if="${!#strings.isEmpty(r.summary)}" data-ico-keep th:text="${r.summary}">Lịch trình nhẹ nhàng cho nhóm bạn.</p>
           <p class="rt-card__meta">
             <span th:if="${r.startDate != null}" th:text="'Đi tháng ' + ${#temporals.format(r.startDate, 'MM/yyyy')}">Đi tháng 10/2026</span>
             <span th:if="${r.partySize != null}" th:text="${r.partySize} + ' người'">4 người</span>

@@ -302,7 +302,7 @@
         </div>
 
         <div class="rt-results" th:if="${searchResults != null and !#lists.isEmpty(searchResults)}">
-          <div class="rt-res-item" th:each="p, pst : ${searchResults}" th:id="'search-res-' + ${pst.index}"
+          <div data-pg-item="8" class="rt-res-item" th:each="p, pst : ${searchResults}" th:id="'search-res-' + ${pst.index}"
                th:classappend="${p.location != null} ? ' rt-res-item--interactive'"
                th:tabindex="${p.location != null} ? 0 : null">
             <div>

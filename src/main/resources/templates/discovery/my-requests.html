@@ -20,7 +20,7 @@
       <table class="dc-table" th:unless="${#lists.isEmpty(requests)}">
         <thead><tr><th>Chuyến đi</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
-        <tr th:each="r : ${requests}">
+        <tr data-pg-item="10" th:each="r : ${requests}">
           <td>
             <a th:href="@{/discover/{id}(id=${r.tripId})}" th:text="${r.tripTitle != null ? r.tripTitle : 'Chuyến đi #' + r.tripId}">Hà Giang</a>
             <div class="dc-sub" style="margin: 0;" th:text="(${r.tripStart != null} ? 'Khởi hành ' + ${#temporals.format(r.tripStart, 'dd/MM/yyyy')} + ' · ' : '') + 'gửi ' + ${#temporals.format(r.createdAt, 'dd/MM')} + (${r.matchScore != null} ? ' · phù hợp ' + ${r.matchScore} + '%' : '')">01/11</div>

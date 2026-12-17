@@ -97,7 +97,7 @@
       <span class="it-feas__badge it-feas-badge-warn" th:if="${feasibility.warningCount > 0}" th:text="${feasibility.warningCount} + ' cảnh báo'">2 cảnh báo</span>
     </summary>
   <div class="it-feas__list">
-    <div class="it-feas__item" th:each="iss : ${feasibility.issues}"
+    <div data-pg-item="5" class="it-feas__item" th:each="iss : ${feasibility.issues}"
          th:classappend="${iss.isError()} ? 'it-feas-item-err' : (${iss.isWarning()} ? 'it-feas-item-warn' : 'it-feas-item-info')">
       <div>
         <span class="it-feas__badge"

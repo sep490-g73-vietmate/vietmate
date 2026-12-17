@@ -103,10 +103,10 @@
       <p class="sub" th:if="${#lists.isEmpty(pendingReports)}">Không có báo cáo nào đang chờ.</p>
       <table class="ov-table" th:unless="${#lists.isEmpty(pendingReports)}">
         <tr><th>Đối tượng</th><th>Loại vi phạm</th><th>Nội dung</th><th>Thời gian</th><th></th></tr>
-        <tr th:each="r : ${pendingReports}">
+        <tr data-pg-item="5" th:each="r : ${pendingReports}">
           <td><b th:text="${r.targetLabel != null and !#strings.isEmpty(r.targetLabel)} ? ${r.targetLabel} : '#' + ${r.targetId}">Trần Minh Đức</b><br><small style="color: var(--vm-text-3);" th:text="#{${'admin.report.target.' + r.targetType}}">Hồ sơ người dùng</small></td>
           <td><span class="ov-cat" th:text="${r.categoryName}">Lừa đảo</span></td>
-          <td><div class="ov-desc" th:text="${r.description}">Mô tả</div><small style="color: var(--vm-text-3);" th:text="'Người báo cáo: ' + ${r.reporterName}">Người báo cáo</small></td>
+          <td><div class="ov-desc" data-ico-keep th:text="${r.description}">Mô tả</div><small style="color: var(--vm-text-3);" th:text="'Người báo cáo: ' + ${r.reporterName}">Người báo cáo</small></td>
           <td th:text="${#temporals.format(r.createdAt, 'HH:mm dd/MM/yyyy')}">10:00 29/10/2026</td>
           <td><a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/admin/reports/{id}(id=${r.id})}">Xử lý</a></td>
         </tr>

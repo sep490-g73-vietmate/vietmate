@@ -27,7 +27,7 @@
       </div>
     </form>
     <div class="dc-grid">
-      <div th:each="c : ${trips}">
+      <div data-pg-item="9" th:each="c : ${trips}">
         <label class="dc-sub" style="display: flex; gap: 6px; margin: 0 0 6px;" th:if="${c.stillPublic}">
           <input type="checkbox" name="ids" form="compare-form" th:value="${c.id}" class="pick"> Chọn để so sánh
         </label>

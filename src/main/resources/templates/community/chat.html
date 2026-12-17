@@ -296,7 +296,7 @@
                     <div class="p-3 sm:p-space-md rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm space-y-2.5">
                       <p th:if="${msg.content != null and !#strings.isEmpty(msg.content)}"
                          class="whitespace-pre-wrap break-words m-0 chat-msg-text"
-                         th:text="${msg.content}"></p>
+                         data-ico-keep th:text="${msg.content}"></p>
 
                       <div th:if="${!#lists.isEmpty(msg.displayImageUrls)}"
                            th:class="${#lists.size(msg.displayImageUrls) == 1} ? 'grid grid-cols-1 gap-2 pt-1' : 'grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1'">
@@ -326,7 +326,7 @@
                     <div class="p-3 sm:p-space-md rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md shadow-md space-y-2.5">
                       <p th:if="${msg.content != null and !#strings.isEmpty(msg.content)}"
                          class="whitespace-pre-wrap break-words m-0 chat-msg-text"
-                         th:text="${msg.content}"></p>
+                         data-ico-keep th:text="${msg.content}"></p>
 
                       <div th:if="${!#lists.isEmpty(msg.displayImageUrls)}"
                            th:class="${#lists.size(msg.displayImageUrls) == 1} ? 'grid grid-cols-1 gap-2 pt-1' : 'grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1'">
@@ -826,6 +826,7 @@
       if (msg.content && msg.content.trim().length > 0) {
         const p = document.createElement('p');
         p.className = 'whitespace-pre-wrap break-words m-0 chat-msg-text';
+        p.setAttribute('data-ico-keep', '');
         p.textContent = msg.content;
         bubble.appendChild(p);
       }

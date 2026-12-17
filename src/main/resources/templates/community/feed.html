@@ -242,7 +242,7 @@
           </div>
 
           <!-- POST CARDS LIST (UC081, newest first) -->
-          <article th:each="post : ${feed?.posts}"
+          <article data-pg-item="5" th:each="post : ${feed?.posts}"
                    th:id="${'post-' + post.id}"
                    class="bg-surface-container-lowest rounded-xl p-4 sm:p-space-lg shadow-xs space-y-space-md">
 
@@ -318,7 +318,7 @@
             <div th:if="${post.hasTextContent}"
                  th:id="${'post-content-display-' + post.id}"
                  class="font-body-md text-body-md text-on-surface leading-relaxed whitespace-pre-line break-words"
-                 th:text="${post.content}">
+                 data-ico-keep th:text="${post.content}">
               Nội dung bài viết
             </div>
 
@@ -353,7 +353,7 @@
                      class="w-full max-h-[420px] object-cover"/>
                 <p th:if="${photo.caption != null and !#strings.isEmpty(photo.caption)}"
                    class="px-3 py-1.5 text-label-sm font-label-sm text-on-surface-variant bg-surface-container-low"
-                   th:text="${photo.caption}"></p>
+                   data-ico-keep th:text="${photo.caption}"></p>
               </div>
             </div>
 
@@ -435,7 +435,7 @@
 
                       <p th:id="${'comment-content-display-' + comment.id}"
                          class="font-body-sm text-body-sm text-on-surface mt-1 break-words whitespace-pre-line"
-                         th:text="${comment.content}">Ảnh đẹp quá anh ơi!</p>
+                         data-ico-keep th:text="${comment.content}">Ảnh đẹp quá anh ơi!</p>
 
                       <!-- Inline Edit Comment Form (UC086) -->
                       <form th:if="${comment.canManage}"

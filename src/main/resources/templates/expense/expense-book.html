@@ -254,7 +254,7 @@
           <span class="ex-icon" th:classappend="'ex-icon--' + ${e.category}"
                 th:text="${e.category.name() == 'FOOD'} ? '🍜' : (${e.category.name() == 'TRANSPORT'} ? '🚗' : (${e.category.name() == 'ACCOMMODATION'} ? '🏨' : (${e.category.name() == 'TICKET'} ? '🎟' : '•')))">🍜</span>
           <div class="ex-item__main">
-            <b th:text="${e.description}">Ăn tối</b>
+            <b data-ico-keep th:text="${e.description}">Ăn tối</b>
             <span class="ex-item__meta">
               <span th:text="(${e.payerId == book.viewerId} ? 'Bạn' : ${e.payerName}) + ' đã trả · chia ' + ${#lists.size(e.parts)} + ' người'">An đã trả · chia 3 người</span>
               <span th:if="${e.createdById != null and e.createdById != e.payerId}"

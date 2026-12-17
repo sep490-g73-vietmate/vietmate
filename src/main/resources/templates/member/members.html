@@ -122,7 +122,7 @@
           .mb-empty:hover { border-color: #ff7a59; color: #ea580c; }
         </style>
         <div class="mb-grid">
-          <div class="mb-card" th:each="m : ${members}">
+          <div data-pg-item="9" class="mb-card" th:each="m : ${members}">
             <span class="mb-owner" th:if="${m.role.name() == 'OWNER'}">👑 Chủ chuyến</span>
             <form class="mb-remove" th:if="${isOwner and m.role.name() != 'OWNER'}" th:action="@{/trips/{id}/members/{uid}/remove(id=${trip.id},uid=${m.userId})}"
                   method="post" th:attr="onsubmit=|return confirm('Mời ${m.fullName} rời khỏi chuyến đi?');|">
@@ -183,7 +183,7 @@
 
         <section class="it-box" th:unless="${#lists.isEmpty(suggestions)}">
           <h2 th:text="'Thành viên đề xuất (' + ${#lists.size(suggestions)} + ')'">Thành viên đề xuất</h2>
-          <div class="it-row" th:each="s : ${suggestions}">
+          <div data-pg-item="5" class="it-row" th:each="s : ${suggestions}">
             <div class="it-row__main">
               <a th:href="@{/users/{id}(id=${s.userId})}"><b th:text="${s.fullName}">Hoàng Giang</b></a>
               <small th:text="'Đề xuất bởi ' + ${s.suggestedByName} + (${s.message != null} ? ' · ' + ${s.message} : '')">Đề xuất bởi Bình</small>
@@ -200,7 +200,7 @@
         <section class="it-box" th:unless="${#lists.isEmpty(invitations)}">
           <details class="it-fold">
           <summary th:text="'Lời mời đang chờ (' + ${#lists.size(invitations)} + ')'">Lời mời đang chờ</summary>
-          <div class="it-row" th:each="i : ${invitations}">
+          <div data-pg-item="5" class="it-row" th:each="i : ${invitations}">
             <div class="it-row__main">
               <b th:text="${i.invitee}">binh.tran</b>
               <small th:text="'Hết hạn ' + ${#temporals.format(i.expiresAt, 'dd/MM/yyyy HH:mm')}">Hết hạn</small>

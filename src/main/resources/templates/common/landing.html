@@ -54,19 +54,8 @@
   @keyframes ld-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   .ld-hills { position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; line-height: 0; }
   .ld-hills svg { width: 100%; height: 160px; display: block; }
-  .ld-scroll { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 4;
-               background: rgba(255, 255, 255, 0.96); color: #1d4ed8; font-size: 13.5px; font-weight: 700;
-               padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(29, 78, 216, 0.22);
-               box-shadow: 0 10px 26px rgba(15, 23, 42, 0.20); backdrop-filter: blur(8px);
-               text-decoration: none; display: inline-flex; flex-direction: row; align-items: center; gap: 8px;
-               white-space: nowrap; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
-  .ld-scroll:hover { transform: translate(-50%, -2px); background: #ffffff; box-shadow: 0 14px 30px rgba(15, 23, 42, 0.26); color: #1e40af; }
-  .ld-scroll b { width: 22px; height: 22px; border-radius: 999px; background: #dbeafe; color: #1d4ed8;
-                 display: inline-flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
-                 animation: ld-bob 2s ease-in-out infinite; }
-
-  /* 2. Numbers */
-  .ld-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -40px !important; position: relative; z-index: 3; }
+  .ld-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .ld-numbers { padding: 48px 0 !important; }
   .ld-stat { background: #fff; border: 1px solid var(--vm-border); border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 8px 24px rgba(15,23,42,.06); }
   .ld-stat b { display: block; font-size: 30px; color: var(--ld-blue); }
   .ld-stat span { color: var(--vm-text-3); font-size: 14px; }
@@ -99,15 +88,6 @@
   .ld-empty { background: #fff; border: 1px dashed var(--vm-border); border-radius: 18px; padding: 28px; text-align: center; color: var(--vm-text-2); }
 
   /* 5. Destinations */
-  .ld-dests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
-  .ld-dest { position: relative; height: 130px; border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none; padding: 16px; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .2s; }
-  .ld-dest:hover { transform: scale(1.03); }
-  .ld-dest b { font-size: 18px; } .ld-dest span { font-size: 13px; opacity: .9; }
-  .ld-dest::after { content: ''; position: absolute; right: -20px; top: -20px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.15); }
-  .ld-dest-0 { background: linear-gradient(135deg, #0ea5e9, #2563eb); } .ld-dest-1 { background: linear-gradient(135deg, #14b8a6, #059669); }
-  .ld-dest-2 { background: linear-gradient(135deg, #f59e0b, #ef4444); } .ld-dest-3 { background: linear-gradient(135deg, #a855f7, #6366f1); }
-  .ld-dest-4 { background: linear-gradient(135deg, #ec4899, #f97316); } .ld-dest-5 { background: linear-gradient(135deg, #22c55e, #0ea5e9); }
-  .ld-dest-6 { background: linear-gradient(135deg, #64748b, #0f172a); } .ld-dest-7 { background: linear-gradient(135deg, #06b6d4, #8b5cf6); }
 
   /* 6. Group features */
   .ld-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 30px; }
@@ -116,20 +96,22 @@
   .ld-feat h3 { margin: 0 0 4px; font-size: 16px; } .ld-feat p { margin: 0; font-size: 14px; color: var(--vm-text-2); line-height: 21px; }
 
   /* 7. Final call */
-  .ld-final { border-radius: 24px; padding: 44px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
-              background: linear-gradient(120deg, #1d4ed8, #0ea5e9 60%, #14b8a6); }
-  .ld-final h2 { color: #fff; margin: 0 0 8px; } .ld-final p { margin: 0; opacity: .92; }
-
-  /* reveal on scroll */
   .ld-anim .ld-reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
   .ld-anim .ld-reveal.is-in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .ld-anim .ld-reveal { opacity: 1; transform: none; transition: none; } .ld-float, .ld-scroll b { animation: none; } }
+  /* Line icons (static/js/icons.js) take the colour of their tile */
+  .ld-stop i { color: #2563eb; font-size: 17px; }
+  .ld-feat i { color: #2563eb; }
+  .ld-step__icon { font-size: 24px !important; }
+  .ld-step:nth-child(1) .ld-step__icon { color: #2563eb; } .ld-step:nth-child(2) .ld-step__icon { color: #059669; }
+  .ld-step:nth-child(3) .ld-step__icon { color: #ea580c; } .ld-step:nth-child(4) .ld-step__icon { color: #db2777; }
+  .ld-float .vm-ico { color: #2563eb; }
+  @media (prefers-reduced-motion: reduce) { .ld-anim .ld-reveal { opacity: 1; transform: none; transition: none; } .ld-float { animation: none; } }
 
   @media (max-width: 960px) {
     .ld-hero__grid { grid-template-columns: 1fr; }
     .ld-hero h1 { font-size: 38px; line-height: 46px; }
     .ld-demo { max-width: 440px; }
-    .ld-stats, .ld-dests { grid-template-columns: repeat(2, 1fr); }
+    .ld-stats { grid-template-columns: repeat(2, 1fr); }
     .ld-steps { grid-template-columns: repeat(2, 1fr); }
     .ld-trips, .ld-feats { grid-template-columns: 1fr; }
   }
@@ -137,7 +119,6 @@
     .ld section { padding: 52px 0; }
     .ld-steps { grid-template-columns: 1fr; }
     .ld-float--a { right: 4px; } .ld-float--b { left: 4px; }
-    .ld-final { padding: 28px; }
   }
 </style>
 
@@ -183,20 +164,9 @@
         <path d="M0 130 C 240 80, 460 160, 720 110 S 1180 70, 1440 120 L1440 160 L0 160 Z" fill="#f7f9fb"/>
       </svg>
     </div>
-    <a class="ld-scroll" href="#how">Xem VietMate làm được gì<b>↓</b></a>
   </section>
 
-  <!-- 2. Numbers -->
-  <div class="vm-container">
-    <div class="ld-stats ld-reveal">
-      <div class="ld-stat"><b>Gần 4.000</b><span>điểm tham quan và quán ăn</span></div>
-      <div class="ld-stat"><b th:text="${stats.provinces > 0} ? ${stats.provinces} : '–'">36</b><span>tỉnh, thành phố</span></div>
-      <div class="ld-stat"><b th:text="${openTripCount}">3</b><span>chuyến đang tuyển thành viên</span></div>
-      <div class="ld-stat"><b>48h</b><span>để cả nhóm duyệt lịch trình</span></div>
-    </div>
-  </div>
-
-  <!-- 3. How it works -->
+  <!-- 2. How it works -->
   <section id="how">
     <div class="vm-container">
       <div class="ld-center ld-reveal">
@@ -267,25 +237,7 @@
     </div>
   </section>
 
-  <!-- 5. Destinations -->
-  <section th:unless="${#lists.isEmpty(stats.topProvinces)}">
-    <div class="vm-container">
-      <div class="ld-center ld-reveal">
-        <span class="ld-kicker">Điểm đến</span>
-        <h2>Bạn muốn khám phá nơi nào?</h2>
-        <p class="ld-lead">Các tỉnh, thành có nhiều địa điểm nhất trong dữ liệu gợi ý của VietMate.</p>
-      </div>
-      <div class="ld-dests">
-        <a class="ld-dest ld-reveal" th:each="d, st : ${stats.topProvinces}" th:classappend="'ld-dest-' + ${st.index % 8}"
-           th:href="@{/discover(q=${d.province})}">
-          <b th:text="${d.province}">Hà Nội</b>
-          <span th:text="${#numbers.formatInteger(d.places, 1, 'POINT')} + ' địa điểm'">300 địa điểm</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Group features -->
+  <!-- 4. Group features -->
   <section class="ld-soft">
     <div class="vm-container">
       <div class="ld-center ld-reveal">
@@ -303,15 +255,14 @@
     </div>
   </section>
 
-  <!-- 7. Final call -->
-  <section>
+  <!-- 5. Numbers, just above the footer -->
+  <section class="ld-numbers">
     <div class="vm-container">
-      <div class="ld-final ld-reveal">
-        <div>
-          <h2>Sẵn sàng cho chuyến đi tiếp theo?</h2>
-          <p>Tạo lịch trình, mời cả nhóm và để VietMate lo phần còn lại.</p>
-        </div>
-        <a class="ld-btn-main" th:href="@{/itineraries/new}">✈ Tạo chuyến đi riêng của bạn</a>
+      <div class="ld-stats ld-reveal">
+        <div class="ld-stat"><b>Gần 4.000</b><span>điểm tham quan và quán ăn</span></div>
+        <div class="ld-stat"><b th:text="${stats.provinces > 0} ? ${stats.provinces} : '–'">36</b><span>tỉnh, thành phố</span></div>
+        <div class="ld-stat"><b th:text="${openTripCount}">3</b><span>chuyến đang tuyển thành viên</span></div>
+        <div class="ld-stat"><b>48h</b><span>để cả nhóm duyệt lịch trình</span></div>
       </div>
     </div>
   </section>

@@ -42,7 +42,7 @@
           <p class="ad-empty" th:if="${#lists.isEmpty(d.campaigns)}">Chưa có chiến dịch.</p>
           <table class="ad-table" th:unless="${#lists.isEmpty(d.campaigns)}">
             <tr><th>Tên</th><th>Vị trí</th><th>Đã chi</th><th>Trạng thái</th></tr>
-            <tr th:each="r : ${d.campaigns}" th:with="c=${r.campaign}">
+            <tr data-pg-item="10" th:each="r : ${d.campaigns}" th:with="c=${r.campaign}">
               <td th:text="${c.name}">Tên</td>
               <td><span th:text="#{${'advertising.placement.' + c.placement}}">Vị trí</span> · <span th:text="${c.targetProvince != null} ? ${c.targetProvince} : 'Toàn quốc'">Toàn quốc</span></td>
               <td class="ads-money" th:text="${#numbers.formatInteger(c.spentTotal, 1, 'POINT')} + ' đ'">0 đ</td>
@@ -55,12 +55,12 @@
           <p class="ad-empty" th:if="${#lists.isEmpty(d.transactions)}">Chưa có giao dịch.</p>
           <table class="ad-table" th:unless="${#lists.isEmpty(d.transactions)}">
             <tr><th>Thời điểm</th><th>Loại</th><th>Số tiền</th><th>Số dư sau</th><th>Ghi chú</th></tr>
-            <tr th:each="t : ${d.transactions}">
+            <tr data-pg-item="10" th:each="t : ${d.transactions}">
               <td th:text="${#temporals.format(t.createdAt, 'HH:mm dd/MM/yyyy')}">10:00</td>
               <td th:text="#{${'advertising.tx.' + t.type.name()}}">Nạp tiền</td>
               <td class="ads-money" th:classappend="${t.amount.signum() > 0} ? 'ads-plus' : 'ads-minus'" th:text="(${t.amount.signum() > 0} ? '+' : '') + ${#numbers.formatInteger(t.amount, 1, 'POINT')} + ' đ'">+0 đ</td>
               <td class="ads-money" th:text="${#numbers.formatInteger(t.balanceAfter, 1, 'POINT')} + ' đ'">0 đ</td>
-              <td th:text="${t.note}">Ghi chú</td>
+              <td data-ico-keep th:text="${t.note}">Ghi chú</td>
             </tr>
           </table>
         </section>
@@ -103,7 +103,7 @@
           <p class="ad-empty" th:if="${#lists.isEmpty(d.topUps)}">Chưa có lần nạp nào.</p>
           <table class="ad-table" th:unless="${#lists.isEmpty(d.topUps)}">
             <tr><th>Mã</th><th>Số tiền</th><th>Trạng thái</th></tr>
-            <tr th:each="t : ${d.topUps}">
+            <tr data-pg-item="10" th:each="t : ${d.topUps}">
               <td th:text="${t.transferCode}">VM NAP</td>
               <td class="ads-money" th:text="${#numbers.formatInteger(t.receivedAmount != null ? t.receivedAmount : t.amount, 1, 'POINT')} + ' đ'">0 đ</td>
               <td th:text="${t.status.name() == 'PENDING' and t.reported} ? #{advertising.topup.REPORTED} : #{${'advertising.topup.' + t.status.name()}}">Chờ</td>
