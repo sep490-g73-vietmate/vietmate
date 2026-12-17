@@ -31,7 +31,7 @@
           <p class="ads-note">Giá cũ được giữ lại. Mỗi lượt nhấp tính theo giá đang áp dụng vào ngày nhấp; đổi giá không tính lại các lượt nhấp cũ.</p>
           <table class="ad-table">
             <tr><th>Từ ngày</th><th>Vị trí</th><th>Giá mỗi lượt nhấp</th></tr>
-            <tr th:each="p : ${history}">
+            <tr data-pg-item="10" th:each="p : ${history}">
               <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/10/2026</td>
               <td th:text="#{${'advertising.placement.' + p.placement}}">Cột trang chủ</td>
               <td class="ads-money" th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>

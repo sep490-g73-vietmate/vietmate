@@ -124,7 +124,7 @@
       </div>
       <p th:if="${privacy.pastTrips != null and #lists.isEmpty(privacy.pastTrips)}" style="color: var(--vm-text-3);">Chưa có chuyến đi nào hoàn thành.</p>
       <div class="pp-grid" th:if="${privacy.pastTrips != null and !#lists.isEmpty(privacy.pastTrips)}">
-        <div class="pp-trip" th:each="t : ${privacy.pastTrips}">
+        <div data-pg-item="6" class="pp-trip" th:each="t : ${privacy.pastTrips}">
           <div class="pp-trip__img" th:text="'📍 ' + ${t.destination}">📍 Hội An</div>
           <div class="pp-trip__body">
             <h3 th:text="${t.title}">Hội An &amp; Cù Lao Chàm</h3>

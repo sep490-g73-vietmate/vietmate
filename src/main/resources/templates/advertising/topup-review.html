@@ -19,7 +19,7 @@
       <p class="ad-empty" th:if="${#lists.isEmpty(topUps)}">Không có lần nạp nào đang chờ duyệt.</p>
       <table class="ad-table" th:unless="${#lists.isEmpty(topUps)}">
         <tr><th>Đối tác</th><th>Mã nạp</th><th>Số tiền khai</th><th>Chuyển khoản</th><th>Xử lý</th></tr>
-        <tr th:each="r : ${topUps}" th:with="t=${r.topUp}">
+        <tr data-pg-item="10" th:each="r : ${topUps}" th:with="t=${r.topUp}">
           <td><a th:href="@{/admin/advertising/partners/{id}(id=${t.partnerId})}" th:text="${r.partner != null} ? ${r.partner.businessName} : ''">Đối tác</a></td>
           <td><b th:text="${t.transferCode}">VM NAP 000001</b></td>
           <td class="ads-money" th:text="${#numbers.formatInteger(t.amount, 1, 'POINT')} + ' đ'">500.000 đ</td>

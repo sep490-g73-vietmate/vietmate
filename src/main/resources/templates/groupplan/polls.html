@@ -107,7 +107,7 @@
     <!-- UC071 View polls -->
     <p class="pl-empty pl-box" th:if="${#lists.isEmpty(polls.polls)}"><span class="pl-empty-ic">🗳️</span>Chưa có bình chọn nào. Hãy tạo bình chọn đầu tiên cho nhóm.</p>
 
-    <div class="pl-box" th:each="p : ${polls.polls}" th:id="|poll-${p.id}|" th:classappend="${p.open()} ? 'is-open'">
+    <div data-pg-item="5" class="pl-box" th:each="p : ${polls.polls}" th:id="|poll-${p.id}|" th:classappend="${p.open()} ? 'is-open'">
       <h2>
         <span th:text="${p.question}">Câu hỏi</span>
         <span class="pl-tag pl-tag--open" th:if="${p.open()}">Đang mở</span>
@@ -120,7 +120,7 @@
       </div>
 
       <div class="pl-win" th:if="${!p.open() and p.totalVotes > 0}">🏆 <span>Nhóm đã chọn:
-        <th:block th:each="c : ${p.options}"><b th:if="${c.leading}" th:text="${c.text}">Lựa chọn</b> </th:block></span></div>
+        <th:block th:each="c : ${p.options}"><b th:if="${c.leading}" data-ico-keep th:text="${c.text}">Lựa chọn</b> </th:block></span></div>
 
       <!-- UC076 Vote: radio per choice while OPEN; results only when CLOSED -->
       <form th:action="@{/trips/{t}/group/polls/{id}/vote(t=${tripId},id=${p.id})}" method="post">
@@ -128,7 +128,7 @@
           <div class="pl-bar" th:style="|width: ${c.percent}%|"></div>
           <input type="radio" name="optionId" th:id="|opt-${c.id}|" th:value="${c.id}" th:checked="${c.mine}"
                  th:if="${p.open()}" required>
-          <label th:for="|opt-${c.id}|" th:text="${c.text}">Lựa chọn</label>
+          <label th:for="|opt-${c.id}|" data-ico-keep th:text="${c.text}">Lựa chọn</label>
           <span class="pl-count" th:text="|${c.votes} phiếu · ${c.percent}%|">0 phiếu · 0%</span>
         </div>
         <div class="pl-tools">

@@ -17,7 +17,7 @@
       <h2>Khiếu nại phí click</h2>
       <p class="ads-note">Xem nhật ký click của những ngày bị khiếu nại. Số tiền hoàn không vượt số đã trừ trong những ngày đó và được cộng vào ví dưới dạng điều chỉnh.</p>
       <p class="ad-empty" th:if="${#lists.isEmpty(disputes)}">Chưa có khiếu nại nào.</p>
-      <div th:each="r : ${disputes}" th:with="d=${r.dispute}" style="border-top: 1px solid var(--vm-border); padding: 14px 0;">
+      <div data-pg-item="5" th:each="r : ${disputes}" th:with="d=${r.dispute}" style="border-top: 1px solid var(--vm-border); padding: 14px 0;">
         <div class="ad-tools" style="justify-content: space-between;">
           <div>
             <b th:text="'#' + ${d.id} + ' · ' + (${r.campaign != null} ? ${r.campaign.name} : '')">#1 Chiến dịch</b>
@@ -28,7 +28,7 @@
           <span class="ad-tag" th:classappend="${d.status.name() == 'PENDING'} ? 'ad-tag--warn' : (${d.status.name() == 'ACCEPTED'} ? 'ad-tag--ok' : 'ad-tag--muted')"
                 th:text="#{${'advertising.dispute.' + d.status.name()}}">Chờ xử lý</span>
         </div>
-        <p th:text="${d.content}" style="margin: 8px 0;">Nội dung</p>
+        <p data-ico-keep th:text="${d.content}" style="margin: 8px 0;">Nội dung</p>
         <p class="ads-note" th:if="${d.adminNote != null}" th:text="'Admin: ' + ${d.adminNote} + (${d.refundAmount != null} ? ' (hoàn ' + ${#numbers.formatInteger(d.refundAmount, 1, 'POINT')} + ' đ)' : '')">Ghi chú</p>
         <th:block th:if="${d.status.name() == 'PENDING'}">
           <table class="ad-table" th:unless="${#lists.isEmpty(r.clicks)}">

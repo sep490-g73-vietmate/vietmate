@@ -31,7 +31,7 @@
         </tr>
         </thead>
         <tbody>
-        <tr th:each="r : ${requests}" style="border-bottom: 1px solid #f0f0f0;">
+        <tr data-pg-item="10" th:each="r : ${requests}" style="border-bottom: 1px solid #f0f0f0;">
           <td style="padding: 8px;"><strong th:text="${r.fullName}">Nguyễn An</strong><br><span style="color: #5f6368;" th:text="'@' + ${r.username}">@an</span></td>
           <td style="padding: 8px;" th:text="${r.email}">an@gmail.com</td>
           <td style="padding: 8px;" th:text="${#temporals.format(r.submittedAt, 'HH:mm dd/MM/yyyy')}">10:00 28/10/2026</td>

@@ -2605,3 +2605,19 @@ button.pg-stat.on { border-color: #1d4ed8; box-shadow: 0 16px 32px -18px rgba(29
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* List rows (Bắc 17/12): the text block shrinks and ends with "…" so the buttons stay on the same line.
+   The full text is shown as a tooltip (static/js/paginate.js). Very narrow phones may still wrap. */
+body .ac-task__row, body .ex-todo__row, body .it-row { flex-wrap: nowrap; }
+.ac-task__row > :first-child, .it-row__main, .ex-todo__text { flex: 1 1 auto; min-width: 0; }
+.ac-task__row > :first-child > strong, .ac-task__row > :first-child > div,
+.it-row__main > b, .it-row__main > small, .it-row__main > a, .ex-todo__text,
+.db2-draft__t, .db2-draft b, .db2-draft small {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body .ac-task__row > :last-child, body .it-row > form, .it-row > .it-tools, .it-row > .it-link,
+.ex-todo__row > .ex-tools, .ex-todo__row > form { flex-shrink: 0; }
+@media (max-width: 480px) {
+  body .ac-task__row, body .ex-todo__row { flex-wrap: wrap; }
+}
+.db2-draft > span:not(.db2-draft__ico) { flex: 1 1 auto; min-width: 0; }

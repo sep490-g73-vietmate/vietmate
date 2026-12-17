@@ -19,7 +19,7 @@
       <p class="ad-empty" th:if="${#lists.isEmpty(banners)}">Không có banner nào đang chờ duyệt.</p>
       <table class="ad-table" th:unless="${#lists.isEmpty(banners)}">
         <tr><th>Banner</th><th>Chiến dịch · đối tác</th><th>Vị trí</th><th>Xử lý</th></tr>
-        <tr th:each="r : ${banners}" th:with="b=${r.banner}, edit=${r.edit}">
+        <tr data-pg-item="10" th:each="r : ${banners}" th:with="b=${r.banner}, edit=${r.edit}">
           <td>
             <span class="ad-tag" th:classappend="${edit} ? 'ad-tag--warn'" th:text="${edit} ? 'Bản sửa của banner đang chạy' : 'Banner mới'">Banner mới</span><br>
             <b th:text="${edit and b.pendingTitle != null} ? ${b.pendingTitle} : ${b.title}">Tiêu đề</b>

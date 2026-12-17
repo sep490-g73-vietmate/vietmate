@@ -18,7 +18,7 @@
       <p class="ad-empty" th:if="${#lists.isEmpty(toReview)}">Không có hồ sơ nào chờ duyệt.</p>
       <table class="ad-table" th:unless="${#lists.isEmpty(toReview)}">
         <tr><th>Đối tác</th><th>Mã số thuế</th><th>Gửi lúc</th><th></th></tr>
-        <tr th:each="p : ${toReview}">
+        <tr data-pg-item="10" th:each="p : ${toReview}">
           <td><b th:text="${p.businessName}">Đối tác</b><br><small th:text="#{${'advertising.type.' + p.businessType.name()}}">Lưu trú</small></td>
           <td th:text="${p.taxCode}">0123456789</td>
           <td th:text="${p.createdAt != null} ? ${#temporals.format(p.createdAt, 'HH:mm dd/MM/yyyy')} : ''">10:00</td>
@@ -32,7 +32,7 @@
       <p class="ad-empty" th:if="${#lists.isEmpty(partners)}">Chưa có đối tác nào.</p>
       <table class="ad-table" th:unless="${#lists.isEmpty(partners)}">
         <tr><th>Đối tác</th><th>Loại hình</th><th>Số dư ví</th><th>Đã chi</th><th>Chiến dịch</th><th>Giấy tờ</th><th>Trạng thái</th></tr>
-        <tr th:each="r : ${partners}" th:with="p=${r.partner}">
+        <tr data-pg-item="10" th:each="r : ${partners}" th:with="p=${r.partner}">
           <td><a th:href="@{/admin/advertising/partners/{id}(id=${p.id})}"><b th:text="${p.businessName}">Đối tác</b></a><br>
               <small th:text="${p.contactEmail} + ' · ' + ${p.phoneNumber}">email</small></td>
           <td th:text="#{${'advertising.type.' + p.businessType.name()}}">Lưu trú</td>

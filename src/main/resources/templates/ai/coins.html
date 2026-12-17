@@ -166,7 +166,7 @@
           <p th:if="${#lists.isEmpty(wallet.unratedAiTrips)}" style="font-size: 13px; color: #64748b; margin: 0;">
             Hiện bạn đã đánh giá hết các lịch trình AI (hoặc chưa có lịch trình AI mới).
           </p>
-          <div class="ac-task" th:each="ut : ${wallet.unratedAiTrips}">
+          <div data-pg-item="5" class="ac-task" th:each="ut : ${wallet.unratedAiTrips}">
             <div class="ac-task__row">
               <div>
                 <strong style="font-size: 14px; color: #0f172a;" th:text="${ut.title}">Khám phá Hà Giang</strong>
@@ -190,7 +190,7 @@
             Khi chuyến đi của bạn chuyển sang trạng thái <b>Đã hoàn thành (COMPLETED)</b>, các điểm dừng trong chuyến sẽ xuất hiện tại đây để bạn review nhận thưởng.
           </p>
 
-          <div class="ac-task" th:each="rp, rpStat : ${wallet.reviewablePlaces}">
+          <div data-pg-item="5" class="ac-task" th:each="rp, rpStat : ${wallet.reviewablePlaces}">
             <div class="ac-task__row">
               <div>
                 <strong style="font-size: 14px; color: #0f172a;" th:text="${rp.placeName}">Cầu Rồng</strong>
@@ -307,7 +307,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr th:each="tx : ${wallet.transactions}">
+                <tr data-pg-item="10" th:each="tx : ${wallet.transactions}">
                   <td style="white-space: nowrap; color: #64748b;"
                       th:text="${tx.createdAt != null ? #temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm') : ''}">25/11/2026 09:00</td>
                   <td><strong th:text="${tx.type.label()}">Quà tặng mở ví</strong></td>

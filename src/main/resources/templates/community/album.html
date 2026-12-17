@@ -337,7 +337,7 @@
           <!-- ALBUM PHOTOS GRID (UC088, newest first) -->
           <div th:if="${album != null and !#lists.isEmpty(album.photos)}"
                class="grid grid-cols-2 lg:grid-cols-3 gap-space-md">
-            <article th:each="photo : ${album.photos}"
+            <article data-pg-item="12" th:each="photo : ${album.photos}"
                      th:id="${'album-photo-' + photo.id}"
                      class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-xs flex flex-col justify-between">
               <div class="relative bg-surface-container-low">
@@ -348,7 +348,7 @@
                      class="w-full aspect-[4/3] object-cover cursor-zoom-in transition-transform duration-300 hover:scale-[1.03]"/>
                 <p th:if="${photo.caption != null and !#strings.isEmpty(photo.caption)}"
                    class="px-3.5 py-2 text-body-sm font-body-sm text-on-surface bg-surface-container-low border-t border-surface-container"
-                   th:text="${photo.caption}">Hoàng hôn Mỹ Khê</p>
+                   data-ico-keep th:text="${photo.caption}">Hoàng hôn Mỹ Khê</p>
               </div>
 
               <!-- Photo Uploader, Timestamp & Delete Action (UC088, UC090) -->

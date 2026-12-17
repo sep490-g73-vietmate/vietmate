@@ -27,7 +27,7 @@
       <p class="it-sub" th:if="${#lists.isEmpty(rows)}">Bạn chưa có chiến dịch nào. Nạp tiền vào ví rồi tạo chiến dịch đầu tiên.</p>
       <table class="pa-table" th:unless="${#lists.isEmpty(rows)}">
         <tr><th>Chiến dịch</th><th>Vị trí</th><th class="num">Ngân sách ngày</th><th class="num">Đã chi</th><th>Trạng thái</th><th></th></tr>
-        <tr th:each="r : ${rows}" th:with="c=${r.campaign}">
+        <tr data-pg-item="10" th:each="r : ${rows}" th:with="c=${r.campaign}">
           <td><a th:href="@{/campaigns/{id}(id=${c.id})}"><b th:text="${c.name}">Tên</b></a>
               <span class="pa-reason" th:text="${#temporals.format(c.startDate, 'dd/MM/yyyy')} + ' – ' + (${c.endDate != null} ? ${#temporals.format(c.endDate, 'dd/MM/yyyy')} : 'không giới hạn')
                        + ' · ' + ${r.approvedBanners} + '/' + ${r.banners} + ' banner đã duyệt'">ngày</span></td>

@@ -39,7 +39,7 @@
       <p class="ads-note">Doanh thu ghi nhận = tiền trừ theo click hợp lệ − tiền hoàn trong tháng. Tiền nạp là tiền đối tác trả trước, chưa phải doanh thu; số dư đang giữ là phần quảng cáo VietMate còn phải cung cấp.</p>
       <table class="ad-table rv-table">
         <tr><th>Tháng</th><th class="r">Tiền trừ theo click</th><th class="r">Tiền hoàn</th><th class="r">Doanh thu ghi nhận</th><th class="r">Tiền nạp đã nhận</th></tr>
-        <tr th:each="r : ${report.rows}">
+        <tr data-pg-item="12" th:each="r : ${report.rows}">
           <td th:text="${r.month}">2026-11</td>
           <td th:text="${#numbers.formatInteger(r.charges, 1, 'POINT')}">0</td>
           <td th:text="${#numbers.formatInteger(r.refunds, 1, 'POINT')}">0</td>
@@ -55,7 +55,7 @@
         <p class="ad-empty" th:if="${#lists.isEmpty(report.groups)}">Chưa có lượt nhấp hợp lệ trong khoảng thời gian này.</p>
         <table class="ad-table" th:unless="${#lists.isEmpty(report.groups)}">
           <tr><th>Vị trí</th><th>Tỉnh / thành</th><th>Nhấp hợp lệ</th><th>Doanh thu</th></tr>
-          <tr th:each="g : ${report.groups}">
+          <tr data-pg-item="10" th:each="g : ${report.groups}">
             <td th:text="#{${'advertising.placement.' + g.placement}}">Vị trí</td>
             <td th:text="${g.province != null} ? ${g.province} : 'Toàn quốc'">Toàn quốc</td>
             <td th:text="${g.validClicks}">0</td>

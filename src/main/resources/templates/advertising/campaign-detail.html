@@ -54,7 +54,7 @@
         </div>
         <table class="pa-table">
           <tr><th>Ngày</th><th class="num">Hiển thị</th><th class="num">Nhấp</th><th class="num">Hợp lệ</th><th class="num">CTR</th><th class="num">Chi phí</th></tr>
-          <tr th:each="r : ${d.perDay}">
+          <tr data-pg-item="10" th:each="r : ${d.perDay}">
             <td th:text="${#temporals.format(r.day, 'dd/MM/yyyy')}">01/11/2026</td>
             <td class="num" th:text="${r.figures.impressions}">0</td>
             <td class="num" th:text="${r.figures.clicks}">0</td>
@@ -96,7 +96,7 @@
         </details>
         <table class="pa-table" th:unless="${#lists.isEmpty(d.disputes)}" style="margin-top: 12px;">
           <tr><th>Ngày</th><th>Trạng thái</th><th>Kết quả</th></tr>
-          <tr th:each="x : ${d.disputes}">
+          <tr data-pg-item="10" th:each="x : ${d.disputes}">
             <td th:text="${#temporals.format(x.fromDate, 'dd/MM')} + ' – ' + ${#temporals.format(x.toDate, 'dd/MM')}">01/11</td>
             <td th:text="#{${'advertising.dispute.' + x.status.name()}}">Chờ</td>
             <td th:text="${x.adminNote != null} ? ${x.adminNote} + (${x.refundAmount != null} ? ' (+' + ${#numbers.formatInteger(x.refundAmount, 1, 'POINT')} + ' đ)' : '') : '—'">—</td>

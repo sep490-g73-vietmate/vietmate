@@ -45,7 +45,7 @@
       <section class="it-box">
         <h2>Các lần nạp</h2>
         <p class="it-sub" th:if="${#lists.isEmpty(w.topUps)}">Chưa có lần nạp nào.</p>
-        <div th:each="t : ${w.topUps}" style="border-top: 1px solid var(--vm-border); padding: 10px 0;">
+        <div data-pg-item="5" th:each="t : ${w.topUps}" style="border-top: 1px solid var(--vm-border); padding: 10px 0;">
           <div class="pa-actions" style="justify-content: space-between;">
             <div><b class="code" th:text="${t.transferCode}">VM NAP 000001</b> ·
               <span th:text="${#numbers.formatInteger(t.receivedAmount != null ? t.receivedAmount : t.amount, 1, 'POINT')} + ' đ'">500.000 đ</span></div>
@@ -73,12 +73,12 @@
       <p class="it-sub" th:if="${#lists.isEmpty(w.transactions)}">Chưa có giao dịch.</p>
       <table class="pa-table" th:unless="${#lists.isEmpty(w.transactions)}">
         <tr><th>Thời điểm</th><th>Loại</th><th class="num">Số tiền</th><th class="num">Số dư sau</th><th>Ghi chú</th></tr>
-        <tr th:each="t : ${w.transactions}">
+        <tr data-pg-item="10" th:each="t : ${w.transactions}">
           <td th:text="${#temporals.format(t.createdAt, 'HH:mm dd/MM/yyyy')}">10:00</td>
           <td th:text="#{${'advertising.tx.' + t.type.name()}}">Nạp tiền</td>
           <td class="num" th:style="${t.amount.signum() > 0} ? 'color:#166534' : 'color:#991b1b'" th:text="(${t.amount.signum() > 0} ? '+' : '') + ${#numbers.formatInteger(t.amount, 1, 'POINT')} + ' đ'">+0 đ</td>
           <td class="num" th:text="${#numbers.formatInteger(t.balanceAfter, 1, 'POINT')} + ' đ'">0 đ</td>
-          <td th:text="${t.note}">—</td>
+          <td data-ico-keep th:text="${t.note}">—</td>
         </tr>
       </table>
     </section>

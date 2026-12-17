@@ -39,7 +39,7 @@
         <h2 id="dbListTitle">Tất cả lịch trình</h2>
         <button type="button" class="vm-btn vm-btn--ghost" id="dbBack">← Tổng quan</button>
       </div>
-      <div class="pg-grid" id="itGrid">
+      <div class="pg-grid" id="itGrid" data-paginate="9">
         <th:block th:each="i : ${itineraries}"><a th:replace="~{itinerary/fragments/cards :: trip(${i}, ${today})}"></a></th:block>
       </div>
       <p class="pg-empty" id="itNone" style="padding: 20px;" hidden>Không có lịch trình nào trong mục này.</p>
@@ -117,11 +117,10 @@
 
           <div class="pg-sec" id="ban-nhap">
             <h2>Lịch trình nháp <span class="pg-count" th:text="${draftCount}">3</span></h2>
-            <a th:href="@{/itineraries/new}">+ Tạo lịch trình</a>
           </div>
           <p class="pg-empty" style="padding: 20px;" th:if="${#lists.isEmpty(drafts)}">Chưa có bản nháp nào.</p>
           <div class="db2-drafts" th:unless="${#lists.isEmpty(drafts)}">
-            <a class="db2-draft" th:each="d : ${drafts}" th:href="@{/itineraries/{id}(id=${d.id})}">
+            <a data-pg-item="8" class="db2-draft" th:each="d : ${drafts}" th:href="@{/itineraries/{id}(id=${d.id})}">
               <span class="db2-draft__ico vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(d.destination.hashCode(), 6)}"
                     th:text="${#strings.toUpperCase(#strings.substring(d.destination, 0, 1))}">Đ</span>
               <span><b th:text="${d.title}">Đà Lạt</b>
@@ -161,6 +160,7 @@
         if (ok) shown++;
       });
       document.getElementById('itNone').hidden = shown > 0;
+      if (window.VmPager) window.VmPager.refresh(document.getElementById('itGrid'), true);
       list.hidden = false; over.hidden = true;
     }
     bar.addEventListener('click', function (e) {

@@ -316,3 +316,7 @@
 @media (max-width: 580px) {
   .vm-reg-grid-2, .vm-reg-style-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* One way to switch between sign-in and register: the sliding panel (desktop) or the tabs (phone).
+   The "Đã có tài khoản? / Chưa có tài khoản?" line would be a second link to the same place. */
+.vm-auth-stage .vm-switch { display: none; }

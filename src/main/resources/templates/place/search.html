@@ -84,7 +84,7 @@
 
         <p class="pl-empty" th:if="${#lists.isEmpty(results)}">Không tìm thấy địa điểm phù hợp. Hãy thử từ khóa khác hoặc bỏ bớt bộ lọc.</p>
         <div class="pl-list">
-          <div class="pl-item" th:each="p, st : ${results}" th:id="'place-' + ${st.index}"
+          <div data-pg-item="10" class="pl-item" th:each="p, st : ${results}" th:id="'place-' + ${st.index}"
                th:classappend="${p.location != null} ? ' pl-item--interactive'"
                th:tabindex="${p.location != null} ? 0 : null">
             <div class="pl-stop-row">

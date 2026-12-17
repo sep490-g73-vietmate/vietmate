@@ -289,7 +289,7 @@
            id="suggestionsList"
            class="flex flex-col gap-space-md mb-space-xl">
 
-        <article th:each="item : ${page.suggestions}"
+        <article data-pg-item="5" th:each="item : ${page.suggestions}"
                  th:attr="data-status=${item.statusCode},data-search=${(item.activityName ?: '') + ' ' + (item.description ?: '') + ' ' + (item.suggesterName ?: '')}"
                  class="suggestion-card bg-surface-container-lowest rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all border border-outline-variant/30 flex flex-col gap-4">
 
@@ -352,7 +352,7 @@
 
             <div th:if="${item.description != null and !#strings.isEmpty(item.description)}"
                  class="bg-surface-container-low rounded-xl p-3.5 text-body-md text-on-surface-variant border-l-4 border-primary/50 break-words"
-                 th:text="${item.description}">
+                 data-ico-keep th:text="${item.description}">
               Thuê xe đạp đôi, khoảng 2 tiếng
             </div>
           </div>

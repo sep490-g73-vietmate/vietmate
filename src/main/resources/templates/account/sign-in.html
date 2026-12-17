@@ -3,7 +3,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{layout/main :: head('Đăng nhập')}"></head>
 <body>
-<div th:replace="~{layout/main :: header('')}"></div>
+<div th:replace="~{layout/main :: header('signin')}"></div>
 
 <th:block th:replace="~{account/fragments/auth-portal :: portal('signin')}"></th:block>
 
