@@ -189,6 +189,8 @@ public final class FixedSlotScheduleHelper {
         List<CandidatePlace> candidates = allCandidates == null ? List.of() : allCandidates;
         List<CandidatePlace> fillPool = specialCodes == null || specialCodes.isEmpty() ? candidates
                 : candidates.stream().filter(c -> SpecialRequestCatalog.allowsFill(c, specialCodes)).toList();
+        // DEF-91: filling idle sessions must not go beyond the daily limit of the special requests
+        int dayCap = SpecialRequestCatalog.maxSightsPerDay(specialCodes == null ? List.of() : specialCodes);
         UserPromptConstraints eff = constraints == null ? UserPromptConstraints.NONE : constraints;
         LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
 
@@ -390,7 +392,8 @@ public final class FixedSlotScheduleHelper {
                 }
             } else {
                 int mEnd = includeLunch ? 11 * 60 + 45 : Math.min(12 * 60 + 30, dayCeilMin);
-                fillIdleWindow(morningSights, mEnd - mStart, fillPool, usedKeys, destination);
+                fillIdleWindow(morningSights, mEnd - mStart, fillPool, usedKeys, destination,
+                        roomLeft(morningSights, dayCap, morningSights, afternoonSights, eveningSights));
                 placeSightsInWindow(dayActs, morningSights, mStart, mEnd, "MORNING", candidates);
             }
 
@@ -423,7 +426,8 @@ public final class FixedSlotScheduleHelper {
             int aStart = includeLunch ? afterLunchMin : Math.max(dayFloorMin, 13 * 60);
             int aEnd = includeDinner ? 18 * 60 + 15 : dayCeilMin;
             if (fullDaySight == null && !onlyMorning && !onlyEvening) {
-                fillIdleWindow(afternoonSights, aEnd - aStart, fillPool, usedKeys, destination);
+                fillIdleWindow(afternoonSights, aEnd - aStart, fillPool, usedKeys, destination,
+                        roomLeft(afternoonSights, dayCap, morningSights, afternoonSights, eveningSights));
             }
             placeSightsInWindow(dayActs, afternoonSights, aStart, aEnd, "AFTERNOON", candidates);
 
@@ -574,10 +578,34 @@ public final class FixedSlotScheduleHelper {
             List<CandidatePlace> candidates,
             java.util.Set<String> usedKeys,
             String destination) {
+        fillIdleWindow(session, windowMinutes, candidates, usedKeys, destination, 3);
+    }
+
+    /**
+     * Most sights this session may hold: 3, and never more than what the daily limit leaves once every sight of
+     * the day (morning, afternoon and the evening one) is counted (DEF-91).
+     */
+    @SafeVarargs
+    static int roomLeft(List<AiItineraryPlan.PlanActivity> session, int dayCap,
+            List<AiItineraryPlan.PlanActivity>... daySessions) {
+        int used = 0;
+        for (List<AiItineraryPlan.PlanActivity> s : daySessions) {
+            used += s.size();
+        }
+        return Math.min(3, session.size() + Math.max(0, dayCap - used));
+    }
+
+    static void fillIdleWindow(
+            List<AiItineraryPlan.PlanActivity> session,
+            int windowMinutes,
+            List<CandidatePlace> candidates,
+            java.util.Set<String> usedKeys,
+            String destination,
+            int maxSession) {
         if (candidates == null || candidates.isEmpty() || windowMinutes < 60) {
             return;
         }
-        while (session.size() < 3) {
+        while (session.size() < maxSession) {
             int planned = 0;
             for (AiItineraryPlan.PlanActivity s : session) {
                 planned += SightTiming.typicalMinutes(typeOf(s, candidates), s.placeName()) + 20;

@@ -204,7 +204,13 @@
     if (!RE.test(text)) return;
     var parent = node.parentNode;
     if (!parent || SKIP_TAGS[parent.nodeName] || (parent.closest && parent.closest('[data-ico-keep]'))) return;
-    if (STRIP_TAGS[parent.nodeName]) { node.nodeValue = stripText(text).trim(); return; }
+    if (STRIP_TAGS[parent.nodeName]) {
+      // write only when the text really changes: every write is a new mutation record, and writing the same
+      // text again ("3.0 ★" keeps its star) made the observer loop for ever (DEF-90)
+      var stripped = stripText(text).trim();
+      if (stripped !== text) node.nodeValue = stripped;
+      return;
+    }
     var doc = node.ownerDocument, frag = doc.createDocumentFragment(), last = 0, m, changed = false;
     RE.lastIndex = 0;
     while ((m = RE.exec(text)) !== null) {
