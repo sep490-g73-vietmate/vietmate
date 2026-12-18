@@ -167,7 +167,7 @@
           <p class="it-sub" style="margin: 2px 0 0; font-size: 13px;" th:if="${preview.theme != null}"
              th:text="'Phạm vi tối ưu: ' + ${preview.theme}">Chủ đề</p>
         </div>
-        <span class="rg-badge rg-badge--new">✨ Đã kiểm tra khoảng cách &amp; giờ · Áp dụng miễn phí</span>
+        <span class="rg-badge rg-badge--new">✨ Đã kiểm tra khoảng cách &amp; giờ</span>
       </div>
       <p th:replace="~{itinerary/fragments/price :: note}"></p>
 
@@ -247,6 +247,10 @@
         </div>
       </div>
 
+      <p class="rg-coin-note" th:if="${it != null}"
+         style="margin: 12px 0 0; font-size: 13px; color: #475569; text-align: right;">
+        Xu chỉ bị trừ khi AI tạo phương án. Áp dụng phương án này hay giữ lịch cũ đều không trừ thêm Xu.
+      </p>
       <div class="rg-foot">
         <a class="vm-btn vm-btn--ghost" th:if="${it != null}" th:href="@{/itineraries/{id}(id=${it.id})}">Giữ lịch cũ</a>
         <form th:if="${it != null}" th:action="@{/trips/{id}/regenerate(id=${it.id})}" method="post" class="rg-trigger-loading" style="margin:0;">
@@ -260,7 +264,7 @@
           <input type="hidden" name="dayNumber" th:value="${preview.dayNumber}">
           <input type="hidden" name="scope" th:value="${preview.scope}">
           <input type="hidden" name="planJson" th:value="${preview.planJson}">
-          <button class="vm-btn vm-btn--primary" type="submit">✓ Áp dụng phương án này (Miễn phí)</button>
+          <button class="vm-btn vm-btn--primary" type="submit">✓ Áp dụng phương án này</button>
         </form>
       </div>
     </section>
