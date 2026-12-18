@@ -386,8 +386,10 @@ public class AiItineraryController {
                     null, null, estimatedGroupCost, null, null, null,
                     highlights, recommendationReason, null);
             aiItineraryService.choosePlaceForActivity(tripId, activityId, userId, option);
-            ra.addFlashAttribute("successMessage",
-                    "✓ Đã chốt \"" + placeName + "\", tính toán lại khoảng cách di chuyển thực tế và cập nhật khung giờ lịch trình.");
+            ra.addFlashAttribute("successMessage", "LODGING".equalsIgnoreCase(category)
+                    ? "✓ Đã chốt chỗ nghỉ \"" + placeName + "\" cho các đêm của chuyến (trừ thẻ chỗ nghỉ đã khóa)"
+                            + " và cập nhật lại khung giờ lịch trình."
+                    : "✓ Đã chốt \"" + placeName + "\", tính toán lại khoảng cách di chuyển thực tế và cập nhật khung giờ lịch trình.");
         } catch (AiRuleException | ItineraryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }

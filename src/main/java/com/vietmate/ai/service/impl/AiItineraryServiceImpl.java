@@ -4263,6 +4263,15 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         String dest = destOf(trip, targetDay) == null ? "" : destOf(trip, targetDay).trim();
         alignDayActivitiesForTravelTime(targetDay, dest, List.of(), Map.of(), null);
         if (isLodging) {
+            // A group books one hotel for the whole stay and comes back to it every night,
+            // even after a far day trip: the other nights in the same area get it too
+            for (ItineraryDay other : otherLodgingDays(trip, targetDay)) {
+                for (Activity card : unlockedLodgingCards(other)) {
+                    copyLodging(targetAct, card);
+                }
+                String otherDest = destOf(trip, other) == null ? "" : destOf(trip, other).trim();
+                alignDayActivitiesForTravelTime(other, otherDest, List.of(), Map.of(), null);
+            }
             applyOvernightLodgingContinuity(trip, UserPromptConstraints.NONE);
         }
         tripRepository.save(trip);
@@ -4283,14 +4292,19 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             throw new AiRuleException("Chỉ thẻ bữa ăn hoặc chỗ nghỉ mới bỏ chọn được.");
         }
         boolean isLodging = "LODGING".equals(slotKind);
-        targetAct.setPlaceId(pendingIdOf(slotKind));
-        targetAct.setActivityType(isLodging ? ActivityType.STAY : ActivityType.MEAL);
-        targetAct.setPlaceName(isLodging ? "Nghỉ ngơi tại Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)"
-                : cardPrefix(slotKind) + " (Chưa chọn quán)");
-        targetAct.setAddress("Khu vực " + (destOf(trip, targetDay) == null ? "" : destOf(trip, targetDay).trim())
-                + " (vị trí ước tính trước khi chọn)");
-        targetAct.setLatitude(null);
-        targetAct.setLongitude(null);
+        String clearedId = targetAct.getPlaceId();
+        String clearedName = targetAct.getPlaceName();
+        resetCard(trip, targetDay, targetAct, slotKind);
+        if (isLodging && !FixedSlotScheduleHelper.isPendingChoice(clearedId, clearedName)) {
+            // the hotel was set for the whole stay, so it is cleared on every night that has it
+            for (ItineraryDay other : otherLodgingDays(trip, targetDay)) {
+                for (Activity card : unlockedLodgingCards(other)) {
+                    if (sameLodging(card, clearedId, clearedName)) {
+                        resetCard(trip, other, card, slotKind);
+                    }
+                }
+            }
+        }
         if (isLodging) {
             applyOvernightLodgingContinuity(trip, UserPromptConstraints.NONE);
         }
@@ -4298,6 +4312,61 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         if (feasibilityService != null) {
             feasibilityService.check(tripId, userId, FeasibilityTriggerType.MANUAL_EDIT);
         }
+    }
+
+    /** The card back to its generic "not chosen yet" form with its estimated price range. */
+    private static void resetCard(Trip trip, ItineraryDay day, Activity card, String slotKind) {
+        boolean isLodging = "LODGING".equals(slotKind);
+        card.setPlaceId(pendingIdOf(slotKind));
+        card.setActivityType(isLodging ? ActivityType.STAY : ActivityType.MEAL);
+        card.setPlaceName(isLodging ? "Nghỉ ngơi tại Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)"
+                : cardPrefix(slotKind) + " (Chưa chọn quán)");
+        card.setAddress("Khu vực " + (destOf(trip, day) == null ? "" : destOf(trip, day).trim())
+                + " (vị trí ước tính trước khi chọn)");
+        card.setLatitude(null);
+        card.setLongitude(null);
+    }
+
+    /**
+     * The other days of the trip that are spent in the same area as {@code day}. A
+     * trip with two destinations (UC041) sleeps in the area of each day, so a hotel
+     * chosen in one area is not copied to the nights of the other one.
+     */
+    private static List<ItineraryDay> otherLodgingDays(Trip trip, ItineraryDay day) {
+        String area = destOf(trip, day) == null ? "" : destOf(trip, day).trim();
+        List<ItineraryDay> out = new ArrayList<>();
+        for (ItineraryDay d : trip.getDays()) {
+            String other = destOf(trip, d) == null ? "" : destOf(trip, d).trim();
+            if (d != day && area.equalsIgnoreCase(other)) {
+                out.add(d);
+            }
+        }
+        return out;
+    }
+
+    /** Overnight cards of a day the owner has not locked (a locked card keeps its own hotel). */
+    private static List<Activity> unlockedLodgingCards(ItineraryDay day) {
+        return day.getActivities().stream()
+                .filter(a -> !a.isLocked() && "LODGING".equals(slotKindOfCard(a)))
+                .toList();
+    }
+
+    private static boolean sameLodging(Activity card, String placeId, String placeName) {
+        if (StringUtils.hasText(placeId)) {
+            return placeId.equals(card.getPlaceId());
+        }
+        return StringUtils.hasText(placeName) && placeName.equalsIgnoreCase(card.getPlaceName());
+    }
+
+    /** Puts the hotel chosen on one night on another overnight card; times and price stay. */
+    private static void copyLodging(Activity from, Activity to) {
+        to.setPlaceId(from.getPlaceId());
+        to.setActivityType(ActivityType.STAY);
+        to.setPlaceName(from.getPlaceName());
+        to.setAddress(from.getAddress());
+        to.setLatitude(from.getLatitude());
+        to.setLongitude(from.getLongitude());
+        to.setReason(from.getReason());
     }
 
     private static boolean isMorningDeparture(Activity a) {

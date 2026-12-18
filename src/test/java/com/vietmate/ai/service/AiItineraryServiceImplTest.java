@@ -893,6 +893,62 @@ class AiItineraryServiceImplTest {
         }
 
         @Test
+        void chosenHotelIsUsedForEveryNightOfTheTripAndClearedTogether() {
+                // Supervisor 19/12: a group keeps one hotel for the whole stay
+                Trip trip = new Trip();
+                trip.setId(TRIP_ID);
+                trip.setOwnerId(USER_ID);
+                trip.setDestination("Đà Lạt");
+                trip.setDayCount((byte) 4);
+                trip.setNightCount((byte) 3);
+                Activity[] stays = new Activity[3];
+                long id = 1L;
+                for (int d = 1; d <= 4; d++) {
+                        ItineraryDay day = new ItineraryDay(d, LocalDate.of(2026, 11, 4 + d));
+                        day.setId(100L + d);
+                        Activity sight = new Activity();
+                        sight.setId(id++);
+                        sight.setSequence((short) 1);
+                        sight.setPlaceName("Điểm tham quan " + d);
+                        sight.setStartTime(LocalTime.of(14, 0));
+                        sight.setEndTime(LocalTime.of(16, 0));
+                        day.addActivity(sight);
+                        if (d <= 3) {
+                                Activity stay = new Activity();
+                                stay.setId(id++);
+                                stay.setSequence((short) 2);
+                                stay.setPlaceId(FixedSlotScheduleHelper.PENDING_LODGING);
+                                stay.setActivityType(com.vietmate.itinerary.entity.ActivityType.STAY);
+                                stay.setPlaceName("Nghỉ ngơi tại Khách sạn / Nhà nghỉ (Chưa chọn nơi lưu trú)");
+                                stay.setStartTime(LocalTime.of(21, 0));
+                                stay.setEndTime(LocalTime.of(22, 0));
+                                day.addActivity(stay);
+                                stays[d - 1] = stay;
+                        }
+                        trip.addDay(day);
+                }
+                // the owner fixed another place for the third night himself
+                stays[2].setLocked(true);
+                when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+
+                service.choosePlaceForActivity(TRIP_ID, stays[0].getId(), USER_ID, new com.vietmate.ai.dto.PlaceChoiceOption(
+                                null, "Homestay Mây Ngàn", "LODGING", null, "12 Hoàng Diệu, Đà Lạt", null, null,
+                                null, null, 0L, null, null, null, List.of(), null, null));
+
+                assertThat(stays[0].getPlaceName()).isEqualTo("Homestay Mây Ngàn");
+                assertThat(stays[1].getPlaceName()).isEqualTo("Homestay Mây Ngàn");
+                assertThat(stays[1].getAddress()).isEqualTo("12 Hoàng Diệu, Đà Lạt");
+                assertThat(stays[1].getStartTime()).isEqualTo(LocalTime.of(21, 0));
+                assertThat(stays[2].getPlaceName()).startsWith("Nghỉ ngơi tại Khách sạn");
+
+                service.clearPlaceForActivity(TRIP_ID, stays[1].getId(), USER_ID);
+
+                assertThat(stays[0].getPlaceId()).isEqualTo(FixedSlotScheduleHelper.PENDING_LODGING);
+                assertThat(stays[1].getPlaceId()).isEqualTo(FixedSlotScheduleHelper.PENDING_LODGING);
+                assertThat(stays[0].getPlaceName()).startsWith("Nghỉ ngơi tại Khách sạn");
+        }
+
+        @Test
         void generateFixSuggestionsBuildsRankedPlaceTimeAndBudgetFixesAndCharges3Coins() {
                 AiCoinService coinService = mock(AiCoinService.class);
                 service.setAiCoinService(coinService);
