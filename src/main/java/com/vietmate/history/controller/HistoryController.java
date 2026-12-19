@@ -160,11 +160,14 @@ public class HistoryController {
         // the samples are shown first; without any of them the page opens on the trips of other travellers
         boolean showShared = "shared".equals(tab) || (tab == null && samples.isEmpty());
         String wanted = plain(q);
-        model.addAttribute("recommendedTrips", (showShared ? shared : samples).stream()
-                .filter(r -> wanted.isEmpty() || plain(r.getDestination() + " " + r.getTitle()).contains(wanted)).toList());
-        model.addAttribute("totalCount", all.size());
-        model.addAttribute("sampleCount", samples.size());
-        model.addAttribute("sharedCount", shared.size());
+        List<RecommendedTripDto> filteredSamples = samples.stream()
+                .filter(r -> wanted.isEmpty() || plain(r.getDestination() + " " + r.getTitle()).contains(wanted)).toList();
+        List<RecommendedTripDto> filteredShared = shared.stream()
+                .filter(r -> wanted.isEmpty() || plain(r.getDestination() + " " + r.getTitle()).contains(wanted)).toList();
+        model.addAttribute("recommendedTrips", showShared ? filteredShared : filteredSamples);
+        model.addAttribute("totalCount", filteredSamples.size() + filteredShared.size());
+        model.addAttribute("sampleCount", filteredSamples.size());
+        model.addAttribute("sharedCount", filteredShared.size());
         model.addAttribute("tab", showShared ? "shared" : "sample");
         model.addAttribute("q", q == null ? "" : q.trim());
         return "history/recommended-trips";
