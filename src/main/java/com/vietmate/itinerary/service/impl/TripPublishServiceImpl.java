@@ -178,6 +178,7 @@ public class TripPublishServiceImpl implements TripPublishService {
 
     private Long copyOf(Trip source, Long userId) {
         // UC050: the copy is a new itinerary without travel dates (fixed later when it is published, UC046)
+        boolean ownTrip = userId != null && userId.equals(source.getOwnerId());
         Trip copy = new Trip();
         copy.setOwnerId(userId);
         copy.setTitle(limit(source.getTitle() + " (bản sao)", 150));
@@ -198,7 +199,7 @@ public class TripPublishServiceImpl implements TripPublishService {
             day.setDestination(d.getDestination());
             copy.addDay(day);
             for (Activity a : d.getActivities()) {
-                day.addActivity(copyOf(a));   // transport bookings and locks belong to the original group
+                day.addActivity(copyOf(a, ownTrip));   // transport bookings and locks belong to the original group
             }
         }
         Trip saved = tripRepository.save(copy);
@@ -206,7 +207,7 @@ public class TripPublishServiceImpl implements TripPublishService {
         return saved.getId();
     }
 
-    private static Activity copyOf(Activity a) {
+    private static Activity copyOf(Activity a, boolean ownTrip) {
         Activity c = new Activity();
         c.setSequence(a.getSequence());
         c.setActivityType(a.getActivityType());
@@ -218,7 +219,11 @@ public class TripPublishServiceImpl implements TripPublishService {
         c.setStartTime(a.getStartTime());
         c.setEndTime(a.getEndTime());
         c.setEstimatedCost(a.getEstimatedCost());
-        c.setDetails(a.getDetails());
+        // The note of an activity is written for the own group ("gặp Lan ở cổng, số …"): it never goes to another
+        // person. On a meal / hotel card the field holds the price range, which is part of the plan.
+        boolean card = a.getActivityType() == com.vietmate.itinerary.entity.ActivityType.MEAL
+                || a.getActivityType() == com.vietmate.itinerary.entity.ActivityType.STAY;
+        c.setDetails(ownTrip || card ? a.getDetails() : null);
         c.setReason(a.getReason());
         return c;
     }

@@ -64,11 +64,20 @@ public final class FinalPlanValidator {
             } else if (!a.getStartTime().isBefore(SightTiming.EVENING_FROM)
                     && !SightTiming.eveningOk(type, a.getPlaceName(), hours)) {
                 why = "chỉ phù hợp đi ban ngày";
+            } else if (SightTiming.eveningOnly(a.getPlaceName(), hours)
+                    && a.getStartTime().isBefore(LocalTime.of(16, 0))) {
+                why = "chỉ hoạt động buổi tối";
             } else if (a.getEndTime().isBefore(a.getStartTime()) || a.getEndTime().isAfter(limit)) {
                 why = "sẽ kết thúc sau " + limit;
             } else {
                 LocalTime[] oc = SightTiming.openClose(hours);
-                if (oc != null && oc[1].isAfter(oc[0]) && !a.getStartTime().isBefore(oc[1])) {
+                if (oc != null && oc[1].isAfter(oc[0]) && a.getStartTime().isBefore(oc[0])
+                        && Duration.between(oc[0], a.getEndTime()).toMinutes() >= MIN_VISIT_MINUTES) {
+                    a.setStartTime(oc[0]);   // arrives before it opens
+                }
+                if (oc != null && oc[1].isAfter(oc[0]) && !a.getEndTime().isAfter(oc[0])) {
+                    why = "chưa mở cửa trước " + oc[0];
+                } else if (oc != null && oc[1].isAfter(oc[0]) && !a.getStartTime().isBefore(oc[1])) {
                     why = "đã đóng cửa lúc " + oc[1];
                 } else if (oc != null && oc[1].isAfter(oc[0]) && a.getEndTime().isAfter(oc[1])) {
                     // ends after closing time: keep the part before closing when it is still a real visit

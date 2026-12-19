@@ -49,6 +49,27 @@ public class RoutesClient {
             throw new MapsApiException("GEOAPIFY_API_KEY is not set");
         }
         TravelMode m = mode == null ? TravelMode.DRIVE : mode;
+        String key = from.latitude() + "," + from.longitude() + "|" + to.latitude() + "," + to.longitude() + "|" + m;
+        OptionalInt known = minutesCache.get(key);
+        if (known != null) {
+            return known;
+        }
+        OptionalInt minutes = requestMinutes(from, to, m);
+        minutesCache.put(key, minutes);
+        return minutes;
+    }
+
+    /** Travel times already asked for: every manual edit checks the whole trip again with mostly the same legs. */
+    private static final int MAX_CACHED_LEGS = 3000;
+    private final Map<String, OptionalInt> minutesCache = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<>(256, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, OptionalInt> eldest) {
+                    return size() > MAX_CACHED_LEGS;
+                }
+            });
+
+    private OptionalInt requestMinutes(LatLng from, LatLng to, TravelMode m) {
         String waypoints = from.latitude() + "," + from.longitude() + "|" + to.latitude() + "," + to.longitude();
         URI uri = UriComponentsBuilder.fromUriString(ROUTES_URL)
                 .queryParam("waypoints", waypoints)

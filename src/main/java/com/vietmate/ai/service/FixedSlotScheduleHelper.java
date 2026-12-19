@@ -182,6 +182,27 @@ public final class FixedSlotScheduleHelper {
             List<CandidatePlace> allCandidates,
             boolean longNoonRest,
             java.util.Collection<String> specialCodes) {
+        return enforceFixedMealAndLodgingSlots(plan, destination, totalDays, nightCount, constraints,
+                singleRegenDay, scopeName, allCandidates, longNoonRest, specialCodes, 6);
+    }
+
+    /**
+     * @param paceLimit most sights a day for the travel style of the trip
+     *                  ({@link FeasibilityRules#maxActivitiesPerDay}), so the plan never breaks the rule the
+     *                  feasibility check applies to it (DEF-100)
+     */
+    public static AiItineraryPlan enforceFixedMealAndLodgingSlots(
+            AiItineraryPlan plan,
+            String destination,
+            int totalDays,
+            int nightCount,
+            UserPromptConstraints constraints,
+            Integer singleRegenDay,
+            String scopeName,
+            List<CandidatePlace> allCandidates,
+            boolean longNoonRest,
+            java.util.Collection<String> specialCodes,
+            int paceLimit) {
 
         if (plan == null || plan.days() == null || plan.days().isEmpty()) {
             return plan;
@@ -190,7 +211,8 @@ public final class FixedSlotScheduleHelper {
         List<CandidatePlace> fillPool = specialCodes == null || specialCodes.isEmpty() ? candidates
                 : candidates.stream().filter(c -> SpecialRequestCatalog.allowsFill(c, specialCodes)).toList();
         // DEF-91: filling idle sessions must not go beyond the daily limit of the special requests
-        int dayCap = SpecialRequestCatalog.maxSightsPerDay(specialCodes == null ? List.of() : specialCodes);
+        int dayCap = Math.min(paceLimit,
+                SpecialRequestCatalog.maxSightsPerDay(specialCodes == null ? List.of() : specialCodes));
         UserPromptConstraints eff = constraints == null ? UserPromptConstraints.NONE : constraints;
         LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
 
@@ -252,7 +274,12 @@ public final class FixedSlotScheduleHelper {
             // Fallback: if AI returned only restaurants/hotels, pick 1-2 sights from candidates
             if (sights.isEmpty() && candidates != null) {
                 for (CandidatePlace cp : candidates) {
-                    if (!cp.isRestaurant() && !cp.isLodging() && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)) {
+                    // DEF-96: never a place that is already on another day; a day without new sights stays free
+                    if (!cp.isRestaurant() && !cp.isLodging() && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                            && !usedKeys.contains(placeKey(cp.placeId(), cp.name()))
+                            && (onlyEvening ? SightTiming.eveningOk(cp.placeTypeCode(), cp.name(), cp.openHours())
+                                    : !SightTiming.eveningOnly(cp.name(), cp.openHours()))) {
+                        usedKeys.add(placeKey(cp.placeId(), cp.name()));
                         String defaultSt = onlyAfternoon ? "14:00" : (onlyEvening ? "19:30" : "09:30");
                         String defaultEt = onlyAfternoon ? "16:00" : (onlyEvening ? "21:00" : "11:15");
                         String defaultSes = onlyAfternoon ? "AFTERNOON" : (onlyEvening ? "EVENING" : "MORNING");
@@ -279,11 +306,20 @@ public final class FixedSlotScheduleHelper {
                     && (planHadBreakfast || (dNum >= 2 && hasRestaurantCandidates && dayFloorMin <= 8 * 60))
                     && dayFloorMin <= 8 * 60 + 30 && dayCeilMin >= 9 * 60 + 30;
             boolean includeLunch = !onlyMorning && !onlyEvening
-                    && (planHadLunch || (hasRestaurantCandidates && earliestSightMin < 12 * 60 && latestSightEndMin > 13 * 60 + 30))
+                    // the afternoon is filled up later, so a day that starts in the morning needs its lunch card even
+                    // when the AI itself stopped at noon
+                    && (planHadLunch || (hasRestaurantCandidates && earliestSightMin < 12 * 60
+                            && (latestSightEndMin > 13 * 60 + 30 || (!onlyAfternoon && dayCeilMin >= 15 * 60))))
                     && dayFloorMin <= 12 * 60 + 30 && dayCeilMin >= 13 * 60 + 15;
             boolean includeDinner = !onlyMorning && !onlyAfternoon
                     && (planHadDinner || (hasRestaurantCandidates && (latestSightEndMin >= 17 * 60 || nightCount > 0 && dNum <= nightCount)))
                     && dayFloorMin <= 19 * 60 && dayCeilMin >= 19 * 60 + 30;
+            // DEF-106: a day that starts late (the drive to the second destination) has no breakfast card, so it
+            // keeps the dinner card; otherwise it would end with one meal only
+            if (!includeDinner && !includeBreakfast && includeLunch && minStart != null
+                    && dayFloorMin > 8 * 60 + 30 && dayCeilMin >= 19 * 60 + 30) {
+                includeDinner = true;
+            }
             boolean hasOvernight = nightCount > 0 && dNum >= 1 && dNum <= nightCount;
             boolean includeLodging = hasOvernight && !onlyMorning && !onlyAfternoon && dayCeilMin >= 21 * 60;
 
@@ -306,7 +342,12 @@ public final class FixedSlotScheduleHelper {
 
             for (AiItineraryPlan.PlanActivity s : sights) {
                 int origSt = parseMinOrDefault(s.startTime(), 9 * 60);
-                if (onlyMorning) {
+                if (nightOnly(s, candidates)) {
+                    // DEF-101: a night market or walking street only fits the evening slot; otherwise it is left out
+                    if (!onlyMorning && !onlyAfternoon && eveningSights.isEmpty() && dayCeilMin >= 20 * 60 + 15) {
+                        eveningSights.add(s);
+                    }
+                } else if (onlyMorning) {
                     morningSights.add(s);
                 } else if (onlyAfternoon) {
                     afternoonSights.add(s);
@@ -339,6 +380,39 @@ public final class FixedSlotScheduleHelper {
             }
             if (eveningSights.size() > 1) {
                 eveningSights = new ArrayList<>(eveningSights.subList(0, 1));
+            }
+
+            // DEF-105: an evening re-plan always tries to bring an evening place, not only the two cards again
+            if (onlyEvening && eveningSights.isEmpty()) {
+                for (CandidatePlace cp : fillPool) {
+                    if (!cp.isRestaurant() && !cp.isLodging()
+                            && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
+                            && !usedKeys.contains(placeKey(cp.placeId(), cp.name()))
+                            && SightTiming.eveningOk(cp.placeTypeCode(), cp.name(), cp.openHours())) {
+                        usedKeys.add(placeKey(cp.placeId(), cp.name()));
+                        eveningSights.add(new AiItineraryPlan.PlanActivity("EVENING", null, null, cp.placeId(), cp.name(),
+                                cp.ticketPrice() != null ? cp.ticketPrice().longValue() : 0L,
+                                "Phù hợp dạo chơi buổi tối.", cp.address(), cp.typeLabel(), cp.latitude(), cp.longitude()));
+                        break;
+                    }
+                }
+            }
+            // After a day on an island nobody drives back 40 km for a walk in town
+            if (!eveningSights.isEmpty() && !onlyEvening) {
+                LatLng dusk = lastCoord(afternoonSights, candidates, lastCoord(morningSights, candidates, null));
+                LatLng night = lastCoord(eveningSights, candidates, null);
+                if (dusk != null && night != null && dusk.haversineKm(night) > 15.0) {
+                    eveningSights.clear();
+                }
+            }
+            while (morningSights.size() + afternoonSights.size() + eveningSights.size() > dayCap) {
+                if (afternoonSights.size() > 1) {
+                    afternoonSights.remove(afternoonSights.size() - 1);
+                } else if (morningSights.size() > 1) {
+                    morningSights.remove(morningSights.size() - 1);
+                } else {
+                    break;
+                }
             }
 
             // A place that needs most of the day (Bà Nà, VinWonders, an island…) takes the whole daytime:
@@ -568,6 +642,7 @@ public final class FixedSlotScheduleHelper {
         return !cp.isRestaurant() && !cp.isLodging() && cp.latitude() != null && cp.longitude() != null
                 && !PlanQualityGuard.isAdministrativeName(cp.name(), destination)
                 && !SightTiming.isFullDay(cp.placeTypeCode(), cp.name())
+                && !SightTiming.eveningOnly(cp.name(), cp.openHours())
                 && SightTiming.allowedDaysOfWeek(cp.name()).isEmpty()
                 && !usedKeys.contains(placeKey(cp.placeId(), cp.name()));
     }
@@ -623,11 +698,7 @@ public final class FixedSlotScheduleHelper {
                 limitKm = FILL_RADIUS_WIDE_KM;
             }
             for (CandidatePlace cp : candidates) {
-                if (cp.isRestaurant() || cp.isLodging() || cp.latitude() == null || cp.longitude() == null
-                        || PlanQualityGuard.isAdministrativeName(cp.name(), destination)
-                        || SightTiming.isFullDay(cp.placeTypeCode(), cp.name())
-                        || !SightTiming.allowedDaysOfWeek(cp.name()).isEmpty()
-                        || usedKeys.contains(placeKey(cp.placeId(), cp.name()))) {
+                if (!fillable(cp, destination, usedKeys)) {
                     continue;
                 }
                 if (SightTiming.typicalMinutes(cp.placeTypeCode(), cp.name()) > windowMinutes - planned) {
@@ -649,10 +720,15 @@ public final class FixedSlotScheduleHelper {
             session.add(new AiItineraryPlan.PlanActivity(
                     "MORNING", null, null, best.placeId(), best.name(),
                     best.ticketPrice() != null ? best.ticketPrice().longValue() : 0L,
-                    "Thêm vào khung giờ còn trống vì ở gần điểm trước"
-                            + (anchor != null ? " (~" + Math.round(bestKm * 10) / 10.0 + " km)" : "") + ".",
+                    anchor != null ? "Gần điểm trước (~" + Math.round(bestKm * 10) / 10.0 + " km), tiện ghé thêm."
+                            : "Tiện đường trong ngày, đáng ghé thăm.",
                     best.address(), best.typeLabel(), best.latitude(), best.longitude()));
         }
+    }
+
+    private static boolean nightOnly(AiItineraryPlan.PlanActivity a, List<CandidatePlace> candidates) {
+        CandidatePlace cp = findCandidate(a, candidates);
+        return SightTiming.eveningOnly(a.placeName(), cp != null ? cp.openHours() : null);
     }
 
     private static boolean eveningOk(AiItineraryPlan.PlanActivity a, List<CandidatePlace> candidates) {

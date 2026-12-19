@@ -374,9 +374,17 @@ public class AiModelClient {
             throw new AiServiceException("Cannot rank alternatives: AI model not configured or empty candidate list");
         }
 
-        List<Map<String, Object>> candidateViews = nearbyCandidates.stream()
-                .map(CandidatePlace::toPromptMap)
-                .toList();
+        // DEF-93: live map ids are long (about 100 characters); five of them alone filled the answer limit and the
+        // JSON came back cut. The model sees short keys P1, P2… and they are turned back into real ids below.
+        Map<String, String> realIds = new java.util.LinkedHashMap<>();
+        List<Map<String, Object>> candidateViews = new ArrayList<>();
+        for (CandidatePlace c : nearbyCandidates) {
+            String key = "P" + (realIds.size() + 1);
+            realIds.put(key, c.placeId());
+            Map<String, Object> view = new java.util.LinkedHashMap<>(c.toPromptMap());
+            view.put("place_id", key);
+            candidateViews.add(view);
+        }
         String prompt;
         try {
             prompt = "Hoạt động hiện tại: \"" + currentPlaceName + "\" tại " + destination + ".\n"
@@ -391,14 +399,18 @@ public class AiModelClient {
             throw new AiServiceException("Failed to build alternatives prompt", e);
         }
 
-        String raw = chatWithRetry(List.of(new ChatMessage("user", prompt)), 450, 2048);
+        String raw = chatWithRetry(List.of(new ChatMessage("user", prompt)), 700, 4096);
         try {
             String json = AiPromptBuilder.extractJsonObject(raw);
             AlternativesEnvelope env = MAPPER.readValue(json, AlternativesEnvelope.class);
             if (env == null || env.suggestions() == null) {
                 return List.of();
             }
-            return env.suggestions();
+            return env.suggestions().stream()
+                    .filter(java.util.Objects::nonNull)
+                    .map(s -> new RankedAlternative(realIds.getOrDefault(s.placeId(), s.placeId()),
+                            s.placeName(), s.estimatedCost(), s.reason()))
+                    .toList();
         } catch (Exception e) {
             throw new AiServiceException("Invalid JSON from AI alternatives response: " + e.getMessage(), e);
         }

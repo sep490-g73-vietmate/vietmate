@@ -23,12 +23,12 @@
 
     .nw-modes {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 16px;
       margin: 20px 0;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 860px) {
       .nw-modes {
         grid-template-columns: 1fr;
       }
@@ -1212,6 +1212,12 @@
           <h3>Tạo bằng AI</h3>
           <p>Chỉ cần chọn nơi đến và ngày đi — AI tự đặt tên chuyến, xếp lịch Sáng/Chiều/Tối và kiểm tra khả thi.</p>
         </div>
+        <a class="nw-mode" th:href="@{/recommended-trips}" style="text-decoration:none;color:inherit;">
+          <span class="nw-pill">Có sẵn, miễn phí</span>
+          <div class="nw-ico">📋</div>
+          <h3>Dùng lịch trình mẫu</h3>
+          <p>Xem lịch trình VietMate soạn sẵn hoặc chuyến người khác đã đi, sao chép về rồi sửa lại.</p>
+        </a>
       </div>
 
       <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span

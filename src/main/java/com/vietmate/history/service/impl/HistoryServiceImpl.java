@@ -332,7 +332,7 @@ public class HistoryServiceImpl implements HistoryService {
             String sharedAvatar = sharedUser != null ? sharedUser.getAvatarUrl() : null;
             String durationLabel = trip != null ? formatDurationLabel(trip) : "";
 
-            return new RecommendedTripDto(
+            RecommendedTripDto dto = new RecommendedTripDto(
                     rec.getId(),
                     rec.getTripId(),
                     rec.getSharedBy(),
@@ -349,6 +349,12 @@ public class HistoryServiceImpl implements HistoryService {
                     rec.getCreatedAt(),
                     durationLabel
             );
+            dto.setOfficial(sharedUser != null && SAMPLE_OWNER_USERNAME.equals(sharedUser.getUsername()));
+            if (trip != null) {
+                dto.setDayCount(trip.getDayCount() == null ? null : trip.getDayCount().intValue());
+                dto.setNightCount(trip.getNightCount() == null ? null : trip.getNightCount().intValue());
+            }
+            return dto;
         }).toList();
     }
 

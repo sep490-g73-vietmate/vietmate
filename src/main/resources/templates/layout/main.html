@@ -33,6 +33,7 @@
       <nav class="vm-nav">
         <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+        <a th:href="@{/recommended-trips}" th:classappend="${active}=='recommended' ? 'active'">Lịch trình mẫu</a>
       </nav>
     </div>
     <div class="vm-header__right">
@@ -53,6 +54,7 @@
     <nav class="vm-mobile-nav">
       <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      <a th:href="@{/recommended-trips}" th:classappend="${active}=='recommended' ? 'active'">Lịch trình mẫu</a>
     </nav>
     <div class="vm-mobile-menu__actions" th:unless="${active == 'signin' or active == 'register'}">
       <a class="vm-btn vm-btn--ghost" th:href="@{/sign-in}">Đăng nhập</a>
@@ -71,6 +73,7 @@
         <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
         <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' or ${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
         <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+        <a th:href="@{/recommended-trips}" th:classappend="${active}=='recommended' ? 'active'">Lịch trình mẫu</a>
       </nav>
     </div>
     <div class="vm-header__right">
@@ -235,6 +238,7 @@
       <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
       <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' or ${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
       <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      <a th:href="@{/recommended-trips}" th:classappend="${active}=='recommended' ? 'active'">Lịch trình mẫu</a>
       <div class="vm-dropdown__divider"></div>
       <a th:href="@{/ai/coins}">🪙 Ví Xu AI &amp; Nhiệm vụ</a>
       <a th:href="@{/account/profile}">Hồ sơ</a>

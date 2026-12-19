@@ -74,6 +74,64 @@ public class PlaceCandidateService {
         this.jdbc = jdbc;
     }
 
+    /**
+     * DEF-95: refuses a destination the system has no place for. Without this check "Paris" (or a typing mistake)
+     * matched nothing, the province filter fell away and the plan mixed places from all over the country.
+     */
+    public void requireKnownDestination(String destination) {
+        if (!isKnownDestination(destination)) {
+            throw new AiRuleException("VietMate chưa có dữ liệu về điểm đến \"" + (destination == null ? "" : destination.trim())
+                    + "\". Hãy nhập tên tỉnh, thành phố hoặc điểm du lịch ở Việt Nam, ví dụ Đà Lạt, Hà Nội, Phú Quốc. "
+                    + "Xu AI của bạn chưa bị trừ.");
+        }
+    }
+
+    boolean isKnownDestination(String destination) {
+        if (!StringUtils.hasText(destination)) {
+            return false;
+        }
+        if (com.vietmate.place.client.PlacesClient.knownDestinationCenter(destination) != null) {
+            return true;
+        }
+        for (String part : destination.split("[,–—/&+]|\\s-\\s")) {
+            String d = areaName(part);
+            if (d.length() < 3 || d.equals("viet nam")) {
+                continue;
+            }
+            if (loadBundledPlaces().isEmpty()) {
+                // deployed without the bundled file: ask the places table (its collation ignores the marks)
+                try {
+                    Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM places WHERE province LIKE ? OR address LIKE ?",
+                            Integer.class, "%" + part.trim() + "%", "%" + part.trim() + "%");
+                    if (n == null || n > 0) {
+                        return true;
+                    }
+                } catch (RuntimeException e) {
+                    return true;   // cannot tell: do not block the user
+                }
+            }
+            for (CandidatePlace cp : loadBundledPlaces()) {
+                // a whole part of the address must match: "Paris" is not "02 Công xã Paris, phường Sài Gòn"
+                if (d.equals(areaName(cp.province()))) {
+                    return true;
+                }
+                if (cp.address() != null) {
+                    for (String piece : cp.address().split(",")) {
+                        if (d.equals(areaName(piece))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** "Huyện Mộc Châu" gives "moc chau". */
+    private static String areaName(String s) {
+        return stripPlain(s).replaceFirst("^(thanh pho|tp\\.?|tinh|huyen|quan|thi xa|thi tran|xa|phuong|dac khu|dao) ", "").trim();
+    }
+
     public long ragCacheHits() {
         return ragCacheHits.get();
     }
@@ -344,8 +402,14 @@ public class PlaceCandidateService {
         try {
             Double lat = near != null ? near.latitude() : (destCenter != null ? destCenter.latitude() : null);
             Double lng = near != null ? near.longitude() : (destCenter != null ? destCenter.longitude() : null);
-            List<PlaceSummary> apiHits = placeSearchClient.search(
-                    new PlaceSearchForm(truncateQuery(typeQuery), apiType, null, null, lat, lng));
+            List<PlaceSummary> apiHits = new ArrayList<>();
+            if (wantsRestaurant && outOfTown(near, destCenter)) {
+                apiHits.addAll(placeSearchClient.search(new PlaceSearchForm("nhà hàng", apiType, null, null, lat, lng)));
+            }
+            if (apiHits.size() < 3) {
+                apiHits.addAll(placeSearchClient.search(
+                        new PlaceSearchForm(truncateQuery(typeQuery), apiType, null, null, lat, lng)));
+            }
             for (PlaceSummary ps : apiHits) {
                 if (ps == null || isClosedStatus(ps.businessStatus())) {
                     continue;
@@ -462,6 +526,11 @@ public class PlaceCandidateService {
         log.info("No real lodging found near day {} of '{}' (area '{}')", dayNumber, destination, cleanArea);
         // No invented hotel: the caller adds an honest "choose your own hotel" stop without coordinates.
         return null;
+    }
+
+    /** A day out of town (Hội An on a Đà Nẵng trip): a search by the city name only finds places near its centre. */
+    private static boolean outOfTown(LatLng anchor, LatLng destCenter) {
+        return anchor != null && destCenter != null && anchor.haversineKm(destCenter) > 8.0;
     }
 
     /** Shared Geoapify lodging search that excludes cities, generic placeholders, closed places, and duplicates. */
@@ -584,7 +653,13 @@ public class PlaceCandidateService {
         List<CandidatePlace> valid = new ArrayList<>();
 
         // 1. Live Geoapify lodging search (plain destination queries avoid area-miss city fallbacks)
-        for (String q : List.of("khách sạn " + destination, "nhà nghỉ homestay " + destination)) {
+        List<String> queries = new ArrayList<>();
+        if (outOfTown(anchor, destCenter)) {
+            queries.add("khách sạn");   // no area words: the search runs around the anchor itself
+        }
+        queries.add("khách sạn " + destination);
+        queries.add("nhà nghỉ homestay " + destination);
+        for (String q : queries) {
             valid.addAll(searchGeoapifyLodging(
                     q, destination, anchor, -1.0, excluded, seenNames, allowedProv, destCenter));
             if (valid.size() >= limit) {
@@ -1405,6 +1480,9 @@ public class PlaceCandidateService {
         if (nameLow.contains("aucune attraction")
                 || nameLow.contains("no tourist")
                 || nameLow.contains("unnamed")
+                // notes that map editors left in the name field ("impossible to pass, blocked" in Sa Pa)
+                || nameLow.matches(".*\\b(impossible|blocked|no entry|private property|under construction|abandoned)\\b.*")
+                || nameLow.equals("town square")
                 || nameLow.endsWith(" street")
                 || nameLow.endsWith(" road")
                 || nameLow.endsWith(" highway")
@@ -1441,16 +1519,32 @@ public class PlaceCandidateService {
             if (!trimmed.isEmpty()) {
                 String tailProv = trimmed.get(trimmed.size() - 1);
                 boolean tailMatches = allowedProvinceTokens.stream().anyMatch(tailProv::contains);
-                if (!tailMatches && trimmed.size() >= 2) {
+                if (!tailMatches && (trimmed.size() >= 2 || isOtherProvince(cp.province(), allowedProvinceTokens))) {
                     return false;
                 }
+            } else if (isOtherProvince(cp.province(), allowedProvinceTokens)) {
+                return false;
             }
+        } else if (isOtherProvince(cp.province(), allowedProvinceTokens)) {
+            return false;
         }
         if (subRegionKeywords != null && !subRegionKeywords.isEmpty()) {
             String hay = stripPlain((cp.name() == null ? "" : cp.name()) + " " + (cp.address() == null ? "" : cp.address()));
             return subRegionKeywords.stream().anyMatch(hay::contains);
         }
         return true;
+    }
+
+    /**
+     * Some rows hold only the district (", Huyện Quế Võ"), so the address cannot tell the province: the province
+     * column decides. Otherwise a long trip to Nha Trang was filled with places of Bắc Ninh and Quảng Trị.
+     */
+    private static boolean isOtherProvince(String province, Set<String> allowedProvinceTokens) {
+        if (!StringUtils.hasText(province) || allowedProvinceTokens.isEmpty()) {
+            return false;
+        }
+        String p = stripPlain(province);
+        return allowedProvinceTokens.stream().noneMatch(t -> p.contains(t) || t.contains(p));
     }
 
     private static Set<String> allowedProvinceTokens(String destination) {
@@ -1460,6 +1554,12 @@ public class PlaceCandidateService {
         String d = stripPlain(destination);
         Set<String> tokens = new HashSet<>();
         tokens.add(d);
+        for (String part : destination.split("[,–—/&+]|\\s-\\s")) {   // "Hải Phòng – Cát Bà": each part counts
+            String p = areaName(part);
+            if (p.length() >= 3) {
+                tokens.add(p);
+            }
+        }
         if (d.contains("ha giang") || d.contains("dong van") || d.contains("quan ba") || d.contains("meo vac")) {
             tokens.addAll(List.of("ha giang", "tuyen quang", "dong van", "quan ba", "meo vac", "yen minh", "vi xuyen"));
         } else if (d.contains("da lat") || d.contains("lam dong") || d.contains("mui ne") || d.contains("phan thiet")) {

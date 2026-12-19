@@ -24,4 +24,10 @@ public interface HistoryService {
 
     /** True when the trip is shared as a recommended trip and not hidden by the Admin (UC117, UC118). */
     boolean isRecommendedVisible(Long tripId);
+
+    /**
+     * Account that owns the sample itineraries of database/sample_itineraries.sql. Nobody can sign in with it
+     * (its password hash is not a BCrypt hash).
+     */
+    String SAMPLE_OWNER_USERNAME = "vietmate.official";
 }
