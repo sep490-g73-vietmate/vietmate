@@ -26,6 +26,7 @@ import com.vietmate.ai.service.FeasibilityService;
 import com.vietmate.ai.service.FeasibilityRules;
 import com.vietmate.ai.service.FinalPlanValidator;
 import com.vietmate.ai.service.FixedSlotScheduleHelper;
+import com.vietmate.ai.service.OpeningHoursText;
 import com.vietmate.ai.service.SightTiming;
 import com.vietmate.ai.service.PlanQualityGuard;
 import com.vietmate.ai.service.PlaceCandidateService;
@@ -4178,6 +4179,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
                             CandidatePlace.areaOf(anchor.address()), used, 20)
                     : candidateService.findNearbyMealOptions(dest, anchor.loc(), slotKind, used, 20));
         }
+        // Closed places never reach the page: closed for good is left out by the search above, here the day off and
+        // the hours that do not cover the meal (DEF-111)
+        java.time.DayOfWeek weekday = targetDay.getDate() == null ? null : targetDay.getDate().getDayOfWeek();
+        found.removeIf(cp -> cp == null || PlaceCandidateService.isClosedText(cp.name())
+                || (!lodging && OpeningHoursText.closedAt(cp.openHours(), weekday, targetAct.getStartTime())));
         List<CandidatePlace> near = withinRadius(found, anchor.loc(),
                 lodging ? STAY_RADIUS_KM : MEAL_RADIUS_KM, lodging ? STAY_RADIUS_WIDE_KM : MEAL_RADIUS_WIDE_KM, dest);
 
@@ -4189,7 +4195,7 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             double km = Math.round(anchor.loc().haversineKm(loc) * 10.0) / 10.0;
             int minutes = computeTravelMinutesBetween(anchor.loc(), loc);
             String rating = cp.rating() != null ? cp.rating().stripTrailingZeros().toPlainString() + " ★" : null;
-            String openHours = StringUtils.hasText(cp.openHours()) ? cp.openHours() : null;
+            String openHours = StringUtils.hasText(cp.openHours()) ? OpeningHoursText.shown(cp.openHours(), weekday) : null;
             List<String> highlights = new ArrayList<>();
             highlights.add("Cách " + anchor.name() + " ~" + km + " km (~" + minutes + " phút)");
             if (rating != null) {
@@ -4380,29 +4386,6 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             return null;
         }
         return com.vietmate.itinerary.dto.CostRange.label(a.getEstimatedCost().longValue() / Math.max(1, party));
-    }
-
-    @Override
-    @Transactional
-    public String reportClosedPlace(Long tripId, Long activityId, Long userId, String placeId) {
-        Trip trip = editableTrip(tripId, userId); // only the person who chooses the places reports them (BR-02)
-        ItineraryDay targetDay = dayOf(trip, activityId);
-        Activity targetAct = activityIn(targetDay, activityId);
-        String slotKind = slotKindOfCard(targetAct);
-        Offer offer = offers.get(offerKey(tripId, activityId));
-        PlaceChoiceOption reported = slotKind == null || offer == null || !StringUtils.hasText(placeId) ? null
-                : offer.options().stream().filter(o -> placeId.equals(o.placeId())).findFirst().orElse(null);
-        if (reported == null) {
-            throw new AiRuleException("Danh sách gợi ý đã cũ. Hãy mở lại \"Gợi ý gần đây\" rồi báo lại.");
-        }
-        if (candidateService != null) {
-            candidateService.markPlaceClosed(reported.placeId(), reported.name(), reported.address(),
-                    destOf(trip, targetDay), "LODGING".equals(slotKind) ? "HOTEL" : "RESTAURANT",
-                    reported.latitude(), reported.longitude());
-        }
-        List<PlaceChoiceOption> left = offer.options().stream().filter(o -> o != reported).toList();
-        offers.put(offerKey(tripId, activityId), new Offer(left, offer.at()));
-        return reported.name();
     }
 
     @Override

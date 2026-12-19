@@ -628,6 +628,7 @@
     </div>
     <style>
       .mp [hidden] { display: none !important; }
+      .mp button[type="submit"]:disabled { opacity: .45; box-shadow: none; cursor: not-allowed; }
       .mp { margin: 0 0 12px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid #dbe3ef; }
       .mp-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .mp label { display: block; font-size: 13px; font-weight: 600; color: #334155; }
@@ -646,17 +647,13 @@
       .mp-hint { margin: 8px 0 0; font-size: 13px; color: #475569; }
       .mp-status--ok { color: #047857; font-weight: 600; }
       .mp-status--err { color: #dc2626; font-weight: 600; }
+      .mp-status--warn { color: #b45309; font-weight: 600; }
       .mp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
       .mp-full { margin-left: auto; font-size: 13px; text-decoration: none; }
       .mp-pin i { display: block; width: 22px; height: 22px; margin: 0 3px; box-sizing: border-box; border: 6px solid var(--vm-primary); border-radius: 50% 50% 50% 0; background: #fff; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(15,23,42,.4); }
       .mp-pin--err i { border-color: #dc2626; }
       @media (max-width: 600px) { .mp-fields { grid-template-columns: 1fr; } .mp-full { margin-left: 0; } }
     </style>
-    <form id="itClosedPlaceForm" th:if="${it.canEdit}"
-          th:action="@{/itineraries/{id}/activities/0/place-options/closed(id=${it.id})}" method="post" hidden>
-      <input type="hidden" name="dayId" value="">
-      <input type="hidden" name="placeId" value="">
-    </form>
 
     <!-- Advertising of the destination's province (BR-30), kept below the itinerary -->
     <th:block th:replace="~{advertising/fragments/slot :: trip(${it.destination}, 'ITINERARY')}"></th:block>
@@ -899,9 +896,6 @@
           var chooseBtn = canEdit
             ? '<button type="button" class="vm-btn vm-btn--primary vm-btn--sm" onclick="submitChosenPlace(' + tripId + ',' + dayId + ',' + aid + ',' + idx + ')">✓ Chọn địa điểm này</button>'
             : '';
-          var closedBtn = canEdit
-            ? '<button type="button" class="it-chipbtn" style="font-size:12px;color:#b91c1c;" title="Báo nơi này đã đóng cửa để không gợi ý lại" onclick="reportClosedPlace(' + tripId + ',' + dayId + ',' + aid + ',' + idx + ')">🚫 Đã đóng cửa</button>'
-            : '';
           return '<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:8px;">'
             + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">'
             + '  <div>'
@@ -918,7 +912,6 @@
             + '  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">'
             + '    <button type="button" class="it-chipbtn" style="font-size:12px;" onclick="var el=document.getElementById(\'' + reasonId + '\');if(el)el.hidden=!el.hidden;">🔎 Xem đặc điểm</button>'
             + (o.googleMapsUrl ? '<a class="it-link" style="font-size:12px;text-decoration:none;" target="_blank" rel="noopener" href="' + escHtml(o.googleMapsUrl) + '">📍 Xem bản đồ ↗</a>' : '')
-            + closedBtn
             + '  </div>'
             + chooseBtn
             + '</div>'
@@ -929,17 +922,6 @@
       .catch(function () {
         listEl.innerHTML = '<p style="margin:0;color:#b91c1c;">Không tải được danh sách gợi ý lúc này. Hãy thử lại hoặc bấm Nhập thủ công.</p>';
       });
-  }
-
-  function reportClosedPlace(tripId, dayId, aid, idx) {
-    var o = (vmLoadedPlaceOptions[aid] || [])[idx];
-    var form = document.getElementById('itClosedPlaceForm');
-    if (!o || !form) return;
-    if (!window.confirm('Báo "' + o.name + '" đã đóng cửa? Nơi này sẽ không được gợi ý lại cho mọi chuyến đi.')) return;
-    form.action = '/itineraries/' + tripId + '/activities/' + aid + '/place-options/closed';
-    form.querySelector('input[name="dayId"]').value = dayId || '';
-    form.querySelector('input[name="placeId"]').value = o.placeId || '';
-    form.submit();
   }
 
   function submitChosenPlace(tripId, dayId, aid, idx) {

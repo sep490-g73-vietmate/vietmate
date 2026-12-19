@@ -492,6 +492,15 @@ class AiItineraryServiceImplTest {
                 assertThat(options.get(0).name()).isEqualTo("Quán Bà Tú Lan");
                 assertThat(options.get(0).highlights()).isNotEmpty();
                 assertThat(options.get(0).recommendationReason()).contains("Dinh thự họ Vương");
+
+                // DEF-111: a restaurant that is closed at dinner time is not offered at all
+                CandidatePlace lunchOnly = new CandidatePlace("r_closed", "Quán Chỉ Bán Trưa", nearDongVanDinner.typeLabel(),
+                                nearDongVanDinner.placeTypeCode(), nearDongVanDinner.province(), nearDongVanDinner.address(), null,
+                                "Mo-Su 10:00-14:00", nearDongVanDinner.latitude(), nearDongVanDinner.longitude(), null, null);
+                when(candidateService.findNearbyMealOptions(eq("Hà Giang"), any(), eq("DINNER"), any(), anyInt()))
+                                .thenReturn(List.of(lunchOnly, nearDongVanDinner));
+                assertThat(service.listPlaceOptionsForActivity(TRIP_ID, 502L, USER_ID))
+                                .extracting(com.vietmate.ai.dto.PlaceChoiceOption::placeId).containsExactly("r_dv");
         }
 
         @Test

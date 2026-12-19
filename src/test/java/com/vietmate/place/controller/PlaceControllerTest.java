@@ -201,5 +201,29 @@ class PlaceControllerTest {
                 21.0281, 105.8355, 12, "HISTORIC_SITE", List.of(), "MEAL");
         assertThat(mismatch.get("categoryMatched")).isEqualTo(false);
         assertThat((String) mismatch.get("categoryMessage")).contains("không phải quán ăn / nhà hàng");
+        assertThat(mismatch.get("categoryBlocked")).isEqualTo(true);
+    }
+
+    @Test
+    @DisplayName("A small restaurant that is not on the map yet can still be pinned")
+    void aPointTheMapDoesNotKnowIsOnlyAWarning() {
+        var street = PlaceController.buildNearestResponse("Điểm trên Đường Láng", "Đường Láng", "",
+                21.01, 105.80, 0, "", List.of(), "MEAL");
+        assertThat(street.get("categoryMatched")).isEqualTo(false);
+        assertThat(street.get("categoryBlocked")).isEqualTo(false);
+        assertThat((String) street.get("categoryMessage")).contains("vẫn lưu được");
+
+        var house = PlaceController.buildNearestResponse("Nhà số 5", "", "x", 21.01, 105.80, 3, "building.residential",
+                List.of("building.residential"), "MEAL");
+        assertThat(house.get("categoryBlocked")).isEqualTo(false);
+
+        // 50 m from a museum: the pin is next to it, not on it
+        var neighbour = PlaceController.buildNearestResponse("Bảo tàng A", "", "x", 21.01, 105.80, 50, "MUSEUM",
+                List.of(), "MEAL");
+        assertThat(neighbour.get("categoryBlocked")).isEqualTo(false);
+
+        var hotel = PlaceController.buildNearestResponse("Khách sạn B", "", "x", 21.01, 105.80, 5, "accommodation.hotel",
+                List.of("accommodation.hotel"), "MEAL");
+        assertThat(hotel.get("categoryBlocked")).isEqualTo(true);
     }
 }
