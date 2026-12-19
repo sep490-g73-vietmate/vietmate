@@ -22,6 +22,10 @@ public class RecommendedTripDto {
     private Byte partySize;
     private LocalDateTime createdAt;
     private String durationLabel;
+    /** Written by VietMate (sample itinerary), not shared by a traveller after a real trip. */
+    private boolean official;
+    private Integer dayCount;
+    private Integer nightCount;
 
     public RecommendedTripDto() {
     }
@@ -157,6 +161,30 @@ public class RecommendedTripDto {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isOfficial() {
+        return official;
+    }
+
+    public void setOfficial(boolean official) {
+        this.official = official;
+    }
+
+    public Integer getDayCount() {
+        return dayCount;
+    }
+
+    public void setDayCount(Integer dayCount) {
+        this.dayCount = dayCount;
+    }
+
+    public Integer getNightCount() {
+        return nightCount;
+    }
+
+    public void setNightCount(Integer nightCount) {
+        this.nightCount = nightCount;
     }
 
     public String getDurationLabel() {

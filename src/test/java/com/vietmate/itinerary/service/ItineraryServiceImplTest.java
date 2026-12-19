@@ -389,6 +389,28 @@ class ItineraryServiceImplTest {
     }
 
     @Test
+    void addActivityTakesItsPlaceByStartTimeBeforeTheHotelCard() {
+        // DEF-94: it used to go after the hotel card, which gave a false time overlap
+        Trip t = trip(1);
+        ItineraryDay day = t.getDays().get(0);
+        Activity morning = activity(day, 1, 1, "08:00", "09:00");
+        Activity hotel = activity(day, 2, 2, "21:00", "22:00");
+        ownerOf(t);
+        when(activityRepository.save(any(Activity.class))).thenAnswer(inv -> inv.getArgument(0));
+        ActivityForm f = new ActivityForm();
+        f.setPlaceName("Quán nhà bạn");
+        f.setStartTime(LocalTime.of(17, 50));
+        f.setEndTime(LocalTime.of(18, 20));
+
+        service.addActivity(TRIP, day.getId(), OWNER, f);
+
+        Activity added = day.getActivities().stream().filter(a -> "Quán nhà bạn".equals(a.getPlaceName())).findFirst().orElseThrow();
+        assertThat(morning.getSequence()).isEqualTo((short) 1);
+        assertThat(added.getSequence()).isEqualTo((short) 2);
+        assertThat(hotel.getSequence()).isEqualTo((short) 3);
+    }
+
+    @Test
     void addActivityRejectsEndBeforeStart() {
         ownerOf(trip(1));
         ActivityForm f = new ActivityForm();

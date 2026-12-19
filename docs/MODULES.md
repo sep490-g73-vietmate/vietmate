@@ -63,8 +63,11 @@ src/test/java/com/vietmate/<module>/...  – unit tests of the module
    the route map and the activities): the page owner keeps the page; the other people put their part
    in `templates/<their module>/fragments/*.html` and the page includes it with `th:replace`.
 5. **Database:** `database/vietmate.sql` has one section per module (`-- MODULE <name> – owner: X`).
-   Tỉnh keeps the script; send changes to Tỉnh. After any change, tell the team to re-run
-   `vietmate.sql` and `seed.sql` in MySQL Workbench.
+   Tỉnh keeps the script; send changes to Tỉnh. After any change, tell the team to re-run, in this order:
+   `vietmate.sql`, `seed.sql`, `places_ticket_hours_7dest.sql`, `places_ticket_hours_15dest.sql`,
+   `sample_itineraries.sql` (15 sample itineraries, page "Lịch trình mẫu"; safe to run on a server with real data).
+   The pictures used by `seed.sql` are in `src/main/resources/seed-uploads/` and are copied to `uploads/` when the
+   application starts (`SeedUploadsInstaller`), so no zip has to be sent. A new sample picture goes into that folder.
 6. **Shared files have one keeper:** `pom.xml`, `application.properties`, `common/config`,
    `common/security` → Tỉnh; `templates/layout`, `static/css`, `static/js/tailwind-config.js` → Long.
    Ask the keeper instead of editing them yourself.

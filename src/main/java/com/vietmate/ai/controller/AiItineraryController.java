@@ -6,7 +6,7 @@ import com.vietmate.ai.dto.PlaceChoiceOption;
 import com.vietmate.ai.dto.RegenerateForm;
 import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
-import com.vietmate.ai.service.AiCoinPricing;
+import com.vietmate.ai.service.AiFormRules;
 import com.vietmate.ai.service.AiGenerationJobService;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiRuleException;
@@ -117,7 +117,7 @@ public class AiItineraryController {
             form.setSpecialRequestCodes(specialRequestCodes);
         }
         Long userId = currentUserService.requireUserId(auth.getName());
-        String validationError = validateAiForm(form);
+        String validationError = AiFormRules.firstProblem(form);
         if (validationError != null) {
             model.addAttribute("errorMessage", validationError);
         } else {
@@ -150,32 +150,6 @@ public class AiItineraryController {
         model.addAttribute("specialRequestGroups", SpecialRequestCatalog.groupedOptions());
         model.addAttribute("specialRequestConflicts", SpecialRequestCatalog.conflictRules());
         return "itinerary/new-itinerary";
-    }
-
-    private String validateAiForm(ItineraryForm form) {
-        if (form.getDestination() == null || form.getDestination().isBlank()) {
-            return "Vui lòng nhập điểm đến.";
-        }
-        // DR-08: the number of days is required, the start date is optional (fixed when the trip is published).
-        int days = form.days();
-        if (days < 1 || days > AiCoinPricing.MAX_AI_DAYS) {
-            return "Tạo bằng AI hỗ trợ chuyến từ 1 đến " + AiCoinPricing.MAX_AI_DAYS + " ngày.";
-        }
-        int nights = form.nights();
-        if (nights != days && nights != days - 1) {
-            return "Số đêm phải bằng số ngày hoặc ít hơn một (ví dụ 3 ngày 2 đêm).";
-        }
-        if (form.getBudgetMinPerPerson() != null && form.getBudgetPerPerson() != null
-                && form.getBudgetPerPerson().compareTo(form.getBudgetMinPerPerson()) < 0) {
-            return "Ngân sách mỗi người: mức \"đến\" không được nhỏ hơn mức \"từ\".";
-        }
-        if (form.getPartySize() == null || form.getPartySize() < 1 || form.getPartySize() > 50) {
-            return "Số người đi phải từ 1 đến 50.";
-        }
-        if (form.getBudget() != null && form.getBudget().signum() < 0) {
-            return "Ngân sách không được âm.";
-        }
-        return null;
     }
 
     /** SCR-15 Regenerate Section – UC042: Open form to regenerate a day or session with AI. */
@@ -304,7 +278,7 @@ public class AiItineraryController {
             int count = suggestions != null ? suggestions.size() : 0;
             ra.addFlashAttribute("successMessage",
                     count > 0 ? "AI đã đề xuất " + count + " phương án chỉnh sửa lịch trình."
-                            : "Lịch trình đã hợp lý, không cần thêm gợi ý sửa.");
+                            : "Không có lỗi nào cần AI sửa, bạn không bị trừ Xu. Nếu còn cảnh báo, hãy bấm \"Gợi ý sửa\" ngay tại mục đó.");
         } catch (AiRuleException | ItineraryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }

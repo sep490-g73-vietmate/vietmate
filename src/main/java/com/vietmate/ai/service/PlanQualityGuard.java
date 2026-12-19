@@ -182,6 +182,9 @@ public final class PlanQualityGuard {
                 continue;
             }
             CandidatePlace c = best.getOrDefault(key, raw);
+            if (!c.isRestaurant() && !c.isLodging() && kept.stream().anyMatch(k -> sameSightOtherName(k, c))) {
+                continue;
+            }
             if (!c.isRestaurant() && !c.isLodging() && hasPoint(c)) {
                 LatLng p = point(c);
                 boolean samePoint = kept.stream()
@@ -200,6 +203,19 @@ public final class PlanQualityGuard {
             kept.removeIf(c -> !hasPoint(c) && !c.isLodging());
         }
         return kept;
+    }
+
+    /** "Cầu Đi Bộ Gỗ Lim" and "Cầu đi bộ gỗ Lim Sông Hương": one name inside the other, less than 1 km apart. */
+    public static boolean sameSightOtherName(CandidatePlace a, CandidatePlace b) {
+        if (a.isRestaurant() || a.isLodging() || !hasPoint(a) || !hasPoint(b)) {
+            return false;
+        }
+        String x = " " + plain(a.name()) + " ";
+        String y = " " + plain(b.name()) + " ";
+        String shorter = x.length() <= y.length() ? x : y;
+        int words = shorter.trim().split(" ").length;
+        return words >= 2 && (x.contains(y) || y.contains(x))
+                && point(a).haversineKm(point(b)) < (words >= 3 ? 1.0 : 0.4);
     }
 
     /** How many timing facts a candidate carries: opening hours count most, then the ticket price and the point. */
@@ -402,6 +418,7 @@ public final class PlanQualityGuard {
                 .filter(c -> !isAdministrativeName(c.name(), destination))
                 .filter(c -> !usedSights.contains(plain(c.name())))
                 .filter(c -> !eveningSlot || !isDaytimeOnlyOrFarSight(c, c.name(), near))
+                .filter(c -> eveningSlot || !SightTiming.eveningOnly(c.name(), c.openHours()))
                 .toList();
         CandidatePlace best = nearest(nonCafe, near);
         if (best == null) {
@@ -414,7 +431,8 @@ public final class PlanQualityGuard {
         }
         return best == null ? null
                 : fromCandidate(slot, best, best.ticketPrice() == null ? 0L : best.ticketPrice().longValue(),
-                        "Điểm " + (best.typeLabel() != null ? best.typeLabel() : "tham quan")
+                        (best.typeLabel() == null || best.typeLabel().startsWith("điểm") ? "Điểm tham quan"
+                                : "Điểm " + best.typeLabel())
                                 + " gần các điểm khác trong ngày.");
     }
 

@@ -164,9 +164,9 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                         act.getEstimatedCost(), kindOf(act, cached), custom, place.closed(), place.mapsAnswered(),
                         place.periods(), place.hoursLabel(), leg.minutes(), leg.answered()));
                 prev = act;
-                if (loc != null) {
-                    prevLoc = loc;
-                }
+                // DEF-99: a stop without a point (the drive to the second destination, an own place) breaks the
+                // chain: the next leg must not be measured from the stop before it
+                prevLoc = loc;
             }
             days.add(new FeasibilityRules.Day(dayNum, date, stops));
         }
@@ -247,6 +247,11 @@ public class FeasibilityServiceImpl implements FeasibilityService {
         if (com.vietmate.ai.service.FixedSlotScheduleHelper.isPendingChoice(act.getPlaceId(), act.getPlaceName())) {
             // Unselected meal/lodging slot uses estimated area coordinates until the user selects a specific venue
             return new ResolvedPlace(actLoc, false, List.of(), "06:00-23:59", true);
+        }
+
+        // A restaurant / hotel the owner pinned by hand: that point counts, not a place of the same name elsewhere
+        if (actLoc != null && !StringUtils.hasText(act.getPlaceId())) {
+            return new ResolvedPlace(actLoc, false, List.of(), null, true);
         }
 
         // Fast path: the place is cached with coordinates, no HTTP call

@@ -114,6 +114,32 @@ class HistoryControllerTest {
     }
 
     @Test
+    @DisplayName("GET /recommended-trips: hai tab, lich trinh mau cua VietMate va chuyen nguoi dung da di")
+    void sampleItinerariesAndSharedTripsAreInTwoTabs() throws Exception {
+        RecommendedTripDto shared = new RecommendedTripDto(1L, 1L, 2L, "An", null, "Đà Nẵng 4 ngày", "S",
+                RecommendedTripStatus.VISIBLE, "Đà Nẵng", LocalDate.now().minusDays(5), LocalDate.now().minusDays(2),
+                BigDecimal.valueOf(5000000), (byte) 4, LocalDateTime.now(), "4N3D");
+        RecommendedTripDto sample = new RecommendedTripDto(2L, 9L, 99L, "VietMate", null, "Đà Lạt 3 ngày", "S",
+                RecommendedTripStatus.VISIBLE, "Đà Lạt", null, null, BigDecimal.valueOf(6000000), (byte) 2,
+                LocalDateTime.now(), "");
+        sample.setOfficial(true);
+        sample.setDayCount(3);
+        sample.setNightCount(2);
+        when(historyService.getRecommendedTrips()).thenReturn(List.of(shared, sample));
+
+        mockMvc.perform(get("/recommended-trips"))
+                .andExpect(model().attribute("tab", "sample"))
+                .andExpect(model().attribute("recommendedTrips", List.of(sample)));
+        mockMvc.perform(get("/recommended-trips").param("tab", "shared"))
+                .andExpect(model().attribute("recommendedTrips", List.of(shared)));
+        mockMvc.perform(get("/recommended-trips").param("q", "da lat"))
+                .andExpect(model().attribute("recommendedTrips", List.of(sample)));
+        mockMvc.perform(get("/recommended-trips").param("q", "hue"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("recommendedTrips", List.of()));
+    }
+
+    @Test
     @DisplayName("POST /trips/{tripId}/recommend: Chia se de xuat redirect")
     void testShareRecommendedTrip() throws Exception {
         RecommendedTripDto rec = new RecommendedTripDto(

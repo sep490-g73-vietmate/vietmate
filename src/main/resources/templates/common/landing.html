@@ -237,6 +237,37 @@
     </div>
   </section>
 
+  <!-- Sample itineraries: shown as links, the list itself lives in the history module -->
+  <section>
+    <div class="vm-container">
+      <div class="ld-head ld-reveal">
+        <div>
+          <span class="ld-kicker">Lịch trình mẫu</span>
+          <h2>Chưa biết đi đâu? Lấy một lịch trình có sẵn</h2>
+          <p class="ld-lead">Chọn một điểm đến, xem từng ngày đi đâu và tốn bao nhiêu, rồi sao chép về sửa cho nhóm mình.</p>
+        </div>
+        <a class="ld-link" th:href="@{/recommended-trips}">Xem tất cả lịch trình mẫu →</a>
+      </div>
+      <div class="ld-samples ld-reveal">
+        <a th:each="d : ${ {'Đà Lạt', 'Hà Nội', 'Đà Nẵng', 'Phú Quốc', 'Sa Pa', 'Huế'} }" class="vm-cover ld-sample"
+           th:href="@{/recommended-trips(tab='sample',q=${d})}">
+          <img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${d})}"
+               onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+          <b th:text="${d}">Đà Lạt</b>
+        </a>
+      </div>
+      <style>
+        .ld-samples { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+        .ld-sample { position: relative; height: 150px; border-radius: 18px; overflow: hidden; display: flex; align-items: flex-end;
+                     padding: 14px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #0d9488, #2563eb); transition: transform .2s; }
+        .ld-sample:hover { transform: translateY(-3px); }
+        .ld-sample b { position: relative; z-index: 2; font-size: 17px; text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+        @media (max-width: 960px) { .ld-samples { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 520px) { .ld-samples { grid-template-columns: repeat(2, 1fr); } .ld-sample { height: 110px; } }
+      </style>
+    </div>
+  </section>
+
   <!-- 4. Group features -->
   <section class="ld-soft">
     <div class="vm-container">

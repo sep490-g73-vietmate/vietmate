@@ -152,11 +152,28 @@ public class HistoryController {
      * SCR-33: Displays community recommended trips (UC117, GBR-15, DR-48).
      */
     @GetMapping("/recommended-trips")
-    public String recommendedTrips(Model model) {
-        List<RecommendedTripDto> recommendedTrips = historyService.getRecommendedTrips();
-        model.addAttribute("recommendedTrips", recommendedTrips);
-        model.addAttribute("totalCount", recommendedTrips.size());
+    public String recommendedTrips(@RequestParam(required = false) String tab, @RequestParam(required = false) String q,
+            Model model) {
+        List<RecommendedTripDto> all = historyService.getRecommendedTrips();
+        List<RecommendedTripDto> samples = all.stream().filter(RecommendedTripDto::isOfficial).toList();
+        List<RecommendedTripDto> shared = all.stream().filter(r -> !r.isOfficial()).toList();
+        // the samples are shown first; without any of them the page opens on the trips of other travellers
+        boolean showShared = "shared".equals(tab) || (tab == null && samples.isEmpty());
+        String wanted = plain(q);
+        model.addAttribute("recommendedTrips", (showShared ? shared : samples).stream()
+                .filter(r -> wanted.isEmpty() || plain(r.getDestination() + " " + r.getTitle()).contains(wanted)).toList());
+        model.addAttribute("totalCount", all.size());
+        model.addAttribute("sampleCount", samples.size());
+        model.addAttribute("sharedCount", shared.size());
+        model.addAttribute("tab", showShared ? "shared" : "sample");
+        model.addAttribute("q", q == null ? "" : q.trim());
         return "history/recommended-trips";
+    }
+
+    /** Lower case without Vietnamese marks, so "da lat" finds "Đà Lạt". */
+    private static String plain(String s) {
+        return s == null ? "" : java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                .replace('đ', 'd').replace('Đ', 'D').toLowerCase(java.util.Locale.ROOT).trim();
     }
 
     /** UC117: anyone (also a Guest) reads the itinerary of a visible recommended trip; no expenses, members or contacts. */
@@ -170,9 +187,12 @@ public class HistoryController {
         model.addAttribute("recommendedTripId", tripId);
         // UC025: a signed-in user other than the person who shared it may report the recommended trip
         Long viewerId = principal == null ? null : currentUserService.requireUserId(principal.getName());
-        Long sharedBy = historyService.getRecommendedTrips().stream()
-                .filter(r -> tripId.equals(r.getTripId())).map(RecommendedTripDto::getSharedBy).findFirst().orElse(null);
-        model.addAttribute("canReport", viewerId != null && !viewerId.equals(sharedBy));
+        RecommendedTripDto shown = historyService.getRecommendedTrips().stream()
+                .filter(r -> tripId.equals(r.getTripId())).findFirst().orElse(null);
+        Long sharedBy = shown == null ? null : shown.getSharedBy();
+        boolean official = shown != null && shown.isOfficial();
+        model.addAttribute("official", official);
+        model.addAttribute("canReport", viewerId != null && !viewerId.equals(sharedBy) && !official);
         model.addAttribute("printable", false);
         return "itinerary/itinerary-shared";
     }
