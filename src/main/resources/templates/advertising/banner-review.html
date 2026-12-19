@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- SCR-52 Banner Review: UC145 approve, UC146 reject (BR-29). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Duyệt banner')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box">
+      <h2>Banner chờ duyệt</h2>
+      <p class="ads-note">Kiểm tra nội dung: liên quan du lịch, không vi phạm pháp luật và thuần phong mỹ tục, không sai sự thật, không giả danh VietMate. Duyệt banner đầu tiên của một chiến dịch thì chiến dịch bắt đầu hoạt động; bản sửa của banner đang chạy chỉ thay nội dung cũ sau khi duyệt.</p>
+      <p class="ad-empty" th:if="${#lists.isEmpty(banners)}">Không có banner nào đang chờ duyệt.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(banners)}">
+        <tr><th>Banner</th><th>Chiến dịch · đối tác</th><th>Vị trí</th><th>Xử lý</th></tr>
+        <tr data-pg-item="10" th:each="r : ${banners}" th:with="b=${r.banner}, edit=${r.edit}">
+          <td>
+            <span class="ad-tag" th:classappend="${edit} ? 'ad-tag--warn'" th:text="${edit} ? 'Bản sửa của banner đang chạy' : 'Banner mới'">Banner mới</span><br>
+            <b th:text="${edit and b.pendingTitle != null} ? ${b.pendingTitle} : ${b.title}">Tiêu đề</b>
+            <th:block th:with="url=${edit and b.pendingTargetUrl != null} ? ${b.pendingTargetUrl} : ${b.targetUrl}">
+              <br><a th:href="${url}" th:text="${url}" target="_blank" rel="noopener noreferrer">link</a>
+            </th:block>
+            <img class="ads-thumb" alt="Ảnh banner" th:src="@{/admin/advertising/banners/{id}/image(id=${b.id},pending=${edit and b.pendingImagePath != null})}">
+            <small th:if="${edit}" class="ads-note" th:text="'Đang chạy: ' + ${b.title}">Đang chạy</small>
+          </td>
+          <td><b th:text="${r.campaign.name}">Chiến dịch</b><br><span th:text="${r.partner != null} ? ${r.partner.businessName} : ''">Đối tác</span></td>
+          <td><span th:text="#{${'advertising.placement.' + r.campaign.placement}}">Vị trí</span><br>
+              <small th:text="${r.campaign.targetProvince != null} ? ${r.campaign.targetProvince} : 'Toàn quốc'">Toàn quốc</small></td>
+          <td>
+            <form th:action="@{/admin/advertising/banners/{id}/approve(id=${b.id})}" method="post">
+              <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Duyệt</button>
+            </form>
+            <form class="ads-reject" th:action="@{/admin/advertising/banners/{id}/reject(id=${b.id})}" method="post">
+              <input name="reason" maxlength="500" required placeholder="Lý do từ chối" aria-label="Lý do từ chối">
+              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Từ chối</button>
+            </form>
+          </td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

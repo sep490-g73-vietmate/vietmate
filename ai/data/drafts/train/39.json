@@ -1,0 +1,73 @@
+{
+ "scenario_id": 39,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 5.2,
+ "itinerary": {
+  "title": "Hành trình khám phá văn hóa Quảng Ninh 1 ngày",
+  "summary": "Lịch trình 1 ngày khám phá các điểm văn hóa đặc sắc tại Thành phố Hạ Long và Thị xã Quảng Yên, với ngân sách tiết kiệm và nhịp độ vừa phải.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và ẩm thực địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-1111",
+      "place_name": "Trung tâm Văn hóa Núi Bài Thơ và Đền thờ Đức ông Trần Quốc Nghiễn",
+      "estimated_cost": 0,
+      "reason": "Tham quan điểm văn hóa tâm linh miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-646",
+      "place_name": "Quán Cây Bàng - Bánh cuốn chả mực",
+      "estimated_cost": 50000,
+      "reason": "Thưởng thức đặc sản địa phương với chi phí thấp (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:15",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-1131",
+      "place_name": "Đình Phong Cốc",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử văn hóa miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:50",
+      "end_time": "17:05",
+      "place_id": "VNT-DEST-1140",
+      "place_name": "Làng nghề truyền thống Hưng Học",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa làng nghề truyền thống miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2658",
+      "place_name": "Nhà hàng Bamboo Sông Chanh",
+      "estimated_cost": 150000,
+      "reason": "Bữa tối với ẩm thực địa phương (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 200000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm văn hóa, lịch sử và ẩm thực địa phương. Các địa điểm được chọn để tối ưu hóa thời gian di chuyển và tuân thủ ngân sách thấp. Buổi chiều di chuyển từ Hạ Long đến Quảng Yên để tham quan các điểm văn hóa ở khu vực này."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

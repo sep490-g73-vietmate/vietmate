@@ -1,0 +1,90 @@
+{
+ "scenario_id": 588,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.3,
+ "itinerary": {
+  "title": "Tour Đà Nẵng 2 ngày: Biển, Chùa và Ẩm thực",
+  "summary": "Khám phá Đà Nẵng với biển xanh, chùa thiêng và ẩm thực địa phương hấp dẫn.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Sơn Trà và Ngũ Hành Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-954",
+      "place_name": "Chùa Linh Ứng Sơn Trà",
+      "estimated_cost": 0,
+      "reason": "Chiêm bái, ngắm cảnh bán đảo Sơn Trà."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 160000,
+      "reason": "Khám phá các hang động, chùa chiền tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 80000,
+      "reason": "Thưởng thức nghệ thuật và không khí buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hội An Cổ Kính và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 320000,
+      "reason": "Dạo bước, khám phá kiến trúc cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 320000,
+      "reason": "Tìm hiểu văn hóa và kiến trúc tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-1287",
+      "place_name": "Nhà cổ Phùng Hưng",
+      "estimated_cost": 320000,
+      "reason": "Trải nghiệm không gian cổ kính và ẩm thực."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1200000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-952: 18:30-20:00 outside opening hours 08:00-17:00",
+  "day 1: moves between too many areas (Quận Sơn Trà -> Quận Ngũ Hành Sơn -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2 VNT-DEST-1287: 17:00-18:30 outside opening hours 08:00-18:00"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

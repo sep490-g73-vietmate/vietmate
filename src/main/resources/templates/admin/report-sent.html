@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!-- SCR-37 Report sent (FE-08). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Đã gửi báo cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<main class="vm-main" style="padding: 64px 0 80px;">
+  <div class="vm-container" style="max-width: 640px; text-align: center;">
+    <h1 style="font-size: 26px;">Đã gửi báo cáo</h1>
+    <p style="color: var(--vm-text-2);" th:text="${successMessage != null ? successMessage : 'Cảm ơn bạn. Báo cáo đã được gửi tới quản trị viên.'}">Cảm ơn bạn.</p>
+    <a class="vm-btn vm-btn--primary" th:href="@{/dashboard}">Về bảng điều khiển</a>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

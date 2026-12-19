@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<!-- VietMate Common Layout Fragments (head, header, footer, accountNav, adminAside) - Figma Iter1 -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+  <title th:text="${title} + ' - VietMate'">VietMate</title>
+  <link rel="icon" type="image/png" sizes="512x512" th:href="@{/images/logo.png?v=3}">
+  <link rel="shortcut icon" th:href="@{/favicon.ico?v=3}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&subset=vietnamese&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script defer th:src="@{/js/icons.js}"></script>
+  <script defer th:src="@{/js/paginate.js}"></script>
+  <script defer th:src="@{/js/nav.js}"></script>
+  <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
+</head>
+<body>
+
+<!-- Header (3 role variants via sec:authorize - Figma Iter1) -->
+<header class="vm-header" th:fragment="header(active)">
+  <!-- 1. GUEST HEADER -->
+  <div class="vm-container vm-header__inner" sec:authorize="!isAuthenticated()">
+    <div class="vm-header__left">
+      <a class="vm-brand" th:href="@{/}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <span class="vm-brand__text">VietMate</span>
+      </a>
+      <nav class="vm-nav">
+        <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
+        <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      </nav>
+    </div>
+    <div class="vm-header__right">
+      <th:block th:unless="${active == 'signin' or active == 'register'}">
+        <a class="vm-btn vm-btn--ghost" th:href="@{/sign-in}">Đăng nhập</a>
+        <a class="vm-btn vm-btn--primary" th:href="@{/register}">Đăng ký</a>
+      </th:block>
+      <button class="vm-hamburger" type="button" aria-label="Menu" onclick="toggleMobileMenu()">
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer for Guest -->
+  <div class="vm-mobile-menu" id="vmMobileMenuGuest" sec:authorize="!isAuthenticated()">
+    <nav class="vm-mobile-nav">
+      <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
+      <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+    </nav>
+    <div class="vm-mobile-menu__actions" th:unless="${active == 'signin' or active == 'register'}">
+      <a class="vm-btn vm-btn--ghost" th:href="@{/sign-in}">Đăng nhập</a>
+      <a class="vm-btn vm-btn--primary" th:href="@{/register}">Đăng ký</a>
+    </div>
+  </div>
+
+  <!-- 2. TRAVELER HEADER (Figma Iter1) -->
+  <div class="vm-container vm-header__inner" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+    <div class="vm-header__left">
+      <a class="vm-brand" th:href="@{/}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <span class="vm-brand__text">VietMate</span>
+      </a>
+      <nav class="vm-nav">
+        <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
+        <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' or ${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
+        <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      </nav>
+    </div>
+    <div class="vm-header__right">
+      <div class="vm-header__actions">
+        <!-- AI Coin Wallet Pill -->
+        <a th:if="${aiCoinBalance != null}" th:href="@{/ai/coins}" title="Ví Xu AI &amp; Nhiệm vụ nhận thưởng"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-weight: 700; font-size: 13px; text-decoration: none; white-space: nowrap;">
+          <span>🪙</span>
+          <span th:text="${aiCoinBalance} + ' Xu'">30 Xu</span>
+        </a>
+        <!-- Bell icon with Notification Dropdown -->
+        <div class="vm-dropdown" id="vmNotifDropdownWrap" style="position:relative;">
+          <button type="button" class="vm-icon-btn" title="Thông báo" id="vmNotificationBellBtn"
+                  aria-haspopup="true" aria-expanded="false" onclick="toggleNotifDropdown(event)">
+            <img th:src="@{/images/bell.svg}" alt="Thông báo">
+            <span class="vm-badge" id="vmNotificationBadge"
+                  th:if="${unreadNotifications != null and unreadNotifications > 0}"
+                  th:text="${unreadNotifications > 99 ? '99+' : unreadNotifications}">3</span>
+          </button>
+          <div id="vmNotifPanel" hidden
+               style="position:fixed; right:16px; top:68px; width:380px; max-width:calc(100vw - 32px); background:#f8fafc; border:1px solid #cbd5e1; border-radius:16px; box-shadow:0 20px 46px rgba(15,23,42,.20); z-index:400; overflow:hidden;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#ffffff; border-bottom:1px solid #e2e8f0;">
+              <strong style="font-size:14.5px; color:#0f172a;">Thông báo</strong>
+              <form th:action="@{/notifications/read-all}" method="post" style="margin:0;">
+                <button type="submit" style="background:none; border:none; color:#2563eb; font-size:12.5px; font-weight:600; cursor:pointer; padding:2px 6px;">Đọc tất cả</button>
+              </form>
+            </div>
+            <div id="vmNotifList" style="max-height:390px; overflow-y:auto; padding:10px; background:#f1f5f9; display:flex; flex-direction:column; gap:8px;">
+              <div style="padding:20px; text-align:center; font-size:13px; color:#64748b;">Đang tải thông báo...</div>
+            </div>
+            <div style="padding:11px 16px; border-top:1px solid #e2e8f0; text-align:center; background:#ffffff;">
+              <a id="vmNotificationBellLink" th:href="@{/notifications}" style="font-size:13px; font-weight:600; color:#2563eb; text-decoration:none;">Xem tất cả thông báo →</a>
+            </div>
+          </div>
+          <script>
+            function toggleNotifDropdown(ev) {
+              if (ev) ev.stopPropagation();
+              var panel = document.getElementById('vmNotifPanel');
+              var btn = document.getElementById('vmNotificationBellBtn');
+              var userMenu = document.getElementById('vmUserDropdown');
+              if (userMenu) userMenu.classList.remove('is-open');
+              if (!panel) return;
+              var willOpen = panel.hidden;
+              panel.hidden = !willOpen;
+              if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+              if (willOpen) loadRecentNotifs();
+            }
+            function loadRecentNotifs() {
+              var box = document.getElementById('vmNotifList');
+              if (!box) return;
+              fetch('/notifications/api/recent', { credentials: 'same-origin' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                  if (!d || !Array.isArray(d.items)) return;
+                  var badge = document.getElementById('vmNotificationBadge');
+                  var bellBtn = document.getElementById('vmNotificationBellBtn');
+                  if (!badge && bellBtn && d.unreadCount > 0) {
+                    badge = document.createElement('span');
+                    badge.id = 'vmNotificationBadge';
+                    badge.className = 'vm-badge';
+                    bellBtn.appendChild(badge);
+                  }
+                  if (badge) {
+                    if (d.unreadCount > 0) {
+                      badge.textContent = d.unreadCount > 99 ? '99+' : String(d.unreadCount);
+                      badge.style.display = '';
+                    } else {
+                      badge.style.display = 'none';
+                    }
+                  }
+                  if (d.items.length === 0) {
+                    box.innerHTML = '<div style="padding:24px 16px; text-align:center; font-size:13px; color:#64748b;">Chưa có thông báo nào.</div>';
+                    return;
+                  }
+                  box.innerHTML = d.items.map(function (n) {
+                    var safeNext = (n.link && n.link.startsWith('/') && !n.link.startsWith('//')) ? n.link : '/notifications';
+                    var href = '/notifications/' + encodeURIComponent(n.id) + '/open?next=' + encodeURIComponent(safeNext);
+                    var bg = n.read ? '#ffffff' : '#eff6ff';
+                    var bd = n.read ? '#cbd5e1' : '#93c5fd';
+                    var shadow = n.read ? '0 1px 2px rgba(15,23,42,.05)' : '0 2px 6px rgba(37,99,235,.10)';
+                    var dot = n.read
+                      ? '<span style="width:8px;height:8px;border-radius:50%;background:#cbd5e1;flex-shrink:0;margin-top:6px;"></span>'
+                      : '<span style="width:8px;height:8px;border-radius:50%;background:#2563eb;flex-shrink:0;margin-top:6px;"></span>';
+                    var title = String(n.title || '').replace(/</g, '&lt;');
+                    var content = String(n.content || '').replace(/</g, '&lt;');
+                    var time = String(n.createdAt || '').replace(/</g, '&lt;');
+                    return '<a href="' + href + '" style="display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:12px;text-decoration:none;background:' + bg + ';border:1px solid ' + bd + ';box-shadow:' + shadow + ';transition:border-color .15s,transform .15s;">'
+                      + dot
+                      + '<div style="flex:1;min-width:0;">'
+                      + '<div style="font-size:13px;font-weight:700;color:#0f172a;line-height:1.3;">' + title + '</div>'
+                      + '<div style="font-size:12.5px;color:#475569;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + content + '</div>'
+                      + '<div style="font-size:11.5px;color:#64748b;margin-top:4px;">' + time + '</div>'
+                      + '</div></a>';
+                  }).join('');
+                })
+                .catch(function () {
+                  box.innerHTML = '<div style="padding:18px;text-align:center;font-size:13px;color:#64748b;">Không thể tải thông báo.</div>';
+                });
+            }
+            if (!window._vmNotifOutsideBound) {
+              window._vmNotifOutsideBound = true;
+              document.addEventListener('click', function (e) {
+                var wrap = document.getElementById('vmNotifDropdownWrap');
+                var panel = document.getElementById('vmNotifPanel');
+                if (wrap && panel && !panel.hidden && !wrap.contains(e.target)) {
+                  panel.hidden = true;
+                }
+              });
+            }
+          </script>
+        </div>
+        <!-- User Avatar Dropdown -->
+        <div class="vm-dropdown">
+          <button class="vm-user-menu vm-dropdown__trigger" type="button" aria-haspopup="true" aria-expanded="false" title="Menu tài khoản" onclick="toggleUserDropdown(event)">
+            <span class="vm-avatar" th:with="n=${currentUserName != null ? currentUserName : #authentication.name}" th:text="${#strings.toUpperCase(#strings.substring(n,0,1))}">U</span>
+            <span class="vm-user-menu__name" th:text="${currentUserName != null ? currentUserName : #authentication.name}">Traveler</span>
+            <img th:src="@{/images/chevron-down.svg}" alt="" class="vm-user-menu__chevron">
+          </button>
+          <div class="vm-dropdown__menu" id="vmUserDropdown">
+            <div class="vm-dropdown__user-info">
+              <p class="vm-dropdown__user-name" th:text="${currentUserName != null ? currentUserName : #authentication.name}">Traveler</p>
+              <p class="vm-dropdown__user-email" th:text="${#authentication.name}">user@vietmate.vn</p>
+            </div>
+            <div class="vm-dropdown__divider"></div>
+            <a class="vm-dropdown__item" th:href="@{/ai/coins}">
+              <span style="width: 18px; text-align: center; font-size: 15px;">🪙</span>
+              <span>Ví Xu AI &amp; Nhiệm vụ</span>
+            </a>
+            <a class="vm-dropdown__item" th:href="@{/account/profile}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <span>Hồ sơ</span>
+            </a>
+            <a class="vm-dropdown__item" th:href="@{/settings(tab='privacy')}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Cài đặt</span>
+            </a>
+            <a class="vm-dropdown__item" th:href="${isPartner == true} ? @{/campaigns} : @{/partner-profile}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7v16L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+              <span th:text="${isPartner == true} ? 'Quảng cáo đối tác' : 'Đăng ký làm đối tác quảng cáo'">Quảng cáo đối tác</span>
+            </a>
+            <div class="vm-dropdown__divider"></div>
+            <form th:action="@{/logout}" method="post" class="vm-dropdown__logout-form">
+              <button type="submit" class="vm-dropdown__item vm-dropdown__item--danger">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Đăng xuất</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <button class="vm-hamburger" type="button" aria-label="Menu" onclick="toggleMobileMenu()">
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+        <span class="vm-hamburger__bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer for Traveler -->
+  <div class="vm-mobile-menu" id="vmMobileMenuAuth" sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+    <nav class="vm-mobile-nav">
+      <a th:href="@{/}" th:classappend="${active}=='home' ? 'active'">Trang chủ</a>
+      <a th:href="@{/dashboard}" th:classappend="${active}=='dashboard' or ${active}=='itineraries' ? 'active'">Lịch trình của tôi</a>
+      <a th:href="@{/trips/explore}" th:classappend="${active}=='explore' ? 'active'">Khám phá chuyến đi</a>
+      <div class="vm-dropdown__divider"></div>
+      <a th:href="@{/ai/coins}">🪙 Ví Xu AI &amp; Nhiệm vụ</a>
+      <a th:href="@{/account/profile}">Hồ sơ</a>
+      <a th:href="@{/settings(tab='privacy')}">Cài đặt</a>
+      <a th:href="${isPartner == true} ? @{/campaigns} : @{/partner-profile}" th:text="${isPartner == true} ? 'Quảng cáo đối tác' : 'Đăng ký làm đối tác quảng cáo'">Quảng cáo đối tác</a>
+    </nav>
+    <div class="vm-mobile-menu__actions">
+      <form th:action="@{/logout}" method="post" style="margin:0;">
+        <button class="vm-btn vm-btn--ghost" type="submit" style="width:100%;color:var(--vm-error)">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. ADMIN HEADER -->
+  <div class="vm-container vm-header__inner" sec:authorize="hasRole('ADMIN')">
+    <div class="vm-header__left">
+      <a class="vm-brand" th:href="@{/admin}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <span class="vm-brand__text">VietMate</span>
+      </a>
+      <span class="vm-badge-role">Quản trị viên</span>
+      <nav class="vm-nav">
+        <a th:href="@{/admin}" th:classappend="${active}=='admin-dashboard' or ${active}=='dashboard' or ${active}=='admin' ? 'active'">Bảng điều khiển quản trị</a>
+      </nav>
+    </div>
+    <div class="vm-header__right">
+      <div class="vm-header__actions">
+        <span class="vm-user-menu" style="cursor:default">
+          <span class="vm-avatar" style="background:#0f172a">A</span>
+          <span class="vm-user-menu__name" th:text="${#authentication.name}">admin@vietmate.vn</span>
+        </span>
+        <form th:action="@{/logout}" method="post" style="margin:0;display:inline">
+          <button class="vm-btn vm-btn--ghost vm-btn--sm" type="submit" title="Đăng xuất">Đăng xuất</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script>
+  function toggleUserDropdown(event) {
+    if (event) event.stopPropagation();
+    const dropdown = document.getElementById('vmUserDropdown');
+    if (dropdown) {
+      dropdown.classList.toggle('show');
+    }
+  }
+
+  function toggleMobileMenu() {
+    const guestMenu = document.getElementById('vmMobileMenuGuest');
+    if (guestMenu) guestMenu.classList.toggle('is-open');
+    const authMenu = document.getElementById('vmMobileMenuAuth');
+    if (authMenu) authMenu.classList.toggle('is-open');
+  }
+
+  document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('vmUserDropdown');
+    if (dropdown && !dropdown.contains(e.target) && !e.target.closest('.vm-dropdown__trigger')) {
+      dropdown.classList.remove('show');
+    }
+    const guestMenu = document.getElementById('vmMobileMenuGuest');
+    if (guestMenu && !guestMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
+      guestMenu.classList.remove('is-open');
+    }
+    const authMenu = document.getElementById('vmMobileMenuAuth');
+    if (authMenu && !authMenu.contains(e.target) && !e.target.closest('.vm-hamburger')) {
+      authMenu.classList.remove('is-open');
+    }
+  });
+</script>
+<th:block sec:authorize="isAuthenticated()">
+  <script th:src="@{/js/sockjs.min.js}"></script>
+  <script th:src="@{/js/stomp.min.js}"></script>
+  <script>
+    (function initRealtimeNotificationBadge() {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') return;
+      try {
+        const socket = new SockJS('/ws');
+        const stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        stompClient.connect({}, function() {
+          stompClient.subscribe('/user/queue/notifications', function(message) {
+            try {
+              const event = JSON.parse(message.body);
+              let badge = document.getElementById('vmNotificationBadge');
+              const bellBtn = document.getElementById('vmNotificationBellBtn');
+              if (!badge && bellBtn) {
+                badge = document.createElement('span');
+                badge.id = 'vmNotificationBadge';
+                badge.className = 'vm-badge';
+                bellBtn.appendChild(badge);
+              }
+              if (badge) {
+                const count = event.unreadCount != null ? Number(event.unreadCount) : 0;
+                if (count > 0) {
+                  badge.textContent = count > 99 ? '99+' : count;
+                  badge.style.display = '';
+                } else {
+                  badge.style.display = 'none';
+                }
+              }
+            } catch (e) {
+              console.error('Error handling notification event', e);
+            }
+          });
+        }, function() {
+          setTimeout(initRealtimeNotificationBadge, 15000);
+        });
+      } catch (_) {}
+    })();
+
+    (function initBackgroundAiJobTracker() {
+      // Không hiện ô nổi khi đang đứng chính trên trang chờ tạo lịch trình
+      if (window.location.pathname.indexOf('/itineraries/ai-generating/') === 0) return;
+
+      let job = null;
+      try {
+        const raw = sessionStorage.getItem('vietmate_active_ai_job');
+        if (raw) job = JSON.parse(raw);
+      } catch (_) {}
+
+      function startTracking(activeJob) {
+        if (!activeJob || !activeJob.jobId) return;
+        if (document.getElementById('vmBgAiJobCard')) return;
+
+        const card = document.createElement('a');
+        card.id = 'vmBgAiJobCard';
+        card.href = activeJob.waitingUrl || ('/itineraries/ai-generating/' + encodeURIComponent(activeJob.jobId));
+        card.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9999;background:#0f172a;color:#fff;padding:12px 16px;border-radius:16px;box-shadow:0 12px 32px rgba(15,23,42,0.3);font-size:13px;display:block;width:300px;text-decoration:none;border:1px solid rgba(148,163,184,0.28);transition:transform .15s ease;';
+        card.onmouseenter = function() { card.style.transform = 'translateY(-2px)'; };
+        card.onmouseleave = function() { card.style.transform = ''; };
+        card.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">'
+          + '<strong id="vmBgAiTitle" style="font-size:13px;">🤖 Đang tạo: ' + (activeJob.destination || 'Lịch trình AI') + '</strong>'
+          + '<span id="vmBgAiPct" style="font-size:11.5px;font-weight:700;color:#93c5fd;">15%</span>'
+          + '</div>'
+          + '<div style="width:100%;height:6px;background:rgba(255,255,255,0.16);border-radius:999px;overflow:hidden;margin-bottom:6px;">'
+          + '<div id="vmBgAiBar" style="height:100%;width:15%;background:linear-gradient(90deg,#38bdf8,#3b82f6);transition:width .4s ease;"></div>'
+          + '</div>'
+          + '<div id="vmBgAiSub" style="font-size:11.5px;color:#cbd5e1;display:flex;justify-content:space-between;gap:6px;">'
+          + '<span>Bước 1/4</span><span style="color:#93c5fd;font-weight:600;">Xem chi tiết →</span>'
+          + '</div>';
+        document.body.appendChild(card);
+
+        function pollJob() {
+          fetch('/api/ai/itineraries/jobs/' + encodeURIComponent(activeJob.jobId), { credentials: 'same-origin' })
+            .then(function(r) { return r.ok ? r.json() : null; })
+            .then(function(d) {
+              if (!d || d.status === 'CANCELLED') {
+                try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+                card.remove();
+                return;
+              }
+              const titleEl = document.getElementById('vmBgAiTitle');
+              const pctEl = document.getElementById('vmBgAiPct');
+              const barEl = document.getElementById('vmBgAiBar');
+              const subEl = document.getElementById('vmBgAiSub');
+              if (d.status === 'DONE' && d.redirectUrl) {
+                try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+                card.href = d.redirectUrl;
+                card.style.background = '#166534';
+                card.style.borderColor = '#4ade80';
+                if (titleEl) titleEl.textContent = '✨ ' + (d.destination || 'Lịch trình') + ' đã sẵn sàng!';
+                if (pctEl) { pctEl.textContent = '100%'; pctEl.style.color = '#bbf7d0'; }
+                if (barEl) { barEl.style.width = '100%'; barEl.style.background = '#4ade80'; }
+                if (subEl) subEl.innerHTML = '<span>Hoàn tất tạo lịch trình</span><strong style="color:#fff;">Mở ngay →</strong>';
+                return;
+              }
+              if (d.status === 'FAILED') {
+                try { sessionStorage.removeItem('vietmate_active_ai_job'); } catch (_) {}
+                card.href = '/itineraries/new?mode=ai';
+                card.style.background = '#991b1b';
+                if (titleEl) titleEl.textContent = '⚠️ Tạo lịch trình chưa thành công';
+                if (pctEl) pctEl.textContent = '0 xu';
+                if (subEl) subEl.innerHTML = '<span>' + (d.errorMessage || 'Vui lòng thử lại') + '</span>';
+                setTimeout(function() { card.remove(); }, 8000);
+                return;
+              }
+              const step = Number(d.step) || 1;
+              const daysTotal = Math.max(1, Number(d.days) || 1);
+              const readyDays = Number(d.readyDaysCount) || 0;
+              const pct = step === 1 ? 18
+                : (step === 2 ? Math.min(76, 32 + Math.round((readyDays / daysTotal) * 42))
+                  : (step === 3 ? 82 : 93));
+              if (pctEl) pctEl.textContent = pct + '%';
+              if (barEl) barEl.style.width = pct + '%';
+              if (subEl) {
+                const progressLabel = 'Bước ' + step + '/4' + (readyDays > 0 ? ' · ' + readyDays + '/' + daysTotal + ' ngày' : '');
+                subEl.innerHTML = '<span>' + progressLabel + '</span><span style="color:#93c5fd;font-weight:600;">Xem chi tiết →</span>';
+              }
+              setTimeout(pollJob, 3500);
+            })
+            .catch(function() {
+              setTimeout(pollJob, 6000);
+            });
+        }
+        pollJob();
+      }
+
+      if (job && job.jobId) {
+        startTracking(job);
+      } else {
+        // Đồng bộ cả khi người dùng mở tab mới hoặc rời trang bất ngờ
+        fetch('/api/ai/itineraries/jobs/active', { credentials: 'same-origin' })
+          .then(function(r) { return r.status === 200 ? r.json() : null; })
+          .then(function(d) {
+            if (d && d.jobId && d.status === 'RUNNING') {
+              try {
+                sessionStorage.setItem('vietmate_active_ai_job', JSON.stringify({
+                  jobId: d.jobId, destination: d.destination, days: d.days, waitingUrl: d.waitingUrl
+                }));
+              } catch (_) {}
+              startTracking(d);
+            }
+          })
+          .catch(function() {});
+      }
+    })();
+  </script>
+</th:block>
+</header>
+
+<!-- Fragment: Admin Aside Navigation (6 items) -->
+<aside class="vm-admin-aside" th:fragment="adminAside(active)">
+  <div class="vm-admin-aside__top">
+    <div class="vm-admin-aside__brand">
+      <a class="vm-brand" th:href="@{/admin}">
+        <img th:src="@{/images/logo-icon.svg}" alt="VietMate" class="vm-brand__logo" onerror="this.src='/images/logo.png'">
+        <div>
+          <span class="vm-brand__text">VietMate</span>
+          <div><span class="vm-admin-aside__badge">Admin Portal</span></div>
+        </div>
+      </a>
+    </div>
+    <nav class="vm-admin-nav">
+      <a th:href="@{/admin}" class="vm-admin-nav__item" th:classappend="${active == 'dashboard' or active == 'admin-dashboard'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Bảng điều khiển quản trị</span>
+      </a>
+      <a th:href="@{/admin/users}" class="vm-admin-nav__item" th:classappend="${active == 'users' or active == 'admin-users'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Quản lý người dùng</span>
+      </a>
+      <a th:href="@{/admin/verifications}" class="vm-admin-nav__item" th:classappend="${active == 'verifications' or active == 'admin-verifications'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Xác minh danh tính</span>
+      </a>
+      <a th:href="@{/admin/reports}" class="vm-admin-nav__item" th:classappend="${active == 'reports' or active == 'admin-reports'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        <span>Xử lý báo cáo vi phạm</span>
+      </a>
+      <a th:href="@{/admin/recommended-trips}" class="vm-admin-nav__item" th:classappend="${active == 'recommended-trips' or active == 'admin-recommended'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Kiểm duyệt chuyến đi đề xuất</span>
+      </a>
+      <a th:href="@{/admin/report-categories}" class="vm-admin-nav__item" th:classappend="${active == 'report-categories' or active == 'admin-categories'} ? 'active'">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Quản lý loại vi phạm</span>
+      </a>
+    </nav>
+  </div>
+  <div class="vm-admin-aside__footer">
+    <form th:action="@{/logout}" method="post" style="margin:0;">
+      <button class="vm-admin-nav__item vm-admin-nav__item--logout" type="submit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Đăng xuất</span>
+      </button>
+    </form>
+  </div>
+</aside>
+
+<!-- Fragment: Account Navigation Sidebar (Figma Iter1) -->
+<aside class="vm-account-nav" th:fragment="accountNav(active)">
+  <!-- Mini User Card in Sidebar (Iter1) -->
+  <div class="vm-account-nav__user" sec:authorize="isAuthenticated()">
+    <div class="vm-account-nav__avatar">
+      <span th:with="n=${currentUserName != null ? currentUserName : #authentication.name}" th:text="${#strings.toUpperCase(#strings.substring(n,0,1))}">U</span>
+    </div>
+    <div class="vm-account-nav__meta">
+      <div class="vm-account-nav__name" th:text="${currentUserName != null ? currentUserName : #authentication.name}">Traveler</div>
+      <div class="vm-account-nav__email" th:text="${#authentication.name}">user@vietmate.vn</div>
+      <span class="vm-account-nav__badge">Thành viên du lịch</span>
+    </div>
+  </div>
+
+  <div class="vm-account-nav__divider"></div>
+
+  <nav class="vm-account-nav__list">
+    <a th:href="@{/account/profile}" class="vm-account-nav__item" th:classappend="${active == 'profile'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Hồ sơ</span>
+    </a>
+    <a th:href="@{/settings(tab='privacy')}" class="vm-account-nav__item" th:classappend="${active == 'privacy'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Quyền riêng tư</span>
+    </a>
+    <a th:href="@{/settings(tab='notifications')}" class="vm-account-nav__item" th:classappend="${active == 'notifications'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Thông báo</span>
+    </a>
+    <a th:href="@{/account/password}" class="vm-account-nav__item" th:classappend="${active == 'password'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/><path d="m16 11 2 2 4-4"/></svg>
+      <span>Đổi mật khẩu</span>
+    </a>
+    <a th:href="@{/id-verifications}" class="vm-account-nav__item" th:classappend="${active == 'verification'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Xác minh danh tính</span>
+    </a>
+    <a th:href="@{/account/deactivate}" class="vm-account-nav__item vm-account-nav__item--danger" th:classappend="${active == 'deactivate'} ? 'active'">
+      <svg class="vm-account-nav__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+      <span>Vô hiệu hóa tài khoản</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Fragment: Footer (Single compact row, hidden for ADMIN - Figma Iter1) -->
+<footer class="vm-footer" th:fragment="footer" sec:authorize="!hasRole('ADMIN')">
+  <div class="vm-container vm-footer__inner">
+    <div class="vm-footer__copyright">
+      <span>© 2026 VietMate. Cùng gia đình và bạn bè lên kế hoạch, đi và chia chi phí.</span>
+    </div>
+    <nav class="vm-footer__links">
+      <a href="/discover">Khám phá chuyến đi</a>
+      <a href="/terms">Điều khoản sử dụng</a>
+      <a href="/partner-terms">Điều khoản đối tác</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>

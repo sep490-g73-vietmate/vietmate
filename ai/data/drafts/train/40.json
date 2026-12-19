@@ -1,0 +1,124 @@
+{
+ "scenario_id": 40,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 17.1,
+ "itinerary": {
+  "title": "Lịch trình du lịch Cần Thơ 2 ngày cho gia đình",
+  "summary": "Lịch trình 2 ngày khám phá Cần Thơ (Huyện Phụng Hiệp, Quận Ninh Kiều, Huyện Châu Thành A) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm thiên nhiên, biển, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng – Bến Ninh Kiều",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-667",
+      "place_name": "Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu Bảo tồn Thiên nhiên Lung Ngọc Hoàng (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-668",
+      "place_name": "Khu căn cứ Tỉnh ủy (căn cứ Bà Bái)",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu căn cứ Tỉnh ủy (căn cứ Bà Bái), phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-2075",
+      "place_name": "Trung tâm hội nghị và tiệc cưới Diamond Palace",
+      "estimated_cost": 900000,
+      "reason": "bữa trưa sang trọng tại trung tâm thành phố Cần Thơ. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-431",
+      "place_name": "Bến Ninh Kiều",
+      "estimated_cost": 0,
+      "reason": "Tham quan bến sông nổi tiếng, chụp ảnh lưu niệm"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2063",
+      "place_name": "Nhà hàng hải sản Biển Đông",
+      "estimated_cost": 1000000,
+      "reason": "bữa tối với các món hải sản tươi ngon, phù hợp người lớn tuổi. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Khu du lịch sinh thái Tầm Vu – Chùa Ông",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-669",
+      "place_name": "Khu du lịch sinh thái Tầm Vu",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch sinh thái Tầm Vu (ước tính)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-664",
+      "place_name": "Chùa Aranhứt",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Aranhứt, điểm dừng chân thư thái cho gia đình có người lớn tuổi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-2054",
+      "place_name": "Lotteria Cần Thơ",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-382",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc chùa Trung Hoa độc đáo"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2069",
+      "place_name": "Nhà Hàng Gony Spa Cafe Lounge",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4450000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

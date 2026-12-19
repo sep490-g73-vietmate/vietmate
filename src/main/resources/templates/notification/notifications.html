@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- SCR-36 Notification Center | module: notification | owner: Ánh | UC018. Notification data is loaded through NotificationService. -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <title>Thông báo - VietMate</title>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased">
+<header th:replace="~{layout/main :: header('notifications')}"></header>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+<div class="vm-container" style="max-width: 960px;">
+<div class="vm-grouphead"><nav class="vm-breadcrumb"><a th:href="@{/dashboard}">Lịch trình của tôi</a><span class="vm-breadcrumb__sep">/</span><span class="vm-breadcrumb__curr">Thông báo</span></nav><h1 class="vm-grouphead__title">Thông báo của bạn</h1></div>
+<section aria-label="Trung tâm thông báo cá nhân VietMate" id="notification-center" class="vm-reveal bg-surface-container-lowest rounded-2xl shadow-md flex flex-col overflow-hidden">
+<!-- DRAWER HEADER -->
+<div class="px-space-lg py-space-md bg-surface-container-lowest flex items-center justify-between shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="flex items-center gap-space-sm">
+<h2 class="font-title-md text-title-md text-on-surface font-semibold tracking-tight">Thông báo</h2>
+<span th:if="${unreadCount > 0}" th:text="${unreadCount + ' mới'}" class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold tracking-wide" id="unread-count-badge">
+          5 mới
+        </span>
+<span th:unless="${unreadCount > 0}" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm font-semibold tracking-wide" id="unread-count-badge">0 mới</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post">
+<input type="hidden" name="page" th:value="${notificationPage.number}">
+<button class="px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-sm text-label-sm font-semibold cursor-pointer flex items-center gap-1 shadow-xs hover:opacity-95 transition-opacity" id="btn-mark-all-read" title="Đánh dấu tất cả thông báo đã đọc" type="submit">
+<span class="material-symbols-outlined text-[16px]">done_all</span>
+<span>Đã đọc tất cả</span>
+</button>
+</form>
+<div class="relative">
+<button type="button"
+        onclick="const m=document.getElementById('notif-header-menu'); if(m) m.classList.toggle('hidden'); event.stopPropagation();"
+        aria-label="Tùy chọn thông báo"
+        class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-lg">more_horiz</span>
+</button>
+<div id="notif-header-menu"
+     class="vm-notif-menu hidden absolute right-0 top-full mt-1 w-48 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1.5 z-30">
+<a class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2 no-underline"
+   th:href="@{/settings(tab='notifications')}">
+<span class="material-symbols-outlined text-base text-primary">tune</span>
+<span>Cài đặt thông báo</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<!-- NAVIGATION / FILTER TABS -->
+<div class="px-space-lg pt-space-xs pb-space-sm bg-surface-container-lowest shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+<div class="flex items-center justify-between">
+<!-- Tabs -->
+<div class="flex items-center gap-space-xs p-1 bg-surface-container-low rounded-xl">
+<button class="tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all bg-surface-container-lowest text-primary-container shadow-sm" id="tab-all" onclick="switchTab('all')" type="button">
+            Tất cả <span class="font-normal text-on-surface-variant ml-0.5" th:text="${'(' + notificationPage.totalElements + ')'}">(12)</span>
+</button>
+<button class="tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:text-on-surface" id="tab-unread" onclick="switchTab('unread')" type="button">
+            Chưa đọc <span class="font-normal text-primary-container ml-0.5" id="tab-unread-count" th:text="${'(' + unreadCount + ')'}">(5)</span>
+</button>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant" th:if="${notificationPage.totalPages > 1}"
+      th:text="${'Trang ' + (notificationPage.number + 1) + ' / ' + notificationPage.totalPages}">Trang 1 / 2</span>
+</div>
+</div>
+<!-- SCROLLABLE NOTIFICATION LIST BODY -->
+<div class="flex-1 px-space-md py-space-sm flex flex-col gap-space-md divide-y-0" id="notifications-scroll-area"
+     th:classappend="${notificationPage.empty} ? ' hidden'">
+<div th:if="${successMessage != null}" role="status"
+     class="p-space-sm rounded-xl bg-primary-fixed/40 text-primary-container font-body-sm text-body-sm"
+     th:text="${successMessage}">Đã cập nhật thông báo.</div>
+<section class="flex flex-col gap-space-xs" id="group-today">
+<div class="px-space-sm py-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Mới nhất</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant"
+      th:text="${notificationPage.numberOfElements + ' thông báo trên trang'}">5 thông báo trên trang</span>
+</div>
+<article th:each="notification : ${notificationPage.content}"
+         class="notification-item relative p-space-md rounded-xl hover:bg-primary-fixed/35 transition-all shadow-[0_1px_3px_rgba(0,0,0,0.02)] border group flex gap-space-md cursor-pointer"
+         th:classappend="${notification.read} ? ' read bg-surface-container-lowest border-outline-variant/30' : ' unread bg-primary-fixed/20 border-primary/25'"
+         th:data-open-url="@{/notifications/{id}/open(id=${notification.id},next=${notification.link})}"
+         onclick="if (!event.target.closest('button, form, a')) { window.location.href = this.getAttribute('data-open-url'); }">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed text-primary-container shrink-0 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px]" th:switch="${notification.type.name()}">
+<span th:case="'INVITATION'">confirmation_number</span>
+<span th:case="'JOIN_REQUEST'">group_add</span>
+<span th:case="'REVIEW'">rate_review</span>
+<span th:case="'OWNER_ELECTION'">how_to_vote</span>
+<span th:case="'POLL'">ballot</span>
+<span th:case="'MESSAGE'">chat_bubble</span>
+<span th:case="'EXPENSE'">account_balance_wallet</span>
+<span th:case="'SETTLEMENT'">payments</span>
+<span th:case="'CHECKLIST'">checklist</span>
+<span th:case="'TRIP_REMINDER'">event_upcoming</span>
+<span th:case="'VERIFICATION'">verified_user</span>
+<span th:case="'REPORT'">report</span>
+<span th:case="'BANNER'">campaign</span>
+<span th:case="'AD_STATEMENT'">receipt_long</span>
+<span th:case="'AD_PAYMENT'">payments</span>
+<span th:case="*">notifications</span>
+</span>
+</div>
+<div class="flex-1 min-w-0 flex flex-col gap-1">
+<div class="flex items-start justify-between gap-space-xs">
+<h3 class="font-title-md text-label-lg font-semibold text-on-surface leading-snug"
+    th:text="${notification.title != null ? notification.title : 'Thông báo VietMate'}">Thông báo VietMate</h3>
+<span th:if="${!notification.read}" class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1"></span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed" th:text="${notification.content}">Nội dung thông báo</p>
+<div class="flex items-center justify-between gap-space-sm mt-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">schedule</span>
+<span th:text="${#temporals.format(notification.createdAt, 'dd/MM/yyyy HH:mm')}">04/11/2026 09:00</span>
+</span>
+<div class="flex items-center gap-space-sm">
+<a th:if="${notification.link != null and notification.link.startsWith('/') and !notification.link.startsWith('//') and !notification.link.contains('\\')}"
+   th:href="@{/notifications/{id}/open(id=${notification.id},next=${notification.link})}"
+   class="font-label-sm text-label-sm text-primary-container font-semibold hover:underline flex items-center gap-0.5">
+Xem chi tiết <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<div id="unread-empty-state" class="hidden p-space-xl text-center font-body-sm text-body-sm text-on-surface-variant">
+Không có thông báo chưa đọc trên trang này.
+</div>
+</section>
+<div th:if="${notificationPage.totalPages > 1}" class="px-space-sm py-space-sm flex items-center justify-between">
+<a th:if="${notificationPage.hasPrevious()}" th:href="@{/notifications(page=${notificationPage.number - 1})}"
+   class="font-label-sm text-label-sm text-primary-container hover:underline">← Trước</a>
+<span class="font-label-sm text-label-sm text-on-surface-variant"
+      th:text="${'Trang ' + (notificationPage.number + 1) + ' / ' + notificationPage.totalPages}">Trang 1 / 2</span>
+<a th:if="${notificationPage.hasNext()}" th:href="@{/notifications(page=${notificationPage.number + 1})}"
+   class="font-label-sm text-label-sm text-primary-container hover:underline">Sau →</a>
+</div>
+</div>
+<!-- EMPTY STATE VIEW (Hidden by default, toggled via button or when 0 notifications) -->
+<div class="hidden flex-1 p-space-xl flex-col items-center justify-center text-center" id="empty-state-container"
+     th:class="${notificationPage.empty} ? 'flex flex-1 p-space-xl flex-col items-center justify-center text-center' : 'hidden flex-1 p-space-xl flex-col items-center justify-center text-center'">
+<div class="w-20 h-20 rounded-full bg-primary-fixed/40 flex items-center justify-center text-primary-container mb-space-md relative">
+<span class="material-symbols-outlined text-[40px]">notifications_none</span>
+<div class="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[14px] text-primary">auto_awesome</span>
+</div>
+</div>
+<h3 class="font-title-md text-headline-sm text-on-surface font-semibold mb-space-xs">
+        Bạn chưa có thông báo nào
+      </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs mb-space-lg leading-relaxed">
+        Khi có lời mời tham gia chuyến, cập nhật lịch trình hoặc tin nhắn nhóm mới, các thông báo hữu ích sẽ hiển thị tại đây.
+      </p>
+<a th:href="@{/discover}" class="px-space-lg py-2.5 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg font-semibold hover:bg-primary transition-all shadow-md flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">explore</span>
+<span>Khám phá chuyến đi mới</span>
+</a>
+</div>
+</section>
+</div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.vm-notif-menu').forEach(m => m.classList.add('hidden'));
+    });
+    function switchTab(tab) {
+      const tabAllBtn = document.getElementById('tab-all');
+      const tabUnreadBtn = document.getElementById('tab-unread');
+      const unreadItems = document.querySelectorAll('.notification-item.unread');
+      const readItems = document.querySelectorAll('.notification-item.read');
+
+      if (tab === 'all') {
+        tabAllBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all bg-surface-container-lowest text-primary-container shadow-sm";
+        tabUnreadBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:text-on-surface";
+        
+        unreadItems.forEach(el => el.classList.remove('hidden'));
+        readItems.forEach(el => el.classList.remove('hidden'));
+      } else {
+        tabUnreadBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all bg-surface-container-lowest text-primary-container shadow-sm";
+        tabAllBtn.className = "tab-btn px-3 py-1.5 rounded-lg font-label-sm text-label-sm font-semibold transition-all text-on-surface-variant hover:text-on-surface";
+        
+        unreadItems.forEach(el => el.classList.remove('hidden'));
+        readItems.forEach(el => el.classList.add('hidden'));
+      }
+      const unreadEmptyState = document.getElementById('unread-empty-state');
+      if (unreadEmptyState) unreadEmptyState.classList.toggle('hidden', tab !== 'unread' || unreadItems.length > 0);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{
+ "scenario_id": 74,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.2,
+ "itinerary": {
+  "title": "Hà Nội: Tâm linh, Yên tĩnh và Văn hóa",
+  "summary": "Khám phá Hà Nội 3 ngày với các điểm tâm linh, văn hóa và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tâm linh và Văn hóa Hoàn Kiếm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-21",
+      "place_name": "Chùa Quán Sứ",
+      "estimated_cost": 0,
+      "reason": "Chùa cổ linh thiêng, không gian yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 200000,
+      "reason": "Di tích lịch sử, văn hóa tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu lịch sử, văn hóa Việt Nam."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Huyền thoại Ba Vì và Sơn Tây",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 0,
+      "reason": "Thiên nhiên trong lành, không khí mát mẻ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-286",
+      "place_name": "Làng Văn hóa - Du lịch các dân tộc Việt Nam",
+      "estimated_cost": 120000,
+      "reason": "Khám phá văn hóa đa dạng các dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-553",
+      "place_name": "Thành cổ Sơn Tây",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử, kiến trúc cổ."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Nét đẹp Chương Mỹ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-421",
+      "place_name": "Chùa Trầm",
+      "estimated_cost": 0,
+      "reason": "Chùa cổ, không gian thanh tịnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-142",
+      "place_name": "Chùa Trăm Gian",
+      "estimated_cost": 0,
+      "reason": "Kiến trúc độc đáo, tâm linh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-554",
+      "place_name": "Làng mây tre đan Phú Vinh",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề truyền thống."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 480000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

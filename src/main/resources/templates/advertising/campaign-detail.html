@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<!-- SCR-49 Campaign Statistics: UC140 (CTR, invalid clicks by reason, CSV) and UC153 Dispute Click Charges (BR-32, BR-33). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Thống kê chiến dịch')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('ads')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style th:replace="~{advertising/fragments/partner :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav th:replace="~{advertising/fragments/partner :: nav('campaigns')}"></nav>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <th:block th:with="c=${d.campaign}">
+    <div class="it-head"><div><h1 th:text="${c.name}">Chiến dịch</h1>
+      <p class="it-sub"><span class="pa-st" th:classappend="'pa-st--' + ${c.status.name()}" th:text="#{${'advertising.campaign.' + c.status.name()}}">Đang hoạt động</span>
+        <span th:if="${c.status.name() == 'ACTIVE'}" th:text="' · ' + ${d.state.label()}">Đang chạy</span>
+        <span th:text="' · ' + #{${'advertising.placement.' + c.placement}} + ' · ' + (${c.targetProvince != null} ? ${c.targetProvince} : 'Toàn quốc')">vị trí</span>
+        <span th:if="${d.price != null}" th:text="' · ' + ${#numbers.formatInteger(d.price, 1, 'POINT')} + ' đ / lượt nhấp'">giá</span></p>
+      <p class="pa-reason" th:if="${c.suspendedReason != null}" th:text="'Lý do tạm ngưng: ' + ${c.suspendedReason}"></p></div>
+      <div class="pa-actions">
+        <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${c.status.name() != 'CANCELLED'}" th:href="@{/campaigns/{id}/edit(id=${c.id})}">Sửa chiến dịch</a>
+        <details class="it-more it-pop">
+          <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
+          <div class="it-more__menu">
+            <a th:href="@{/campaigns/{id}/statistics.csv(id=${c.id},days=${d.days})}">⬇ Xuất CSV</a>
+          </div>
+        </details>
+      </div></div>
+
+    <div class="ad-period pa-nav">
+      <a th:each="n : ${ {7, 30, 90} }" th:href="@{/campaigns/{id}(id=${c.id},days=${n})}" th:classappend="${d.days == n} ? 'on'" th:text="${n} + ' ngày'">30 ngày</a>
+    </div>
+
+    <div class="pa-stats">
+      <div class="pa-stat"><span>Lượt hiển thị</span><b th:text="${#numbers.formatInteger(d.total.impressions, 1, 'POINT')}">0</b></div>
+      <div class="pa-stat"><span>Lượt nhấp hợp lệ</span><b th:text="${d.total.validClicks}">0</b><span th:text="${d.total.invalidClicks()} + ' không hợp lệ'">0</span></div>
+      <div class="pa-stat"><span>CTR</span><b th:text="${d.total.ctr()}">0%</b></div>
+      <div class="pa-stat pa-stat--hero"><span>Chi phí</span><b th:text="${#numbers.formatInteger(d.total.spend, 1, 'POINT')} + ' đ'">0 đ</b>
+        <span th:text="'TB ' + ${#numbers.formatInteger(d.total.costPerClick(), 1, 'POINT')} + ' đ / nhấp'">TB</span></div>
+      <div class="pa-stat"><span>Ngân sách hôm nay</span><b th:text="${#numbers.formatInteger(d.spentToday, 1, 'POINT')} + ' / ' + ${#numbers.formatInteger(c.dailyBudget, 1, 'POINT')}">0</b></div>
+      <div class="pa-stat"><span>Số dư ví</span><b th:text="${#numbers.formatInteger(d.partner.walletBalance, 1, 'POINT')} + ' đ'">0 đ</b><a th:href="@{/wallet}">Nạp thêm</a></div>
+    </div>
+
+    <section class="it-box">
+      <h2>Theo ngày</h2>
+      <p class="it-sub" th:if="${#lists.isEmpty(d.perDay)}">Chưa có số liệu trong khoảng thời gian này.</p>
+      <th:block th:unless="${#lists.isEmpty(d.perDay)}" th:with="maxI=${d.maxImpressions()}">
+        <div class="pa-bars" aria-hidden="true">
+          <i th:each="r : ${d.perDayAscending()}" th:style="'height:' + (${maxI > 0} ? ${r.figures.impressions * 100 / maxI} : 0) + '%'"
+             th:title="${#temporals.format(r.day, 'dd/MM')} + ': ' + ${r.figures.impressions} + ' hiển thị'"></i>
+        </div>
+        <table class="pa-table">
+          <tr><th>Ngày</th><th class="num">Hiển thị</th><th class="num">Nhấp</th><th class="num">Hợp lệ</th><th class="num">CTR</th><th class="num">Chi phí</th></tr>
+          <tr data-pg-item="10" th:each="r : ${d.perDay}">
+            <td th:text="${#temporals.format(r.day, 'dd/MM/yyyy')}">01/11/2026</td>
+            <td class="num" th:text="${r.figures.impressions}">0</td>
+            <td class="num" th:text="${r.figures.clicks}">0</td>
+            <td class="num" th:text="${r.figures.validClicks}">0</td>
+            <td class="num" th:text="${r.figures.ctr()}">0%</td>
+            <td class="num" th:text="${#numbers.formatInteger(r.figures.spend, 1, 'POINT')} + ' đ'">0 đ</td>
+          </tr>
+        </table>
+      </th:block>
+    </section>
+
+    <div class="it-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <section class="it-box">
+        <h2>Theo mẫu banner</h2>
+        <div class="pa-banner" th:each="r : ${d.perBanner}" th:with="b=${r.banner}">
+          <img th:src="@{/campaigns/banners/{id}/image(id=${b.id})}" alt="Ảnh banner">
+          <div><b th:text="${b.title}">Tiêu đề</b>
+            <span class="pa-st" th:classappend="'pa-st--' + ${b.status.name()}" th:text="#{${'advertising.banner.' + b.status.name()}}">Đã duyệt</span>
+            <span class="pa-reason" th:text="${r.figures.impressions} + ' hiển thị · ' + ${r.figures.validClicks} + ' nhấp hợp lệ · CTR ' + ${r.figures.ctr()}
+                     + ' · ' + ${#numbers.formatInteger(r.figures.spend, 1, 'POINT')} + ' đ'">số liệu</span></div>
+        </div>
+      </section>
+      <section class="it-box">
+        <h2>Lượt nhấp không bị tính tiền</h2>
+        <p class="it-sub" th:if="${#lists.isEmpty(d.invalid)}">Không có lượt nhấp không hợp lệ.</p>
+        <table class="pa-table" th:unless="${#lists.isEmpty(d.invalid)}">
+          <tr th:each="r : ${d.invalid}"><td th:text="#{${'advertising.invalid.' + r.reason}}">Lý do</td><td class="num" th:text="${r.clicks}">0</td></tr>
+        </table>
+        <h2 style="margin-top: 20px;">Khiếu nại phí click</h2>
+        <details class="it-more it-fold" th:open="${errorMessage != null}">
+        <summary>＋ Gửi khiếu nại phí click</summary>
+        <form class="it-form" th:action="@{/campaigns/{id}/disputes(id=${c.id})}" th:object="${disputeForm}" method="post">
+          <div><label for="fromDate">Từ ngày</label><input id="fromDate" type="date" th:field="*{fromDate}" required></div>
+          <div><label for="toDate">Đến ngày</label><input id="toDate" type="date" th:field="*{toDate}" required></div>
+          <div class="it-wide"><label for="content">Vì sao phí bị sai</label><textarea id="content" th:field="*{content}" maxlength="1000" required></textarea></div>
+          <div class="it-wide pa-note">Chỉ khiếu nại được phí click trong 7 ngày gần nhất; nếu được chấp nhận, tiền hoàn được cộng vào ví.</div>
+          <div class="it-wide"><button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Gửi khiếu nại</button></div>
+        </form>
+        </details>
+        <table class="pa-table" th:unless="${#lists.isEmpty(d.disputes)}" style="margin-top: 12px;">
+          <tr><th>Ngày</th><th>Trạng thái</th><th>Kết quả</th></tr>
+          <tr data-pg-item="10" th:each="x : ${d.disputes}">
+            <td th:text="${#temporals.format(x.fromDate, 'dd/MM')} + ' – ' + ${#temporals.format(x.toDate, 'dd/MM')}">01/11</td>
+            <td th:text="#{${'advertising.dispute.' + x.status.name()}}">Chờ</td>
+            <td th:text="${x.adminNote != null} ? ${x.adminNote} + (${x.refundAmount != null} ? ' (+' + ${#numbers.formatInteger(x.refundAmount, 1, 'POINT')} + ' đ)' : '') : '—'">—</td>
+          </tr>
+        </table>
+      </section>
+    </div>
+    </th:block>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

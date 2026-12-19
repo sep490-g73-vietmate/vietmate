@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<!-- Styles, tabs and pager shared by the admin pages (SCR-38 – SCR-42). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<style th:fragment="style">
+  .ad-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .ad-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .ad-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .ad-side { position: fixed; top: var(--vm-header-h); bottom: 0; left: 0; width: 236px; overflow-y: auto; z-index: 40;
+             background: #fff; border-right: 1px solid var(--vm-border); padding: 16px 12px 24px; box-sizing: border-box; }
+  .ad-side__group { color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 16px 10px 6px; }
+  .ad-side__group:first-child { margin-top: 0; }
+  .ad-side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; color: #1e293b; text-decoration: none; font-size: 14px; font-weight: 500; }
+  .ad-side a span { width: 18px; text-align: center; opacity: .8; }
+  .ad-side a:hover { background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
+  .ad-side a.active { background: var(--vm-primary); color: #fff; }
+  body:has(.ad-side) .vm-main, body:has(.ad-side) .vm-footer { margin-left: 236px; }
+  /* Admin header spans the whole width so the logo sits above the left menu */
+  body:has(.ad-side) .vm-header .vm-container { max-width: none; padding-left: 22px; padding-right: 24px; }
+  .ad-side ~ .ads-nav { display: none; }
+  @media (max-width: 900px) {
+    .ad-side { position: static; width: auto; display: flex; gap: 4px; overflow-x: auto; padding: 8px; border-radius: 10px; margin-bottom: 16px; }
+    .ad-side__group { display: none; }
+    .ad-side a { white-space: nowrap; }
+    body:has(.ad-side) .vm-main, body:has(.ad-side) .vm-footer { margin-left: 0; }
+  }
+  .ad-period { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ad-period a { padding: 5px 12px; border: 1px solid var(--vm-border); border-radius: 999px; color: var(--vm-text-2); text-decoration: none; font-size: 13px; background: var(--vm-surface); }
+  .ad-period a.on { background: var(--vm-primary); border-color: var(--vm-primary); color: #fff; }
+  .ad-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .ad-box h2 { font-size: 18px; margin: 0 0 12px; }
+  .ad-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .ad-stat { display: block; color: inherit; text-decoration: none; background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 16px; }
+  a.ad-stat:hover { border-color: var(--vm-primary); }
+  .ad-stat span { display: block; font-size: 13px; color: var(--vm-text-3); }
+  .ad-stat b { font-size: 26px; }
+  .ad-stat--alert b { color: var(--vm-error); }
+  .ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ad-table th, .ad-table td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--vm-border); vertical-align: top; }
+  .ad-table th { border-top: 0; color: var(--vm-text-3); font-weight: 600; font-size: 13px; }
+  .ad-table td.num { text-align: right; }
+  .ad-filter { display: flex; gap: 8px; flex-wrap: wrap; align-items: end; margin-bottom: 16px; }
+  .ad-filter label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .ad-filter input, .ad-filter select, .ad-form input, .ad-form textarea, .ad-form select { box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; }
+  .ad-form { display: grid; gap: 12px; }
+  .ad-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .ad-form input, .ad-form select { width: 100%; }
+  .ad-form textarea { width: 100%; height: 96px; padding: 8px 10px; }
+  .ad-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); white-space: nowrap; }
+  .ad-tag--muted { background: #eceff1; color: #455a64; }
+  .ad-tag--ok { background: var(--vm-success-bg); color: var(--vm-success); }
+  .ad-tag--warn { background: #fff3cd; color: #7a5b00; }
+  .ad-tag--bad { background: var(--vm-error-bg); color: var(--vm-error-text); }
+  .ad-dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 16px; margin: 0; }
+  .ad-dl dt { font-weight: 600; color: var(--vm-text-2); }
+  .ad-dl dd { margin: 0; word-break: break-word; }
+  .ad-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ad-tools form { margin: 0; }
+  .ad-link { display: inline-flex; align-items: center; gap: 4px; background: var(--vm-surface); border: 1px solid var(--vm-border);
+    border-radius: 999px; padding: 4px 12px; color: var(--vm-primary-dark); cursor: pointer; font: inherit; font-size: 13px;
+    font-weight: 600; text-decoration: none; white-space: nowrap; line-height: 1.4; }
+  .ad-link:hover { background: var(--vm-primary-tint); border-color: var(--vm-primary); }
+  .ad-link--danger { color: var(--vm-error); }
+  .ad-link--danger:hover { background: var(--vm-error-bg); border-color: var(--vm-error); }
+  /* Plain inputs on admin pages (forms written without a class) get the same look as the rest of the app */
+  body:has(.ad-side) .vm-main textarea, body:has(.ad-side) .vm-main input[type=text],
+  body:has(.ad-side) .vm-main input[type=number], body:has(.ad-side) .vm-main input[type=search],
+  body:has(.ad-side) .vm-main input:not([type]), body:has(.ad-side) .vm-main select {
+    box-sizing: border-box; font: inherit; font-size: 14px; color: var(--vm-text); background: #fff;
+    border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 8px 12px; min-height: 40px; }
+  body:has(.ad-side) .vm-main textarea { width: 100%; min-height: 96px; line-height: 1.5; resize: vertical; }
+  body:has(.ad-side) .vm-main textarea:focus, body:has(.ad-side) .vm-main input:focus, body:has(.ad-side) .vm-main select:focus {
+    outline: none; border-color: var(--vm-primary); box-shadow: 0 0 0 3px var(--vm-primary-tint); }
+  .ad-decide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+  .ad-decide__box { border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 18px; background: var(--vm-surface); }
+  .ad-decide__box h3 { margin: 0 0 6px; font-size: 16px; }
+  .ad-decide__box p { margin: 0 0 12px; color: var(--vm-text-3); font-size: 13px; }
+  .ad-decide__box--ok { border-color: #bbf7d0; background: #f0fdf4; }
+  .ad-decide__box--bad { border-color: #fecaca; background: #fff7f7; }
+  .ad-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .ad-chips button { border: 1px dashed var(--vm-border); background: #fff; border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; color: var(--vm-text-2); }
+  .ad-chips button:hover { border-color: var(--vm-error); color: var(--vm-error); }
+  @media (max-width: 900px) { .ad-decide { grid-template-columns: 1fr; } }
+  .ad-btn--danger { background: var(--vm-error); color: #fff; border-color: var(--vm-error); }
+  .ad-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .ad-photos figure { margin: 0; }
+  .ad-photos img { width: 100%; max-height: 360px; object-fit: contain; background: #111; border-radius: var(--vm-radius-sm); }
+  .ad-photos figcaption { font-size: 13px; color: var(--vm-text-3); margin-top: 4px; }
+  .ad-pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 12px; font-size: 14px; }
+  .ad-empty { color: var(--vm-text-3); padding: 8px 0; }
+  .ad-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) {
+    .ad-grid { grid-template-columns: 1fr; }
+    .ad-dl { grid-template-columns: 1fr; }
+    .ad-box { padding: 14px; max-width: 100%; overflow-x: auto; box-sizing: border-box; }
+    .ad-table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 13px; }
+    .ad-head h1 { font-size: 22px; line-height: 28px; }
+    .ad-filter > *, .ad-filter input, .ad-filter select { max-width: 100%; }
+    body:has(.ad-side) .vm-main { overflow-x: hidden; }
+    body:has(.ad-side) .vm-container { padding-left: 12px; padding-right: 12px; max-width: 100%; box-sizing: border-box; }
+  }
+</style>
+
+<!--/* Left navigation of the Admin layout (supervisor 08/11: separate Admin layout with a left menu).
+     Fixed on wide screens, a scrollable row on phones; the advertising sub-pages are listed under "Quảng cáo". */-->
+<aside class="ad-side" th:fragment="tabs(active)" data-swap-nav>
+  <div class="ad-side__group">Tổng quan</div>
+  <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">Tổng quan</a>
+  <a th:href="@{/admin/analytics}" th:classappend="${active == 'analytics'} ? 'active'">Phân tích</a>
+  <div class="ad-side__group">Doanh thu &amp; quảng cáo</div>
+  <a th:href="@{/admin/revenue}" th:classappend="${active == 'revenue'} ? 'active'">Doanh thu</a>
+  <a th:href="@{/admin/advertising/banners}" th:classappend="${active == 'advertising' and (section == null or section == 'banners')} ? 'active'">Duyệt banner</a>
+  <a th:href="@{/admin/advertising/top-ups}" th:classappend="${active == 'advertising' and section == 'top-ups'} ? 'active'">Duyệt nạp tiền</a>
+  <a th:href="@{/admin/advertising/campaigns}" th:classappend="${active == 'advertising' and section == 'campaigns'} ? 'active'">Chiến dịch</a>
+  <a th:href="@{/admin/advertising/partners}" th:classappend="${active == 'advertising' and section == 'partners'} ? 'active'">Đối tác</a>
+  <a th:href="@{/admin/advertising/disputes}" th:classappend="${active == 'advertising' and section == 'disputes'} ? 'active'">Khiếu nại click</a>
+  <a th:href="@{/admin/advertising/prices}" th:classappend="${active == 'advertising' and section == 'prices'} ? 'active'">Bảng giá</a>
+  <div class="ad-side__group">Người dùng</div>
+  <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">Người dùng</a>
+  <a th:href="@{/admin/id-verifications}" th:classappend="${active == 'verifications'} ? 'active'">Xác minh danh tính</a>
+  <div class="ad-side__group">Kiểm duyệt</div>
+  <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">Báo cáo vi phạm</a>
+  <a th:href="@{/admin/report-categories}" th:classappend="${active == 'categories'} ? 'active'">Danh mục vi phạm</a>
+  <div class="ad-side__group">Dữ liệu &amp; AI</div>
+  <a th:href="@{/admin/places-index}" th:classappend="${active == 'place-index'} ? 'active'">Chỉ mục địa điểm AI</a>
+</aside>
+
+<!--/* Time filter of the overview and analytics pages. */-->
+<div class="ad-period" th:fragment="period(url, days)">
+  <a th:each="d : ${ {7, 30, 90} }" th:href="@{${url}(days=${d})}" th:classappend="${days == d} ? 'on'" th:text="${d} + ' ngày'">30 ngày</a>
+</div>
+
+<!--/* Flash messages of every admin page. */-->
+<th:block th:fragment="alerts">
+  <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+  <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+</th:block>
+
+<!--/* Previous / next links for a Spring Data page; params = the query string of the current filters. */-->
+<div class="ad-pager" th:fragment="pager(page, base)" th:if="${page.totalPages > 1}">
+  <a th:if="${page.hasPrevious()}" th:href="${base + (base.contains('?') ? '&' : '?') + 'page=' + (page.number - 1)}">← Trước</a>
+  <span th:text="'Trang ' + ${page.number + 1} + ' / ' + ${page.totalPages}">Trang 1 / 3</span>
+  <a th:if="${page.hasNext()}" th:href="${base + (base.contains('?') ? '&' : '?') + 'page=' + (page.number + 1)}">Sau →</a>
+</div>
+</body>
+</html>

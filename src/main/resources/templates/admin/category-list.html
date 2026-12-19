@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- SCR-42 Report Categories (FE-08). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Danh mục vi phạm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="ad-head"><div><h1>Danh mục vi phạm</h1><p class="ad-sub">Danh mục đã được dùng trong báo cáo chỉ có thể ẩn, không thể xóa.</p></div></div>
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <div class="ad-grid" style="grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);">
+      <div class="ad-box">
+        <table class="ad-table">
+          <thead><tr><th>Tên</th><th>Mô tả</th><th style="white-space: nowrap;">Đã dùng</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>
+          <tr data-pg-item="10" th:each="c : ${categories}">
+            <td th:text="${c.name}">Spam</td>
+            <td th:text="${c.description != null ? c.description : ''}">Mô tả</td>
+            <td class="num" th:text="${c.usage}">0</td>
+            <td><span class="ad-tag" th:classappend="${c.visible} ? 'ad-tag--ok' : 'ad-tag--muted'"
+                      th:text="${c.visible} ? 'Đang hiện' : 'Đã ẩn'">Đang hiện</span></td>
+            <td style="white-space: nowrap;">
+              <div class="ad-tools" style="flex-wrap: nowrap; justify-content: flex-end;">
+                <a class="ad-link" th:href="@{/admin/report-categories(edit=${c.id})}">Sửa</a>
+                <form th:action="@{/admin/report-categories/{id}/visibility(id=${c.id})}" method="post">
+                  <input type="hidden" name="visible" th:value="${!c.visible}">
+                  <button class="ad-link" type="submit" th:text="${c.visible} ? 'Ẩn' : 'Hiện lại'">Ẩn</button>
+                </form>
+                <form th:if="${c.usage == 0}" th:action="@{/admin/report-categories/{id}/delete(id=${c.id})}" method="post"
+                      onsubmit="return confirm('Xóa danh mục này?');">
+                  <button class="ad-link ad-link--danger" type="submit">Xóa</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ad-box">
+        <h2 th:text="${editId != null} ? 'Sửa danh mục' : 'Thêm danh mục'">Thêm danh mục</h2>
+        <form class="ad-form" th:action="${editId != null} ? @{/admin/report-categories/{id}(id=${editId})} : @{/admin/report-categories}"
+              th:object="${form}" method="post">
+          <div>
+            <label for="name">Tên *</label>
+            <input id="name" th:field="*{name}" maxlength="100">
+            <div class="vm-field__error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" style="color: var(--vm-error); font-size: 12px;"></div>
+          </div>
+          <div>
+            <label for="description">Mô tả</label>
+            <textarea id="description" th:field="*{description}" maxlength="300"></textarea>
+            <div class="vm-field__error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}" style="color: var(--vm-error); font-size: 12px;"></div>
+          </div>
+          <div class="ad-tools">
+            <button class="vm-btn vm-btn--primary" type="submit" th:text="${editId != null} ? 'Lưu' : 'Thêm'">Thêm</button>
+            <a class="vm-btn vm-btn--ghost" th:if="${editId != null}" th:href="@{/admin/report-categories}">Hủy</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

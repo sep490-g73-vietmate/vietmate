@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<!-- SCR-32 Trip History (UC055 View Trip History, UC056 View Trip History Details, UC117 / UC118 share and unshare a
+     recommended trip). Module: history (Bắc keeps, Long coded the services).
+     W12-2.6 UI round 4 (Bắc 25/11): rebuilt on layout/main with real data only; the old mockup (fixed Hạ Long photo,
+     2024 dates, fake members, points and badges) is gone. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Chuyến đã đi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('history')}"></header>
+
+<main class="vm-main pg">
+  <section class="pg-hero pg-hero--violet">
+    <div class="vm-container pg-hero__row">
+      <div>
+        <span class="pg-pill" th:text="'🏁 ' + ${totalTrips} + ' chuyến đã đi'">🏁 1 chuyến đã đi</span>
+        <h1>Những chuyến <em>đã đi</em></h1>
+        <p>Xem lại lịch trình, đánh giá bạn đồng hành và chia sẻ chuyến hay cho cộng đồng.</p>
+      </div>
+      <div class="pg-actions">
+        <a class="pg-btn" th:href="@{/itineraries}">🗂️ Lịch trình của tôi</a>
+        <a class="pg-btn pg-btn--ghost" th:href="@{/recommended-trips}">⭐ Chuyến đi đề xuất</a>
+      </div>
+    </div>
+    <div th:replace="~{common/fragments/page :: wave}"></div>
+  </section>
+
+  <div class="vm-container pg-body">
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="pg-empty" th:if="${#lists.isEmpty(trips)}" style="margin-top: 20px;">
+      <div class="pg-empty__ico">🧭</div>
+      <h3>Bạn chưa có chuyến nào đã kết thúc</h3>
+      <p>Chuyến đi sẽ hiện ở đây sau ngày về, để bạn xem lại và đánh giá bạn đồng hành.</p>
+      <div class="pg-actions"><a class="pg-btn pg-btn--blue" th:href="@{/discover}">Tìm chuyến đi cùng mọi người</a></div>
+    </div>
+
+    <div class="hs" th:unless="${#lists.isEmpty(trips)}">
+      <aside class="hs-list" aria-label="Chuyến đã đi">
+        <a data-pg-item="8" th:each="t : ${trips}" class="hs-item" th:href="@{/history(tripId=${t.id})}"
+           th:classappend="${selectedTrip != null and selectedTrip.id == t.id} ? 'is-on'">
+          <span class="hs-item__dest" th:text="${t.destination}">Đà Nẵng</span>
+          <b th:text="${t.title}">Đà Nẵng – Hội An 4 ngày</b>
+          <small th:text="${(t.startDate != null ? #temporals.format(t.startDate, 'dd/MM/yyyy') + ' · ' : '') + t.memberCount + ' người'}">16/10/2026 · 4 người</small>
+        </a>
+      </aside>
+
+      <section class="hs-detail" th:if="${selectedTrip != null}" th:with="s=${selectedTrip}">
+        <div class="hs-cover">
+          <span class="hs-cover__tag">✓ Đã kết thúc</span>
+          <span class="hs-cover__tag" th:if="${isRecommended}">⭐ Đang là chuyến đề xuất</span>
+          <h2 th:text="${s.title}">Đà Nẵng – Hội An 4 ngày</h2>
+          <p>
+            <span th:text="'📍 ' + ${s.destination}">📍 Đà Nẵng</span>
+            <span th:if="${s.startDate != null}" th:text="'📅 ' + ${#temporals.format(s.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(s.endDate, 'dd/MM/yyyy')}">📅 16/10 – 19/10/2026</span>
+            <span th:if="${s.startDate != null and s.endDate != null}" th:text="'⏱ ' + ${T(java.time.temporal.ChronoUnit).DAYS.between(s.startDate, s.endDate) + 1} + ' ngày'">⏱ 4 ngày</span>
+            <span th:text="'👥 ' + ${s.memberCount} + ' người'">👥 4 người</span>
+          </p>
+          <small th:text="${s.owner} ? 'Bạn là chủ chuyến' : 'Bạn đi cùng nhóm'">Bạn là chủ chuyến</small>
+        </div>
+
+        <div class="hs-actions">
+          <a class="pg-btn pg-btn--blue" th:href="@{/itineraries/{id}(id=${s.id})}">📋 Xem lại lịch trình</a>
+          <a class="vm-btn vm-btn--secondary" th:href="@{/trips/{id}/reviews(id=${s.id})}">⭐ Đánh giá bạn đồng hành</a>
+          <a class="vm-btn vm-btn--secondary" th:href="@{/trips/{id}/group/expenses(id=${s.id})}">💸 Chi tiêu của chuyến</a>
+        </div>
+
+        <div class="hs-grid">
+          <div class="hs-box">
+            <h3>Bạn đồng hành</h3>
+            <p class="hs-muted" th:if="${companions == null or #lists.isEmpty(companions)}">Chuyến này chỉ có mình bạn.</p>
+            <ul class="hs-people" th:unless="${companions == null or #lists.isEmpty(companions)}">
+              <li th:each="c : ${companions}">
+                <span class="hs-ava" th:text="${#strings.substring(c.revieweeName, 0, 1)}">B</span>
+                <span class="hs-people__name"><b th:text="${c.revieweeName}">Trần Thị Bình</b>
+                  <small th:text="${c.revieweeOwner} ? 'Chủ chuyến' : 'Thành viên'">Thành viên</small></span>
+                <span class="hs-chip hs-chip--ok" th:if="${c.hasReviewed}" th:text="'Bạn chấm ' + ${c.rating} + ' ★'">Bạn chấm 5 ★</span>
+                <span class="hs-chip" th:unless="${c.hasReviewed}">Chưa đánh giá</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="hs-box" th:if="${s.owner}">
+            <h3>Chia sẻ thành chuyến đi đề xuất</h3>
+            <th:block th:if="${isRecommended}">
+              <p class="hs-muted">Chuyến này đang hiện trong mục Chuyến đi đề xuất để mọi người tham khảo và sao chép lịch trình.</p>
+              <form th:action="@{/trips/{id}/unrecommend(id=${s.id})}" method="post" data-confirm="Gỡ chuyến này khỏi mục Chuyến đi đề xuất?" onsubmit="return confirm(this.dataset.confirm);">
+                <button class="vm-btn vm-btn--secondary" type="submit">Gỡ khỏi chuyến đi đề xuất</button>
+              </form>
+            </th:block>
+            <form th:unless="${isRecommended}" th:action="@{/trips/{id}/recommend(id=${s.id})}" method="post" class="hs-form">
+              <p class="hs-muted">Mọi người xem được lịch trình (không có chi tiêu và thông tin cá nhân) và sao chép về dùng.</p>
+              <label for="rtTitle">Tiêu đề</label>
+              <input id="rtTitle" class="vm-input" type="text" name="title" th:value="${s.title}" required maxlength="150">
+              <label for="rtSummary">Vài lời chia sẻ (không bắt buộc)</label>
+              <textarea id="rtSummary" class="vm-input" name="summary" rows="3" placeholder="Ví dụ: Nên đi tháng 10, thuê xe máy ở Hà Giang, đặt homestay trước 2 tuần."></textarea>
+              <button class="vm-btn vm-btn--primary" type="submit">Chia sẻ cho cộng đồng</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<style>
+  .hs { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 8px; }
+  .hs-list { display: flex; flex-direction: column; gap: 10px; }
+  .hs-item { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background: #fff; border: 1px solid #e5eaf3; border-radius: 16px;
+             color: inherit; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+  .hs-item:hover { border-color: #a5b4fc; box-shadow: 0 6px 18px rgba(15, 23, 42, .06); }
+  .hs-item.is-on { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .15); }
+  .hs-item__dest { font-size: 12px; font-weight: 700; color: #6366f1; }
+  .hs-item b { font-size: 15px; }
+  .hs-item small { color: var(--vm-text-3); }
+  .hs-detail { display: flex; flex-direction: column; gap: 16px; }
+  .hs-cover { border-radius: 20px; padding: 24px; color: #fff; background: linear-gradient(135deg, #4f46e5, #0ea5e9); }
+  .hs-cover h2 { color: #fff; margin: 10px 0 8px; font-size: 26px; }
+  .hs-cover p { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; opacity: .95; }
+  .hs-cover small { opacity: .85; }
+  .hs-cover__tag { display: inline-block; margin-right: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 12px; font-weight: 700; }
+  .hs-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .hs-box { background: #fff; border: 1px solid #e5eaf3; border-radius: 18px; padding: 18px 20px; }
+  .hs-box h3 { margin: 0 0 10px; font-size: 17px; }
+  .hs-muted { color: var(--vm-text-3); font-size: 14px; margin: 0 0 12px; }
+  .hs-people { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .hs-people li { display: flex; align-items: center; gap: 10px; }
+  .hs-people__name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .hs-people__name small { color: var(--vm-text-3); }
+  .hs-ava { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #e0e7ff; color: #3730a3; font-weight: 700; flex: none; }
+  .hs-chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #f1f5f9; color: #475569; white-space: nowrap; }
+  .hs-chip--ok { background: #fef3c7; color: #92400e; }
+  .hs-form { display: flex; flex-direction: column; gap: 6px; }
+  .hs-form label { font-size: 13px; font-weight: 600; color: var(--vm-text-2); margin-top: 4px; }
+  .hs-form button { align-self: flex-start; margin-top: 8px; }
+  @media (max-width: 900px) { .hs, .hs-grid { grid-template-columns: 1fr; } }
+</style>
+</body>
+</html>

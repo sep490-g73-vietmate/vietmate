@@ -1,0 +1,62 @@
+{
+ "scenario_id": 439,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.6,
+ "itinerary": {
+  "title": "Hành trình khám phá Huế 1 ngày",
+  "summary": "Khám phá Huế yên bình với làng nghề và cảnh quan thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Yên bình Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-581",
+      "place_name": "Nhà vườn Lương Quán – Nguyệt Biều",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian nhà vườn yên tĩnh, thanh bình."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-362",
+      "place_name": "Làng nón Phú Cam",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu nghề làm nón truyền thống của Huế."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh sông Hương thơ mộng, thư giãn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-961",
+      "place_name": "Hồ Tịnh Tâm",
+      "estimated_cost": 0,
+      "reason": "Dạo bộ quanh hồ, tận hưởng không khí trong lành."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "scenario_id": 244,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.5,
+ "itinerary": {
+  "title": "Huế Thong Thả Cho Gia Đình",
+  "summary": "Khám phá Huế nhẹ nhàng với các điểm tham quan văn hóa và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di Sản Cố Đô",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-958",
+      "place_name": "Bảo tàng Hồ Chí Minh Thừa Thiên Huế",
+      "estimated_cost": 150000,
+      "reason": "Tìm hiểu lịch sử, văn hóa Huế."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-243",
+      "place_name": "Bảo tàng Mỹ thuật Cung đình Huế",
+      "estimated_cost": 150000,
+      "reason": "Chiêm ngưỡng nghệ thuật cung đình xưa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Ngắm cầu lung linh về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên Nhiên & Lịch Sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-223",
+      "place_name": "Chùa Thiên Mụ",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính bên sông."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-960",
+      "place_name": "Đồi Vọng Cảnh",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh, chụp ảnh yên bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-451",
+      "place_name": "Sông Hương",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không khí sông Hương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 300000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,175 @@
+{
+ "scenario_id": 119,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 18.1,
+ "itinerary": {
+  "title": "Lịch trình du lịch Huế 3 ngày cho gia đình",
+  "summary": "Lịch trình 3 ngày khám phá Huế (Thành phố Huế, Huyện Nam Đông) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm ẩm thực địa phương, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Kinh thành và ẩm thực Cung đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-84",
+      "place_name": "Kinh thành Huế",
+      "estimated_cost": 600000,
+      "reason": "Tham quan di tích lịch sử quan trọng nhất Huế, phù hợp cho người lớn tuổi đi dạo nhẹ nhàng. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1053",
+      "place_name": "Nam Châu Hội Quán",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức ẩm thực địa phương trong không gian truyền thống, giá cao cấp cho 3 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-243",
+      "place_name": "Bảo tàng Mỹ thuật Cung đình Huế",
+      "estimated_cost": 300000,
+      "reason": "Tìm hiểu về nghệ thuật và văn hóa cung đình Huế. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Dạo bộ ngắm cảnh sông Hương và Cầu Trường Tiền về đêm. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1068",
+      "place_name": "Không Gian Xưa",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối trong không gian kiến trúc truyền thống Huế, giá cao cấp cho 3 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa tâm linh và kiến trúc độc đáo",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-438",
+      "place_name": "Ðàn Nam Giao",
+      "estimated_cost": 150000,
+      "reason": "Tham quan di tích lịch sử mang ý nghĩa tâm linh và kiến trúc độc đáo. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-979",
+      "place_name": "Cơm Niêu Khải Hoàn",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức cơm niêu truyền thống Huế, giá trung bình đến cao cho 3 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-962",
+      "place_name": "Nhà thờ Phủ Cam",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo của một trong những nhà thờ lớn và đẹp nhất Huế. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-502",
+      "place_name": "Nhà thờ dòng chúa Cứu Thế",
+      "estimated_cost": 0,
+      "reason": "Tham quan nhà thờ với kiến trúc kết hợp Đông - Tây hài hòa. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1043",
+      "place_name": "Le Domaine De Cocodo",
+      "estimated_cost": 1500000,
+      "reason": "Bữa tối sang trọng với các món Âu - Á trong không gian đẹp, phù hợp với ngân sách cao cho 3 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Điểm du lịch sinh thái YesHue Eco – Cửu vị thần công",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-589",
+      "place_name": "Điểm du lịch sinh thái YesHue Eco",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Điểm du lịch sinh thái YesHue Eco (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1002",
+      "place_name": "Inn Pizza - Hùng Vương",
+      "estimated_cost": 750000,
+      "reason": "bữa trưa nhẹ nhàng với pizza, phù hợp thay đổi khẩu vị. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-958",
+      "place_name": "Bảo tàng Hồ Chí Minh Thừa Thiên Huế",
+      "estimated_cost": 150000,
+      "reason": "Tìm hiểu về thời thơ ấu của Chủ tịch Hồ Chí Minh tại Huế. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-366",
+      "place_name": "Cửu vị thần công",
+      "estimated_cost": 150000,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Cửu vị thần công, phù hợp với hành trình của gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1056",
+      "place_name": "Niêu Deli - Vincom Plaza",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức cơm niêu hiện đại, tiện lợi tại trung tâm thương mại. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 7200000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

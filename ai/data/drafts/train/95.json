@@ -1,0 +1,148 @@
+{
+ "scenario_id": 95,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 25.0,
+ "itinerary": {
+  "title": "Hành trình khám phá Cao Bằng",
+  "summary": "Lịch trình 3 ngày khám phá Cao Bằng (Huyện Hà Quảng, Thành phố Cao Bằng, Huyện Thạch An) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Di tích Pắc Bó – Di tích Hoàng Đình Giong",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-565",
+      "place_name": "Di tích Pắc Bó",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan cho 4 người (ước tính 100.000/người lớn, trẻ em miễn phí hoặc giá ưu đãi)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:15",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2110",
+      "place_name": "Bún hải sản Quảng Ninh",
+      "estimated_cost": 350000,
+      "reason": "bữa trưa cho 4 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-871",
+      "place_name": "Di tích Hoàng Đình Giong",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2082",
+      "place_name": "Hạt Dẻ Quán",
+      "estimated_cost": 500000,
+      "reason": "Bữa tối cho 4 người (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Khu di tích anh hùng liệt sỹ Kim Đồng – Đền Kỳ Sầm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-870",
+      "place_name": "Khu di tích anh hùng liệt sỹ Kim Đồng",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:15",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2097",
+      "place_name": "Phở thịt nướng Cao Bằng",
+      "estimated_cost": 300000,
+      "reason": "bữa trưa chia tay cho 4 người (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2099",
+      "place_name": "Quán bia lu",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Khu di tích Chủ tịch Hồ Chí Minh với chiến dịch biên giới 1950 – Lễ hội chùa Đống Lân",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-872",
+      "place_name": "Khu di tích Chủ tịch Hồ Chí Minh với chiến dịch biên giới 1950",
+      "estimated_cost": 400000,
+      "reason": "Vé tham quan cho 4 người (ước tính 100.000/người lớn, trẻ em miễn phí hoặc giá ưu đãi)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:15",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-2095",
+      "place_name": "Nhà Hàng Lá Cọ Xanh",
+      "estimated_cost": 610000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-888",
+      "place_name": "Lễ hội chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội chùa Đống Lân."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2108",
+      "place_name": "Nhất Lẩu – Quán ăn gia đình",
+      "estimated_cost": 750000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4060000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

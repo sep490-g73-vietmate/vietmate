@@ -1,0 +1,106 @@
+{
+ "scenario_id": 18,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 18.0,
+ "itinerary": {
+  "title": "Hành trình khám phá Lào Cai 2 ngày cho gia đình",
+  "summary": "Lịch trình 2 ngày khám phá Lào Cai (Lào Cai) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm ẩm thực địa phương, lịch sử kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Làng Cát Cát ở Sa Pa – Núi Hàm Rồng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-249",
+      "place_name": "Làng Cát Cát ở Sa Pa",
+      "estimated_cost": 210000,
+      "reason": "Vé vào cửa Làng Cát Cát (ước tính 70.000 VND/người x 3 người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-994",
+      "place_name": "Trúc Mây",
+      "estimated_cost": 150000,
+      "reason": "bữa trưa với hương vị truyền thống Sapa, giá ước tính 50.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-167",
+      "place_name": "Núi Hàm Rồng",
+      "estimated_cost": 210000,
+      "reason": "Vé vào cửa Núi Hàm Rồng (ước tính 70.000 VND/người x 3 người). Ngắm cảnh và chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1009",
+      "place_name": "Bánh cuốn Thúy",
+      "estimated_cost": 150000,
+      "reason": "bữa tối đặc sản địa phương cho 3 người, giá ước tính 50.000 VND/người."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Vườn Quốc gia Hoàng Liên – Bản Dền",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-64",
+      "place_name": "Vườn Quốc gia Hoàng Liên",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Hoàng Liên (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-862",
+      "place_name": "Nhà hàng Hoa Đồng Tiền",
+      "estimated_cost": 900000,
+      "reason": "Bữa trưa với các món đặc sản Sa Pa, giá ước tính 300.000 VND/người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-403",
+      "place_name": "Bản Dền",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Bản Dền."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-997",
+      "place_name": "Mì xào rau Sapa",
+      "estimated_cost": 450000,
+      "reason": "Bữa tối nhẹ nhàng với món mì xào rau đặc trưng Sapa, giá ước tính 150.000 VND/người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2220000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

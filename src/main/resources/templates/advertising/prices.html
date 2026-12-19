@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- SCR-51 Advertising Prices: UC144 (price per valid click, BR-31). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Bảng giá quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <div class="ad-grid">
+      <div>
+        <section class="ad-box">
+          <h2>Giá đang áp dụng</h2>
+          <table class="ad-table">
+            <tr><th>Vị trí</th><th>Giá mỗi lượt nhấp hợp lệ</th><th>Từ ngày</th></tr>
+            <tr th:each="p : ${current}">
+              <td th:text="#{${'advertising.placement.' + p.placement}}">Cột trang chủ</td>
+              <td class="ads-money" th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
+              <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/10/2026</td>
+            </tr>
+          </table>
+        </section>
+        <section class="ad-box">
+          <h2>Lịch sử giá</h2>
+          <p class="ads-note">Giá cũ được giữ lại. Mỗi lượt nhấp tính theo giá đang áp dụng vào ngày nhấp; đổi giá không tính lại các lượt nhấp cũ.</p>
+          <table class="ad-table">
+            <tr><th>Từ ngày</th><th>Vị trí</th><th>Giá mỗi lượt nhấp</th></tr>
+            <tr data-pg-item="10" th:each="p : ${history}">
+              <td th:text="${#temporals.format(p.effectiveFrom, 'dd/MM/yyyy')}">01/10/2026</td>
+              <td th:text="#{${'advertising.placement.' + p.placement}}">Cột trang chủ</td>
+              <td class="ads-money" th:text="${#numbers.formatInteger(p.cpcPrice, 1, 'POINT')} + ' đ'">2.000 đ</td>
+            </tr>
+          </table>
+        </section>
+      </div>
+      <section class="ad-box">
+        <h2>Đặt giá mới</h2>
+        <form class="ad-form" th:action="@{/admin/advertising/prices}" th:object="${form}" method="post">
+          <div>
+            <label for="placement">Vị trí</label>
+            <select id="placement" th:field="*{placement}" required>
+              <option value="HOME" th:text="#{advertising.placement.HOME}">Cột trang chủ</option>
+              <option value="PROVINCE" th:text="#{advertising.placement.PROVINCE}">Trang theo tỉnh</option>
+            </select>
+            <small class="vm-field__error" th:errors="*{placement}"></small>
+          </div>
+          <div>
+            <label for="cpcPrice">Giá mỗi lượt nhấp hợp lệ (đồng)</label>
+            <input id="cpcPrice" type="number" min="100" step="100" th:field="*{cpcPrice}" required>
+            <small class="vm-field__error" th:errors="*{cpcPrice}"></small>
+          </div>
+          <div>
+            <label for="effectiveFrom">Ngày hiệu lực</label>
+            <input id="effectiveFrom" type="date" th:field="*{effectiveFrom}" required>
+            <small class="vm-field__error" th:errors="*{effectiveFrom}"></small>
+          </div>
+          <div><button class="vm-btn vm-btn--primary" type="submit">Lưu giá mới</button></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

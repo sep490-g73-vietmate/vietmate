@@ -1,0 +1,178 @@
+{
+ "scenario_id": 585,
+ "model": "ground-truth/Le Travel",
+ "seconds": 0.0,
+ "source_region": "BAC",
+ "source_tour_no": 27,
+ "source_url": "https://letravel.vn/tour-trong-nuoc/tour-du-lich-cao-bang-ban-gioc-ba-be-3-ngay-2-dem.html",
+ "itinerary": {
+  "title": "Hành trình khám phá Huyện Hà Quảng – Cao Bằng 3 ngày",
+  "summary": "Lịch trình 3 ngày khám phá Cao Bằng (Huyện Hà Quảng, Thành phố Cao Bằng, Huyện Trà Lĩnh) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, thiên nhiên kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Di tích Pắc Bó – Di tích Hoàng Đình Giong",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-565",
+      "place_name": "Di tích Pắc Bó",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Di tích Pắc Bó, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-2106",
+      "place_name": "Nhà hàng Trường Hợp Cao Bằng",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:45",
+      "end_time": "15:00",
+      "place_id": "VNT-DEST-888",
+      "place_name": "Lễ hội chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội chùa Đống Lân."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:25",
+      "end_time": "16:40",
+      "place_id": "VNT-DEST-871",
+      "place_name": "Di tích Hoàng Đình Giong",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Di tích Hoàng Đình Giong, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2102",
+      "place_name": "Trống Đồng Cao Bằng",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Hồ Thang Hen – Lễ hội Lồng Tồng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-883",
+      "place_name": "Hồ Thang Hen",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hồ Thang Hen."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-885",
+      "place_name": "Đèo Mã Phục",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đèo Mã Phục."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:55",
+      "end_time": "13:10",
+      "place_id": "VNT-REST-2101",
+      "place_name": "Nhà hàng Nga Lượng Cao Bằng",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-873",
+      "place_name": "Lễ hội Lồng Tồng",
+      "estimated_cost": 200000,
+      "reason": "Tham quan, trải nghiệm không gian văn hóa nổi bật tại Lễ hội Lồng Tồng (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2103",
+      "place_name": "Nhà hàng Đại Hỷ Cao Bằng",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Chùa Đống Lân – Đền Kỳ Sầm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-887",
+      "place_name": "Chùa Đống Lân",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Đống Lân, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2104",
+      "place_name": "Nhà hàng Phú Sơn Cao Bằng",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-866",
+      "place_name": "Chùa Đà Quận",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Đà Quận, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-869",
+      "place_name": "Đền Kỳ Sầm",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Kỳ Sầm, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2089",
+      "place_name": "Á Đông BBQ Cao Bằng",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cao Bằng, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6500000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Le Travel): https://letravel.vn/tour-trong-nuoc/tour-du-lich-cao-bang-ban-gioc-ba-be-3-ngay-2-dem.html"
+ }
+}

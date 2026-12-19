@@ -1,0 +1,176 @@
+{
+ "scenario_id": 29,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "3 ngày trải nghiệm làng nghề và nghỉ dưỡng Hưng Yên",
+  "summary": "Lịch trình 3 ngày khám phá Hưng Yên (Huyện Văn Lâm, Huyện Văn Giang, Thành phố Hưng Yên) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, làng nghề, yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "total_days": 3,
+  "total_estimated_cost": 4990000,
+  "days": [
+   {
+    "day": 1,
+    "theme": "Làng cổ và làng nghề truyền thống",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-717",
+      "place_name": "Làng Nôm",
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "estimated_cost": 0,
+      "reason": "Dạo bước qua cổng làng cổ, cầu đá chín nhịp và hồ nước thanh bình."
+     },
+     {
+      "place_id": "VNT-DEST-729",
+      "place_name": "Làng nghề Đúc đồng Lộng Thượng",
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "estimated_cost": 0,
+      "reason": "Xem các nghệ nhân đúc đồng thủ công tinh xảo."
+     },
+     {
+      "place_id": "VNT-REST-1211",
+      "place_name": "Liên Dương 99",
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "estimated_cost": 600000,
+      "reason": "Thưởng thức bữa trưa ấm cúng các món ăn đồng quê (ước tính)."
+     },
+     {
+      "place_id": "VNT-DEST-727",
+      "place_name": "Đình Đa Ngưu - Đình trăm cột",
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo của ngôi đình trăm cột bề thế."
+     },
+     {
+      "place_id": "VNT-REST-1217",
+      "place_name": "Đặc sản gà già Hùng Thúy",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "estimated_cost": 650000,
+      "reason": "Bữa tối đặc sản gà đồi hấp dẫn cho cả nhà (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Đền Mẫu – Chùa Phú Thị",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-492",
+      "place_name": "Đền Mẫu",
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "estimated_cost": 0,
+      "reason": "Viếng đền Mẫu linh thiêng soi bóng bên hồ Bán Nguyệt."
+     },
+     {
+      "place_id": "VNT-DEST-385",
+      "place_name": "Chùa Hiến",
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "estimated_cost": 0,
+      "reason": "Chiêm bái cây nhãn tổ hơn 300 năm tuổi trong sân chùa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:05",
+      "end_time": "13:20",
+      "place_id": "VNT-REST-1215",
+      "place_name": "Mỹ Tường Viên",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Văn Giang, thuận tiện di chuyển cho gia đình (ước tính)."
+     },
+     {
+      "place_id": "VNT-DEST-723",
+      "place_name": "Chùa Phú Thị",
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "estimated_cost": 0,
+      "reason": "Vãn cảnh ngôi chùa thanh tịnh giữa miền quê êm đềm."
+     },
+     {
+      "place_id": "VNT-REST-1207",
+      "place_name": "Bếp Ngon Eco",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "estimated_cost": 1100000,
+      "reason": "Bữa tối nhẹ nhàng kết thúc kỳ nghỉ cuối tuần hạnh phúc (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Hồ Bán Nguyệt – Đền Quốc Mẫu Âu Cơ",
+    "activities": [
+     {
+      "place_id": "VNT-DEST-728",
+      "place_name": "Hồ Bán Nguyệt",
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "estimated_cost": 0,
+      "reason": "Dạo mát quanh hồ ngắm cảnh hoàng hôn thơ mộng."
+     },
+     {
+      "place_id": "VNT-REST-547",
+      "place_name": "Nhà hàng Phố Cũ",
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức các món ngon truyền thống Phố Hiến (ước tính)."
+     },
+     {
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về thương cảng cổ sầm uất thứ hai của xứ Đàng Ngoài."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-712",
+      "place_name": "Đền Quốc Mẫu Âu Cơ",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Quốc Mẫu Âu Cơ, điểm dừng chân thư thái cho gia đình."
+     },
+     {
+      "place_id": "VNT-REST-294",
+      "place_name": "Cây Cau Restaurant",
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "estimated_cost": 900000,
+      "reason": "bữa tối ngon miệng với thực đơn phong phú (ước tính)."
+     }
+    ]
+   }
+  ],
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

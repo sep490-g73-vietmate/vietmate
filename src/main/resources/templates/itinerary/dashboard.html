@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- SCR-10 Traveler Dashboard = "Lịch trình của tôi" (UC012). Owner: Bắc. W10-3.19 (Bắc 13/11): gradient hero, counters,
+     the next trip with a countdown, drafts, notifications (UC018).
+     W14 (Bắc 09/12): merged with the old My Itineraries page – the counters are filters; clicking one shows the list of
+     own and joined itineraries of that status, clicking "Tổng quan" (or the same counter again) brings the overview back. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lịch trình của tôi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('dashboard')}"></header>
+
+<main class="vm-main pg">
+  <section class="pg-hero">
+    <div class="vm-container pg-hero__row">
+      <div>
+        <span class="pg-pill" th:text="'📅 Hôm nay ' + ${#temporals.format(today, 'dd/MM/yyyy')}">📅 Hôm nay 13/11/2026</span>
+        <h1>Xin chào, <em th:text="${fullName != null ? fullName : 'bạn'}">Long</em> 👋</h1>
+        <p th:text="${upcomingCount > 0} ? 'Bạn có ' + ${upcomingCount} + ' chuyến đi sắp tới. Lịch trình, chi phí và việc của cả nhóm đều ở đây.' : 'Sẵn sàng cho hành trình mới cùng gia đình và bạn bè? Tạo lịch trình, mời mọi người và chia chi phí ở một nơi.'">Bạn có 2 chuyến đi sắp tới.</p>
+      </div>
+      <div class="pg-actions">
+        <a class="pg-btn" th:href="@{/itineraries/new}">✈ Tạo chuyến mới</a>
+        <a class="pg-btn pg-btn--ghost" th:href="@{/discover}">Khám phá chuyến đi →</a>
+      </div>
+    </div>
+    <div th:replace="~{common/fragments/page :: wave}"></div>
+  </section>
+
+  <div class="vm-container pg-body">
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="pg-stats" style="grid-template-columns: repeat(3, minmax(0, 1fr));" id="dbFilters" th:data-view="${view}">
+      <button type="button" class="pg-stat" data-f="all"><i>🗂️</i><div><b data-count th:data-count="${itineraryCount}" th:text="${itineraryCount}">6</b><span>Tất cả lịch trình</span></div></button>
+      <button type="button" class="pg-stat" data-f="active"><i>✈️</i><div><b data-count th:data-count="${upcomingCount}" th:text="${upcomingCount}">2</b><span>Sắp đi &amp; đang đi</span></div></button>
+      <button type="button" class="pg-stat" data-f="DRAFT"><i>📝</i><div><b data-count th:data-count="${draftCount}" th:text="${draftCount}">3</b><span>Bản nháp</span></div></button>
+    </div>
+
+    <div id="dbList" hidden>
+      <div class="pg-sec">
+        <h2 id="dbListTitle">Tất cả lịch trình</h2>
+        <button type="button" class="vm-btn vm-btn--ghost" id="dbBack">← Tổng quan</button>
+      </div>
+      <div class="pg-grid" id="itGrid" data-paginate="9">
+        <th:block th:each="i : ${itineraries}"><a th:replace="~{itinerary/fragments/cards :: trip(${i}, ${today})}"></a></th:block>
+      </div>
+      <p class="pg-empty" id="itNone" style="padding: 20px;" hidden>Không có lịch trình nào trong mục này.</p>
+    </div>
+
+    <div class="db2" id="dbOverview" style="grid-template-columns: 1fr;">
+      <div>
+        <div class="pg-empty" th:unless="${hasItineraries}">
+          <div class="pg-empty__ico">🧭</div>
+          <h3>Bạn chưa có chuyến đi nào</h3>
+          <p>Tạo lịch trình đầu tiên, mời người thân và bạn bè, chia chi phí rõ ràng.</p>
+          <div class="pg-actions">
+            <a class="pg-btn pg-btn--blue" th:href="@{/itineraries/new}">✈ Tạo chuyến đi ngay</a>
+            <a class="vm-btn vm-btn--ghost" th:href="@{/discover}">Xem chuyến công khai</a>
+          </div>
+        </div>
+
+        <th:block th:if="${hasItineraries}">
+          <div class="pg-sec" id="sap-toi">
+            <h2>Chuyến đi tiếp theo</h2>
+            <a href="#" data-show="all" th:text="'Tất cả lịch trình (' + ${itineraryCount} + ') →'">Tất cả →</a>
+          </div>
+
+          <div class="pg-empty" style="padding: 26px;" th:if="${#lists.isEmpty(upcoming)}">
+            <div class="pg-empty__ico">🗺️</div>
+            <h3>Chưa có chuyến nào sắp khởi hành</h3>
+            <p>Mở một bản nháp để hoàn thiện, hoặc tìm một chuyến công khai để tham gia.</p>
+            <div class="pg-actions"><a class="pg-btn pg-btn--blue" th:href="@{/discover}">Khám phá chuyến đi</a></div>
+          </div>
+
+          <a class="db2-next" th:unless="${#lists.isEmpty(upcoming)}" th:with="n=${upcoming[0]}" th:href="@{/itineraries/{id}(id=${n.id})}" style="text-decoration: none; color: inherit;">
+            <div class="db2-next__cover vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(n.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${n.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+              <span class="tc__chip" style="align-self: flex-start;" th:text="${n.owner} ? '👑 Bạn là chủ chuyến' : '🙋 Bạn là thành viên'">👑 Bạn là chủ chuyến</span>
+              <div class="db2-next__count" th:if="${!n.hasDates()}">
+                <span style="font-size: 30px;" th:text="${n.durationLabel()}">3 ngày 2 đêm</span>
+                <small>Chưa chốt ngày đi</small>
+              </div>
+              <div class="db2-next__count" th:if="${n.hasDates() and n.startDate.isAfter(today)}">
+                <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(today, n.startDate)}">5</span>
+                <small>ngày nữa là khởi hành</small>
+              </div>
+              <div class="db2-next__count" th:if="${n.hasDates() and !n.startDate.isAfter(today)}">
+                <span th:text="'Ngày ' + (${T(java.time.temporal.ChronoUnit).DAYS.between(n.startDate, today)} + 1)">Ngày 2</span><span style="font-size: 26px; opacity: .8;" th:text="' / ' + ${n.dayCount()}"> / 4</span>
+                <small>Chuyến đang diễn ra, chúc cả nhóm đi vui!</small>
+              </div>
+            </div>
+            <div class="db2-next__body">
+              <span class="pg-count" style="align-self: flex-start;" th:text="'📍 ' + ${n.destination}">📍 Hà Giang</span>
+              <h3 th:text="${n.title}">Khám phá Mã Pí Lèng</h3>
+              <div class="tc__meta">
+                <span th:text="${n.hasDates()} ? '📅 ' + ${#temporals.format(n.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(n.endDate, 'dd/MM/yyyy')} : '📅 Chưa chốt ngày'">📅 15/11 – 19/11/2026</span>
+                <span th:text="'🗓 ' + ${n.durationLabel()}">🗓 5 ngày</span>
+                <span th:text="'👥 ' + ${n.partySize} + ' người'">👥 5 người</span>
+              </div>
+              <div class="tc__price">
+                <span>Mỗi người</span>
+                <b th:if="${n.budget != null}" th:text="(${n.budgetMin != null} ? ${#numbers.formatInteger(n.budgetMin, 1, 'POINT')} + ' – ' : '') + ${#numbers.formatInteger(n.perPerson(), 1, 'POINT')} + ' đ'">3.690.000 đ</b>
+                <b th:if="${n.budget == null}" style="color: var(--vm-text-3); font-size: 14px;">Chưa đặt ngân sách</b>
+              </div>
+              <div style="display: flex; justify-content: flex-end; margin-top: auto;">
+                <span class="pg-btn pg-btn--blue">Vào chuyến đi →</span>
+              </div>
+            </div>
+          </a>
+
+          <th:block th:if="${#lists.size(upcoming) > 1}">
+            <div class="pg-sec"><h2>Các chuyến sắp tới khác</h2></div>
+            <div class="pg-grid">
+              <th:block th:each="t, st : ${upcoming}" th:if="${!st.first}">
+                <a th:replace="~{itinerary/fragments/cards :: trip(${t}, ${today})}"></a>
+              </th:block>
+            </div>
+          </th:block>
+
+          <div class="pg-sec" id="ban-nhap">
+            <h2>Lịch trình nháp <span class="pg-count" th:text="${draftCount}">3</span></h2>
+          </div>
+          <p class="pg-empty" style="padding: 20px;" th:if="${#lists.isEmpty(drafts)}">Chưa có bản nháp nào.</p>
+          <div class="db2-drafts" th:unless="${#lists.isEmpty(drafts)}">
+            <a data-pg-item="8" class="db2-draft" th:each="d : ${drafts}" th:href="@{/itineraries/{id}(id=${d.id})}">
+              <span class="db2-draft__ico vm-cover" th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(d.destination.hashCode(), 6)}"
+                    th:text="${#strings.toUpperCase(#strings.substring(d.destination, 0, 1))}">Đ</span>
+              <span><b th:text="${d.title}">Đà Lạt</b>
+                <small th:text="${d.destination} + ' · ' + ${d.durationLabel()} + (${d.budget != null} ? ' · ' + ${#numbers.formatInteger(d.perPerson(), 1, 'POINT')} + ' đ/người' : '')">Đà Lạt · 3 ngày</small></span>
+              <em>›</em>
+            </a>
+          </div>
+        </th:block>
+      </div>
+
+      <div class="pg-panel" style="margin-top: 20px;">
+        <h3>⚡ Lối tắt</h3>
+        <div class="db2-quick" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+          <a th:href="@{/invitations}"><i>💌</i>Lời mời</a>
+          <a th:href="@{/join-requests}"><i>🙋</i>Yêu cầu tham gia</a>
+          <a th:href="@{/favorites}"><i>❤️</i><th:block th:text="${favoriteCount != null} ? 'Yêu thích (' + ${favoriteCount} + ')' : 'Yêu thích'">Yêu thích</th:block></a>
+          <a th:href="@{/ai/coins}"><i>🪙</i>Ví Xu AI</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var bar = document.getElementById('dbFilters'), list = document.getElementById('dbList'), over = document.getElementById('dbOverview');
+    if (!bar) return;
+    function show(f) {
+      bar.querySelectorAll('.pg-stat').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-f') === f); });
+      if (!f) { list.hidden = true; over.hidden = false; return; }
+      var b = bar.querySelector('[data-f="' + f + '"]'), shown = 0;
+      document.getElementById('dbListTitle').textContent = b.querySelector('span').textContent;
+      document.querySelectorAll('#itGrid .tc').forEach(function (c) {
+        var s = c.getAttribute('data-status'), owner = c.getAttribute('data-owner') === 'true';
+        var ok = f === 'all' || (f === 'active' && (s === 'UPCOMING' || s === 'ONGOING')) || f === s || (f === 'member' && !owner);
+        c.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      document.getElementById('itNone').hidden = shown > 0;
+      if (window.VmPager) window.VmPager.refresh(document.getElementById('itGrid'), true);
+      list.hidden = false; over.hidden = true;
+    }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('.pg-stat');
+      if (b) show(b.classList.contains('on') ? null : b.getAttribute('data-f'));
+    });
+    document.getElementById('dbBack').addEventListener('click', function () { show(null); });
+    document.querySelectorAll('[data-show]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); show(a.getAttribute('data-show')); });
+    });
+    var v = bar.getAttribute('data-view');
+    if (v && bar.querySelector('[data-f="' + v + '"]')) show(v);
+  })();
+</script>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

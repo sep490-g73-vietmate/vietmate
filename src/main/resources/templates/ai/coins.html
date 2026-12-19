@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<!-- VietMate AI Coin Center & Feedback Rewards (Earn-and-Burn Token Economy). Owner: Tùng. -->
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Ví Xu AI & Nhiệm vụ nhận thưởng')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style>
+  .ac-hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 24px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22);
+    margin-bottom: 18px;
+  }
+  .ac-bal-label { font-size: 13px; font-weight: 600; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.04em; }
+  .ac-bal-num { font-size: 38px; font-weight: 800; line-height: 1.15; margin: 4px 0 8px; display: flex; align-items: center; gap: 10px; }
+  .ac-bal-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; opacity: 0.92; }
+  .ac-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ac-checkin-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 0;
+    background: #facc15;
+    color: #713f12;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    transition: transform .15s;
+  }
+  .ac-checkin-btn:hover { transform: translateY(-1px); background: #fde047; }
+  .ac-checkin-done {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .ac-claim-banner {
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .ac-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 18px; align-items: start; margin-bottom: 20px; }
+  @media (max-width: 900px) { .ac-grid { grid-template-columns: 1fr; } }
+  .ac-card { background: #fff; border: 1px solid var(--vm-border); border-radius: 18px; padding: 20px 22px; box-shadow: 0 4px 16px rgba(15, 23, 42, .04); }
+  .ac-card h2 { margin: 0 0 12px; font-size: 17.5px; color: #0f172a; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ac-task { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #f8fafc; }
+  .ac-task:last-child { margin-bottom: 0; }
+  .ac-task__row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ac-reward-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; background: #fef9c3; border: 1px solid #fde047; color: #854d0e; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .ac-cost-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; }
+  .ac-rev-form { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #cbd5e1; display: grid; gap: 10px; }
+  .ac-rev-form[hidden] { display: none; }   /* the review form opens only after "Viết review" (display: grid above hid nothing) */
+  .ac-rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .ac-rev-grid { grid-template-columns: 1fr; } }
+  .ac-rev-form label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  .ac-rev-form input, .ac-rev-form select, .ac-rev-form textarea {
+    width: 100%; box-sizing: border-box; border: 1px solid var(--vm-border); border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 13px; background: #fff;
+  }
+  .ac-price-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 13.5px; }
+  .ac-price-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #f8fafc; }
+  .ac-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .ac-table th { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; color: #64748b; font-size: 12px; text-transform: uppercase; }
+  .ac-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; color: #1e293b; }
+  .ac-amt-plus { color: #15803d; font-weight: 800; background: #dcfce7; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; }
+  .ac-amt-minus { color: #b45309; font-weight: 800; background: #fef3c7; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; }
+</style>
+
+<main class="vm-main" style="padding: 20px 0 48px;">
+  <div class="vm-container">
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 14px;">
+      <span th:text="${successMessage}">Thành công</span>
+    </div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 14px;">
+      <span th:text="${errorMessage}">Lỗi</span>
+    </div>
+
+    <!-- 1. Hero Balance & Daily Check-in -->
+    <section class="ac-hero">
+      <div>
+        <div class="ac-bal-label">Ví Xu AI của bạn</div>
+        <div class="ac-bal-num">
+          <span>🪙</span>
+          <span th:text="${wallet.balance} + ' Xu'">30 Xu</span>
+        </div>
+        <div class="ac-bal-stats">
+          <span>📈 Tổng đã nhận: <b th:text="'+' + ${wallet.lifetimeEarned} + ' Xu'">+30 Xu</b></span>
+          <span>·</span>
+          <span>⚡ Đã sử dụng: <b th:text="${wallet.lifetimeSpent} + ' Xu'">0 Xu</b></span>
+        </div>
+      </div>
+
+      <div class="ac-hero-actions">
+        <form th:unless="${wallet.checkedInToday}" th:action="@{/ai/coins/checkin}" method="post" style="margin: 0;">
+          <button type="submit" class="ac-checkin-btn">🎁 Điểm danh hôm nay (+2 Xu)</button>
+        </form>
+        <span class="ac-checkin-done" th:if="${wallet.checkedInToday}">✓ Đã điểm danh hôm nay (+2 Xu)</span>
+        <a class="vm-btn vm-btn--secondary vm-btn--sm" style="background: #fff; color: #0f172a; border: 0;"
+           th:href="@{/itineraries/new(ai=true)}">✨ Tạo lịch trình AI</a>
+      </div>
+    </section>
+
+    <!-- Claimable Companion & Share Rewards Banner -->
+    <section class="ac-claim-banner" th:if="${wallet.claimableCommunityCoins > 0}">
+      <div>
+        <strong style="color: #065f46; font-size: 15px;"
+                th:text="'🎉 Bạn có +' + ${wallet.claimableCommunityCoins} + ' Xu thưởng chưa nhận từ ' + ${wallet.claimableCommunityCount} + ' hoạt động cộng đồng!'">Thưởng cộng đồng</strong>
+        <div style="font-size: 13px; color: #047857; margin-top: 2px;">Từ đánh giá bạn đồng hành và chia sẻ chuyến đi hoàn thành làm mẫu đề xuất.</div>
+      </div>
+      <form th:action="@{/ai/coins/claim-community}" method="post" style="margin: 0;">
+        <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm" style="background: #059669; border-color: #059669;">
+          Nhận ngay +<span th:text="${wallet.claimableCommunityCoins}">15</span> Xu
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. Earn Tasks & Pricing Schedule -->
+    <div class="ac-grid">
+      <div class="ac-card">
+        <h2>
+          <span>🌟 Nhiệm vụ đánh giá nhận Xu AI</span>
+          <small style="font-size: 12px; font-weight: 500; color: #64748b;">Đóng góp dữ liệu thực tế cho AI</small>
+        </h2>
+
+        <!-- 0. Account Identity Verification Bonus (+30 Xu) -->
+        <div class="ac-task" style="margin-bottom: 16px; border-color: #bfdbfe; background: #eff6ff;">
+          <div class="ac-task__row">
+            <div>
+              <strong style="font-size: 14px; color: #1e3a8a;">🪪 Xác minh danh tính tài khoản (CCCD)</strong>
+              <div style="font-size: 12.5px; color: #334155;" th:unless="${wallet.accountVerified}">
+                Hoàn tất xác minh CCCD và được quản trị viên duyệt sẽ được cộng ngay <b>+30 Xu AI</b>.
+              </div>
+              <div style="font-size: 12.5px; color: #15803d;" th:if="${wallet.accountVerified}">
+                Tài khoản đã xác minh danh tính — đã nhận thưởng <b>+30 Xu AI</b>.
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="ac-reward-pill" th:unless="${wallet.accountVerified}">+30 Xu</span>
+              <a class="vm-btn vm-btn--primary vm-btn--sm" th:unless="${wallet.accountVerified}"
+                 th:href="@{/id-verifications}">Xác minh ngay →</a>
+              <span class="ac-amt-plus" th:if="${wallet.accountVerified}">✓ Đã nhận +30 Xu</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- A. Unrated AI Trips -->
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px;">1. Chấm điểm lịch trình do AI tạo (+5 Xu / chuyến)</div>
+          <p th:if="${#lists.isEmpty(wallet.unratedAiTrips)}" style="font-size: 13px; color: #64748b; margin: 0;">
+            Hiện bạn đã đánh giá hết các lịch trình AI (hoặc chưa có lịch trình AI mới).
+          </p>
+          <div data-pg-item="5" class="ac-task" th:each="ut : ${wallet.unratedAiTrips}">
+            <div class="ac-task__row">
+              <div>
+                <strong style="font-size: 14px; color: #0f172a;" th:text="${ut.title}">Khám phá Hà Giang</strong>
+                <div style="font-size: 12.5px; color: #64748b;" th:text="'📍 ' + ${ut.destination} + ' · ' + ${ut.dayCount} + ' ngày'">Hà Giang</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="ac-reward-pill">+5 Xu</span>
+                <a class="vm-btn vm-btn--primary vm-btn--sm"
+                   th:href="@{/itineraries/{id}(id=${ut.tripId})} + '#ai-rate-card'">Đánh giá ngay →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Reviewable Places from COMPLETED trips -->
+        <div>
+          <div style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 8px;">
+            2. Review địa điểm thực tế sau chuyến đi hoàn thành (+5 đến +8 Xu / điểm)
+          </div>
+          <p th:if="${#lists.isEmpty(wallet.reviewablePlaces)}" style="font-size: 13px; color: #64748b; margin: 0;">
+            Khi chuyến đi của bạn chuyển sang trạng thái <b>Đã hoàn thành (COMPLETED)</b>, các điểm dừng trong chuyến sẽ xuất hiện tại đây để bạn review nhận thưởng.
+          </p>
+
+          <div data-pg-item="5" class="ac-task" th:each="rp, rpStat : ${wallet.reviewablePlaces}">
+            <div class="ac-task__row">
+              <div>
+                <strong style="font-size: 14px; color: #0f172a;" th:text="${rp.placeName}">Cầu Rồng</strong>
+                <div style="font-size: 12px; color: #64748b;"
+                     th:text="'Chuyến: ' + ${rp.tripTitle} + (${rp.address != null} ? ' · ' + ${rp.address} : '')">Chuyến đi</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="ac-reward-pill">+5 ~ +8 Xu</span>
+                <button type="button" class="vm-btn vm-btn--secondary vm-btn--sm"
+                        th:attr="data-target='rev-box-' + ${rpStat.index}"
+                        onclick="var el=document.getElementById(this.dataset.target); if(el) el.hidden=!el.hidden;">
+                  ✍️ Viết review
+                </button>
+              </div>
+            </div>
+
+            <form class="ac-rev-form" th:id="'rev-box-' + ${rpStat.index}" hidden
+                  th:action="@{/ai/coins/place-review}" method="post">
+              <input type="hidden" name="tripId" th:value="${rp.tripId}">
+              <input type="hidden" name="activityId" th:value="${rp.activityId}">
+              <input type="hidden" name="googlePlaceId" th:value="${rp.googlePlaceId}">
+              <input type="hidden" name="placeName" th:value="${rp.placeName}">
+
+              <div class="ac-rev-grid">
+                <div>
+                  <label>Mức hài lòng *</label>
+                  <select name="stars" required>
+                    <option value="5">★★★★★ (5 - Rất tuyệt)</option>
+                    <option value="4">★★★★☆ (4 - Tốt)</option>
+                    <option value="3">★★★☆☆ (3 - Ổn)</option>
+                    <option value="2">★★☆☆☆ (2 - Chưa tốt)</option>
+                    <option value="1">★☆☆☆☆ (1 - Tệ)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Chi phí thực tế / người (đ) <small style="color:#15803d;">(+3 Xu)</small></label>
+                  <input type="number" name="actualCostPerHead" min="0" step="5000" placeholder="VD: 120000">
+                </div>
+                <div>
+                  <label>Thời gian ở lại (phút) <small style="color:#15803d;">(+3 Xu)</small></label>
+                  <input type="number" name="actualVisitMinutes" min="10" max="720" step="5" placeholder="VD: 90">
+                </div>
+              </div>
+
+              <div>
+                <label>Trải nghiệm thực tế (tối thiểu 40 ký tự) *</label>
+                <textarea name="comment" rows="2" minlength="40" maxlength="1000" required
+                          placeholder="Chia sẻ kinh nghiệm thực tế: đồ ăn/cảnh quan thế nào, thời điểm nên ghé, giá vé có đúng dự kiến không..."></textarea>
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <small style="color: #64748b; font-size: 12px;">💡 Điền đủ cả chi phí &amp; thời lượng thực tế được cộng thêm +3 Xu (tổng +8 Xu)!</small>
+                <button type="submit" class="vm-btn vm-btn--primary vm-btn--sm">Gửi review &amp; Nhận Xu</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing & Earn Guide (collapsed by default to keep balance, check-in & earn tasks clean) -->
+      <aside class="ac-card">
+        <details>
+          <summary style="list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 16.5px; font-weight: 700; color: #0f172a;">📋 Biểu phí &amp; Mức thưởng Xu AI</span>
+            <span style="font-size: 12.5px; font-weight: 600; color: var(--vm-primary);">Xem chi tiết ▾</span>
+          </summary>
+          <div style="margin-top: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Chi phí sử dụng AI</div>
+            <ul class="ac-price-list" style="margin-bottom: 14px;">
+              <li><span>Tạo lịch trình AI (1 – 3 ngày)</span><span class="ac-cost-pill">10 Xu</span></li>
+              <li><span>Tạo lịch trình AI (4 – 10 ngày)</span><span class="ac-cost-pill">15 Xu</span></li>
+              <li><span>Làm lại 1 buổi / 1 ngày</span><span class="ac-cost-pill">5 Xu</span></li>
+              <li><span>Làm lại toàn bộ các ngày</span><span class="ac-cost-pill">10 – 15 Xu</span></li>
+              <li><span>AI gợi ý sửa &amp; điểm thay thế</span><span class="ac-cost-pill">3 Xu</span></li>
+              <li><span>Kiểm tra &amp; chấm điểm lộ trình</span><span class="ac-reward-pill" style="background:#dcfce7;border-color:#86efac;color:#15803d;">0 Xu</span></li>
+            </ul>
+
+            <div style="font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px;">Cách nhận thêm Xu miễn phí</div>
+            <ul class="ac-price-list">
+              <li><span>Đăng nhập / mở ví lần đầu</span><span class="ac-reward-pill">+15 Xu</span></li>
+              <li><span>Xác minh tài khoản thành công</span><span class="ac-reward-pill">+30 Xu</span></li>
+              <li><span>Điểm danh mỗi ngày</span><span class="ac-reward-pill">+2 Xu</span></li>
+              <li><span>Chấm điểm lịch trình AI</span><span class="ac-reward-pill">+5 Xu</span></li>
+              <li><span>Review địa điểm chuyến đã đi</span><span class="ac-reward-pill">+5 ~ +8 Xu</span></li>
+              <li><span>Đánh giá bạn đồng hành</span><span class="ac-reward-pill">+5 Xu/người</span></li>
+              <li><span>Chia sẻ chuyến đi mẫu</span><span class="ac-reward-pill">+15 Xu</span></li>
+            </ul>
+
+            <p style="margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: #eff6ff; color: #1e40af; font-size: 12.5px; line-height: 1.45;">
+              🛡️ <b>Bảo vệ người dùng:</b> Nếu máy chủ AI quá tải và chuyển sang bộ lập lịch dự phòng, hệ thống <b>miễn phí 0 Xu</b> (không trừ Xu của bạn).
+            </p>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <!-- 3. Transaction History Ledger (folded by default) -->
+    <section class="ac-card">
+      <details>
+        <summary style="list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-size: 17px; font-weight: 700; color: #0f172a;">📜 Lịch sử giao dịch Xu AI</span>
+          <span style="font-size: 12.5px; font-weight: 600; color: var(--vm-primary);" th:text="${#lists.size(wallet.transactions)} + ' giao dịch · Mở xem ▾'">Mở xem ▾</span>
+        </summary>
+        <div style="margin-top: 14px;">
+          <p th:if="${#lists.isEmpty(wallet.transactions)}" style="color: #64748b; font-size: 13.5px; margin: 0;">Chưa có giao dịch nào.</p>
+          <div style="overflow-x: auto;" th:unless="${#lists.isEmpty(wallet.transactions)}">
+            <table class="ac-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Loại giao dịch</th>
+                  <th>Chi tiết</th>
+                  <th>Biến động</th>
+                  <th>Số dư sau GD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-pg-item="10" th:each="tx : ${wallet.transactions}">
+                  <td style="white-space: nowrap; color: #64748b;"
+                      th:text="${tx.createdAt != null ? #temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm') : ''}">25/11/2026 09:00</td>
+                  <td><strong th:text="${tx.type.label()}">Quà tặng mở ví</strong></td>
+                  <td>
+                    <span th:text="${tx.note}">Ghi chú</span>
+                    <a th:if="${tx.tripId != null}" th:href="@{/itineraries/{id}(id=${tx.tripId})}"
+                       style="margin-left: 6px; font-size: 12px; color: var(--vm-primary); font-weight: 600;">Xem chuyến →</a>
+                  </td>
+                  <td>
+                    <span th:class="${tx.amount > 0} ? 'ac-amt-plus' : 'ac-amt-minus'"
+                          th:text="(${tx.amount > 0} ? '+' : '') + ${tx.amount} + ' Xu'">+30 Xu</span>
+                  </td>
+                  <td><b th:text="${tx.balanceAfter} + ' Xu'">30 Xu</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

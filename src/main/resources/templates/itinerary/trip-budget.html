@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- SCR-13 Trip Budget: UC102 Set Budget per Category; planned amount per category next to the group expenses of the same
+     category (UC097, DR-35). Every member sees it; only the Trip Owner changes it (BR-02). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Ngân sách chuyến đi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+<style>
+  .bg-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .bg-stat { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 18px; padding: 14px 16px; }
+  .bg-stat span { display: block; font-size: 13px; color: var(--vm-text-2); }
+  .bg-stat b { font-size: 22px; }
+  .bg-stat--main { background: linear-gradient(135deg, #7c3aed, #ff7a59); color: #fff; border: 0; }
+  .bg-stat--main span { color: rgba(255,255,255,.85); }
+  .bg-row { display: grid; grid-template-columns: 150px 1fr 170px; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--vm-border); }
+  .bg-row:first-child { border-top: 0; }
+  .bg-name { font-weight: 600; }
+  .bg-bar { height: 10px; border-radius: 999px; background: #eef2f7; overflow: hidden; }
+  .bg-bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #10b981); }
+  .bg-bar--over span { background: linear-gradient(90deg, #f97316, #ef4444); }
+  .bg-nums { font-size: 13px; color: var(--vm-text-2); margin-top: 4px; }
+  .bg-nums b { color: var(--vm-text); }
+  .bg-row input { width: 100%; text-align: right; }
+  .bg-warn { color: #b45309; font-size: 13px; }
+  .bg-over { color: #dc2626; font-weight: 600; }
+  @media (max-width: 640px) { .bg-row { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${b.tripId}, 'budget', false)}"></aside>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="bg-hero">
+      <div class="bg-stat bg-stat--main"><span>Dự kiến cả nhóm</span><b th:text="${#numbers.formatInteger(b.plannedTotal(), 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="bg-stat"><span>Dự kiến mỗi người</span><b th:text="${#numbers.formatInteger(b.plannedPerPerson(), 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="bg-stat"><span>Đã chi cả nhóm</span><b th:text="${#numbers.formatInteger(b.actualTotal(), 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="bg-stat" th:if="${b.groupBudget != null}"><span>Ngân sách chuyến (cả nhóm)</span><b th:text="${#numbers.formatInteger(b.groupBudget, 1, 'POINT')} + ' đ'">0 đ</b></div>
+    </div>
+    <p class="bg-warn" th:if="${b.overGroupBudget()}">Tổng các hạng mục đang lớn hơn ngân sách của chuyến đi.</p>
+
+    <section class="it-box">
+      <h2>Ngân sách theo hạng mục</h2>
+      <p class="it-sub" th:text="${b.canEdit} ? 'Nhập số tiền dự kiến cho cả nhóm ở từng hạng mục; để trống hoặc 0 nếu không dùng. Thực chi lấy từ trang Chi tiêu.' : 'Chủ chuyến đặt số tiền dự kiến; thực chi lấy từ các khoản chi của nhóm.'">Hướng dẫn</p>
+      <form th:action="@{/trips/{id}/budget(id=${b.tripId})}" method="post">
+        <div class="bg-row" th:each="l : ${b.lines}">
+          <div class="bg-name" th:text="${l.category.label()}">Ăn uống</div>
+          <div>
+            <div class="bg-bar" th:classappend="${l.over()} ? 'bg-bar--over'"><span th:style="|width: ${l.percent()}%|"></span></div>
+            <div class="bg-nums">Đã chi <b th:text="${#numbers.formatInteger(l.actual, 1, 'POINT')} + ' đ'">0 đ</b>
+              <span th:if="${l.planned > 0}" th:classappend="${l.over()} ? 'bg-over'"
+                    th:text="${l.over()} ? ' · vượt ' + ${#numbers.formatInteger(-l.left(), 1, 'POINT')} + ' đ' : ' · còn ' + ${#numbers.formatInteger(l.left(), 1, 'POINT')} + ' đ'"> · còn 0 đ</span></div>
+          </div>
+          <div th:if="${b.canEdit}"><input type="text" inputmode="numeric" th:name="${l.category.name()}" maxlength="15"
+               th:value="${l.planned > 0} ? ${l.planned} : ''" placeholder="0" th:attr="aria-label=${'Dự kiến ' + l.category.label()}"></div>
+          <div th:unless="${b.canEdit}" style="text-align: right;"><b th:text="${#numbers.formatInteger(l.planned, 1, 'POINT')} + ' đ'">0 đ</b></div>
+        </div>
+        <div style="margin-top: 14px; display: flex; gap: 10px;" th:if="${b.canEdit}">
+          <button class="vm-btn vm-btn--primary" type="submit">Lưu ngân sách</button>
+          <a class="vm-btn vm-btn--secondary" th:href="@{/trips/{id}/group/expenses(id=${b.tripId})}">Xem chi tiêu</a>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

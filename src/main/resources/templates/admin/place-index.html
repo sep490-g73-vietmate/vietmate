@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<!-- Admin UI for syncing PLACE_DB records from MySQL into Qdrant vector index. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Chỉ mục địa điểm AI')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style>
+  .pi-bar { width: 100%; height: 12px; background: var(--vm-bg); border-radius: 999px; overflow: hidden; margin: 12px 0 8px; border: 1px solid var(--vm-border); }
+  .pi-bar__fill { height: 100%; width: 0%; background: var(--vm-primary); transition: width .35s ease; }
+  .pi-bar__fill--pulse { background: linear-gradient(90deg, var(--vm-primary), #38bdf8, var(--vm-primary)); background-size: 200% 100%; animation: piPulse 1.6s linear infinite; }
+  @keyframes piPulse { 0% { background-position: 0% 0%; } 100% { background-position: 200% 0%; } }
+  .pi-status-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pi-log { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; background: #f8fafc; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 10px 12px; color: #334155; word-break: break-word; }
+  .pi-details summary { cursor: pointer; font-weight: 600; color: var(--vm-text-2); list-style: none; display: flex; align-items: center; gap: 6px; }
+  .pi-details summary::-webkit-details-marker { display: none; }
+  .pi-details[open] summary { margin-bottom: 12px; }
+  .pi-search-res { margin-top: 12px; display: grid; gap: 8px; }
+  .pi-search-item { border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 10px 12px; background: #fff; font-size: 14px; }
+  .pi-search-item__meta { color: var(--vm-text-3); font-size: 12px; margin-top: 4px; }
+  .pi-key-input {
+    box-sizing: border-box; height: 38px; min-width: 240px; padding: 0 12px;
+    border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm);
+    font: inherit; font-size: 14px; color: var(--vm-text); background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .pi-key-input:focus {
+    outline: none; border-color: var(--vm-primary); box-shadow: 0 0 0 3px var(--vm-primary-tint);
+  }
+  .pi-size-input {
+    box-sizing: border-box; width: 72px; height: 34px; padding: 0 8px; text-align: center;
+    border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm);
+    font: inherit; font-size: 13px; color: var(--vm-text); background: #fff;
+  }
+  .pi-size-input:focus {
+    outline: none; border-color: var(--vm-primary); box-shadow: 0 0 0 3px var(--vm-primary-tint);
+  }
+  .pi-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+  .pi-field { display: flex; flex-direction: column; gap: 5px; }
+  .pi-field--span2 { grid-column: span 2; }
+  .pi-field--span3 { grid-column: 1 / -1; }
+  .pi-field label { font-size: 13px; font-weight: 600; color: var(--vm-text-2); }
+  .pi-field label .req { color: #dc2626; }
+  .pi-field input, .pi-field select, .pi-field textarea {
+    box-sizing: border-box; width: 100%; padding: 8px 10px;
+    border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm);
+    font: inherit; font-size: 14px; color: var(--vm-text); background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .pi-field input, .pi-field select { height: 38px; }
+  .pi-field textarea { min-height: 68px; resize: vertical; }
+  .pi-field input:focus, .pi-field select:focus, .pi-field textarea:focus {
+    outline: none; border-color: var(--vm-primary); box-shadow: 0 0 0 3px var(--vm-primary-tint);
+  }
+  .pi-field small { font-size: 12px; color: var(--vm-text-3); }
+  .pi-form-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--vm-border); }
+  .pi-check { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--vm-text-2); cursor: pointer; }
+  .pi-check input { width: 16px; height: 16px; margin: 0; }
+  .pi-tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--vm-border); padding-bottom: 10px; flex-wrap: wrap; }
+  .pi-tab { height: 34px; padding: 0 14px; border-radius: var(--vm-radius-sm); border: 1px solid var(--vm-border); background: #fff; color: var(--vm-text-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pi-tab--active { background: var(--vm-primary); color: #fff; border-color: var(--vm-primary); }
+  .pi-upload-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px; border: 1px dashed var(--vm-border); border-radius: var(--vm-radius-sm); background: #f8fafc; }
+  .pi-excel-wrap { margin-top: 12px; max-height: 460px; overflow: auto; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); }
+  .pi-excel-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1120px; }
+  .pi-excel-table th { position: sticky; top: 0; background: #f1f5f9; z-index: 1; text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--vm-border); white-space: nowrap; font-size: 12px; color: var(--vm-text-2); }
+  .pi-excel-table td { padding: 6px; border-bottom: 1px solid var(--vm-border); vertical-align: top; }
+  .pi-cell-in { box-sizing: border-box; width: 100%; padding: 5px 7px; border: 1px solid var(--vm-border); border-radius: 6px; font: inherit; font-size: 13px; background: #fff; }
+  .pi-cell-in:focus { outline: none; border-color: var(--vm-primary); }
+  .pi-cell-in--missing { border-color: #ef4444 !important; background: #fef2f2 !important; }
+  .pi-excel-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  @media (max-width: 820px) {
+    .pi-form-grid { grid-template-columns: 1fr; }
+    .pi-field--span2, .pi-field--span3 { grid-column: 1 / -1; }
+  }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+
+    <div class="ad-head">
+      <div>
+        <h1>Chỉ mục địa điểm AI</h1>
+        <p class="ad-sub">Đồng bộ dữ liệu địa điểm cho tìm kiếm và gợi ý lịch trình AI.</p>
+      </div>
+      <span id="pi-badge"
+            class="ad-tag"
+            th:classappend="${running} ? ' ad-tag--warn' : (${#strings.startsWith(progress, 'ERROR')} ? ' ad-tag--bad' : (${#strings.startsWith(progress, 'DONE')} ? ' ad-tag--ok' : ' ad-tag--muted'))"
+            th:text="${running} ? 'Đang đồng bộ...' : (${#strings.startsWith(progress, 'ERROR')} ? 'Có lỗi' : (${#strings.startsWith(progress, 'DONE')} ? 'Đã hoàn tất' : 'Sẵn sàng'))">
+        Sẵn sàng
+      </span>
+    </div>
+
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <div class="ad-stats">
+      <div class="ad-stat">
+        <span>Tổng địa điểm</span>
+        <b id="pi-total" th:text="${totalPlaces}">0</b>
+      </div>
+      <div class="ad-stat">
+        <span>Đã có vector</span>
+        <b id="pi-qdrant" th:text="${qdrantPoints >= 0} ? ${qdrantPoints} : 'Chưa kết nối'">0</b>
+      </div>
+      <div class="ad-stat" id="pi-db-card" th:classappend="${dbIndexedPlaces < totalPlaces} ? ' ad-stat--alert'">
+        <span>Đã gán trong DB</span>
+        <b id="pi-db-indexed" th:text="${dbIndexedPlaces}">0</b>
+      </div>
+      <div class="ad-stat" id="pi-missing-card" th:classappend="${missingPlaces > 0} ? ' ad-stat--alert'">
+        <span>Chưa có vector</span>
+        <b id="pi-missing" th:text="${missingPlaces}">0</b>
+      </div>
+    </div>
+
+    <section class="ad-box">
+      <div class="pi-status-line">
+        <h2 style="margin: 0;">Đồng bộ chỉ mục</h2>
+        <div class="ad-tools">
+          <button type="button" id="pi-btn-sync" class="vm-btn vm-btn--primary"
+                  th:disabled="${running or !qdrantWriteEnabled}"
+                  th:title="${!qdrantWriteEnabled} ? 'Chỉ đồng bộ được trên máy chủ' : ''"
+                  onclick="startReindex(false)">
+            <span th:text="${!qdrantWriteEnabled} ? '🔒 Chỉ đồng bộ được trên máy chủ' : 'Đồng bộ điểm mới / thay đổi'">Đồng bộ điểm mới / thay đổi</span>
+          </button>
+        </div>
+      </div>
+
+      <div th:if="${!qdrantWriteEnabled}" class="vm-alert vm-alert--info" style="margin-top: 10px;">
+        <strong>Chỉ đồng bộ được trên máy chủ.</strong>
+        Máy cá nhân chỉ được tìm kiếm trên kho Qdrant dùng chung để tránh ghi đè dữ liệu. Để bật đồng bộ trên máy chủ hoặc kho riêng, đặt <code>QDRANT_WRITE_ENABLED=true</code>.
+      </div>
+
+      <div id="pi-confirm-delete-box" class="vm-alert vm-alert--error"
+           th:style="${pendingDeleteCount != null and pendingDeleteCount > 0} ? 'margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;' : 'margin-top:10px;display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;'">
+        <div id="pi-confirm-delete-msg"
+             th:text="'Cảnh báo: Sắp xóa ' + ${pendingDeleteCount} + ' địa điểm khỏi Qdrant (vượt quá ' + ${maxAutoDelete} + '). Bạn có chắc chắn muốn tiếp tục xóa?'">
+          Cảnh báo sắp xóa nhiều địa điểm khỏi Qdrant.
+        </div>
+        <button type="button" class="vm-btn vm-btn--danger vm-btn--sm" onclick="confirmBulkDeleteSync()">
+          Xác nhận xóa &amp; đồng bộ
+        </button>
+      </div>
+
+      <p class="ad-sub" style="margin-top: 6px;">
+        Chỉ cập nhật các địa điểm mới thêm hoặc mới sửa thông tin.
+      </p>
+
+      <div class="pi-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+        <div id="pi-bar-fill" class="pi-bar__fill" th:classappend="${running} ? ' pi-bar__fill--pulse'"></div>
+      </div>
+
+      <div class="pi-log" id="pi-progress" th:text="${progress}">IDLE</div>
+
+      <details class="pi-details" style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--vm-border);">
+        <summary>⋯ Xây lại toàn bộ chỉ mục</summary>
+        <p class="ad-sub" style="margin-bottom: 10px;">
+          Xóa toàn bộ chỉ mục cũ và tạo lại từ đầu. Nhập mã xác nhận để tiếp tục.
+        </p>
+        <div class="ad-tools" style="align-items: center;">
+          <input type="password" id="pi-confirm-key" class="pi-key-input" autocomplete="off"
+                 th:disabled="${!qdrantWriteEnabled}"
+                 placeholder="Nhập mã xác nhận">
+          <button type="button" id="pi-btn-recreate" class="ad-link ad-link--danger" style="height: 38px; padding: 0 16px;"
+                  th:disabled="${running or !qdrantWriteEnabled}" onclick="confirmRecreate()">
+            Xóa &amp; xây lại toàn bộ
+          </button>
+        </div>
+        <div id="pi-recreate-err" class="vm-alert vm-alert--error" style="display: none; margin-top: 10px;"></div>
+      </details>
+    </section>
+
+    <details class="ad-box pi-details" id="pi-add-box">
+      <summary>＋ Thêm địa điểm mới (Excel hoặc nhập tay)</summary>
+      <div class="pi-tabs">
+        <button type="button" id="pi-tab-excel" class="pi-tab pi-tab--active" onclick="switchAddTab('excel')">Nhập từ file Excel (.xlsx)</button>
+        <button type="button" id="pi-tab-manual" class="pi-tab" onclick="switchAddTab('manual')">Thêm thủ công (1 địa điểm)</button>
+      </div>
+
+      <div id="pi-pane-excel">
+        <p class="ad-sub" style="margin-bottom: 10px;">
+          Tải lên file Excel theo mẫu. Hệ thống sẽ đọc tất cả các sheet địa điểm, tự đánh dấu ô còn thiếu (viền đỏ) để bạn kiểm tra và bổ sung trực tiếp trước khi lưu.
+        </p>
+        <div class="pi-upload-bar">
+          <input type="file" id="pi-excel-file" accept=".xlsx" style="font-size: 13px;">
+          <button type="button" id="pi-excel-parse-btn" class="vm-btn vm-btn--primary" onclick="parseExcelFile()">Đọc file &amp; kiểm tra</button>
+          <span id="pi-excel-meta" style="font-size: 13px; color: var(--vm-text-3);"></span>
+        </div>
+
+        <div id="pi-excel-err" class="vm-alert vm-alert--error" style="display: none; margin-top: 10px;"></div>
+        <div id="pi-excel-ok" class="vm-alert vm-alert--success" style="display: none; margin-top: 10px;"></div>
+
+        <div id="pi-excel-area" style="display: none;">
+          <div class="pi-excel-summary">
+            <div class="ad-tools" style="font-size: 13px;">
+              <label for="pi-ex-sheet" style="font-weight: 600; color: var(--vm-text-2);">Sheet:</label>
+              <select id="pi-ex-sheet" class="pi-cell-in" style="width: auto; height: 34px;" onchange="renderExcelPreview()"></select>
+              <label for="pi-ex-filter" style="font-weight: 600; color: var(--vm-text-2);">Lọc:</label>
+              <select id="pi-ex-filter" class="pi-cell-in" style="width: auto; height: 34px;" onchange="renderExcelPreview()">
+                <option value="all">Tất cả dòng chưa bỏ</option>
+                <option value="done">Chỉ dòng "Xong"</option>
+                <option value="ready">Chỉ dòng đủ thông tin</option>
+                <option value="missing">Chỉ dòng thiếu thông tin</option>
+                <option value="new">Chỉ dòng chưa có trong DB</option>
+              </select>
+              <button type="button" class="ad-link" style="height: 34px;" onclick="selectAllValidExcelRows(true)">Chọn tất cả hợp lệ</button>
+              <button type="button" class="ad-link" style="height: 34px;" onclick="selectAllValidExcelRows(false)">Bỏ chọn</button>
+            </div>
+            <div id="pi-excel-badges" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+          </div>
+
+          <div class="pi-excel-wrap">
+            <table class="pi-excel-table">
+              <thead>
+              <tr>
+                <th style="width: 34px; text-align: center;">Chọn</th>
+                <th style="width: 96px;">Trạng thái</th>
+                <th style="min-width: 165px;">Tên địa điểm *</th>
+                <th style="min-width: 115px;">Tỉnh *</th>
+                <th style="min-width: 135px;">Loại *</th>
+                <th style="min-width: 185px;">Địa chỉ *</th>
+                <th style="width: 90px;">Vé NL (đ)</th>
+                <th style="width: 72px;">Giờ mở</th>
+                <th style="width: 72px;">Giờ đóng</th>
+                <th style="width: 96px;">Vĩ độ *</th>
+                <th style="width: 96px;">Kinh độ *</th>
+                <th style="min-width: 210px;">Điểm nổi bật *</th>
+              </tr>
+              </thead>
+              <tbody id="pi-excel-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pi-form-actions">
+            <label class="pi-check">
+              <input type="checkbox" id="pi-excel-sync-now" th:checked="${qdrantWriteEnabled}" th:disabled="${!qdrantWriteEnabled}">
+              <span th:text="${qdrantWriteEnabled} ? 'Tạo vector AI ngay sau khi lưu' : 'Chỉ đồng bộ được trên máy chủ (chỉ lưu DB cục bộ)'">Tạo vector AI ngay sau khi lưu</span>
+            </label>
+            <div class="ad-tools">
+              <span id="pi-excel-selected-count" style="font-size: 13px; color: var(--vm-text-2); font-weight: 600;">Đã chọn: 0</span>
+              <button type="button" id="pi-excel-save-btn" class="vm-btn vm-btn--primary" onclick="saveSelectedExcelRows()">Lưu các địa điểm đã chọn</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pi-pane-manual" style="display: none;">
+      <p class="ad-sub" style="margin-bottom: 14px;">
+        Điền thông tin theo mẫu địa điểm du lịch. Ô có dấu <span style="color:#dc2626;">*</span> là bắt buộc; ô không tìm được giá vé hoặc giờ mở cửa có thể để trống.
+      </p>
+      <form id="pi-add-form" onsubmit="submitNewPlace(event)">
+        <div class="pi-form-grid">
+          <div class="pi-field">
+            <label for="pf-name">Tên địa điểm <span class="req">*</span></label>
+            <input id="pf-name" name="name" type="text" maxlength="200" placeholder="VD: Hồ Xuân Hương" required>
+          </div>
+          <div class="pi-field">
+            <label for="pf-province">Tỉnh <span class="req">*</span></label>
+            <input id="pf-province" name="province" type="text" maxlength="100" list="pi-province-list" placeholder="VD: Lâm Đồng" required>
+            <datalist id="pi-province-list">
+              <option th:each="pv : ${provinceOptions}" th:value="${pv}"></option>
+            </datalist>
+          </div>
+          <div class="pi-field">
+            <label for="pf-type">Loại địa điểm <span class="req">*</span></label>
+            <select id="pf-type" name="placeType" required>
+              <option value="">-- Chọn loại --</option>
+              <option value="NATURE">Thiên nhiên</option>
+              <option value="BEACH">Biển</option>
+              <option value="HISTORIC_SITE">Di tích lịch sử</option>
+              <option value="CULTURE">Văn hóa</option>
+              <option value="MUSEUM">Bảo tàng</option>
+              <option value="RELIGIOUS_SITE">Tâm linh (chùa, đền)</option>
+              <option value="PARK">Công viên</option>
+              <option value="MARKET">Chợ</option>
+              <option value="TOURIST_AREA">Khu du lịch</option>
+              <option value="ATTRACTION">Điểm tham quan khác</option>
+              <option value="SPORTS">Thể thao</option>
+            </select>
+          </div>
+
+          <div class="pi-field pi-field--span3">
+            <label for="pf-address">Địa chỉ <span class="req">*</span></label>
+            <input id="pf-address" name="address" type="text" maxlength="300" placeholder="Đường, phường / xã, thành phố" required>
+          </div>
+
+          <div class="pi-field">
+            <label for="pf-ticket-adult">Giá vé người lớn (đ)</label>
+            <input id="pf-ticket-adult" name="ticketAdult" type="number" min="0" step="1000" placeholder="Miễn phí gõ 0">
+          </div>
+          <div class="pi-field">
+            <label for="pf-ticket-child">Giá vé trẻ em (đ)</label>
+            <input id="pf-ticket-child" name="ticketChild" type="number" min="0" step="1000" placeholder="Không bắt buộc">
+          </div>
+          <div class="pi-field">
+            <label for="pf-open-days">Ngày mở cửa <span class="req">*</span></label>
+            <select id="pf-open-days" name="openDays" required>
+              <option value="Hằng ngày">Hằng ngày</option>
+              <option value="Nghỉ thứ Hai">Nghỉ thứ Hai</option>
+              <option value="Chỉ cuối tuần (T7, CN)">Chỉ cuối tuần (T7, CN)</option>
+              <option value="Thứ Sáu – Chủ nhật">Thứ Sáu – Chủ nhật</option>
+              <option value="Khác (ghi ở Ghi chú)">Khác (ghi ở Ghi chú)</option>
+            </select>
+          </div>
+
+          <div class="pi-field">
+            <label for="pf-open-time">Giờ mở cửa</label>
+            <input id="pf-open-time" name="openTime" type="text" placeholder="07:30 (24/24 gõ 00:00)">
+          </div>
+          <div class="pi-field">
+            <label for="pf-close-time">Giờ đóng cửa</label>
+            <input id="pf-close-time" name="closeTime" type="text" placeholder="17:00 (24/24 gõ 23:59)">
+          </div>
+          <div class="pi-field">
+            <label for="pf-visit-minutes">Thời gian tham quan <span class="req">*</span></label>
+            <select id="pf-visit-minutes" name="visitMinutes" required>
+              <option value="30 phút">30 phút</option>
+              <option value="45 phút">45 phút</option>
+              <option value="1 tiếng">1 tiếng</option>
+              <option value="1 tiếng 30" selected>1 tiếng 30</option>
+              <option value="2 tiếng">2 tiếng</option>
+              <option value="3 tiếng">3 tiếng</option>
+              <option value="Nửa ngày (4 tiếng)">Nửa ngày (4 tiếng)</option>
+              <option value="6 tiếng">6 tiếng</option>
+              <option value="Cả ngày (8 tiếng)">Cả ngày (8 tiếng)</option>
+            </select>
+          </div>
+
+          <div class="pi-field">
+            <label for="pf-visit-window">Nên đi lúc nào <span class="req">*</span></label>
+            <select id="pf-visit-window" name="visitWindow" required>
+              <option value="Ban ngày">Ban ngày</option>
+              <option value="Buổi tối">Buổi tối</option>
+              <option value="Ngày hoặc tối">Ngày hoặc tối</option>
+              <option value="Cả ngày">Cả ngày</option>
+            </select>
+          </div>
+          <div class="pi-field">
+            <label for="pf-indoor">Trong nhà / ngoài trời <span class="req">*</span></label>
+            <select id="pf-indoor" name="indoorOutdoor" required>
+              <option value="Ngoài trời">Ngoài trời</option>
+              <option value="Trong nhà">Trong nhà</option>
+              <option value="Cả hai">Cả hai</option>
+            </select>
+          </div>
+          <div class="pi-field">
+            <label for="pf-sun">Ngắm bình minh / hoàng hôn</label>
+            <select id="pf-sun" name="sunView">
+              <option value="">Không</option>
+              <option value="Bình minh">Bình minh</option>
+              <option value="Hoàng hôn">Hoàng hôn</option>
+              <option value="Cả hai">Cả hai</option>
+            </select>
+          </div>
+
+          <div class="pi-field">
+            <label for="pf-dress">Cần mặc kín đáo <span class="req">*</span></label>
+            <select id="pf-dress" name="dressCode" required>
+              <option value="Không">Không</option>
+              <option value="Có">Có (chùa, đền, lăng...)</option>
+            </select>
+          </div>
+          <div class="pi-field">
+            <label for="pf-lat">Vĩ độ (Google Maps) <span class="req">*</span></label>
+            <input id="pf-lat" name="latitude" type="number" step="any" min="-90" max="90" placeholder="VD: 11.9404" required>
+          </div>
+          <div class="pi-field">
+            <label for="pf-lng">Kinh độ (Google Maps) <span class="req">*</span></label>
+            <input id="pf-lng" name="longitude" type="number" step="any" min="-180" max="180" placeholder="VD: 108.4380" required>
+          </div>
+
+          <div class="pi-field pi-field--span3">
+            <label for="pf-highlights">Điểm nổi bật <span class="req">*</span></label>
+            <input id="pf-highlights" name="highlights" type="text" placeholder="2 – 4 ý ngắn cách nhau dấu | (VD: Hồ giữa trung tâm | Đạp vịt | Đẹp lúc hoàng hôn)" required>
+          </div>
+
+          <div class="pi-field pi-field--span2">
+            <label for="pf-note">Ghi chú</label>
+            <input id="pf-note" name="note" type="text" placeholder="Ngày nghỉ, giá cuối tuần, độ tuổi vé trẻ em, lưu ý...">
+          </div>
+          <div class="pi-field">
+            <label for="pf-source">Link nguồn</label>
+            <input id="pf-source" name="sourceUrl" type="url" placeholder="https://...">
+          </div>
+        </div>
+
+        <div class="pi-form-actions">
+          <label class="pi-check">
+            <input type="checkbox" id="pf-sync-now" name="syncNow" value="true" th:checked="${qdrantWriteEnabled}" th:disabled="${!qdrantWriteEnabled}">
+            <span th:text="${qdrantWriteEnabled} ? 'Tạo vector AI ngay sau khi lưu' : 'Chỉ đồng bộ được trên máy chủ (chỉ lưu DB cục bộ)'">Tạo vector AI ngay sau khi lưu</span>
+          </label>
+          <div class="ad-tools">
+            <button type="button" class="ad-link" style="height: 38px;" onclick="resetNewPlaceForm()">Làm mới</button>
+            <button type="submit" id="pf-submit-btn" class="vm-btn vm-btn--primary">Lưu địa điểm</button>
+          </div>
+        </div>
+
+        <div id="pi-add-msg" style="display: none; margin-top: 12px;"></div>
+      </form>
+      </div>
+    </details>
+
+    <details class="ad-box pi-details">
+      <summary>Tìm thử địa điểm AI</summary>
+      <form id="pi-search-form" class="ad-filter" style="margin-bottom: 0;" onsubmit="runTestSearch(event)">
+        <div style="flex: 1; min-width: 220px;">
+          <label for="pi-q">Từ khóa</label>
+          <input id="pi-q" type="search" placeholder="Ví dụ: bãi biển đẹp, chợ đêm, chùa cổ..." required style="width: 100%;">
+        </div>
+        <div style="min-width: 160px;">
+          <label for="pi-prov">Tỉnh (tùy chọn)</label>
+          <input id="pi-prov" type="text" placeholder="Ví dụ: Đà Lạt">
+        </div>
+        <div>
+          <button type="submit" class="vm-btn vm-btn--primary">Tìm thử</button>
+        </div>
+      </form>
+      <div id="pi-search-out" class="pi-search-res"></div>
+    </details>
+
+    <section class="ad-box">
+      <div class="pi-status-line" style="margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">Phân bố theo tỉnh</h2>
+          <span class="ad-tag ad-tag--muted" th:text="${totalProvinces} + ' tỉnh'">0 tỉnh</span>
+        </div>
+        <form method="get" th:action="@{/admin/places-index}" class="ad-tools" style="font-size: 13px;">
+          <label for="pi-size" style="color: var(--vm-text-2); font-weight: 600;">Số tỉnh / trang:</label>
+          <input id="pi-size" name="size" type="number" class="pi-size-input" min="1"
+                 th:max="${totalProvinces > 0 ? totalProvinces : 100}" th:value="${size}">
+          <button type="submit" class="ad-link" style="height: 34px;">Áp dụng</button>
+        </form>
+      </div>
+      <p class="ad-empty" th:if="${#lists.isEmpty(provinces)}">Chưa có dữ liệu địa điểm.</p>
+      <th:block th:unless="${#lists.isEmpty(provinces)}">
+        <table class="ad-table">
+          <thead>
+          <tr>
+            <th>Tỉnh</th>
+            <th style="text-align: right;">Tổng địa điểm</th>
+            <th style="text-align: right;">Đã gán trong DB</th>
+            <th style="text-align: right;">Tỉ lệ</th>
+          </tr>
+          </thead>
+          <tbody id="pi-province-tbody">
+          <tr th:each="p : ${provinces}">
+            <td th:text="${p['province']}">Đà Lạt</td>
+            <td class="num" th:text="${p['total']}">0</td>
+            <td class="num" th:text="${p['indexed']}">0</td>
+            <td class="num" th:text="${p['total'] > 0} ? ${#numbers.formatDecimal(p['indexed'] * 100.0 / p['total'], 1, 0)} + '%' : '0%'">0%</td>
+          </tr>
+          </tbody>
+        </table>
+        <div class="pi-status-line" style="margin-top: 12px; font-size: 13px; color: var(--vm-text-3);">
+          <span th:text="'Hiển thị ' + ${fromIndex} + ' – ' + ${toIndex} + ' / ' + ${totalProvinces} + ' tỉnh'">Hiển thị 1 – 10 / 37 tỉnh</span>
+          <div class="ad-pager" style="margin-top: 0;" th:if="${totalPages > 1}">
+            <a class="ad-link" th:if="${page > 0}" th:href="@{/admin/places-index(page=${page - 1}, size=${size})}">← Trước</a>
+            <span th:text="'Trang ' + ${page + 1} + ' / ' + ${totalPages}">Trang 1 / 4</span>
+            <a class="ad-link" th:if="${page + 1 < totalPages}" th:href="@{/admin/places-index(page=${page + 1}, size=${size})}">Sau →</a>
+          </div>
+        </div>
+      </th:block>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<script th:inline="javascript">
+  const csrfToken = /*[[${_csrf != null ? _csrf.token : ''}]]*/ '';
+  const csrfHeader = /*[[${_csrf != null ? _csrf.headerName : 'X-CSRF-TOKEN'}]]*/ 'X-CSRF-TOKEN';
+  const currentPage = /*[[${page}]]*/ 0;
+  const currentSize = /*[[${size}]]*/ 10;
+  let qdrantWriteEnabled = /*[[${qdrantWriteEnabled}]]*/ false;
+  let pollTimer = null;
+
+  function computePercent(progress, total, indexed, running) {
+    if (progress && progress.startsWith('DONE')) return 100;
+    const m = progress ? progress.match(/(\d+)\s*\/\s*(\d+)/) : null;
+    if (m && Number(m[2]) > 0) {
+      return Math.min(100, Math.round((Number(m[1]) * 100) / Number(m[2])));
+    }
+    if (running) return 15;
+    if (total > 0) return Math.min(100, Math.round((indexed * 100) / total));
+    return 0;
+  }
+
+  function applyStatus(data) {
+    const running = Boolean(data.running);
+    const progress = data.progress || 'IDLE';
+    const total = Number(data.totalPlaces || 0);
+    const qdrant = typeof data.qdrantPoints === 'number' ? data.qdrantPoints : -1;
+    const dbIndexed = Number(data.dbIndexedPlaces || 0);
+    const missing = Number(data.missingPlaces || 0);
+    const effectiveIndexed = qdrant >= 0 ? qdrant : dbIndexed;
+
+    document.getElementById('pi-total').textContent = total;
+    document.getElementById('pi-qdrant').textContent = qdrant >= 0 ? qdrant : 'Không kết nối';
+    document.getElementById('pi-db-indexed').textContent = dbIndexed;
+    document.getElementById('pi-missing').textContent = missing;
+    document.getElementById('pi-progress').textContent = progress;
+    document.getElementById('pi-db-card').classList.toggle('ad-stat--alert', dbIndexed < total);
+    document.getElementById('pi-missing-card').classList.toggle('ad-stat--alert', missing > 0);
+
+    const badge = document.getElementById('pi-badge');
+    badge.className = 'ad-tag ' + (running ? 'ad-tag--warn'
+      : progress.startsWith('ERROR') ? 'ad-tag--bad'
+      : progress.startsWith('DONE') ? 'ad-tag--ok' : 'ad-tag--muted');
+    badge.textContent = running ? 'Đang đồng bộ...'
+      : progress.startsWith('ERROR') ? 'Có lỗi'
+      : progress.startsWith('DONE') ? 'Đã hoàn tất' : 'Sẵn sàng';
+
+    const fill = document.getElementById('pi-bar-fill');
+    fill.style.width = computePercent(progress, total, effectiveIndexed, running) + '%';
+    fill.classList.toggle('pi-bar__fill--pulse', running);
+
+    if (typeof data.qdrantWriteEnabled === 'boolean') {
+      qdrantWriteEnabled = data.qdrantWriteEnabled;
+    }
+    const pendingDelete = Number(data.pendingDeleteCount || 0);
+    const confirmDelBox = document.getElementById('pi-confirm-delete-box');
+    const confirmDelMsg = document.getElementById('pi-confirm-delete-msg');
+    if (confirmDelBox) {
+      if (pendingDelete > 0 && !running) {
+        if (confirmDelMsg) {
+          confirmDelMsg.textContent = 'Cảnh báo: Sắp xóa ' + pendingDelete + ' địa điểm khỏi Qdrant. Vui lòng kiểm tra lại DB hoặc xác nhận nếu chắc chắn muốn xóa.';
+        }
+        confirmDelBox.style.display = 'flex';
+      } else {
+        confirmDelBox.style.display = 'none';
+      }
+    }
+
+    document.getElementById('pi-btn-sync').disabled = running || !qdrantWriteEnabled;
+    document.getElementById('pi-btn-recreate').disabled = running || !qdrantWriteEnabled;
+
+    if (Array.isArray(data.provinces)) {
+      renderProvinces(data.provinces);
+    }
+
+    if (running && !pollTimer) {
+      pollTimer = setInterval(fetchStatus, 2000);
+    } else if (!running && pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function renderProvinces(rows) {
+    const tbody = document.getElementById('pi-province-tbody');
+    if (!tbody) return;
+    tbody.innerHTML = rows.map(p => {
+      const total = Number(p.total || 0);
+      const indexed = Number(p.indexed || 0);
+      const pct = total > 0 ? Math.round((indexed * 100) / total) + '%' : '0%';
+      return '<tr><td>' + escapeHtml(p.province || '') + '</td>'
+        + '<td class="num">' + total + '</td>'
+        + '<td class="num">' + indexed + '</td>'
+        + '<td class="num">' + pct + '</td></tr>';
+    }).join('');
+  }
+
+  async function fetchStatus() {
+    try {
+      const params = new URLSearchParams({ page: String(currentPage), size: String(currentSize) });
+      const res = await fetch('/admin/places-index/status?' + params.toString(), { headers: { 'Accept': 'application/json' } });
+      if (res.ok) applyStatus(await res.json());
+    } catch (e) { /* ignore transient poll errors */ }
+  }
+
+  async function startReindex(recreate, confirmKey, confirmBulkDelete) {
+    if (!qdrantWriteEnabled) {
+      document.getElementById('pi-progress').textContent = 'Chỉ đồng bộ được trên máy chủ';
+      return;
+    }
+    const errBox = document.getElementById('pi-recreate-err');
+    if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
+    const headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    };
+    if (csrfHeader && csrfToken) headers[csrfHeader] = csrfToken;
+    const form = new URLSearchParams();
+    form.set('recreate', recreate ? 'true' : 'false');
+    if (recreate && confirmKey) form.set('confirmKey', confirmKey);
+    if (confirmBulkDelete) form.set('confirmBulkDelete', 'true');
+
+    document.getElementById('pi-btn-sync').disabled = true;
+    document.getElementById('pi-btn-recreate').disabled = true;
+    try {
+      const res = await fetch('/admin/places-index/start', {
+        method: 'POST',
+        headers,
+        credentials: 'same-origin',
+        body: form.toString()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        if (recreate) {
+          const inp = document.getElementById('pi-confirm-key');
+          if (inp) inp.value = '';
+        }
+        applyStatus(data);
+        if (!data.running) {
+          fetchStatus();
+        }
+      } else {
+        if (recreate && errBox && data.error) {
+          errBox.textContent = data.error;
+          errBox.style.display = 'block';
+        } else {
+          document.getElementById('pi-progress').textContent = 'ERROR: ' + (data.error || ('HTTP ' + res.status));
+        }
+        document.getElementById('pi-btn-sync').disabled = !qdrantWriteEnabled;
+        document.getElementById('pi-btn-recreate').disabled = !qdrantWriteEnabled;
+      }
+    } catch (e) {
+      document.getElementById('pi-progress').textContent = 'ERROR: ' + e.message;
+      document.getElementById('pi-btn-sync').disabled = !qdrantWriteEnabled;
+      document.getElementById('pi-btn-recreate').disabled = !qdrantWriteEnabled;
+    }
+  }
+
+  function confirmBulkDeleteSync() {
+    if (window.confirm('Bạn có chắc chắn muốn xóa các địa điểm thừa khỏi Qdrant và tiếp tục đồng bộ không?')) {
+      startReindex(false, null, true);
+    }
+  }
+
+  function confirmRecreate() {
+    const inp = document.getElementById('pi-confirm-key');
+    const errBox = document.getElementById('pi-recreate-err');
+    const key = inp ? inp.value.trim() : '';
+    if (!key) {
+      if (errBox) {
+        errBox.textContent = 'Vui lòng nhập khóa xác nhận trước khi xóa và xây lại toàn bộ chỉ mục.';
+        errBox.style.display = 'block';
+      }
+      if (inp) inp.focus();
+      return;
+    }
+    if (window.confirm('Xóa toàn bộ chỉ mục Qdrant hiện tại và tạo lại embedding cho tất cả địa điểm? Quá trình này có thể mất vài phút.')) {
+      startReindex(true, key);
+    }
+  }
+
+  async function runTestSearch(ev) {
+    ev.preventDefault();
+    const q = document.getElementById('pi-q').value.trim();
+    const prov = document.getElementById('pi-prov').value.trim();
+    const out = document.getElementById('pi-search-out');
+    if (!q) return;
+    out.innerHTML = '<div class="ad-empty">Đang tìm kiếm trên Qdrant...</div>';
+    try {
+      const params = new URLSearchParams({ q, limit: '5' });
+      if (prov) params.set('province', prov);
+      const res = await fetch('/admin/places-index/search?' + params.toString(), { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const items = await res.json();
+      if (!items.length) {
+        out.innerHTML = '<div class="ad-empty">Không tìm thấy địa điểm phù hợp.</div>';
+        return;
+      }
+      out.innerHTML = items.map(it => {
+        const score = typeof it.score === 'number' ? (it.score * 100).toFixed(0) + '%' : '';
+        return '<div class="pi-search-item"><strong>' + escapeHtml(it.name || '') + '</strong> '
+          + (score ? '<span class="ad-tag ad-tag--ok">' + score + '</span>' : '')
+          + '<div class="pi-search-item__meta">' + escapeHtml([it.placeType, it.province, it.address].filter(Boolean).join(' · ')) + '</div></div>';
+      }).join('');
+    } catch (e) {
+      out.innerHTML = '<div class="vm-alert vm-alert--error">Lỗi tìm kiếm: ' + escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function resetNewPlaceForm() {
+    const form = document.getElementById('pi-add-form');
+    if (form) form.reset();
+    const msg = document.getElementById('pi-add-msg');
+    if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+  }
+
+  const PLACE_TYPE_OPTIONS = [
+    ['', '-- Chọn --'],
+    ['NATURE', 'Thiên nhiên'],
+    ['BEACH', 'Biển'],
+    ['HISTORIC_SITE', 'Di tích lịch sử'],
+    ['CULTURE', 'Văn hóa'],
+    ['MUSEUM', 'Bảo tàng'],
+    ['RELIGIOUS_SITE', 'Tâm linh (chùa, đền)'],
+    ['PARK', 'Công viên'],
+    ['MARKET', 'Chợ'],
+    ['TOURIST_AREA', 'Khu du lịch'],
+    ['ATTRACTION', 'Điểm tham quan khác'],
+    ['SPORTS', 'Thể thao']
+  ];
+  let excelRows = [];
+
+  function switchAddTab(mode) {
+    const isExcel = mode === 'excel';
+    document.getElementById('pi-pane-excel').style.display = isExcel ? 'block' : 'none';
+    document.getElementById('pi-pane-manual').style.display = isExcel ? 'none' : 'block';
+    document.getElementById('pi-tab-excel').classList.toggle('pi-tab--active', isExcel);
+    document.getElementById('pi-tab-manual').classList.toggle('pi-tab--active', !isExcel);
+  }
+
+  function computeMissingFields(r) {
+    const miss = [];
+    if (!String(r.name || '').trim()) miss.push('name');
+    if (!String(r.province || '').trim()) miss.push('province');
+    if (!String(r.address || '').trim()) miss.push('address');
+    if (!String(r.placeType || '').trim()) miss.push('placeType');
+    if (!String(r.highlights || '').trim()) miss.push('highlights');
+    if (r.latitude === null || r.latitude === '' || isNaN(Number(r.latitude))) miss.push('latitude');
+    if (r.longitude === null || r.longitude === '' || isNaN(Number(r.longitude))) miss.push('longitude');
+    return miss;
+  }
+
+  async function parseExcelFile() {
+    const inp = document.getElementById('pi-excel-file');
+    const err = document.getElementById('pi-excel-err');
+    const ok = document.getElementById('pi-excel-ok');
+    const btn = document.getElementById('pi-excel-parse-btn');
+    err.style.display = 'none';
+    ok.style.display = 'none';
+    if (!inp || !inp.files || !inp.files.length) {
+      err.textContent = 'Vui lòng chọn một file Excel (.xlsx).';
+      err.style.display = 'block';
+      return;
+    }
+    const fd = new FormData();
+    fd.append('file', inp.files[0]);
+    const headers = { 'Accept': 'application/json' };
+    if (csrfHeader && csrfToken) headers[csrfHeader] = csrfToken;
+
+    btn.disabled = true;
+    btn.textContent = 'Đang đọc...';
+    try {
+      const res = await fetch('/admin/places-index/import-excel', {
+        method: 'POST',
+        headers,
+        credentials: 'same-origin',
+        body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        err.textContent = data.error || ('Không thể đọc file (HTTP ' + res.status + ').');
+        err.style.display = 'block';
+        return;
+      }
+      excelRows = (data.rows || []).map((r, idx) => {
+        const row = Object.assign({}, r, { _idx: idx });
+        row.missingFields = computeMissingFields(row);
+        row._selected = !row.duplicate && row.missingFields.length === 0 && String(row.status || '').toLowerCase() === 'xong';
+        return row;
+      });
+      const sheetSel = document.getElementById('pi-ex-sheet');
+      sheetSel.innerHTML = '<option value="">Tất cả sheet (' + (data.sheets || []).length + ')</option>'
+        + (data.sheets || []).map(s => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('');
+      document.getElementById('pi-excel-meta').textContent = (data.fileName || '') + ' · ' + excelRows.length + ' dòng';
+      document.getElementById('pi-excel-area').style.display = 'block';
+      renderExcelPreview();
+    } catch (e) {
+      err.textContent = 'Lỗi đọc file: ' + e.message;
+      err.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Đọc file & kiểm tra';
+    }
+  }
+
+  function getFilteredExcelRows() {
+    const sheet = document.getElementById('pi-ex-sheet').value;
+    const filter = document.getElementById('pi-ex-filter').value;
+    return excelRows.filter(r => {
+      if (sheet && r.sheetName !== sheet) return false;
+      const miss = computeMissingFields(r);
+      if (filter === 'done') return String(r.status || '').toLowerCase() === 'xong';
+      if (filter === 'ready') return !r.duplicate && miss.length === 0;
+      if (filter === 'missing') return miss.length > 0;
+      if (filter === 'new') return !r.duplicate;
+      return true;
+    });
+  }
+
+  function renderExcelPreview() {
+    const tbody = document.getElementById('pi-excel-tbody');
+    const rows = getFilteredExcelRows();
+    let readyCnt = 0, missCnt = 0, dupCnt = 0;
+    excelRows.forEach(r => {
+      const m = computeMissingFields(r);
+      if (r.duplicate) dupCnt++;
+      else if (m.length > 0) missCnt++;
+      else readyCnt++;
+    });
+    document.getElementById('pi-excel-badges').innerHTML =
+      '<span class="ad-tag ad-tag--ok">Hợp lệ: ' + readyCnt + '</span>'
+      + '<span class="ad-tag ad-tag--bad">Thiếu thông tin: ' + missCnt + '</span>'
+      + '<span class="ad-tag ad-tag--muted">Đã có trong DB: ' + dupCnt + '</span>';
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center; padding:18px; color:var(--vm-text-3);">Không có dòng nào phù hợp bộ lọc.</td></tr>';
+      updateSelectedExcelCount();
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const miss = computeMissingFields(r);
+      const isMissing = f => miss.includes(f) ? ' pi-cell-in--missing' : '';
+      const badge = r.duplicate
+        ? '<span class="ad-tag ad-tag--muted">Đã có</span>'
+        : (miss.length > 0
+          ? '<span class="ad-tag ad-tag--bad">Thiếu ' + miss.length + ' ô</span>'
+          : '<span class="ad-tag ad-tag--ok">Hợp lệ</span>');
+      const opts = PLACE_TYPE_OPTIONS.map(([val, lbl]) =>
+        '<option value="' + val + '"' + (r.placeType === val ? ' selected' : '') + '>' + lbl + '</option>'
+      ).join('');
+
+      return '<tr data-idx="' + r._idx + '">'
+        + '<td style="text-align:center; padding-top:10px;"><input type="checkbox" ' + (r._selected ? 'checked' : '') + ' ' + (r.duplicate ? 'disabled' : '') + ' onchange="toggleExcelRow(' + r._idx + ', this.checked)"></td>'
+        + '<td>' + badge + '<div style="font-size:11px; color:var(--vm-text-3); margin-top:3px;">' + escapeHtml(r.sheetName) + ' #' + r.rowNumber + '</div></td>'
+        + '<td><input class="pi-cell-in' + isMissing('name') + '" value="' + escapeHtml(r.name || '') + '" oninput="updateExcelCell(' + r._idx + ',\'name\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in' + isMissing('province') + '" list="pi-province-list" value="' + escapeHtml(r.province || '') + '" oninput="updateExcelCell(' + r._idx + ',\'province\',this.value,this)"></td>'
+        + '<td><select class="pi-cell-in' + isMissing('placeType') + '" onchange="updateExcelCell(' + r._idx + ',\'placeType\',this.value,this)">' + opts + '</select></td>'
+        + '<td><input class="pi-cell-in' + isMissing('address') + '" value="' + escapeHtml(r.address || '') + '" oninput="updateExcelCell(' + r._idx + ',\'address\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in" type="number" min="0" value="' + (r.ticketAdult != null ? escapeHtml(r.ticketAdult) : '') + '" oninput="updateExcelCell(' + r._idx + ',\'ticketAdult\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in" placeholder="07:30" value="' + escapeHtml(r.openTime || '') + '" oninput="updateExcelCell(' + r._idx + ',\'openTime\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in" placeholder="17:00" value="' + escapeHtml(r.closeTime || '') + '" oninput="updateExcelCell(' + r._idx + ',\'closeTime\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in' + isMissing('latitude') + '" type="number" step="any" value="' + (r.latitude != null ? escapeHtml(r.latitude) : '') + '" oninput="updateExcelCell(' + r._idx + ',\'latitude\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in' + isMissing('longitude') + '" type="number" step="any" value="' + (r.longitude != null ? escapeHtml(r.longitude) : '') + '" oninput="updateExcelCell(' + r._idx + ',\'longitude\',this.value,this)"></td>'
+        + '<td><input class="pi-cell-in' + isMissing('highlights') + '" value="' + escapeHtml(r.highlights || '') + '" oninput="updateExcelCell(' + r._idx + ',\'highlights\',this.value,this)"></td>'
+        + '</tr>';
+    }).join('');
+    updateSelectedExcelCount();
+  }
+
+  function updateExcelCell(idx, field, value, el) {
+    const r = excelRows[idx];
+    if (!r) return;
+    r[field] = value;
+    const miss = computeMissingFields(r);
+    r.missingFields = miss;
+    if (el) {
+      el.classList.toggle('pi-cell-in--missing', miss.includes(field));
+    }
+    const tr = el ? el.closest('tr') : null;
+    if (tr && !r.duplicate) {
+      const badgeCell = tr.children[1];
+      if (badgeCell) {
+        const tag = badgeCell.querySelector('.ad-tag');
+        if (tag) {
+          tag.className = 'ad-tag ' + (miss.length > 0 ? 'ad-tag--bad' : 'ad-tag--ok');
+          tag.textContent = miss.length > 0 ? ('Thiếu ' + miss.length + ' ô') : 'Hợp lệ';
+        }
+      }
+      if (miss.length === 0 && !r._selected) {
+        r._selected = true;
+        const cb = tr.querySelector('input[type="checkbox"]');
+        if (cb) cb.checked = true;
+      }
+    }
+    updateSelectedExcelCount();
+  }
+
+  function toggleExcelRow(idx, checked) {
+    if (excelRows[idx]) excelRows[idx]._selected = checked;
+    updateSelectedExcelCount();
+  }
+
+  function selectAllValidExcelRows(checked) {
+    const visible = getFilteredExcelRows();
+    visible.forEach(r => {
+      if (!r.duplicate && (!checked || computeMissingFields(r).length === 0)) {
+        r._selected = checked;
+      }
+    });
+    renderExcelPreview();
+  }
+
+  function updateSelectedExcelCount() {
+    const count = excelRows.filter(r => r._selected && !r.duplicate).length;
+    const el = document.getElementById('pi-excel-selected-count');
+    if (el) el.textContent = 'Đã chọn: ' + count;
+    const btn = document.getElementById('pi-excel-save-btn');
+    if (btn) btn.disabled = count === 0;
+  }
+
+  async function saveSelectedExcelRows() {
+    const selected = excelRows.filter(r => r._selected && !r.duplicate);
+    const err = document.getElementById('pi-excel-err');
+    const ok = document.getElementById('pi-excel-ok');
+    const btn = document.getElementById('pi-excel-save-btn');
+    err.style.display = 'none';
+    ok.style.display = 'none';
+    if (!selected.length) return;
+
+    const invalid = selected.filter(r => computeMissingFields(r).length > 0);
+    if (invalid.length > 0) {
+      err.textContent = 'Còn ' + invalid.length + ' dòng đang chọn bị thiếu thông tin bắt buộc (ô viền đỏ). Vui lòng bổ sung hoặc bỏ chọn trước khi lưu.';
+      err.style.display = 'block';
+      return;
+    }
+
+    const toNum = v => (v === null || v === undefined || String(v).trim() === '') ? null : Number(v);
+    const payload = {
+      syncNow: document.getElementById('pi-excel-sync-now').checked,
+      places: selected.map(r => ({
+        name: r.name,
+        province: r.province,
+        address: r.address,
+        placeType: r.placeType,
+        ticketAdult: toNum(r.ticketAdult),
+        ticketChild: toNum(r.ticketChild),
+        openTime: r.openTime || null,
+        closeTime: r.closeTime || null,
+        openDays: r.openDays || 'Hằng ngày',
+        visitMinutes: r.visitMinutes || '1 tiếng 30',
+        visitWindow: r.visitWindow || 'Ban ngày',
+        indoorOutdoor: r.indoorOutdoor || 'Ngoài trời',
+        sunView: r.sunView || '',
+        dressCode: r.dressCode || 'Không',
+        highlights: r.highlights,
+        latitude: toNum(r.latitude),
+        longitude: toNum(r.longitude),
+        sourceUrl: r.sourceUrl || null,
+        note: r.note || null,
+        syncNow: true
+      }))
+    };
+
+    const headers = { 'Accept': 'application/json', 'Content-Type': 'application/json' };
+    if (csrfHeader && csrfToken) headers[csrfHeader] = csrfToken;
+
+    btn.disabled = true;
+    btn.textContent = 'Đang lưu...';
+    try {
+      const res = await fetch('/admin/places-index/places/batch', {
+        method: 'POST',
+        headers,
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        err.textContent = data.error || ('Không thể lưu (HTTP ' + res.status + ').');
+        err.style.display = 'block';
+        return;
+      }
+      selected.forEach(r => { r.duplicate = true; r._selected = false; });
+      renderExcelPreview();
+      let summary = 'Đã lưu thành công ' + (data.inserted || 0) + ' địa điểm mới';
+      if (data.skippedDuplicates > 0) summary += ', bỏ qua ' + data.skippedDuplicates + ' dòng trùng';
+      if (data.indexedNow > 0) summary += ', đã tạo vector AI cho ' + data.indexedNow + ' địa điểm.';
+      else if (data.startedBackgroundSync) summary += ', đang tự động đồng bộ vector AI chạy nền ở trên.';
+      else summary += '.';
+      ok.textContent = summary;
+      ok.style.display = 'block';
+      if (data.errors && data.errors.length) {
+        err.textContent = 'Một số dòng lỗi: ' + data.errors.slice(0, 5).join(' | ');
+        err.style.display = 'block';
+      }
+      fetchStatus();
+    } catch (e) {
+      err.textContent = 'Lỗi kết nối: ' + e.message;
+      err.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Lưu các địa điểm đã chọn';
+      updateSelectedExcelCount();
+    }
+  }
+
+  async function submitNewPlace(ev) {
+    ev.preventDefault();
+    const formEl = document.getElementById('pi-add-form');
+    const btn = document.getElementById('pf-submit-btn');
+    const msg = document.getElementById('pi-add-msg');
+    const fd = new FormData(formEl);
+    if (!document.getElementById('pf-sync-now').checked) {
+      fd.set('syncNow', 'false');
+    }
+    const body = new URLSearchParams();
+    for (const [k, v] of fd.entries()) {
+      body.append(k, String(v));
+    }
+
+    const headers = {
+      'Accept': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+    };
+    if (csrfHeader && csrfToken) headers[csrfHeader] = csrfToken;
+
+    btn.disabled = true;
+    btn.textContent = 'Đang lưu...';
+    msg.style.display = 'none';
+    try {
+      const res = await fetch('/admin/places-index/places', {
+        method: 'POST',
+        headers,
+        credentials: 'same-origin',
+        body: body.toString()
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const syncedText = data.indexed
+          ? 'và đã đồng bộ vector AI thành công.'
+          : (data.warning ? ('(' + data.warning + ')') : '(chưa tạo vector AI, bạn có thể bấm Đồng bộ ở trên).');
+        msg.className = 'vm-alert vm-alert--success';
+        msg.textContent = 'Đã thêm "' + (data.name || '') + '" (' + (data.googlePlaceId || '') + ') ' + syncedText;
+        msg.style.display = 'block';
+        formEl.reset();
+        fetchStatus();
+      } else {
+        msg.className = 'vm-alert vm-alert--error';
+        msg.textContent = data.error || ('Không thể thêm địa điểm (HTTP ' + res.status + ').');
+        msg.style.display = 'block';
+      }
+    } catch (e) {
+      msg.className = 'vm-alert vm-alert--error';
+      msg.textContent = 'Lỗi kết nối: ' + e.message;
+      msg.style.display = 'block';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Lưu địa điểm';
+    }
+  }
+
+  // Initialize progress bar & auto-poll if already running on page load
+  applyStatus({
+    running: /*[[${running}]]*/ false,
+    progress: /*[[${progress}]]*/ 'IDLE',
+    totalPlaces: /*[[${totalPlaces}]]*/ 0,
+    qdrantPoints: /*[[${qdrantPoints}]]*/ 0,
+    dbIndexedPlaces: /*[[${dbIndexedPlaces}]]*/ 0,
+    missingPlaces: /*[[${missingPlaces}]]*/ 0
+  });
+</script>
+</body>
+</html>

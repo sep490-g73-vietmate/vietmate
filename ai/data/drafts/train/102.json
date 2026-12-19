@@ -1,0 +1,124 @@
+{
+ "scenario_id": 102,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.5,
+ "itinerary": {
+  "title": "Hành trình khám phá văn hóa và thiên nhiên Tây Ninh 2 ngày cho bố mẹ",
+  "summary": "Lịch trình 2 ngày khám phá Tây Ninh (Tân Ninh, Trưng Nữ Vương) với nhịp độ năng động, trọn vẹn, ưu tiên trải nghiệm văn hóa, thiên nhiên, chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Vườn quốc gia Lò Gò - Xa Mát – Núi Bà Đen",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-485",
+      "place_name": "Vườn quốc gia Lò Gò - Xa Mát",
+      "estimated_cost": 150000,
+      "reason": "Vé tham quan vườn quốc gia (ước tính 50.000 VND/người)."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan. Giờ mở cửa buổi sáng phù hợp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:15",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-705",
+      "place_name": "Nhà hàng Kubo",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 300000,
+      "reason": "Vé cáp treo khứ hồi lên núi Bà Đen (ước tính 100.000 VND/người)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 900000,
+      "reason": "Nhà hàng hải sản tươi ngon, phù hợp cho 3 người với mức giá tầm trung (ước tính 300.000 VND/người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Tháp Chóp Mạt – Khu du lịch Ma Thiên Lãnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1086",
+      "place_name": "Tháp Chóp Mạt",
+      "estimated_cost": 0,
+      "reason": "Di tích lịch sử văn hóa, miễn phí vé tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "11:45",
+      "place_id": "VNT-DEST-1081",
+      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Di tích lịch sử văn hóa chiến thắng Tua Hai (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:30",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-692",
+      "place_name": "Ẩm thực Đăng Garden",
+      "estimated_cost": 940000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1083",
+      "place_name": "Khu du lịch Ma Thiên Lãnh",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Ma Thiên Lãnh (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-703",
+      "place_name": "Hải sản Lưới Biển",
+      "estimated_cost": 1160000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4690000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

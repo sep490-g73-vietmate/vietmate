@@ -1,0 +1,119 @@
+{
+ "scenario_id": 290,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.6,
+ "itinerary": {
+  "title": "Đà Nẵng: Chùa chiền, tâm linh và thiên nhiên 3 ngày",
+  "summary": "Khám phá Đà Nẵng qua các ngôi chùa cổ kính, di tích lịch sử và cảnh quan thiên nhiên tươi đẹp.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tâm linh và Di tích lịch sử",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-422",
+      "place_name": "Thành Điện Hải",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử và kiến trúc cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 60000,
+      "reason": "Chiêm ngưỡng nghệ thuật điêu khắc Chăm độc đáo."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:30",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian tâm linh cổ kính."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Tâm linh núi Chúa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-404",
+      "place_name": "Bà Nà - Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên hùng vĩ, không khí trong lành."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-225",
+      "place_name": "Chùa Tam Thai",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính trên núi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-414",
+      "place_name": "Mộ Ông Ích Khiêm",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm khu mộ mang ý nghĩa lịch sử, tâm linh."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Làng quê và Di sản Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-420",
+      "place_name": "Đình Tuý Loan",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc đình làng cổ, không khí thanh bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 80000,
+      "reason": "Tìm hiểu văn hóa, kiến trúc của người Hoa tại Hội An."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-116",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm ngôi chùa cổ kính, mang đậm nét văn hóa."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 140000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

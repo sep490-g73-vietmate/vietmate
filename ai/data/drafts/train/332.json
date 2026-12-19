@@ -1,0 +1,123 @@
+{
+ "scenario_id": 332,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.1,
+ "itinerary": {
+  "title": "Lịch trình khám phá An Giang 3 ngày",
+  "summary": "Khám phá di tích lịch sử, văn hóa và thiên nhiên An Giang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-AREA-17",
+      "place_name": "Di tích lịch sử Khu lưu niệm Chủ tịch Tôn Đức Thắng",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử và vị lãnh tụ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích lịch sử và văn hóa tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-562",
+      "place_name": "Lăng Thoại Ngọc Hầu",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc và tìm hiểu lịch sử."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Khám phá",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm hệ sinh thái rừng tràm độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích khảo cổ quan trọng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh và thư giãn tại khu du lịch."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Văn hóa và Biển",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-456",
+      "place_name": "Làng chài Hàm Ninh",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm văn hóa làng chài và hải sản."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-694",
+      "place_name": "Hòn Thơm",
+      "estimated_cost": 1700000,
+      "reason": "Thư giãn và vui chơi tại công viên nước."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-697",
+      "place_name": "Hòn Một",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn và tận hưởng không khí biển."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1700000,
+  "notes": []
+ },
+ "errors": [
+  "day 3 VNT-DEST-694: 25 km from the previous place (max 25)",
+  "day 3 VNT-DEST-697: 17:30-19:30 outside opening hours 07:00-17:30",
+  "day 3 VNT-DEST-697: 47 km from the previous place (max 25)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

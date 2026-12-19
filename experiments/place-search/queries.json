@@ -1,0 +1,38 @@
+{
+  "_comment": "Task 3.1: evaluation set for place search. 'named' queries describe one place without its name; 'expect' is a substring of the right place name. 'category' templates are filled with every (province, place_type) pair that has at least 3 places.",
+  "named": [
+    {"q": "phố cổ có đèn lồng, nhà cổ và hội quán người Hoa bên sông Hoài", "expect": "phố cổ Hội An"},
+    {"q": "hang động có sông ngầm, di sản thiên nhiên thế giới ở Quảng Bình", "expect": "Phong Nha"},
+    {"q": "đi thuyền qua các hang động và núi đá vôi ở Ninh Bình", "expect": "Tràng An|Tam Cốc"},
+    {"q": "khu đền tháp Chăm Pa cổ trong thung lũng", "expect": "Mỹ Sơn"},
+    {"q": "trường đại học đầu tiên của Việt Nam, thờ Khổng Tử ở Hà Nội", "expect": "Văn Miếu - Quốc Tử Giám"},
+    {"q": "thác nước lớn nằm trên biên giới Việt Nam - Trung Quốc", "expect": "Thác Bản Giốc"},
+    {"q": "quần đảo ngoài khơi Hội An để lặn ngắm san hô", "expect": "Cù lao Chàm"},
+    {"q": "năm ngọn núi đá vôi và cẩm thạch ở Đà Nẵng có chùa và hang động", "expect": "Ngũ Hành Sơn"},
+    {"q": "hồ nước giữa trung tâm Hà Nội có tháp Rùa", "expect": "Hồ Hoàn Kiếm"},
+    {"q": "đồi cát đỏ ở Phan Thiết để trượt cát và ngắm bình minh", "expect": "Đồi cát bay"},
+    {"q": "nhà tù nổi tiếng thời Pháp trên đảo ở Bà Rịa - Vũng Tàu", "expect": "Côn Đảo"},
+    {"q": "con đèo hiểm trở nhìn xuống sông Nho Quế ở Hà Giang", "expect": "Mã Pì Lèng"},
+    {"q": "cao nguyên đá được UNESCO công nhận là công viên địa chất toàn cầu", "expect": "Cao nguyên đá Đồng Văn"},
+    {"q": "tháp Chăm thờ nữ thần Thiên Y A Na ở Nha Trang", "expect": "Tháp Bà Ponagar"},
+    {"q": "hệ thống đường hầm dưới đất thời chống Mỹ ở Sài Gòn", "expect": "Củ Chi"},
+    {"q": "chợ họp trên sông ở Cần Thơ vào buổi sáng sớm", "expect": "Chợ nổi Cái Răng"},
+    {"q": "thành quách và cung điện của triều Nguyễn", "expect": "Kinh thành Huế"},
+    {"q": "núi thiêng nơi vua Trần Nhân Tông tu hành, khởi nguồn thiền phái Trúc Lâm", "expect": "Yên Tử"},
+    {"q": "ruộng bậc thang và nhà sàn người Thái, trekking ở Thanh Hóa", "expect": "Pù Luông"},
+    {"q": "đồi chè xanh và mùa hoa mận ở Sơn La", "expect": "Mộc Châu"},
+    {"q": "bản làng người H'Mông dưới chân núi ở Lào Cai", "expect": "Cát Cát"},
+    {"q": "địa đạo của người dân Vĩnh Linh thời chiến tranh", "expect": "Vịnh Mốc"},
+    {"q": "khu du lịch trên núi có cầu Vàng và làng Pháp ở Đà Nẵng", "expect": "Bà Nà"},
+    {"q": "suối nước có cát đỏ và nhũ đá ở Mũi Né", "expect": "Suối Tiên Mũi Né"}
+  ],
+  "category": {
+    "MUSEUM": "bảo tàng trưng bày hiện vật lịch sử",
+    "RELIGIOUS_SITE": "chùa chiền, đền thờ linh thiêng để đi lễ",
+    "HISTORIC_SITE": "di tích lịch sử",
+    "BEACH": "bãi biển đẹp để tắm biển",
+    "NATURE": "cảnh quan thiên nhiên, núi rừng, hang động, thác nước",
+    "CULTURE": "trải nghiệm văn hóa, làng nghề truyền thống, lễ hội",
+    "PARK": "công viên vui chơi giải trí"
+  }
+}

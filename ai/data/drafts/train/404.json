@@ -1,0 +1,110 @@
+{
+ "scenario_id": 404,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.6,
+ "itinerary": {
+  "title": "Hành trình khám phá Đà Nẵng - Hội An 3 ngày",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và lịch sử Đà Nẵng - Hội An với chi phí hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Phố cổ Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 160000,
+      "reason": "Tham quan di tích lịch sử văn hóa lâu đời."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-24",
+      "place_name": "Hội quán Quảng Đông",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu kiến trúc và lịch sử."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "21:00",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí phố cổ về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và văn hóa Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 60000,
+      "reason": "Trải nghiệm thiên nhiên sông nước đặc trưng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-83",
+      "place_name": "Làng rau Trà Quế",
+      "estimated_cost": 70000,
+      "reason": "Tham quan làng nghề truyền thống."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-290",
+      "place_name": "Du lịch sinh thái Thuận Tình",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh hoàng hôn."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Lịch sử và cảnh quan Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-491",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu lịch sử Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-494",
+      "place_name": "Đèo Hải Vân",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn cảnh quan thiên nhiên hùng vĩ."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 450000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "scenario_id": 610,
+ "model": "ground-truth/Traveloka Explore",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 25,
+ "source_url": "https://www.traveloka.com/vi-vn/explore/destination/kinh-nghiem-du-lich-nha-trang-3-ngay-2-dem/150643",
+ "itinerary": {
+  "title": "Kinh nghiệm du lịch Nha Trang 3 ngày 2 đêm chi tiết từ A - Z (Khánh Hòa)",
+  "summary": "Lịch trình 3 ngày khám phá Khánh Hòa (Thành phố Nha Trang, Huyện Vạn Ninh, Nha Trang) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang – Vịnh Nha Trang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1031",
+      "place_name": "Bò Lắc",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Tháp Bà Ponagar, điểm dừng chân thư thái cho cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-393",
+      "place_name": "Vịnh Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Vịnh Nha Trang."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-186",
+      "place_name": "Vườn Nướng ROLY Buffet",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Bán đảo Đầm Môn – Khu du lịch Con Sẻ Tre",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-324",
+      "place_name": "Bán đảo Đầm Môn",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bán đảo Đầm Môn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-185",
+      "place_name": "Thuận Phát – Nhà Hàng Hải Sản",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-88",
+      "place_name": "Khu du lịch Hồ cá Trí Nguyên",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Hồ cá Trí Nguyên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-285",
+      "place_name": "Khu du lịch Con Sẻ Tre",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Con Sẻ Tre."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2687",
+      "place_name": "Nhà hàng Xóm Mới Garden",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Nha Trang, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Đảo Bình Ba – Viện Hải Dương Học",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-621",
+      "place_name": "Đảo Bình Ba",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Đảo Bình Ba."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-192",
+      "place_name": "Nhà Hàng Cánh Buồm Đại Dương",
+      "estimated_cost": 630000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-355",
+      "place_name": "Khu du lịch Hòn Ngọc Việt",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Hòn Ngọc Việt."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-295",
+      "place_name": "Viện Hải Dương Học",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Viện Hải Dương Học."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1029",
+      "place_name": "Cường Đỏ – Hải sản quán",
+      "estimated_cost": 770000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Nha Trang, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4200000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Traveloka Explore): https://www.traveloka.com/vi-vn/explore/destination/kinh-nghiem-du-lich-nha-trang-3-ngay-2-dem/150643"
+ }
+}

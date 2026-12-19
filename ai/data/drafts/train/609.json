@@ -1,0 +1,178 @@
+{
+ "scenario_id": 609,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 24,
+ "source_url": "https://mia.vn/cam-nang-du-lich/du-lich-nha-trang-3-ngay-2-dem-14227",
+ "itinerary": {
+  "title": "Lịch trình du lịch Nha Trang 3 ngày 2 đêm từ A-Z (VinWonders & Đảo) (Khánh Hòa)",
+  "summary": "Lịch trình 3 ngày khám phá Khánh Hòa (Thành phố Nha Trang, Thành phố Cam Ranh, Huyện Ninh Hải) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, thiên nhiên, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang – Vịnh Cam Ranh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-88",
+      "place_name": "Khu du lịch Hồ cá Trí Nguyên",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Hồ cá Trí Nguyên."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:05",
+      "end_time": "13:20",
+      "place_id": "VNT-REST-1047",
+      "place_name": "Nhà hàng Thuyền Về",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cam Ranh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-934",
+      "place_name": "Vịnh Cam Ranh",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Vịnh Cam Ranh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1048",
+      "place_name": "Vịnh Cam Ranh",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cam Ranh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Đồng Cừu An Hòa – Bảo tàng Ninh Thuận",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đồng Cừu An Hòa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:15",
+      "place_id": "VNT-DEST-640",
+      "place_name": "Vịnh Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Vịnh Vĩnh Hy."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-238",
+      "place_name": "Cơm Niêu Đông Dương",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phan Rang-Tháp Chàm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-892",
+      "place_name": "Bảo tàng Ninh Thuận",
+      "estimated_cost": 200000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Ninh Thuận, thuận tiện trên lộ trình trong ngày (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-487",
+      "place_name": "Hải Sản Tiếng Xưa",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Rang-Tháp Chàm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Vịnh Vân Phong – Đảo Bình Hưng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-197",
+      "place_name": "Vịnh Vân Phong",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Vịnh Vân Phong."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-1047",
+      "place_name": "Nhà hàng Thuyền Về",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Cam Ranh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-621",
+      "place_name": "Đảo Bình Ba",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Đảo Bình Ba."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-620",
+      "place_name": "Đảo Bình Hưng",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Đảo Bình Hưng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1026",
+      "place_name": "Phố Nướng",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Cam Ranh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 8600000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/du-lich-nha-trang-3-ngay-2-dem-14227"
+ }
+}

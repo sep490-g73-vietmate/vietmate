@@ -1,0 +1,104 @@
+{
+ "scenario_id": 25,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 9.3,
+ "itinerary": {
+  "title": "Hà Nội: Lịch sử, Thiên nhiên và Trekking",
+  "summary": "Khám phá Hà Nội 3 ngày với lịch sử, thiên nhiên và trekking, phù hợp ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Lịch sử và Văn hóa Tràng An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu lịch sử và văn hóa phụ nữ Việt Nam."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:30",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-170",
+      "place_name": "Nhà hát lớn Hà Nội",
+      "estimated_cost": 480000,
+      "reason": "Chiêm ngưỡng kiến trúc Pháp cổ kính."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-53",
+      "place_name": "Hồ Hoàn Kiếm",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, dạo bộ quanh hồ."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và Văn hóa Sơn Tây",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-286",
+      "place_name": "Làng Văn hóa - Du lịch các dân tộc Việt Nam",
+      "estimated_cost": 120000,
+      "reason": "Khám phá văn hóa đa dạng các dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-365",
+      "place_name": "Khu du lịch Đồng Mô",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không gian thiên nhiên, hồ nước."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Trekking và Khám phá Ba Vì",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-558",
+      "place_name": "Khu du lịch và vườn Quốc gia Ba Vì",
+      "estimated_cost": 0,
+      "reason": "Trekking, khám phá thiên nhiên, núi rừng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-284",
+      "place_name": "Khu du lịch sinh thái Thác Đa",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, khám phá thác nước."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": []
+ },
+ "errors": [
+  "day 1 VNT-DEST-170: overlaps the previous activity",
+  "total_estimated_cost 900000 != sum of activities 760000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

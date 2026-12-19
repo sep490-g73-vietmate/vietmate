@@ -1,0 +1,127 @@
+{
+ "scenario_id": 599,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 14,
+ "source_url": "https://mia.vn/cam-nang-du-lich/than-gui-den-cac-tin-do-me-camping-lich-trinh-cam-trai-hue-tu-tuc-2n1d-chi-tiet-nhat-2291",
+ "itinerary": {
+  "title": "Lịch trình cắm trại Huế tự túc 2N1Đ tại bãi biển Cảnh Dương Beachcamp",
+  "summary": "Lịch trình 2 ngày khám phá Huế (Thành phố Huế, Huyện Phú Lộc, Huyện Phú Vang) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, lịch sử, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Chợ Đông Ba – Cung An Định",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-28",
+      "place_name": "Chợ Đông Ba",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Chợ Đông Ba."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2552",
+      "place_name": "Nhà hàng Ngọc Anh",
+      "estimated_cost": 980000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Huế, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-217",
+      "place_name": "Lăng Đồng Khánh",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Lăng Đồng Khánh, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-DEST-299",
+      "place_name": "Cung An Định",
+      "estimated_cost": 200000,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Cung An Định, điểm dừng chân thư thái cho nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2553",
+      "place_name": "Tràng Tiền Seafood Huế",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Huế, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Bãi biển Cảnh Dương – Bãi biển Thuận An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-455",
+      "place_name": "Bãi biển Cảnh Dương",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Cảnh Dương."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-2550",
+      "place_name": "Diên Trường Quán",
+      "estimated_cost": 980000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Phú Vang, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-118",
+      "place_name": "Làng Dương Nỗ",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Làng Dương Nỗ, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-275",
+      "place_name": "Bãi biển Thuận An",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Bãi biển Thuận An."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2549",
+      "place_name": "Đầm Chuồn Hương Quán",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Phú Vang, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4560000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/than-gui-den-cac-tin-do-me-camping-lich-trinh-cam-trai-hue-tu-tuc-2n1d-chi-tiet-nhat-2291"
+ }
+}

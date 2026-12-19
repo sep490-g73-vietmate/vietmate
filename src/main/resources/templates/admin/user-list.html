@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- SCR-39 User Accounts (FE-08). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Người dùng')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="ad-head"><div><h1>Người dùng</h1><p class="ad-sub" th:text="${users.totalElements} + ' tài khoản'">0 tài khoản</p></div></div>
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <form class="ad-filter" th:action="@{/admin/users}" method="get">
+      <div style="flex: 1; min-width: 220px;">
+        <label for="q">Tìm kiếm</label>
+        <input id="q" name="q" th:value="${q}" placeholder="Email, tên đăng nhập hoặc họ tên" style="width: 100%;">
+      </div>
+      <div>
+        <label for="role">Vai trò</label>
+        <select id="role" name="role">
+          <option value="">Tất cả</option>
+          <option th:each="r : ${ {'TRAVELER', 'ADMIN'} }" th:value="${r}" th:selected="${r == role}" th:text="#{${'admin.user.role.' + r}}">Du khách</option>
+        </select>
+      </div>
+      <div>
+        <label for="status">Trạng thái</label>
+        <select id="status" name="status">
+          <option value="">Tất cả</option>
+          <option th:each="s : ${ {'ACTIVE', 'DEACTIVATED', 'LOCKED'} }" th:value="${s}" th:selected="${s == status}" th:text="#{${'admin.user.status.' + s}}">Hoạt động</option>
+        </select>
+      </div>
+      <button class="vm-btn vm-btn--primary" type="submit">Lọc</button>
+    </form>
+
+    <div class="ad-box">
+      <p class="ad-empty" th:if="${users.empty}">Không có tài khoản phù hợp.</p>
+      <table class="ad-table" th:unless="${users.empty}">
+        <thead><tr><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập gần nhất</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users.content}">
+          <td>
+            <a th:href="@{/admin/users/{id}(id=${u.id})}" th:text="${u.fullName}">Nguyễn An</a>
+            <span class="ad-tag ad-tag--ok" th:if="${u.verified}">Đã xác minh</span>
+            <div class="ad-sub" style="margin: 0; font-size: 13px;" th:text="'@' + ${u.username} + ' · ' + ${u.email}">@an · an@gmail.com</div>
+          </td>
+          <td th:text="#{${'admin.user.role.' + u.role}}">Du khách</td>
+          <td><span class="ad-tag" th:classappend="${u.status == 'LOCKED'} ? 'ad-tag--bad' : (${u.status == 'ACTIVE'} ? 'ad-tag--ok' : 'ad-tag--muted')"
+                    th:text="#{${'admin.user.status.' + u.status}}">Hoạt động</span></td>
+          <td th:text="${u.lastLoginAt != null} ? ${#temporals.format(u.lastLoginAt, 'dd/MM/yyyy HH:mm')} : '–'">–</td>
+        </tr>
+        </tbody>
+      </table>
+      <div th:replace="~{admin/fragments/admin :: pager(${users}, ${'/admin/users?q=' + (q != null ? #uris.escapeQueryParam(q) : '') + '&role=' + (role != null ? role : '') + '&status=' + (status != null ? status : '')})}"></div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

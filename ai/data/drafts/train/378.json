@@ -1,0 +1,88 @@
+{
+ "scenario_id": 378,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.4,
+ "itinerary": {
+  "title": "Lịch trình khám phá Huế 2 ngày cho gia đình",
+  "summary": "Khám phá cố đô Huế với làng nghề và di tích lịch sử.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử và văn hóa Huế",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-371",
+      "place_name": "Ngọ Môn",
+      "estimated_cost": 0,
+      "reason": "Tham quan biểu tượng của Đại Nội."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-223",
+      "place_name": "Chùa Thiên Mụ",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đẹp và tìm hiểu kiến trúc cổ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-28",
+      "place_name": "Chợ Đông Ba",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm ẩm thực và văn hóa địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Nét đẹp làng nghề và di sản",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-362",
+      "place_name": "Làng nón Phú Cam",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu quy trình làm nón truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-584",
+      "place_name": "Làng nghề truyền thống Hoa giấy Thanh Tiên – Tranh dân gian Làng Sình",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng nghệ thuật hoa giấy và tranh Làng Sình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-269",
+      "place_name": "Làng cổ Phước Tích",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc nhà cổ và làng nghề."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [
+  "day 2: moves between too many areas (Thành phố Huế -> Huyện Phú Vang -> Huyện Phong Điền), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

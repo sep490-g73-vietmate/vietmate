@@ -1,0 +1,148 @@
+{
+ "scenario_id": 147,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.4,
+ "itinerary": {
+  "title": "Lịch trình du lịch Phú Thọ 3 ngày 2 đêm cho gia đình",
+  "summary": "Lịch trình 3 ngày khám phá Phú Thọ (Thành phố Hòa Bình, Huyện Mai Châu) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm vui chơi cho trẻ em, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá văn hóa và thiên nhiên Hòa Bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-674",
+      "place_name": "Bảo tàng không gian văn hóa Mường",
+      "estimated_cost": 200000,
+      "reason": "Tham quan bảo tàng giúp trẻ nhỏ hiểu hơn về văn hóa Mường, có không gian rộng rãi để khám phá. Ước tính vé cho 4 người (50.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2360",
+      "place_name": "Quán Quê",
+      "estimated_cost": 500000,
+      "reason": "Bữa trưa với các món ăn dân dã, truyền thống tại Hòa Bình, phù hợp cho gia đình. Ước tính chi phí dựa trên price_range."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-359",
+      "place_name": "Thủy điện Hòa Bình",
+      "estimated_cost": 0,
+      "reason": "Tham quan công trình thủy điện lớn, có không gian mở, phù hợp cho gia đình đi dạo, ngắm cảnh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2365",
+      "place_name": "Quán Quen",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối với không gian thoáng đãng, thực đơn đa dạng phù hợp cho cả gia đình. Ước tính chi phí dựa trên price_range."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Hang Mỏ Luông (Hang Bộ Đội) – Bản Pom Coọng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-319",
+      "place_name": "Hang Mỏ Luông (Hang Bộ Đội)",
+      "estimated_cost": 80000,
+      "reason": "Khám phá hang động tự nhiên, mang lại trải nghiệm thú vị cho trẻ em. Ước tính vé vào cửa cho 4 người (20.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2371",
+      "place_name": "Lẩu nướng Hải Cẩm",
+      "estimated_cost": 700000,
+      "reason": "Bữa trưa với các món lẩu nướng hấp dẫn, phù hợp cho khẩu vị gia đình, đặc biệt là trẻ em. Ước tính chi phí dựa trên price_range."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-702",
+      "place_name": "Bản Pom Coọng",
+      "estimated_cost": 0,
+      "reason": "Tham quan bản làng văn hóa, trải nghiệm cuộc sống địa phương, trẻ em có thể vui chơi trong không gian thoáng đãng. Miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2383",
+      "place_name": "Coffee 1995+",
+      "estimated_cost": 810000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hòa Bình, thuận tiện di chuyển cho gia đình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Thung lũng Mai Châu – Ba Khan",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-685",
+      "place_name": "Thung lũng Mai Châu",
+      "estimated_cost": 0,
+      "reason": "Khám phá vẻ đẹp yên bình của thung lũng Mai Châu, đi dạo, chụp ảnh. Miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2371",
+      "place_name": "Lẩu nướng Hải Cẩm",
+      "estimated_cost": 700000,
+      "reason": "Bữa trưa với các món lẩu nướng hấp dẫn, phù hợp cho khẩu vị gia đình, đặc biệt là trẻ em. Ước tính chi phí dựa trên price_range."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-673",
+      "place_name": "Ba Khan",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Ba Khan (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2377",
+      "place_name": "CHANH - Tiệm Trà Phố Hoà Bình",
+      "estimated_cost": 300000,
+      "reason": "bữa tối nhẹ nhàng với đồ uống và món ăn vặt, phù hợp để nghỉ ngơi trước khi về. Ước tính chi phí dựa trên price_range."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4040000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

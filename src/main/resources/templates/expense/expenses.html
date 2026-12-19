@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <title>Expenses & Debts – VietMate</title>
+</head>
+<!-- SCR-31 Expenses & Debts | module: expense | owner: Tỉnh | UC097 – UC100, UC114 – UC116 (mockup only, the page in use is expense-book.html). Converted from the Google Stitch mockup: static sample data, replace with th:* bindings. -->
+<body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 max-w-[1440px] mx-auto px-margin flex items-center justify-between"><div class="flex items-center gap-8"><a class="flex items-center gap-space-sm group" href="#"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm group-hover:bg-primary-container transition-colors"><span class="material-symbols-outlined text-[24px]">flight_takeoff</span></div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-title-md text-title-md text-on-surface tracking-tight">VietMate</span><span class="px-1.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">VN</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-normal">Du lịch gắn kết</span></div></a><nav class="hidden lg:flex items-center gap-space-lg h-16" data-active-classes="text-primary font-title-md border-b-2 border-primary"><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="bang-dieu-khien" href="#">Bảng điều khiển</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="kham-pha-chuyen-di" href="#">Khám phá chuyến đi</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors" data-path="chuyen-di-de-xuat" href="#">Chuyến đi đề xuất</a></nav></div><div class="flex items-center gap-space-md"><div class="relative"><button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high transition-colors focus:outline-none" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span></button><span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center font-label-sm text-label-sm font-bold ring-2 ring-surface-container-lowest">3</span></div><div class="h-8 w-[1px] bg-outline-variant/40 hidden sm:block"></div><div class="flex items-center gap-space-sm pl-space-xs cursor-pointer rounded-xl p-1.5 hover:bg-surface-container-low transition-colors"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ring-2 ring-primary-fixed"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden sm:flex flex-col text-left"><div class="flex items-center gap-1.5"><span class="font-label-lg text-label-lg text-on-surface font-semibold">Minh Long</span><span class="px-1.5 py-0.2 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Chủ chuyến</span></div></div><span class="material-symbols-outlined text-on-surface-variant text-[20px]">expand_more</span></div></div></div><div class="bg-surface-container-lowest border-t border-outline-variant/20 shadow-[0_2px_4px_rgba(0,0,0,0.02)]"><div class="max-w-[1440px] mx-auto px-margin"><nav class="flex items-center gap-space-lg overflow-x-auto h-12 scrollbar-none" data-active-classes="text-primary font-title-md border-b-2 border-primary -mb-px"><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="bang-tin" href="#">Bảng tin</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="chat" href="#">Chat</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="de-xuat" href="#">Đề xuất</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="binh-chon" href="#">Bình chọn</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="checklist-ghi-chu" href="#">Checklist &amp; Ghi chú</a><a class="h-full inline-flex items-center px-1 font-title-md text-label-lg text-primary border-b-2 border-primary -mb-px whitespace-nowrap" data-path="ban-do" href="#">Bản đồ</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="chi-tieu" href="#">Chi tiêu</a><a class="h-full inline-flex items-center px-1 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors whitespace-nowrap" data-path="thanh-vien" href="#">Thành viên</a></nav></div></div></header><main class="w-full pt-28 bg-surface"><div class="flex flex-col w-full">
+<!-- Group Trip Hero / Cover Sub-header Banner -->
+<section class="w-full bg-surface-container-lowest shadow-sm">
+<div class="max-w-[1440px] mx-auto px-margin pt-6 pb-5">
+<!-- Cover Banner Card -->
+<div class="relative w-full h-44 rounded-xl overflow-hidden shadow-sm">
+<div class="w-full h-full bg-cover bg-center" data-alt="A panoramic travel photography shot of Da Nang Golden Bridge and Hoi An lantern streets at sunset, glowing warm amber and cobalt blue tones, lush greenery, professional cinematic quality" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCI0OdnOmFB3hZAeCW89OA670M2p01nqCSOKfXzvM78XW51PJiTKOTNKvP1ZDfMDh1nbpkoqBBp9lQSZleTc1mNx-JLQwm8FKGvsNU12rAra3hsI6mjKlFvOsUkGf_aumYh-HMYNxG-uF4qvwiBVnlhdqjOBCC5LxVLEnX2q-FeFV9xVVuTbQ4kfeSQhnqD5pqW6LGYWaL7ISZNzNCCIGqpaO-JPTTVZl-QpuqJ5VnzPrQUdhic1nkyAw')">
+<div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent"></div>
+</div>
+<div class="absolute bottom-4 left-6 right-6 flex flex-col md:flex-row md:items-end justify-between gap-4 text-white">
+<div class="space-y-1.5">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm">Đang diễn ra</span>
+<span class="text-white/80 font-label-md text-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+                15/12 - 19/12/2024 (4N3Đ)
+              </span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-white font-bold tracking-tight">Khám phá Đà Nẵng - Hội An cùng hội bạn thân</h1>
+</div>
+<div class="flex items-center gap-3">
+<!-- Avatar Stack -->
+<div class="flex items-center">
+<div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary font-label-md text-label-md ring-2 ring-surface-container-lowest shadow-sm" title="Minh Long (Chủ chuyến)">ML</div>
+<div class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center text-on-secondary font-label-md text-label-md -ml-2 ring-2 ring-surface-container-lowest shadow-sm" title="Hải Anh">HA</div>
+<div class="w-9 h-9 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary font-label-md text-label-md -ml-2 ring-2 ring-surface-container-lowest shadow-sm" title="Thảo My (Thủ quỹ)">TM</div>
+<div class="w-9 h-9 rounded-full bg-inverse-surface flex items-center justify-center text-inverse-on-surface font-label-md text-label-md -ml-2 ring-2 ring-surface-container-lowest shadow-sm" title="Đăng Khoa">ĐK</div>
+<div class="w-9 h-9 rounded-full bg-primary-fixed-dim flex items-center justify-center text-on-primary-fixed font-label-md text-label-md -ml-2 ring-2 ring-surface-container-lowest shadow-sm" title="Ngọc Linh">NL</div>
+<span class="ml-2 px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white font-label-sm text-label-sm">5 thành viên</span>
+</div>
+<button class="h-9 px-3 rounded-xl bg-white/90 hover:bg-white text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]">group_add</span>
+<span>Mời bạn bè</span>
+</button>
+<button class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-md text-white flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Navigation Level 2: Trip Module Tabs -->
+<div class="mt-5 flex items-center justify-between border-b border-outline-variant/30">
+<div class="flex items-center gap-6 overflow-x-auto scrollbar-none">
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">dynamic_feed</span> Bảng tin
+          </a>
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">forum</span> Chat
+            <span class="px-1.5 py-0.2 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">5</span>
+</a>
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">lightbulb</span> Đề xuất
+          </a>
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">how_to_vote</span> Bình chọn
+          </a>
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">fact_check</span> Checklist &amp; Ghi chú
+          </a>
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">map</span> Bản đồ
+          </a>
+<a class="pb-3 font-title-md text-label-lg text-primary border-b-2 border-primary -mb-px flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span> Chi tiêu
+            <span class="px-1.5 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">14</span>
+</a>
+<a class="pb-3 font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1.5 whitespace-nowrap" href="#">
+<span class="material-symbols-outlined text-[18px]">groups</span> Thành viên
+          </a>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Trip Expense Workspace -->
+<div class="max-w-[1440px] mx-auto px-margin py-8 w-full space-y-7">
+<!-- Sub-tabs Selector & Workspace Header -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="flex items-center gap-2 bg-surface-container-high/60 p-1 rounded-xl">
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-surface-container-lowest text-primary font-title-md text-label-lg shadow-sm transition-all" id="tabBtnExpenses">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Khoản chi tiêu</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">14 khoản</span>
+</button>
+<button class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-lg text-label-lg transition-all" id="tabBtnSettlement">
+<span class="material-symbols-outlined text-[20px]">handshake</span>
+<span>Quyết toán công nợ</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">3 giao dịch cần xử lý</span>
+</button>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-3">
+<button class="h-10 px-4 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-lg text-label-lg flex items-center gap-2 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[18px] text-primary">auto_awesome</span>
+<span>Chia đều thông minh AI</span>
+</button>
+<button class="h-10 px-4 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-lg text-label-lg flex items-center gap-2 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[18px] text-secondary">file_download</span>
+<span>Xuất sao kê Excel / PDF</span>
+</button>
+<button class="h-10 px-5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-label-lg flex items-center gap-2 shadow-sm transition-colors" onclick="document.getElementById('modalAddExpense').classList.remove('hidden')">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>Ghi khoản chi mới</span>
+</button>
+</div>
+</div>
+<!-- Section 1: KPI Summary Header Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Card 1: Tổng chi -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tổng chi cả đoàn</span>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">28.650.000</span>
+<span class="font-title-md text-title-md text-on-surface-variant font-medium">đ</span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">payments</span>
+</div>
+</div>
+<div class="mt-5 space-y-2">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Bình quân / người: <strong class="text-on-surface">5.730.000 đ</strong></span>
+<span class="text-primary font-semibold">89.5%</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 89.5%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Ngân sách dự kiến: 32.000.000 đ</span>
+<span class="text-on-surface">Còn lại: 3.350.000 đ</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Bạn đã chi trả (Minh Long) -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Bạn đã chi trả</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Minh Long</span>
+</div>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">11.200.000</span>
+<span class="font-title-md text-title-md text-on-surface-variant font-medium">đ</span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[24px]">account_balance</span>
+</div>
+</div>
+<div class="mt-5 p-3 rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-primary">price_check</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Trạng thái quyết toán</span>
+<span class="font-title-md text-label-lg text-primary font-bold">Nhóm cần hoàn trả bạn: +4.470.000 đ</span>
+</div>
+</div>
+<span class="px-2 py-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">Dư nợ dương</span>
+</div>
+</div>
+<!-- Card 3: Quỹ tiền mặt chung -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Quỹ tiền mặt chung</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">Thảo My (Thủ quỹ)</span>
+</div>
+<div class="mt-1 flex items-baseline gap-2">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">3.250.000</span>
+<span class="font-title-md text-title-md text-on-surface-variant font-medium">đ</span>
+</div>
+</div>
+<div class="w-11 h-11 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[24px]">savings</span>
+</div>
+</div>
+<div class="mt-5 flex items-center justify-between text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+<span>Thu đợt 1: 5.000.000 đ</span>
+</div>
+<button class="font-label-sm text-label-sm text-primary hover:underline font-semibold flex items-center gap-0.5">
+            Xem nhật ký quỹ <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Section 2: Split Views (Expenses List vs Settlement vs Quick Add Drawer Mockup) -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+<!-- Left Column: Primary View (List of Expenses / Settlement) -->
+<div class="xl:col-span-8 space-y-6">
+<!-- Expense Filter Toolbar -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm space-y-3">
+<div class="flex flex-col md:flex-row gap-3">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-3 text-[20px] text-outline">search</span>
+<input class="w-full h-11 pl-11 pr-4 rounded-xl bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all" placeholder="Tìm theo tên món, địa điểm, người trả..." type="text">
+</div>
+<div class="flex items-center gap-2">
+<div class="relative">
+<select class="h-11 px-4 pr-9 rounded-xl bg-surface-container-low text-on-surface font-label-lg text-label-lg appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer">
+<option>Người trả: Tất cả</option>
+<option>Minh Long</option>
+<option>Thảo My</option>
+<option>Hải Anh</option>
+<option>Ngọc Linh</option>
+<option>Đăng Khoa</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+<button class="h-11 px-3.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant flex items-center gap-1.5 transition-colors" title="Bộ lọc nâng cao">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+<span class="font-label-md text-label-md">Lọc</span>
+</button>
+</div>
+</div>
+<!-- Category Chips -->
+<div class="flex items-center gap-2 overflow-x-auto scrollbar-none pt-1">
+<button class="px-3 py-1.5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm font-medium whitespace-nowrap">Tất cả (14)</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium whitespace-nowrap">Ăn uống (6)</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium whitespace-nowrap">Lưu trú &amp; Villa (2)</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium whitespace-nowrap">Vé tham quan (3)</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium whitespace-nowrap">Di chuyển &amp; Xe (2)</button>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-medium whitespace-nowrap">Mua sắm chung (1)</button>
+</div>
+</div>
+<!-- Expense Items Stream -->
+<div class="space-y-3.5">
+<!-- Item 1: Villa An Bàng (Đã xong) -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">villa</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Đặt cọc Villa An Bàng (2 đêm)</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Lưu trú</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span>Người trả: <strong class="text-on-surface font-medium">Thảo My (Thủ quỹ)</strong></span>
+<span>•</span>
+<span>Chia cho: 5 người (1.080.000 đ/người)</span>
+<span>•</span>
+<span>15/12/2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6">
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">5.400.000 đ</div>
+<div class="flex items-center justify-end gap-1 text-on-secondary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+<span>Đã thanh toán xong</span>
+</div>
+</div>
+<!-- Action: Disabled with tooltip -->
+<div class="relative group">
+<button class="w-9 h-9 rounded-xl bg-surface-container-low text-outline-variant flex items-center justify-center cursor-not-allowed" disabled="">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+</button>
+<div class="absolute right-0 bottom-full mb-2 hidden group-hover:flex flex-col items-end z-20 pointer-events-none">
+<div class="bg-inverse-surface text-inverse-on-surface px-2.5 py-1.5 rounded-lg text-label-sm font-label-sm whitespace-nowrap shadow-md">
+                    Khoản chi đã thanh toán xong, không thể sửa/xóa
+                  </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Item 2: Bà Nà Hills -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">attractions</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Vé cáp treo Bà Nà Hills + Buffet</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">Vé tham quan</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span>Người trả: <strong class="text-on-surface font-medium">Minh Long</strong></span>
+<span>•</span>
+<span>Chia đều 5 người (1.250.000 đ/người)</span>
+<span>•</span>
+<span>16/12/2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6">
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">6.250.000 đ</div>
+<div class="flex items-center justify-end gap-1 text-tertiary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[16px]">pending_actions</span>
+<span>Đang quyết toán (2/5 đã trả)</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors" title="Chỉnh sửa">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors flex items-center justify-center" title="Xóa">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 3: Limousine -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">directions_car</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Thuê xe Limousine 16 chỗ đón tiễn + Ngày 1,2</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Di chuyển</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span>Người trả: <strong class="text-on-surface font-medium">Hải Anh</strong></span>
+<span>•</span>
+<span>Chia 5 người (760.000 đ/người)</span>
+<span>•</span>
+<span class="inline-flex items-center gap-1 text-primary cursor-pointer hover:underline font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">attachment</span> Có hóa đơn kèm
+                  </span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6">
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">3.800.000 đ</div>
+<div class="flex items-center justify-end gap-1 text-on-secondary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Đã ghi sổ</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 4: Hải sản Năm Đảnh -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">restaurant</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Bữa tối Hải sản Năm Đảnh</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">how_to_vote</span> Kết quả Vote
+                  </span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span>Người trả: <strong class="text-on-surface font-medium">Minh Long</strong></span>
+<span>•</span>
+<span>Chia 5 người (430.000 đ/người)</span>
+<span>•</span>
+<span>15/12/2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6">
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">2.150.000 đ</div>
+<div class="flex items-center justify-end gap-1 text-tertiary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[16px]">pending</span>
+<span>Chờ đối soát</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 5: Thuyền thúng Rừng Dừa -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">kayaking</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Vé chèo thuyền thúng Rừng Dừa Bảy Mẫu</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Vé tham quan</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span>Người trả: <strong class="text-on-surface font-medium">Hải Anh</strong></span>
+<span>•</span>
+<span>Chia 5 người (180.000 đ/người)</span>
+<span>•</span>
+<span>17/12/2024</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6">
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">900.000 đ</div>
+<div class="flex items-center justify-end gap-1 text-on-secondary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">done</span>
+<span>Đã xác nhận</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 6: Cà phê Faifo Hội An (Custom Split) -->
+<div class="bg-surface-container-lowest p-5 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-on-surface-variant flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">local_cafe</span>
+</div>
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Cà phê Faifo Hội An &amp; Nước Mót</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Ăn uống</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-variant font-body-sm text-body-sm">
+<span>Người trả: <strong class="text-on-surface font-medium">Ngọc Linh</strong></span>
+<span>•</span>
+<span class="inline-flex items-center gap-1 text-on-surface font-medium">
+<span class="px-1.5 py-0.2 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">Chia 4 người</span>
+                    (Trừ Đăng Khoa không uống)
+                  </span>
+<span>•</span>
+<span>105.000 đ/người</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-6">
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm font-bold text-on-surface">420.000 đ</div>
+<div class="flex items-center justify-end gap-1 text-on-secondary-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span>
+<span>Chia tùy chỉnh</span>
+</div>
+</div>
+<div class="flex items-center gap-1">
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface-variant hover:text-error transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section C: Smart Debt Settlement Card (Embedded & Prominent) -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">Quyết toán công nợ - Ai nợ ai</h2>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold">Tối ưu AI</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+                VietMate tự động tính toán lộ trình tối ưu số giao dịch ít nhất: <strong>chỉ cần 3 giao dịch</strong> để thanh toán dứt điểm toàn bộ chuyến đi!
+              </p>
+</div>
+<button class="h-9 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1.5 self-start md:self-auto">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>Tính toán lại</span>
+</button>
+</div>
+<!-- Debt Items List -->
+<div class="space-y-4">
+<!-- Debt Item 1: Đăng Khoa -> Minh Long -->
+<div class="p-4 rounded-xl bg-surface-container-low space-y-3">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-inverse-surface text-inverse-on-surface flex items-center justify-center font-label-sm text-label-sm font-bold">ĐK</div>
+<div class="flex items-center gap-2">
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Đăng Khoa</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Minh Long</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Chờ xác nhận</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm font-bold text-primary">1.850.000 đ</span>
+</div>
+</div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-outline">info</span>
+<span>Bao gồm: Tiền vé Bà Nà Hills &amp; phần hải sản Năm Đảnh</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">qr_code_scanner</span>
+<span>VietQR (MB Bank)</span>
+</button>
+<button class="h-8 px-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+<span>Xác nhận đã nhận đủ</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Debt Item 2: Ngọc Linh -> Thảo My -->
+<div class="p-4 rounded-xl bg-surface-container-low space-y-3">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed-dim text-on-primary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">NL</div>
+<div class="flex items-center gap-2">
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Ngọc Linh</span>
+<span class="material-symbols-outlined text-[18px] text-primary">arrow_forward</span>
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Thảo My</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm font-semibold">Chưa thanh toán</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm font-bold text-on-surface">1.080.000 đ</span>
+</div>
+</div>
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-2 text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-outline">home_work</span>
+<span>Bao gồm: Phần tiền đặt cọc Villa An Bàng 2 đêm</span>
+</div>
+<div class="flex items-center gap-2">
+<button class="h-8 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">qr_code_2</span>
+<span>Quét mã VietQR</span>
+</button>
+<button class="h-8 px-3 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1 shadow-sm">
+<span>Đánh dấu đã chuyển</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Debt Item 3: Hải Anh -> Minh Long -->
+<div class="p-4 rounded-xl bg-surface-container-low space-y-3 opacity-90">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-sm text-label-sm font-bold">HA</div>
+<div class="flex items-center gap-2">
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Hải Anh</span>
+<span class="material-symbols-outlined text-[18px] text-outline">arrow_forward</span>
+<span class="font-title-md text-label-lg font-semibold text-on-surface">Minh Long</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check</span> Đã thanh toán
+                  </span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-headline-sm text-headline-sm font-semibold text-outline-variant line-through">620.000 đ</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">verified</span>
+<span>Minh Long đã xác nhận nhận tiền lúc 10:20 sáng nay</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Giao dịch #TX9841</span>
+</div>
+</div>
+</div>
+<!-- Member Balance Grid -->
+<div class="pt-4 border-t border-outline-variant/30 space-y-3">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Bảng cân đối công nợ từng cá nhân:</span>
+<div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+<div class="p-2.5 rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Minh Long</span>
+<span class="font-title-md text-label-lg font-bold text-primary block mt-0.5">+4.470.000 đ</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Thảo My</span>
+<span class="font-title-md text-label-lg font-bold text-primary block mt-0.5">+1.120.000 đ</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Hải Anh</span>
+<span class="font-title-md text-label-lg font-bold text-secondary block mt-0.5">0 đ (Đã xong)</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Đăng Khoa</span>
+<span class="font-title-md text-label-lg font-bold text-tertiary block mt-0.5">-2.850.000 đ</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low text-center">
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Ngọc Linh</span>
+<span class="font-title-md text-label-lg font-bold text-tertiary block mt-0.5">-2.120.000 đ</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Part B - Interactive '+ Ghi khoản chi' Form Card / Drawer Mockup -->
+<div class="xl:col-span-4 space-y-6">
+<!-- Live Expense Form Card -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-5 sticky top-32">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant/30">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">add_task</span>
+</div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Thêm khoản chi cho đoàn</h3>
+</div>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Mới</span>
+</div>
+<!-- Form Fields -->
+<div class="space-y-4">
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Tên khoản chi</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all" type="text" value="Ăn trưa Cơm gà Bà Buội Hội An">
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Số tiền (VNĐ)</label>
+<div class="relative">
+<input class="w-full h-11 px-3.5 pr-8 rounded-xl bg-surface-container-low font-title-md text-label-lg font-bold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20" type="text" value="850.000">
+<span class="absolute right-3 top-3 font-label-sm text-label-sm text-outline">đ</span>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Danh mục</label>
+<div class="relative">
+<select class="w-full h-11 px-3 pr-8 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20">
+<option selected="">Ăn uống</option>
+<option>Lưu trú</option>
+<option>Vé tham quan</option>
+<option>Di chuyển</option>
+<option>Khác</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Người đã thanh toán</label>
+<div class="relative">
+<select class="w-full h-11 px-3.5 pr-8 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm appearance-none focus:outline-none focus:ring-2 focus:ring-primary/20">
+<option selected="">Minh Long (Bạn)</option>
+<option>Thảo My (Thủ quỹ)</option>
+<option>Hải Anh</option>
+<option>Đăng Khoa</option>
+<option>Ngọc Linh</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+<!-- Segmented Control for Split Rule -->
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1.5">Hình thức chia tiền</label>
+<div class="grid grid-cols-3 gap-1 bg-surface-container-low p-1 rounded-xl">
+<button class="py-1.5 rounded-lg bg-surface-container-lowest font-label-sm text-label-sm font-semibold text-primary shadow-sm text-center">Chia đều</button>
+<button class="py-1.5 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center">Số tiền</button>
+<button class="py-1.5 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface text-center">Tỷ lệ %</button>
+</div>
+</div>
+<!-- Split Members Selection List -->
+<div>
+<div class="flex items-center justify-between mb-2">
+<label class="font-label-sm text-label-sm font-semibold text-on-surface">Người cùng chia (5)</label>
+<span class="font-label-sm text-label-sm text-primary font-medium">170.000 đ/người</span>
+</div>
+<div class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+<label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm">ML</div>
+<span class="font-body-sm text-body-sm text-on-surface">Minh Long (Bạn)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">170.000 đ</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
+<div class="w-6 h-6 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-sm text-label-sm">HA</div>
+<span class="font-body-sm text-body-sm text-on-surface">Hải Anh</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">170.000 đ</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
+<div class="w-6 h-6 rounded-full bg-tertiary-container text-on-tertiary flex items-center justify-center font-label-sm text-label-sm">TM</div>
+<span class="font-body-sm text-body-sm text-on-surface">Thảo My</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">170.000 đ</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
+<div class="w-6 h-6 rounded-full bg-inverse-surface text-inverse-on-surface flex items-center justify-center font-label-sm text-label-sm">ĐK</div>
+<span class="font-body-sm text-body-sm text-on-surface">Đăng Khoa</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">170.000 đ</span>
+</label>
+<label class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-2.5">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-primary" type="checkbox">
+<div class="w-6 h-6 rounded-full bg-primary-fixed-dim text-on-primary-fixed flex items-center justify-center font-label-sm text-label-sm">NL</div>
+<span class="font-body-sm text-body-sm text-on-surface">Ngọc Linh</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">170.000 đ</span>
+</label>
+</div>
+</div>
+<!-- Receipt Attachment Upload Box -->
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Đính kèm hóa đơn / Biên lai VietQR</label>
+<div class="p-3 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-center gap-2 cursor-pointer">
+<span class="material-symbols-outlined text-[20px] text-primary">add_photo_alternate</span>
+<span class="font-label-sm text-label-sm text-on-surface font-medium">Tải ảnh chụp bill hoặc chụp quét OCR</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-2 flex items-center gap-2">
+<button class="flex-1 h-11 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-colors" type="button">
+                Hủy bỏ
+              </button>
+<button class="flex-1 h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-label-lg shadow-sm transition-colors" type="button">
+                Lưu khoản chi
+              </button>
+</div>
+</div>
+</div>
+<!-- Mini Category Breakdown Chart Widget -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<h4 class="font-title-md text-title-md font-bold text-on-surface">Cơ cấu chi tiêu</h4>
+<span class="font-label-sm text-label-sm text-on-surface-variant">28.650.000 đ</span>
+</div>
+<!-- SVG Donut Chart representation -->
+<div class="flex items-center gap-4">
+<svg class="w-24 h-24 flex-shrink-0" viewBox="0 0 36 36">
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#e0e3e5" stroke-width="3"></circle>
+<!-- Villa 35% -->
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#004ac6" stroke-dasharray="35 65" stroke-dashoffset="25" stroke-width="3"></circle>
+<!-- Ba Na Vé 30% -->
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#2563eb" stroke-dasharray="30 70" stroke-dashoffset="90" stroke-width="3"></circle>
+<!-- Ăn uống 20% -->
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#cf2c30" stroke-dasharray="20 80" stroke-dashoffset="60" stroke-width="3"></circle>
+<!-- Di chuyển 15% -->
+<circle cx="18" cy="18" fill="transparent" r="15.915" stroke="#565e74" stroke-dasharray="15 85" stroke-dashoffset="40" stroke-width="3"></circle>
+</svg>
+<div class="space-y-1.5 font-label-sm text-label-sm flex-1">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary"></span> Lưu trú</span>
+<span class="font-medium text-on-surface">35%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary-container"></span> Vé tham quan</span>
+<span class="font-medium text-on-surface">30%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-tertiary-container"></span> Ăn uống</span>
+<span class="font-medium text-on-surface">20%</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span> Di chuyển xe</span>
+<span class="font-medium text-on-surface">15%</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Interactive Modal Mockup: Thêm khoản chi mới (Hidden by default, triggered via '+ Ghi khoản chi mới') -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden" id="modalAddExpense">
+<div class="bg-surface-container-lowest w-full max-w-lg rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<div class="p-5 flex items-center justify-between border-b border-outline-variant/30">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">receipt_long</span>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Thêm khoản chi mới cho đoàn</h3>
+</div>
+<button class="w-8 h-8 rounded-full hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant transition-colors" onclick="document.getElementById('modalAddExpense').classList.add('hidden')">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Tên khoản chi</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="Ví dụ: Ăn trưa Cơm gà Bà Buội, Vé thuyền Hội An..." type="text">
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Số tiền (VNĐ)</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-title-md text-label-lg font-bold focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="0" type="number">
+</div>
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Danh mục</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none">
+<option>Ăn uống</option>
+<option>Lưu trú &amp; Villa</option>
+<option>Vé tham quan</option>
+<option>Di chuyển &amp; Xe</option>
+<option>Mua sắm quà</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Ngày chi</label>
+<input class="w-full h-11 px-3.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none" type="date" value="2024-12-16">
+</div>
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Người thanh toán</label>
+<select class="w-full h-11 px-3 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-body-sm focus:outline-none">
+<option>Minh Long</option>
+<option>Thảo My (Thủ quỹ)</option>
+<option>Hải Anh</option>
+<option>Đăng Khoa</option>
+<option>Ngọc Linh</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1.5">Hình thức phân bổ chi phí</label>
+<div class="grid grid-cols-3 gap-2 bg-surface-container-low p-1 rounded-xl text-center">
+<button class="py-2 rounded-lg bg-surface-container-lowest font-label-sm text-label-sm font-semibold text-primary shadow-sm">Chia đều</button>
+<button class="py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">Theo số tiền</button>
+<button class="py-2 rounded-lg font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">Tỷ lệ %</button>
+</div>
+</div>
+<div>
+<label class="block font-label-sm text-label-sm font-semibold text-on-surface mb-1">Ảnh hóa đơn / VietQR chứng từ</label>
+<div class="p-4 rounded-xl bg-surface-container-low flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[28px] text-primary">cloud_upload</span>
+<span class="font-body-sm text-body-sm text-on-surface mt-1">Chọn ảnh hóa đơn hoặc chụp nhanh</span>
+<span class="font-label-sm text-label-sm text-outline mt-0.5">PNG, JPG tối đa 10MB</span>
+</div>
+</div>
+</div>
+<div class="p-5 bg-surface-container-low flex items-center justify-end gap-3">
+<button class="px-5 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-lg text-label-lg transition-colors" onclick="document.getElementById('modalAddExpense').classList.add('hidden')">
+          Hủy
+        </button>
+<button class="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-title-md text-label-lg shadow-sm transition-colors" onclick="document.getElementById('modalAddExpense').classList.add('hidden')">
+          Lưu khoản chi
+        </button>
+</div>
+</div>
+</div>
+</div></main><footer class="w-full bg-surface-container-lowest mt-auto shadow-[0_-1px_8px_rgba(0,0,0,0.03)]"><div class="max-w-[1440px] mx-auto px-margin py-space-xl flex flex-col md:flex-row items-center justify-between gap-4"><p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">© 2025 VietMate. Nền tảng lên kế hoạch du lịch nhóm thông minh hàng đầu Việt Nam.</p><div class="flex items-center gap-space-lg"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="chinh-sach-bao-mat" href="#">Chính sách bảo mật</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="dieu-khoan-dich-vu" href="#">Điều khoản dịch vụ</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-path="trung-tam-tro-giup" href="#">Trung tâm trợ giúp</a></div></div></footer></body></html>

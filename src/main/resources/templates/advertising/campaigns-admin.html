@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- SCR-54 Campaigns: UC149 suspend / reinstate, with the display reason of BR-30. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Chiến dịch quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+    <nav th:replace="~{advertising/fragments/nav :: nav(${section})}"></nav>
+    <th:block th:replace="~{admin/fragments/admin :: alerts}"></th:block>
+
+    <section class="ad-box">
+      <h2>Tất cả chiến dịch</h2>
+      <p class="ads-note">Hết tiền, đủ ngân sách ngày hay chưa đến ngày chạy không phải trạng thái: chiến dịch vẫn hoạt động và tự hiện lại. Mỗi vị trí trong một tỉnh / thành có 5 chỗ (toàn quốc tính riêng), chiến dịch được duyệt sớm hơn được hiển thị trước.</p>
+      <p class="ad-empty" th:if="${#lists.isEmpty(campaigns)}">Chưa có chiến dịch nào.</p>
+      <table class="ad-table" th:unless="${#lists.isEmpty(campaigns)}">
+        <tr><th>Chiến dịch · đối tác</th><th>Vị trí</th><th>Ngân sách</th><th>Đã chi</th><th>Trạng thái</th><th>Xử lý</th></tr>
+        <tr data-pg-item="10" th:each="r : ${campaigns}" th:with="c=${r.campaign}">
+          <td><b th:text="${c.name}">Chiến dịch</b><br>
+              <a th:if="${r.partner != null}" th:href="@{/admin/advertising/partners/{id}(id=${r.partner.id})}" th:text="${r.partner.businessName}">Đối tác</a></td>
+          <td><span th:text="#{${'advertising.placement.' + c.placement}}">Vị trí</span><br><small th:text="${c.targetProvince != null} ? ${c.targetProvince} : 'Toàn quốc'">Toàn quốc</small></td>
+          <td class="ads-money"><span th:text="${#numbers.formatInteger(c.dailyBudget, 1, 'POINT')} + ' đ / ngày'">50.000 đ / ngày</span><br>
+              <small th:text="${c.totalBudget != null} ? 'Tổng ' + ${#numbers.formatInteger(c.totalBudget, 1, 'POINT')} + ' đ' : 'Không giới hạn tổng'">Tổng</small></td>
+          <td class="ads-money" th:text="${#numbers.formatInteger(c.spentTotal, 1, 'POINT')} + ' đ'">0 đ</td>
+          <td><span class="ad-tag" th:classappend="${c.status.name() == 'ACTIVE'} ? 'ad-tag--ok' : (${c.status.name() == 'SUSPENDED' or c.status.name() == 'REJECTED'} ? 'ad-tag--bad' : 'ad-tag--muted')"
+                    th:text="#{${'advertising.campaign.' + c.status.name()}}">Đang hoạt động</span>
+              <br><small th:if="${c.status.name() == 'ACTIVE'}" th:text="${r.state.label()}">Đang chạy</small>
+              <small th:if="${c.suspendedReason != null}" th:text="${c.suspendedReason}">Lý do</small></td>
+          <td>
+            <form class="ads-reject" th:if="${c.status.name() == 'ACTIVE' or c.status.name() == 'PAUSED'}"
+                  th:action="@{/admin/advertising/campaigns/{id}/suspend(id=${c.id})}" method="post">
+              <input name="reason" maxlength="500" required placeholder="Lý do tạm ngưng" aria-label="Lý do tạm ngưng">
+              <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Tạm ngưng</button>
+            </form>
+            <form th:if="${c.status.name() == 'SUSPENDED'}" th:action="@{/admin/advertising/campaigns/{id}/reinstate(id=${c.id})}" method="post">
+              <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Mở lại</button>
+            </form>
+          </td>
+        </tr>
+      </table>
+    </section>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

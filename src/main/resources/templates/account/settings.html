@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- UC014 Privacy settings, UC015 Notification settings (task 2.12). Owner of this page: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Cài đặt')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('account')}"></header>
+<style>
+  .st-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--vm-border); margin: 16px 0 20px; }
+  .st-tabs a { padding: 10px 14px; color: var(--vm-text-2); text-decoration: none; border-bottom: 2px solid transparent; font-weight: 500; }
+  .st-tabs a.active { color: var(--vm-primary); border-bottom-color: var(--vm-primary); }
+  .st-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .st-box h2 { font-size: 17px; margin: 0 0 4px; }
+  .st-sub { color: var(--vm-text-3); margin: 0 0 14px; font-size: 14px; }
+  .st-option { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--vm-border); cursor: pointer; }
+  .st-option:first-of-type { border-top: 0; }
+  .st-option input { margin-top: 3px; }
+  .st-option b { display: block; font-weight: 600; }
+  .st-option span { color: var(--vm-text-3); font-size: 13px; }
+  .st-h3 { font-size: 15px; margin: 18px 0 2px; }
+  .st-toggle { display: flex; align-items: center; gap: 14px; background: var(--vm-bg); border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; cursor: pointer; }
+  .st-ico { flex: 0 0 36px; height: 36px; border-radius: 8px; background: var(--vm-surface); display: flex; align-items: center; justify-content: center; }
+  .st-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--vm-text-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .st-txt { flex: 1; min-width: 0; }
+  .st-txt b { display: block; font-weight: 600; }
+  .st-txt small { color: var(--vm-text-3); font-size: 13px; }
+  .st-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .st-switch { flex: 0 0 44px; height: 24px; border-radius: 999px; background: #cbd5e1; position: relative; transition: background .2s; }
+  .st-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); transition: left .2s; }
+  .st-toggle input:checked ~ .st-switch { background: var(--vm-primary); }
+  .st-toggle input:checked ~ .st-switch::after { left: 23px; }
+  .st-toggle input:focus-visible ~ .st-switch { outline: 2px solid var(--vm-primary); outline-offset: 2px; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background:var(--vm-bg);">
+  <div class="vm-container">
+    <div class="vm-account-layout">
+      <div th:replace="~{layout/main :: accountNav(${tab})}"></div>
+      <div class="vm-account-content">
+    <h1 style="margin: 0 0 16px; font-size: 24px;" th:unless="${tab == 'notifications'}">Quyền riêng tư</h1>
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+
+    <form th:if="${tab == 'privacy'}" th:action="@{/settings/privacy}" th:object="${privacy}" method="post">
+      <div class="st-box">
+        <h2>Ai được xem hồ sơ của bạn</h2>
+        <p class="st-sub">Tên và ảnh đại diện luôn hiển thị để người khác nhận ra bạn trong chuyến đi.</p>
+        <label class="st-option" th:each="v : ${visibilities}">
+          <input type="radio" th:field="*{profileVisibility}" th:value="${v}">
+          <div><b th:text="#{${'account.visibility.' + v}}">Công khai</b><span th:text="#{${'account.visibility.' + v + '.hint'}}">Ai cũng xem được</span></div>
+        </label>
+      </div>
+      <div class="st-box">
+        <h2>Thông tin hiển thị trên hồ sơ</h2>
+        <p class="st-sub">Chỉ áp dụng cho những người được phép xem hồ sơ của bạn.</p>
+        <label class="st-toggle"><span class="st-txt"><b>Số điện thoại</b></span><input type="checkbox" th:field="*{showPhoneNumber}"><span class="st-switch" aria-hidden="true"></span></label>
+        <label class="st-toggle"><span class="st-txt"><b>Ngày sinh</b><small>Khi tắt, chỉ hiện độ tuổi.</small></span><input type="checkbox" th:field="*{showDateOfBirth}"><span class="st-switch" aria-hidden="true"></span></label>
+        <label class="st-toggle"><span class="st-txt"><b>Các chuyến đã đi</b></span><input type="checkbox" th:field="*{showPastTrips}"><span class="st-switch" aria-hidden="true"></span></label>
+      </div>
+      <div class="st-box">
+        <h2>Ai được mời bạn vào chuyến đi</h2>
+        <label class="st-option" th:each="p : ${invitePermissions}">
+          <input type="radio" th:field="*{invitePermission}" th:value="${p}">
+          <div><b th:text="#{${'account.invite.' + p}}">Mọi người</b></div>
+        </label>
+      </div>
+      <button class="vm-btn vm-btn--primary" type="submit">Lưu cài đặt quyền riêng tư</button>
+    </form>
+
+    <form th:if="${tab == 'notifications'}" th:action="@{/settings/notifications}" th:object="${notifications}" method="post">
+      <div class="st-box">
+        <h2 style="font-size: 20px;">Cài đặt thông báo</h2>
+        <p class="st-sub">Chọn cách VietMate báo cho bạn.</p>
+
+        <h3 class="st-h3">Kênh nhận thông báo</h3>
+        <p class="st-sub">Thông báo về tài khoản và xác minh danh tính luôn được gửi.</p>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+          <span class="st-txt"><b>Thông báo trong ứng dụng</b><small>Hiện ở chuông và bảng điều khiển khi bạn dùng VietMate.</small></span>
+          <input type="checkbox" th:field="*{notifyInApp}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="st-txt"><b>Thông báo qua email</b><small>Gửi tới <span th:text="${#authentication.name}">email</span>. Không gửi email cho tin nhắn nhóm.</small></span>
+          <input type="checkbox" th:field="*{notifyEmail}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+
+        <h3 class="st-h3">Loại thông báo</h3>
+        <p class="st-sub">Chọn nội dung bạn muốn được báo.</p>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+          <span class="st-txt"><b>Chuyến đi</b><small>Thay đổi lịch trình, chuyến sắp khởi hành, bầu chủ chuyến mới.</small></span>
+          <input type="checkbox" th:field="*{notifyTrip}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg></span>
+          <span class="st-txt"><b>Lời mời</b><small>Có người mời bạn tham gia chuyến đi.</small></span>
+          <input type="checkbox" th:field="*{notifyInvitation}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="m16 11 2 2 4-4"/></svg></span>
+          <span class="st-txt"><b>Yêu cầu tham gia</b><small>Yêu cầu mới vào chuyến của bạn, yêu cầu của bạn được chấp nhận hoặc từ chối.</small></span>
+          <input type="checkbox" th:field="*{notifyJoinRequest}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg></span>
+          <span class="st-txt"><b>Duyệt lịch trình nhóm</b><small>Chủ chuyến gửi lịch trình để cả nhóm xem và chốt.</small></span>
+          <input type="checkbox" th:field="*{notifyReview}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="st-txt"><b>Tin nhắn nhóm</b><small>Tin nhắn mới trong nhóm chat của chuyến đi.</small></span>
+          <input type="checkbox" th:field="*{notifyMessage}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+        <label class="st-toggle">
+          <span class="st-ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20M16 15h2"/></svg></span>
+          <span class="st-txt"><b>Chi tiêu chung</b><small>Khoản chi mới, phần chia tiền, nhắc và xác nhận thanh toán.</small></span>
+          <input type="checkbox" th:field="*{notifyExpense}"><span class="st-switch" aria-hidden="true"></span>
+        </label>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+          <button class="vm-btn vm-btn--primary" type="submit">✓ Lưu thay đổi</button>
+        </div>
+      </div>
+    </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

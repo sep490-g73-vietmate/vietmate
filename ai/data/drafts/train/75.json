@@ -1,0 +1,73 @@
+{
+ "scenario_id": 75,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 11.4,
+ "itinerary": {
+  "title": "Lịch trình 1 ngày khám phá Đà Lạt cho gia đình",
+  "summary": "Lịch trình một ngày tham quan các điểm tâm linh và làng nghề tại Đà Lạt, kết hợp thưởng thức ẩm thực địa phương, phù hợp cho gia đình có trẻ nhỏ với nhịp độ thong thả.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tâm linh và khám phá làng nghề",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:15",
+      "place_id": "VNT-DEST-30",
+      "place_name": "Chùa Linh Sơn",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa cổ kính, yên bình, phù hợp cho gia đình."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:40",
+      "end_time": "11:10",
+      "place_id": "VNT-DEST-444",
+      "place_name": "Nhà thờ Đà Lạt",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ điển của nhà thờ, gần trung tâm thành phố. Đã điều chỉnh giờ để phù hợp với giờ mở cửa buổi sáng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-349",
+      "place_name": "Nhà hàng cơm niêu Hương Việt",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức cơm niêu truyền thống Việt Nam, phù hợp khẩu vị gia đình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa Ve Chai với kiến trúc độc đáo, ấn tượng, là điểm đến tâm linh nổi bật."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-350",
+      "place_name": "Nhà hàng Âu Lạc",
+      "estimated_cost": 900000,
+      "reason": "Thưởng thức ẩm thực đa dạng tại nhà hàng trung tâm, gần chợ Đà Lạt (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1700000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm tâm linh và văn hóa tại trung tâm Đà Lạt và khu vực lân cận, giúp gia đình di chuyển thuận tiện và không quá mệt mỏi. Đã điều chỉnh số lượng hoạt động trong ngày để phù hợp với nhịp độ thong thả. Chi phí ước tính cho bữa ăn có thể thay đổi tùy thuộc vào lựa chọn món ăn."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

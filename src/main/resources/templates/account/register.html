@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<!-- SCR-02: Register – Full-Screen Sliding Auth Portal (UC001 / W9-3.2) -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Đăng ký tài khoản')}"></head>
+<body>
+<div th:replace="~{layout/main :: header('register')}"></div>
+
+<th:block th:replace="~{account/fragments/auth-portal :: portal('register')}"></th:block>
+
+<div th:replace="~{layout/main :: footer}"></div>
+</body>
+</html>

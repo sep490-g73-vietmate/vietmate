@@ -1,0 +1,95 @@
+{
+ "scenario_id": 34,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.2,
+ "itinerary": {
+  "title": "Lịch trình khám phá Đà Nẵng 2 ngày",
+  "summary": "Thưởng ngoạn văn hóa, yên tĩnh và nghỉ dưỡng tại Đà Nẵng.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Phố cổ Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 240000,
+      "reason": "Tham quan di tích lịch sử, kiến trúc cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 240000,
+      "reason": "Tìm hiểu văn hóa, kiến trúc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-1287",
+      "place_name": "Nhà cổ Phùng Hưng",
+      "estimated_cost": 240000,
+      "reason": "Chiêm ngưỡng kiến trúc nhà cổ trăm năm."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-85",
+      "place_name": "Thành phố Hội An",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức không khí phố cổ về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Văn hóa và Thiên nhiên Đà Nẵng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-208",
+      "place_name": "Bảo tàng điêu khắc Chămpa",
+      "estimated_cost": 180000,
+      "reason": "Khám phá nghệ thuật điêu khắc Chăm cổ."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "11:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-956",
+      "place_name": "Đình làng Hải Châu",
+      "estimated_cost": 0,
+      "reason": "Tham quan đình làng cổ kính, yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-957",
+      "place_name": "Khu du lịch Sinh thái Lái Thiêu",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, hòa mình vào thiên nhiên."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 900000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

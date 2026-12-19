@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- SCR-18 Accept / Decline Invitation: UC020 – UC022, GBR-13. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lời mời tham gia chuyến đi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 640px;">
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+    <section class="it-box">
+      <p class="it-sub" th:text="${inv.inviterName} + ' mời bạn tham gia chuyến đi'">An mời bạn</p>
+      <h1 style="margin: 6px 0 12px; font-size: 24px;" th:text="${inv.tripTitle}">Đà Lạt cuối tuần</h1>
+      <div th:replace="~{member/fragments/invitation-trip :: facts(${inv})}"></div>
+      <p class="it-sub" style="margin-top: 12px;" th:if="${inv.message != null}" th:text="'“' + ${inv.message} + '”'">Lời nhắn</p>
+      <div class="it-tools" style="margin-top: 16px;" th:if="${inv.usable}">
+        <form th:action="@{/invitations/tokens/{t}/accept(t=${token})}" method="post">
+          <button class="vm-btn vm-btn--primary" type="submit">Tham gia chuyến đi</button>
+        </form>
+        <form th:action="@{/invitations/tokens/{t}/decline(t=${token})}" method="post">
+          <button class="vm-btn vm-btn--secondary" type="submit">Từ chối</button>
+        </form>
+      </div>
+      <p class="it-note" th:if="${inv.usable}" th:text="'Lời mời có hiệu lực đến ' + ${#temporals.format(inv.expiresAt, 'dd/MM/yyyy HH:mm')}">Có hiệu lực đến</p>
+      <div class="vm-alert vm-alert--error" style="margin-top: 16px;" th:unless="${inv.usable}">
+        <span>Lời mời hoặc liên kết này không còn hiệu lực.</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

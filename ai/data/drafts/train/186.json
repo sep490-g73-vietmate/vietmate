@@ -1,0 +1,112 @@
+{
+ "scenario_id": 186,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.3,
+ "itinerary": {
+  "title": "An Giang 3 Ngày 2 Đêm: Khám Phá Thiên Nhiên & Di Tích",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và di tích lịch sử An Giang.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Châu Đốc và Di Tích Núi Sam",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Tham quan cụm di tích, tìm hiểu lịch sử và văn hóa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc cổ kính và không gian thanh tịnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 400000,
+      "reason": "Trải nghiệm không khí huyền ảo, ngắm hoàng hôn trên rừng tràm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thoại Sơn - Di Chỉ Óc Eo và Núi Sập",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích khảo cổ quan trọng của nền văn hóa Óc Eo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 200000,
+      "reason": "Chiêm ngưỡng phong cảnh non nước hữu tình, hang động kỳ thú."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-504",
+      "place_name": "Nhà bảo tàng tỉnh An Giang",
+      "estimated_cost": 160000,
+      "reason": "Tìm hiểu sâu hơn về lịch sử và văn hóa An Giang."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Long Xuyên - Di Sản Văn Hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính, kiến trúc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-504",
+      "place_name": "Nhà bảo tàng tỉnh An Giang",
+      "estimated_cost": 160000,
+      "reason": "Tham quan, chụp ảnh, lưu giữ kỷ niệm về An Giang."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 920000,
+  "notes": []
+ },
+ "errors": [
+  "VNT-DEST-504: visited 2 times"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

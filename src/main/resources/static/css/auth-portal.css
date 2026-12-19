@@ -1,0 +1,322 @@
+/* Centered Sliding Auth Portal Card (Sign In <-> Register) */
+.vm-auth-stage {
+  position: relative;
+  width: 100%;
+  max-width: 1020px;
+  min-height: 610px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #ffffff;
+  border-radius: 24px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.11);
+  overflow: hidden;
+  z-index: 2;
+}
+.vm-auth-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 36px 38px;
+  background: #ffffff;
+  transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.45s ease;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.vm-auth-pane__inner {
+  width: 100%;
+  max-width: 400px;
+}
+.vm-auth-pane--register .vm-auth-pane__inner {
+  max-width: 440px;
+}
+
+/* Default (Sign-in mode): Right pane active, Left pane hidden under overlay */
+.vm-auth-pane--signin {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.vm-auth-pane--register {
+  opacity: 0;
+  transform: translateX(-32px);
+  pointer-events: none;
+}
+
+/* Register mode: Left pane active, Right pane hidden under overlay */
+.vm-auth-stage.is-register .vm-auth-pane--signin {
+  opacity: 0;
+  transform: translateX(32px);
+  pointer-events: none;
+}
+.vm-auth-stage.is-register .vm-auth-pane--register {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* Sliding brand overlay */
+.vm-auth-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  z-index: 10;
+  background: linear-gradient(145deg, #003999 0%, #004ac6 32%, #2563eb 70%, #0ea5e9 100%);
+  color: #ffffff;
+  overflow: hidden;
+  transform: translateX(0%);
+  transition: transform 0.68s cubic-bezier(0.65, 0, 0.35, 1);
+  box-shadow: 0 0 36px rgba(15, 23, 42, 0.16);
+}
+.vm-auth-stage.is-register .vm-auth-overlay {
+  transform: translateX(100%);
+}
+.vm-auth-overlay::before,
+.vm-auth-overlay::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.09);
+}
+.vm-auth-overlay::before {
+  width: 260px;
+  height: 260px;
+  top: -90px;
+  left: -80px;
+}
+.vm-auth-overlay::after {
+  width: 240px;
+  height: 240px;
+  bottom: -80px;
+  right: -70px;
+}
+.vm-auth-overlay__panel {
+  position: absolute;
+  inset: 0;
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.vm-auth-overlay__panel--signin {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.vm-auth-overlay__panel--register {
+  opacity: 0;
+  transform: translateX(42px);
+  pointer-events: none;
+}
+.vm-auth-stage.is-register .vm-auth-overlay__panel--signin {
+  opacity: 0;
+  transform: translateX(-42px);
+  pointer-events: none;
+}
+.vm-auth-stage.is-register .vm-auth-overlay__panel--register {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.vm-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.vm-auth-brand img {
+  width: 42px;
+  height: 42px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+.vm-auth-brand span {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+.vm-auth-overlay h2 {
+  margin: 22px 0 10px;
+  font-size: 26px;
+  line-height: 1.24;
+  font-weight: 800;
+}
+.vm-auth-overlay p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
+}
+.vm-auth-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+.vm-auth-perk {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 500;
+}
+.vm-auth-perk__ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.vm-auth-overlay__cta {
+  margin-top: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+.vm-auth-overlay__cta:hover {
+  background: #ffffff;
+  color: #004ac6;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+.vm-auth-mascot {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.95);
+}
+.vm-auth-mascot img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+}
+
+/* Mobile segmented switch */
+.vm-auth-mobile-tabs {
+  display: none;
+  width: 100%;
+  max-width: 420px;
+  margin: 18px auto 0;
+  padding: 5px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.vm-auth-mobile-tab {
+  border: 0;
+  background: transparent;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.vm-auth-mobile-tab.is-active {
+  background: #ffffff;
+  color: #2563eb;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+/* Register 3-step form styles */
+.vm-reg-section { padding-top: 14px; margin-top: 6px; border-top: 1px solid var(--vm-border); }
+.vm-reg-section__head { margin-bottom: 12px; }
+.vm-reg-section__title { font-size: 15px; font-weight: 700; color: var(--vm-text); margin: 0 0 2px; }
+.vm-reg-section__desc { font-size: 13px; color: var(--vm-text-3); margin: 0; }
+.vm-reg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vm-reg-style-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vm-style-card {
+  display: flex; align-items: flex-start; gap: 7px; padding: 9px 10px;
+  border: 1px solid var(--vm-border); border-radius: var(--vm-radius);
+  background: var(--vm-surface); cursor: pointer; transition: all 0.15s ease; box-sizing: border-box;
+}
+.vm-style-card:hover { border-color: var(--vm-primary); background: var(--vm-surface-alt); }
+.vm-style-card:has(input:checked) { border-color: var(--vm-primary); background: var(--vm-primary-soft); }
+.vm-style-card input[type="radio"] { margin-top: 3px; accent-color: var(--vm-primary); flex-shrink: 0; }
+.vm-style-card__title { font-size: 12px; font-weight: 600; color: var(--vm-text); line-height: 1.3; }
+.vm-style-card__sub { font-size: 10.5px; color: var(--vm-text-3); margin-top: 2px; line-height: 1.35; }
+.vm-interest-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.vm-interest-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px;
+  border: 1px solid var(--vm-border); border-radius: 9999px; background: var(--vm-surface);
+  color: var(--vm-text); font-size: 12px; font-weight: 500; cursor: pointer; user-select: none;
+  transition: all 0.15s ease;
+}
+.vm-interest-chip:hover { border-color: var(--vm-primary); background: var(--vm-surface-alt); }
+.vm-interest-chip:has(input:checked) {
+  border-color: var(--vm-primary); background: var(--vm-primary-soft);
+  color: var(--vm-primary-dark); font-weight: 600;
+}
+.vm-interest-chip input[type="checkbox"] { margin: 0; accent-color: var(--vm-primary); }
+.vm-reg-steps { display: none; gap: 8px; margin: 4px 0 16px; }
+.vm-form.is-steps ~ .vm-reg-steps, .vm-reg-steps.on { display: flex; }
+.vm-reg-steps span { flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: var(--vm-text-3); }
+.vm-reg-steps span::before { content: ""; display: block; height: 6px; border-radius: 999px; background: #e5e7eb; margin-bottom: 6px; transition: background .3s; }
+.vm-reg-steps span.done::before, .vm-reg-steps span.now::before { background: linear-gradient(90deg, #ff7a59, #f43f5e); }
+.vm-reg-steps span.now { color: var(--vm-text); }
+.vm-form.is-steps [data-step]:not(.on) { display: none !important; }
+.vm-form.is-steps .vm-reg-section { border: 0; padding: 0; margin: 0; }
+.vm-reg-nav { display: none; gap: 10px; margin-top: 6px; }
+.vm-form.is-steps .vm-reg-nav { display: flex; }
+.vm-reg-nav .vm-btn { flex: 1; justify-content: center; }
+
+@media (max-width: 900px) {
+  .vm-auth-stage {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 28px;
+  }
+  .vm-auth-overlay { display: none; }
+  .vm-auth-mobile-tabs { display: grid; }
+  .vm-auth-pane {
+    width: 100%;
+    padding: 20px 0 6px;
+  }
+  .vm-auth-stage:not(.is-register) .vm-auth-pane--register { display: none; }
+  .vm-auth-stage.is-register .vm-auth-pane--signin { display: none; }
+}
+@media (max-width: 580px) {
+  .vm-reg-grid-2, .vm-reg-style-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* One way to switch between sign-in and register: the sliding panel (desktop) or the tabs (phone).
+   The "Đã có tài khoản? / Chưa có tài khoản?" line would be a second link to the same place. */
+.vm-auth-stage .vm-switch { display: none; }

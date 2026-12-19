@@ -1,0 +1,124 @@
+{
+ "scenario_id": 107,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 6.3,
+ "itinerary": {
+  "title": "Lịch trình khám phá Điện Biên 2 ngày: Di tích lịch sử và Ẩm thực địa phương",
+  "summary": "Lịch trình tập trung vào các di tích lịch sử nổi bật của Điện Biên Phủ, kết hợp trải nghiệm ẩm thực địa phương với ngân sách thấp, phù hợp cho du khách một mình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Dấu ấn lịch sử Điện Biên Phủ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-23",
+      "place_name": "Bảo tàng chiến thắng Điện Biên Phủ",
+      "estimated_cost": 50000,
+      "reason": "Vé vào cửa 1 người (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:25",
+      "end_time": "10:40",
+      "place_id": "VNT-DEST-276",
+      "place_name": "Đồi A1",
+      "estimated_cost": 20000,
+      "reason": "Vé vào cửa 1 người (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1960",
+      "place_name": "Quán Iris – Quán ăn ngon tại Điện Biên",
+      "estimated_cost": 50000,
+      "reason": "Bữa trưa với các món ăn đa dạng, giá cả phải chăng (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "14:15",
+      "place_id": "VNT-DEST-975",
+      "place_name": "Nghĩa trang liệt sỹ A1",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:40",
+      "end_time": "15:55",
+      "place_id": "VNT-DEST-972",
+      "place_name": "Cầu Mường Thanh",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1959",
+      "place_name": "Dân tộc quán",
+      "estimated_cost": 70000,
+      "reason": "Thưởng thức ẩm thực dân tộc địa phương (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Khám phá vùng ngoại ô và thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-900",
+      "place_name": "Sở chỉ huy chiến dịch Điện Biên Phủ",
+      "estimated_cost": 0,
+      "reason": "Tham quan miễn phí"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:30",
+      "place_id": "VNT-REST-1988",
+      "place_name": "Quán Thực Phẩm Đặc Biệt",
+      "estimated_cost": 80000,
+      "reason": "Bữa trưa với các món nướng, gà đặc sản (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-460",
+      "place_name": "Hồ Pá Khoang",
+      "estimated_cost": 0,
+      "reason": "Tham quan, ngắm cảnh miễn phí"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-1968",
+      "place_name": "Nhà hàng Điện Biên Phủ",
+      "estimated_cost": 80000,
+      "reason": "Thưởng thức lẩu cá sông danh tiếng (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 350000,
+  "notes": [
+   "Lịch trình tập trung vào các điểm di tích lịch sử và ẩm thực địa phương, tối ưu hóa di chuyển trong khu vực Thành phố Điện Biên Phủ. Ngân sách đã được kiểm soát để phù hợp với yêu cầu. Chi phí di chuyển giữa các điểm chưa được tính vào ngân sách này."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

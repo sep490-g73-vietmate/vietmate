@@ -1,0 +1,106 @@
+{
+ "scenario_id": 132,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 14.0,
+ "itinerary": {
+  "title": "Lịch trình du lịch Tây Ninh 2 ngày: Khám phá thiên nhiên và văn hóa",
+  "summary": "Lịch trình 2 ngày khám phá Tây Ninh (Trưng Nữ Vương) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm làng nghề, leo núi, trekking kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Núi Bà Đen và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 2000000,
+      "reason": "Leo núi và trekking nhẹ nhàng, khám phá phong cảnh hùng vĩ. Chi phí ước tính cho vé cáp treo và các hoạt động khác. Điều chỉnh giờ kết thúc để phù hợp với buổi sáng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-264",
+      "place_name": "Nhà hàng HOÀNG GIA",
+      "estimated_cost": 1000000,
+      "reason": "Nhà hàng với đa dạng món ăn, phù hợp cho gia đình. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo và tìm hiểu về tôn giáo Cao Đài. Miễn phí vé vào cổng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức hải sản tươi ngon với không gian thoáng mát. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Di tích lịch sử văn hóa chiến thắng Tua Hai – Khu du lịch Ma Thiên Lãnh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1081",
+      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "estimated_cost": 150000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Di tích lịch sử văn hóa chiến thắng Tua Hai (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-264",
+      "place_name": "Nhà hàng HOÀNG GIA",
+      "estimated_cost": 1000000,
+      "reason": "Nhà hàng với đa dạng món ăn, phù hợp cho gia đình. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1083",
+      "place_name": "Khu du lịch Ma Thiên Lãnh",
+      "estimated_cost": 150000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Khu du lịch Ma Thiên Lãnh (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức hải sản tươi ngon với không gian thoáng mát. (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 6700000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

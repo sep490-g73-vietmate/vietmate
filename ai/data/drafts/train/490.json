@@ -1,0 +1,113 @@
+{
+ "scenario_id": 490,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.7,
+ "itinerary": {
+  "title": "Hành trình khám phá Huế: Văn hóa, Thiên nhiên và Nghỉ dưỡng",
+  "summary": "Khám phá Huế 3 ngày với các điểm văn hóa, thiên nhiên yên tĩnh, ngân sách hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di sản Cố đô và Làng nghề",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-402",
+      "place_name": "Văn Miếu Huế",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa, lịch sử triều Nguyễn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1284",
+      "place_name": "Làng Hương Thủy Xuân",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề truyền thống, không gian yên bình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-961",
+      "place_name": "Hồ Tịnh Tâm",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ yên tĩnh buổi chiều tà."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Kiến trúc Lăng tẩm và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-62",
+      "place_name": "Lăng Khải Định (Ứng Lăng)",
+      "estimated_cost": 300000,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo, tìm hiểu lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-1285",
+      "place_name": "Đồi Vọng Cảnh",
+      "estimated_cost": 0,
+      "reason": "Leo núi nhẹ nhàng, ngắm nhìn toàn cảnh sông Hương."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-582",
+      "place_name": "Cầu Ngói Thanh Toàn",
+      "estimated_cost": 40000,
+      "reason": "Tản bộ, ngắm cảnh cầu ngói cổ kính về chiều."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Văn hóa và Nghỉ dưỡng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-111",
+      "place_name": "Trung tâm văn hóa Huyền Trân",
+      "estimated_cost": 60000,
+      "reason": "Tìm hiểu văn hóa, lịch sử tại trung tâm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-487",
+      "place_name": "Khu nghỉ dưỡng suối nước khoáng nóng Thanh Tân",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, nghỉ dưỡng với dịch vụ suối khoáng nóng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 400000,
+  "notes": []
+ },
+ "errors": [
+  "day 1: moves between too many areas (Thành phố Huế -> Thủy Xuân -> Thành phố Huế), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 2: moves between too many areas (Thị xã Hương Thủy -> Thủy Xuân -> Thị xã Hương Thủy), use at most 2 areas and change area only once (TRAVEL_TIME)"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

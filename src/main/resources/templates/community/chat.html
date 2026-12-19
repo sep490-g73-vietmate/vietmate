@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{layout/head :: common}"></th:block>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <script defer th:src="@{/js/nav.js}"></script>
+  <script defer th:src="@{/js/fx.js}"></script>
+  <script defer th:src="@{/js/ui.js}"></script>
+  <script th:src="@{/js/sockjs.min.js}"></script>
+  <script th:src="@{/js/stomp.min.js}"></script>
+  <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}"/>
+  <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}"/>
+  <title th:text="#{chat.page.title}">Trò chuyện nhóm – VietMate</title>
+</head>
+<!-- SCR-26 Group Chat | module: community | owner: Long | UC068, UC069 -->
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col"
+      th:attr="data-trip-id=${tripId},data-current-user-email=${#authentication.name},data-current-user-name=${chatRoom?.currentUserName}">
+
+<!--/* Shared header and left trip menu (UI pass 12/11/2026, Bắc); the page content below is Long's. */-->
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+
+<!-- MAIN CONTENT -->
+<main class="vm-main bg-background flex-1" style="padding-top: 4px;">
+  <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'chat', false)}"></aside>
+  <div class="vm-container py-space-md sm:py-space-lg">
+    <div class="flex flex-col w-full">
+
+      <div class="vm-grouphead">
+        <nav class="vm-breadcrumb"><a th:href="@{/itineraries/{id}(id=${tripId})}" th:text="${chatRoom?.tripTitle ?: ('Chuyến đi #' + tripId)}">Chuyến đi</a><span class="vm-breadcrumb__sep">/</span><span class="vm-breadcrumb__curr">Nhắn tin nhóm</span></nav>
+        <h1 class="vm-grouphead__title">Nhắn tin nhóm</h1>
+      </div>
+
+      <!--/* Old banner and tab bar: kept in the page (scripts read some of its elements) but not shown. */-->
+      <div hidden>
+      <!-- TRIP COVER & TAB BAR -->
+      <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden mb-space-md sm:mb-space-lg">
+        <div class="relative w-full min-h-[190px] md:min-h-[220px] bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] flex flex-col justify-between p-4 sm:p-space-lg text-white">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_top_right,_#ffffff_0%,_transparent_60%)]"></div>
+
+          <!-- Top Badges inside Banner -->
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 text-primary font-label-sm text-label-sm shadow-sm font-semibold">
+                <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                Không gian nhóm chuyến đi
+              </span>
+              <span th:if="${chatRoom?.dateRangeLabel != null}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 text-on-surface font-label-sm text-label-sm shadow-sm">
+                <span class="material-symbols-outlined text-[15px] text-primary">calendar_month</span>
+                <span th:text="${chatRoom.dateRangeLabel}">01/01 - 03/01/2026</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm font-semibold shadow-sm">
+                <span class="material-symbols-outlined text-sm text-primary">flag</span>
+                <span th:text="${chatRoom?.statusLabel ?: 'Đang hoạt động'}">Sắp khởi hành</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Banner Bottom Content -->
+          <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-space-md pt-space-md">
+            <div class="space-y-1.5 max-w-2xl">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white font-label-sm text-label-sm backdrop-blur-sm flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">location_on</span>
+                  <span th:text="${chatRoom?.destination ?: 'Việt Nam'}">Hà Giang</span>
+                </span>
+              </div>
+              <h1 class="font-headline-lg text-2xl sm:text-headline-lg text-white tracking-tight drop-shadow-sm"
+                  th:text="${chatRoom?.tripTitle ?: ('Chuyến đi #' + tripId)}">
+                Phượt Hà Giang mùa hoa
+              </h1>
+            </div>
+
+            <!-- Active Member Stack -->
+            <div class="flex items-center justify-between sm:justify-start gap-2 bg-surface-container-lowest/95 backdrop-blur-md p-2 rounded-xl shadow-md text-on-surface self-start md:self-auto">
+              <div class="flex items-center pl-1">
+                <div class="flex -space-x-2" th:if="${chatRoom != null and !#lists.isEmpty(chatRoom.members)}">
+                  <th:block th:each="m, stat : ${chatRoom.members}" th:if="${stat.index < 5}">
+                    <img th:if="${m.avatarUrl != null and !#strings.isEmpty(m.avatarUrl)}"
+                         th:src="${m.avatarUrl}"
+                         th:alt="${m.fullName}"
+                         th:title="${m.fullName + ' (' + m.roleLabel + ')'}"
+                         class="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow-sm"/>
+                    <div th:if="${m.avatarUrl == null or #strings.isEmpty(m.avatarUrl)}"
+                         th:title="${m.fullName + ' (' + m.roleLabel + ')'}"
+                         th:text="${m.initials}"
+                         class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold ring-2 ring-white shadow-sm">
+                      TV
+                    </div>
+                  </th:block>
+                </div>
+                <span class="ml-2.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold"
+                      th:text="${(chatRoom?.activeMemberCount ?: 1) + '/' + (chatRoom?.partySize ?: 1) + ' thành viên'}">
+                  3/4 thành viên
+                </span>
+              </div>
+              <a th:href="@{/trips/{id}/members(id=${tripId})}"
+                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm">
+                <span class="material-symbols-outlined text-[16px]">group</span>
+                <span class="hidden sm:inline">Thành viên</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRIP TAB NAVIGATION BAR -->
+        <div class="w-full bg-surface-container-lowest px-3 sm:px-space-md py-2 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2 overflow-x-auto border-t border-surface-container-high">
+          <nav class="flex items-center gap-1 min-w-max">
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/posts(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">feed</span>
+              Bảng tin
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/album(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">photo_library</span>
+              Album
+            </a>
+            <a aria-current="page"
+               class="px-3.5 py-2 rounded-xl bg-primary-container text-on-primary font-label-lg text-label-lg transition-colors flex items-center gap-1.5 shadow-sm font-semibold"
+               th:href="@{/trips/{id}/chat(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">forum</span>
+              Trò chuyện
+              <span id="chat-tab-count"
+                    class="ml-1 px-1.5 py-0.2 rounded-full bg-on-primary text-primary font-label-sm text-[11px] font-bold"
+                    th:text="${#lists.size(messages)}">0</span>
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/suggestions(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">lightbulb</span>
+              Đề xuất hoạt động
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/polls(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">how_to_vote</span>
+              Bình chọn
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/checklist(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">checklist</span>
+              Checklist
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/group/expenses(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">payments</span>
+              Chi tiêu
+            </a>
+            <a class="px-3.5 py-2 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label-lg text-label-lg transition-colors flex items-center gap-1.5"
+               th:href="@{/trips/{id}/members(id=${tripId})}">
+              <span class="material-symbols-outlined text-[18px]">group</span>
+              Thành viên
+            </a>
+          </nav>
+
+          <div class="hidden lg:flex items-center gap-2 pl-3 text-secondary font-label-sm text-label-sm shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+            <span id="chat-sync-status">Đồng bộ trực tiếp</span>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <!-- CHAT WORKSPACE TOOLBAR -->
+      <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-3 sm:p-space-md mb-space-md flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface-container-low text-primary font-label-md text-label-md font-semibold">
+            <span class="w-2 h-2 rounded-full bg-primary"></span>
+            <span id="chat-toolbar-count"
+                  class="text-xs font-bold"
+                  th:text="${#lists.size(messages) + ' tin nhắn'}">0 tin nhắn</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-1 justify-end">
+          <!-- Search filter inside chat -->
+          <div class="relative w-full max-w-xs">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+            <input id="chat-search-input"
+                   type="text"
+                   placeholder="Tìm tin nhắn..."
+                   class="w-full h-9 pl-9 pr-3 rounded-xl bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all"/>
+          </div>
+
+          <!-- Toolbar Overflow Menu ("⋯") -->
+          <div class="relative shrink-0">
+            <button type="button"
+                    onclick="const m=document.getElementById('chat-toolbar-menu'); if(m) m.classList.toggle('hidden'); event.stopPropagation();"
+                    aria-label="Tùy chọn trò chuyện"
+                    class="w-9 h-9 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
+              <span class="material-symbols-outlined text-lg">more_horiz</span>
+            </button>
+            <div id="chat-toolbar-menu"
+                 class="hidden absolute right-0 top-full mt-1 w-40 bg-surface-container-lowest rounded-xl shadow-lg border border-surface-container py-1.5 z-30">
+              <button id="btn-refresh-chat"
+                      type="button"
+                      onclick="const m=document.getElementById('chat-toolbar-menu'); if(m) m.classList.add('hidden');"
+                      class="w-full px-3.5 py-2 text-left font-label-sm text-label-sm text-on-surface hover:bg-surface-container-low flex items-center gap-2 transition-colors">
+                <span class="material-symbols-outlined text-base text-primary">refresh</span>
+                <span>Làm mới</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERROR BANNER (Server flash error or Client/AJAX validation error) -->
+      <div id="chat-error-banner"
+           role="alert"
+           th:classappend="${chatError != null} ? 'flex' : 'hidden'"
+           class="w-full mb-space-md px-4 py-3 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-[#ba1a1a] items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="material-symbols-outlined text-xl shrink-0">error</span>
+          <span id="chat-error-text"
+                class="font-body-sm text-body-sm font-medium break-words"
+                th:text="${chatError ?: ''}"></span>
+        </div>
+        <button id="btn-dismiss-error"
+                type="button"
+                aria-label="Đóng thông báo lỗi"
+                class="w-7 h-7 rounded-lg hover:bg-red-100 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+
+      <!-- MAIN 2-COLUMN GROUP CHAT WORKSPACE -->
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+
+        <!-- LEFT COLUMN: CHAT STREAM & COMPOSER -->
+        <div class="lg:col-span-9 flex flex-col gap-space-md">
+          <div class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-3 sm:p-space-lg flex flex-col">
+
+            <!-- EMPTY STATE CARD (Shown when trip has 0 messages) -->
+            <div id="chat-empty-state-card"
+                 th:classappend="${#lists.isEmpty(messages)} ? 'flex' : 'hidden'"
+                 class="flex-col items-center justify-center py-14 px-4 sm:px-space-lg text-center bg-surface-container-low/60 rounded-2xl my-2">
+              <div class="w-16 h-16 rounded-2xl bg-secondary-container text-primary flex items-center justify-center mb-space-md shadow-sm">
+                <span class="material-symbols-outlined text-3xl">chat_bubble_outline</span>
+              </div>
+              <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold mb-2"
+                  th:text="#{chat.empty.title}">
+                Chưa có tin nhắn nào trong chuyến đi này
+              </h3>
+              <p class="font-body-md text-body-md text-on-surface-variant max-w-md mb-space-lg"
+                 th:text="#{chat.empty.subtitle}">
+                Hãy gửi tin nhắn đầu tiên cho cả nhóm để làm quen, thảo luận phân công và thống nhất lịch trình!
+              </p>
+              <button id="btn-welcome-focus"
+                      type="button"
+                      class="px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-primary-container transition-all shadow-md inline-flex items-center gap-2">
+                <span th:text="#{chat.empty.cta}">Gửi tin nhắn chào mừng</span>
+                <span>👋</span>
+              </button>
+            </div>
+
+            <!-- ACTIVE MESSAGE STREAM -->
+            <div id="chat-messages-container"
+                 th:classappend="${#lists.isEmpty(messages)} ? 'hidden' : 'flex'"
+                 class="flex-col space-y-5 max-h-[calc(100vh-330px)] min-h-[320px] overflow-y-auto pr-1 sm:pr-2">
+
+              <div th:each="msg : ${messages}"
+                   th:attr="data-msg-id=${msg.id},data-sender=${msg.senderName}"
+                   th:class="${msg.me} ? 'chat-msg-item flex items-end justify-end gap-2.5 sm:gap-space-sm group' : 'chat-msg-item flex items-start gap-2.5 sm:gap-space-sm group'">
+
+                <!-- RECEIVED MESSAGE (Other active member) -->
+                <th:block th:if="${!msg.me}">
+                  <img th:if="${msg.senderAvatar != null and !#strings.isEmpty(msg.senderAvatar)}"
+                       th:src="${msg.senderAvatar}"
+                       th:alt="${msg.senderName}"
+                       class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 shadow-sm"/>
+                  <div th:if="${msg.senderAvatar == null or #strings.isEmpty(msg.senderAvatar)}"
+                       th:text="${msg.senderInitials}"
+                       class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 font-label-md text-label-md font-bold shadow-sm">
+                    TV
+                  </div>
+
+                  <div class="flex flex-col max-w-[85%] md:max-w-[72%]">
+                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                      <span class="font-title-md text-sm sm:text-title-md text-on-surface font-semibold"
+                            th:text="${msg.senderName}">Thành viên</span>
+                      <span class="font-label-sm text-label-sm text-on-surface-variant"
+                            th:text="${msg.formattedDateTime}">09:15</span>
+                      <!-- UC025 + Mục 4: report link tucked inside ⋯ menu so messages stay clean -->
+                      <details class="relative inline-block">
+                        <summary class="list-none cursor-pointer px-1.5 py-0.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-sm text-label-sm select-none" aria-label="Tùy chọn tin nhắn">⋯</summary>
+                        <div class="absolute left-0 top-full mt-1 z-20 min-w-[120px] rounded-xl bg-surface-container-lowest border border-surface-container shadow-lg py-1">
+                          <a class="chat-report block px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/20 no-underline"
+                             th:href="@{/reports/new(type='MESSAGE',id=${msg.id})}" title="Báo cáo tin nhắn vi phạm">⚑ Báo cáo</a>
+                        </div>
+                      </details>
+                    </div>
+
+                    <div class="p-3 sm:p-space-md rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm space-y-2.5">
+                      <p th:if="${msg.content != null and !#strings.isEmpty(msg.content)}"
+                         class="whitespace-pre-wrap break-words m-0 chat-msg-text"
+                         data-ico-keep th:text="${msg.content}"></p>
+
+                      <div th:if="${!#lists.isEmpty(msg.displayImageUrls)}"
+                           th:class="${#lists.size(msg.displayImageUrls) == 1} ? 'grid grid-cols-1 gap-2 pt-1' : 'grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1'">
+                        <a th:each="imgUrl : ${msg.displayImageUrls}"
+                           th:href="${imgUrl}"
+                           data-lightbox="true"
+                           class="block overflow-hidden rounded-xl border border-surface-container-high bg-surface-container-lowest">
+                          <img th:src="${imgUrl}"
+                               alt="Ảnh đính kèm trong cuộc trò chuyện"
+                               class="w-full max-h-60 object-cover hover:scale-[1.02] transition-transform"/>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </th:block>
+
+                <!-- SENT MESSAGE (Current logged-in user) -->
+                <th:block th:if="${msg.me}">
+                  <div class="flex flex-col items-end max-w-[85%] md:max-w-[72%]">
+                    <div class="flex items-center gap-2 mb-1 flex-wrap justify-end">
+                      <span class="font-label-sm text-label-sm text-on-surface-variant"
+                            th:text="${msg.formattedDateTime}">09:35</span>
+                      <span class="font-title-md text-sm sm:text-title-md text-primary font-semibold"
+                            th:text="${'Bạn (' + msg.senderName + ')'}">Bạn</span>
+                    </div>
+
+                    <div class="p-3 sm:p-space-md rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md shadow-md space-y-2.5">
+                      <p th:if="${msg.content != null and !#strings.isEmpty(msg.content)}"
+                         class="whitespace-pre-wrap break-words m-0 chat-msg-text"
+                         data-ico-keep th:text="${msg.content}"></p>
+
+                      <div th:if="${!#lists.isEmpty(msg.displayImageUrls)}"
+                           th:class="${#lists.size(msg.displayImageUrls) == 1} ? 'grid grid-cols-1 gap-2 pt-1' : 'grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1'">
+                        <a th:each="imgUrl : ${msg.displayImageUrls}"
+                           th:href="${imgUrl}"
+                           data-lightbox="true"
+                           class="block overflow-hidden rounded-xl border border-white/25 bg-black/10">
+                          <img th:src="${imgUrl}"
+                               alt="Ảnh bạn đã gửi"
+                               class="w-full max-h-60 object-cover hover:scale-[1.02] transition-transform"/>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <img th:if="${msg.senderAvatar != null and !#strings.isEmpty(msg.senderAvatar)}"
+                       th:src="${msg.senderAvatar}"
+                       th:alt="${msg.senderName}"
+                       class="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 shadow-sm"/>
+                  <div th:if="${msg.senderAvatar == null or #strings.isEmpty(msg.senderAvatar)}"
+                       th:text="${msg.senderInitials}"
+                       class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 font-label-md text-label-md font-bold shadow-sm">
+                    BN
+                  </div>
+                </th:block>
+
+              </div>
+            </div>
+
+            <!-- SEARCH NO-MATCH INDICATOR -->
+            <div id="chat-search-empty"
+                 class="hidden py-8 text-center text-on-surface-variant font-body-sm text-body-sm">
+              Không tìm thấy tin nhắn nào khớp với từ khóa tìm kiếm.
+            </div>
+
+            <!-- MESSAGE COMPOSER FORM (UC069, GBR-08, DR-29) -->
+            <form id="chat-send-form"
+                  th:action="@{/trips/{id}/chat/send(id=${tripId})}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="mt-space-lg pt-space-md border-t border-surface-container-high bg-surface-container-lowest">
+
+              <input id="chat-photo-input"
+                     type="file"
+                     name="photos"
+                     accept="image/jpeg,image/png,image/webp"
+                     multiple
+                     class="hidden"/>
+
+              <!-- SELECTED PHOTO PREVIEW STRIP -->
+              <div id="chat-photo-preview-bar"
+                   class="hidden mb-3 p-3 rounded-xl bg-surface-container-low border border-outline-variant/40">
+                <div class="flex items-center justify-between mb-2">
+                  <span id="chat-photo-count-label"
+                        class="font-label-sm text-label-sm text-primary font-semibold">0/5 ảnh đính kèm</span>
+                  <button id="btn-clear-photos"
+                          type="button"
+                          class="text-xs font-semibold text-error hover:underline">
+                    Xóa tất cả ảnh
+                  </button>
+                </div>
+                <div id="chat-photo-preview-list" class="flex flex-wrap gap-2.5"></div>
+              </div>
+
+              <div class="relative bg-surface-container-low rounded-2xl p-2.5 sm:p-3 shadow-sm focus-within:ring-2 focus-within:ring-primary/25 transition-all">
+                <!-- Composer Toolbar (Compact) -->
+                <div class="flex items-center justify-between gap-2 pb-2 px-1 border-b border-surface-container-high/60 mb-2">
+                  <div class="flex items-center gap-1 text-on-surface-variant">
+                    <button id="btn-attach-photo"
+                            type="button"
+                            th:title="#{chat.photos.hint}"
+                            class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg hover:bg-surface-container hover:text-primary transition-colors font-label-sm text-label-sm font-medium">
+                      <span class="material-symbols-outlined text-[18px]">add_photo_alternate</span>
+                      <span>Đính kèm ảnh</span>
+                    </button>
+
+                    <!-- Collapsible Quick Emojis -->
+                    <details class="relative inline-block">
+                      <summary class="list-none cursor-pointer w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-base select-none" title="Biểu cảm nhanh">😊</summary>
+                      <div class="absolute left-0 bottom-full mb-1.5 flex items-center gap-1 bg-surface-container-lowest border border-surface-container rounded-xl shadow-lg p-1.5 z-30">
+                        <button type="button" data-emoji="👋 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Chào cả nhóm">👋</button>
+                        <button type="button" data-emoji="👍 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Đồng ý">👍</button>
+                        <button type="button" data-emoji="❤️ " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Yêu thích">❤️</button>
+                        <button type="button" data-emoji="📸 " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Chụp ảnh">📸</button>
+                        <button type="button" data-emoji="🗺️ " class="js-emoji-btn w-7 h-7 rounded-lg hover:bg-surface-container text-sm" title="Lịch trình">🗺️</button>
+                      </div>
+                    </details>
+                  </div>
+
+                  <span id="chat-char-counter" class="font-label-sm text-label-sm font-semibold text-on-surface-variant">0/1.000</span>
+                </div>
+
+                <!-- Textarea + Submit Button -->
+                <div class="flex items-end gap-2">
+                  <textarea id="chat-content-input"
+                            name="content"
+                            maxlength="1000"
+                            rows="2"
+                            th:placeholder="#{chat.input.placeholder}"
+                            class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md resize-none focus:outline-none px-2 py-1"></textarea>
+
+                  <button id="btn-send-message"
+                          type="submit"
+                          class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md font-semibold inline-flex items-center gap-1.5 shadow-md transition-colors shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">send</span>
+                    <span class="hidden sm:inline">Gửi</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ACTIVE MEMBERS (collapsed by default) -->
+        <div class="lg:col-span-3 flex flex-col gap-space-md">
+
+          <!-- ACTIVE TRIP MEMBERS CARD -->
+          <details class="w-full bg-surface-container-lowest rounded-2xl shadow-sm p-space-md group">
+            <summary class="cursor-pointer list-none flex items-center justify-between select-none">
+              <div class="flex items-center gap-2">
+                <span class="font-title-md text-title-md text-on-surface font-semibold">Thành viên nhóm</span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-label-sm text-label-sm font-semibold"
+                      th:text="${(chatRoom?.activeMemberCount ?: 0) + ' hoạt động'}">
+                  3 hoạt động
+                </span>
+                <span class="material-symbols-outlined text-base text-on-surface-variant transition-transform group-open:rotate-180">expand_more</span>
+              </div>
+            </summary>
+
+            <div class="flex flex-col space-y-2 mt-space-sm pt-space-sm border-t border-surface-container-high" th:if="${chatRoom != null and !#lists.isEmpty(chatRoom.members)}">
+              <a th:each="member : ${chatRoom.members}"
+                 th:href="${member.username != null and !#strings.isEmpty(member.username)} ? @{/users/{u}(u=${member.userId})} : '#'"
+                 class="flex items-center justify-between p-2 rounded-xl hover:bg-surface-container-low transition-colors">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="relative shrink-0">
+                    <img th:if="${member.avatarUrl != null and !#strings.isEmpty(member.avatarUrl)}"
+                         th:src="${member.avatarUrl}"
+                         th:alt="${member.fullName}"
+                         class="w-9 h-9 rounded-full object-cover shadow-sm"/>
+                    <div th:if="${member.avatarUrl == null or #strings.isEmpty(member.avatarUrl)}"
+                         th:text="${member.initials}"
+                         th:class="${member.owner} ? 'w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-label-sm text-label-sm font-bold shadow-sm' : 'w-9 h-9 rounded-full bg-secondary text-on-secondary flex items-center justify-center font-label-sm text-label-sm font-bold shadow-sm'">
+                      TV
+                    </div>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1 truncate">
+                      <span class="font-label-md text-label-md text-on-surface font-semibold truncate"
+                            th:text="${member.currentUser ? (member.fullName + ' (Bạn)') : member.fullName}">
+                        Nguyễn Văn An
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-[11px]">
+                      <span th:text="${member.roleLabel}">Chủ chuyến</span>
+                    </div>
+                  </div>
+                </div>
+                <span th:if="${member.verified}"
+                      title="Đã xác minh CCCD"
+                      class="material-symbols-outlined text-[18px] text-primary shrink-0">verified_user</span>
+              </a>
+            </div>
+
+            <p th:if="${chatRoom == null or #lists.isEmpty(chatRoom.members)}"
+               class="font-body-sm text-body-sm text-on-surface-variant py-2 mt-2">
+              Danh sách thành viên đang hoạt động của chuyến đi.
+            </p>
+          </details>
+
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- IMAGE LIGHTBOX MODAL -->
+<div id="chat-lightbox"
+     class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+  <button id="btn-close-lightbox"
+          type="button"
+          aria-label="Đóng ảnh phóng to"
+          class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+    <span class="material-symbols-outlined">close</span>
+  </button>
+  <img id="chat-lightbox-img"
+       src=""
+       alt="Ảnh phóng to"
+       class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain"/>
+</div>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<!-- INTERACTIVE GROUP CHAT SCRIPT (AJAX send, photo preview/validation, real-time polling, search, lightbox) -->
+<script>
+  (function initGroupChat() {
+    const tripId = document.body.getAttribute('data-trip-id');
+    if (!tripId) return;
+    const currentUserEmail = (document.body.getAttribute('data-current-user-email') || '').trim();
+
+    const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
+    const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
+    const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
+    const csrfHeader = csrfHeaderMeta ? csrfHeaderMeta.getAttribute('content') : 'X-CSRF-TOKEN';
+
+    const messagesContainer = document.getElementById('chat-messages-container');
+    const emptyStateCard = document.getElementById('chat-empty-state-card');
+    const welcomeBtn = document.getElementById('btn-welcome-focus');
+    const sendForm = document.getElementById('chat-send-form');
+    const contentInput = document.getElementById('chat-content-input');
+    const charCounter = document.getElementById('chat-char-counter');
+    const photoInput = document.getElementById('chat-photo-input');
+    const attachPhotoBtn = document.getElementById('btn-attach-photo');
+    const previewBar = document.getElementById('chat-photo-preview-bar');
+    const previewList = document.getElementById('chat-photo-preview-list');
+    const photoCountLabel = document.getElementById('chat-photo-count-label');
+    const clearPhotosBtn = document.getElementById('btn-clear-photos');
+    const sendBtn = document.getElementById('btn-send-message');
+    const errorBanner = document.getElementById('chat-error-banner');
+    const errorText = document.getElementById('chat-error-text');
+    const dismissErrorBtn = document.getElementById('btn-dismiss-error');
+    const tabCount = document.getElementById('chat-tab-count');
+    const toolbarCount = document.getElementById('chat-toolbar-count');
+    const refreshBtn = document.getElementById('btn-refresh-chat');
+    const searchInput = document.getElementById('chat-search-input');
+    const searchEmpty = document.getElementById('chat-search-empty');
+    const lightbox = document.getElementById('chat-lightbox');
+    const lightboxImg = document.getElementById('chat-lightbox-img');
+    const closeLightboxBtn = document.getElementById('btn-close-lightbox');
+
+    const MAX_PHOTOS = 5;
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+    let selectedFiles = [];
+    let isSubmitting = false;
+
+    const scrollToBottom = () => {
+      if (messagesContainer && !messagesContainer.classList.contains('hidden')) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    };
+    scrollToBottom();
+
+    const showError = (msg) => {
+      if (!errorBanner || !errorText) return;
+      errorText.textContent = msg;
+      errorBanner.classList.remove('hidden');
+      errorBanner.classList.add('flex');
+    };
+
+    const hideError = () => {
+      if (!errorBanner) return;
+      errorBanner.classList.add('hidden');
+      errorBanner.classList.remove('flex');
+    };
+
+    if (dismissErrorBtn) {
+      dismissErrorBtn.addEventListener('click', hideError);
+    }
+
+    const updateCharCounter = () => {
+      if (!contentInput || !charCounter) return;
+      const len = contentInput.value.length;
+      charCounter.textContent = len.toLocaleString('vi-VN') + '/1.000';
+      if (len >= 1000) {
+        charCounter.classList.add('text-error');
+      } else {
+        charCounter.classList.remove('text-error');
+      }
+    };
+
+    if (contentInput) {
+      contentInput.addEventListener('input', updateCharCounter);
+      contentInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendForm.requestSubmit();
+        }
+      });
+    }
+
+    document.querySelectorAll('.js-emoji-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!contentInput) return;
+        const emoji = btn.getAttribute('data-emoji') || '';
+        if (contentInput.value.length + emoji.length <= 1000) {
+          contentInput.value += emoji;
+          updateCharCounter();
+          contentInput.focus();
+        }
+      });
+    });
+
+    if (welcomeBtn && contentInput) {
+      welcomeBtn.addEventListener('click', () => {
+        if (!contentInput.value.trim()) {
+          contentInput.value = 'Chào cả nhóm! Mọi người cùng chuẩn bị cho chuyến đi nhé 👋';
+          updateCharCounter();
+        }
+        contentInput.focus();
+      });
+    }
+
+    const syncInputFiles = () => {
+      if (!photoInput || typeof DataTransfer === 'undefined') return;
+      const dt = new DataTransfer();
+      selectedFiles.forEach((f) => dt.items.add(f));
+      photoInput.files = dt.files;
+    };
+
+    const renderPhotoPreviews = () => {
+      if (!previewBar || !previewList || !photoCountLabel) return;
+      previewList.innerHTML = '';
+      if (selectedFiles.length === 0) {
+        previewBar.classList.add('hidden');
+        return;
+      }
+      previewBar.classList.remove('hidden');
+      photoCountLabel.textContent = selectedFiles.length + '/5 ảnh đính kèm';
+
+      selectedFiles.forEach((file, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative w-16 h-16 rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest shadow-sm';
+
+        const img = document.createElement('img');
+        img.className = 'w-full h-full object-cover';
+        img.alt = file.name;
+        img.src = URL.createObjectURL(file);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-error';
+        removeBtn.textContent = '×';
+        removeBtn.title = 'Gỡ ảnh này';
+        removeBtn.addEventListener('click', () => {
+          selectedFiles.splice(idx, 1);
+          syncInputFiles();
+          renderPhotoPreviews();
+        });
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(removeBtn);
+        previewList.appendChild(wrapper);
+      });
+    };
+
+    if (attachPhotoBtn && photoInput) {
+      attachPhotoBtn.addEventListener('click', () => photoInput.click());
+      photoInput.addEventListener('change', () => {
+        hideError();
+        const incoming = Array.from(photoInput.files || []);
+        for (const file of incoming) {
+          if (!ALLOWED_TYPES.includes(file.type)) {
+            showError('Định dạng ảnh không hợp lệ (' + file.name + '). Chỉ chấp nhận JPG, PNG hoặc WEBP.');
+            continue;
+          }
+          if (file.size > MAX_FILE_BYTES) {
+            showError('Ảnh "' + file.name + '" vượt quá giới hạn 5MB cho phép.');
+            continue;
+          }
+          if (selectedFiles.length >= MAX_PHOTOS) {
+            showError('Mỗi tin nhắn chỉ được đính kèm tối đa 5 hình ảnh.');
+            break;
+          }
+          selectedFiles.push(file);
+        }
+        syncInputFiles();
+        renderPhotoPreviews();
+      });
+    }
+
+    if (clearPhotosBtn) {
+      clearPhotosBtn.addEventListener('click', () => {
+        selectedFiles = [];
+        syncInputFiles();
+        renderPhotoPreviews();
+      });
+    }
+
+    const resolveDisplayImageUrls = (dto) => {
+      if (Array.isArray(dto.displayImageUrls) && dto.displayImageUrls.length > 0) {
+        return dto.displayImageUrls;
+      }
+      if (!Array.isArray(dto.imageUrls)) return [];
+      return dto.imageUrls.map((raw) => {
+        if (!raw) return '';
+        if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) {
+          return raw;
+        }
+        const idx = raw.lastIndexOf('/');
+        const name = idx >= 0 ? raw.substring(idx + 1) : raw;
+        return '/trips/' + tripId + '/chat/files/' + name;
+      }).filter(Boolean);
+    };
+
+    const computeInitials = (name) => {
+      if (!name || !name.trim()) return 'TV';
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    };
+
+    const updateMessageCounters = () => {
+      if (!messagesContainer) return;
+      const total = messagesContainer.querySelectorAll('.chat-msg-item').length;
+      if (tabCount) tabCount.textContent = String(total);
+      if (toolbarCount) toolbarCount.textContent = total + ' tin nhắn';
+      if (total > 0) {
+        emptyStateCard && emptyStateCard.classList.add('hidden');
+        emptyStateCard && emptyStateCard.classList.remove('flex');
+        messagesContainer.classList.remove('hidden');
+        messagesContainer.classList.add('flex');
+      }
+    };
+
+    const buildMessageElement = (msg) => {
+      const isMe = (msg.senderEmail && currentUserEmail && msg.senderEmail.toLowerCase() === currentUserEmail.toLowerCase()) || Boolean(msg.me);
+      const row = document.createElement('div');
+      row.setAttribute('data-msg-id', String(msg.id));
+      row.setAttribute('data-sender', msg.senderName || '');
+      row.className = isMe
+        ? 'chat-msg-item flex items-end justify-end gap-2.5 sm:gap-space-sm group'
+        : 'chat-msg-item flex items-start gap-2.5 sm:gap-space-sm group';
+
+      const avatarEl = msg.senderAvatar
+        ? Object.assign(document.createElement('img'), {
+            src: msg.senderAvatar,
+            alt: msg.senderName || 'Avatar',
+            className: 'w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover shrink-0 shadow-sm'
+          })
+        : Object.assign(document.createElement('div'), {
+            textContent: msg.senderInitials || computeInitials(msg.senderName),
+            className: isMe
+              ? 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 font-label-md text-label-md font-bold shadow-sm'
+              : 'w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 font-label-md text-label-md font-bold shadow-sm'
+          });
+
+      const col = document.createElement('div');
+      col.className = isMe
+        ? 'flex flex-col items-end max-w-[85%] md:max-w-[72%]'
+        : 'flex flex-col max-w-[85%] md:max-w-[72%]';
+
+      const meta = document.createElement('div');
+      meta.className = isMe
+        ? 'flex items-center gap-2 mb-1 flex-wrap justify-end'
+        : 'flex items-center gap-2 mb-1 flex-wrap';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = isMe
+        ? 'font-title-md text-sm sm:text-title-md text-primary font-semibold'
+        : 'font-title-md text-sm sm:text-title-md text-on-surface font-semibold';
+      nameSpan.textContent = isMe ? ('Bạn (' + (msg.senderName || '') + ')') : (msg.senderName || 'Thành viên');
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'font-label-sm text-label-sm text-on-surface-variant';
+      timeSpan.textContent = msg.formattedDateTime || msg.formattedTime || '';
+
+      if (isMe) {
+        meta.appendChild(timeSpan);
+        meta.appendChild(nameSpan);
+      } else {
+        meta.appendChild(nameSpan);
+        meta.appendChild(timeSpan);
+        if (msg.id != null) {
+          // UC025 + Mục 4: report link tucked inside ⋯ menu
+          const details = document.createElement('details');
+          details.className = 'relative inline-block';
+          const summary = document.createElement('summary');
+          summary.className = 'list-none cursor-pointer px-1.5 py-0.5 rounded-md text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-sm text-label-sm select-none';
+          summary.setAttribute('aria-label', 'Tùy chọn tin nhắn');
+          summary.textContent = '⋯';
+          const menu = document.createElement('div');
+          menu.className = 'absolute left-0 top-full mt-1 z-20 min-w-[120px] rounded-xl bg-surface-container-lowest border border-surface-container shadow-lg py-1';
+          const report = document.createElement('a');
+          report.className = 'chat-report block px-3 py-1.5 font-label-sm text-label-sm text-on-surface-variant hover:text-error hover:bg-error-container/20 no-underline';
+          report.href = '/reports/new?type=MESSAGE&id=' + encodeURIComponent(msg.id);
+          report.title = 'Báo cáo tin nhắn vi phạm';
+          report.textContent = '⚑ Báo cáo';
+          menu.appendChild(report);
+          details.appendChild(summary);
+          details.appendChild(menu);
+          meta.appendChild(details);
+        }
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = isMe
+        ? 'p-3 sm:p-space-md rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md shadow-md space-y-2.5'
+        : 'p-3 sm:p-space-md rounded-2xl rounded-tl-sm bg-surface-container-low text-on-surface font-body-md text-body-md shadow-sm space-y-2.5';
+
+      if (msg.content && msg.content.trim().length > 0) {
+        const p = document.createElement('p');
+        p.className = 'whitespace-pre-wrap break-words m-0 chat-msg-text';
+        p.setAttribute('data-ico-keep', '');
+        p.textContent = msg.content;
+        bubble.appendChild(p);
+      }
+
+      const displayUrls = resolveDisplayImageUrls(msg);
+      if (displayUrls.length > 0) {
+        const grid = document.createElement('div');
+        grid.className = displayUrls.length === 1
+          ? 'grid grid-cols-1 gap-2 pt-1'
+          : 'grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1';
+
+        displayUrls.forEach((url) => {
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('data-lightbox', 'true');
+          link.className = isMe
+            ? 'block overflow-hidden rounded-xl border border-white/25 bg-black/10'
+            : 'block overflow-hidden rounded-xl border border-surface-container-high bg-surface-container-lowest';
+
+          const img = document.createElement('img');
+          img.src = url;
+          img.alt = 'Ảnh đính kèm trong cuộc trò chuyện';
+          img.className = 'w-full max-h-60 object-cover hover:scale-[1.02] transition-transform';
+          link.appendChild(img);
+          grid.appendChild(link);
+        });
+        bubble.appendChild(grid);
+      }
+
+      col.appendChild(meta);
+      col.appendChild(bubble);
+
+      if (isMe) {
+        row.appendChild(col);
+        row.appendChild(avatarEl);
+      } else {
+        row.appendChild(avatarEl);
+        row.appendChild(col);
+      }
+
+      return row;
+    };
+
+    const appendMessageIfNew = (msg) => {
+      if (!messagesContainer || !msg || msg.id == null) return false;
+      if (messagesContainer.querySelector('[data-msg-id="' + msg.id + '"]')) {
+        return false;
+      }
+      const el = buildMessageElement(msg);
+      messagesContainer.appendChild(el);
+      updateMessageCounters();
+      return true;
+    };
+
+    let stompClient = null;
+    let isWsConnected = false;
+    let pollIntervalId = null;
+
+    const startPollingFallback = () => {
+      if (!pollIntervalId) {
+        pollIntervalId = setInterval(pollMessages, 5000);
+      }
+    };
+
+    const stopPolling = () => {
+      if (pollIntervalId) {
+        clearInterval(pollIntervalId);
+        pollIntervalId = null;
+      }
+    };
+
+    const connectWebSocket = () => {
+      if (typeof SockJS === 'undefined' || typeof Stomp === 'undefined') {
+        startPollingFallback();
+        return;
+      }
+      try {
+        const socket = new SockJS('/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+        const connectHeaders = {};
+        if (csrfToken) {
+          connectHeaders[csrfHeader] = csrfToken;
+        }
+        stompClient.connect(connectHeaders, () => {
+          isWsConnected = true;
+          stopPolling();
+          stompClient.subscribe('/topic/trips/' + tripId + '/chat', (frame) => {
+            try {
+              const msg = JSON.parse(frame.body);
+              if (appendMessageIfNew(msg)) {
+                scrollToBottom();
+              }
+            } catch (err) {
+              console.error('Failed to parse incoming chat message', err);
+            }
+          });
+        }, () => {
+          isWsConnected = false;
+          startPollingFallback();
+          setTimeout(connectWebSocket, 10000);
+        });
+      } catch (e) {
+        isWsConnected = false;
+        startPollingFallback();
+      }
+    };
+
+    if (sendForm) {
+      sendForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+
+        hideError();
+        const text = contentInput ? contentInput.value.trim() : '';
+
+        if (!text && selectedFiles.length === 0) {
+          showError('Tin nhắn phải có nội dung hoặc ít nhất một hình ảnh.');
+          return;
+        }
+        if (text.length > 1000) {
+          showError('Nội dung tin nhắn không được vượt quá 1.000 ký tự.');
+          return;
+        }
+        if (selectedFiles.length > MAX_PHOTOS) {
+          showError('Mỗi tin nhắn chỉ được đính kèm tối đa 5 hình ảnh.');
+          return;
+        }
+
+        isSubmitting = true;
+        if (sendBtn) sendBtn.disabled = true;
+
+        // If sending text-only and WebSocket is active, send via STOMP
+        if (selectedFiles.length === 0 && stompClient && isWsConnected) {
+          try {
+            stompClient.send('/app/trips/' + tripId + '/chat', {}, JSON.stringify({ content: text }));
+            if (contentInput) contentInput.value = '';
+            updateCharCounter();
+          } catch (wsErr) {
+            showError('Lỗi gửi tin nhắn qua WebSocket. Vui lòng thử lại.');
+          } finally {
+            isSubmitting = false;
+            if (sendBtn) sendBtn.disabled = false;
+          }
+          return;
+        }
+
+        try {
+          const headers = { 'Accept': 'application/json' };
+          if (csrfToken) {
+            headers[csrfHeader] = csrfToken;
+          }
+
+          let fetchOptions;
+          if (selectedFiles.length > 0) {
+            const formData = new FormData();
+            if (text) formData.append('content', text);
+            selectedFiles.forEach((f) => formData.append('photos', f));
+            fetchOptions = { method: 'POST', headers, body: formData };
+          } else {
+            headers['Content-Type'] = 'application/json';
+            fetchOptions = { method: 'POST', headers, body: JSON.stringify({ content: text }) };
+          }
+
+          const resp = await fetch('/trips/' + tripId + '/chat/messages', fetchOptions);
+          const payload = await resp.json().catch(() => ({}));
+
+          if (!resp.ok) {
+            showError(payload.error || payload.content || 'Không thể gửi tin nhắn. Vui lòng kiểm tra lại.');
+            return;
+          }
+
+          appendMessageIfNew(payload);
+          if (contentInput) contentInput.value = '';
+          selectedFiles = [];
+          syncInputFiles();
+          renderPhotoPreviews();
+          updateCharCounter();
+          scrollToBottom();
+        } catch (err) {
+          showError('Mất kết nối máy chủ khi gửi tin nhắn. Vui lòng thử lại.');
+        } finally {
+          isSubmitting = false;
+          if (sendBtn) sendBtn.disabled = false;
+        }
+      });
+    }
+
+    const pollMessages = async () => {
+      try {
+        const resp = await fetch('/trips/' + tripId + '/chat/messages', {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!resp.ok) return;
+        const list = await resp.json();
+        if (!Array.isArray(list)) return;
+        let added = false;
+        list.forEach((msg) => {
+          if (appendMessageIfNew(msg)) added = true;
+        });
+        if (added) scrollToBottom();
+      } catch (_) {
+        // Silent background poll retry on next tick
+      }
+    };
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', pollMessages);
+    }
+
+    // Connect WebSocket; polling will start only if connection fails or disconnects
+    connectWebSocket();
+
+    // Search filter
+    if (searchInput && messagesContainer) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        const items = messagesContainer.querySelectorAll('.chat-msg-item');
+        let visibleCount = 0;
+        items.forEach((item) => {
+          const sender = (item.getAttribute('data-sender') || '').toLowerCase();
+          const bodyEl = item.querySelector('.chat-msg-text');
+          const body = bodyEl ? bodyEl.textContent.toLowerCase() : '';
+          const match = !q || sender.includes(q) || body.includes(q);
+          item.style.display = match ? '' : 'none';
+          if (match) visibleCount++;
+        });
+        if (searchEmpty) {
+          if (q && items.length > 0 && visibleCount === 0) {
+            searchEmpty.classList.remove('hidden');
+          } else {
+            searchEmpty.classList.add('hidden');
+          }
+        }
+      });
+    }
+
+    // Lightbox viewer for attached photos
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[data-lightbox="true"]');
+      if (!link || !lightbox || !lightboxImg) return;
+      e.preventDefault();
+      lightboxImg.src = link.getAttribute('href');
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+    });
+
+    const closeLightbox = () => {
+      if (!lightbox || !lightboxImg) return;
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      lightboxImg.src = '';
+    };
+
+    if (closeLightboxBtn) closeLightboxBtn.addEventListener('click', closeLightbox);
+    if (lightbox) {
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+    }
+  })();
+</script>
+</body>
+</html>

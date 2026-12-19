@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/main :: head('Chỉnh sửa hồ sơ')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('account')}"></header>
+
+<main class="vm-main" style="padding: 24px 0 48px; background:var(--vm-bg);">
+  <div class="vm-container">
+    <div class="vm-account-layout">
+      <!-- Sidebar Account Nav (matches Figma Iter1) -->
+      <div th:replace="~{layout/main :: accountNav('profile')}"></div>
+
+      <!-- Main Edit Area (Frame 62:1596: Tài Khoản - Hồ Sơ) -->
+      <div class="vm-account-content">
+
+        <!-- Top Header & Action -->
+        <div class="vm-profile-head" style="margin-bottom: 24px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+          <div>
+            <span class="vm-profile-kicker" style="font-size:12px; font-weight:700; color:var(--vm-primary); letter-spacing:0.8px; text-transform:uppercase;">
+              TÀI KHOẢN CỦA BẠN
+            </span>
+            <h1 style="font-size:24px; font-weight:700; margin-top:4px; margin-bottom:0; color:var(--vm-text);">
+              Hồ sơ &amp; Cài đặt tài khoản
+            </h1>
+            <p style="font-size:14px; color:var(--vm-text-2); margin-top:4px; margin-bottom:0;">
+              Quản lý thông tin cá nhân, hồ sơ du lịch và các cài đặt bảo mật cho tài khoản VietMate của bạn.
+            </p>
+          </div>
+          <div>
+            <a th:href="@{/account/profile}" class="vm-btn vm-btn--ghost" style="display:inline-flex; align-items:center; gap:6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span>Xem hồ sơ</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Alert Error if any -->
+        <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 20px;">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+          <span th:text="${errorMessage}">Đã xảy ra lỗi</span>
+        </div>
+
+        <!-- Form Edit Profile -->
+        <form th:action="@{/account/profile/edit}" th:object="${form}" method="post" enctype="multipart/form-data" id="profileForm">
+
+          <!-- User Card with Avatar (Figma Iter1) -->
+          <div class="vm-card" style="padding: 24px; margin-bottom: 24px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+            <div style="display:flex; align-items:center; gap:20px;">
+              <div class="vm-avatar-wrapper" style="position:relative; width:72px; height:72px;">
+                <img id="avatarPreview"
+                     th:src="${form.currentAvatarUrl != null ? form.currentAvatarUrl : '/images/default-avatar.svg'}"
+                     alt="Avatar" class="vm-avatar-img"
+                     style="width:72px; height:72px; border-radius:9999px; object-fit:cover; border:2px solid var(--vm-border);"
+                     onerror="this.src='https://ui-avatars.com/api/?name=VietMate&background=2563eb&color=fff'">
+                <label for="avatarFileInput" class="vm-avatar-upload-btn" title="Thay đổi ảnh đại diện"
+                       style="position:absolute; bottom:0; right:0; width:28px; height:28px; background:var(--vm-primary); color:#fff; border-radius:9999px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 4px rgba(0,0,0,0.15);">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" />
+                  </svg>
+                </label>
+                <input type="file" id="avatarFileInput" th:field="*{avatarFile}" accept=".jpg,.jpeg,.png,.webp" style="display:none;" onchange="previewAvatar(this)">
+              </div>
+              <div>
+                <h2 style="font-size:18px; font-weight:700; margin:0; color:var(--vm-text);"
+                    th:text="${form.fullName != null and !#strings.isEmpty(form.fullName) ? form.fullName : (user != null ? user.fullName : 'Traveler')}">Nguyễn Anh Tuấn</h2>
+                <div style="font-size:13px; color:var(--vm-text-3); margin-top:3px;"
+                     th:text="${form.email != null ? form.email : (user != null ? user.email : '')}">nguyenanhtuan@vietmate.vn</div>
+                <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                  <span class="vm-badge-role" style="margin:0; background:var(--vm-primary-tint); color:var(--vm-primary-dark); font-size:11px; padding:2px 8px; border-radius:9999px;">Thành viên du lịch</span>
+                  <span class="vm-badge-verified" th:if="${form.verified or (user != null and user.isVerified)}" style="font-size:11px; padding:2px 8px; background:#e8f5e9; color:#166534; border-radius:9999px; font-weight:600;">✓ Đã xác minh</span>
+                </div>
+              </div>
+            </div>
+            <div>
+              <span style="font-size:12px; color:var(--vm-text-3);">Hỗ trợ định dạng JPG, PNG, WEBP (Tối đa 2MB)</span>
+            </div>
+          </div>
+
+          <!-- Section 1: Thông tin cơ bản (Figma Iter1) -->
+          <div class="vm-card" style="padding: 24px; margin-bottom: 24px; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+            <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--vm-border); padding-bottom:12px; margin-bottom:20px;">
+              <h3 style="font-size:16px; font-weight:700; margin:0; color:var(--vm-text);">
+                Thông tin cơ bản
+              </h3>
+              <span style="font-size:12px; color:var(--vm-text-3);">* Bắt buộc</span>
+            </div>
+
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+              <!-- Họ và tên (bắt buộc, tối đa 100) -->
+              <div class="vm-field" th:classappend="${#fields.hasErrors('fullName')} ? 'vm-field--error' : ''">
+                <label for="fullName" class="vm-field__label">
+                  Họ và tên <span style="color:var(--vm-error);">*</span>
+                </label>
+                <input type="text" id="fullName" th:field="*{fullName}" class="vm-input" placeholder="Nguyễn Văn A" maxlength="100" required>
+                <div class="vm-field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">
+                  Họ và tên không hợp lệ
+                </div>
+              </div>
+
+              <!-- Email (chỉ đọc) -->
+              <div class="vm-field">
+                <label for="email" class="vm-field__label">
+                  Địa chỉ Email <span style="font-weight:400; font-size:11px; color:var(--vm-text-3);">(Không thể thay đổi)</span>
+                </label>
+                <input type="email" id="email" th:value="${form.email != null ? form.email : (user != null ? user.email : '')}" class="vm-input" disabled style="background:#f1f5f9; cursor:not-allowed;">
+              </div>
+
+              <!-- Số điện thoại (tùy chọn, format VN) -->
+              <div class="vm-field" th:classappend="${#fields.hasErrors('phoneNumber')} ? 'vm-field--error' : ''">
+                <label for="phoneNumber" class="vm-field__label">
+                  Số điện thoại
+                </label>
+                <input type="tel" id="phoneNumber" th:field="*{phoneNumber}" class="vm-input" placeholder="Ví dụ: 0912345678 hoặc +84912345678">
+                <div class="vm-field__error" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}">
+                  Số điện thoại không hợp lệ
+                </div>
+              </div>
+
+              <!-- Ngày sinh (tùy chọn, không ở tương lai, tuổi <= 120) -->
+              <div class="vm-field" th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'vm-field--error' : ''">
+                <label for="dateOfBirth" class="vm-field__label">
+                  Ngày sinh
+                </label>
+                <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" class="vm-input">
+                <div class="vm-field__error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}">
+                  Ngày sinh không hợp lệ
+                </div>
+              </div>
+
+              <!-- Giới tính -->
+              <div class="vm-field">
+                <label for="gender" class="vm-field__label">
+                  Giới tính
+                </label>
+                <select id="gender" th:field="*{gender}" class="vm-input">
+                  <option value="">-- Chọn giới tính --</option>
+                  <option th:each="g : ${genders}" th:value="${g}" th:text="${g.name() == 'MALE' ? 'Nam' : (g.name() == 'FEMALE' ? 'Nữ' : 'Khác')}">Nam</option>
+                </select>
+              </div>
+
+              <!-- Giới thiệu bản thân (Bio, tối đa 500) -->
+              <div class="vm-field" style="grid-column: 1 / -1;" th:classappend="${#fields.hasErrors('bio')} ? 'vm-field--error' : ''">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <label for="bio" class="vm-field__label">
+                    Giới thiệu bản thân
+                  </label>
+                  <span id="bioCounter" style="font-size:12px; color:var(--vm-text-3);">0/500</span>
+                </div>
+                <textarea id="bio" th:field="*{bio}" rows="3" class="vm-input" style="height:auto; padding:10px 14px;"
+                          placeholder="Chia sẻ một chút về tính cách, đam mê xê dịch của bạn để dễ dàng tìm kiếm người bạn đồng hành phù hợp..."
+                          maxlength="500" oninput="updateCharCount('bio', 'bioCounter', 500)"></textarea>
+                <div class="vm-field__error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}">
+                  Giới thiệu không hợp lệ
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Sở thích & Du lịch (Figma Iter1) -->
+          <div class="vm-card" style="padding: 24px; margin-bottom: 24px; background:#ffffff; border-radius:var(--vm-radius); border:1px solid var(--vm-border); box-shadow:0 1px 3px rgba(15,23,42,0.05);">
+            <div style="border-bottom:1px solid var(--vm-border); padding-bottom:12px; margin-bottom:20px;">
+              <h3 style="font-size:16px; font-weight:700; margin:0; color:var(--vm-text);">
+                Sở thích &amp; Du lịch
+              </h3>
+            </div>
+
+            <!-- Phong cách du lịch -->
+            <div class="vm-field" style="margin-bottom: 24px;">
+              <label class="vm-field__label" style="margin-bottom: 10px; display:block;">
+                Phong cách du lịch yêu thích
+              </label>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                <label style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border:1px solid var(--vm-border); border-radius:8px; cursor:pointer; background:#fff;">
+                  <input type="radio" th:field="*{travelStyle}" value="RELAXED" style="margin-top:4px;">
+                  <div>
+                    <div style="font-weight:600; font-size:14px; color:var(--vm-text);">Nghỉ dưỡng 🌴</div>
+                    <div style="font-size:12px; color:var(--vm-text-3); margin-top:2px;">Thư giãn, nhẹ nhàng, tận hưởng không gian yên bình</div>
+                  </div>
+                </label>
+                <label style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border:1px solid var(--vm-border); border-radius:8px; cursor:pointer; background:#fff;">
+                  <input type="radio" th:field="*{travelStyle}" value="BALANCED" style="margin-top:4px;">
+                  <div>
+                    <div style="font-weight:600; font-size:14px; color:var(--vm-text);">Cân bằng 🧭</div>
+                    <div style="font-size:12px; color:var(--vm-text-3); margin-top:2px;">Kết hợp giữa tham quan, khám phá và nghỉ ngơi hợp lý</div>
+                  </div>
+                </label>
+                <label style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border:1px solid var(--vm-border); border-radius:8px; cursor:pointer; background:#fff;">
+                  <input type="radio" th:field="*{travelStyle}" value="ADVENTUROUS" style="margin-top:4px;">
+                  <div>
+                    <div style="font-weight:600; font-size:14px; color:var(--vm-text);">Khám phá / Phượt 🧗‍♂️</div>
+                    <div style="font-size:12px; color:var(--vm-text-3); margin-top:2px;">Mạo hiểm, trải nghiệm thực tế, chinh phục điểm đến mới</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Mức ngân sách & Ngân sách dự kiến -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
+              <div class="vm-field" th:classappend="${#fields.hasErrors('budget')} ? 'vm-field--error' : ''">
+                <label for="budget" class="vm-field__label">
+                  Ngân sách của bạn cho một chuyến (VND)
+                </label>
+                <input type="number" id="budget" th:field="*{budget}" class="vm-input" placeholder="Ví dụ: 5000000" min="0" step="50000">
+                <div class="vm-field__error" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}">
+                  Ngân sách không hợp lệ
+                </div>
+              </div>
+            </div>
+
+            <!-- Sở thích & Điểm đến (Multi-select Chips) -->
+            <div class="vm-field" style="margin-bottom: 24px;">
+              <label class="vm-field__label" style="margin-bottom: 10px; display:block;">
+                Sở thích &amp; Hoạt động yêu thích
+              </label>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <label th:each="item : ${allInterests}"
+                       style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border:1px solid var(--vm-border); border-radius:9999px; cursor:pointer; font-size:13px; font-weight:500; background:#fff; user-select:none; transition:all 0.15s ease;">
+                  <input type="checkbox" th:field="*{interests}" th:value="${item.code()}" style="margin:0;">
+                  <span th:text="${item.icon()}">🏖️</span>
+                  <span th:text="${item.name()}">Biển đảo</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Nhu cầu đặc biệt (Special Needs, tối đa 300) -->
+            <div class="vm-field" th:classappend="${#fields.hasErrors('specialNeeds')} ? 'vm-field--error' : ''">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label for="specialNeeds" class="vm-field__label">
+                  Nhu cầu đặc biệt, lưu ý sức khỏe
+                </label>
+                <span id="specialNeedsCounter" style="font-size:12px; color:var(--vm-text-3);">0/300</span>
+              </div>
+              <textarea id="specialNeeds" th:field="*{specialNeeds}" rows="2" class="vm-input" style="height:auto; padding:10px 14px;"
+                        placeholder="Ví dụ: Dị ứng hải sản nặng, say xe khi đi đường đèo, ăn chay vào ngày rằm..."
+                        maxlength="300" oninput="updateCharCount('specialNeeds', 'specialNeedsCounter', 300)"></textarea>
+              <div class="vm-field__error" th:if="${#fields.hasErrors('specialNeeds')}" th:errors="*{specialNeeds}">
+                Nhu cầu đặc biệt không hợp lệ
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Buttons -->
+          <div style="display:flex; align-items:center; justify-content:flex-end; gap:14px; margin-top:24px;">
+            <a th:href="@{/account/profile}" class="vm-btn vm-btn--secondary" style="min-width:110px; text-align:center;">
+              Hủy
+            </a>
+            <button type="submit" id="btnSubmitProfile" class="vm-btn vm-btn--primary" style="min-width:140px;">
+              Lưu thay đổi
+            </button>
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<script>
+  function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('avatarPreview').src = e.target.result;
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function updateCharCount(inputId, counterId, maxLen) {
+    const el = document.getElementById(inputId);
+    const counter = document.getElementById(counterId);
+    if (el && counter) {
+      counter.innerText = el.value.length + '/' + maxLen;
+    }
+  }
+
+  // Khởi tạo bộ đếm ký tự
+  document.addEventListener('DOMContentLoaded', function() {
+    updateCharCount('bio', 'bioCounter', 500);
+    updateCharCount('specialNeeds', 'specialNeedsCounter', 300);
+  });
+</script>
+</body>
+</html>
+

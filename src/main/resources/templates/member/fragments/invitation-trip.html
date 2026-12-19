@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- UC020 step 2: the Trip Owner and the trip as the invited person sees them before answering (SCR-18). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* inv = InvitationView */-->
+<div th:fragment="facts(inv)" class="ivf">
+  <style>
+    .ivf__owner { display: flex; gap: 12px; align-items: center; margin: 12px 0; }
+    .ivf__owner img, .ivf__owner .it-avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+    .ivf__days { margin: 10px 0 0; padding-left: 18px; color: #334155; font-size: 14px; }
+    .ivf__days li { margin: 2px 0; }
+  </style>
+  <div class="ivf__owner" th:if="${inv.owner != null}">
+    <img th:if="${inv.owner.avatarUrl != null}" th:src="${inv.owner.avatarUrl}" alt="">
+    <span class="it-avatar" th:unless="${inv.owner.avatarUrl != null}" th:text="${inv.owner.initial()}">A</span>
+    <div>
+      <small class="it-sub" style="margin: 0;">Chủ chuyến</small><br>
+      <a th:href="@{/users/{id}(id=${inv.owner.userId})}"><b th:text="${inv.owner.fullName}">An Nguyễn</b></a>
+      <span class="it-tag" th:if="${inv.owner.verified}">✔ Đã xác minh danh tính</span>
+      <span class="it-tag it-tag--muted" th:unless="${inv.owner.verified}">Chưa xác minh danh tính</span>
+      <span th:if="${inv.owner.rating != null}" th:text="' · ★ ' + ${#numbers.formatDecimal(inv.owner.rating, 1, 1)}">★ 4.5</span>
+    </div>
+  </div>
+  <div class="it-stats">
+    <div class="it-stat"><small>Điểm đến</small><b th:text="${inv.destination}">Đà Lạt</b></div>
+    <div class="it-stat"><small>Thời gian</small>
+      <b th:text="${inv.hasDates()} ? ${#temporals.format(inv.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(inv.endDate, 'dd/MM/yyyy')} : ${inv.duration}">01/11 – 03/11</b>
+      <span th:text="${inv.hasDates()} ? ${inv.duration} : 'Chưa chốt ngày đi'">3 ngày 2 đêm</span></div>
+    <div class="it-stat"><small>Thành viên</small><b th:text="${inv.members} + ' / ' + ${inv.partySize} + ' người'">2 / 4 người</b></div>
+    <div class="it-stat"><small>Ngân sách mỗi người</small>
+      <b th:if="${inv.budgetMax != null}" th:text="(${inv.budgetMin != null} ? ${#numbers.formatInteger(inv.budgetMin, 1, 'POINT')} + ' – ' : '') + ${#numbers.formatInteger(inv.budgetMax, 1, 'POINT')} + ' đ'">2.000.000 đ</b>
+      <b th:unless="${inv.budgetMax != null}">Chưa đặt</b></div>
+  </div>
+  <th:block th:unless="${#lists.isEmpty(inv.dayLines)}">
+    <p class="it-sub" style="margin: 12px 0 0;"><b>Lịch trình tóm tắt</b></p>
+    <ul class="ivf__days"><li th:each="l : ${inv.dayLines}" th:text="${l}">Ngày 1: Hồ Xuân Hương</li></ul>
+  </th:block>
+</div>
+</body>
+</html>

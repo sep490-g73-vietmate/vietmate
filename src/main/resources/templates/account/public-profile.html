@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!-- UC019 View a member's profile (Tỉnh). Layout follows the iteration 1 mockups "Hồ Sơ Thành Viên" (full, private,
+     limited). Friend requests and direct messages in the mockup are out of scope, so only "Báo cáo" (UC025) is shown. -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/main :: head(${profile.fullName} + ' - Hồ sơ thành viên')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<style>
+  .pp-card { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 24px; }
+  .pp-head { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+  .pp-avatar { width: 96px; height: 96px; border-radius: 14px; object-fit: cover; background: var(--vm-bg); flex: 0 0 96px; }
+  .pp-main { flex: 1; min-width: 240px; }
+  .pp-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; font-size: 26px; }
+  .pp-user { font-size: 14px; font-weight: 500; color: var(--vm-text-3); }
+  .pp-tag { font-size: 12px; font-weight: 600; letter-spacing: normal; line-height: 20px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+  .pp-tag--ok { background: #e0e7ff; color: #3730a3; }
+  .pp-tag--star { background: #fef3c7; color: #92400e; }
+  .pp-meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--vm-text-2); font-size: 14px; margin-top: 8px; }
+  .pp-actions { display: flex; gap: 10px; align-items: flex-start; }
+  .pp-sep { border-top: 1px solid var(--vm-border); margin: 20px 0 16px; }
+  .pp-sec { font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+  .pp-bio { font-size: 15px; line-height: 24px; margin: 0; white-space: pre-line; }
+  .pp-prefs { margin-top: 16px; background: var(--vm-bg); border-radius: 12px; padding: 14px 16px; }
+  .pp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pp-chip { background: #fff; border: 1px solid var(--vm-border); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .pp-chip b { color: var(--vm-primary-dark); font-weight: 600; }
+  .pp-lock { text-align: center; padding: 36px 20px; background: var(--vm-bg); border-radius: 12px; margin-top: 20px; }
+  .pp-lock .ic { font-size: 28px; }
+  .pp-lock p { color: var(--vm-text-2); margin: 8px 0 0; }
+  .pp-trips-head { display: flex; align-items: center; gap: 10px; margin: 28px 0 12px; }
+  .pp-trips-head h2 { margin: 0; font-size: 22px; }
+  .pp-count { font-size: 12px; font-weight: 600; background: #e0e7ff; color: #3730a3; border-radius: 999px; padding: 2px 10px; }
+  .pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .pp-trip { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 12px; overflow: hidden; }
+  .pp-trip__img { height: 96px; background: linear-gradient(135deg, #1d4ed8, #0ea5e9); color: #fff; display: flex; align-items: flex-end; padding: 10px 14px; font-weight: 600; }
+  .pp-trip:nth-child(3n+2) .pp-trip__img { background: linear-gradient(135deg, #b45309, #f59e0b); }
+  .pp-trip:nth-child(3n) .pp-trip__img { background: linear-gradient(135deg, #047857, #10b981); }
+  .pp-trip__body { padding: 12px 14px; }
+  .pp-trip__body h3 { margin: 0 0 4px; font-size: 16px; }
+  .pp-trip__body small { color: var(--vm-text-3); }
+  /* 19/11 youth refresh: social-style profile (cover, round avatar over it). */
+  .pp-card { border: 0; border-radius: 24px; padding: 0 24px 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(15,23,42,.06); }
+  .pp-cover { height: 150px; margin: 0 -24px; background: linear-gradient(120deg, #6366f1 0%, #0ea5e9 45%, #ff7a59 100%); position: relative; }
+  .pp-cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.35), transparent 40%); }
+  .pp-head { margin-top: -48px; position: relative; }
+  .pp-avatar { width: 112px; height: 112px; flex-basis: 112px; border-radius: 50%; border: 5px solid #fff; box-shadow: 0 6px 18px rgba(15,23,42,.15); background: #fff; }
+  .pp-main { padding-top: 56px; }
+  .pp-actions { padding-top: 60px; }
+  .pp-prefs { background: #f6f7fb; border-radius: 16px; }
+  .pp-chip { border: 0; background: #fff; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+  .pp-trip { border: 0; border-radius: 18px; box-shadow: 0 6px 18px rgba(15,23,42,.06); transition: transform .2s; }
+  .pp-trip:hover { transform: translateY(-3px); }
+  .pp-trip__img { height: 120px; font-size: 15px; }
+  @media (max-width: 640px) {
+    .pp-head { flex-direction: column; align-items: center; text-align: center; }
+    .pp-main, .pp-actions { padding-top: 0; }
+    .pp-name, .pp-meta { justify-content: center; }
+  }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+
+    <section class="pp-card">
+      <div class="pp-cover" aria-hidden="true"></div>
+      <div class="pp-head">
+        <img class="pp-avatar" th:src="${profile.avatarUrl != null ? profile.avatarUrl : '/images/default-avatar.svg'}" alt="">
+        <div class="pp-main">
+          <h1 class="pp-name">
+            <span th:text="${profile.fullName}">Hoàng Mai Linh</span>
+            <span class="pp-user" th:text="'@' + ${profile.username}">@mailinh</span>
+            <span class="pp-tag pp-tag--ok" th:if="${profile.verified}">✓ Đã xác minh</span>
+            <span class="pp-tag pp-tag--star" th:if="${profile.averageRating != null}"
+                  th:text="'★ ' + ${profile.ratingFormatted} + ' từ ' + ${profile.reviewCount} + ' đánh giá'">★ 4.8 từ 12 đánh giá</span>
+            <span class="pp-tag" style="background: var(--vm-surface-alt);" th:if="${profile.averageRating == null}">Chưa có đánh giá</span>
+          </h1>
+          <div class="pp-meta">
+            <span th:if="${privacy.full() and privacy.phone != null}" th:text="'📞 ' + ${privacy.phone}">📞 0988 123 456</span>
+            <span th:if="${privacy.full() and privacy.dateOfBirth != null}" th:text="'🎂 ' + ${#temporals.format(privacy.dateOfBirth, 'dd/MM/yyyy')}">🎂 15/08/1998</span>
+            <span th:if="${privacy.full() and privacy.dateOfBirth == null and privacy.age != null}" th:text="${privacy.age} + ' tuổi'">27 tuổi</span>
+            <span th:if="${privacy.full()}" th:text="${profile.genderFormatted}">Nữ</span>
+            <span th:text="'Tham gia từ ' + ${profile.memberSinceFormatted}">Tham gia từ Tháng 3, 2023</span>
+          </div>
+        </div>
+        <div class="pp-actions">
+          <a th:if="${profile.ownProfile}" class="vm-btn vm-btn--primary" th:href="@{/account/profile/edit}">Chỉnh sửa hồ sơ</a>
+          <a th:unless="${profile.ownProfile}" class="vm-btn vm-btn--secondary it-danger" style="color: var(--vm-error);"
+             th:href="@{/reports/new(type='PROFILE',id=${profile.id})}">⚑ Báo cáo</a>
+        </div>
+      </div>
+
+      <!-- UC019: details hidden by the privacy settings (UC014); locked or deactivated accounts get profile-unavailable.html -->
+      <div class="pp-lock" th:unless="${privacy.full()}">
+        <div class="ic">🙈</div>
+        <b>Hồ sơ này ở chế độ riêng tư</b>
+        <p th:text="${privacy.message}">Người dùng đã thiết lập giới hạn hiển thị thông tin.</p>
+      </div>
+
+      <th:block th:if="${privacy.full()}">
+        <div class="pp-sep"></div>
+        <p class="pp-sec">Giới thiệu bản thân</p>
+        <p class="pp-bio" th:text="${profile.bio != null and !#strings.isEmpty(profile.bio) ? '“' + profile.bio + '”' : 'Chưa có thông tin giới thiệu bản thân.'}">“Xin chào!”</p>
+        <div class="pp-prefs">
+          <p class="pp-sec" style="margin: 0;">Phong cách, ngân sách &amp; sở thích</p>
+          <div class="pp-chips">
+            <span class="pp-chip">Phong cách: <b th:text="${profile.travelStyleFormatted}">Khám phá</b></span>
+            <span class="pp-chip" th:if="${profile.budgetLevel != null}">Ngân sách: <b th:text="${profile.budgetLevelFormatted}">Tiết kiệm</b></span>
+            <span class="pp-chip" th:each="interest : ${profile.interests}" th:text="${interest}">Trekking</span>
+            <span class="pp-chip" th:if="${profile.interests == null or profile.interests.isEmpty()}">Chưa thiết lập sở thích</span>
+          </div>
+        </div>
+      </th:block>
+    </section>
+
+    <th:block th:if="${privacy.full()}">
+      <div class="pp-trips-head">
+        <h2>Chuyến đã đi</h2>
+        <span class="pp-count" th:if="${privacy.pastTrips != null}" th:text="${#lists.size(privacy.pastTrips)} + ' chuyến'">3 chuyến</span>
+      </div>
+      <div class="pp-lock" th:if="${privacy.pastTrips == null}" style="margin-top: 0;">
+        <div class="ic">🔒</div>
+        <b>Người dùng đã ẩn danh sách chuyến đi</b>
+        <p>Chỉ người được phép mới xem được các chuyến đi đã hoàn thành.</p>
+      </div>
+      <p th:if="${privacy.pastTrips != null and #lists.isEmpty(privacy.pastTrips)}" style="color: var(--vm-text-3);">Chưa có chuyến đi nào hoàn thành.</p>
+      <div class="pp-grid" th:if="${privacy.pastTrips != null and !#lists.isEmpty(privacy.pastTrips)}">
+        <div data-pg-item="6" class="pp-trip" th:each="t : ${privacy.pastTrips}">
+          <div class="pp-trip__img" th:text="'📍 ' + ${t.destination}">📍 Hội An</div>
+          <div class="pp-trip__body">
+            <h3 th:text="${t.title}">Hội An &amp; Cù Lao Chàm</h3>
+            <small th:text="${#temporals.format(t.startDate, 'dd/MM/yyyy')} + ' – ' + ${#temporals.format(t.endDate, 'dd/MM/yyyy')}">01/10 – 04/10/2026</small>
+          </div>
+        </div>
+      </div>
+    </th:block>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

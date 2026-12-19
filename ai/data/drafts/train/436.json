@@ -1,0 +1,119 @@
+{
+ "scenario_id": 436,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.1,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Leo núi, tâm linh và văn hóa Chăm",
+  "summary": "Hành trình 3 ngày khám phá vẻ đẹp thiên nhiên và di sản văn hóa tâm linh tại Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Nha Trang - Tâm linh và Thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-510",
+      "place_name": "Tháp Bà Ponagar",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu kiến trúc và văn hóa Chăm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-313",
+      "place_name": "Trung tâm Du lịch Suối khoáng nóng Tháp Bà Nha Trang",
+      "estimated_cost": 150000,
+      "reason": "Thư giãn và phục hồi sức khỏe."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-416",
+      "place_name": "Nhà thờ Đá Nha Trang",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn kiến trúc độc đáo về đêm."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Ninh Thuận - Di sản Chăm và Thiên nhiên hoang sơ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-375",
+      "place_name": "Tháp Hòa Lai",
+      "estimated_cost": 0,
+      "reason": "Khám phá kiến trúc Chăm cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-902",
+      "place_name": "Trùng Sơn Cổ Tự",
+      "estimated_cost": 0,
+      "reason": "Tham quan, chiêm bái và ngắm cảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-378",
+      "place_name": "Tháp Pôrômê",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và kiến trúc Chăm."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Ninh Hải - Trekking và khám phá Vườn quốc gia",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-AREA-10",
+      "place_name": "Vườn quốc gia Núi Chúa",
+      "estimated_cost": 60000,
+      "reason": "Trekking, khám phá hệ sinh thái đa dạng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-353",
+      "place_name": "Khu du lịch Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Thư giãn bên vịnh biển đẹp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn và đàn cừu."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 210000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

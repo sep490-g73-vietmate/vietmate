@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- SCR-31 Edit an expense (FE-06). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Sửa khoản chi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{expense/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container" style="max-width: 880px;">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/trips/{id}/group/expenses(id=${book.tripId})}">Chi tiêu nhóm</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Sửa khoản chi</span>
+    </nav>
+    <div class="ex-head"><h1>Sửa khoản chi</h1></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+    <div class="ex-box">
+      <th:block th:replace="~{expense/fragments/style :: form(@{/trips/{t}/group/expenses/{id}/edit(t=${book.tripId},id=${expenseId})}, 'Lưu thay đổi')}"></th:block>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

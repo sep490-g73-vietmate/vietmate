@@ -1,0 +1,115 @@
+{
+ "scenario_id": 151,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.0,
+ "itinerary": {
+  "title": "Chuyến đi 2 ngày khám phá Hưng Yên: Bình yên và Văn hóa",
+  "summary": "Lịch trình 2 ngày khám phá Hưng Yên (Thành phố Hưng Yên, Huyện Văn Giang, Huyện Văn Lâm) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, biển, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Văn Miếu Hưng Yên – Chùa Phú Thị",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-721",
+      "place_name": "Văn Miếu Hưng Yên",
+      "estimated_cost": 0,
+      "reason": "Văn Miếu Hưng Yên là một di tích lịch sử quan trọng, mang đậm giá trị văn hóa và kiến trúc cổ kính. Miễn phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-1197",
+      "place_name": "Ban Mai Xanh - Thủy cung cá",
+      "estimated_cost": 240000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Văn Giang, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-723",
+      "place_name": "Chùa Phú Thị",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Chùa Phú Thị, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1208",
+      "place_name": "Hải Sản Dạ Biển EcoSea",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Huyện Văn Giang, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tìm hiểu Làng nghề và Di tích cổ tại Văn Lâm - Văn Giang",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:15",
+      "place_id": "VNT-DEST-717",
+      "place_name": "Làng Nôm",
+      "estimated_cost": 0,
+      "reason": "Khám phá làng Nôm cổ kính, nơi giữ gìn nhiều nét văn hóa truyền thống. Miễn phí tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:35",
+      "end_time": "11:05",
+      "place_id": "VNT-DEST-729",
+      "place_name": "Làng nghề Đúc đồng Lộng Thượng",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề đúc đồng truyền thống, tìm hiểu quy trình chế tác. Miễn phí tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-1213",
+      "place_name": "Quán Minh - Bún Hải sản Bà Thu",
+      "estimated_cost": 40000,
+      "reason": "Thưởng thức bún hải sản ngon tại Quán Minh. Giá 40k/bát (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-727",
+      "place_name": "Đình Đa Ngưu - Đình trăm cột",
+      "estimated_cost": 0,
+      "reason": "Tham quan đình Đa Ngưu, một ngôi đình cổ với kiến trúc độc đáo. Miễn phí tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-551",
+      "place_name": "Quán Xưa 2",
+      "estimated_cost": 150000,
+      "reason": "Thưởng thức ẩm thực đồng quê tại Quán Xưa 2 cho bữa tối. Ước tính chi phí cho 1 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 730000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

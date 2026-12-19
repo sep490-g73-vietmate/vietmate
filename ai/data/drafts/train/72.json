@@ -1,0 +1,115 @@
+{
+ "scenario_id": 72,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.5,
+ "itinerary": {
+  "title": "Hành trình 2 ngày 1 đêm khám phá Nghệ An",
+  "summary": "Lịch trình 2 ngày khám phá Nghệ An (Huyện Nam Đàn, Thành phố Vinh, Thành Vinh) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm làng nghề, bảo tàng, yên tĩnh, nghỉ dưỡng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Cụm di tích Làng Sen – Đền Hồng Sơn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-1003",
+      "place_name": "Cụm di tích Làng Sen",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê Bác, tìm hiểu lịch sử. Miễn phí vé tham quan."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:20",
+      "end_time": "10:35",
+      "place_id": "VNT-DEST-1002",
+      "place_name": "Cụm di tích Hoàng Trù",
+      "estimated_cost": 0,
+      "reason": "Tham quan quê ngoại Bác, tìm hiểu về gia đình Bác. Miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-145",
+      "place_name": "Nhà hàng Món ngon 3 miền",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức đặc sản Nghệ An trong không gian thoáng đãng, lịch sự. Ước tính chi phí cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-1272",
+      "place_name": "Đền Hồng Sơn",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Hồng Sơn, điểm dừng chân thư thái cho cặp đôi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-457",
+      "place_name": "Nhà hàng Thủy Linh",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Vinh, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Trải nghiệm biển và không gian yên bình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-509",
+      "place_name": "Bãi biển Cửa Lò",
+      "estimated_cost": 0,
+      "reason": "Tận hưởng không khí biển trong lành, đi dạo trên bãi cát. Miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-142",
+      "place_name": "Nhà hàng Hoa Biển Của Lò",
+      "estimated_cost": 300000,
+      "reason": "Ăn trưa hải sản với view biển. Ước tính chi phí cho 2 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-297",
+      "place_name": "Khu du lịch núi Quyết",
+      "estimated_cost": 0,
+      "reason": "Tham quan, ngắm cảnh thành phố Vinh từ trên cao, không gian yên tĩnh. Miễn phí vé tham quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-146",
+      "place_name": "Nhà hàng Huynh Đệ",
+      "estimated_cost": 300000,
+      "reason": "Thưởng thức bữa tối nhẹ hoặc đồ uống trước khi kết thúc chuyến đi. Ước tính chi phí cho 2 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1200000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

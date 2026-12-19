@@ -1,0 +1,104 @@
+{
+ "scenario_id": 10,
+ "model": "gemini-3.5-flash",
+ "seconds": 82.5,
+ "itinerary": {
+  "title": "Hành trình khám phá lịch sử, làng nghề và văn hóa Quảng Trị 2 ngày 1 đêm",
+  "summary": "Chuyến đi 2 ngày dành cho 1 khách tập trung vào các điểm di tích bảo tàng, làng nghề văn hóa, thưởng thức ẩm thực địa phương với lộ trình di chuyển tối ưu và chi phí tiết kiệm.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tìm hiểu di tích bảo tàng và văn hóa Lệ Thủy - Đồng Hới",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-984",
+      "place_name": "Nhà lưu niệm Đại tướng Võ Nguyên Giáp",
+      "estimated_cost": 0,
+      "reason": "Bảo tàng lưu niệm lịch sử ý nghĩa, miễn phí vé tham quan (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:15",
+      "end_time": "11:15",
+      "place_id": "VNT-DEST-66",
+      "place_name": "Suối nước khoáng nóng Bang",
+      "estimated_cost": 50000,
+      "reason": "Thư giãn và ngắm cảnh thiên nhiên khoáng nóng đặc sắc (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:30",
+      "place_id": "VNT-REST-657",
+      "place_name": "Cơm niêu Minh Phượng",
+      "estimated_cost": 100000,
+      "reason": "Thưởng thức bữa trưa cơm niêu truyền thống thơm ngon (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2168",
+      "place_name": "Nhà hàng Đại Dương",
+      "estimated_cost": 120000,
+      "reason": "Dùng bữa tối hải sản phong phú bên không gian biển thoáng mát (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Làng nghề văn hóa Quảng Trạch và ẩm thực Đồng Hới",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "09:30",
+      "place_id": "VNT-DEST-983",
+      "place_name": "Làng Bích Họa Cảnh Dương",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề truyền thống lâu đời kết hợp tranh bích họa độc đáo, miễn phí tham quan (ước tính)"
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:45",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-260",
+      "place_name": "Khu mộ Đại tướng Võ Nguyên Giáp",
+      "estimated_cost": 0,
+      "reason": "Viếng thăm công trình văn hóa tâm linh Vũng Chùa - Đảo Yến, miễn phí tham quan (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:15",
+      "end_time": "13:45",
+      "place_id": "VNT-REST-2672",
+      "place_name": "Nhà hàng Luxe Palace",
+      "estimated_cost": 130000,
+      "reason": "Thưởng thức bữa trưa tại nhà hàng với không gian sang trọng và thực đơn đa dạng (ước tính)"
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:30",
+      "place_id": "VNT-REST-2566",
+      "place_name": "Nhà hàng Sóng Thần",
+      "estimated_cost": 120000,
+      "reason": "Thưởng thức bữa tối ẩm thực bên bờ biển Nhật Lệ thơ mộng (ước tính)"
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 520000,
+  "notes": "Chi phí ước tính áp dụng cho 1 người lớn, không bao gồm chi phí di chuyển cá nhân và lưu trú. Mỗi ngày di chuyển tối đa qua 2 khu vực để đảm bảo thời gian tham quan hợp lý."
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

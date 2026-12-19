@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!-- SCR-09: Vô hiệu hóa tài khoản – UC016 (Frame 62:3527, 62:3612, 62:3791) -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{layout/main :: head('Vô hiệu hóa tài khoản')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('account')}"></header>
+
+<main class="vm-main" style="background:var(--vm-bg); min-height:calc(100vh - 140px); padding: 24px 0 48px;">
+  <div class="vm-container">
+
+    <div class="vm-account-layout">
+
+      <!-- Thanh điều hướng tài khoản bên trái -->
+      <aside th:replace="~{layout/main :: accountNav('deactivate')}"></aside>
+
+      <!-- Nội dung chính -->
+      <div class="vm-account-content">
+      <div class="vm-card" style="padding:28px; border-radius:var(--vm-radius); box-shadow:0 1px 3px rgba(0,0,0,0.05); background:#fff; position:relative; max-width:none; width:100%;">
+
+        <!-- Header thẻ -->
+        <div style="margin-bottom:28px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+              <span class="vm-pill" style="margin-bottom:8px; display:inline-block; background:rgba(186,26,26,0.1); color:var(--vm-error);">
+                CÀI ĐẶT BẢO MẬT
+              </span>
+              <h1 style="font-size:24px; font-weight:700; color:var(--vm-text); margin:0 0 8px;">
+                Vô hiệu hóa tài khoản
+              </h1>
+              <p style="font-size:14px; color:var(--vm-text-3); margin:0;">
+                Hồ sơ và các hoạt động công khai của bạn sẽ bị tạm ẩn khỏi cộng đồng VietMate.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner cảnh báo bị chặn nếu là chủ chuyến đi chưa COMPLETED (Frame 62:3791) -->
+        <div th:if="${blocked}" class="vm-alert" style="background:#fefce8; border:1px solid #fef08a; border-radius:10px; padding:20px; margin-bottom:28px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="font-size:24px; line-height:1; color:#ca8a04;">⚠️</div>
+          <div style="flex:1;">
+            <strong style="color:#854d0e; font-size:15px; margin-bottom:6px; display:block;">
+              Không thể vô hiệu hóa tài khoản vào lúc này
+            </strong>
+            <p style="color:#a16207; font-size:13.5px; line-height:20px; margin:0 0 14px;">
+              Bạn hiện đang là chủ chuyến đi của các chuyến chưa hoàn thành. Để đảm bảo quyền lợi cho các thành viên trong nhóm, bạn cần chuyển quyền chủ chuyến hoặc hoàn thành các chuyến đi này trước khi vô hiệu hóa tài khoản.
+            </p>
+
+            <!-- Danh sách các chuyến bị chặn -->
+            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+              <div data-pg-item="5" th:each="trip : ${unfinishedTrips}" style="display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #fef08a; border-radius:8px; padding:10px 14px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:16px;">✈️</span>
+                  <div>
+                    <strong style="color:var(--vm-text); font-size:14px;" th:text="${trip.title}">Đà Lạt mộng mơ</strong>
+                    <span style="color:var(--vm-text-3); font-size:12px; margin-left:6px;" th:text="'• ' + ${trip.destination}">• Đà Lạt</span>
+                  </div>
+                </div>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span style="font-size:12px; font-weight:600; padding:3px 8px; border-radius:6px; background:#fef9c3; color:#854d0e;" th:text="${trip.statusDisplay}">Đang diễn ra</span>
+                  <a th:href="@{/itineraries}" class="vm-btn vm-btn--secondary" style="font-size:12px; padding:4px 12px; border-radius:6px; height:auto;">
+                    Đến chuyến đi →
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <span style="font-size:12.5px; color:#854d0e;">
+              Vui lòng truy cập trang chi tiết chuyến đi để chuyển quyền quản trị cho thành viên khác.
+            </span>
+          </div>
+        </div>
+
+        <!-- Khối giải thích thông tin khi vô hiệu hóa -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:24px; margin-bottom:28px;">
+          <h3 style="font-size:15px; font-weight:600; color:var(--vm-text); margin:0 0 14px;">
+            Điều gì sẽ xảy ra khi bạn vô hiệu hóa tài khoản?
+          </h3>
+          <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; font-size:13.5px; color:var(--vm-text-2);">
+            <li style="display:flex; align-items:flex-start; gap:10px;">
+              <span style="color:var(--vm-error); font-size:16px; line-height:1;">🔒</span>
+              <span>Hồ sơ cá nhân của bạn sẽ bị ẩn hoàn toàn, không ai có thể tìm thấy bạn trên VietMate.</span>
+            </li>
+            <li style="display:flex; align-items:flex-start; gap:10px;">
+              <span style="color:var(--vm-error); font-size:16px; line-height:1;">🚫</span>
+              <span>Người khác không thể gửi lời mời tham gia chuyến đi hoặc kết nối với bạn.</span>
+            </li>
+            <li style="display:flex; align-items:flex-start; gap:10px;">
+              <span style="color:var(--vm-primary); font-size:16px; line-height:1;">📁</span>
+              <span><strong>Dữ liệu của bạn được giữ an toàn:</strong> Mọi lịch trình, đánh giá và chia sẻ chi phí trước đây vẫn được lưu trữ nguyên vẹn (tài khoản không bao giờ bị xóa vĩnh viễn).</span>
+            </li>
+            <li style="display:flex; align-items:flex-start; gap:10px;">
+              <span style="color:#16a34a; font-size:16px; line-height:1;">⚡</span>
+              <span><strong>Dễ dàng kích hoạt lại:</strong> Bạn chỉ cần đăng nhập lại với email và mật khẩu bất kỳ lúc nào để khôi phục tài khoản ngay lập tức.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Nút hành động -->
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:12px; flex-wrap:wrap; padding-top:12px; border-top:1px solid #f1f5f9;">
+          <a th:href="@{/account/profile}" class="vm-btn vm-btn--secondary" style="min-width:100px; text-align:center;">
+            Hủy
+          </a>
+
+          <!-- Nếu bị chặn: nút bị disabled (Frame 62:3791) -->
+          <th:block th:if="${blocked}">
+            <button type="button" class="vm-btn vm-btn--danger" id="btnDeactivateBlocked" disabled
+                    style="opacity:0.4; cursor:not-allowed; background:var(--vm-error); color:#fff;"
+                    title="Bạn không thể vô hiệu hóa khi đang là chủ chuyến đi chưa hoàn thành">
+              Vô hiệu hóa tài khoản
+            </button>
+          </th:block>
+
+          <!-- Nếu không bị chặn: nút mở modal xác nhận (Frame 62:3527) -->
+          <th:block th:unless="${blocked}">
+            <button type="button" class="vm-btn vm-btn--danger" id="btnOpenDeactivateModal"
+                    onclick="openDeactivateModal()"
+                    style="background:var(--vm-error); color:#fff; font-weight:600; min-width:180px;">
+              Vô hiệu hóa tài khoản
+            </button>
+          </th:block>
+        </div>
+
+      </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<!-- Modal xác nhận vô hiệu hóa (Frame 62:3612) -->
+<div id="deactivateModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px;"
+     th:styleappend="${showModal} ? 'display:flex;' : ''">
+  <div class="vm-card" style="width:100%; max-width:480px; padding:32px; border-radius:14px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1),0 10px 10px -5px rgba(0,0,0,0.04); background:#fff; position:relative;">
+
+    <!-- Nút đóng X -->
+    <button type="button" onclick="closeDeactivateModal()" style="position:absolute; top:20px; right:20px; background:none; border:none; cursor:pointer; color:var(--vm-text-3); font-size:20px; line-height:1;">
+      ✕
+    </button>
+
+    <!-- Header modal -->
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="width:54px; height:54px; border-radius:9999px; background:rgba(186,26,26,0.1); color:var(--vm-error); display:inline-flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:12px;">
+        ⚠️
+      </div>
+      <h2 style="font-size:20px; font-weight:700; color:var(--vm-text); margin:0 0 8px;">
+        Xác nhận vô hiệu hóa
+      </h2>
+      <p style="font-size:13.5px; color:var(--vm-text-3); margin:0;">
+        Để đảm bảo an toàn, vui lòng nhập mật khẩu hiện tại của bạn để xác nhận yêu cầu vô hiệu hóa tài khoản.
+      </p>
+    </div>
+
+    <!-- Form xác nhận mật khẩu -->
+    <form th:action="@{/account/deactivate}" th:object="${form}" method="post" id="formDeactivate">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+      <div class="vm-field" style="margin-bottom:24px;">
+        <label for="deactivatePassword" class="vm-field__label" style="display:block; margin-bottom:6px; font-weight:600; font-size:13px;">
+          Mật khẩu hiện tại <span style="color:var(--vm-error);">*</span>
+        </label>
+        <div class="vm-input-wrap vm-input-wrap--has-action" style="position:relative;">
+          <input type="password" id="deactivatePassword" th:field="*{password}" class="vm-input"
+                 placeholder="Nhập mật khẩu của bạn" required autocomplete="current-password"
+                 style="width:100%; height:44px; padding-right:42px;">
+          <button type="button" class="vm-input__toggle" onclick="togglePasswordVisibility('deactivatePassword', this)"
+                  style="position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; opacity:0.6;"
+                  title="Hiện/Ẩn mật khẩu">
+            <img th:src="@{/images/eye.svg}" alt="Eye">
+          </button>
+        </div>
+        <div class="vm-field__error" id="deactivatePasswordError" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" style="color:var(--vm-error); font-size:12px; margin-top:4px;">
+          Mật khẩu không chính xác.
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:12px;">
+        <button type="button" onclick="closeDeactivateModal()" class="vm-btn vm-btn--secondary" style="min-width:90px;">
+          Hủy
+        </button>
+        <button type="submit" id="btnConfirmDeactivate" class="vm-btn vm-btn--danger" style="background:var(--vm-error); color:#fff; font-weight:600; min-width:160px;">
+          Xác nhận vô hiệu hóa
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<script>
+  function openDeactivateModal() {
+    const modal = document.getElementById('deactivateModal');
+    if (modal) {
+      modal.style.display = 'flex';
+      const input = document.getElementById('deactivatePassword');
+      if (input) input.focus();
+    }
+  }
+
+  function closeDeactivateModal() {
+    const modal = document.getElementById('deactivateModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  function togglePasswordVisibility(fieldId, btn) {
+    const input = document.getElementById(fieldId);
+    if (!input) return;
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.style.opacity = '1';
+    } else {
+      input.type = 'password';
+      btn.style.opacity = '0.6';
+    }
+  }
+
+  // Đóng modal khi bấm ra ngoài
+  window.addEventListener('click', function(e) {
+    const modal = document.getElementById('deactivateModal');
+    if (e.target === modal) {
+      closeDeactivateModal();
+    }
+  });
+</script>
+</body>
+</html>
+

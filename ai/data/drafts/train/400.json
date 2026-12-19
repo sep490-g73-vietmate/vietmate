@@ -1,0 +1,148 @@
+{
+ "scenario_id": 400,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.7,
+ "itinerary": {
+  "title": "Hà Nội 3 ngày: Lịch sử và Thiên nhiên",
+  "summary": "Khám phá lịch sử và thiên nhiên Hà Nội trong 3 ngày với chi phí hợp lý.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử Ba Đình",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-561",
+      "place_name": "Bảo tàng Hồ Chí Minh",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử Việt Nam."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan quảng trường lịch sử."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Khám phá nghệ thuật truyền thống."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-55",
+      "place_name": "Bảo tàng Lịch sử Quân sự (Bảo tàng Quân Đội)",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu về lịch sử quân đội Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "19:00",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-291",
+      "place_name": "Làng đúc đồng Ngũ Xã",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm văn hóa làng nghề."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản Sơn Tây",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-286",
+      "place_name": "Làng Văn hóa - Du lịch các dân tộc Việt Nam",
+      "estimated_cost": 30000,
+      "reason": "Khám phá văn hóa các dân tộc Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-503",
+      "place_name": "Làng cổ Đường Lâm",
+      "estimated_cost": 20000,
+      "reason": "Tham quan làng cổ và kiến trúc xưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-553",
+      "place_name": "Thành cổ Sơn Tây",
+      "estimated_cost": 0,
+      "reason": "Khám phá di tích lịch sử thành cổ."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Lịch sử và Nghệ thuật Hoàn Kiếm",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-568",
+      "place_name": "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+      "estimated_cost": 50000,
+      "reason": "Tìm hiểu lịch sử đấu tranh cách mạng."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-570",
+      "place_name": "Điểm du lịch Bảo tàng Lịch sử quốc gia",
+      "estimated_cost": 40000,
+      "reason": "Khám phá lịch sử Việt Nam phong phú."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "15:30",
+      "place_id": "VNT-DEST-557",
+      "place_name": "Bảo tàng Phụ nữ Việt Nam",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu về vai trò phụ nữ Việt Nam."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:30",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-284",
+      "place_name": "Khu du lịch sinh thái Thác Đa",
+      "estimated_cost": 0,
+      "reason": "Thư giãn giữa thiên nhiên trong lành."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 380000,
+  "notes": []
+ },
+ "errors": [
+  "total_estimated_cost 380000 != sum of activities 260000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

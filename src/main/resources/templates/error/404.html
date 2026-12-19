@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<!-- 404 page (FE-01). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Không tìm thấy')}"></head>
+<body>
+<th:block th:replace="~{error/fragments :: page('404', 'Không tìm thấy trang', 'Trang hoặc dữ liệu bạn tìm không tồn tại hoặc đã bị xóa.')}"></th:block>
+</body>
+</html>

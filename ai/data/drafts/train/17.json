@@ -1,0 +1,106 @@
+{
+ "scenario_id": 17,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 6.2,
+ "itinerary": {
+  "title": "Lịch trình du lịch Đắk Lắk 2 ngày 1 đêm: Văn hóa, Lịch sử và Làng nghề",
+  "summary": "Lịch trình 2 ngày khám phá Đắk Lắk (Thành phố Tuy Hoà, Huyện Tuy An) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm lịch sử, chùa chiền, tâm linh, làng nghề kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Hòn Chùa – Tháp Nhạn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-909",
+      "place_name": "Hòn Chùa",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Chùa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1717",
+      "place_name": "Cơm Niêu Tuy Hòa",
+      "estimated_cost": 90000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-278",
+      "place_name": "Tháp Nhạn",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Tháp Nhạn, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1720",
+      "place_name": "GoGi House Tuy Hòa",
+      "estimated_cost": 110000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Nhà thờ Mằng Lăng – Bảo tàng Phú Yên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-912",
+      "place_name": "Nhà thờ Mằng Lăng",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Nhà thờ Mằng Lăng, điểm dừng chân thư thái cho du khách đi một mình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1731",
+      "place_name": "Hằng Quán",
+      "estimated_cost": 90000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-908",
+      "place_name": "Bảo tàng Phú Yên",
+      "estimated_cost": 30000,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Phú Yên, thuận tiện trên lộ trình trong ngày (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1741",
+      "place_name": "Nhà Hàng Hải Sản Canary Tuy Hòa",
+      "estimated_cost": 110000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Tuy Hoà, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 430000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

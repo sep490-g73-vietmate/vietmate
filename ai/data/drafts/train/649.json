@@ -1,0 +1,86 @@
+{
+ "scenario_id": 649,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 5.1,
+ "itinerary": {
+  "title": "Hành trình khám phá Ninh Bình",
+  "summary": "Trải nghiệm 2 ngày Ninh Bình với lịch sử, tâm linh và thiên nhiên.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Lịch sử và Thiên nhiên Hoa Lư",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-CURATED-86F4EC06",
+      "place_name": "Khu di tích lịch sử Cố đô Hoa Lư (Đền Vua Đinh – Vua Lê)",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu lịch sử kinh đô xưa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-B5A43EFB",
+      "place_name": "Hang Múa",
+      "estimated_cost": 300000,
+      "reason": "Ngắm toàn cảnh Tam Cốc từ trên cao."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-95",
+      "place_name": "Tam Cốc - Bích Động",
+      "estimated_cost": 500000,
+      "reason": "Khám phá vẻ đẹp sông nước, hang động."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Tâm linh và Bảo tồn",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "12:00",
+      "place_id": "VNT-CURATED-AF19A26F",
+      "place_name": "Chùa Bái Đính",
+      "estimated_cost": 0,
+      "reason": "Tham quan quần thể chùa lớn Đông Nam Á."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-CURATED-8D6E47A0",
+      "place_name": "CƠ SỞ BẢO TỒN GẤU Ninh Bình",
+      "estimated_cost": 100000,
+      "reason": "Tìm hiểu bảo tồn động vật hoang dã."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-70",
+      "place_name": "Khu bảo tồn thiên nhiên đất ngập nước Vân Long",
+      "estimated_cost": 200000,
+      "reason": "Ngắm cảnh thiên nhiên, hệ sinh thái đất ngập nước."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1140000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

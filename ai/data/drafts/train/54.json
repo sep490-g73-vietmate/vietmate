@@ -1,0 +1,73 @@
+{
+ "scenario_id": 54,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 11.9,
+ "itinerary": {
+  "title": "Hành trình Hưng Yên: Thiên nhiên, yên tĩnh và nghỉ dưỡng",
+  "summary": "Chuyến đi 1 ngày khám phá vẻ đẹp yên bình của Hưng Yên, tập trung vào các điểm đến thiên nhiên và văn hóa truyền thống, kết hợp nghỉ ngơi thư giãn và thưởng thức ẩm thực địa phương. Tổng chi phí ước tính dưới 6 triệu VND cho nhóm 4 người.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá vẻ đẹp cổ kính và yên bình của Phố Hiến",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:15",
+      "place_id": "VNT-DEST-728",
+      "place_name": "Hồ Bán Nguyệt",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, ngắm cảnh hồ và tận hưởng không khí trong lành. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "09:35",
+      "end_time": "11:05",
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "estimated_cost": 0,
+      "reason": "Tham quan khu phố cổ, tìm hiểu lịch sử và kiến trúc. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-302",
+      "place_name": "Ruby Coffee & Restaurant",
+      "estimated_cost": 1000000,
+      "reason": "Nhà hàng với không gian lãng mạn, phù hợp để nghỉ ngơi và thưởng thức bữa trưa sau buổi sáng tham quan. Giá ước tính cho 4 người."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-708",
+      "place_name": "Chùa Chuông",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính, tận hưởng không gian thanh tịnh. Miễn phí vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-547",
+      "place_name": "Nhà hàng Phố Cũ",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối trong không gian ấm cúng, có bãi đậu xe rộng rãi. Giá ước tính cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 2200000,
+  "notes": [
+   "Lịch trình này tập trung vào các điểm đến ở Thành phố Hưng Yên để giảm thiểu thời gian di chuyển. Các hoạt động được sắp xếp để đảm bảo sự thoải mái và thư giãn cho nhóm, với ít hoạt động hơn mỗi buổi. Ngân sách còn lại có thể dùng cho chi phí đi lại, mua sắm quà lưu niệm hoặc các chi phí phát sinh khác."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

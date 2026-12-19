@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- UC020, UC021: the invitations addressed to the signed-in user (part of SCR-18). Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Lời mời của tôi')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style th:replace="~{itinerary/fragments/style :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <div class="it-head">
+      <div>
+        <h1>Lời mời của tôi</h1>
+        <p class="it-sub">Lời mời tham gia chuyến đi đang chờ bạn trả lời.</p>
+      </div>
+    </div>
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <section class="it-box">
+      <p class="it-sub" th:if="${#lists.isEmpty(invitations)}">Bạn không có lời mời nào.</p>
+      <div data-pg-item="5" class="it-row" th:each="i : ${invitations}" style="align-items: flex-start;">
+        <div class="it-row__main">
+          <b th:text="${i.tripTitle}">Đà Lạt cuối tuần</b>
+          <small th:text="'Từ ' + ${i.inviterName} + ' · hết hạn ' + ${#temporals.format(i.expiresAt, 'dd/MM/yyyy HH:mm')}">Từ An</small>
+          <small th:if="${i.message != null}" th:text="'“' + ${i.message} + '”'">Lời nhắn</small>
+          <div th:replace="~{member/fragments/invitation-trip :: facts(${i})}"></div>
+        </div>
+        <div class="it-tools" th:if="${i.usable}">
+          <form th:action="@{/invitations/{id}/accept(id=${i.id})}" method="post">
+            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Chấp nhận</button>
+          </form>
+          <form th:action="@{/invitations/{id}/decline(id=${i.id})}" method="post">
+            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Từ chối</button>
+          </form>
+        </div>
+        <span class="it-tag it-tag--muted" th:unless="${i.usable}">Hết hiệu lực</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

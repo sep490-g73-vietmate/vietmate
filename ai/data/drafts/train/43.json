@@ -1,0 +1,106 @@
+{
+ "scenario_id": 43,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.9,
+ "itinerary": {
+  "title": "Hành Trình Khám Phá Tây Ninh 2 Ngày 1 Đêm",
+  "summary": "Lịch trình 2 ngày khám phá Tây Ninh (Tân Ninh, Trưng Nữ Vương) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm văn hóa, chụp ảnh, biển kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Toà thánh Cao Đài Tây Ninh – Núi Bà Đen",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-526",
+      "place_name": "Toà thánh Cao Đài Tây Ninh",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc tôn giáo độc đáo, chi phí tham quan miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-705",
+      "place_name": "Nhà hàng Kubo",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-99",
+      "place_name": "Núi Bà Đen",
+      "estimated_cost": 400000,
+      "reason": "Chinh phục ngọn núi cao nhất Đông Nam Bộ, chi phí bao gồm vé cáp treo (ước tính) cho 4 người."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-703",
+      "place_name": "Hải sản Lưới Biển",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Di tích lịch sử văn hóa chiến thắng Tua Hai – Khu vui chơi giải trí Sala",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1081",
+      "place_name": "Di tích lịch sử văn hóa chiến thắng Tua Hai",
+      "estimated_cost": 200000,
+      "reason": "Tham quan, trải nghiệm không gian điểm tham quan nổi bật tại Di tích lịch sử văn hóa chiến thắng Tua Hai (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-692",
+      "place_name": "Ẩm thực Đăng Garden",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Tân Ninh, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-1084",
+      "place_name": "Khu vui chơi giải trí Sala",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian công viên nổi bật tại Khu vui chơi giải trí Sala."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-701",
+      "place_name": "Hải sản Bờ Kè",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức hải sản tươi ngon, chi phí ước tính cho 4 người."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 5860000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

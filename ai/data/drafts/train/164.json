@@ -1,0 +1,106 @@
+{
+ "scenario_id": 164,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Nghệ An 2 ngày cho gia đình",
+  "summary": "Lịch trình 2 ngày khám phá Nghệ An (Huyện Nam Đàn, Thành phố Vinh, Cửa Lò) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm leo núi, trekking, bảo tàng, văn hóa kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Cụm di tích Hoàng Trù – Khu du lịch núi Quyết",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1002",
+      "place_name": "Cụm di tích Hoàng Trù",
+      "estimated_cost": 0,
+      "reason": "Tiếp tục khám phá quê ngoại của Chủ tịch Hồ Chí Minh. Chi phí vé vào cửa miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1375",
+      "place_name": "Fuji",
+      "estimated_cost": 450000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Vinh, thuận tiện di chuyển cho gia đình có người lớn tuổi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-297",
+      "place_name": "Khu du lịch núi Quyết",
+      "estimated_cost": 0,
+      "reason": "Thư giãn và ngắm cảnh từ núi Quyết, không yêu cầu leo núi cao nên phù hợp với người lớn tuổi. Chi phí vào cửa miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1381",
+      "place_name": "Nhà hàng Nemo Biển rạng",
+      "estimated_cost": 450000,
+      "reason": "Bữa tối thưởng thức hải sản tươi ngon tại thành phố Vinh. Ước tính chi phí cho 3 người dựa trên mức giá trung bình của nhà hàng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa và vẻ đẹp thiên nhiên",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-1004",
+      "place_name": "Di tích Mộ bà Hoàng Thị Loan",
+      "estimated_cost": 0,
+      "reason": "Tham quan mộ bà Hoàng Thị Loan trên núi Động Tranh, kết hợp ngắm cảnh thiên nhiên. Chi phí vào cửa miễn phí."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-2666",
+      "place_name": "Ẩm thực 3 miền Cửa Lò",
+      "estimated_cost": 450000,
+      "reason": "Bữa trưa với các món đặc sản vùng miền tại Cửa Lò. Ước tính chi phí cho 3 người dựa trên mức giá trung bình của nhà hàng."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-509",
+      "place_name": "Bãi biển Cửa Lò",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, đi dạo nhẹ nhàng trên bãi biển Cửa Lò, tận hưởng không khí trong lành. Chi phí vào cửa miễn phí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1353",
+      "place_name": "Nhà hàng Hành Hiệp",
+      "estimated_cost": 450000,
+      "reason": "Bữa tối cuối cùng tại Cửa Lò, thưởng thức hải sản địa phương. Ước tính chi phí cho 3 người dựa trên mức giá trung bình của nhà hàng."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1800000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": null
+ }
+}

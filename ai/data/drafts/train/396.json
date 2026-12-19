@@ -1,0 +1,53 @@
+{
+ "scenario_id": 396,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 1.7,
+ "itinerary": {
+  "title": "Huế 1 ngày: Ẩm thực, Làng nghề và Nghỉ dưỡng",
+  "summary": "Khám phá Huế 1 ngày với ẩm thực, làng nghề và trải nghiệm nghỉ dưỡng yên bình.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Khám phá Huế: Làng cổ, ẩm thực và suối khoáng nóng",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-586",
+      "place_name": "Làng Cổ Phước Tích",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm làng nghề truyền thống, kiến trúc cổ."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-487",
+      "place_name": "Khu nghỉ dưỡng suối nước khoáng nóng Thanh Tân",
+      "estimated_cost": 1200000,
+      "reason": "Thư giãn tại suối khoáng nóng, nghỉ dưỡng."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-499",
+      "place_name": "Cầu Trường Tiền",
+      "estimated_cost": 0,
+      "reason": "Ngắm cảnh đêm, thưởng thức ẩm thực địa phương."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1200000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

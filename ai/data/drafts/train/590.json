@@ -1,0 +1,124 @@
+{
+ "scenario_id": 590,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.4,
+ "itinerary": {
+  "title": "Lịch trình khám phá Đà Nẵng 3 ngày",
+  "summary": "Khám phá biển, chùa chiền, và ẩm thực Đà Nẵng trong 3 ngày.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Tâm linh và Biển cả Sơn Trà",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-954",
+      "place_name": "Chùa Linh Ứng Sơn Trà",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa chiền, ngắm cảnh biển đẹp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-16",
+      "place_name": "Ngũ Hành Sơn",
+      "estimated_cost": 160000,
+      "reason": "Khám phá danh lam thắng cảnh, hang động tâm linh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "20:30",
+      "place_id": "VNT-DEST-325",
+      "place_name": "Cảng cá - Chợ cá Thuận Phước",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức hải sản tươi ngon, trải nghiệm ẩm thực địa phương."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Di sản văn hóa Hội An",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-109",
+      "place_name": "Khu phố cổ Hội An",
+      "estimated_cost": 320000,
+      "reason": "Tham quan kiến trúc cổ, tìm hiểu lịch sử văn hóa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-950",
+      "place_name": "Rừng dừa Bảy Mẫu",
+      "estimated_cost": 120000,
+      "reason": "Trải nghiệm sông nước, văn hóa làng quê Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "18:00",
+      "place_id": "VNT-DEST-1286",
+      "place_name": "Hội Quán Phước Kiến",
+      "estimated_cost": 320000,
+      "reason": "Chiêm ngưỡng kiến trúc cổ, không gian tâm linh."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Nghệ thuật và Biển xanh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-952",
+      "place_name": "Bảo tàng Mỹ Thuật Đà Nẵng",
+      "estimated_cost": 80000,
+      "reason": "Khám phá nghệ thuật, kiến trúc độc đáo."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-110",
+      "place_name": "Cù lao Chàm",
+      "estimated_cost": 280000,
+      "reason": "Tận hưởng biển xanh, cát trắng, hoạt động giải trí."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:30",
+      "end_time": "19:30",
+      "place_id": "VNT-DEST-333",
+      "place_name": "Đình Nại Nam",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu kiến trúc đình làng, không gian yên bình."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1200000,
+  "notes": []
+ },
+ "errors": [
+  "day 1: moves between too many areas (Quận Sơn Trà -> Quận Ngũ Hành Sơn -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "day 3 VNT-DEST-110: 33 km from the previous place (max 25)",
+  "day 3: moves between too many areas (Quận Hải Châu -> Thành phố Hội An -> Quận Hải Châu), use at most 2 areas and change area only once (TRAVEL_TIME)",
+  "total_estimated_cost 1200000 != sum of activities 1280000"
+ ],
+ "rounds": 2,
+ "review": {
+  "status": "PENDING",
+  "reviewer": null,
+  "comment": null
+ }
+}

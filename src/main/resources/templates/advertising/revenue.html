@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!-- UC150 View Advertising Report (BR-33): recognised revenue, money received and balances held, revenue per position and
+     province, invalid clicks, slots and review queues. Owner: Bắc. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Doanh thu quảng cáo')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+<style th:replace="~{advertising/fragments/nav :: style}"></style>
+<style>
+  .rv-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .rv-table td, .rv-table th.r { text-align: right; white-space: nowrap; }
+  .rv-table td:first-child { text-align: left; }
+  .rv-table tfoot td { font-weight: 700; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px; background: var(--vm-bg);">
+  <div class="vm-container">
+    <aside th:replace="~{admin/fragments/admin :: tabs(${active})}"></aside>
+
+    <div class="rv-tools">
+      <div class="ads-nav" style="margin: 0;">
+        <a th:each="m : ${ {3, 6, 12} }" th:href="@{/admin/revenue(months=${m})}" th:classappend="${report.months == m} ? 'on'" th:text="${m} + ' tháng'">6 tháng</a>
+      </div>
+      <a class="vm-btn vm-btn--secondary vm-btn--sm" th:href="@{/admin/revenue/export.csv(months=${report.months})}">Xuất CSV</a>
+    </div>
+
+    <div class="ad-stats">
+      <div class="ad-stat"><span>Doanh thu ghi nhận</span><b th:text="${#numbers.formatInteger(report.revenue, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat"><span>Tiền nạp đã nhận</span><b th:text="${#numbers.formatInteger(report.received, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat"><span>Số dư đang giữ của đối tác</span><b th:text="${#numbers.formatInteger(report.balancesHeld, 1, 'POINT')} + ' đ'">0 đ</b></div>
+      <div class="ad-stat" th:classappend="${report.invalidClicks > 0} ? ''"><span>Click không hợp lệ</span><b th:text="${report.invalidRate()}">0%</b></div>
+      <a class="ad-stat" th:href="@{/admin/advertising/banners}" th:classappend="${report.todo.bannersToReview > 0} ? 'ad-stat--alert'"><span>Banner chờ duyệt</span><b th:text="${report.todo.bannersToReview}">0</b></a>
+      <a class="ad-stat" th:href="@{/admin/advertising/top-ups}" th:classappend="${report.todo.topUpsToReview > 0} ? 'ad-stat--alert'"><span>Nạp tiền chờ duyệt</span><b th:text="${report.todo.topUpsToReview}">0</b></a>
+    </div>
+
+    <section class="ad-box">
+      <h2>Theo tháng</h2>
+      <p class="ads-note">Doanh thu ghi nhận = tiền trừ theo click hợp lệ − tiền hoàn trong tháng. Tiền nạp là tiền đối tác trả trước, chưa phải doanh thu; số dư đang giữ là phần quảng cáo VietMate còn phải cung cấp.</p>
+      <table class="ad-table rv-table">
+        <tr><th>Tháng</th><th class="r">Tiền trừ theo click</th><th class="r">Tiền hoàn</th><th class="r">Doanh thu ghi nhận</th><th class="r">Tiền nạp đã nhận</th></tr>
+        <tr data-pg-item="12" th:each="r : ${report.rows}">
+          <td th:text="${r.month}">2026-11</td>
+          <td th:text="${#numbers.formatInteger(r.charges, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.refunds, 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.revenue(), 1, 'POINT')}">0</td>
+          <td th:text="${#numbers.formatInteger(r.received, 1, 'POINT')}">0</td>
+        </tr>
+      </table>
+    </section>
+
+    <div class="ad-grid">
+      <section class="ad-box">
+        <h2>Doanh thu theo vị trí và tỉnh / thành</h2>
+        <p class="ad-empty" th:if="${#lists.isEmpty(report.groups)}">Chưa có lượt nhấp hợp lệ trong khoảng thời gian này.</p>
+        <table class="ad-table" th:unless="${#lists.isEmpty(report.groups)}">
+          <tr><th>Vị trí</th><th>Tỉnh / thành</th><th>Nhấp hợp lệ</th><th>Doanh thu</th></tr>
+          <tr data-pg-item="10" th:each="g : ${report.groups}">
+            <td th:text="#{${'advertising.placement.' + g.placement}}">Vị trí</td>
+            <td th:text="${g.province != null} ? ${g.province} : 'Toàn quốc'">Toàn quốc</td>
+            <td th:text="${g.validClicks}">0</td>
+            <td class="ads-money" th:text="${#numbers.formatInteger(g.revenue, 1, 'POINT')} + ' đ'">0 đ</td>
+          </tr>
+        </table>
+      </section>
+      <div>
+        <section class="ad-box">
+          <h2>Chỗ đang dùng</h2>
+          <p class="ads-note">5 chỗ cho mỗi vị trí trong mỗi tỉnh / thành; toàn quốc tính riêng.</p>
+          <p class="ad-empty" th:if="${#lists.isEmpty(report.slots)}">Chưa có chiến dịch hoạt động.</p>
+          <table class="ad-table" th:unless="${#lists.isEmpty(report.slots)}">
+            <tr><th>Vị trí</th><th>Tỉnh / thành</th><th>Đã dùng</th></tr>
+            <tr th:each="s : ${report.slots}">
+              <td th:text="#{${'advertising.placement.' + s.placement}}">Vị trí</td>
+              <td th:text="${s.province != null} ? ${s.province} : 'Toàn quốc'">Toàn quốc</td>
+              <td th:text="${s.fill()}">1/5</td>
+            </tr>
+          </table>
+        </section>
+        <section class="ad-box">
+          <h2>Click không hợp lệ</h2>
+          <p class="ads-note" th:text="${report.invalidClicks} + ' / ' + ${report.clicks} + ' lượt nhấp không được tính tiền.'">0 / 0</p>
+          <table class="ad-table" th:unless="${#lists.isEmpty(report.invalidReasons)}">
+            <tr th:each="r : ${report.invalidReasons}"><td th:text="#{${'advertising.invalid.' + r.reason}}">Lý do</td><td th:text="${r.clicks}">0</td></tr>
+          </table>
+        </section>
+        <section class="ad-box">
+          <h2>Hàng chờ duyệt</h2>
+          <dl class="ad-dl">
+            <dt>Banner</dt><dd th:text="${report.todo.bannersToReview} + (${report.bannerWaitHours != null} ? ' · chờ trung bình ' + ${#numbers.formatDecimal(report.bannerWaitHours, 1, 1)} + ' giờ' : '')">0</dd>
+            <dt>Nạp tiền</dt><dd th:text="${report.todo.topUpsToReview} + (${report.topUpWaitHours != null} ? ' · chờ trung bình ' + ${#numbers.formatDecimal(report.topUpWaitHours, 1, 1)} + ' giờ' : '')">0</dd>
+            <dt>Khiếu nại</dt><dd th:text="${report.todo.disputesToReview}">0</dd>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

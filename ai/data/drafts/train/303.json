@@ -1,0 +1,77 @@
+{
+ "scenario_id": 303,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 2.3,
+ "itinerary": {
+  "title": "Khám phá Khánh Hòa: Biển xanh, thiên nhiên hùng vĩ",
+  "summary": "Hai ngày khám phá biển xanh và thiên nhiên tươi đẹp tại Khánh Hòa.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Biển xanh và Vịnh Vĩnh Hy",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-640",
+      "place_name": "Vịnh Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Ngắm vịnh biển đẹp, trong xanh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-353",
+      "place_name": "Khu du lịch Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, tắm biển và tham gia hoạt động."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-641",
+      "place_name": "Hang Rái",
+      "estimated_cost": 0,
+      "reason": "Ngắm hoàng hôn tuyệt đẹp trên biển."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên tươi đẹp",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-932",
+      "place_name": "Suối Hoa Lan",
+      "estimated_cost": 0,
+      "reason": "Khám phá khu sinh thái, suối trong xanh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-931",
+      "place_name": "Suối Ba Hồ",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm thiên nhiên, leo núi, tắm suối."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 0,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="portal(initialMode)">
+<link rel="stylesheet" th:href="@{/css/auth-portal.css?v=2}">
+
+<main class="vm-main">
+  <section class="vm-auth" style="padding: 32px 16px;">
+    <div class="vm-auth__blob-1" aria-hidden="true"></div>
+    <div class="vm-auth__blob-2" aria-hidden="true"></div>
+
+    <div class="vm-auth-stage" id="vmAuthStage"
+         th:classappend="${initialMode == 'register'} ? ' is-register'">
+
+    <!-- Mobile Switcher -->
+    <div class="vm-auth-mobile-tabs" role="tablist" aria-label="Chuyển đổi Đăng nhập / Đăng ký">
+      <button type="button" class="vm-auth-mobile-tab" data-auth-switch="signin"
+              th:classappend="${initialMode != 'register'} ? ' is-active'">Đăng nhập</button>
+      <button type="button" class="vm-auth-mobile-tab" data-auth-switch="register"
+              th:classappend="${initialMode == 'register'} ? ' is-active'">Đăng ký</button>
+    </div>
+
+    <!-- LEFT PANE: REGISTER -->
+    <div class="vm-auth-pane vm-auth-pane--register">
+      <div class="vm-auth-pane__inner">
+        <div class="vm-card__head" style="text-align:left; margin-bottom:18px;">
+          <span class="vm-pill">
+            <img th:src="@{/images/icon-compass.svg}" alt="" style="width:14px;height:14px">
+            <span>KHÁM PHÁ VIỆT NAM</span>
+          </span>
+          <h1 style="margin-top:10px;">Tạo tài khoản VietMate</h1>
+          <p>Bắt đầu lên lịch trình và chia sẻ chi phí cùng bạn bè</p>
+        </div>
+
+        <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}">
+          <img class="vm-alert__icon" th:src="@{/images/alert-circle.svg}" alt="Lỗi">
+          <div class="vm-alert__body">
+            <strong>Đăng ký không thành công</strong>
+            <span th:text="${errorMessage}">Vui lòng kiểm tra lại thông tin.</span>
+          </div>
+        </div>
+
+        <div class="vm-reg-steps" id="regSteps" aria-hidden="true">
+          <span>1. Tài khoản</span><span>2. Về bạn</span><span>3. Gu du lịch</span>
+        </div>
+
+        <form class="vm-form" th:action="@{/register}" th:object="${registerRequest}" method="post">
+          <div class="vm-reg-grid-2">
+            <div class="vm-field">
+              <label class="vm-label" for="fullName">HỌ VÀ TÊN <span style="color:var(--vm-error)">*</span></label>
+              <input class="vm-input" th:field="*{fullName}" id="fullName" placeholder="Nguyễn Văn A" required
+                     th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'">
+              <span class="vm-field__error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+            </div>
+
+            <div class="vm-field">
+              <label class="vm-label" for="username">TÊN TÀI KHOẢN</label>
+              <input class="vm-input" th:field="*{username}" id="username" placeholder="nguyenvana" autocomplete="username"
+                     pattern="[A-Za-z0-9._]{3,50}" title="3 – 50 ký tự: chữ cái không dấu, chữ số, dấu chấm hoặc gạch dưới"
+                     th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+              <span style="display:block;margin-top:4px;font-size:11.5px;color:var(--vm-text-muted);">Bạn bè dùng tên này để mời bạn vào chuyến. Có thể để trống.</span>
+              <span class="vm-field__error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+            </div>
+          </div>
+
+          <div class="vm-field">
+            <label class="vm-label" for="email">EMAIL <span style="color:var(--vm-error)">*</span></label>
+            <div class="vm-input-wrap vm-input-wrap--has-icon">
+              <span class="vm-input__icon-left"><img th:src="@{/images/icon-mail.svg}" alt=""></span>
+              <input class="vm-input" th:field="*{email}" id="email" type="email" placeholder="ten.ban@gmail.com" required autocomplete="email"
+                     th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+            </div>
+            <span class="vm-field__error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+          </div>
+
+          <div class="vm-reg-grid-2">
+            <div class="vm-field">
+              <label class="vm-label" for="password">MẬT KHẨU <span style="color:var(--vm-error)">*</span></label>
+              <div class="vm-input-wrap vm-input-wrap--has-icon vm-input-wrap--has-action">
+                <span class="vm-input__icon-left"><img th:src="@{/images/icon-lock.svg}" alt=""></span>
+                <input class="vm-input" th:field="*{password}" id="password" type="password" placeholder="••••••••" required autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                <button type="button" class="vm-input__toggle" onclick="togglePasswordVisibility('password', this)" title="Hiện hoặc ẩn mật khẩu">
+                  <img th:src="@{/images/eye.svg}" alt="Ẩn/Hiện mật khẩu">
+                </button>
+              </div>
+              <div class="vm-hint-rule">
+                <img th:src="@{/images/icon-info-hint.svg}" alt="">
+                <span>Ít nhất 8 ký tự, bao gồm chữ cái và chữ số</span>
+              </div>
+              <span class="vm-field__error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+            </div>
+
+            <div class="vm-field">
+              <label class="vm-label" for="confirmPassword">XÁC NHẬN MẬT KHẨU <span style="color:var(--vm-error)">*</span></label>
+              <div class="vm-input-wrap vm-input-wrap--has-icon vm-input-wrap--has-action">
+                <span class="vm-input__icon-left"><img th:src="@{/images/icon-lock.svg}" alt=""></span>
+                <input class="vm-input" th:field="*{confirmPassword}" id="confirmPassword" type="password" placeholder="••••••••" required autocomplete="new-password"
+                       th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                <button type="button" class="vm-input__toggle" onclick="togglePasswordVisibility('confirmPassword', this)" title="Hiện hoặc ẩn xác nhận mật khẩu">
+                  <img th:src="@{/images/eye.svg}" alt="Ẩn/Hiện mật khẩu">
+                </button>
+              </div>
+              <span class="vm-field__error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+            </div>
+          </div>
+
+          <div class="vm-reg-section">
+            <div class="vm-reg-section__head">
+              <h2 class="vm-reg-section__title">Hồ sơ du lịch của bạn</h2>
+              <p class="vm-reg-section__desc">Giúp VietMate gợi ý lịch trình AI và bạn đồng hành phù hợp nhất</p>
+            </div>
+
+            <div class="vm-reg-grid-2">
+              <div class="vm-field">
+                <label class="vm-label" for="dateOfBirth">NGÀY SINH <span style="color:var(--vm-error)">*</span></label>
+                <input class="vm-input" type="date" th:field="*{dateOfBirth}" id="dateOfBirth" required
+                       th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'is-invalid'">
+                <span class="vm-field__error" th:if="${#fields.hasErrors('dateOfBirth')}" th:errors="*{dateOfBirth}"></span>
+              </div>
+
+              <div class="vm-field">
+                <label class="vm-label" for="gender">GIỚI TÍNH <span style="color:var(--vm-error)">*</span></label>
+                <select class="vm-input" th:field="*{gender}" id="gender" required
+                        th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'">
+                  <option value="">-- Chọn giới tính --</option>
+                  <option th:each="g : ${genders}" th:value="${g}"
+                          th:text="${g.name() == 'MALE' ? 'Nam' : (g.name() == 'FEMALE' ? 'Nữ' : 'Khác')}">Nam</option>
+                </select>
+                <span class="vm-field__error" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></span>
+              </div>
+            </div>
+
+            <div class="vm-field" style="margin-top: 14px;">
+              <label class="vm-label">PHONG CÁCH DU LỊCH <span style="color:var(--vm-error)">*</span></label>
+              <div class="vm-reg-style-grid">
+                <label class="vm-style-card">
+                  <input type="radio" th:field="*{travelStyle}" value="RELAXED">
+                  <div>
+                    <div class="vm-style-card__title">Nghỉ dưỡng 🌴</div>
+                    <div class="vm-style-card__sub">Thư giãn, nhẹ nhàng</div>
+                  </div>
+                </label>
+                <label class="vm-style-card">
+                  <input type="radio" th:field="*{travelStyle}" value="BALANCED">
+                  <div>
+                    <div class="vm-style-card__title">Cân bằng 🧭</div>
+                    <div class="vm-style-card__sub">Tham quan &amp; nghỉ ngơi</div>
+                  </div>
+                </label>
+                <label class="vm-style-card">
+                  <input type="radio" th:field="*{travelStyle}" value="ADVENTUROUS">
+                  <div>
+                    <div class="vm-style-card__title">Khám phá / Phượt 🧗‍♂️</div>
+                    <div class="vm-style-card__sub">Trải nghiệm &amp; chinh phục</div>
+                  </div>
+                </label>
+              </div>
+              <span class="vm-field__error" th:if="${#fields.hasErrors('travelStyle')}" th:errors="*{travelStyle}"></span>
+            </div>
+
+            <div class="vm-reg-grid-2" style="margin-top: 14px;" data-reg-next>
+              <div class="vm-field">
+                <label class="vm-label" for="budget">NGÂN SÁCH CỦA BẠN CHO MỘT CHUYẾN (VND) <span style="color:var(--vm-error)">*</span></label>
+                <input class="vm-input" type="number" th:field="*{budget}" id="budget" placeholder="Ví dụ: 5000000" min="0" step="50000" required
+                       th:classappend="${#fields.hasErrors('budget')} ? 'is-invalid'">
+                <span class="vm-field__error" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}"></span>
+              </div>
+            </div>
+
+            <div class="vm-field" style="margin-top: 14px;">
+              <label class="vm-label">SỞ THÍCH DU LỊCH (CHỌN ÍT NHẤT 1) <span style="color:var(--vm-error)">*</span></label>
+              <div class="vm-interest-chips">
+                <label th:each="item : ${allInterests}" class="vm-interest-chip">
+                  <input type="checkbox" th:field="*{interests}" th:value="${item.code()}">
+                  <span th:text="${item.icon()}">🏖️</span>
+                  <span th:text="${item.name()}">Biển đảo</span>
+                </label>
+              </div>
+              <span class="vm-field__error" th:if="${#fields.hasErrors('interests')}" th:errors="*{interests}"></span>
+            </div>
+          </div>
+
+          <div class="vm-field" style="margin-top: 8px;">
+            <label class="vm-check">
+              <input type="checkbox" th:field="*{agreeTerms}" id="agreeTerms" required>
+              <span>Tôi đồng ý với <a th:href="@{/terms}" target="_blank" rel="noopener" style="font-weight:600">Điều khoản sử dụng</a> của VietMate (gồm cách VietMate dùng thông tin cá nhân)</span>
+            </label>
+            <span class="vm-field__error" th:if="${#fields.hasErrors('agreeTerms')}" th:errors="*{agreeTerms}"></span>
+          </div>
+
+          <div class="vm-reg-nav" id="regNav">
+            <button class="vm-btn vm-btn--secondary" type="button" data-reg-back>← Quay lại</button>
+            <button class="vm-btn vm-btn--accent" type="button" data-reg-go>Tiếp tục →</button>
+          </div>
+
+          <button class="vm-btn vm-btn--primary vm-btn--block" type="submit">Đăng ký →</button>
+        </form>
+
+        <p class="vm-switch">Đã có tài khoản? <a th:href="@{/sign-in}" data-auth-switch="signin">Đăng nhập</a></p>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: SIGN IN -->
+    <div class="vm-auth-pane vm-auth-pane--signin">
+      <div class="vm-auth-pane__inner">
+        <div class="vm-card__head" style="text-align:left; margin-bottom:22px;">
+          <span class="vm-pill">✈️ Chào mừng trở lại</span>
+          <h1 style="margin-top:10px;">Đăng nhập</h1>
+          <p>Chào mừng bạn quay lại! Cùng tiếp tục những hành trình tuyệt vời.</p>
+        </div>
+
+        <div class="vm-alert vm-alert--error" th:if="${param.error}">
+          <img class="vm-alert__icon" th:src="@{/images/alert-circle.svg}" alt="Lỗi">
+          <div class="vm-alert__body">
+            <th:block th:if="${param.error[0] == 'unverified'}">
+              <strong>Tài khoản chưa được kích hoạt</strong>
+              <span>Email chưa được xác thực. Vui lòng kiểm tra hộp thư hoặc
+                <a th:href="@{/verify-email(email=${param.email})}" style="color:var(--vm-error);font-weight:600;text-decoration:underline">
+                  nhập mã xác thực tại đây
+                </a>.
+              </span>
+            </th:block>
+            <th:block th:if="${param.error[0] == 'banned'}">
+              <strong>Tài khoản đã bị khóa</strong>
+              <span th:text="#{MSG20}">Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.</span>
+            </th:block>
+            <th:block th:if="${param.error[0] == 'locked'}">
+              <strong>Tài khoản bị tạm khóa</strong>
+              <span>Bạn đã nhập sai mật khẩu quá 5 lần liên tiếp. Tài khoản bị tạm khóa trong 15 phút để bảo vệ an toàn.</span>
+            </th:block>
+            <th:block th:if="${param.error[0] == '' or param.error[0] == 'true' or param.error[0] == 'bad_credentials'}">
+              <strong>Đăng nhập không thành công</strong>
+              <span>Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.</span>
+            </th:block>
+          </div>
+        </div>
+
+        <div class="vm-alert vm-alert--info" th:if="${param.expired}" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;">
+          <div class="vm-alert__body">
+            <strong th:text="${param.expired[0] == 'password'} ? 'Mật khẩu đã được thay đổi' : 'Phiên đăng nhập đã hết hạn'">Phiên đăng nhập đã hết hạn</strong>
+            <span th:text="${param.expired[0] == 'password'} ? 'Tài khoản vừa đổi mật khẩu trên một thiết bị khác. Vui lòng đăng nhập lại bằng mật khẩu mới.' : 'Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại để tiếp tục (nội dung đang soạn đã được giữ tạm trên trình duyệt).'">Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.</span>
+          </div>
+        </div>
+
+        <div class="vm-alert vm-alert--success" th:if="${param.logout}">
+          <div class="vm-alert__body">
+            <strong>Đăng xuất thành công</strong>
+            <span>Bạn đã đăng xuất khỏi phiên làm việc an toàn.</span>
+          </div>
+        </div>
+
+        <div class="vm-alert vm-alert--success" th:if="${param.deactivated}">
+          <div class="vm-alert__body">
+            <strong>Tài khoản đã được vô hiệu hóa</strong>
+            <span>Tài khoản đã được vô hiệu hóa thành công. Đăng nhập lại để kích hoạt.</span>
+          </div>
+        </div>
+
+        <div class="vm-alert vm-alert--success" th:if="${param.verified}">
+          <div class="vm-alert__body">
+            <strong>Xác thực email thành công!</strong>
+            <span>Tài khoản của bạn đã được kích hoạt. Hãy đăng nhập để bắt đầu hành trình.</span>
+          </div>
+        </div>
+
+        <div class="vm-alert vm-alert--success" th:if="${param.reset_success}">
+          <div class="vm-alert__body">
+            <strong>Đặt lại mật khẩu thành công!</strong>
+            <span>Vui lòng đăng nhập bằng mật khẩu mới của bạn.</span>
+          </div>
+        </div>
+
+        <form class="vm-form" th:action="@{/sign-in}" method="post">
+          <div class="vm-field">
+            <label class="vm-label" for="signInEmail">EMAIL</label>
+            <div class="vm-input-wrap vm-input-wrap--has-icon">
+              <span class="vm-input__icon-left"><img th:src="@{/images/icon-mail.svg}" alt=""></span>
+              <input class="vm-input" id="signInEmail" name="username" type="email" placeholder="ten.ban@gmail.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="vm-field">
+            <div class="vm-label">
+              <span>MẬT KHẨU</span>
+              <a th:href="@{/forgot-password}">Quên mật khẩu?</a>
+            </div>
+            <div class="vm-input-wrap vm-input-wrap--has-icon vm-input-wrap--has-action">
+              <span class="vm-input__icon-left"><img th:src="@{/images/icon-lock.svg}" alt=""></span>
+              <input class="vm-input" id="signInPassword" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+              <button type="button" class="vm-input__toggle" onclick="togglePasswordVisibility('signInPassword', this)" title="Ẩn/Hiện mật khẩu">
+                <img th:src="@{/images/eye.svg}" alt="Ẩn/Hiện mật khẩu">
+              </button>
+            </div>
+          </div>
+
+          <label class="vm-check">
+            <input type="checkbox" name="remember-me">
+            <span>Ghi nhớ đăng nhập trên thiết bị này</span>
+          </label>
+
+          <button class="vm-btn vm-btn--primary vm-btn--block" type="submit">Đăng nhập →</button>
+        </form>
+
+        <p class="vm-switch">Chưa có tài khoản? <a th:href="@{/register}" data-auth-switch="register">Đăng ký</a></p>
+      </div>
+    </div>
+
+    <!-- SLIDING BRAND OVERLAY -->
+    <div class="vm-auth-overlay" aria-hidden="true">
+      <!-- Shown when user is on Sign-in (overlay sits on LEFT) -->
+      <div class="vm-auth-overlay__panel vm-auth-overlay__panel--signin">
+        <div>
+          <div class="vm-auth-brand">
+            <img th:src="@{/images/logo.png}" alt="VietMate">
+            <span>VietMate</span>
+          </div>
+          <h2>Lên lịch trình AI chuẩn thực tế, đi cùng nhau thật dễ</h2>
+          <p>Biến ý tưởng du lịch rời rạc thành lịch trình đã kiểm tra giờ mở cửa, quãng đường và chia tiền minh bạch.</p>
+          <div class="vm-auth-perks">
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">⚡</span>
+              <span>AI xếp lịch trình chi tiết thường dưới 1 phút từ gần 4.000 điểm tham quan và quán ăn</span>
+            </div>
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">👥</span>
+              <span>Chat nhóm, bình chọn, album ảnh &amp; chia tiền tối ưu</span>
+            </div>
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">🛡️</span>
+              <span>Xác minh danh tính CCCD &amp; điểm tương hợp bạn đồng hành</span>
+            </div>
+          </div>
+          <a th:href="@{/register}" class="vm-auth-overlay__cta" data-auth-switch="register">
+            Chưa có tài khoản? Đăng ký ngay →
+          </a>
+        </div>
+        <div class="vm-auth-mascot">
+          <img th:src="@{/images/ai-mascot.png}" alt="VietMate AI">
+          <span>Trợ lý <strong>VietMate AI</strong> luôn sẵn sàng thiết kế chuyến đi tiếp theo cho bạn.</span>
+        </div>
+      </div>
+
+      <!-- Shown when user is on Register (overlay slides to RIGHT) -->
+      <div class="vm-auth-overlay__panel vm-auth-overlay__panel--register">
+        <div>
+          <div class="vm-auth-brand">
+            <img th:src="@{/images/logo.png}" alt="VietMate">
+            <span>VietMate</span>
+          </div>
+          <h2>Bắt đầu hành trình thông minh cùng VietMate</h2>
+          <p>Chỉ mất 30 giây thiết lập gu du lịch để AI gợi ý lịch trình hợp ý và kết nối đúng nhóm bạn đồng hành.</p>
+          <div class="vm-auth-perks">
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">🧭</span>
+              <span>Cá nhân hóa theo nhịp độ nghỉ dưỡng, cân bằng hoặc phượt</span>
+            </div>
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">💰</span>
+              <span>Cân đối chi phí tự động theo ngân sách từng thành viên</span>
+            </div>
+            <div class="vm-auth-perk">
+              <span class="vm-auth-perk__ico">✨</span>
+              <span>Nhận ngay Xu AI trải nghiệm tạo lịch trình thông minh</span>
+            </div>
+          </div>
+          <a th:href="@{/sign-in}" class="vm-auth-overlay__cta" data-auth-switch="signin">
+            ← Đã có tài khoản? Đăng nhập ngay
+          </a>
+        </div>
+        <div class="vm-auth-mascot">
+          <img th:src="@{/images/ai-mascot.png}" alt="VietMate AI">
+          <span>Hoàn tất 3 bước nhanh để <strong>VietMate AI</strong> đồng hành cùng bạn!</span>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function togglePasswordVisibility(fieldId, btn) {
+    var input = document.getElementById(fieldId);
+    if (!input) return;
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.style.opacity = '0.5';
+    } else {
+      input.type = 'password';
+      btn.style.opacity = '1';
+    }
+  }
+
+  (function () {
+    function setAuthMode(mode, pushUrl) {
+      var stage = document.getElementById('vmAuthStage');
+      if (!stage) return false;
+      var isReg = (mode === 'register');
+      stage.classList.toggle('is-register', isReg);
+      document.title = isReg ? 'Đăng ký tài khoản - VietMate' : 'Đăng nhập - VietMate';
+      stage.querySelectorAll('.vm-auth-mobile-tab').forEach(function (tab) {
+        tab.classList.toggle('is-active', tab.getAttribute('data-auth-switch') === mode);
+      });
+      if (pushUrl && window.history && window.history.pushState) {
+        var targetUrl = isReg ? '/register' : '/sign-in';
+        if (window.location.pathname !== targetUrl) {
+          window.history.pushState({ authMode: mode }, '', targetUrl);
+        }
+      }
+      return true;
+    }
+
+    if (!window._vmAuthPortalBound) {
+      window._vmAuthPortalBound = true;
+      document.addEventListener('click', function (ev) {
+        var stage = document.getElementById('vmAuthStage');
+        if (!stage) return;
+        var sw = ev.target.closest('[data-auth-switch]');
+        if (sw) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          setAuthMode(sw.getAttribute('data-auth-switch'), true);
+          return;
+        }
+        var navLink = ev.target.closest('header a[href]');
+        if (navLink) {
+          var href = navLink.getAttribute('href');
+          if (href === '/register' || href === '/sign-in') {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            setAuthMode(href === '/register' ? 'register' : 'signin', true);
+          }
+        }
+      }, true);
+
+      window.addEventListener('popstate', function (ev) {
+        var stage = document.getElementById('vmAuthStage');
+        if (!stage) return;
+        if (window.location.pathname !== '/register' && window.location.pathname !== '/sign-in') return;
+        var mode = (ev.state && ev.state.authMode)
+          ? ev.state.authMode
+          : (window.location.pathname === '/register' ? 'register' : 'signin');
+        setAuthMode(mode, false);
+      });
+    }
+
+    function initAuthRegisterSteps() {
+      var form = document.querySelector('form.vm-form[action$="/register"]');
+      var sec = form && form.querySelector('.vm-reg-section');
+      var bar = document.getElementById('regSteps');
+      var nav = document.getElementById('regNav');
+      if (!form || !sec || !bar || !nav || form.dataset.vmStepsInit === '1') return;
+      form.dataset.vmStepsInit = '1';
+      var kids = Array.prototype.slice.call(form.children), at = kids.indexOf(sec), next = false;
+      kids.forEach(function (k, i) { if (k === nav || k.type === 'hidden') return; if (i < at) k.dataset.step = 1; else if (i > at) k.dataset.step = 3; });
+      Array.prototype.forEach.call(sec.children, function (k) { if (k.hasAttribute('data-reg-next')) next = true; k.dataset.step = next ? 3 : 2; });
+      sec.removeAttribute('data-step');
+      var submit = form.querySelector('button[type=submit]'); submit.dataset.step = 3;
+      var back = nav.querySelector('[data-reg-back]'), go = nav.querySelector('[data-reg-go]'), step = 1;
+      function show(n) {
+        step = n;
+        form.querySelectorAll('[data-step]').forEach(function (el) { el.classList.toggle('on', +el.dataset.step === n); });
+        bar.querySelectorAll('span').forEach(function (s, i) { s.className = i + 1 < n ? 'done' : (i + 1 === n ? 'now' : ''); });
+        back.style.visibility = n === 1 ? 'hidden' : 'visible'; go.style.display = n === 3 ? 'none' : '';
+        if (n === 3) { nav.after(submit); } else { form.appendChild(nav); }
+      }
+      function valid(n) {
+        var ok = true;
+        form.querySelectorAll('[data-step="' + n + '"] input, [data-step="' + n + '"] select').forEach(function (el) { if (ok && !el.checkValidity()) { el.reportValidity(); ok = false; } });
+        if (ok && n === 1) {
+          var p = form.querySelector('#password'), c = form.querySelector('#confirmPassword');
+          if (p && c && p.value !== c.value) { c.setCustomValidity('Mật khẩu nhập lại chưa khớp'); c.reportValidity(); c.setCustomValidity(''); ok = false; }
+        }
+        return ok;
+      }
+      go.addEventListener('click', function () { if (valid(step)) { show(step + 1); bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } });
+      back.addEventListener('click', function () { show(step - 1); });
+      form.classList.add('is-steps'); bar.classList.add('on');
+      var err = form.querySelector('.vm-field__error'), first = 1;
+      if (err) { var holder = err.closest('[data-step]'); if (holder) first = +holder.dataset.step; }
+      show(first);
+    }
+
+    initAuthRegisterSteps();
+    if (!window._vmAuthSwapBound) {
+      window._vmAuthSwapBound = true;
+      document.addEventListener('vm:swap', initAuthRegisterSteps);
+    }
+  })();
+</script>
+</th:block>
+</body>
+</html>

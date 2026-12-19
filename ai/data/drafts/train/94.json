@@ -1,0 +1,148 @@
+{
+ "scenario_id": 94,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 15.9,
+ "itinerary": {
+  "title": "Lịch trình du lịch An Giang 3 ngày 2 đêm",
+  "summary": "Lịch trình 3 ngày khám phá An Giang (Thành phố Phú Quốc) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm chụp ảnh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Nhà tù Phú Quốc – Hòn Gầm Ghì",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-51",
+      "place_name": "Nhà tù Phú Quốc",
+      "estimated_cost": 0,
+      "reason": "Miễn phí vé tham quan."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-884",
+      "place_name": "Bánh canh chả cá Phụng",
+      "estimated_cost": 320000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phú Quốc, thuận tiện di chuyển cho du khách đi một mình (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-696",
+      "place_name": "Hòn Gầm Ghì",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Gầm Ghì."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-196",
+      "place_name": "Nhà hàng biển xanh",
+      "estimated_cost": 250000,
+      "reason": "bữa tối tại nhà hàng biển xanh (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Công viên Vinpearl Safari Phú Quốc – Vườn Quốc gia Phú Quốc",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-498",
+      "place_name": "Công viên Vinpearl Safari Phú Quốc",
+      "estimated_cost": 850000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Công viên Vinpearl Safari Phú Quốc (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-197",
+      "place_name": "The Home Pizza Bai Truong",
+      "estimated_cost": 200000,
+      "reason": "bữa trưa tại The Home Pizza Bai Truong (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-326",
+      "place_name": "Vườn Quốc gia Phú Quốc",
+      "estimated_cost": 50000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Vườn Quốc gia Phú Quốc (ước tính)."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-892",
+      "place_name": "Quán Gia Tường",
+      "estimated_cost": 200000,
+      "reason": "bữa tối tại Quán Gia Tường (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Hành trình tham quan Hòn Thơm – Hòn Mây Rút",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-694",
+      "place_name": "Hòn Thơm",
+      "estimated_cost": 850000,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Thơm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-881",
+      "place_name": "Nhà hàng Hương Biển",
+      "estimated_cost": 250000,
+      "reason": "bữa trưa tại nhà hàng Hương Biển (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-695",
+      "place_name": "Hòn Mây Rút",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Mây Rút."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-887",
+      "place_name": "Nhà hàng Zen",
+      "estimated_cost": 200000,
+      "reason": "bữa tối tại nhà hàng Zen (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 3170000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

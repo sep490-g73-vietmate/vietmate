@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!-- SCR-29 Checklist & Notes (UC077 – UC080, UC091 – UC096, GBR-02, DR-34, DR-50). Owner: Tỉnh, module keeper: Long. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Checklist và ghi chú nhóm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style>
+  .cn-head h1 { margin: 8px 0 0; font-size: 28px; line-height: 36px; }
+  .cn-sub { color: var(--vm-text-3); margin: 4px 0 16px; }
+  .cn-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .cn-grid { grid-template-columns: 1fr; } }
+  .cn-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .cn-box h2 { font-size: 18px; margin: 0 0 4px; }
+  .cn-progress { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin: 8px 0 4px; }
+  .cn-progress > div { height: 100%; background: var(--vm-success); }
+  .cn-meta { color: var(--vm-text-3); font-size: 13px; }
+  .cn-item { border-top: 1px solid var(--vm-border); padding: 10px 0; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; }
+  .cn-item:first-of-type { border-top: 0; }
+  .cn-item.done .cn-name { text-decoration: line-through; color: var(--vm-text-3); }
+  .cn-name { font-weight: 600; overflow-wrap: anywhere; }
+  .cn-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--vm-border); background: #fff; cursor: pointer; padding: 0; line-height: 18px; font-size: 14px; color: #fff; }
+  .cn-check.on { background: var(--vm-success); border-color: var(--vm-success); }
+  .cn-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
+  .cn-tag--muted { background: #eceff1; color: #455a64; }
+  .cn-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .cn-tools form { margin: 0; display: flex; gap: 6px; align-items: center; }
+  .cn-tools select, .cn-tools input[type=text] { height: 30px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 8px; font: inherit; font-size: 13px; background: #fff; max-width: 100%; }
+  .cn-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .cn-link--danger { color: var(--vm-error); }
+  .cn-form label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+  .cn-form input[type=text], .cn-form textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 8px 10px; font: inherit; background: #fff; }
+  .cn-form textarea { min-height: 110px; resize: vertical; }
+  .cn-add { display: flex; gap: 8px; margin-top: 12px; }
+  .cn-add input { flex: 1; min-width: 0; height: 38px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; }
+  .cn-note { border-top: 1px solid var(--vm-border); padding: 12px 0; }
+  .cn-note h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+  .cn-note p { margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
+  .cn-empty { color: var(--vm-text-3); padding: 12px 0; }
+  /* UI round 3 (W12-2.6): cards, round check, sticky notes */
+  .cn-head h1 { font-size: 26px; }
+  .cn-box { border-radius: 18px; box-shadow: 0 6px 20px rgba(15, 23, 42, .05); }
+  .cn-box h2 { display: flex; align-items: center; gap: 8px; }
+  #checklist h2::before, #notes .cn-box h2::before { content: ''; width: 20px; height: 20px; flex-shrink: 0; background: var(--vm-primary, #2563eb);
+    -webkit-mask: var(--cn-ico) center / contain no-repeat; mask: var(--cn-ico) center / contain no-repeat; }
+  #checklist h2::before { --cn-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 10a6 6 0 0 1 12 0v10.5H6z'/%3E%3Cpath d='M9.5 4.5V4a2.5 2.5 0 0 1 5 0v.5M9 14h6v3H9z'/%3E%3C/svg%3E"); }
+  #notes .cn-box h2::before { --cn-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4.5h14v10l-5 5H5z'/%3E%3Cpath d='M14 19.5v-5h5M8.5 9h7M8.5 12.5h4'/%3E%3C/svg%3E"); }
+  .cn-progress { height: 12px; background: #eef2f7; }
+  .cn-progress > div { background: linear-gradient(90deg, #22c55e, #14b8a6); border-radius: 999px; transition: width .4s ease; }
+  .cn-add input { border-radius: 999px; padding: 0 16px; }
+  .cn-add .vm-btn { border-radius: 999px; }
+  .cn-item { border: 1px solid var(--vm-border); border-radius: 14px; padding: 12px 14px; margin-top: 10px; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
+  .cn-item:first-of-type { border-top: 1px solid var(--vm-border); }
+  .cn-item:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, .07); }
+  .cn-item.done { background: #f0fdf4; border-color: #bbf7d0; }
+  .cn-check { width: 28px; height: 28px; border-radius: 50%; line-height: 24px; font-size: 15px; transition: transform .15s ease; }
+  .cn-check:hover { transform: scale(1.1); border-color: var(--vm-success); }
+  .cn-tag { font-weight: 600; }
+  .cn-tools { gap: 6px; }
+  .cn-link { text-decoration: none; border: 1px solid var(--vm-border); border-radius: 999px; padding: 3px 10px; background: #fff; font-size: 12.5px; }
+  .cn-link:hover { background: var(--vm-primary-tint); }
+  .cn-link--danger { border-color: #fecaca; }
+  .cn-link--danger:hover { background: #fef2f2; }
+  details > summary.cn-link { list-style: none; display: inline-block; }
+  details > summary.cn-link::-webkit-details-marker { display: none; }
+  .cn-note { border: 0; border-radius: 14px; padding: 14px 16px; margin-top: 12px; background: #fffbeb; box-shadow: 0 2px 0 #fde68a; }
+  .cn-note:nth-of-type(3n+2) { background: #eff6ff; box-shadow: 0 2px 0 #bfdbfe; }
+  .cn-note:nth-of-type(3n) { background: #fdf2f8; box-shadow: 0 2px 0 #fbcfe8; }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'checklist', false)}"></aside>
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries/{id}(id=${tripId})}" th:text="${board.tripTitle}">Chuyến đi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Checklist &amp; ghi chú</span>
+    </nav>
+    <div class="cn-head"><h1>Checklist &amp; ghi chú nhóm</h1></div>
+    <p class="cn-sub">Cùng chuẩn bị đồ mang theo và lưu thông tin chung của chuyến đi.</p>
+
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="cn-grid">
+      <!-- UC091 – UC096 Checklist -->
+      <section class="cn-box" id="checklist">
+        <h2>Đồ cần mang</h2>
+        <div class="cn-meta" th:text="${board.checklist.progressLabel()}">0/0 mục đã xong</div>
+        <div class="cn-progress"><div th:style="|width: ${board.checklist.percent()}%|"></div></div>
+
+        <form class="cn-add" th:action="@{/trips/{t}/group/checklist(t=${tripId})}" method="post">
+          <input type="text" name="name" maxlength="200" required placeholder="Thêm mục, ví dụ: Áo khoác, sạc dự phòng">
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Thêm</button>
+        </form>
+
+        <p class="cn-empty" th:if="${#lists.isEmpty(board.checklist.items)}">Chưa có mục nào. Hãy thêm đồ cần mang cho cả nhóm.</p>
+
+        <div data-pg-item="10" class="cn-item" th:each="i : ${board.checklist.items}" th:classappend="${i.completed} ? 'done'" th:id="|item-${i.id}|">
+          <form th:action="@{/trips/{t}/group/checklist/{id}/toggle(t=${tripId},id=${i.id})}" method="post" style="margin:0;">
+            <button class="cn-check" th:classappend="${i.completed} ? 'on'" type="submit"
+                    th:title="${i.completed} ? 'Đánh dấu chưa xong' : 'Đánh dấu đã xong'" th:text="${i.completed} ? '✓' : ''"></button>
+          </form>
+          <div>
+            <div class="cn-name" th:text="${i.name}">Áo khoác</div>
+            <div class="cn-meta">
+              <span class="cn-tag" th:if="${i.assigneeName != null}" th:text="'Phụ trách: ' + ${i.assigneeName}">Phụ trách: An</span>
+              <span class="cn-tag cn-tag--muted" th:if="${i.assigneeName == null}">Chưa ai nhận</span>
+              <span th:text="' · thêm bởi ' + ${i.creatorName}"> · thêm bởi Bình</span>
+            </div>
+            <!-- UC094 + Mục 4: keep "Tôi mang" / "Bỏ nhận" upfront; tuck secondary actions (Chỉ định, Đổi tên, Xóa) into "⋯" -->
+            <div class="cn-tools" th:if="${i.canClaim or i.canRelease or i.canDesignate or i.canManage}">
+              <form th:if="${i.canClaim}" th:action="@{/trips/{t}/group/checklist/{id}/claim(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">🙋 Tôi mang</button>
+              </form>
+              <form th:if="${i.canRelease}" th:action="@{/trips/{t}/group/checklist/{id}/release(t=${tripId},id=${i.id})}" method="post">
+                <button class="cn-link" type="submit">Bỏ nhận</button>
+              </form>
+              <details th:if="${i.canDesignate or i.canManage}">
+                <summary class="cn-link" aria-label="Thao tác khác">⋯</summary>
+                <div class="cn-tools" style="margin-top: 6px; padding: 8px; border: 1px solid var(--vm-border); border-radius: 10px; background: #f8fafc;">
+                  <form th:if="${i.canDesignate}" th:action="@{/trips/{t}/group/checklist/{id}/assign(t=${tripId},id=${i.id})}" method="post">
+                    <select name="assigneeId" aria-label="Chỉ định người mang" required>
+                      <option value="">Chỉ định người mang…</option>
+                      <option th:each="m : ${board.members}" th:value="${m.id}" th:text="${m.name}">An</option>
+                    </select>
+                    <button class="cn-link" type="submit">Chỉ định</button>
+                  </form>
+                  <form th:if="${i.canManage}" th:action="@{/trips/{t}/group/checklist/{id}/rename(t=${tripId},id=${i.id})}" method="post">
+                    <input type="text" name="name" th:value="${i.name}" maxlength="200" required aria-label="Đổi tên mục">
+                    <button class="cn-link" type="submit">Đổi tên</button>
+                  </form>
+                  <form th:if="${i.canManage}" th:action="@{/trips/{t}/group/checklist/{id}/delete(t=${tripId},id=${i.id})}" method="post"
+                        onsubmit="return confirm('Bạn có chắc chắn muốn xóa mục này?');">
+                    <button class="cn-link cn-link--danger" type="submit">Xóa</button>
+                  </form>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UC077 – UC080 Notes -->
+      <section id="notes">
+        <div class="cn-box" th:if="${editNoteId != null}">
+          <h2>Sửa ghi chú</h2>
+          <form class="cn-form" th:action="@{/trips/{t}/group/notes/{n}/edit(t=${tripId},n=${editNoteId})}" method="post" th:object="${editNoteForm}">
+            <label for="edit-title">Tiêu đề</label>
+            <input id="edit-title" type="text" th:field="*{title}" maxlength="150" required>
+            <label for="edit-content">Nội dung</label>
+            <textarea id="edit-content" th:field="*{content}" required></textarea>
+            <div class="cn-tools">
+              <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu</button>
+              <a class="vm-btn vm-btn--ghost vm-btn--sm" th:href="@{/trips/{t}/group/checklist(t=${tripId})}">Hủy</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="cn-box">
+          <h2>Ghi chú nhóm</h2>
+          <details th:open="${openNoteForm != null}" th:if="${editNoteId == null}">
+            <summary class="vm-add" style="margin-top: 8px;">Thêm ghi chú</summary>
+            <form class="cn-form" th:action="@{/trips/{t}/group/notes(t=${tripId})}" method="post" th:object="${noteForm}">
+              <label for="title">Tiêu đề</label>
+              <input id="title" type="text" th:field="*{title}" maxlength="150" required placeholder="Ví dụ: Mật khẩu Wi-Fi homestay">
+              <label for="content">Nội dung</label>
+              <textarea id="content" th:field="*{content}" required></textarea>
+              <div class="cn-tools"><button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu ghi chú</button></div>
+            </form>
+          </details>
+
+          <p class="cn-empty" th:if="${#lists.isEmpty(board.notes)}">Chưa có ghi chú nào.</p>
+          <article data-pg-item="5" class="cn-note" th:each="n : ${board.notes}" th:id="|note-${n.id}|">
+            <h3 data-ico-keep th:text="${n.title}">Wi-Fi</h3>
+            <p data-ico-keep th:text="${n.content}">Nội dung</p>
+            <div class="cn-meta" th:text="|${n.authorName} · cập nhật ${#temporals.format(n.updatedAt, 'HH:mm dd/MM/yyyy')}|">An · cập nhật ...</div>
+            <div class="cn-tools" th:if="${n.canManage}">
+              <a class="cn-link" th:href="@{/trips/{t}/group/notes/{id}/edit(t=${tripId},id=${n.id})}">Sửa</a>
+              <form th:action="@{/trips/{t}/group/notes/{id}/delete(t=${tripId},id=${n.id})}" method="post"
+                    onsubmit="return confirm('Bạn có chắc chắn muốn xóa ghi chú này?');">
+                <button class="cn-link cn-link--danger" type="submit">Xóa</button>
+              </form>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

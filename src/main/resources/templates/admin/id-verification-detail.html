@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- SCR-43 ID Verification Requests – UC124 Approve, UC125 Reject (GBR-17). Coded by Bắc (Week08 task 2.10). -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Duyệt xác minh tài khoản')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('admin')}"></header>
+<style th:replace="~{admin/fragments/admin :: style}"></style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/admin}">Quản trị</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <a th:href="@{/admin/id-verifications}">Yêu cầu xác minh</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr" th:text="${request.fullName}">Nguyễn An</span>
+    </nav>
+    <h1 th:text="'Xác minh: ' + ${request.fullName}">Xác minh</h1>
+    <aside th:replace="~{admin/fragments/admin :: tabs('verifications')}"></aside>
+    <p style="color: #5f6368;" th:text="${request.email} + ' · gửi lúc ' + ${#temporals.format(request.submittedAt, 'HH:mm dd/MM/yyyy')}">email</p>
+
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="vm-card" style="max-width: none; padding: 20px; margin-bottom: 16px;" th:if="${request.status.name() != 'PENDING'}">
+      <p th:text="'Yêu cầu đã được xử lý: ' + ${request.status.name() == 'APPROVED' ? 'đã duyệt' : 'đã từ chối'} + '.'">Đã xử lý.</p>
+      <p th:if="${request.rejectReason != null}" th:text="'Lý do: ' + ${request.rejectReason}">Lý do</p>
+    </div>
+
+    <div th:if="${request.status.name() == 'PENDING' and request.hasPhotos}"
+         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px;">
+      <div class="vm-card" style="padding: 12px;">
+        <p><strong>Mặt trước CCCD</strong></p>
+        <img th:src="@{/admin/id-verifications/{id}/photos/id-card(id=${request.id})}" alt="Mặt trước CCCD" style="width: 100%; border-radius: 8px;">
+      </div>
+      <div class="vm-card" style="padding: 12px;">
+        <p><strong>Mặt sau CCCD</strong></p>
+        <img th:src="@{/admin/id-verifications/{id}/photos/id-card-back(id=${request.id})}" alt="Mặt sau CCCD" style="width: 100%; border-radius: 8px;">
+      </div>
+      <div class="vm-card" style="padding: 12px;">
+        <p><strong>Ảnh chân dung</strong></p>
+        <img th:src="@{/admin/id-verifications/{id}/photos/portrait(id=${request.id})}" alt="Ảnh chân dung" style="width: 100%; border-radius: 8px;">
+      </div>
+    </div>
+
+    <div class="ad-decide" th:if="${request.status.name() == 'PENDING'}">
+      <form class="ad-decide__box ad-decide__box--ok" th:action="@{/admin/id-verifications/{id}/approve(id=${request.id})}" method="post"
+            onsubmit="return confirm('Duyệt yêu cầu này? Ảnh sẽ bị xóa sau khi duyệt.');">
+        <h3>✅ Duyệt xác minh</h3>
+        <p>Họ tên và ngày sinh trên CCCD khớp với tài khoản, ảnh chân dung khớp với ảnh trên thẻ. Ảnh được xóa ngay sau khi duyệt.</p>
+        <button class="vm-btn vm-btn--primary" type="submit">Duyệt – thông tin khớp</button>
+      </form>
+      <form class="ad-decide__box ad-decide__box--bad" th:action="@{/admin/id-verifications/{id}/reject(id=${request.id})}" method="post">
+        <h3>❌ Từ chối</h3>
+        <p>Lý do được gửi cho người dùng để họ chụp lại và gửi yêu cầu mới.</p>
+        <div class="ad-chips">
+          <button type="button" data-reason="Ảnh CCCD bị mờ, không đọc được thông tin.">Ảnh mờ</button>
+          <button type="button" data-reason="Ảnh chân dung không khớp với ảnh trên CCCD.">Chân dung không khớp</button>
+          <button type="button" data-reason="Họ tên hoặc ngày sinh trên CCCD không khớp với tài khoản.">Thông tin không khớp</button>
+          <button type="button" data-reason="Thiếu mặt sau CCCD hoặc ảnh bị cắt mất góc.">Thiếu / bị cắt</button>
+        </div>
+        <label class="vm-label" for="reason">Lý do từ chối *</label>
+        <textarea id="reason" name="reason" maxlength="500" rows="3" required
+                  placeholder="Ví dụ: ảnh CCCD bị mờ, không đọc được số"></textarea>
+        <div style="margin-top: 12px;"><button class="vm-btn ad-btn--danger" type="submit">Từ chối yêu cầu</button></div>
+      </form>
+    </div>
+    <script>
+      document.querySelectorAll('.ad-chips [data-reason]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = document.getElementById('reason');
+          t.value = b.getAttribute('data-reason');
+          t.focus();
+        });
+      });
+    </script>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

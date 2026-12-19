@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- SCR-28 tab Bình chọn (UC071 – UC076, DR-32, DR-33, GBR-02). Owner: Tỉnh, module keeper: Long. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Bình chọn nhóm')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('itineraries')}"></header>
+<style>
+  .pl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 16px; }
+  .pl-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .pl-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .pl-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .pl-box h2 { font-size: 18px; margin: 0 0 4px; overflow-wrap: anywhere; }
+  .pl-meta { color: var(--vm-text-3); font-size: 13px; margin-bottom: 12px; }
+  .pl-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+  .pl-tag--open { background: var(--vm-success-bg); color: var(--vm-success); }
+  .pl-tag--closed { background: #eceff1; color: #455a64; }
+  .pl-opt { position: relative; display: flex; align-items: center; gap: 10px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 10px 12px; margin-bottom: 8px; overflow: hidden; }
+  .pl-opt.mine { border-color: var(--vm-primary); }
+  .pl-bar { position: absolute; inset: 0 auto 0 0; background: var(--vm-primary-tint); z-index: 0; }
+  .pl-opt > *:not(.pl-bar) { position: relative; z-index: 1; }
+  .pl-opt label { flex: 1; cursor: pointer; overflow-wrap: anywhere; }
+  .pl-opt .pl-count { font-size: 13px; color: var(--vm-text-2); white-space: nowrap; }
+  .pl-opt.leading .pl-count { font-weight: 700; color: var(--vm-primary-dark); }
+  .pl-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .pl-tools form { margin: 0; }
+  .pl-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 13px; text-decoration: underline; }
+  .pl-link--danger { color: var(--vm-error); }
+  .pl-form label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+  .pl-form input[type=text] { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; margin-bottom: 6px; }
+  .pl-hint { color: var(--vm-text-3); font-size: 12px; }
+  .pl-empty { color: var(--vm-text-3); text-align: center; padding: 24px 0; }
+  .pl-new { list-style: none; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #fff;
+            background: linear-gradient(135deg, var(--vm-primary), #7c3aed); padding: 10px 18px; border-radius: 999px; }
+  .pl-new::-webkit-details-marker { display: none; }
+  details.pl-create { background: none; border: 0; padding: 0; }
+  details.pl-create[open] { background: var(--vm-surface); border: 1px solid var(--vm-border); padding: 20px; }
+  .pl-opt { transition: border-color .15s, transform .15s; }
+  .pl-opt:has(input[type=radio]):hover { border-color: var(--vm-primary); transform: translateY(-1px); }
+  .pl-opt input[type=radio] { width: 18px; height: 18px; accent-color: var(--vm-primary); margin: 0; }
+  .pl-opt.mine label::after { content: " ✓ bạn chọn"; font-size: 12px; color: var(--vm-primary-dark); font-weight: 600; }
+  .pl-win { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #fff7e6, #ffe8d9); border: 1px solid #ffd8a8;
+            border-radius: var(--vm-radius-sm); padding: 10px 14px; margin-bottom: 12px; font-weight: 600; color: #8a4b00; }
+  .pl-win b { color: #5c3200; }
+  .pl-empty-ic { font-size: 40px; display: block; margin-bottom: 8px; }
+  .pl-box.is-open { border-left: 4px solid var(--vm-success); }
+</style>
+
+<main class="vm-main" style="padding: 24px 0 48px;">
+  <div class="vm-container">
+    <aside th:replace="~{itinerary/fragments/trip-nav :: nav(${tripId}, 'polls', false)}"></aside>
+    <nav class="vm-breadcrumb">
+      <a th:href="@{/itineraries/{id}(id=${tripId})}" th:text="${polls.tripTitle}">Chuyến đi</a>
+      <span class="vm-breadcrumb__sep">/</span>
+      <span class="vm-breadcrumb__curr">Bình chọn</span>
+    </nav>
+
+    <div class="pl-head">
+      <div>
+        <h1>Bình chọn nhóm</h1>
+        <p class="pl-sub">Cả nhóm cùng chọn: mỗi người một phiếu, bỏ phiếu lại sẽ đổi lựa chọn.</p>
+      </div>
+    </div>
+
+
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <!-- UC073 Edit poll (only while nobody has voted) -->
+    <div class="pl-box" th:if="${editPollId != null}">
+      <h2>Sửa bình chọn</h2>
+      <form class="pl-form" th:action="@{/trips/{t}/group/polls/{p}/edit(t=${tripId},p=${editPollId})}" method="post" th:object="${editForm}">
+        <label for="edit-question">Câu hỏi</label>
+        <input id="edit-question" type="text" th:field="*{question}" maxlength="300" required>
+        <label>Các lựa chọn</label>
+        <div class="pl-options">
+          <input type="text" th:each="o, st : *{options}" th:name="|options[${st.index}]|" th:value="${o}" maxlength="200"
+                 th:placeholder="|Lựa chọn ${st.count}|">
+        </div>
+        <button class="pl-link pl-add" type="button">+ Thêm lựa chọn</button>
+        <div class="pl-tools">
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Lưu</button>
+          <a class="vm-btn vm-btn--ghost vm-btn--sm" th:href="@{/trips/{t}/group/polls(t=${tripId})}">Hủy</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- UC072 Create poll -->
+    <details class="pl-box pl-create" th:open="${openForm != null}" th:if="${editPollId == null}">
+      <summary class="pl-new">＋ Tạo bình chọn mới</summary>
+      <form class="pl-form" th:action="@{/trips/{t}/group/polls(t=${tripId})}" method="post" th:object="${form}">
+        <label for="question">Câu hỏi</label>
+        <input id="question" type="text" th:field="*{question}" maxlength="300" required placeholder="Ví dụ: Tối thứ bảy ăn ở đâu?">
+        <span class="pl-hint">Tối đa 300 ký tự.</span>
+        <label>Các lựa chọn</label>
+        <div class="pl-options">
+          <input type="text" th:each="o, st : *{options}" th:name="|options[${st.index}]|" th:value="${o}" maxlength="200"
+                 th:placeholder="|Lựa chọn ${st.count}|">
+        </div>
+        <span class="pl-hint">Ít nhất 2 lựa chọn khác nhau, mỗi lựa chọn tối đa 200 ký tự.</span><br>
+        <button class="pl-link pl-add" type="button">+ Thêm lựa chọn</button>
+        <div class="pl-tools">
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">Tạo bình chọn</button>
+        </div>
+      </form>
+    </details>
+
+    <!-- UC071 View polls -->
+    <p class="pl-empty pl-box" th:if="${#lists.isEmpty(polls.polls)}"><span class="pl-empty-ic">🗳️</span>Chưa có bình chọn nào. Hãy tạo bình chọn đầu tiên cho nhóm.</p>
+
+    <div data-pg-item="5" class="pl-box" th:each="p : ${polls.polls}" th:id="|poll-${p.id}|" th:classappend="${p.open()} ? 'is-open'">
+      <h2>
+        <span th:text="${p.question}">Câu hỏi</span>
+        <span class="pl-tag pl-tag--open" th:if="${p.open()}">Đang mở</span>
+        <span class="pl-tag pl-tag--closed" th:unless="${p.open()}">Đã đóng</span>
+      </h2>
+      <div class="pl-meta">
+        <span th:text="|${p.creatorName} tạo lúc ${#temporals.format(p.createdAt, 'HH:mm dd/MM/yyyy')}|">An tạo lúc ...</span>
+        · <span th:text="|${p.totalVotes} phiếu|">0 phiếu</span>
+        <span th:if="${p.closedAt != null}" th:text="| · đóng lúc ${#temporals.format(p.closedAt, 'HH:mm dd/MM/yyyy')}|"></span>
+      </div>
+
+      <div class="pl-win" th:if="${!p.open() and p.totalVotes > 0}">🏆 <span>Nhóm đã chọn:
+        <th:block th:each="c : ${p.options}"><b th:if="${c.leading}" data-ico-keep th:text="${c.text}">Lựa chọn</b> </th:block></span></div>
+
+      <!-- UC076 Vote: radio per choice while OPEN; results only when CLOSED -->
+      <form th:action="@{/trips/{t}/group/polls/{id}/vote(t=${tripId},id=${p.id})}" method="post">
+        <div class="pl-opt" th:each="c : ${p.options}" th:classappend="${(c.mine ? 'mine ' : '') + (c.leading ? 'leading' : '')}">
+          <div class="pl-bar" th:style="|width: ${c.percent}%|"></div>
+          <input type="radio" name="optionId" th:id="|opt-${c.id}|" th:value="${c.id}" th:checked="${c.mine}"
+                 th:if="${p.open()}" required>
+          <label th:for="|opt-${c.id}|" data-ico-keep th:text="${c.text}">Lựa chọn</label>
+          <span class="pl-count" th:text="|${c.votes} phiếu · ${c.percent}%|">0 phiếu · 0%</span>
+        </div>
+        <div class="pl-tools">
+          <button th:if="${p.open()}" class="vm-btn vm-btn--primary vm-btn--sm" type="submit"
+                  th:text="${p.myOptionId == null} ? 'Bỏ phiếu' : 'Đổi lựa chọn'">Bỏ phiếu</button>
+          <span class="pl-hint" th:if="${p.myOptionId != null}">Bạn đã bỏ phiếu.</span>
+        </div>
+      </form>
+
+      <!-- UC073 – UC075: creator or Trip Owner (also checked in PollService) -->
+      <div class="pl-tools" th:if="${p.canManage}">
+        <a class="pl-link" th:if="${p.canEdit}" th:href="@{/trips/{t}/group/polls/{id}/edit(t=${tripId},id=${p.id})}">Sửa</a>
+        <form th:if="${p.open()}" th:action="@{/trips/{t}/group/polls/{id}/close(t=${tripId},id=${p.id})}" method="post"
+              onsubmit="return confirm('Đóng bình chọn? Sau khi đóng sẽ không nhận thêm phiếu.');">
+          <button class="pl-link" type="submit">Đóng bình chọn</button>
+        </form>
+        <form th:action="@{/trips/{t}/group/polls/{id}/delete(t=${tripId},id=${p.id})}" method="post"
+              onsubmit="return confirm('Bạn có chắc chắn muốn xóa bình chọn này? Thao tác không thể hoàn tác.');">
+          <button class="pl-link pl-link--danger" type="submit">Xóa</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+  // "+ Thêm lựa chọn": one more empty option row (the server ignores blank rows)
+  document.querySelectorAll('.pl-add').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = btn.closest('form').querySelector('.pl-options');
+      var n = box.querySelectorAll('input').length;
+      if (n >= 20) return;
+      var input = document.createElement('input');
+      input.type = 'text';
+      input.name = 'options[' + n + ']';
+      input.maxLength = 200;
+      input.placeholder = 'Lựa chọn ' + (n + 1);
+      box.appendChild(input);
+      input.focus();
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+ "scenario_id": 142,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 3.8,
+ "itinerary": {
+  "title": "Hành trình khám phá An Giang 3 ngày 2 đêm",
+  "summary": "Khám phá An Giang 3 ngày 2 đêm với nhiều điểm tham quan hấp dẫn.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Di tích lịch sử và văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-233",
+      "place_name": "Cụm di tích núi Sam",
+      "estimated_cost": 0,
+      "reason": "Tham quan các công trình kiến trúc cổ kính."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-563",
+      "place_name": "Chùa Tây An",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo và không gian thanh tịnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-419",
+      "place_name": "Chùa Ông Bắc",
+      "estimated_cost": 0,
+      "reason": "Ngắm nhìn chùa về đêm và không khí linh thiêng."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thiên nhiên và khám phá",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-2",
+      "place_name": "Rừng tràm Trà Sư",
+      "estimated_cost": 100000,
+      "reason": "Trải nghiệm đi xuồng len lỏi giữa rừng tràm xanh mướt."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-310",
+      "place_name": "Khu du lịch núi Sập",
+      "estimated_cost": 100000,
+      "reason": "Khám phá cảnh quan thiên nhiên hùng vĩ và các hang động."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-45",
+      "place_name": "Khu di chỉ Óc Eo",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu về lịch sử văn hóa cổ đại của vùng đất này."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Lịch sử và văn hóa địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-DEST-504",
+      "place_name": "Nhà bảo tàng tỉnh An Giang",
+      "estimated_cost": 40000,
+      "reason": "Tìm hiểu về lịch sử và văn hóa An Giang qua hiện vật."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-501",
+      "place_name": "Vườn Quốc gia U Minh Thượng",
+      "estimated_cost": 100000,
+      "reason": "Khám phá hệ sinh thái đa dạng và cảnh quan thiên nhiên hoang sơ."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 340000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

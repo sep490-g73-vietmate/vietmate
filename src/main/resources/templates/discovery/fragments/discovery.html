@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!-- Styles and pieces shared by the discovery pages (SCR-20 – SCR-24). Owner: Tỉnh. -->
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<style th:fragment="style">
+  .dc-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 8px 0 20px; }
+  .dc-head h1 { margin: 0; font-size: 28px; line-height: 36px; }
+  .dc-sub { color: var(--vm-text-3); margin: 4px 0 0; }
+  .dc-box { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 20px; margin-bottom: 16px; }
+  .dc-box h2 { font-size: 18px; margin: 0 0 12px; }
+  .dc-filter { display: grid; grid-template-columns: 2fr repeat(5, 1fr) auto; gap: 10px; align-items: end; }
+  .dc-filter label, .dc-form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .dc-filter input, .dc-filter select, .dc-form textarea { width: 100%; box-sizing: border-box; height: 40px; border: 1px solid var(--vm-border); border-radius: var(--vm-radius-sm); padding: 0 10px; font: inherit; background: #fff; }
+  .dc-form textarea { height: 90px; padding: 8px 10px; }
+  .dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  .dc-card { display: flex; flex-direction: column; gap: 6px; background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 18px; }
+  .dc-card:hover { border-color: var(--vm-primary); }
+  .dc-card h3 { margin: 0; font-size: 17px; }
+  .dc-card h3 a { color: inherit; text-decoration: none; }
+  .dc-meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--vm-text-2); font-size: 14px; }
+  .dc-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--vm-primary-tint); color: var(--vm-primary-dark); }
+  .dc-tag--muted { background: #eceff1; color: #455a64; }
+  .dc-tag--ok { background: var(--vm-success-bg); color: var(--vm-success); }
+  .dc-tag--warn { background: #fff3cd; color: #7a5b00; }
+  .dc-tag--bad { background: var(--vm-error-bg); color: var(--vm-error-text); }
+  .dc-match { font-weight: 700; }
+  .dc-match--high { color: var(--vm-success); }
+  .dc-match--mid { color: #b45309; }
+  .dc-match--low { color: var(--vm-error); }
+  .dc-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: auto; padding-top: 8px; }
+  .dc-row form { margin: 0; }
+  .dc-link { background: none; border: 0; padding: 0; color: var(--vm-primary); cursor: pointer; font: inherit; font-size: 14px; }
+  .dc-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .dc-dl { display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; margin: 0; }
+  .dc-dl dt { font-weight: 600; color: var(--vm-text-2); }
+  .dc-dl dd { margin: 0; }
+  .dc-crit { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--vm-border); padding: 8px 0; font-size: 14px; }
+  .dc-crit:first-of-type { border-top: 0; }
+  .dc-day h3 { font-size: 15px; margin: 12px 0 6px; }
+  .dc-stop { display: flex; gap: 12px; font-size: 14px; padding: 4px 0; }
+  .dc-stop time { min-width: 96px; color: var(--vm-primary-dark); font-weight: 600; }
+  .dc-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .dc-table th, .dc-table td { text-align: left; padding: 10px 8px; border-top: 1px solid var(--vm-border); vertical-align: top; }
+  .dc-table th { border-top: 0; color: var(--vm-text-3); font-size: 13px; }
+  .dc-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dc-tools form { margin: 0; }
+  .dc-empty { color: var(--vm-text-3); padding: 8px 0; }
+  .dc-pager { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+  @media (max-width: 1000px) { .dc-filter { grid-template-columns: 1fr 1fr; } .dc-layout { grid-template-columns: 1fr; } .dc-dl { grid-template-columns: 1fr; } }
+</style>
+
+<!--/* "86 % phù hợp" in green / amber / red. */-->
+<span th:fragment="match(m)" th:if="${m != null and m.percent != null}" class="dc-match"
+      th:classappend="${m.percent >= 70} ? 'dc-match--high' : (${m.percent >= 40} ? 'dc-match--mid' : 'dc-match--low')"
+      th:text="${m.percent} + '% phù hợp'">86% phù hợp</span>
+
+<!--/* Status of a join request. */-->
+<span th:fragment="request-status(r)" class="dc-tag"
+      th:classappend="${r.overdue or r.status.name() == 'EXPIRED'} ? 'dc-tag--muted' : (${r.status.name() == 'APPROVED'} ? 'dc-tag--ok' : (${r.status.name() == 'PENDING'} ? 'dc-tag--warn' : (${r.status.name() == 'REJECTED'} ? 'dc-tag--bad' : 'dc-tag--muted')))"
+      th:text="${r.overdue} ? #{discovery.request.EXPIRED} : #{${'discovery.request.' + r.status}}">Đang chờ</span>
+
+<!--/* One trip card (W10-3.19 look: gradient cover by destination, match chip, seats bar); back = page to return to after the favourite button. */-->
+<div th:fragment="card(c, back)" class="tc">
+  <a class="tc__cover vm-cover" th:href="@{/discover/{id}(id=${c.id})}" style="text-decoration: none;"
+     th:classappend="'vm-cover-' + ${T(java.lang.Math).floorMod(c.destination.hashCode(), 6)}">
+<img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${c.destination})}" onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
+    <div class="tc__top">
+      <span class="tc__chip" th:if="${c.match != null and c.match.percent != null}"
+            th:classappend="${c.match.percent >= 70} ? 'is-ok' : (${c.match.percent >= 40} ? 'is-mid' : 'is-low')"
+            th:text="'★ ' + ${c.match.percent} + '% phù hợp'">★ 86% phù hợp</span>
+      <span class="tc__chip tc__chip--dark" th:if="${c.travelStyle != null}" th:text="#{${'discovery.style.' + c.travelStyle}}">Cân bằng</span>
+      <span class="tc__chip tc__chip--dark" th:unless="${c.stillPublic}">Không còn công khai</span>
+    </div>
+    <div class="tc__place"><small th:text="${#temporals.format(c.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(c.endDate, 'dd/MM/yyyy')} + ' · ' + ${c.days} + ' ngày'">01/11 – 04/11/2026 · 4 ngày</small>
+      <b th:text="'📍 ' + ${c.destination}">📍 Hà Giang</b></div>
+  </a>
+  <div class="tc__body">
+    <h3><a th:href="@{/discover/{id}(id=${c.id})}" th:text="${c.title}">Hà Giang mùa hoa</a></h3>
+    <div class="tc__price" th:if="${c.perPerson() != null}">
+      <span>Mỗi người<br><small th:text="'Cả nhóm ' + ${#numbers.formatInteger(c.groupBudget(), 1, 'POINT')} + ' đ'">Cả nhóm 6.000.000 đ</small></span>
+      <b th:if="${c.perPersonRange()}" th:text="${#numbers.formatInteger(c.budgetMin, 1, 'POINT')} + ' – ' + ${#numbers.formatInteger(c.perPerson(), 1, 'POINT')} + ' đ'">1.000.000 – 1.200.000 đ</b>
+      <b th:unless="${c.perPersonRange()}"><span data-count th:data-count="${c.perPerson()}" th:text="${#numbers.formatInteger(c.perPerson(), 1, 'POINT')}" style="font-size: inherit; color: inherit;">1.200.000</span> đ</b>
+    </div>
+    <div class="tc__seats">
+      <div style="display: flex; justify-content: space-between;">
+        <span th:text="'👥 ' + ${c.members} + '/' + ${c.partySize} + ' người'">👥 2/5 người</span>
+        <b th:style="${c.openSlots != null and c.openSlots > 0} ? 'color: #0f766e' : 'color: var(--vm-error)'"
+           th:text="${c.openSlots != null and c.openSlots > 0} ? 'Còn ' + ${c.openSlots} + ' chỗ' : 'Đã đủ người'">Còn 3 chỗ</b>
+      </div>
+      <div class="tc__bar"><div th:style="'width:' + ${c.partySize <= 0 ? 0 : (c.members * 100 / c.partySize > 100 ? 100 : c.members * 100 / c.partySize)} + '%'" style="width: 40%"></div></div>
+    </div>
+    <div class="tc__foot">
+      <div class="tc__owner">
+        <span class="tc__ava" th:text="${c.ownerName != null and !#strings.isEmpty(c.ownerName)} ? ${#strings.toUpperCase(#strings.substring(c.ownerName, 0, 1))} : '?'">A</span>
+        <span th:title="'Chủ chuyến: ' + ${c.ownerName}"><span th:text="${c.ownerName}">An</span><span th:if="${c.ownerVerified}" title="Đã xác minh" style="color: #16a34a;"> ✔</span></span>
+      </div>
+      <div class="tc__actions">
+        <form sec:authorize="isAuthenticated()" th:action="@{/discover/{id}/favorite(id=${c.id})}" method="post">
+          <input type="hidden" name="back" th:value="${back}">
+          <button class="tc__heart" type="submit" th:title="${c.favorite} ? 'Bỏ yêu thích' : 'Yêu thích'" th:text="${c.favorite} ? '♥' : '♡'">♡</button>
+        </form>
+        <a class="tc__go" th:href="@{/discover/{id}(id=${c.id})}">Xem →</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

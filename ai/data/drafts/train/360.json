@@ -1,0 +1,128 @@
+{
+ "scenario_id": 360,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 6.5,
+ "itinerary": {
+  "title": "Hà Nội 3 ngày: Khám phá ẩm thực và lịch sử",
+  "summary": "Khám phá Hà Nội 3 ngày với ẩm thực địa phương và các di tích lịch sử.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hồ Gươm và Phố Cổ",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-26",
+      "place_name": "Đền Ngọc Sơn",
+      "estimated_cost": 100000,
+      "reason": "Tìm hiểu lịch sử và văn hóa Thăng Long."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-568",
+      "place_name": "Điểm du lịch Di tích Lịch sử nhà tù Hỏa Lò",
+      "estimated_cost": 100000,
+      "reason": "Tham quan di tích lịch sử quan trọng của Hà Nội."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "17:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-21",
+      "place_name": "Chùa Quán Sứ",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian tâm linh thanh tịnh buổi tối."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Ba Đình - Lịch sử và Văn hóa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:00",
+      "place_id": "VNT-DEST-342",
+      "place_name": "Quảng trường Ba Đình",
+      "estimated_cost": 0,
+      "reason": "Tham quan quảng trường lịch sử quốc gia."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "12:00",
+      "place_id": "VNT-DEST-54",
+      "place_name": "Chùa Một Cột",
+      "estimated_cost": 0,
+      "reason": "Chiêm ngưỡng kiến trúc độc đáo của ngôi chùa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-556",
+      "place_name": "Bảo tàng Mỹ thuật Việt Nam",
+      "estimated_cost": 80000,
+      "reason": "Khám phá nghệ thuật và văn hóa Việt Nam."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-61",
+      "place_name": "Hồ Trúc Bạch",
+      "estimated_cost": 0,
+      "reason": "Thưởng thức ẩm thực và không khí hồ nước lãng mạn."
+     }
+    ]
+   },
+   {
+    "day": 3,
+    "theme": "Ẩm thực và Trải nghiệm địa phương",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "09:00",
+      "end_time": "12:00",
+      "place_id": "VNT-AREA-3",
+      "place_name": "Khu du lịch Ao Vua",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm thiên nhiên và văn hóa dân tộc."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "17:00",
+      "place_id": "VNT-DEST-307",
+      "place_name": "Khu du lịch rừng tự nhiên Bằng Tạ",
+      "estimated_cost": 0,
+      "reason": "Khám phá hệ sinh thái rừng và cảnh quan."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "20:00",
+      "place_id": "VNT-DEST-142",
+      "place_name": "Chùa Trăm Gian",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc cổ và không gian yên bình."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 280000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "scenario_id": 88,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.3,
+ "itinerary": {
+  "title": "Lịch trình Cần Thơ 2 ngày 1 đêm cho nhóm 4 người",
+  "summary": "Lịch trình 2 ngày khám phá Cần Thơ (Huyện Vị Thuỷ, Quận Ninh Kiều) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm làng nghề, chụp ảnh, biển kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Làng trầu Vị Thủy – Bến Ninh Kiều",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-670",
+      "place_name": "Làng trầu Vị Thủy",
+      "estimated_cost": 0,
+      "reason": "Tham quan làng nghề truyền thống, tìm hiểu văn hóa trầu cau, chụp ảnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-2593",
+      "place_name": "Nhà hàng Sushi Sakura",
+      "estimated_cost": 1260000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-431",
+      "place_name": "Bến Ninh Kiều",
+      "estimated_cost": 0,
+      "reason": "Tham quan, chụp ảnh biểu tượng của Cần Thơ."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2073",
+      "place_name": "Nhà hàng khách sạn Cửu Long",
+      "estimated_cost": 1000000,
+      "reason": "ăn tối tại nhà hàng địa phương ở Cần Thơ trước khi di chuyển về Hậu Giang (ước tính 250.000 VND/người)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Rừng Tràm Vị Thủy - Khu du lịch sinh thái Việt Úc – Chùa Ông",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-671",
+      "place_name": "Rừng Tràm Vị Thủy - Khu du lịch sinh thái Việt Úc",
+      "estimated_cost": 0,
+      "reason": "Thư giãn, chụp ảnh tại khu du lịch sinh thái rừng tràm ở Hậu Giang."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "12:00",
+      "end_time": "13:15",
+      "place_id": "VNT-REST-2079",
+      "place_name": "Kiseki - Lẩu nướng tự chọn",
+      "estimated_cost": 800000,
+      "reason": "Thưởng thức lẩu nướng tự chọn phong cách Nhật Bản tại Cần Thơ (ước tính 200.000 VND/người)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-382",
+      "place_name": "Chùa Ông",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo của chùa Trung Hoa, chụp ảnh."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2057",
+      "place_name": "K&K Crawfish",
+      "estimated_cost": 1540000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Ninh Kiều, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4600000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!--/* Advertising slots (BR-30): every banner carries a small "QC" (quảng cáo) tag, links to /ads/click/{token} and is
+     kept apart from the page content. Wide screens: two banner boxes in a column on each side of the page (fixed while scrolling), four
+     boxes in all. Narrower screens and phones: one box per side, the two boxes side by side where the fragment is included.
+     When there are more banners than boxes, one box at a time moves on to a banner that no other box shows, so all
+     picked banners take turns and two boxes never show the same banner.
+     Owner: Bắc. Usage:
+       <th:block th:replace="~{advertising/fragments/slot :: home}"></th:block>
+       <th:block th:replace="~{advertising/fragments/slot :: trip(${t.destination}, 'TRIP')}"></th:block> */-->
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<th:block th:fragment="home"><th:block th:with="ads=${@adSlots.home(6)}">
+<div th:replace="~{advertising/fragments/slot :: rails(${ads})}"></div>
+</th:block></th:block>
+
+<th:block th:fragment="trip(destination, page)"><th:block th:with="ads=${@adSlots.trip(destination, page)}">
+<div th:replace="~{advertising/fragments/slot :: rails(${ads})}"></div>
+</th:block></th:block>
+
+<!--/* Boxes in the order left 1, right 1, left 2, right 2; box k starts with banner k and every box holds all banners. */-->
+<div th:fragment="rails(ads)" class="adrails" th:unless="${#lists.isEmpty(ads)}" th:classappend="${#lists.size(ads) == 1} ? 'adrails--one'"
+     th:with="n=${#lists.size(ads)}">
+  <style th:replace="~{advertising/fragments/slot :: adslotcss}"></style>
+  <aside class="adrail adrail--left" aria-label="Quảng cáo">
+    <th:block th:each="k : ${ {0, 2} }" th:if="${k < n}"><div th:replace="~{advertising/fragments/slot :: box(${ads}, ${k})}"></div></th:block>
+  </aside>
+  <aside class="adrail adrail--right" aria-label="Quảng cáo" th:if="${n > 1}">
+    <th:block th:each="k : ${ {1, 3} }" th:if="${k < n}"><div th:replace="~{advertising/fragments/slot :: box(${ads}, ${k})}"></div></th:block>
+  </aside>
+  <script>
+    (function () {
+      var root = document.currentScript.parentNode, paused = false;
+      // Only boxes that are on screen take part (on narrow screens the second box of each side is hidden).
+      function boxes() { return Array.prototype.filter.call(root.querySelectorAll('.adbox'), function (b) { return b.offsetParent !== null; }); }
+      function current(box) { var c = box.querySelector('.adslot.is-on'); return c ? +c.dataset.i : -1; }
+      function show(box, i) {
+        box.querySelectorAll('.adslot').forEach(function (c) { c.classList.toggle('is-on', +c.dataset.i === i); });
+      }
+      function step(box) {
+        var all = boxes(), cards = box.querySelectorAll('.adslot'), n = cards.length, used = {};
+        all.forEach(function (b) { if (b !== box) used[current(b)] = true; });
+        var i = current(box);
+        for (var s = 1; s <= n; s++) {
+          var j = ((i + s) % n + n) % n;
+          if (!used[j]) { show(box, j); return; }
+        }
+      }
+      function controls() {
+        var all = boxes(), n = all.length ? all[0].querySelectorAll('.adslot').length : 0;
+        all.forEach(function (b) {
+          b.classList.toggle('adbox--turn', n > all.length);
+        });
+        // Boxes hidden on this screen must not keep a banner the visible ones need.
+        root.querySelectorAll('.adbox').forEach(function (b) { if (b.offsetParent === null) show(b, -1); });
+        all.forEach(function (b) { if (current(b) < 0) step(b); });
+      }
+      root.addEventListener('mouseenter', function () { paused = true; });
+      root.addEventListener('mouseleave', function () { paused = false; });
+      root.addEventListener('focusin', function () { paused = true; });
+      root.addEventListener('focusout', function () { paused = false; });
+      controls();
+      window.addEventListener('resize', controls);
+      var turn = 0;
+      setInterval(function () {
+        if (paused || document.hidden) return;
+        var all = boxes();
+        if (!all.length || !all[0].classList.contains('adbox--turn')) return;
+        step(all[turn % all.length]);   // one box moves on at a time
+        turn++;
+      }, 4000);
+    })();
+  </script>
+</div>
+
+<div th:fragment="box(ads, k)" class="adbox">
+  <th:block th:each="a, st : ${ads}"><a th:replace="~{advertising/fragments/slot :: card(${a}, ${st.index == k}, ${st.index})}"></a></th:block>
+</div>
+
+<!--/* The banner is the partner's picture only (text inside the picture, 3:4); a small "QC" tag in the corner keeps it
+     marked as an advertisement (BR-30); the title and the partner name are the alt text and the tooltip. */-->
+<a th:fragment="card(a, on, i)" class="adslot" th:classappend="${on} ? 'is-on'" th:attr="data-i=${i}" th:href="@{${a.clickUrl}}"
+   th:title="'Quảng cáo · ' + ${a.businessName} + ' – ' + ${a.title}" target="_blank" rel="noopener sponsored">
+  <img th:src="@{${a.imageUrl}}" th:alt="${a.title}" alt="Banner" loading="lazy">
+  <span class="adslot__qc">QC</span>
+</a>
+
+<style th:fragment="adslotcss">
+  .adbox { position: relative; min-width: 0; }
+  .adslot { position: relative; display: block; border-radius: 14px; overflow: hidden; background: #eef2f7;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, .12); transition: transform .2s, box-shadow .2s; }
+  .adslot:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, .18); }
+  .adslot img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
+  .adslot__qc { position: absolute; top: 6px; right: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(15, 23, 42, .55);
+                color: #fff; font-size: 10px; font-weight: 600; letter-spacing: .04em; line-height: 16px; }
+  /* Only the current banner of each box is shown; the next one fades in when the box moves on. */
+  .adrail .adslot { display: none; }
+  .adrail .adslot.is-on { display: block; animation: adslot-in .5s ease; }
+  @keyframes adslot-in { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .adrail .adslot.is-on { animation: none; } .adslot:hover { transform: none; } }
+  /* Narrow screens and phones: one box per side, the two boxes side by side in the flow of the page, never wider
+     than the page (DEF-54). */
+  .adrails { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); justify-content: center; gap: 12px; width: 100%;
+             min-width: 0; box-sizing: border-box; margin: 16px auto; padding: 0 16px; }
+  .adrails--one { grid-template-columns: minmax(0, 200px); }
+  .adrail { min-width: 0; }
+  @media (max-width: 1359px) {
+    .adrail .adbox + .adbox { display: none; }
+    /* Under the hero of a page the content block is pulled up over the wave (.pg-body margin-top -70px); with the
+       banners in between, the banners take that place and the content starts below them (DEF-54). */
+    .pg-hero + .adrails { position: relative; z-index: 3; margin-top: -70px; }
+    .adrails + .pg-body { margin-top: 6px; }
+  }
+  @media (max-width: 699px) { .adrails { gap: 10px; padding: 0 12px; grid-template-columns: repeat(2, minmax(0, 170px)); } }
+  /* Wide screens: two boxes in a column on each side of the page. */
+  @media (min-width: 1360px) {
+    .adrails { display: block; margin: 0; padding: 0; max-width: none; }
+    .adrail { position: fixed; top: 92px; width: 150px; z-index: 30; display: flex; flex-direction: column; gap: 12px; }
+    .adrail--left { left: 12px; }
+    .adrail--right { right: 12px; }
+    /* Both sides are always kept free (even with one banner) so the page stays centred and never shifts sideways;
+       full-width section backgrounds still run edge to edge, only the content column gets narrower. */
+    body:has(.adrails) main .vm-container, body:has(.adrails) footer .vm-container { max-width: min(var(--vm-max, 1440px), calc(100vw - 356px)) !important; }
+    body:has(.adrails) main > .ts, body:has(.adrails) main > .ts ~ .vm-container { max-width: min(1264px, calc(100vw - 356px)) !important; }
+  }
+</style>
+</body>
+</html>

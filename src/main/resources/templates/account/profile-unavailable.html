@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- UC019 / W9 3.7: profile of a LOCKED, DEACTIVATED or unknown account. Shows only MSG27, never a name or avatar (DR-54). -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Hồ sơ không khả dụng')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('')}"></header>
+<main class="vm-main" style="padding: 48px 0;">
+  <div class="vm-container" style="max-width: 560px; text-align: center;">
+    <div style="font-size: 44px;" aria-hidden="true">🔒</div>
+    <h1 style="font-size: 22px; margin: 12px 0 8px;" th:text="${message}">Hồ sơ này không khả dụng.</h1>
+    <p style="color: var(--vm-text-3); margin: 0 0 20px;">Tài khoản không tồn tại hoặc hiện không thể xem.</p>
+    <a class="vm-btn vm-btn--primary" th:href="@{/discover}">Khám phá chuyến đi</a>
+  </div>
+</main>
+<footer th:replace="~{layout/main :: footer}"></footer>
+</body>
+</html>

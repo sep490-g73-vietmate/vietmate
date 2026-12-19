@@ -1,0 +1,106 @@
+{
+ "scenario_id": 82,
+ "model": "google/gemini-2.5-flash",
+ "seconds": 13.7,
+ "itinerary": {
+  "title": "Lịch trình khám phá Hải Phòng 2 ngày: Thiên nhiên, chùa chiền, tâm linh",
+  "summary": "Lịch trình 2 ngày khám phá Hải Phòng (Quận Lê Chân, Quận Đồ Sơn) với nhịp độ thong thả, thư giãn, ưu tiên trải nghiệm thiên nhiên, chùa chiền, tâm linh kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Chùa Phổ Chiếu – Đền Nghè",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-611",
+      "place_name": "Chùa Phổ Chiếu",
+      "estimated_cost": 0,
+      "reason": "Tham quan chùa, chi phí tự nguyện đóng góp."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2341",
+      "place_name": "Bánh mì chảo Hải Phòng",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức đặc sản Bánh mì chảo Hải Phòng, chi phí cho 4 người. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-305",
+      "place_name": "Đền Nghè",
+      "estimated_cost": 0,
+      "reason": "Tham quan đền, chi phí tự nguyện đóng góp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2308",
+      "place_name": "Nhà hàng Thái Nacha Hotpot",
+      "estimated_cost": 600000,
+      "reason": "Bữa tối tại nhà hàng Thái, chi phí cho 4 người. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Đền Bà Đế – Đình Hàng Kênh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:30",
+      "place_id": "VNT-DEST-633",
+      "place_name": "Đền Bà Đế",
+      "estimated_cost": 250000,
+      "reason": "Ăn tối gần khu vực Đồ Sơn, chi phí bữa ăn. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2247",
+      "place_name": "Kogi House BBQ",
+      "estimated_cost": 360000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Quận Lê Chân, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:30",
+      "place_id": "VNT-DEST-340",
+      "place_name": "Đình Hàng Kênh",
+      "estimated_cost": 0,
+      "reason": "Tham quan đình cổ, chi phí tự nguyện đóng góp."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2322",
+      "place_name": "Nhà hàng Pepper’s Pizza",
+      "estimated_cost": 440000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Quận Lê Chân, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1850000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Normalized & validated clean"
+ }
+}

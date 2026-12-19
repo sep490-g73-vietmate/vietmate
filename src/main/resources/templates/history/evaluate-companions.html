@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!-- SCR-35 Companion Ratings (UC067 Rate Trip Members): each member rates every other ACTIVE member of a COMPLETED
+     trip once, 1 – 5 stars and an optional comment; the Trip Owner also gets a score for keeping the published
+     criteria. Module: history.
+     W12-2.6 UI round 4 (Bắc 25/11): rebuilt on layout/main with real data only (the old mockup showed points,
+     badges and names that do not exist); stars are tapped instead of picked from a list. -->
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/main :: head('Đánh giá bạn đồng hành')}"></head>
+<body>
+<header th:replace="~{layout/main :: header('history')}"></header>
+
+<main class="vm-main pg">
+  <section class="pg-hero pg-hero--violet">
+    <div class="vm-container pg-hero__row">
+      <div>
+        <a th:href="@{/history(tripId=${trip.id})}" style="color:#fff;opacity:.9;text-decoration:none;font-size:14px;">← Chuyến đã đi</a>
+        <h1>Đánh giá <em>bạn đồng hành</em></h1>
+        <p th:text="${trip.title} + (${trip.startDate != null} ? ' · ' + ${#temporals.format(trip.startDate, 'dd/MM')} + ' – ' + ${#temporals.format(trip.endDate, 'dd/MM/yyyy')} : '')">Đà Nẵng – Hội An 4 ngày · 16/10 – 19/10/2026</p>
+        <p style="font-size:15px;margin-top:6px;">Mỗi người chỉ đánh giá một lần và không sửa được sau khi gửi. Điểm của bạn giúp người khác chọn bạn đồng hành đáng tin.</p>
+      </div>
+    </div>
+    <div th:replace="~{common/fragments/page :: wave}"></div>
+  </section>
+
+  <div class="vm-container pg-body" style="max-width: 860px;">
+    <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
+    <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
+
+    <div class="pg-empty" th:if="${reviews == null or reviews.isEmpty()}">
+      <div class="pg-empty__ico">🙂</div>
+      <h3>Không có ai để đánh giá</h3>
+      <p>Chuyến này chỉ có mình bạn.</p>
+    </div>
+
+    <div class="rv-list">
+      <article data-pg-item="6" class="rv-card" th:each="r : ${reviews}" th:classappend="${r.hasReviewed} ? 'is-done'">
+        <header class="rv-card__head">
+          <span class="rv-ava" th:text="${#strings.isEmpty(r.revieweeName)} ? '?' : ${#strings.substring(r.revieweeName, 0, 1)}">B</span>
+          <div class="rv-card__who">
+            <b th:text="${r.revieweeName}">Trần Thị Bình</b>
+            <small th:text="${r.revieweeOwner} ? 'Chủ chuyến' : 'Thành viên'">Thành viên</small>
+          </div>
+          <span class="rv-done" th:if="${r.hasReviewed}">✓ Đã đánh giá</span>
+        </header>
+
+        <th:block th:if="${r.hasReviewed}">
+          <p class="rv-stars-static" th:text="${#strings.repeat('★', r.rating)} + ${#strings.repeat('☆', 5 - r.rating)}">★★★★★</p>
+          <p class="rv-muted" th:if="${r.revieweeOwner and r.criteriaScore != null}" th:text="'Giữ đúng tiêu chí chuyến đi: ' + ${r.criteriaScore} + ' / 5'">Giữ đúng tiêu chí: 5 / 5</p>
+          <p class="rv-comment" th:if="${!#strings.isEmpty(r.comment)}" data-ico-keep th:text="${r.comment}">Quản lý chi tiêu rất minh bạch.</p>
+        </th:block>
+
+        <form th:unless="${r.hasReviewed}" th:action="@{/trips/{id}/reviews(id=${trip.id})}" method="post" class="rv-form">
+          <input type="hidden" name="revieweeId" th:value="${r.revieweeId}">
+          <p class="rv-q">Bạn chấm bao nhiêu sao?</p>
+          <fieldset class="rv-stars" aria-label="Số sao">
+            <th:block th:each="v : ${#numbers.sequence(5, 1)}">
+              <input type="radio" th:id="'rt' + ${r.revieweeId} + '-' + ${v}" name="rating" th:value="${v}" required>
+              <label th:for="'rt' + ${r.revieweeId} + '-' + ${v}" th:title="${v} + ' sao'">★</label>
+            </th:block>
+          </fieldset>
+          <div th:if="${r.revieweeOwner}" class="rv-field">
+            <label th:for="'cs' + ${r.revieweeId}">Chủ chuyến có làm đúng những gì đã hứa khi mở chuyến (lịch trình, ngân sách)?</label>
+            <select class="vm-input" th:id="'cs' + ${r.revieweeId}" name="criteriaScore">
+              <option value="5">5 – Đúng hoàn toàn</option>
+              <option value="4">4 – Đúng phần lớn</option>
+              <option value="3">3 – Có vài chỗ chưa đúng</option>
+              <option value="2">2 – Khác nhiều so với lúc mở chuyến</option>
+              <option value="1">1 – Không như đã hứa</option>
+            </select>
+          </div>
+          <div class="rv-field">
+            <label th:for="'cm' + ${r.revieweeId}">Vài lời nhận xét (không bắt buộc)</label>
+            <textarea class="vm-input" th:id="'cm' + ${r.revieweeId}" name="comment" rows="2" maxlength="1000"
+                      placeholder="Ví dụ: Đúng giờ, vui tính, chia tiền rõ ràng."></textarea>
+          </div>
+          <button class="vm-btn vm-btn--primary" type="submit">Gửi đánh giá</button>
+        </form>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{layout/main :: footer}"></footer>
+
+<style>
+  .rv-lead { color: var(--vm-text-2); margin: 0 0 16px; }
+  .rv-list { display: flex; flex-direction: column; gap: 14px; }
+  .rv-card { background: #fff; border: 1px solid #e5eaf3; border-radius: 18px; padding: 18px 20px; }
+  .rv-card.is-done { border-color: #bbf7d0; background: #f7fdf9; }
+  .rv-card__head { display: flex; align-items: center; gap: 12px; }
+  .rv-card__who { display: flex; flex-direction: column; flex: 1; }
+  .rv-card__who small, .rv-muted { color: var(--vm-text-3); }
+  .rv-ava { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #e0e7ff; color: #3730a3; font-weight: 700; font-size: 18px; }
+  .rv-done { font-size: 13px; font-weight: 600; color: #15803d; }
+  .rv-stars-static { font-size: 22px; color: #f59e0b; letter-spacing: 2px; margin: 10px 0 4px; }
+  .rv-comment { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: #f1f5f9; }
+  .rv-form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .rv-form button { align-self: flex-start; }
+  .rv-field { display: flex; flex-direction: column; gap: 6px; }
+  .rv-field label { font-size: 14px; font-weight: 600; color: var(--vm-text-2); }
+  /* Star picker: the radios run 5 → 1 in the markup and are shown right to left, so hovering one star lights it and every star before it. */
+  .rv-stars { border: 0; padding: 0; margin: 0; display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+  .rv-q { font-size: 14px; font-weight: 600; color: var(--vm-text-2); margin: 0 0 -6px; }
+  .rv-stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .rv-stars label { font-size: 34px; line-height: 1; color: #d6dbe5; cursor: pointer; transition: transform .15s, color .15s; }
+  .rv-stars label:hover, .rv-stars label:hover ~ label, .rv-stars input:checked ~ label { color: #f59e0b; }
+  .rv-stars label:hover { transform: scale(1.15); }
+  .rv-stars input:focus-visible + label { outline: 2px solid #6366f1; border-radius: 6px; }
+</style>
+</body>
+</html>

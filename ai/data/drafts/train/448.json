@@ -1,0 +1,86 @@
+{
+ "scenario_id": 448,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 4.9,
+ "itinerary": {
+  "title": "Lâm Đồng: Nghỉ Dưỡng và Leo Núi",
+  "summary": "Khám phá vẻ đẹp thiên nhiên và sự yên bình của Đà Lạt.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Thiên nhiên và trekking",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "11:00",
+      "place_id": "VNT-DEST-1021",
+      "place_name": "Làng Cù Lần",
+      "estimated_cost": 200000,
+      "reason": "Trải nghiệm trekking và thiên nhiên yên bình."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:00",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-193",
+      "place_name": "Núi Lang Bian",
+      "estimated_cost": 50000,
+      "reason": "Leo núi, ngắm cảnh và không khí trong lành."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:00",
+      "end_time": "19:00",
+      "place_id": "VNT-DEST-221",
+      "place_name": "Hồ Suối Vàng",
+      "estimated_cost": 0,
+      "reason": "Thư giãn ngắm hoàng hôn trên hồ yên tĩnh."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Thư giãn và khám phá cảnh quan",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:30",
+      "end_time": "11:30",
+      "place_id": "VNT-AREA-9",
+      "place_name": "Khu du lịch Thung lũng Vàng",
+      "estimated_cost": 70000,
+      "reason": "Tản bộ, thư giãn giữa rừng thông và hồ nước."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "16:00",
+      "place_id": "VNT-DEST-231",
+      "place_name": "Hồ Than Thở",
+      "estimated_cost": 150000,
+      "reason": "Ngắm cảnh hồ, không gian lãng mạn, yên tĩnh."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "16:30",
+      "end_time": "17:30",
+      "place_id": "VNT-DEST-1019",
+      "place_name": "Chùa Linh Phước",
+      "estimated_cost": 0,
+      "reason": "Tham quan kiến trúc độc đáo và không gian thanh tịnh."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 470000,
+  "notes": []
+ },
+ "errors": [],
+ "rounds": 2,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "auto",
+  "comment": null
+ }
+}

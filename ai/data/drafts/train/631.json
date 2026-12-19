@@ -1,0 +1,127 @@
+{
+ "scenario_id": 631,
+ "model": "ground-truth/Traveloka Explore",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 53,
+ "source_url": "https://www.traveloka.com/vi-vn/explore/destination/du-lich-phan-thiet-2-ngay-1-dem-acc/233715",
+ "itinerary": {
+  "title": "Kinh nghiệm du lịch Phan Thiết 2 ngày 1 đêm chuẩn nhất (Lâm Đồng)",
+  "summary": "Lịch trình 2 ngày khám phá Lâm Đồng (Thành phố Phan Thiết) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, lịch sử, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Mũi Né – Khu di tích Trường Dục Thanh",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-397",
+      "place_name": "Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Mũi Né."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-1977",
+      "place_name": "Quán Xuân Vàng Mũi Né",
+      "estimated_cost": 980000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-144",
+      "place_name": "Hòn Rơm",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Hòn Rơm."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-929",
+      "place_name": "Khu di tích Trường Dục Thanh",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Khu di tích Trường Dục Thanh, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1881",
+      "place_name": "Nhà hàng Làng chài",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Tháp nước Phan Thiết – Trung tâm Bùn khoáng nóng Mũi Né",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-928",
+      "place_name": "Tháp nước Phan Thiết",
+      "estimated_cost": 0,
+      "reason": "Tham quan và tìm hiểu giá trị lịch sử đặc sắc tại Tháp nước Phan Thiết, phù hợp với hành trình của nhóm bạn."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-2504",
+      "place_name": "Nhà hàng Mũi Né Xưa",
+      "estimated_cost": 980000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-926",
+      "place_name": "Đồi cát bay Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đồi cát bay Mũi Né."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:55",
+      "end_time": "16:10",
+      "place_id": "VNT-DEST-207",
+      "place_name": "Trung tâm Bùn khoáng nóng Mũi Né",
+      "estimated_cost": 0,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Trung tâm Bùn khoáng nóng Mũi Né."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-1835",
+      "place_name": "Khách sạn nhà hàng Đồi Dương",
+      "estimated_cost": 1200000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Thiết, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4360000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Traveloka Explore): https://www.traveloka.com/vi-vn/explore/destination/du-lich-phan-thiet-2-ngay-1-dem-acc/233715"
+ }
+}

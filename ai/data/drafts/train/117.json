@@ -1,0 +1,124 @@
+{
+ "scenario_id": 117,
+ "model": "google/gemini-2.5-flash-lite",
+ "seconds": 7.5,
+ "itinerary": {
+  "title": "Hành trình khám phá Hưng Yên: Yên tĩnh, nghỉ dưỡng và di sản",
+  "summary": "Lịch trình 2 ngày khám phá Hưng Yên (Huyện Văn Lâm, Thành phố Hưng Yên) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm yên tĩnh, nghỉ dưỡng, bảo tàng kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Làng Nôm – Phố Hiến",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-717",
+      "place_name": "Làng Nôm",
+      "estimated_cost": 0,
+      "reason": "Trải nghiệm không gian làng quê yên bình, khám phá nét văn hóa truyền thống. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-291",
+      "place_name": "Tiệm Bánh Tài Lộc",
+      "estimated_cost": 200000,
+      "reason": "Thưởng thức các món bánh ngọt đặc sắc, không gian ấm cúng. (ước tính)"
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-721",
+      "place_name": "Văn Miếu Hưng Yên",
+      "estimated_cost": 0,
+      "reason": "Tham quan di tích lịch sử, tìm hiểu về giáo dục khoa cử xưa. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-100",
+      "place_name": "Phố Hiến",
+      "estimated_cost": 0,
+      "reason": "Khám phá thương cảng cổ, tìm hiểu lịch sử Hưng Yên. Không có vé vào cửa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-548",
+      "place_name": "Bún Thang",
+      "estimated_cost": 350000,
+      "reason": "Thưởng thức đặc sản bún thang nổi tiếng của Hưng Yên, không gian quán ăn địa phương. (ước tính)"
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Chùa Thái Lạc – Đền Mẫu",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-724",
+      "place_name": "Chùa Thái Lạc",
+      "estimated_cost": 0,
+      "reason": "Tham quan ngôi chùa cổ kính, kiến trúc độc đáo, không gian thanh tịnh. Không có vé vào cửa."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:45",
+      "end_time": "13:00",
+      "place_id": "VNT-REST-295",
+      "place_name": "Nhà hàng Seoul House",
+      "estimated_cost": 490000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Hưng Yên, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:30",
+      "end_time": "14:45",
+      "place_id": "VNT-DEST-712",
+      "place_name": "Đền Quốc Mẫu Âu Cơ",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Quốc Mẫu Âu Cơ, điểm dừng chân thư thái cho cặp đôi."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "15:05",
+      "end_time": "16:20",
+      "place_id": "VNT-DEST-492",
+      "place_name": "Đền Mẫu",
+      "estimated_cost": 0,
+      "reason": "Ghé thăm không gian văn hóa tâm linh thanh tịnh tại Đền Mẫu, điểm dừng chân thư thái cho cặp đôi."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-301",
+      "place_name": "Nhà hàng trâu rừng Tây Bắc",
+      "estimated_cost": 590000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Hưng Yên, thuận tiện di chuyển cho cặp đôi (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 1630000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "Tung",
+  "comment": "Clean draft verified"
+ }
+}

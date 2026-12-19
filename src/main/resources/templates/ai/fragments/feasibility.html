@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="panel(it, feasibility)" id="feasibility-panel" class="it-feas"
+         th:if="${feasibility != null and feasibility.showPanel()}"
+         style="background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;">
+  <style>
+    .it-feas__top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .it-feas__scorebox { display: flex; align-items: center; gap: 14px; }
+    .it-feas__circle { width: 54px; height: 54px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; line-height: 1; }
+    .it-feas__circle small { font-size: 10px; font-weight: 600; opacity: .85; margin-top: 2px; }
+    .it-feas-circle-good { background: #dcfce7; color: #15803d; border: 2px solid #86efac; }
+    .it-feas-circle-warn { background: #fef9c3; color: #a16207; border: 2px solid #fde047; }
+    .it-feas-circle-bad { background: #fee2e2; color: #b91c1c; border: 2px solid #fca5a5; }
+    .it-feas__actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .it-feas__list { margin-top: 14px; display: grid; gap: 8px; }
+    .it-feas__item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 10px; font-size: 13px; }
+    .it-feas-item-err { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; }
+    .it-feas-item-warn { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; }
+    .it-feas__badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-right: 6px; }
+    .it-feas-badge-err { background: #dc2626; color: #fff; }
+    .it-feas-badge-warn { background: #d97706; color: #fff; }
+    .it-feas-item-info { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
+    .it-feas-badge-info { background: #64748b; color: #fff; }
+    .it-feas__summary { margin: 12px 0 0; font-size: 13.5px; font-weight: 600; }
+    .it-feas__more { margin-top: 10px; }
+    .it-feas__more > summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: 13px; font-weight: 600; color: var(--vm-primary); padding: 6px 12px; border-radius: 999px; background: #eff6ff; user-select: none; }
+    .it-feas__more > summary::-webkit-details-marker { display: none; }
+    .it-feas__more > summary .it-feas__badge { margin-right: 0; }
+    .it-feas__chev { display: inline-block; transition: transform .2s ease; }
+    .it-feas__more[open] .it-feas__chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: no-preference) {
+      .it-feas__more[open] .it-feas__list { animation: it-feas-open .25s ease both; }
+      @keyframes it-feas-open { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    }
+    .it-feas-sum-ok { color: #15803d; }
+    .it-feas-sum-bad { color: #b45309; }
+    /* Activities with feasibility issues on the itinerary (fragment activityIssues below) */
+    .it-act.it-act--feas-err { border-left-color: #dc2626 !important; background: #fef2f2; }
+    .it-act.it-act--feas-warn { border-left-color: #d97706 !important; background: #fffbeb; }
+    .it-act-feas { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12.5px; }
+    .it-act-feas li { padding: 4px 8px; border-radius: 6px; }
+    .it-act-feas-err { background: #fee2e2; color: #7f1d1d; }
+    .it-act-feas-warn { background: #fef3c7; color: #78350f; }
+    .it-act-feas-info { background: #e2e8f0; color: #334155; }
+    .it-feas__sugs { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--vm-border); }
+    .it-feas__suggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+    .it-feas__sug { border: 1px solid #bfdbfe; background: #f8fafc; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .it-feas__sug h4 { margin: 4px 0; font-size: 14px; color: var(--vm-text); }
+    .it-feas__sugmeta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--vm-text-2); }
+    .it-feas__sugreason { font-size: 12.5px; color: var(--vm-text-3); margin: 4px 0 0; }
+    .it-feas__sugbtns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  </style>
+
+  <div class="it-feas__top">
+    <div class="it-feas__scorebox">
+      <div class="it-feas__circle"
+           th:classappend="${feasibility.score >= 80 ? 'it-feas-circle-good' : (feasibility.score >= 50 ? 'it-feas-circle-warn' : 'it-feas-circle-bad')}">
+        <span th:text="${feasibility.score}">95</span>
+        <small>/100</small>
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <strong style="font-size: 16px;">Sức khỏe lịch trình</strong>
+          <span class="it-tag" th:text="${feasibility.statusLabel()}">Khả thi tốt</span>
+        </div>
+        <p class="it-sub" style="margin: 3px 0 0; font-size: 13px;">
+          <span th:text="${feasibility.errorCount == 0 and feasibility.warningCount == 0} ? 'Ổn áp – không trùng giờ, kịp di chuyển, đúng giờ mở cửa'
+                         : (${feasibility.errorCount > 0} ? ${feasibility.errorCount} + ' chỗ cần sửa' : '') + (${feasibility.errorCount > 0 and feasibility.warningCount > 0} ? ' · ' : '')
+                           + (${feasibility.warningCount > 0} ? ${feasibility.warningCount} + ' điều nên xem lại' : '')">Ổn áp</span>
+          <span th:if="${feasibility.checkedAt != null}"
+                th:text="' · Cập nhật ' + ${#temporals.format(feasibility.checkedAt, 'dd/MM HH:mm')}"></span>
+        </p>
+      </div>
+    </div>
+
+    <div class="it-feas__actions" th:if="${it.canEdit}">
+      <form th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin:0;">
+        <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">🔍 Kiểm tra lại</button>
+      </form>
+      <form th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post" style="margin:0;" th:unless="${feasibility.feasible()}">
+        <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">💡 AI gợi ý sửa (3 Xu)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MSG70 issues found / MSG71 feasible / MSG73 the map service failed twice -->
+  <p class="it-feas__summary" th:classappend="${feasibility.feasible() and feasibility.checkedWithMaps} ? 'it-feas-sum-ok' : 'it-feas-sum-bad'"
+     th:text="${(feasibility.feasible() ? '✓ ' : '⚠ ') + feasibility.summaryMessage}">✓ Lịch trình của bạn khả thi.</p>
+
+  <!--/* W10-2.7: the list of issues is folded by default; the summary line says how many there are. */-->
+  <details class="it-feas__more" th:unless="${#lists.isEmpty(feasibility.issues)}">
+    <summary>
+      <span class="it-feas__chev">▸</span>
+      <span th:text="'Xem chi tiết ' + ${#lists.size(feasibility.issues)} + ' mục'">Xem chi tiết 3 mục</span>
+      <span class="it-feas__badge it-feas-badge-err" th:if="${feasibility.errorCount > 0}" th:text="${feasibility.errorCount} + ' lỗi'">1 lỗi</span>
+      <span class="it-feas__badge it-feas-badge-warn" th:if="${feasibility.warningCount > 0}" th:text="${feasibility.warningCount} + ' cảnh báo'">2 cảnh báo</span>
+    </summary>
+  <div class="it-feas__list">
+    <div data-pg-item="5" class="it-feas__item" th:each="iss : ${feasibility.issues}"
+         th:classappend="${iss.isError()} ? 'it-feas-item-err' : (${iss.isWarning()} ? 'it-feas-item-warn' : 'it-feas-item-info')">
+      <div>
+        <span class="it-feas__badge"
+              th:classappend="${iss.isError()} ? 'it-feas-badge-err' : (${iss.isWarning()} ? 'it-feas-badge-warn' : 'it-feas-badge-info')"
+              th:text="${iss.isError()} ? 'LỖI' : (${iss.isWarning()} ? 'CẢNH BÁO' : 'CHƯA KIỂM TRA')">LỖI</span>
+        <strong th:if="${iss.dayNumber != null}" th:text="'Ngày ' + ${iss.dayNumber} + ': '">Ngày 1: </strong>
+        <span th:if="${iss.placeName != null and !iss.isError() and !iss.isWarning()}" th:text="${iss.placeName} + ': '"></span>
+        <span th:text="${iss.message}">Nội dung cảnh báo</span>
+        <div th:if="${iss.detail != null}" style="font-size: 12px; opacity: .85; margin-top: 2px;" th:text="${iss.detail}">Chi tiết</div>
+      </div>
+      <form th:if="${it.canEdit and iss.activityId != null and (iss.isError() or iss.isWarning())}"
+            th:action="@{/itineraries/{id}/feasibility/suggest(id=${it.id})}" method="post" style="margin:0; shrink: 0;">
+        <input type="hidden" name="activityId" th:value="${iss.activityId}">
+        <button class="it-link" type="submit" style="white-space: nowrap;">Gợi ý sửa</button>
+      </form>
+    </div>
+  </div>
+  </details>
+
+  <!-- UC044 & UC045: AI Fix Suggestions and 3-5 Nearby Alternative Places (GBR-19) -->
+  <div class="it-feas__sugs" th:if="${feasibility.fixSuggestions != null and !#lists.isEmpty(feasibility.fixSuggestions)}">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+      <strong style="font-size: 14px;">✨ VietMate AI gợi ý cách sửa và chỗ thay thế</strong>
+      <small style="color: var(--vm-text-3);">Khi đổi địa điểm, khung giờ của hoạt động được giữ nguyên.</small>
+    </div>
+    <div class="it-feas__suggrid">
+      <div class="it-feas__sug" th:each="s : ${feasibility.fixSuggestions}">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px;">
+            <span class="it-tag"
+                  th:text="${s.actionType == 'REPLACE_PLACE'} ? 'Đổi địa điểm' : (${s.actionType == 'SHORTEN_DURATION'} ? 'Rút ngắn thời lượng' : (${s.actionType == 'MOVE_NEXT_DAY'} ? 'Chuyển sang ngày sau' : (${s.actionType == 'REMOVE_ACTIVITY'} ? 'Bỏ hoạt động' : (${s.actionType == 'ADJUST_TIME' or s.actionType == 'SHIFT_TIME'} ? 'Chỉnh khung giờ' : 'Tối ưu chi phí'))))">Đổi địa điểm</span>
+            <small th:if="${s.dayNumber != null}" style="color: var(--vm-text-3);" th:text="'Ngày ' + ${s.dayNumber}">Ngày 1</small>
+          </div>
+          <h4 th:text="${s.title}">Đổi sang: Quán Cà Phê Tùng</h4>
+          <div class="it-feas__sugmeta">
+            <span th:if="${s.rating != null and s.rating > 0}" th:text="'⭐ ' + ${#numbers.formatDecimal(s.rating, 1, 1)}">⭐ 4.5</span>
+            <span th:if="${s.distanceText != null}" th:text="'📍 ' + ${s.distanceText}">📍 Cách điểm trước 1.2 km</span>
+            <span th:if="${s.newEstimatedCost != null}"
+                  th:text="'💰 ' + ${#numbers.formatInteger(s.newEstimatedCost, 1, 'POINT')} + ' đ'">💰 80.000 đ</span>
+            <span th:if="${s.newStartTime != null and s.newEndTime != null}"
+                  th:text="'🕒 ' + ${s.newStartTime} + ' – ' + ${s.newEndTime}">🕒 09:00 – 10:30</span>
+          </div>
+          <p th:if="${s.newAddress != null}" style="font-size: 12px; color: var(--vm-text-2); margin: 4px 0 0;" th:text="${s.newAddress}">Địa chỉ</p>
+          <p class="it-feas__sugreason" th:if="${s.reason != null}" th:text="${s.reason}">Lý do gợi ý</p>
+        </div>
+        <div class="it-feas__sugbtns" th:if="${it.canEdit}">
+          <form th:action="@{/itineraries/{id}/feasibility/fixes/{sid}/dismiss(id=${it.id},sid=${s.id})}" method="post" style="margin:0;">
+            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit">Bỏ qua</button>
+          </form>
+          <form th:action="@{/itineraries/{id}/feasibility/fixes/{sid}/apply(id=${it.id},sid=${s.id})}" method="post" style="margin:0;">
+            <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">✓ Áp dụng</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Issues of one activity, shown inside its card on the itinerary (GBR-01, MSG72). -->
+<ul th:fragment="activityIssues(feasibility, activityId)" class="it-act-feas"
+    th:if="${feasibility != null and feasibility.showPanel() and !#lists.isEmpty(feasibility.issuesForActivity(activityId))}">
+  <li th:each="iss : ${feasibility.issuesForActivity(activityId)}"
+      th:classappend="${iss.isError()} ? 'it-act-feas-err' : (${iss.isWarning()} ? 'it-act-feas-warn' : 'it-act-feas-info')"
+      th:text="(${iss.isError()} ? '⛔ ' : (${iss.isWarning()} ? '⚠ ' : 'ℹ ')) + ${iss.message}">Lỗi</li>
+</ul>
+</body>
+</html>
+

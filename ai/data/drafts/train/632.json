@@ -1,0 +1,127 @@
+{
+ "scenario_id": 632,
+ "model": "ground-truth/Mia.vn",
+ "seconds": 0.0,
+ "source_region": "TRUNG",
+ "source_tour_no": 54,
+ "source_url": "https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-du-lich-vinh-hy-2n1d-chi-tiet-nhat-7845",
+ "itinerary": {
+  "title": "Gợi ý Lịch trình du lịch Vĩnh Hy 2N1Đ chi tiết nhất (Khánh Hòa)",
+  "summary": "Lịch trình 2 ngày khám phá Khánh Hòa (Huyện Ninh Hải, Thành phố Phan Rang-Tháp Chàm) với nhịp độ cân đối, hợp lý, ưu tiên trải nghiệm biển, thiên nhiên, ẩm thực địa phương kết hợp thưởng thức ẩm thực địa phương, đảm bảo thời gian di chuyển thực tế và nằm trong ngân sách.",
+  "days": [
+   {
+    "day": 1,
+    "theme": "Hành trình tham quan Khu du lịch Vĩnh Hy – Bảo tàng Ninh Thuận",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "07:45",
+      "end_time": "09:00",
+      "place_id": "VNT-DEST-353",
+      "place_name": "Khu du lịch Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Khu du lịch Vĩnh Hy."
+     },
+     {
+      "session": "MORNING",
+      "start_time": "10:00",
+      "end_time": "11:15",
+      "place_id": "VNT-DEST-640",
+      "place_name": "Vịnh Vĩnh Hy",
+      "estimated_cost": 0,
+      "reason": "Dạo biển, hóng gió và chụp ảnh thư giãn tại Vịnh Vĩnh Hy."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:35",
+      "end_time": "12:50",
+      "place_id": "VNT-REST-236",
+      "place_name": "Phan Rang Beer Garden",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Thành phố Phan Rang-Tháp Chàm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:00",
+      "end_time": "16:15",
+      "place_id": "VNT-DEST-892",
+      "place_name": "Bảo tàng Ninh Thuận",
+      "estimated_cost": 0,
+      "reason": "Tìm hiểu văn hóa và hiện vật trưng bày tại Bảo tàng Ninh Thuận, thuận tiện trên lộ trình trong ngày."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-2473",
+      "place_name": "Nhà hàng Hải sản Vi Hồng",
+      "estimated_cost": 1090000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Rang-Tháp Chàm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   },
+   {
+    "day": 2,
+    "theme": "Hành trình tham quan Hòn Đỏ – Vườn quốc gia Núi Chúa",
+    "activities": [
+     {
+      "session": "MORNING",
+      "start_time": "08:00",
+      "end_time": "10:15",
+      "place_id": "VNT-DEST-905",
+      "place_name": "Hòn Đỏ",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Hòn Đỏ (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "11:30",
+      "end_time": "12:45",
+      "place_id": "VNT-REST-237",
+      "place_name": "Quán Quý Cang",
+      "estimated_cost": 890000,
+      "reason": "Thưởng thức bữa trưa với ẩm thực địa phương tại Huyện Ninh Hải, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "13:15",
+      "end_time": "14:30",
+      "place_id": "VNT-DEST-906",
+      "place_name": "Đồng Cừu An Hòa",
+      "estimated_cost": 200000,
+      "reason": "Khám phá cảnh quan thiên nhiên trong lành và thư giãn tại Đồng Cừu An Hòa (ước tính)."
+     },
+     {
+      "session": "AFTERNOON",
+      "start_time": "14:50",
+      "end_time": "16:05",
+      "place_id": "VNT-AREA-10",
+      "place_name": "Vườn quốc gia Núi Chúa",
+      "estimated_cost": 0,
+      "reason": "Tham quan, trải nghiệm không gian khu du lịch nổi bật tại Vườn quốc gia Núi Chúa."
+     },
+     {
+      "session": "EVENING",
+      "start_time": "18:30",
+      "end_time": "19:45",
+      "place_id": "VNT-REST-487",
+      "place_name": "Hải Sản Tiếng Xưa",
+      "estimated_cost": 1090000,
+      "reason": "Thưởng thức bữa tối với ẩm thực địa phương tại Thành phố Phan Rang-Tháp Chàm, thuận tiện di chuyển cho nhóm bạn (ước tính)."
+     }
+    ]
+   }
+  ],
+  "total_estimated_cost": 4360000,
+  "notes": [
+   "Khoảng thời gian giữa các hoạt động đã tính toán dư dả cho việc di chuyển thực tế giữa các địa điểm. Chi phí ước tính dành cho cả nhóm và chưa bao gồm lưu trú, vé tàu xe đường dài."
+  ]
+ },
+ "errors": [],
+ "rounds": 1,
+ "review": {
+  "status": "APPROVED",
+  "reviewer": "team-ground-truth",
+  "comment": "Chuẩn hóa từ lịch trình thực tế (Mia.vn): https://mia.vn/cam-nang-du-lich/goi-y-lich-trinh-du-lich-vinh-hy-2n1d-chi-tiet-nhat-7845"
+ }
+}
