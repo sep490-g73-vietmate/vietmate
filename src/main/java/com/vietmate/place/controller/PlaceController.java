@@ -38,9 +38,12 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * SCR-14 Search & Place Details + Add Place to Itinerary (FE-03, UC031, UC032). Owner: Tỉnh.
@@ -83,11 +86,30 @@ public class PlaceController {
      * Compares both local DB places (within 65m) and Geoapify nearby POI / reverse-geocode results
      * by exact Haversine distance so a closer POI is never shadowed by a farther one.
      */
+    private static final Set<String> MEAL_PLACE_TYPES = Set.of(
+            "RESTAURANT", "CAFE", "FOOD", "BAKERY", "BAR", "EATERY", "DINING", "MEAL");
+    private static final Set<String> LODGING_PLACE_TYPES = Set.of(
+            "HOTEL", "HOMESTAY", "RESORT", "HOSTEL", "MOTEL", "LODGING",
+            "GUESTHOUSE", "GUEST_HOUSE", "VILLA", "APARTMENT", "STAY");
+    private static final List<String> MEAL_NAME_KEYWORDS = List.of(
+            "nhà hàng", "quán ăn", "quán ", "phở", "bún", "cơm", "lẩu", "nướng", "bánh",
+            "hải sản", "ẩm thực", "cà phê", "cafe", "coffee", "trà sữa", "trà chanh", "chay",
+            "buffet", "bistro", "restaurant", "eatery", "kitchen", "grill", "bbq", "sushi",
+            "pizza", "bakery", "hủ tiếu", "mì ", "cháo", "gỏi", "ốc ", "nem ", "xôi", "chè ",
+            "bò né", "bò tơ", "gà nướng", "vịt quay", "dimsum", "steak", "pub", "ăn vặt",
+            "tiệm bánh", "food");
+    private static final List<String> LODGING_NAME_KEYWORDS = List.of(
+            "khách sạn", "nhà nghỉ", "homestay", "home stay", "resort", "hostel", "motel",
+            "villa", "biệt thự", "lodge", "bungalow", "hotel", "inn", "suites", "suite",
+            "retreat", "glamping", "farmstay", "lưu trú", "nhà khách", "khách xá",
+            "căn hộ dịch vụ", "serviced apartment", "guesthouse", "guest house");
+
     @GetMapping("/places/nearest")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> getNearestPlace(
             @RequestParam double lat,
-            @RequestParam double lon) {
+            @RequestParam double lon,
+            @RequestParam(required = false) String category) {
         LatLng target = new LatLng(lat, lon);
 
         Place localNearest = null;
@@ -122,36 +144,126 @@ public class PlaceController {
 
         if (localNearest != null && (remoteNearest == null || localMinKm < remoteKm)) {
             int meters = (int) Math.round(localMinKm * 1000.0);
-            return ResponseEntity.ok(Map.of(
-                    "name", localNearest.getName(),
-                    "address", localNearest.getAddress() != null ? localNearest.getAddress() : "",
-                    "placeId", localNearest.getGooglePlaceId() != null ? localNearest.getGooglePlaceId() : "",
-                    "latitude", lat,
-                    "longitude", lon,
-                    "distanceMeters", meters
-            ));
+            String placeType = localNearest.getPlaceType() != null ? localNearest.getPlaceType() : "";
+            return ResponseEntity.ok(buildNearestResponse(
+                    localNearest.getName(),
+                    localNearest.getAddress() != null ? localNearest.getAddress() : "",
+                    localNearest.getGooglePlaceId() != null ? localNearest.getGooglePlaceId() : "",
+                    lat, lon, meters, placeType, List.of(), category));
         }
 
         if (remoteNearest != null) {
             int meters = remoteKm < 10.0 ? (int) Math.round(remoteKm * 1000.0) : 0;
-            return ResponseEntity.ok(Map.of(
-                    "name", remoteNearest.name() != null ? remoteNearest.name() : "Điểm đã chấm trên bản đồ",
-                    "address", remoteNearest.address() != null ? remoteNearest.address() : "",
-                    "placeId", remoteNearest.placeId() != null ? remoteNearest.placeId() : "",
-                    "latitude", lat,
-                    "longitude", lon,
-                    "distanceMeters", meters
-            ));
+            String name = remoteNearest.name() != null ? remoteNearest.name() : "Điểm đã chấm trên bản đồ";
+            String placeType = remoteNearest.categories().isEmpty() ? "" : String.join(",", remoteNearest.categories());
+            return ResponseEntity.ok(buildNearestResponse(
+                    name,
+                    remoteNearest.address() != null ? remoteNearest.address() : "",
+                    remoteNearest.placeId() != null ? remoteNearest.placeId() : "",
+                    lat, lon, meters, placeType, remoteNearest.categories(), category));
         }
 
-        return ResponseEntity.ok(Map.of(
-                "name", "Điểm đã chọn (" + String.format(java.util.Locale.US, "%.4f, %.4f", lat, lon) + ")",
-                "address", "",
-                "placeId", "",
-                "latitude", lat,
-                "longitude", lon,
-                "distanceMeters", 0
-        ));
+        return ResponseEntity.ok(buildNearestResponse(
+                "Điểm đã chọn (" + String.format(Locale.US, "%.4f, %.4f", lat, lon) + ")",
+                "", "", lat, lon, 0, "", List.of(), category));
+    }
+
+    static Map<String, Object> buildNearestResponse(String name, String address, String placeId,
+                                                    double lat, double lon, int distanceMeters,
+                                                    String placeType, List<String> geoCategories,
+                                                    String expectedCategory) {
+        boolean matched = matchesExpectedCategory(expectedCategory, placeType, geoCategories, name);
+        String message = matched ? "" : categoryMismatchMessage(expectedCategory, name);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", name);
+        body.put("address", address);
+        body.put("placeId", placeId);
+        body.put("latitude", lat);
+        body.put("longitude", lon);
+        body.put("distanceMeters", distanceMeters);
+        body.put("placeType", placeType != null ? placeType : "");
+        body.put("categoryMatched", matched);
+        body.put("categoryMessage", message);
+        return body;
+    }
+
+    /**
+     * Verifies whether a map-picked place matches the requested slot category ({@code MEAL} or {@code LODGING}).
+     * Checks local DB {@code placeType} and Geoapify {@code categories} first; falls back to place-name keywords only
+     * when no conflicting category is known.
+     */
+    static boolean matchesExpectedCategory(String expectedCategory, String localPlaceType,
+                                           List<String> geoCategories, String name) {
+        if (expectedCategory == null || expectedCategory.isBlank()) {
+            return true;
+        }
+        String cat = expectedCategory.trim().toUpperCase(Locale.ROOT);
+        if (!"MEAL".equals(cat) && !"LODGING".equals(cat)) {
+            return true;
+        }
+        if (isUnnamedMapPoint(name)) {
+            return false;
+        }
+
+        boolean wantMeal = "MEAL".equals(cat);
+        String pt = localPlaceType == null ? "" : localPlaceType.trim().toUpperCase(Locale.ROOT);
+        List<String> geos = geoCategories == null ? List.of() : geoCategories;
+
+        if (!pt.isEmpty() && !pt.contains(",") && !pt.contains(".")) {
+            return wantMeal ? MEAL_PLACE_TYPES.contains(pt) : LODGING_PLACE_TYPES.contains(pt);
+        }
+
+        boolean hasSpecificGeo = false;
+        for (String raw : geos) {
+            if (raw == null || raw.isBlank()) {
+                continue;
+            }
+            String g = raw.trim().toLowerCase(Locale.ROOT);
+            if (wantMeal && (g.equals("catering") || g.startsWith("catering.")
+                    || g.equals("commercial.food_and_drink.bakery"))) {
+                return true;
+            }
+            if (!wantMeal && (g.equals("accommodation") || g.startsWith("accommodation.")
+                    || g.equals("camping") || g.startsWith("camping."))) {
+                return true;
+            }
+            if (!g.equals("building") && !g.startsWith("building.")
+                    && !g.equals("amenity") && !g.equals("populated_place")
+                    && !g.startsWith("administrative")) {
+                hasSpecificGeo = true;
+            }
+        }
+        if (hasSpecificGeo) {
+            return false;
+        }
+
+        String normName = name.trim().toLowerCase(Locale.ROOT);
+        List<String> keywords = wantMeal ? MEAL_NAME_KEYWORDS : LODGING_NAME_KEYWORDS;
+        for (String kw : keywords) {
+            if (normName.contains(kw)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isUnnamedMapPoint(String name) {
+        if (name == null || name.isBlank()) {
+            return true;
+        }
+        String trimmed = name.trim();
+        return trimmed.startsWith("Điểm trên ") || trimmed.startsWith("Điểm đã ");
+    }
+
+    private static String categoryMismatchMessage(String expectedCategory, String name) {
+        boolean lodging = "LODGING".equalsIgnoreCase(expectedCategory);
+        String label = lodging ? "khách sạn / nhà nghỉ / homestay" : "quán ăn / nhà hàng";
+        if (isUnnamedMapPoint(name)) {
+            return "Không tìm thấy " + label + " tại vị trí vừa ghim trên bản đồ. "
+                    + "Hãy chọn đúng vị trí " + (lodging ? "chỗ nghỉ" : "quán ăn") + " hoặc bấm \"Bỏ ghim\" để tự nhập.";
+        }
+        return "Địa điểm \"" + name.trim() + "\" không phải " + label + ". "
+                + "Hãy ghim đúng " + (lodging ? "chỗ nghỉ" : "quán ăn") + " trên bản đồ hoặc bấm \"Bỏ ghim\" để tự nhập.";
     }
 
     @GetMapping("/places")

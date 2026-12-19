@@ -6,11 +6,27 @@
  */
 (function () {
   var LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
-  var map, marker, seq = 0, leaflet;
+  var map, marker, stopsLayer, seq = 0, leaflet, pinState = 'none', formBound = false;
 
   function panel() { return document.getElementById('itManualPlace'); }
   function field(name) { return panel().querySelector('[name="' + name + '"]'); }
-  function status(text) { panel().querySelector('.mp-status').textContent = text; }
+  function submitBtn() { return panel().querySelector('button[type="submit"]'); }
+  function status(text, tone) {
+    var el = panel().querySelector('.mp-status');
+    el.textContent = text;
+    el.classList.remove('mp-status--ok', 'mp-status--err');
+    if (tone === 'ok') el.classList.add('mp-status--ok');
+    else if (tone === 'err') el.classList.add('mp-status--err');
+  }
+
+  function setPinState(state) {
+    pinState = state;
+    var btn = submitBtn();
+    if (btn) btn.disabled = (state === 'checking' || state === 'invalid');
+    if (marker && marker._icon) {
+      marker._icon.classList.toggle('mp-pin--err', state === 'invalid');
+    }
+  }
 
   function loadLeaflet() {
     if (window.L) return Promise.resolve();
@@ -29,12 +45,23 @@
     return leaflet;
   }
 
+  function clearAutoFields() {
+    ['placeName', 'address'].forEach(function (n) {
+      var f = field(n);
+      if (f && f.dataset.auto && f.value === f.dataset.auto) {
+        f.value = '';
+        delete f.dataset.auto;
+      }
+    });
+  }
+
   function clearPin() {
     seq++;
     if (marker) { marker.remove(); marker = null; }
     field('latitude').value = '';
     field('longitude').value = '';
     panel().querySelector('.mp-unpin').hidden = true;
+    setPinState('none');
   }
 
   function pin(latlng) {
@@ -48,18 +75,37 @@
     field('latitude').value = latlng.lat.toFixed(6);
     field('longitude').value = latlng.lng.toFixed(6);
     panel().querySelector('.mp-unpin').hidden = false;
-    status('Đang tìm tên địa điểm…');
-    fetch('/places/nearest?lat=' + latlng.lat.toFixed(6) + '&lon=' + latlng.lng.toFixed(6), { headers: { Accept: 'application/json' } })
+    setPinState('checking');
+    var cat = field('category').value || 'MEAL';
+    var isLodging = cat === 'LODGING';
+    status(isLodging ? 'Đang kiểm tra chỗ nghỉ tại vị trí vừa ghim…' : 'Đang kiểm tra quán ăn tại vị trí vừa ghim…');
+    fetch('/places/nearest?lat=' + latlng.lat.toFixed(6) + '&lon=' + latlng.lng.toFixed(6) + '&category=' + encodeURIComponent(cat),
+      { headers: { Accept: 'application/json' } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         if (mine !== seq) return;          // another point was picked meanwhile
+        if (d.categoryMatched === false) {
+          clearAutoFields();
+          setPinState('invalid');
+          status(d.categoryMessage || (isLodging
+            ? 'Vị trí vừa ghim không phải khách sạn / nhà nghỉ / homestay. Hãy chọn lại hoặc bấm "Bỏ ghim".'
+            : 'Vị trí vừa ghim không phải quán ăn / nhà hàng. Hãy chọn lại hoặc bấm "Bỏ ghim".'), 'err');
+          return;
+        }
         var named = d.name && !/^Điểm (trên|đã)/.test(d.name);   // "Điểm trên <street>": no place there
         fill('placeName', named ? d.name : '');
         fill('address', d.address);
-        status(named ? 'Đã ghim vị trí. Bạn có thể sửa lại tên và địa chỉ.' : 'Đã ghim vị trí. Hãy nhập tên địa điểm.');
+        setPinState('valid');
+        status(named
+          ? ('✓ Đã xác nhận ' + (isLodging ? 'chỗ nghỉ' : 'quán ăn') + ': ' + d.name + '. Bạn có thể sửa lại tên và địa chỉ.')
+          : 'Đã ghim vị trí. Hãy nhập tên địa điểm.', 'ok');
         if (!field('placeName').value) field('placeName').focus({ preventScroll: true });
       })
-      .catch(function () { if (mine === seq) status('Đã ghim vị trí. Hãy tự nhập tên địa điểm.'); });
+      .catch(function () {
+        if (mine !== seq) return;
+        setPinState('invalid');
+        status('Không kiểm tra được loại địa điểm tại vị trí vừa ghim. Hãy thử ghim lại hoặc bấm "Bỏ ghim" để tự nhập.', 'err');
+      });
   }
 
   /** Text the user typed is kept; only empty fields and fields filled by an earlier click change. */
@@ -70,7 +116,73 @@
     f.dataset.auto = f.value;
   }
 
-  function showMap(lat, lng, zoom) {
+  function collectItineraryStops(activeDayId, activeAid) {
+    var sameDay = [], otherDays = [];
+    document.querySelectorAll('.it-act[data-lat][data-lng]').forEach(function (el) {
+      var d = el.dataset;
+      if (d.pending === 'true' || d.activity === String(activeAid)) return;
+      var lat = parseFloat(d.lat), lng = parseFloat(d.lng);
+      if (!isFinite(lat) || !isFinite(lng)) return;
+      var item = {
+        lat: lat,
+        lng: lng,
+        name: d.placeName || 'Điểm dừng',
+        dayId: d.dayId || '',
+        dayNum: d.dayNum || '',
+        step: d.step || '',
+        time: d.time || ''
+      };
+      if (item.dayId === String(activeDayId)) sameDay.push(item);
+      else otherDays.push(item);
+    });
+    return { sameDay: sameDay, otherDays: otherDays };
+  }
+
+  function renderItineraryStops(activeDayId, activeAid, anchorLat, anchorLng) {
+    if (!map || !window.L) return;
+    if (stopsLayer) stopsLayer.clearLayers();
+    else stopsLayer = L.layerGroup().addTo(map);
+
+    var stops = collectItineraryStops(activeDayId, activeAid);
+    var focusPoints = [];
+
+    stops.otherDays.forEach(function (s) {
+      var label = 'Ngày ' + s.dayNum + (s.time ? ' (' + s.time + ')' : '') + ': ' + s.name;
+      L.marker([s.lat, s.lng], {
+        icon: L.divIcon({ className: '', html: '<div class="mp-stop mp-stop--other"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }),
+        zIndexOffset: -100
+      }).bindTooltip(label, { direction: 'top', offset: [0, -6] }).addTo(stopsLayer);
+    });
+
+    if (stops.sameDay.length >= 2) {
+      L.polyline(stops.sameDay.map(function (s) { return [s.lat, s.lng]; }), {
+        color: '#0d9488', weight: 2.5, opacity: 0.55, dashArray: '5, 6', interactive: false
+      }).addTo(stopsLayer);
+    }
+
+    stops.sameDay.forEach(function (s) {
+      var label = 'Ngày ' + s.dayNum + ' · Điểm ' + s.step + (s.time ? ' (' + s.time + ')' : '') + ': ' + s.name;
+      L.marker([s.lat, s.lng], {
+        icon: L.divIcon({ className: '', html: '<div class="mp-stop">' + s.step + '</div>', iconSize: [24, 24], iconAnchor: [12, 12] }),
+        zIndexOffset: 100
+      }).bindTooltip(label, { direction: 'top', offset: [0, -10] }).addTo(stopsLayer);
+      focusPoints.push([s.lat, s.lng]);
+    });
+
+    if (isFinite(anchorLat) && isFinite(anchorLng)) {
+      focusPoints.push([anchorLat, anchorLng]);
+    } else if (!focusPoints.length && stops.otherDays.length) {
+      stops.otherDays.forEach(function (s) { focusPoints.push([s.lat, s.lng]); });
+    }
+
+    if (focusPoints.length >= 2) {
+      map.fitBounds(L.latLngBounds(focusPoints), { padding: [32, 32], maxZoom: 15 });
+    } else if (focusPoints.length === 1) {
+      map.setView(focusPoints[0], 15);
+    }
+  }
+
+  function showMap(lat, lng, zoom, activeDayId, activeAid, hasAnchor) {
     var box = panel().querySelector('.mp-map');
     loadLeaflet().then(function () {
       if (!map) {
@@ -85,6 +197,7 @@
       }
       map.invalidateSize();
       map.setView([lat, lng], zoom);
+      renderItineraryStops(activeDayId, activeAid, hasAnchor ? lat : NaN, hasAnchor ? lng : NaN);
     }).catch(function () { status('Không tải được bản đồ. Bạn vẫn có thể nhập tên và địa chỉ.'); });
   }
 
@@ -97,6 +210,18 @@
     host.insertBefore(p, document.getElementById('place-picker-list-' + d.aid));
     p.hidden = false;
     var form = p.querySelector('form');
+    if (!formBound) {
+      formBound = true;
+      form.addEventListener('submit', function (e) {
+        if (pinState === 'checking' || pinState === 'invalid') {
+          e.preventDefault();
+          var isLodging = field('category').value === 'LODGING';
+          status(isLodging
+            ? 'Vị trí đang ghim chưa phải khách sạn / nhà nghỉ / homestay. Hãy ghim đúng chỗ nghỉ hoặc bấm "Bỏ ghim".'
+            : 'Vị trí đang ghim chưa phải quán ăn / nhà hàng. Hãy ghim đúng quán ăn hoặc bấm "Bỏ ghim".', 'err');
+        }
+      });
+    }
     form.reset();
     ['placeName', 'address'].forEach(function (n) { delete field(n).dataset.auto; });
     clearPin();
@@ -107,15 +232,17 @@
     p.querySelector('.mp-name').textContent = d.lodging === 'true' ? 'Tên chỗ nghỉ *' : 'Tên quán *';
     p.querySelector('.mp-note').hidden = d.lodging !== 'true';
     p.querySelector('.mp-full').href = '/itineraries/' + d.trip + '/activities/' + d.aid + '/edit';
-    status('Nhấn vào bản đồ để ghim vị trí, hệ thống tự điền tên và địa chỉ.');
-    var known = d.lat && d.lng;
-    showMap(known ? +d.lat : 16.05, known ? +d.lng : 107.6, known ? 15 : 5);
+    status(d.lodging === 'true'
+      ? 'Nhấn vào đúng vị trí khách sạn / homestay trên bản đồ để ghim và tự điền thông tin.'
+      : 'Nhấn vào đúng vị trí quán ăn / nhà hàng trên bản đồ để ghim và tự điền thông tin.');
+    var known = Boolean(d.lat && d.lng);
+    showMap(known ? +d.lat : 16.05, known ? +d.lng : 107.6, known ? 15 : 5, d.day, d.aid, known);
     field('placeName').focus({ preventScroll: true });
     p.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
   document.addEventListener('click', function (e) {
-    if (e.target.closest('.mp-unpin')) { clearPin(); status('Đã bỏ ghim.'); }
+    if (e.target.closest('.mp-unpin')) { clearPin(); status('Đã bỏ ghim. Bạn có thể tự nhập tên và lưu mà không cần ghim bản đồ.'); }
     if (e.target.closest('.mp-cancel')) panel().hidden = true;
   });
 })();

@@ -177,4 +177,29 @@ class PlaceControllerTest {
 
         assertThat(redirect).isEqualTo("redirect:/itineraries/8/route?day=2&mode=DRIVE");
     }
+
+    @Test
+    @DisplayName("Manual map picker checks whether picked place is a restaurant (MEAL) or lodging (LODGING)")
+    void nearestPlaceChecksMealAndLodgingCategory() {
+        assertThat(PlaceController.matchesExpectedCategory("MEAL", "RESTAURANT", List.of(), "Phở Thìn")).isTrue();
+        assertThat(PlaceController.matchesExpectedCategory("MEAL", "", List.of("catering", "catering.restaurant"), "Quán Ngon")).isTrue();
+        assertThat(PlaceController.matchesExpectedCategory("MEAL", "HOTEL", List.of(), "Khách sạn Mường Thanh")).isFalse();
+        assertThat(PlaceController.matchesExpectedCategory("MEAL", "", List.of("tourism.sights"), "Văn Miếu")).isFalse();
+        assertThat(PlaceController.matchesExpectedCategory("MEAL", "", List.of(), "Điểm trên Đường Láng")).isFalse();
+
+        assertThat(PlaceController.matchesExpectedCategory("LODGING", "HOTEL", List.of(), "Khách sạn Hà Nội")).isTrue();
+        assertThat(PlaceController.matchesExpectedCategory("LODGING", "", List.of("accommodation.guest_house"), "Homestay Phố Núi")).isTrue();
+        assertThat(PlaceController.matchesExpectedCategory("LODGING", "RESTAURANT", List.of(), "Bún chả Hương Liên")).isFalse();
+        assertThat(PlaceController.matchesExpectedCategory("LODGING", "", List.of("catering.cafe"), "Highlands Coffee")).isFalse();
+        assertThat(PlaceController.matchesExpectedCategory("LODGING", "", List.of(), "Điểm đã chấm trên bản đồ")).isFalse();
+
+        // Without expected category (route map page), any place is accepted
+        assertThat(PlaceController.matchesExpectedCategory(null, "ATTRACTION", List.of("tourism.sights"), "Hồ Gươm")).isTrue();
+
+        var mismatch = PlaceController.buildNearestResponse(
+                "Văn Miếu - Quốc Tử Giám", "58 Quốc Tử Giám", "VNT-DEST-1",
+                21.0281, 105.8355, 12, "HISTORIC_SITE", List.of(), "MEAL");
+        assertThat(mismatch.get("categoryMatched")).isEqualTo(false);
+        assertThat((String) mismatch.get("categoryMessage")).contains("không phải quán ăn / nhà hàng");
+    }
 }
