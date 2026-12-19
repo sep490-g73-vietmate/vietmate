@@ -101,26 +101,35 @@ public class PlaceCandidateService {
             if (loadBundledPlaces().isEmpty()) {
                 // deployed without the bundled file: ask the places table (its collation ignores the marks)
                 try {
-                    Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM places WHERE province LIKE ? OR address LIKE ?",
-                            Integer.class, "%" + part.trim() + "%", "%" + part.trim() + "%");
-                    if (n == null || n > 0) {
-                        return true;
+                    String like = "%" + part.trim() + "%";
+                    for (Map<String, Object> row : jdbc.queryForList(
+                            "SELECT DISTINCT province, address FROM places WHERE province LIKE ? OR address LIKE ?", like, like)) {
+                        if (isPartOfAddress(d, (String) row.get("province"), (String) row.get("address"))) {
+                            return true;
+                        }
                     }
                 } catch (RuntimeException e) {
                     return true;   // cannot tell: do not block the user
                 }
             }
             for (CandidatePlace cp : loadBundledPlaces()) {
-                // a whole part of the address must match: "Paris" is not "02 Công xã Paris, phường Sài Gòn"
-                if (d.equals(areaName(cp.province()))) {
+                if (isPartOfAddress(d, cp.province(), cp.address())) {
                     return true;
                 }
-                if (cp.address() != null) {
-                    for (String piece : cp.address().split(",")) {
-                        if (d.equals(areaName(piece))) {
-                            return true;
-                        }
-                    }
+            }
+        }
+        return false;
+    }
+
+    /** A whole part of the address must match: "Paris" is not "02 Công xã Paris, phường Sài Gòn". */
+    private static boolean isPartOfAddress(String area, String province, String address) {
+        if (area.equals(areaName(province))) {
+            return true;
+        }
+        if (address != null) {
+            for (String piece : address.split(",")) {
+                if (area.equals(areaName(piece))) {
+                    return true;
                 }
             }
         }

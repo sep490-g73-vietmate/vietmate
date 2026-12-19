@@ -146,6 +146,20 @@ class AiTestRoundFixesTest {
         }
     }
 
+    /** DEF-110: on the server the bundled file is missing and the places table answers; a street name is not a destination. */
+    @Test
+    void withoutTheBundledFileAStreetNameIsNotADestination() {
+        var jdbc = mock(org.springframework.jdbc.core.JdbcTemplate.class);
+        org.mockito.Mockito.when(jdbc.queryForList(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.<Object>any(), org.mockito.ArgumentMatchers.<Object>any())).thenReturn(List.of(
+                java.util.Map.of("province", "Hồ Chí Minh", "address", "02 Công xã Paris, phường Sài Gòn, TP. Hồ Chí Minh")));
+        PlaceCandidateService s = new PlaceCandidateService(mock(PlaceEmbeddingService.class),
+                mock(com.vietmate.place.client.PlaceSearchClient.class), jdbc);
+        org.springframework.test.util.ReflectionTestUtils.setField(s, "bundledPlacesCache", List.of());
+        assertThatThrownBy(() -> s.requireKnownDestination("Paris")).isInstanceOf(AiRuleException.class);
+        assertThatCode(() -> s.requireKnownDestination("Sài Gòn")).doesNotThrowAnyException();
+    }
+
     @Test
     void theSameSightUnderTwoNamesIsKeptOnce() {
         List<CandidatePlace> kept = PlanQualityGuard.cleanCandidates(List.of(
