@@ -245,7 +245,8 @@ public class PlaceSearchClient {
                     p.ratingCount(),
                     labelOf(p.categories(), form.type()),
                     p.openNow(),
-                    osmStatus(p.name(), p.datasource() == null ? null : p.datasource().raw())));
+                    osmStatus(p.name(), p.datasource() == null ? null : p.datasource().raw()),
+                    tag(p.datasource() == null ? null : p.datasource().raw(), "opening_hours")));
         }
         return out;
     }

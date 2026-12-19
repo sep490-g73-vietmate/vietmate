@@ -370,25 +370,6 @@ public class AiItineraryController {
         return "redirect:/itineraries/" + tripId + anchor;
     }
 
-    /** The owner reports that an offered restaurant / hotel has closed: it is never offered again. */
-    @PostMapping("/itineraries/{tripId}/activities/{activityId}/place-options/closed")
-    public String reportClosedPlace(@PathVariable Long tripId,
-                                    @PathVariable Long activityId,
-                                    @RequestParam(value = "dayId", required = false) Long dayId,
-                                    @RequestParam("placeId") String placeId,
-                                    Authentication auth,
-                                    RedirectAttributes ra) {
-        Long userId = currentUserService.requireUserId(auth.getName());
-        try {
-            String name = aiItineraryService.reportClosedPlace(tripId, activityId, userId, placeId);
-            ra.addFlashAttribute("successMessage",
-                    "Đã ghi nhận \"" + name + "\" đã đóng cửa. Nơi này sẽ không được gợi ý lại.");
-        } catch (AiRuleException | ItineraryRuleException e) {
-            ra.addFlashAttribute("errorMessage", e.getMessage());
-        }
-        return "redirect:/itineraries/" + tripId + (dayId != null ? "#day-" + dayId : "");
-    }
-
     /** "Bỏ chọn" on a meal / overnight card: back to the generic card with its estimated price range. */
     @PostMapping("/itineraries/{tripId}/activities/{activityId}/clear-place")
     public String clearPlaceForActivity(@PathVariable Long tripId,

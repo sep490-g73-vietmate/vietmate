@@ -963,7 +963,7 @@ public class PlaceCandidateService {
                 province,
                 ps.address(),
                 ps.type() != null ? ps.type() + " tại " + province : "Địa điểm tại " + province,
-                null,
+                "RESTAURANT".equals(defaultTypeCode) ? ps.openingHours() : null,
                 lat,
                 lng,
                 null,
@@ -1757,35 +1757,6 @@ public class PlaceCandidateService {
 
     static final String CLOSED_NAME_PREFIX = "closed-name:";
 
-    /**
-     * Stores a place reported as closed (CLOSED_PERMANENTLY) so it is left out of every later suggestion,
-     * by its id and by its name. A place already in the table only gets the new status.
-     */
-    public void markPlaceClosed(String placeId, String name, String address, String province,
-                                String placeType, Double latitude, Double longitude) {
-        if (jdbc == null || !StringUtils.hasText(placeId) || !StringUtils.hasText(name)) {
-            return;
-        }
-        jdbc.update("""
-                INSERT INTO places (google_place_id, source, name, address, province, place_type,
-                                    latitude, longitude, business_status)
-                VALUES (?, 'GOOGLE', ?, ?, ?, ?, ?, ?, 'CLOSED_PERMANENTLY')
-                ON DUPLICATE KEY UPDATE business_status = 'CLOSED_PERMANENTLY'
-                """,
-                cut(placeId.trim(), 255), cut(name.trim(), 200), cut(address, 300), cut(province, 100),
-                placeType, latitude, longitude);
-        closedPlaceIdsLoadedAtMs = 0L;   // reload the closed list on the next search
-        log.info("Place {} '{}' reported closed", placeId, name);
-    }
-
-    private static String cut(String s, int max) {
-        if (s == null) {
-            return null;
-        }
-        String t = s.trim();
-        return t.length() <= max ? t : t.substring(0, max);
-    }
-
     static boolean isClosedStatus(String businessStatus) {
         if (!StringUtils.hasText(businessStatus)) {
             return false;
@@ -1794,7 +1765,7 @@ public class PlaceCandidateService {
         return "CLOSED_PERMANENTLY".equals(st) || "CLOSED_TEMPORARILY".equals(st);
     }
 
-    static boolean isClosedText(String text) {
+    public static boolean isClosedText(String text) {
         if (!StringUtils.hasText(text)) {
             return false;
         }

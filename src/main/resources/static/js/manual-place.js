@@ -14,7 +14,8 @@
   function status(text, tone) {
     var el = panel().querySelector('.mp-status');
     el.textContent = text;
-    el.classList.remove('mp-status--ok', 'mp-status--err');
+    el.classList.remove('mp-status--ok', 'mp-status--err', 'mp-status--warn');
+    if (tone === 'warn') el.classList.add('mp-status--warn');
     if (tone === 'ok') el.classList.add('mp-status--ok');
     else if (tone === 'err') el.classList.add('mp-status--err');
   }
@@ -84,6 +85,15 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
         if (mine !== seq) return;          // another point was picked meanwhile
+        if (d.categoryMatched === false && !d.categoryBlocked) {
+          // nothing known here: maybe a small place that is not on the map yet, so the owner names it and saves
+          clearAutoFields();
+          if (/^Điểm (trên|đã)/.test(d.name || '')) fill('address', d.address);
+          setPinState('valid');
+          status(d.categoryMessage, 'warn');
+          if (!field('placeName').value) field('placeName').focus({ preventScroll: true });
+          return;
+        }
         if (d.categoryMatched === false) {
           clearAutoFields();
           setPinState('invalid');
@@ -103,8 +113,8 @@
       })
       .catch(function () {
         if (mine !== seq) return;
-        setPinState('invalid');
-        status('Không kiểm tra được loại địa điểm tại vị trí vừa ghim. Hãy thử ghim lại hoặc bấm "Bỏ ghim" để tự nhập.', 'err');
+        setPinState('valid');
+        status('Chưa kiểm tra được địa điểm ở vị trí này. Bạn vẫn lưu được: hãy tự nhập tên và kiểm tra lại vị trí ghim.', 'warn');
       });
   }
 

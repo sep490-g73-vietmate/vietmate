@@ -9,7 +9,13 @@ package com.vietmate.place.dto;
  * @param openNow     null when Google does not know the opening hours
  */
 public record PlaceSummary(String placeId, String name, String address, LatLng location,
-                           Double rating, Integer ratingCount, String type, Boolean openNow, String businessStatus) {
+                           Double rating, Integer ratingCount, String type, Boolean openNow, String businessStatus,
+                           String openingHours) {
+
+    public PlaceSummary(String placeId, String name, String address, LatLng location,
+                        Double rating, Integer ratingCount, String type, Boolean openNow, String businessStatus) {
+        this(placeId, name, address, location, rating, ratingCount, type, openNow, businessStatus, null);
+    }
 
     public boolean closedPermanently() {
         return "CLOSED_PERMANENTLY".equals(businessStatus);

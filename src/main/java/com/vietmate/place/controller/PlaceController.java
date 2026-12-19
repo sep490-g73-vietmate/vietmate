@@ -173,7 +173,9 @@ public class PlaceController {
                                                     String placeType, List<String> geoCategories,
                                                     String expectedCategory) {
         boolean matched = matchesExpectedCategory(expectedCategory, placeType, geoCategories, name);
-        String message = matched ? "" : categoryMismatchMessage(expectedCategory, name);
+        boolean otherKind = !matched && distanceMeters <= SAME_SPOT_METERS && isKnownOtherKind(placeType, geoCategories, name);
+        String message = matched ? "" : otherKind ? categoryMismatchMessage(expectedCategory, name)
+                : unknownPlaceMessage(expectedCategory);
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("name", name);
         body.put("address", address);
@@ -183,6 +185,7 @@ public class PlaceController {
         body.put("distanceMeters", distanceMeters);
         body.put("placeType", placeType != null ? placeType : "");
         body.put("categoryMatched", matched);
+        body.put("categoryBlocked", otherKind);
         body.put("categoryMessage", message);
         return body;
     }
@@ -227,9 +230,7 @@ public class PlaceController {
                     || g.equals("camping") || g.startsWith("camping."))) {
                 return true;
             }
-            if (!g.equals("building") && !g.startsWith("building.")
-                    && !g.equals("amenity") && !g.equals("populated_place")
-                    && !g.startsWith("administrative")) {
+            if (isSpecificKind(g)) {
                 hasSpecificGeo = true;
             }
         }
@@ -247,6 +248,35 @@ public class PlaceController {
         return false;
     }
 
+    /** A pin this close to a known place is on that place; farther away it is only a neighbour. */
+    private static final int SAME_SPOT_METERS = 25;
+
+    /**
+     * True when the map knows that the place is something else (a sight, a shop, a hotel for a meal card). A point
+     * without a name or a kind may well be a small restaurant that nobody has drawn on the map yet.
+     */
+    static boolean isKnownOtherKind(String placeType, List<String> geoCategories, String name) {
+        if (isUnnamedMapPoint(name)) {
+            return false;
+        }
+        if (geoCategories != null && !geoCategories.isEmpty()) {
+            return geoCategories.stream().filter(c -> c != null && !c.isBlank())
+                    .map(c -> c.trim().toLowerCase(Locale.ROOT)).anyMatch(PlaceController::isSpecificKind);
+        }
+        return placeType != null && !placeType.isBlank();
+    }
+
+    private static boolean isSpecificKind(String geoCategory) {
+        return !geoCategory.equals("building") && !geoCategory.startsWith("building.")
+                && !geoCategory.equals("amenity") && !geoCategory.equals("populated_place")
+                && !geoCategory.startsWith("administrative");
+    }
+
+    private static String unknownPlaceMessage(String expectedCategory) {
+        return "Bản đồ chưa có thông tin về " + ("LODGING".equalsIgnoreCase(expectedCategory) ? "chỗ nghỉ" : "quán ăn")
+                + " ở vị trí này. Bạn vẫn lưu được: hãy tự nhập tên và kiểm tra lại vị trí ghim.";
+    }
+
     private static boolean isUnnamedMapPoint(String name) {
         if (name == null || name.isBlank()) {
             return true;
@@ -258,10 +288,6 @@ public class PlaceController {
     private static String categoryMismatchMessage(String expectedCategory, String name) {
         boolean lodging = "LODGING".equalsIgnoreCase(expectedCategory);
         String label = lodging ? "khách sạn / nhà nghỉ / homestay" : "quán ăn / nhà hàng";
-        if (isUnnamedMapPoint(name)) {
-            return "Không tìm thấy " + label + " tại vị trí vừa ghim trên bản đồ. "
-                    + "Hãy chọn đúng vị trí " + (lodging ? "chỗ nghỉ" : "quán ăn") + " hoặc bấm \"Bỏ ghim\" để tự nhập.";
-        }
         return "Địa điểm \"" + name.trim() + "\" không phải " + label + ". "
                 + "Hãy ghim đúng " + (lodging ? "chỗ nghỉ" : "quán ăn") + " trên bản đồ hoặc bấm \"Bỏ ghim\" để tự nhập.";
     }
