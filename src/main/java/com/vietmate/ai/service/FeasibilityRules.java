@@ -238,7 +238,10 @@ public final class FeasibilityRules {
                     .filter(java.util.Objects::nonNull)
                     .min(LocalTime::compareTo)
                     .orElse(null);
-            int expectedMeals = (firstDayStart != null && !firstDayStart.isBefore(LocalTime.of(19, 30))) ? 0
+            boolean goingHomeByNoon = dayLatestEnd != null && dayLatestEnd.isBefore(LocalTime.of(14, 30))
+                    && n == plan.days().size() && n > 1;
+            int expectedMeals = goingHomeByNoon ? 1
+                    : (firstDayStart != null && !firstDayStart.isBefore(LocalTime.of(19, 30))) ? 0
                     : ((firstDayStart != null && !firstDayStart.isBefore(LocalTime.of(13, 0))) ? 1
                     : (lateNight && prevDayLatestEnd != null && dayLatestEnd != null && dayLatestEnd.isBefore(LocalTime.of(18, 30)) ? 1 : MIN_MEALS_PER_DAY));
             if (meals < expectedMeals) {
@@ -276,6 +279,16 @@ public final class FeasibilityRules {
             return String.format("Lịch trình có %d điều nên xem lại. Các hoạt động được đánh dấu cần xem lại.", warnings);
         }
         return String.format(MSG70_HAS_ISSUES, errors, warnings);
+    }
+
+    /** Same limit for the pace text of the AI request ("RELAXED", "NORMAL", "PACKED"). */
+    public static int maxActivitiesPerDay(String pace) {
+        String p = pace == null ? "" : pace.trim().toUpperCase(Locale.ROOT);
+        return maxActivitiesPerDay(switch (p) {
+            case "RELAXED" -> TripTravelStyle.RELAXED;
+            case "PACKED", "ADVENTUROUS" -> TripTravelStyle.ADVENTUROUS;
+            default -> TripTravelStyle.BALANCED;
+        });
     }
 
     /** Activities a day, without meals and rest: 4 relaxed, 5 balanced (also when unknown), 6 adventurous. */

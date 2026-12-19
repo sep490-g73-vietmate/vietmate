@@ -318,8 +318,9 @@
                       </small>
                     </div>
                     <div style="display: flex; gap: 8px; align-items: center;">
-                      <a th:if="${it.canEdit}" class="it-link" style="font-size: 12px; text-decoration: none; font-weight: 600;"
-                         th:href="@{/itineraries/{id}/activities/{aid}/edit(id=${it.id},aid=${a.id})}">Nhập thủ công →</a>
+                      <button type="button" th:if="${it.canEdit}" class="vm-btn vm-btn--secondary vm-btn--sm" onclick="openManualPlace(this)"
+                              th:data-trip="${it.id}" th:data-day="${d.id}" th:data-aid="${a.id}" th:data-lodging="${a.lodgingSlot}"
+                              th:data-lat="${a.latitude}" th:data-lng="${a.longitude}">✎ Nhập thủ công</button>
                       <button type="button" class="vm-btn vm-btn--ghost vm-btn--sm"
                               th:onclick="'document.getElementById(\'place-picker-' + ${a.id} + '\').hidden=true'">Đóng</button>
                     </div>
@@ -596,6 +597,41 @@
       <input type="hidden" name="highlightsText" value="">
       <input type="hidden" name="recommendationReason" value="">
     </form>
+    <!-- "Nhập thủ công" of a meal / hotel card: one panel, moved into the open card by manual-place.js -->
+    <div id="itManualPlace" class="mp" th:if="${it.canEdit}" hidden>
+      <form th:action="@{/itineraries/{id}/activities/0/choose-place(id=${it.id})}" method="post">
+        <input type="hidden" name="dayId"><input type="hidden" name="category">
+        <input type="hidden" name="latitude"><input type="hidden" name="longitude">
+        <div class="mp-fields">
+          <div><label><span class="mp-name">Tên quán *</span><input name="placeName" maxlength="180" required autocomplete="off"></label></div>
+          <div><label>Địa chỉ<input name="address" maxlength="300" placeholder="Không bắt buộc" autocomplete="off"></label></div>
+        </div>
+        <div class="mp-map" aria-label="Bản đồ chọn vị trí"></div>
+        <p class="mp-hint"><span class="mp-status" role="status"></span>
+          <button type="button" class="it-link mp-unpin" hidden>Bỏ ghim</button></p>
+        <p class="mp-hint mp-note" hidden>Chỗ nghỉ này sẽ dùng cho mọi đêm ở cùng khu vực, trừ thẻ đã khóa.</p>
+        <div class="mp-actions">
+          <button class="vm-btn vm-btn--primary vm-btn--sm" type="submit">✓ Lưu &amp; tính lại lịch</button>
+          <button class="vm-btn vm-btn--ghost vm-btn--sm mp-cancel" type="button">Hủy</button>
+          <a class="it-link mp-full" href="#">Sửa cả giờ, chi phí, ghi chú →</a>
+        </div>
+      </form>
+    </div>
+    <style>
+      .mp [hidden] { display: none !important; }
+      .mp { margin: 0 0 12px; padding: 14px; border-radius: 12px; background: #fff; border: 1px solid #dbe3ef; }
+      .mp-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .mp label { display: block; font-size: 13px; font-weight: 600; color: #334155; }
+      .mp-fields input { width: 100%; box-sizing: border-box; margin-top: 4px; height: 40px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-weight: 400; }
+      .mp-map { height: 260px; margin-top: 10px; border-radius: 12px; background: #e2e8f0; overflow: hidden; isolation: isolate; }
+      .mp-map.leaflet-container { font: inherit; font-size: 12px; cursor: crosshair; }
+      .mp-map .leaflet-control-attribution { font-size: 10px; }
+      .mp-hint { margin: 8px 0 0; font-size: 13px; color: #475569; }
+      .mp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+      .mp-full { margin-left: auto; font-size: 13px; text-decoration: none; }
+      .mp-pin i { display: block; width: 22px; height: 22px; margin: 0 3px; box-sizing: border-box; border: 6px solid var(--vm-primary); border-radius: 50% 50% 50% 0; background: #fff; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(15,23,42,.4); }
+      @media (max-width: 600px) { .mp-fields { grid-template-columns: 1fr; } .mp-full { margin-left: 0; } }
+    </style>
     <form id="itClosedPlaceForm" th:if="${it.canEdit}"
           th:action="@{/itineraries/{id}/activities/0/place-options/closed(id=${it.id})}" method="post" hidden>
       <input type="hidden" name="dayId" value="">
@@ -608,6 +644,7 @@
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
+<script th:src="@{/js/manual-place.js}" th:if="${it.canEdit}"></script>
 <script>
   (function () {
     var tabs = document.getElementById('day-tabs');
@@ -831,7 +868,7 @@
       .then(function (opts) {
         vmLoadedPlaceOptions[aid] = opts || [];
         if (!opts || !opts.length) {
-          listEl.innerHTML = '<p style="margin:0;">Chưa có quán / chỗ nghỉ có vị trí rõ ràng quanh điểm trước (hoặc chưa có vị trí để gợi ý). Bạn có thể bấm <b>Nhập thủ công →</b> để điền nơi mong muốn.</p>';
+          listEl.innerHTML = '<p style="margin:0;">Chưa có quán / chỗ nghỉ có vị trí rõ ràng quanh điểm trước (hoặc chưa có vị trí để gợi ý). Bạn có thể bấm <b>Nhập thủ công</b> để điền hoặc ghim nơi mong muốn.</p>';
           return;
         }
         var cards = opts.map(function (o, idx) {

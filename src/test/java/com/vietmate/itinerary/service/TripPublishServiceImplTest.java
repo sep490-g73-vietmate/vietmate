@@ -256,7 +256,18 @@ class TripPublishServiceImplTest {
     void aRecommendedTripIsCopiedByAStrangerWithoutTheMemberCheck() {
         // UC050 from a recommended trip (UC117): the history module checked the trip is a visible recommended trip
         Trip source = trip(LocalDate.now().minusDays(10));
-        source.addDay(new ItineraryDay(1, source.getStartDate()));
+        ItineraryDay d1 = new ItineraryDay(1, source.getStartDate());
+        Activity sight = new Activity();
+        sight.setPlaceName("Chợ Đà Lạt");
+        sight.setActivityType(com.vietmate.itinerary.entity.ActivityType.PLACE);
+        sight.setDetails("Gặp Lan ở cổng, số 0901234567");
+        Activity lunch = new Activity();
+        lunch.setPlaceName("Ăn trưa");
+        lunch.setActivityType(com.vietmate.itinerary.entity.ActivityType.MEAL);
+        lunch.setDetails("120.000 – 180.000 đ / người");
+        d1.addActivity(sight);
+        d1.addActivity(lunch);
+        source.addDay(d1);
         when(tripRepository.findById(TRIP)).thenReturn(Optional.of(source));
         when(tripRepository.save(any(Trip.class))).thenAnswer(i -> {
             Trip saved = i.getArgument(0);
@@ -269,5 +280,10 @@ class TripPublishServiceImplTest {
         assertThat(id).isEqualTo(98L);
         verify(permissionService).addOwner(98L, OTHER);
         verify(permissionService, never()).isActiveMember(TRIP, OTHER);
+        // the private note of the group does not go to another person, the price range of a card does
+        org.mockito.ArgumentCaptor<Trip> copy = org.mockito.ArgumentCaptor.forClass(Trip.class);
+        verify(tripRepository).save(copy.capture());
+        assertThat(copy.getValue().getDays().get(0).getActivities()).extracting(Activity::getDetails)
+                .containsExactly(null, "120.000 – 180.000 đ / người");
     }
 }

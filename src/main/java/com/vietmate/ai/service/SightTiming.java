@@ -28,9 +28,14 @@ public final class SightTiming {
             "\\b(cho dem|pho di bo|pho dem|night|bar|pub|beer|show|ky uc|cau rong|cau tinh yeu|cau ham|song han"
                     + "|bo song|ben ninh kieu|pho co|quang truong|ho hoan kiem|ho guom|ho xuan huong|ta hien"
                     + "|thuyen|du thuyen|den long|len den|chua cau|ho truc bach|ho tay|lang lua van phuc)\\b");
+    private static final Pattern EVENING_ONLY_NAME = Pattern.compile(
+            "\\b(cho dem|pho di bo|pho dem|night market|bar|pub)\\b");
     private static final Pattern FULL_DAY_NAME = Pattern.compile(
             "\\b(ba na|sun world|vinwonders|vinpearl|safari|cap treo|cu lao|hon thom|hon mun|grand world"
                     + "|fansipan|nui than tai|tam dao|cat ba|vuon quoc gia|khu du lich sinh thai)\\b");
+    /** "Quảng trường Cát Bà" carries the name of the island but is a short stop, not a whole day. */
+    private static final Pattern SMALL_PLACE_NAME = Pattern.compile(
+            "^(quang truong|cho|pho|ben|cang|nha tho|chua|den|mieu|dinh|bao tang|cau|ga|cong vien trung tam|thi tran)\\b");
     private static final Pattern HOURS = Pattern.compile("(\\d{1,2})[:h](\\d{2})?\\s*[-–]\\s*(\\d{1,2})[:h](\\d{2})?");
 
     private SightTiming() {
@@ -59,7 +64,8 @@ public final class SightTiming {
 
     /** A place that needs most of a day: cable car parks, islands, large theme parks. */
     public static boolean isFullDay(String placeType, String name) {
-        return FULL_DAY_NAME.matcher(" " + plain(name) + " ").find();
+        String n = plain(name);
+        return FULL_DAY_NAME.matcher(" " + n + " ").find() && !SMALL_PLACE_NAME.matcher(n).find();
     }
 
     /**
@@ -82,6 +88,18 @@ public final class SightTiming {
         // Opening hours unknown: the sources did not state them (craft villages, co-operatives, remote
         // landmarks…). Such a stop is kept for the daytime; only the well-known evening places above pass.
         return false;
+    }
+
+    /**
+     * DEF-101: a place that only lives after dark (night market, walking street, bar…) by name, or one that opens
+     * at 16:00 or later. It never goes into the morning or the afternoon.
+     */
+    public static boolean eveningOnly(String name, String openingHours) {
+        if (EVENING_ONLY_NAME.matcher(" " + plain(name) + " ").find()) {
+            return true;
+        }
+        LocalTime[] oc = openClose(openingHours);
+        return oc != null && !oc[0].isBefore(LocalTime.of(16, 0));
     }
 
     /** Closing time from an "07:30-17:00" style text, or null when unknown. */

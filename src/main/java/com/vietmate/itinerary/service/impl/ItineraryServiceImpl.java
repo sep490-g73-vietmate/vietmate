@@ -253,11 +253,28 @@ public class ItineraryServiceImpl implements ItineraryService {
         checkCoordinates(form.getLatitude(), form.getLongitude());
         checkDayNoTimeOverlap(day, null, form.getStartTime(), form.getEndTime());
         Activity a = new Activity();
-        int next = day.getActivities().stream().mapToInt(Activity::getSequence).max().orElse(0) + 1;
-        a.setSequence((short) next);
         copy(form, a);
+        // DEF-94: the new activity takes its place by start time (before the hotel card of the evening), so the
+        // day reads in order and the feasibility check does not report an overlap that does not exist
+        List<Activity> ordered = new ArrayList<>(day.getActivities());
+        ordered.sort(Comparator.comparing(x -> x.getSequence() == null ? Short.MAX_VALUE : x.getSequence()));
+        ordered.add(insertPosition(ordered, a.getStartTime()), a);
+        renumber(ordered);
         day.addActivity(a);
         return activityRepository.save(a).getId();
+    }
+
+    /** Index before the first activity that starts later; the end of the day when no time is given. */
+    private static int insertPosition(List<Activity> ordered, LocalTime start) {
+        if (start != null) {
+            for (int i = 0; i < ordered.size(); i++) {
+                LocalTime other = ordered.get(i).getStartTime();
+                if (other != null && other.isAfter(start)) {
+                    return i;
+                }
+            }
+        }
+        return ordered.size();
     }
 
     @Override

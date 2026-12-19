@@ -165,6 +165,25 @@ Không có thông báo chưa đọc trên trang này.
     document.addEventListener('click', function () {
       document.querySelectorAll('.vm-notif-menu').forEach(m => m.classList.add('hidden'));
     });
+    // Opening one notification marks it as read on the server (/notifications/{id}/open). The card changes at once
+    // too, also when it is opened in a new tab, and the page is refreshed when the browser brings it back from memory.
+    function showAsRead(item) {
+      if (!item || !item.classList.contains('unread')) return;
+      item.classList.remove('unread', 'bg-primary-fixed/20', 'border-primary/25');
+      item.classList.add('read', 'bg-surface-container-lowest', 'border-outline-variant/30');
+      const dot = item.querySelector('.unread-dot');
+      if (dot) dot.remove();
+      const count = document.getElementById('tab-unread-count');
+      const left = count ? Math.max(0, (parseInt(count.textContent.replace(/\D/g, ''), 10) || 0) - 1) : 0;
+      if (count) count.textContent = '(' + left + ')';
+      const badge = document.getElementById('unread-count-badge');
+      if (badge) badge.textContent = left + ' mới';
+    }
+    ['click', 'auxclick'].forEach(type => document.addEventListener(type, function (e) {
+      if (type === 'auxclick' && (e.button !== 1 || !e.target.closest('a'))) return;
+      if (e.target.closest('.notification-item')) showAsRead(e.target.closest('.notification-item'));
+    }));
+    window.addEventListener('pageshow', function (e) { if (e.persisted) window.location.reload(); });
     function switchTab(tab) {
       const tabAllBtn = document.getElementById('tab-all');
       const tabUnreadBtn = document.getElementById('tab-unread');

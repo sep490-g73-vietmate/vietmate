@@ -42,6 +42,7 @@ public class AiItineraryJobController {
     @PostMapping
     public ResponseEntity<Map<String, Object>> startJob(
             @ModelAttribute ItineraryForm form,
+            org.springframework.validation.BindingResult binding,
             @RequestParam(value = "aiPrompt", required = false) String aiPrompt,
             @RequestParam(value = "specialRequestCodes", required = false) List<String> specialRequestCodes,
             Authentication auth) {
@@ -49,6 +50,10 @@ public class AiItineraryJobController {
             form.setSpecialRequestCodes(specialRequestCodes);
         }
         Long userId = currentUserService.requireUserId(auth.getName());
+        String problem = com.vietmate.ai.service.AiFormRules.firstProblem(form, binding);
+        if (problem != null) {
+            return ResponseEntity.badRequest().body(Map.of("error", problem));
+        }
         try {
             return ResponseEntity.ok(jobService.startJob(userId, form, aiPrompt));
         } catch (AiRuleException | ItineraryRuleException e) {

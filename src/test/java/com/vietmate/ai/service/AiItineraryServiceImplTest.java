@@ -759,6 +759,44 @@ class AiItineraryServiceImplTest {
         }
 
         @Test
+        void aRestaurantTypedByHandKeepsTheNameAndThePinnedPoint() {
+                Trip trip = new Trip();
+                trip.setId(TRIP_ID);
+                trip.setOwnerId(USER_ID);
+                trip.setDestination("Đà Lạt");
+                ItineraryDay day = new ItineraryDay(1, LocalDate.of(2026, 11, 5));
+                Activity lunch = new Activity();
+                lunch.setId(70L);
+                lunch.setSequence((short) 1);
+                lunch.setActivityType(com.vietmate.itinerary.entity.ActivityType.MEAL);
+                lunch.setPlaceId("PENDING_MEAL_LUNCH");
+                lunch.setPlaceName("Ăn trưa (Chưa chọn nhà hàng)");
+                lunch.setStartTime(LocalTime.of(12, 0));
+                lunch.setEndTime(LocalTime.of(13, 0));
+                day.addActivity(lunch);
+                trip.addDay(day);
+                when(tripRepository.findById(TRIP_ID)).thenReturn(Optional.of(trip));
+
+                service.choosePlaceForActivity(TRIP_ID, 70L, USER_ID, manual("Quán nhà Lan", 11.94, 108.44));
+                assertThat(lunch.getPlaceName()).isEqualTo("Ăn trưa – Quán nhà Lan");
+                assertThat(lunch.getPlaceId()).isNull();
+                assertThat(lunch.getActivityType()).isEqualTo(com.vietmate.itinerary.entity.ActivityType.MEAL);
+                assertThat(lunch.getLatitude()).isEqualByComparingTo("11.94");
+                assertThat(lunch.getLongitude()).isEqualByComparingTo("108.44");
+
+                service.choosePlaceForActivity(TRIP_ID, 70L, USER_ID, manual("Quán không ghim", null, null));
+                assertThat(lunch.getLatitude()).isNull();
+
+                assertThatThrownBy(() -> service.choosePlaceForActivity(TRIP_ID, 70L, USER_ID, manual("X", 200.0, 108.44)))
+                                .isInstanceOf(AiRuleException.class);
+        }
+
+        private static com.vietmate.ai.dto.PlaceChoiceOption manual(String name, Double lat, Double lng) {
+                return new com.vietmate.ai.dto.PlaceChoiceOption("", name, "MEAL", null, "Đà Lạt", lat, lng, null, null, 0L,
+                                null, null, null, List.of(), null, null);
+        }
+
+        @Test
         void generateItineraryValidatesDatesMaxDaysAndEmptyCandidates() {
                 // 1. Abnormal: endDate before startDate
                 ItineraryForm invalidDates = new ItineraryForm();

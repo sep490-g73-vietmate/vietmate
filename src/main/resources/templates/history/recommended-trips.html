@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<!-- SCR-33 Recommended Trip List (UC008 / UC117): completed trips that their owners shared for everyone to read and
-     copy. Guests can open it. Module: history.
-     W12-2.6 UI round 4 (Bắc 25/11): rebuilt on layout/main with real data only (the old mockup showed 128 made-up
-     trips, likes, comments and a side drawer); each card opens /recommended-trips/{tripId}. -->
+<!-- SCR-33 Recommended Trip List (UC008 / UC117), shown as "Lịch trình mẫu" since 19/12/2026. Two tabs: itineraries
+     written by VietMate (account vietmate.official, database/sample_itineraries.sql) and trips that travellers finished
+     and shared. Guests can open it; only the plan is shown, never the group space. Module: history. -->
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/main :: head('Chuyến đi đề xuất')}"></head>
+<head th:replace="~{layout/main :: head('Lịch trình mẫu')}"></head>
 <body>
 <header th:replace="~{layout/main :: header('recommended')}"></header>
 
@@ -12,12 +11,17 @@
   <section class="pg-hero pg-hero--teal">
     <div class="vm-container pg-hero__row">
       <div>
-        <span class="pg-pill" th:text="'⭐ ' + ${totalCount} + ' chuyến đi đề xuất'">⭐ 1 chuyến đi đề xuất</span>
-        <h1>Lịch trình <em>đã đi thật</em></h1>
-        <p>Những chuyến đã kết thúc được chủ chuyến chia sẻ lại. Xem từng ngày đi đâu, tốn bao nhiêu và sao chép về để dùng cho nhóm mình.</p>
+        <span class="pg-pill" th:text="'📋 ' + ${totalCount} + ' lịch trình có sẵn'">📋 16 lịch trình có sẵn</span>
+        <h1>Lịch trình <em>mẫu</em></h1>
+        <p>Xem từng ngày đi đâu, tốn bao nhiêu, rồi sao chép về sửa lại cho nhóm mình. Sao chép miễn phí, không tốn Xu AI.</p>
+        <form class="rt-search" th:action="@{/recommended-trips}" method="get" role="search">
+          <input type="hidden" name="tab" th:value="${tab}">
+          <input name="q" th:value="${q}" maxlength="100" placeholder="Tìm điểm đến: Đà Lạt, Huế, Phú Quốc…" aria-label="Điểm đến">
+          <button class="pg-btn" type="submit">Tìm</button>
+        </form>
       </div>
       <div class="pg-actions">
-        <a class="pg-btn" th:href="@{/discover}">🔎 Chuyến đang tìm bạn đồng hành</a>
+        <a class="pg-btn pg-btn--ghost" th:href="@{/itineraries/new}">✨ Tạo lịch trình mới</a>
       </div>
     </div>
     <div th:replace="~{common/fragments/page :: wave}"></div>
@@ -27,18 +31,29 @@
     <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 16px;"><span th:text="${successMessage}">OK</span></div>
     <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 16px;"><span th:text="${errorMessage}">Lỗi</span></div>
 
+    <nav class="rt-tabs" aria-label="Loại lịch trình">
+      <a th:href="@{/recommended-trips(tab='sample',q=${q})}" th:classappend="${tab == 'sample'} ? 'is-on'">VietMate gợi ý <span th:text="${sampleCount}">15</span></a>
+      <a th:href="@{/recommended-trips(tab='shared',q=${q})}" th:classappend="${tab == 'shared'} ? 'is-on'">Người dùng đã đi <span th:text="${sharedCount}">1</span></a>
+    </nav>
+    <p class="rt-note" th:text="${tab == 'sample'} ? 'VietMate soạn bằng AI và đã kiểm tra giờ mở cửa, quãng đường, ngân sách. Đây là gợi ý, chưa phải chuyến đã đi thật.' : 'Chuyến đã kết thúc, được chủ chuyến chia sẻ lại. Chỉ hiện lịch trình, không hiện tin nhắn, ảnh hay chi tiêu của nhóm.'">Ghi chú</p>
+
     <div class="pg-empty" th:if="${#lists.isEmpty(recommendedTrips)}">
       <div class="pg-empty__ico">🗺️</div>
-      <h3>Chưa có chuyến đi đề xuất nào</h3>
-      <p>Sau mỗi chuyến, chủ chuyến có thể chia sẻ lịch trình ở trang Chuyến đã đi để mọi người tham khảo.</p>
+      <h3 th:text="${#strings.isEmpty(q)} ? 'Chưa có lịch trình nào ở mục này' : 'Chưa có lịch trình cho điểm đến này'">Chưa có lịch trình nào</h3>
+      <p th:if="${!#strings.isEmpty(q)}">Bạn thử mục còn lại, hoặc để AI lên lịch riêng cho bạn.</p>
+      <p th:if="${#strings.isEmpty(q)}">Sau mỗi chuyến, chủ chuyến có thể chia sẻ lịch trình ở trang Chuyến đã đi để mọi người tham khảo.</p>
+      <a class="vm-btn vm-btn--primary" th:href="@{/itineraries/new(mode='ai')}">✨ Tạo bằng AI</a>
     </div>
 
     <div class="rt-grid" th:unless="${#lists.isEmpty(recommendedTrips)}">
-      <article data-pg-item="6" class="rt-card" th:each="r : ${recommendedTrips}">
-        <a class="rt-card__cover" th:href="@{/recommended-trips/{id}(id=${r.tripId})}">
+      <article data-pg-item="9" class="rt-card" th:each="r : ${recommendedTrips}">
+        <a class="rt-card__cover vm-cover" th:href="@{/recommended-trips/{id}(id=${r.tripId})}"
+           th:classappend="'vm-cover-' + ${r.destination == null ? 0 : T(java.lang.Math).floorMod(r.destination.hashCode(), 6)}">
+          <img class="vm-cover__photo" alt="" loading="lazy" th:if="${r.destination != null}" th:src="@{/destination-photos(name=${r.destination})}"
+               onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
           <span class="rt-card__dest" th:text="'📍 ' + ${r.destination}">📍 Đà Nẵng</span>
-          <span class="rt-card__days" th:if="${r.startDate != null and r.endDate != null}"
-                th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(r.startDate, r.endDate) + 1} + ' ngày'">4 ngày</span>
+          <span class="rt-card__days" th:if="${r.dayCount != null}"
+                th:text="${r.dayCount} + ' ngày' + (${r.nightCount != null and r.nightCount > 0} ? ' ' + ${r.nightCount} + ' đêm' : '')">4 ngày 3 đêm</span>
         </a>
         <div class="rt-card__body">
           <h3><a th:href="@{/recommended-trips/{id}(id=${r.tripId})}" th:text="${r.title}">Đà Nẵng – Hội An 4 ngày</a></h3>
@@ -50,8 +65,8 @@
                   th:text="'≈ ' + ${#numbers.formatInteger(r.budget.longValue() / r.partySize, 1, 'POINT')} + ' đ / người'">≈ 5.000.000 đ / người</span>
           </p>
           <div class="rt-card__foot">
-            <span class="rt-ava" th:text="${#strings.isEmpty(r.sharedByName)} ? '?' : ${#strings.substring(r.sharedByName, 0, 1)}">A</span>
-            <small th:text="'Chia sẻ bởi ' + ${r.sharedByName}">Chia sẻ bởi Nguyễn Văn An</small>
+            <span class="rt-ava" th:text="${r.official ? 'V' : (#strings.isEmpty(r.sharedByName) ? '?' : #strings.substring(r.sharedByName, 0, 1))}">A</span>
+            <small th:text="${r.official ? 'Lịch trình mẫu' : 'Chia sẻ bởi ' + r.sharedByName}">Chia sẻ bởi Nguyễn Văn An</small>
             <a class="vm-btn vm-btn--primary vm-btn--sm" th:href="@{/recommended-trips/{id}(id=${r.tripId})}">Xem lịch trình</a>
           </div>
         </div>
@@ -63,14 +78,20 @@
 <footer th:replace="~{layout/main :: footer}"></footer>
 
 <style>
-  .rt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 8px; }
+  .rt-search { display: flex; gap: 8px; margin-top: 14px; max-width: 460px; }
+  .rt-search input[name=q] { flex: 1; min-width: 0; border: 0; border-radius: 999px; padding: 11px 18px; font: inherit; color: #0f172a; }
+  .rt-tabs { display: inline-flex; gap: 6px; flex-wrap: wrap; margin: 0 0 10px; padding: 6px; border-radius: 999px; background: #fff; box-shadow: 0 8px 24px -10px rgba(15,23,42,.35); }
+  .rt-tabs a { padding: 8px 18px; border-radius: 999px; color: var(--vm-text-2); font-weight: 600; text-decoration: none; }
+  .rt-tabs a span { margin-left: 4px; font-size: 12px; opacity: .75; }
+  .rt-tabs a.is-on { background: var(--vm-primary); color: #fff; }
+  .rt-note { margin: 0 0 16px; color: var(--vm-text-3); font-size: 14px; }
+  .rt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
   .rt-card { background: #fff; border: 1px solid #e5eaf3; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
              transition: transform .2s, box-shadow .2s; }
   .rt-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -12px rgba(15, 23, 42, .18); }
-  .rt-card__cover { position: relative; height: 130px; display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 16px;
-                    background: linear-gradient(135deg, #0d9488, #2563eb); color: #fff; text-decoration: none; }
-  .rt-card__dest { font-weight: 700; font-size: 18px; }
-  .rt-card__days { background: rgba(255,255,255,.22); padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .rt-card__cover { height: 150px; display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 16px; text-decoration: none; }
+  .rt-card__dest { font-weight: 700; font-size: 18px; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .rt-card__days { background: rgba(15,23,42,.45); padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
   .rt-card__body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
   .rt-card__body h3 { margin: 0; font-size: 17px; line-height: 1.35; }
   .rt-card__body h3 a { color: inherit; text-decoration: none; }

@@ -1029,7 +1029,7 @@ CREATE TABLE companion_reviews (
 
 CREATE TABLE recommended_trips (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
-  trip_id     BIGINT       NOT NULL COMMENT 'COMPLETED trip shared by its owner (UC117, GBR-15, DR-48)',
+  trip_id     BIGINT       NOT NULL COMMENT 'COMPLETED trip shared by its owner (UC117, GBR-15, DR-48), or a sample itinerary of the account vietmate.official',
   shared_by   BIGINT       NOT NULL,
   title       VARCHAR(150) NOT NULL,
   summary     TEXT         NULL,

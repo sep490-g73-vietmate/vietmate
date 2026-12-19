@@ -2548,6 +2548,8 @@ input[type="file"]::file-selector-button:hover { background: #e0e7ff; }
 /* Header menu stays on one line on small laptops (about 1000 – 1200 px wide). */
 .vm-nav a { white-space: nowrap; }
 @media (max-width: 1200px) { .vm-nav { gap: 2px; } .vm-nav a { padding: 8px 10px; font-size: 14px; } }
+/* four menu items + wallet + bell: on small laptops the avatar alone opens the account menu */
+@media (min-width: 993px) and (max-width: 1140px) { .vm-header__actions .vm-user-menu__name { display: none; } }
 
 /* UI round 4 (Bắc 25/11): a real photo of the destination over the gradient cover; the gradient stays when no photo is found. */
 .vm-cover > .vm-cover__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; opacity: 0; transition: opacity .4s ease; }
