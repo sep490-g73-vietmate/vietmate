@@ -11,10 +11,17 @@ import java.util.List;
  * @param openingPeriods regular opening hours; empty when Google has no hours for the place
  */
 public record PlaceInfo(String placeId, String name, String address, LatLng location,
-                        String businessStatus, List<OpeningPeriod> openingPeriods) {
+                        String businessStatus, List<OpeningPeriod> openingPeriods,
+                        List<String> categories) {
 
     public PlaceInfo {
         openingPeriods = openingPeriods == null ? List.of() : List.copyOf(openingPeriods);
+        categories = categories == null ? List.of() : List.copyOf(categories);
+    }
+
+    public PlaceInfo(String placeId, String name, String address, LatLng location,
+                     String businessStatus, List<OpeningPeriod> openingPeriods) {
+        this(placeId, name, address, location, businessStatus, openingPeriods, List.of());
     }
 
     public boolean closed() {

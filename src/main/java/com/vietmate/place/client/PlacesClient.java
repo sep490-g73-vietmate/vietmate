@@ -267,7 +267,8 @@ public class PlacesClient {
                 ? best.formatted()
                 : (best.addressLine2() != null ? best.addressLine2() : "");
         String id = best.placeId() != null ? best.placeId() : best.name().trim();
-        return Optional.of(new PlaceInfo(id, best.name().trim(), addr, bestLoc, "OPERATIONAL", List.of()));
+        return Optional.of(new PlaceInfo(id, best.name().trim(), addr, bestLoc, "OPERATIONAL", List.of(),
+                best.categories() != null ? best.categories() : List.of()));
     }
 
     private Optional<PlaceInfo> findNearestAmenityReverse(LatLng clicked) {
@@ -475,7 +476,10 @@ public class PlacesClient {
         List<OpeningPeriod> periods = r.periods() == null
                 ? List.of()
                 : r.periods().stream().filter(x -> x.open() != null).map(PlacesClient::toPeriod).toList();
-        return new PlaceInfo(id, name, r.formatted(), location, status, periods);
+        List<String> categories = (r.category() != null && !r.category().isBlank())
+                ? List.of(r.category().trim())
+                : List.of();
+        return new PlaceInfo(id, name, r.formatted(), location, status, periods, categories);
     }
 
     private static OpeningPeriod toPeriod(Period period) {
@@ -541,7 +545,8 @@ public class PlacesClient {
             @JsonProperty("address_line2") String addressLine2,
             String formatted,
             Double lat,
-            Double lon) {
+            Double lon,
+            List<String> categories) {
     }
 
     /** Geoapify rank: confidence 0 – 1 of the match. */

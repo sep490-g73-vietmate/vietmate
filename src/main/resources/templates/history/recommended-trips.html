@@ -46,7 +46,7 @@
     </div>
 
     <div class="rt-grid" th:unless="${#lists.isEmpty(recommendedTrips)}">
-      <article data-pg-item="9" class="rt-card" th:each="r : ${recommendedTrips}">
+      <article data-pg-item="8" class="rt-card" th:each="r : ${recommendedTrips}">
         <a class="rt-card__cover vm-cover" th:href="@{/recommended-trips/{id}(id=${r.tripId})}"
            th:classappend="'vm-cover-' + ${r.destination == null ? 0 : T(java.lang.Math).floorMod(r.destination.hashCode(), 6)}">
           <img class="vm-cover__photo" alt="" loading="lazy" th:if="${r.destination != null}" th:src="@{/destination-photos(name=${r.destination})}"

@@ -165,6 +165,10 @@
             </div>
 
             <div class="it-act it-act--agenda" th:data-activity="${a.id}" th:data-locked="${a.locked}" th:draggable="${it.canEdit and !a.locked and !a.slot()} ? 'true' : null"
+                 th:data-lat="${a.latitude}" th:data-lng="${a.longitude}"
+                 th:data-place-name="${a.placeName}" th:data-pending="${a.pendingChoice}"
+                 th:data-day-id="${d.id}" th:data-day-num="${d.dayNumber}" th:data-step="${st.count}"
+                 th:data-time="${a.startTime != null ? #temporals.format(a.startTime, 'HH:mm') : ''}"
                  th:style="${a.pendingChoice} ? 'border: 1.5px dashed #3b82f6; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);' : null"
                  th:with="shift=${timeShifts != null ? timeShifts.get(a.id) : null}, feasIssues=${feasibility != null and feasibility.showPanel()} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
                  th:classappend="(${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')) + (${shift != null} ? ' it-act--shifted' : '')">
@@ -607,6 +611,11 @@
           <div><label>Địa chỉ<input name="address" maxlength="300" placeholder="Không bắt buộc" autocomplete="off"></label></div>
         </div>
         <div class="mp-map" aria-label="Bản đồ chọn vị trí"></div>
+        <div class="mp-legend" aria-hidden="true">
+          <span><i class="mp-leg-dot mp-leg-dot--day"></i> Điểm trong ngày này</span>
+          <span><i class="mp-leg-dot mp-leg-dot--other"></i> Điểm ngày khác</span>
+          <span><i class="mp-leg-dot mp-leg-dot--pin"></i> Vị trí bạn ghim</span>
+        </div>
         <p class="mp-hint"><span class="mp-status" role="status"></span>
           <button type="button" class="it-link mp-unpin" hidden>Bỏ ghim</button></p>
         <p class="mp-hint mp-note" hidden>Chỗ nghỉ này sẽ dùng cho mọi đêm ở cùng khu vực, trừ thẻ đã khóa.</p>
@@ -623,13 +632,24 @@
       .mp-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
       .mp label { display: block; font-size: 13px; font-weight: 600; color: #334155; }
       .mp-fields input { width: 100%; box-sizing: border-box; margin-top: 4px; height: 40px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-weight: 400; }
-      .mp-map { height: 260px; margin-top: 10px; border-radius: 12px; background: #e2e8f0; overflow: hidden; isolation: isolate; }
+      .mp-map { height: 300px; margin-top: 10px; border-radius: 12px; background: #e2e8f0; overflow: hidden; isolation: isolate; }
       .mp-map.leaflet-container { font: inherit; font-size: 12px; cursor: crosshair; }
       .mp-map .leaflet-control-attribution { font-size: 10px; }
+      .mp-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; font-size: 12px; color: #475569; align-items: center; }
+      .mp-legend span { display: inline-flex; align-items: center; gap: 5px; }
+      .mp-leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+      .mp-leg-dot--day { background: #0d9488; border: 2px solid #fff; box-shadow: 0 0 0 1px #0d9488; }
+      .mp-leg-dot--other { background: #64748b; border: 2px solid #fff; box-shadow: 0 0 0 1px #64748b; }
+      .mp-leg-dot--pin { background: var(--vm-primary); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--vm-primary); }
+      .mp-stop { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #0d9488; color: #fff; font-size: 11px; font-weight: 700; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15,23,42,.35); }
+      .mp-stop--other { width: 14px; height: 14px; background: #64748b; font-size: 0; border-width: 2px; opacity: .82; }
       .mp-hint { margin: 8px 0 0; font-size: 13px; color: #475569; }
+      .mp-status--ok { color: #047857; font-weight: 600; }
+      .mp-status--err { color: #dc2626; font-weight: 600; }
       .mp-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
       .mp-full { margin-left: auto; font-size: 13px; text-decoration: none; }
       .mp-pin i { display: block; width: 22px; height: 22px; margin: 0 3px; box-sizing: border-box; border: 6px solid var(--vm-primary); border-radius: 50% 50% 50% 0; background: #fff; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(15,23,42,.4); }
+      .mp-pin--err i { border-color: #dc2626; }
       @media (max-width: 600px) { .mp-fields { grid-template-columns: 1fr; } .mp-full { margin-left: 0; } }
     </style>
     <form id="itClosedPlaceForm" th:if="${it.canEdit}"
