@@ -1,5 +1,6 @@
 /* VietMate Base Style (T13) - Chuẩn hóa từ Figma VietMate_UI */
 :root {
+  color-scheme: light only;
   --vm-primary: #2563eb;
   --vm-primary-dark: #004ac6;
   --vm-primary-soft: rgba(218, 226, 253, 0.6);
