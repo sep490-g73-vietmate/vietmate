@@ -38,7 +38,8 @@ public class DestinationPhotoService {
     /** Common short names whose page title differs. */
     private static final Map<String, String> ALIASES = Map.of(
             "sapa", "Sa Pa", "sa pa", "Sa Pa", "hcm", "Thành phố Hồ Chí Minh", "sài gòn", "Thành phố Hồ Chí Minh",
-            "hồ chí minh", "Thành phố Hồ Chí Minh", "huế", "Huế", "phú quốc", "Phú Quốc");
+            "hồ chí minh", "Thành phố Hồ Chí Minh", "huế", "Huế", "phú quốc", "Phú Quốc",
+            "hạ long", "Vịnh Hạ Long");
 
     private final Path folder;
     private final RestClient http;

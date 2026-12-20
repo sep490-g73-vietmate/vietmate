@@ -3001,6 +3001,11 @@ public class AiItineraryServiceImpl implements AiItineraryService {
             if (cur != null && (destCenter == null || cur.haversineKm(destCenter) <= 110.0)) {
                 continue;
             }
+            // DEF-112: an own stop whose address is outside the destination keeps its point
+            if (cur != null && !StringUtils.hasText(a.getPlaceId())
+                    && com.vietmate.place.service.impl.TripRouteServiceImpl.addressOutside(a.getAddress(), destination)) {
+                continue;
+            }
             if (cur != null) {
                 a.setLatitude(null);
                 a.setLongitude(null);

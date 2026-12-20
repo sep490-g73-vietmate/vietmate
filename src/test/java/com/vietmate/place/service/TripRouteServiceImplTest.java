@@ -7,6 +7,7 @@ import com.vietmate.itinerary.entity.TripStatus;
 import com.vietmate.itinerary.repository.TripRepository;
 import com.vietmate.member.service.TripPermissionService;
 import com.vietmate.place.dto.LatLng;
+import com.vietmate.place.dto.PlaceSummary;
 import com.vietmate.place.dto.RouteInfo;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.dto.TripRouteView;
@@ -22,6 +23,7 @@ import org.springframework.security.access.AccessDeniedException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -106,6 +108,29 @@ class TripRouteServiceImplTest {
         verify(placeService, never()).search(any());
         assertThat(TripRouteServiceImpl.addressOutside("Hồ Xuân Hương, Đà Lạt", "đà lạt")).isFalse();
         assertThat(TripRouteServiceImpl.addressOutside(null, "Đà Lạt")).isFalse();
+    }
+
+    @Test
+    @DisplayName("DEF-112: a stop in another province is not matched with a place of a third province")
+    void stopOutsideTheDestinationIsOnlyMatchedInItsOwnCity() {
+        Trip t = sampleTrip();
+        Activity station = stop(1, "Bến xe Mỹ Đình", "0", "0", LocalTime.of(20, 0), LocalTime.of(21, 0));
+        station.setLatitude(null);
+        station.setLongitude(null);
+        station.setAddress("Bến xe Mỹ Đình, Hà Nội");
+        ItineraryDay day3 = new ItineraryDay(3, LocalDate.of(2026, 11, 3));
+        day3.setId(102L);
+        day3.addActivity(station);
+        t.addDay(day3);
+        when(tripRepository.findById(TRIP)).thenReturn(Optional.of(t));
+        when(placeService.available()).thenReturn(true);
+        when(placeService.search(any())).thenReturn(List.of(
+                new PlaceSummary("a", "Bến xe khách Nam Định", "Điện Biên, Nam Định", new LatLng(20.4359, 106.15), null, null, null, null, null),
+                new PlaceSummary("b", "Bến xe Mỹ Đình", "20 Phạm Hùng, Hà Nội", new LatLng(21.0284, 105.7782), null, null, null, null, null)));
+
+        service.dayRoute(TRIP, USER, 3, TravelMode.DRIVE);
+
+        assertThat(station.getLatitude()).isEqualByComparingTo("21.0284");
     }
 
     @Test

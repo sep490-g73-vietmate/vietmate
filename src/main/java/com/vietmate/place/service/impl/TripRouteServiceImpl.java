@@ -251,7 +251,8 @@ public class TripRouteServiceImpl implements TripRouteService {
                 try {
                     List<PlaceSummary> matches = placeService.search(new PlaceSearchForm(query, null, null, null, biasLat, biasLng));
                     for (PlaceSummary m : matches) {
-                        if (m.location() != null) {
+                        // DEF-112: "Bến xe Mỹ Đình, Hà Nội" must not be matched with a station in Nam Định
+                        if (m.location() != null && !(elsewhere && addressOutside(m.address(), cityOf(a.getAddress())))) {
                             boolean withinDest = destCenter == null || m.location().haversineKm(destCenter) <= 110.0;
                             boolean reasonableFromPrev = elsewhere || prevStopLoc == null || prevStopLoc.haversineKm(m.location()) <= 55.0;
                             if (withinDest && reasonableFromPrev) {
@@ -276,6 +277,12 @@ public class TripRouteServiceImpl implements TripRouteService {
             return false;
         }
         return !plain(address).contains(plain(destination));
+    }
+
+    /** The last part of an address ("Bến xe Mỹ Đình, Hà Nội" → "Hà Nội"); null when the address has one part only. */
+    private static String cityOf(String address) {
+        int i = address == null ? -1 : address.lastIndexOf(',');
+        return i < 0 ? null : address.substring(i + 1).trim().replaceFirst("(?iu)^(tỉnh|thành phố|tp\\.?)\\s+", "");
     }
 
     private static String plain(String s) {

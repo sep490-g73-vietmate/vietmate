@@ -5,6 +5,19 @@
 <body>
 <header th:replace="~{layout/main :: header('itineraries')}"></header>
 <style th:replace="~{discovery/fragments/discovery :: style}"></style>
+<style>
+  .rq-table .vm-btn { white-space: nowrap; }
+  /* phones: one request per block, the buttons on their own line */
+  @media (max-width: 600px) {
+    .rq-table thead { display: none; }
+    .rq-table, .rq-table tbody { display: block; }
+    .rq-table tr { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 0; border-top: 1px solid var(--vm-border); }
+    .rq-table tr[hidden] { display: none; }
+    .rq-table td { border: 0; padding: 0; }
+    .rq-table td:nth-child(1), .rq-table td:nth-child(4) { grid-column: 1 / -1; }
+    .rq-table td:nth-child(3)::before { content: "Hết hạn "; color: var(--vm-text-3); }
+  }
+</style>
 
 <main class="vm-main" style="padding: 24px 0 48px;">
   <div class="vm-container">
@@ -24,7 +37,7 @@
     <div class="dc-box">
       <h2 th:text="'Đang chờ (' + ${#lists.size(r.pending)} + ')'">Đang chờ</h2>
       <p class="dc-empty" th:if="${#lists.isEmpty(r.pending)}">Không tìm thấy kết quả phù hợp.</p>
-      <table class="dc-table" th:unless="${#lists.isEmpty(r.pending)}">
+      <table class="dc-table rq-table" th:unless="${#lists.isEmpty(r.pending)}">
         <thead><tr><th>Người gửi</th><th>Phù hợp</th><th>Hết hạn</th><th></th></tr></thead>
         <tbody>
         <tr data-pg-item="10" th:each="q : ${r.pending}">
