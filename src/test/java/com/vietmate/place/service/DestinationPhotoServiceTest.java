@@ -14,6 +14,7 @@ class DestinationPhotoServiceTest {
         assertThat(DestinationPhotoService.clean("Sa Pa, Lào Cai")).isEqualTo("Sa Pa");
         assertThat(DestinationPhotoService.clean("Thành phố Hồ Chí Minh")).isEqualTo("Thành phố Hồ Chí Minh");
         assertThat(DestinationPhotoService.clean("sapa")).isEqualTo("Sa Pa");
+        assertThat(DestinationPhotoService.clean("Hạ Long")).isEqualTo("Vịnh Hạ Long");
         assertThat(DestinationPhotoService.clean("  ")).isEmpty();
         assertThat(DestinationPhotoService.clean(null)).isEmpty();
     }

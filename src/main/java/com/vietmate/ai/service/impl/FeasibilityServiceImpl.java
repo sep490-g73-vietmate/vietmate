@@ -27,6 +27,7 @@ import com.vietmate.place.dto.PlaceInfo;
 import com.vietmate.place.dto.TravelMode;
 import com.vietmate.place.entity.Place;
 import com.vietmate.place.repository.PlaceRepository;
+import com.vietmate.place.service.impl.TripRouteServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -227,8 +228,11 @@ public class FeasibilityServiceImpl implements FeasibilityService {
                         ? new LatLng(cached.getLatitude().doubleValue(), cached.getLongitude().doubleValue())
                         : null);
 
+        // DEF-112: an own stop whose address is outside the destination (the departure coach station) keeps its point
+        boolean ownStopElsewhere = !StringUtils.hasText(act.getPlaceId())
+                && TripRouteServiceImpl.addressOutside(act.getAddress(), destination);
         LatLng destCenter = PlacesClient.knownDestinationCenter(destination);
-        if (actLoc != null && destCenter != null && actLoc.haversineKm(destCenter) > 110.0) {
+        if (!ownStopElsewhere && actLoc != null && destCenter != null && actLoc.haversineKm(destCenter) > 110.0) {
             // Out-of-province coordinates (e.g. matched Hanoi when destination is Nha Trang)
             actLoc = null;
             act.setLatitude(null);

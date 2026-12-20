@@ -68,6 +68,20 @@ class FeasibilityServiceImplTest {
         });
     }
 
+    @Test
+    void ownStopOutsideTheDestinationKeepsItsPoint() { // DEF-112
+        Trip trip = createBaseTrip();
+        Activity station = addActivity(trip.getDays().get(0), 1L, 1, "Bến xe Mỹ Đình",
+                LocalTime.of(20, 0), LocalTime.of(21, 0), 21.0284, 105.7782, 0L, ActivityType.CUSTOM, null);
+        station.setPlaceId(null);
+        station.setAddress("Bến xe Mỹ Đình, Hà Nội");
+
+        service.evaluate(trip);
+
+        assertThat(station.getLatitude()).isEqualByComparingTo("21.0284");
+        assertThat(station.getLongitude()).isEqualByComparingTo("105.7782");
+    }
+
     private Trip createBaseTrip() {
         Trip t = new Trip();
         t.setId(TRIP_ID);
