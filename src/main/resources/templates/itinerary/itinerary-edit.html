@@ -62,6 +62,11 @@
       <p class="it-quick__desc" th:if="${it.description != null and !#strings.isEmpty(it.description)}" data-ico-keep th:text="${it.description}">Mô tả</p>
     </section>
 
+    <!-- UC041 alternative flow: the AI did not answer, the fallback planner built the plan (0 coins, BR-36) -->
+    <div class="vm-alert it-fallback" th:if="${param.fallback != null and it.canEdit}" role="status"
+         style="margin-bottom: 14px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;">
+      <span>AI chưa phản hồi nên lịch trình này được lập bằng bộ lập lịch dự phòng từ các địa điểm có sẵn. Không trừ Xu AI. Bạn có thể sửa tay hoặc thử tạo lại bằng AI sau.</span>
+    </div>
     <div class="vm-alert vm-alert--success it-undo" th:if="${successMessage != null}" style="margin-bottom: 14px;">
       <span th:text="${successMessage}">OK</span>
       <form th:if="${timeUndo == true and it.canEdit}" th:action="@{/itineraries/{id}/time-undo(id=${it.id})}" method="post" class="it-undo__form">

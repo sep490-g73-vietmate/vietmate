@@ -63,6 +63,28 @@ class AiGenerationJobServiceTest {
     }
 
     @Test
+    void fallbackPlannerIsShownOnTheResultPageAndInTheNotification() {
+        AiItineraryService itineraryService = mock(AiItineraryService.class);
+        NotificationService notificationService = mock(NotificationService.class);
+        when(itineraryService.generateItinerary(eq(7L), any(ItineraryForm.class), any(), any()))
+                .thenAnswer(inv -> {
+                    inv.getArgument(3, AiGenerationProgressListener.class).onFallbackPlanner();
+                    return 42L;
+                });
+        AiGenerationJobService jobService = new AiGenerationJobService(itineraryService, Runnable::run);
+        jobService.setNotificationService(notificationService);
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Huế");
+        form.setDayCount(2);
+
+        String jobId = (String) jobService.startJob(7L, form, "").get("jobId");
+
+        assertEquals("/itineraries/42?fallback=1", jobService.status(jobId, 7L).get("redirectUrl"));
+        verify(notificationService).notify(eq(7L), eq(NotificationType.SYSTEM),
+                contains("dự phòng"), contains("Không trừ Xu"), eq("/itineraries/42?fallback=1"));
+    }
+
+    @Test
     void startJobRejectsPromptInjectionBeforeRunning() {
         AiItineraryService itineraryService = mock(AiItineraryService.class);
         AiGenerationJobService jobService = new AiGenerationJobService(itineraryService, Runnable::run);

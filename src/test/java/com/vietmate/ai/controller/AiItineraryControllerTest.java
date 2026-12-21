@@ -30,6 +30,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -73,12 +76,30 @@ class AiItineraryControllerTest {
         Model model = new ConcurrentModel();
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
 
-        when(aiItineraryService.generateItinerary(1L, form, "Ưu tiên cafe")).thenReturn(10L);
+        when(aiItineraryService.generateItinerary(eq(1L), eq(form), eq("Ưu tiên cafe"), any())).thenReturn(10L);
 
         String res = controller.generateWithAi(form, br, "Ưu tiên cafe", auth, model, ra);
 
         assertThat(res).isEqualTo("redirect:/itineraries/10");
         assertThat(ra.getFlashAttributes()).containsKey("successMessage");
+    }
+
+    @Test
+    void generateWithAiTellsTheUserWhenTheFallbackPlannerWasUsed() {
+        ItineraryForm form = new ItineraryForm();
+        form.setDestination("Đà Lạt");
+        form.setPartySize(2);
+        BindingResult br = new BeanPropertyBindingResult(form, "form");
+        RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
+        when(aiItineraryService.generateItinerary(eq(1L), eq(form), isNull(), any())).thenAnswer(inv -> {
+            inv.getArgument(3, com.vietmate.ai.service.AiGenerationProgressListener.class).onFallbackPlanner();
+            return 11L;
+        });
+
+        String res = controller.generateWithAi(form, br, null, auth, new ConcurrentModel(), ra);
+
+        assertThat(res).isEqualTo("redirect:/itineraries/11?fallback=1");
+        assertThat(ra.getFlashAttributes()).doesNotContainKey("successMessage");
     }
 
     @Test
@@ -93,7 +114,7 @@ class AiItineraryControllerTest {
         Model model = new ConcurrentModel();
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
 
-        when(aiItineraryService.generateItinerary(1L, form, null))
+        when(aiItineraryService.generateItinerary(eq(1L), eq(form), isNull(), any()))
                 .thenThrow(new AiRuleException("Không kết nối được dịch vụ AI lúc này."));
 
         String res = controller.generateWithAi(form, br, null, auth, model, ra);
@@ -114,7 +135,7 @@ class AiItineraryControllerTest {
         Model model = new ConcurrentModel();
         RedirectAttributesModelMap ra = new RedirectAttributesModelMap();
 
-        when(aiItineraryService.generateItinerary(1L, validForm, "Ngày đầu từ 11h")).thenReturn(22L);
+        when(aiItineraryService.generateItinerary(eq(1L), eq(validForm), eq("Ngày đầu từ 11h"), any())).thenReturn(22L);
         String ok = controller.generateWithAi(
                 validForm, br, "Ngày đầu từ 11h", List.of("elderly", "kids", "vegetarian"), auth, model, ra);
         assertThat(ok).isEqualTo("redirect:/itineraries/22");
