@@ -26,4 +26,8 @@ public interface AiGenerationProgressListener {
     default boolean isCancelled() {
         return false;
     }
+
+    /** UC041 alternative flow: the AI did not answer and the fallback planner built the itinerary (0 coins, BR-36). */
+    default void onFallbackPlanner() {
+    }
 }

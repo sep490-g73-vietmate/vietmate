@@ -8,6 +8,7 @@ import com.vietmate.ai.dto.RegeneratePreview;
 import com.vietmate.ai.dto.RegenerateScope;
 import com.vietmate.ai.service.AiFormRules;
 import com.vietmate.ai.service.AiGenerationJobService;
+import com.vietmate.ai.service.AiGenerationProgressListener;
 import com.vietmate.ai.service.AiItineraryService;
 import com.vietmate.ai.service.AiRuleException;
 import com.vietmate.ai.service.FeasibilityService;
@@ -133,7 +134,25 @@ public class AiItineraryController {
                 try {
                     AiInputSafetyGuard.validateItineraryInputs(form, aiPrompt);
                     SpecialRequestCatalog.validateAndNormalize(form.getSpecialRequestCodes());
-                    Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt);
+                    boolean[] fallback = {false};
+                    Long tripId = aiItineraryService.generateItinerary(userId, form, aiPrompt,
+                            new AiGenerationProgressListener() {
+                                @Override
+                                public void onStage(int step, int totalSteps, String message) {
+                                }
+
+                                @Override
+                                public void onDayReady(int dayNumber, String theme, java.util.List<java.util.Map<String, Object>> activities) {
+                                }
+
+                                @Override
+                                public void onFallbackPlanner() {
+                                    fallback[0] = true;
+                                }
+                            });
+                    if (fallback[0]) {
+                        return "redirect:/itineraries/" + tripId + "?fallback=1";
+                    }
                     ra.addFlashAttribute("successMessage", "✨ Đã tạo lịch trình bằng AI thành công! Bạn có thể tùy chỉnh thêm các điểm dừng bên dưới.");
                     return "redirect:/itineraries/" + tripId;
                 } catch (AiRuleException | ItineraryRuleException e) {

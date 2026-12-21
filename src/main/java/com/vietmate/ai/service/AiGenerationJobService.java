@@ -169,6 +169,11 @@ public class AiGenerationJobService {
             }
 
             @Override
+            public void onFallbackPlanner() {
+                record.fallback = true;
+            }
+
+            @Override
             public void onDayReady(int dayNumber, String theme, List<Map<String, Object>> activities) {
                 if (record.cancelled || Thread.currentThread().isInterrupted()) {
                     throw new java.util.concurrent.CancellationException("Job cancelled by user");
@@ -190,12 +195,13 @@ public class AiGenerationJobService {
                 return;
             }
             record.tripId = tripId;
-            record.redirectUrl = "/itineraries/" + tripId;
+            record.redirectUrl = "/itineraries/" + tripId + (record.fallback ? "?fallback=1" : "");
             record.status = Status.DONE;
 
             Map<String, Object> donePayload = new LinkedHashMap<>();
             donePayload.put("tripId", tripId);
             donePayload.put("redirectUrl", record.redirectUrl);
+            donePayload.put("fallback", record.fallback);
             record.emit("done", donePayload);
             record.completeAll();
 
@@ -204,8 +210,11 @@ public class AiGenerationJobService {
                     notificationService.notify(
                             record.userId,
                             NotificationType.SYSTEM,
-                            "Lịch trình AI đã sẵn sàng!",
-                            "Lịch trình " + record.days + " ngày tại " + record.destination + " đã tạo xong. Bấm để xem và tùy chỉnh.",
+                            record.fallback ? "Lịch trình đã sẵn sàng (bộ lập lịch dự phòng)" : "Lịch trình AI đã sẵn sàng!",
+                            record.fallback
+                                    ? "AI chưa phản hồi nên lịch trình " + record.days + " ngày tại " + record.destination
+                                            + " được lập bằng bộ lập lịch dự phòng. Không trừ Xu AI. Bấm để xem và tùy chỉnh."
+                                    : "Lịch trình " + record.days + " ngày tại " + record.destination + " đã tạo xong. Bấm để xem và tùy chỉnh.",
                             record.redirectUrl);
                 } catch (Exception notifEx) {
                     log.warn("Failed to send UC018 completion notification for job {}: {}", record.jobId, notifEx.getMessage());
@@ -321,6 +330,7 @@ public class AiGenerationJobService {
         volatile int readyDaysCount = 0;
         volatile Long tripId;
         volatile String redirectUrl;
+        volatile boolean fallback;
         volatile String errorMessage;
 
         JobRecord(String jobId, Long userId, String destination, int days, int nights, int partySize,

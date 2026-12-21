@@ -386,6 +386,9 @@ public class AiItineraryServiceImpl implements AiItineraryService {
         Trip saved = tripRepository.save(trip);
         permissionService.addOwner(saved.getId(), userId);
 
+        if (!usedRealAi) {
+            progress.onFallbackPlanner();
+        }
         if (aiCoinService != null && usedRealAi) {
             aiCoinService.spend(userId, coinCost, AiCoinTxType.AI_GENERATE, saved.getId(),
                     "GEN:" + saved.getId() + ":" + System.nanoTime(),

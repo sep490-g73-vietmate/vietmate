@@ -650,14 +650,18 @@
         activateStep(4);
 
         let targetUrl = '/itineraries';
+        let fallbackUsed = false;
         try {
           const d = JSON.parse(ev.data);
           targetUrl = d.redirectUrl || ('/itineraries/' + d.tripId);
+          if (d.fallback) fallbackUsed = true;
         } catch (_) {}
 
         if (statusLine) {
           statusLine.style.color = '#15803d';
-          statusLine.innerHTML = '<span class="ag-spinner" aria-hidden="true"></span>Đã tạo xong lịch trình (100%)! Đang mở trang chi tiết, vui lòng chờ trong giây lát...';
+          statusLine.innerHTML = '<span class="ag-spinner" aria-hidden="true"></span>' + (fallbackUsed
+            ? 'AI chưa phản hồi nên lịch trình được lập bằng bộ dự phòng (không trừ Xu). Đang mở trang chi tiết...'
+            : 'Đã tạo xong lịch trình (100%)! Đang mở trang chi tiết, vui lòng chờ trong giây lát...');
         }
         const doneBanner = document.getElementById('agDoneBanner');
         const doneLink = document.getElementById('agDoneLink');
