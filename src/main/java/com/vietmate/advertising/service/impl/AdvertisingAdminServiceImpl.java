@@ -234,7 +234,7 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
     @Override
     @Transactional
     public void approveTopUp(Long adminId, Long topUpId, BigDecimal receivedAmount) {
-        AdTopUp t = topUps.findById(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
+        AdTopUp t = topUps.findForUpdate(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
         if (t.getStatus() != TopUpStatus.PENDING || !t.isReported()) {
             throw new AdRuleException("Lần nạp này chưa được báo chuyển khoản hoặc đã được xử lý.");
         }
@@ -268,7 +268,7 @@ public class AdvertisingAdminServiceImpl implements AdvertisingAdminService {
     @Transactional
     public void rejectTopUp(Long adminId, Long topUpId, String reason) {
         String why = reason(reason);
-        AdTopUp t = topUps.findById(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
+        AdTopUp t = topUps.findForUpdate(topUpId).orElseThrow(() -> new NotFoundException("Top-up " + topUpId));
         if (t.getStatus() != TopUpStatus.PENDING) {
             throw new AdRuleException("Lần nạp này đã được xử lý.");
         }

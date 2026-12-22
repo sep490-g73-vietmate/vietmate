@@ -137,7 +137,7 @@ class AdvertisingAdminServiceImplTest {
         t.setTransferCode("VM NAP 000006");
         t.setBankReference("VCB-1");
         t.setReportedAt(NOW);
-        when(topUps.findById(6L)).thenReturn(Optional.of(t));
+        when(topUps.findForUpdate(6L)).thenReturn(Optional.of(t));
         return t;
     }
 
@@ -148,6 +148,16 @@ class AdvertisingAdminServiceImplTest {
         assertThat(t.getStatus()).isEqualTo(AdEnums.TopUpStatus.APPROVED);
         assertThat(t.getApprovedReference()).isEqualTo("VCB-1");
         verify(ledger).post(eq(partner), eq(AdEnums.TransactionType.TOP_UP), eq(BigDecimal.valueOf(250_000)), eq(NOW), any());
+    }
+
+    @Test
+    void aSecondApprovalOfTheSameTopUpGetsAMessageNotAnError() { // DEF-56
+        reportedTopUp();
+        service.approveTopUp(ADMIN, 6L, null);
+        assertThatThrownBy(() -> service.approveTopUp(ADMIN, 6L, null)).isInstanceOf(AdRuleException.class);
+        assertThatThrownBy(() -> service.rejectTopUp(ADMIN, 6L, "Sai số tiền")).isInstanceOf(AdRuleException.class);
+        verify(ledger, org.mockito.Mockito.times(1)).post(any(), any(), any(), any(), any());
+        verify(topUps, never()).findById(6L);
     }
 
     @Test
