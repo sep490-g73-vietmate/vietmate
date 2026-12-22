@@ -371,12 +371,15 @@
     <div class="rt-stats-strip" id="rtStatsStrip">
       <span>📍 Đã ghim bản đồ: <b th:text="${#lists.size(routeView.stops)} + ' điểm'">3 điểm</b></span>
       <span>·</span>
-      <span>🛣️ Tổng quãng đường: <b th:text="'~' + ${routeView.totalDistanceText()}">~12,4 km</b></span>
+      <span>🛣️ Tổng quãng đường: <b th:text="${#lists.size(routeView.stops) < 2 or routeView.mapsError != null} ? 'chưa tính' : '~' + ${routeView.totalDistanceText()}">~12,4 km</b></span>
       <span>·</span>
-      <span>⏱️ Tổng thời gian di chuyển: <b th:text="'~' + ${routeView.totalDurationText()}">~28 phút</b> <small style="color: #64748b;">(chỉ tham khảo)</small></span>
+      <span>⏱️ Tổng thời gian di chuyển: <b th:text="${#lists.size(routeView.stops) < 2 or routeView.mapsError != null} ? 'chưa tính' : '~' + ${routeView.totalDurationText()}">~28 phút</b> <small style="color: #64748b;">(chỉ tham khảo)</small></span>
       <span>·</span>
       <span>🚗 Phương tiện: <b th:text="#{${'place.mode.' + routeView.mode}}">Ô tô</b></span>
     </div>
+    <!-- DEF-55: a day with fewer than 2 pinned stops has no leg to measure, say so instead of "~0 m" -->
+    <p class="pl-notice" th:if="${routeView.mapsError == null and #lists.size(routeView.stops) == 1}"
+       style="margin: -6px 0 10px;">Ngày này mới có 1 điểm được ghim trên bản đồ nên chưa có quãng đường để tính.</p>
     <p style="margin: -6px 0 12px; font-size: 12.5px; color: #64748b;">
       ℹ️ Lưu ý: Khoảng cách và thời gian di chuyển trên bản đồ chỉ mang tính chất tham khảo, có thể chênh lệch tùy mật độ giao thông, địa hình đèo dốc và thời gian dừng đỗ thực tế.
     </p>
