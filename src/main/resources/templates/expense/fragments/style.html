@@ -203,6 +203,7 @@
       <select id="payerId" th:field="*{payerId}">
         <option th:each="m : ${book.members}" th:value="${m.userId}" th:text="${m.name}">An</option>
       </select>
+      <div class="ex-err" th:if="${#fields.hasErrors('payerId')}" th:errors="*{payerId}"></div>
     </div>
     <div class="ex-wide">
       <label>Cách chia</label>
