@@ -258,6 +258,7 @@
 
             <!-- ACTIVE MESSAGE STREAM -->
             <div id="chat-messages-container"
+                 th:attr="data-trip-id=${tripId},data-current-user-email=${#authentication.name}"
                  th:classappend="${#lists.isEmpty(messages)} ? 'hidden' : 'flex'"
                  class="flex-col space-y-5 max-h-[calc(100vh-330px)] min-h-[320px] overflow-y-auto pr-1 sm:pr-2">
 
@@ -319,8 +320,7 @@
                     <div class="flex items-center gap-2 mb-1 flex-wrap justify-end">
                       <span class="font-label-sm text-label-sm text-on-surface-variant"
                             th:text="${msg.formattedDateTime}">09:35</span>
-                      <span class="font-title-md text-sm sm:text-title-md text-primary font-semibold"
-                            th:text="${'Bạn (' + msg.senderName + ')'}">Bạn</span>
+                      <span class="font-title-md text-sm sm:text-title-md text-primary font-semibold">Bạn</span>
                     </div>
 
                     <div class="p-3 sm:p-space-md rounded-2xl rounded-tr-sm bg-primary text-on-primary font-body-md text-body-md shadow-md space-y-2.5">
@@ -528,16 +528,16 @@
 <!-- INTERACTIVE GROUP CHAT SCRIPT (AJAX send, photo preview/validation, real-time polling, search, lightbox) -->
 <script>
   (function initGroupChat() {
-    const tripId = document.body.getAttribute('data-trip-id');
+    const messagesContainer = document.getElementById('chat-messages-container');
+    const tripId = (messagesContainer && messagesContainer.getAttribute('data-trip-id')) || document.body.getAttribute('data-trip-id');
     if (!tripId) return;
-    const currentUserEmail = (document.body.getAttribute('data-current-user-email') || '').trim();
+    const currentUserEmail = ((messagesContainer && messagesContainer.getAttribute('data-current-user-email')) || document.body.getAttribute('data-current-user-email') || '').trim();
 
     const csrfTokenMeta = document.querySelector('meta[name="_csrf"]');
     const csrfHeaderMeta = document.querySelector('meta[name="_csrf_header"]');
     const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
     const csrfHeader = csrfHeaderMeta ? csrfHeaderMeta.getAttribute('content') : 'X-CSRF-TOKEN';
 
-    const messagesContainer = document.getElementById('chat-messages-container');
     const emptyStateCard = document.getElementById('chat-empty-state-card');
     const welcomeBtn = document.getElementById('btn-welcome-focus');
     const sendForm = document.getElementById('chat-send-form');
@@ -749,7 +749,9 @@
     };
 
     const buildMessageElement = (msg) => {
-      const isMe = (msg.senderEmail && currentUserEmail && msg.senderEmail.toLowerCase() === currentUserEmail.toLowerCase()) || Boolean(msg.me);
+      const isMe = (msg.senderEmail && currentUserEmail)
+        ? msg.senderEmail.trim().toLowerCase() === currentUserEmail.toLowerCase()
+        : Boolean(msg.me);
       const row = document.createElement('div');
       row.setAttribute('data-msg-id', String(msg.id));
       row.setAttribute('data-sender', msg.senderName || '');
@@ -784,7 +786,7 @@
       nameSpan.className = isMe
         ? 'font-title-md text-sm sm:text-title-md text-primary font-semibold'
         : 'font-title-md text-sm sm:text-title-md text-on-surface font-semibold';
-      nameSpan.textContent = isMe ? ('Bạn (' + (msg.senderName || '') + ')') : (msg.senderName || 'Thành viên');
+      nameSpan.textContent = isMe ? 'Bạn' : (msg.senderName || 'Thành viên');
 
       const timeSpan = document.createElement('span');
       timeSpan.className = 'font-label-sm text-label-sm text-on-surface-variant';
