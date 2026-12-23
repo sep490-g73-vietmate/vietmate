@@ -2,7 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <section th:fragment="panel(it, feasibility)" id="feasibility-panel" class="it-feas"
-         th:if="${feasibility != null and feasibility.showPanel()}"
+         th:if="${feasibility != null and showFeasibilityPanel == true}"
          style="background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px;">
   <style>
     .it-feas__top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -61,7 +61,7 @@
       </div>
       <div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <strong style="font-size: 16px;">Sức khỏe lịch trình</strong>
+          <strong style="font-size: 16px;">Đánh giá tính khả thi</strong>
           <span class="it-tag" th:text="${feasibility.statusLabel()}">Khả thi tốt</span>
         </div>
         <p class="it-sub" style="margin: 3px 0 0; font-size: 13px;">
@@ -158,7 +158,7 @@
 
 <!-- Issues of one activity, shown inside its card on the itinerary (GBR-01, MSG72). -->
 <ul th:fragment="activityIssues(feasibility, activityId)" class="it-act-feas"
-    th:if="${feasibility != null and feasibility.showPanel() and !#lists.isEmpty(feasibility.issuesForActivity(activityId))}">
+    th:if="${feasibility != null and showFeasibilityPanel == true and !#lists.isEmpty(feasibility.issuesForActivity(activityId))}">
   <li th:each="iss : ${feasibility.issuesForActivity(activityId)}"
       th:classappend="${iss.isError()} ? 'it-act-feas-err' : (${iss.isWarning()} ? 'it-act-feas-warn' : 'it-act-feas-info')"
       th:text="(${iss.isError()} ? '⛔ ' : (${iss.isWarning()} ? '⚠ ' : 'ℹ ')) + ${iss.message}">Lỗi</li>

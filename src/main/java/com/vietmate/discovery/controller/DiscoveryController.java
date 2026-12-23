@@ -112,6 +112,7 @@ public class DiscoveryController {
         try {
             joinRequestService.send(tripId, currentUserService.requireUserId(auth.getName()), message);
             ra.addFlashAttribute("successMessage", DiscoveryMessages.MSG86_SENT);
+            return "redirect:/discover/" + tripId + "#join";
         } catch (DiscoveryRuleException e) {
             ra.addFlashAttribute("errorMessage", e.getMessage());
             // DEF-48: a trip that is no longer public, has started or is full has no detail page (404),
@@ -119,8 +120,8 @@ public class DiscoveryController {
             if (!publicTripVisible(tripId, auth)) {
                 return "redirect:/discover";
             }
+            return "redirect:/discover/" + tripId;
         }
-        return "redirect:/discover/" + tripId;
     }
 
     private boolean publicTripVisible(Long tripId, Authentication auth) {

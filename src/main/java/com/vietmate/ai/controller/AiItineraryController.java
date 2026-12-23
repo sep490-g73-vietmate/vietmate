@@ -277,9 +277,11 @@ public class AiItineraryController {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
             FeasibilityReportView report = feasibilityService.check(tripId, userId, FeasibilityTriggerType.RECHECK);
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("successMessage",
                     "Đã kiểm tra tính khả thi lịch trình (Điểm khả thi: " + report.score() + "/100).");
         } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/itineraries/" + tripId + "#feasibility-panel";
@@ -295,10 +297,12 @@ public class AiItineraryController {
         try {
             List<FixSuggestion> suggestions = aiItineraryService.generateFixSuggestions(tripId, userId, activityId);
             int count = suggestions != null ? suggestions.size() : 0;
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("successMessage",
                     count > 0 ? "AI đã đề xuất " + count + " phương án chỉnh sửa lịch trình."
                             : "Không có lỗi nào cần AI sửa, bạn không bị trừ Xu. Nếu còn cảnh báo, hãy bấm \"Gợi ý sửa\" ngay tại mục đó.");
         } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/itineraries/" + tripId + "#feasibility-panel";
@@ -313,8 +317,10 @@ public class AiItineraryController {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
             aiItineraryService.applyFixSuggestion(tripId, userId, suggestionId);
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("successMessage", "Đã lưu thay đổi.");
         } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/itineraries/" + tripId + "#feasibility-panel";
@@ -329,8 +335,10 @@ public class AiItineraryController {
         Long userId = currentUserService.requireUserId(auth.getName());
         try {
             aiItineraryService.dismissFixSuggestion(tripId, userId, suggestionId);
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("successMessage", "Đã bỏ qua gợi ý chỉnh sửa.");
         } catch (AiRuleException | ItineraryRuleException e) {
+            ra.addFlashAttribute("showFeasibilityPanel", true);
             ra.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/itineraries/" + tripId + "#feasibility-panel";

@@ -206,6 +206,7 @@ class AiItineraryControllerTest {
 
         assertThat(controller.checkFeasibility(10L, auth, ra))
                 .isEqualTo("redirect:/itineraries/10#feasibility-panel");
+        assertThat(ra.getFlashAttributes().get("showFeasibilityPanel")).isEqualTo(true);
         assertThat(controller.suggestFixes(10L, 55L, auth, ra))
                 .isEqualTo("redirect:/itineraries/10#feasibility-panel");
         assertThat(controller.applyFixSuggestion(10L, "sug-1", auth, ra))
@@ -256,10 +257,15 @@ class AiItineraryControllerTest {
         var ctx = new org.thymeleaf.context.WebContext(exchange, java.util.Locale.forLanguageTag("vi-VN"));
         ctx.setVariable("it", sampleView(true));
         ctx.setVariable("feasibility", report);
+        // Hidden by default until the user explicitly clicks "Kiểm tra tính khả thi" in the ⋯ menu
+        String hiddenHtml = engine.process(
+                "<div th:replace=\"~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}\"></div>", ctx);
+        assertThat(hiddenHtml).doesNotContain("feasibility-panel");
+
+        ctx.setVariable("showFeasibilityPanel", true);
         String html = engine.process(
                 "<div th:replace=\"~{ai/fragments/feasibility :: panel(${it}, ${feasibility})}\"></div>", ctx);
-        // The page button is hidden while the panel is shown, so the panel carries its own re-check button
-        assertThat(html).contains("feasibility-panel").contains("95").contains("/itineraries/10/feasibility/check");
+        assertThat(html).contains("feasibility-panel").contains("Đánh giá tính khả thi").contains("95").contains("/itineraries/10/feasibility/check");
     }
 
     @Test
