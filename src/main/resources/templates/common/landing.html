@@ -76,9 +76,9 @@
   .ld-trips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .ld-trip { background: #fff; border-radius: 18px; overflow: hidden; border: 1px solid var(--vm-border); display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
   .ld-trip:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(15,23,42,.1); }
-  .ld-trip__cover { height: 130px; position: relative; display: flex; align-items: flex-end; padding: 14px 16px; color: #fff; }
-  .ld-trip__cover b { font-size: 18px; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
-  .ld-trip__slots { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,.92); color: #b45309; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .ld-trip__cover { height: 150px; position: relative; overflow: hidden; display: flex; align-items: flex-end; padding: 14px 16px; color: #fff; }
+  .ld-trip__cover b { position: relative; z-index: 2; font-size: 18px; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+  .ld-trip__slots { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(255,255,255,.92); color: #b45309; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
   .ld-cover-0 { background: linear-gradient(135deg, #2563eb, #06b6d4); } .ld-cover-1 { background: linear-gradient(135deg, #f97316, #f43f5e); }
   .ld-cover-2 { background: linear-gradient(135deg, #10b981, #0ea5e9); } .ld-cover-3 { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
   .ld-trip__body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
@@ -215,7 +215,9 @@
       </div>
       <div class="ld-trips" th:unless="${#lists.isEmpty(openTrips)}">
         <a class="ld-trip ld-reveal" th:each="t, st : ${openTrips}" th:href="@{/discover/{id}(id=${t.id})}" style="text-decoration:none;color:inherit;">
-          <div class="ld-trip__cover" th:classappend="'ld-cover-' + ${st.index % 4}">
+          <div class="vm-cover ld-trip__cover" th:classappend="'ld-cover-' + ${st.index % 4}">
+            <img class="vm-cover__photo" alt="" loading="lazy" th:src="@{/destination-photos(name=${t.destination})}"
+                 onload="this.parentNode.classList.add('has-photo')" onerror="this.remove()">
             <b th:text="${t.destination}">Đà Nẵng</b>
             <span class="ld-trip__slots" th:if="${t.openSlots != null}" th:text="'Còn ' + ${t.openSlots} + ' chỗ'">Còn 2 chỗ</span>
           </div>
