@@ -131,17 +131,22 @@
 
   function status(text) { const el = document.getElementById('share-status'); if (el) el.textContent = text; }
 
-  function geoErrorMessage(err) {
+  function geoErrorMessage(err, highAccuracy) {
     // Desktops have no GPS: PERMISSION_DENIED, POSITION_UNAVAILABLE (location services off) and
     // TIMEOUT (slow Wi-Fi-based fix) all happen far more often than on a phone.
     if (err.code === err.PERMISSION_DENIED) return 'Trình duyệt chưa được cấp quyền truy cập vị trí.';
     if (err.code === err.POSITION_UNAVAILABLE) return 'Không xác định được vị trí. Hãy bật dịch vụ định vị của máy tính.';
-    if (err.code === err.TIMEOUT) return 'Lấy vị trí quá lâu, đang thử lại với độ chính xác thấp hơn…';
+    if (err.code === err.TIMEOUT) {
+      return highAccuracy
+        ? 'Lấy vị trí chính xác cao hơi lâu, đang thử lại bằng định vị mạng…'
+        : 'Không thể lấy vị trí từ thiết bị (hết thời gian chờ). Hãy bật dịch vụ định vị trên máy hoặc thử trên điện thoại.';
+    }
     return 'Không lấy được vị trí. Hãy cho phép trình duyệt truy cập vị trí.';
   }
 
   function startSharing() {
     if (!navigator.geolocation) { status('Trình duyệt không hỗ trợ định vị.'); return; }
+    lastSent = 0;
     status('Đang lấy vị trí…');
     watch(true);
   }
@@ -158,12 +163,12 @@
       document.getElementById('share-off').hidden = false;
       refresh();
     }, err => {
-      status(geoErrorMessage(err));
+      status(geoErrorMessage(err, highAccuracy));
       // A desktop/laptop often has no GPS: a high-accuracy fix can time out even though a
       // coarser, network-based position is available, so fall back once before giving up.
       if (highAccuracy && err.code === err.TIMEOUT) { watch(false); return; }
       stopWatch();
-    }, { enableHighAccuracy: highAccuracy, timeout: 10000, maximumAge: 10000 });
+    }, { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 8000 : 20000, maximumAge: highAccuracy ? 30000 : 60000 });
   }
 
   function stopWatch() { if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }
