@@ -18,13 +18,13 @@
         <div class="it-quick__facts">
           <div class="it-fact it-fact--money">
             <small>💳 Ngân sách:</small>
-            <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span data-count th:data-count="${it.perPersonMax()}" th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ/người</b>
+            <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ/người</b>
             <b th:unless="${it.perPersonMax() != null}">Chưa đặt</b>
             <span th:if="${it.budget != null}" th:text="'(nhóm ' + ${it.partySize} + ': ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ)'">Cả nhóm</span>
           </div>
           <div class="it-fact" title="Chi phí chưa bao gồm đi lại/di chuyển">
             <small>🧾 Dự kiến chi:</small>
-            <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ/người</b>
+            <b th:if="${it.partySize > 0}"><span th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ/người</b>
             <span th:text="'(tổng ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ · chưa gồm di chuyển)'">Cả nhóm</span>
           </div>
           <div class="it-fact">
