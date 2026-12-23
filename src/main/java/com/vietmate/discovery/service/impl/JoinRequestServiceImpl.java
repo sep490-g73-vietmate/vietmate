@@ -38,6 +38,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -52,6 +53,7 @@ public class JoinRequestServiceImpl implements JoinRequestService {
 
     private static final Logger log = LoggerFactory.getLogger(JoinRequestServiceImpl.class);
     static final int MAX_MESSAGE = 500;
+    private static final ConcurrentHashMap<String, Object> SEND_LOCKS = new ConcurrentHashMap<>();
 
     private final JoinRequestRepository requestRepository;
     private final PublicTripQuery tripQuery;
@@ -89,40 +91,48 @@ public class JoinRequestServiceImpl implements JoinRequestService {
     // ------------------------------------------------------------------ UC051 send
 
     @Override
-    @Transactional
     public Long send(Long tripId, Long userId, String message) {
-        LocalDateTime now = LocalDateTime.now(clock);
-        Trip trip = trip(tripId);
-        if (tripQuery.findPublic(tripId, now.toLocalDate()).isEmpty()) {
-            throw new DiscoveryRuleException(MSG87_NOT_ACCEPTING);   // full, started or unpublished
-        }
-        TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
-        String refusal = eligibility.refusal(trip, userId, criteria, now);
-        if (refusal != null) {
-            throw new DiscoveryRuleException(refusal);
-        }
         String text = message == null ? null : message.trim();
         if (text != null && text.length() > MAX_MESSAGE) {
             throw new DiscoveryRuleException(MSG03_MESSAGE_TOO_LONG);
         }
-        // An old PENDING request past 72 hours is closed first, so there is never more than one PENDING row (DR-14).
-        requestRepository.findFirstByTripIdAndUserIdOrderByCreatedAtDesc(tripId, userId)
-                .filter(r -> r.getStatus() == JoinRequestStatus.PENDING && r.isOverdue(now))
-                .ifPresent(r -> {
-                    r.respond(JoinRequestStatus.EXPIRED, null);
-                    requestRepository.save(r);
-                });
-        // The % at the time of sending is kept for UC023 (R4 II.7.2)
-        MatchResult match = matchScoreService.score(profileRepository.findByUserId(userId).orElse(null), criteria,
-                TripBudgets.range(trip), now.toLocalDate());
-        BigDecimal score = match.known() ? BigDecimal.valueOf(match.percent()) : null;
-        JoinRequest request = new JoinRequest(tripId, userId, text == null || text.isEmpty() ? null : text, score);
-        request.setCreatedAt(now);
-        Long id = requestRepository.save(request).getId();
-        log.info("User {} asked to join trip {} (match {})", userId, tripId, score);
-        notificationService.notify(trip.getOwnerId(), NotificationType.JOIN_REQUEST, "Yêu cầu tham gia mới",
-                nameOf(userId) + " muốn tham gia chuyến \"" + trip.getTitle() + "\".", "/trips/" + tripId + "/join-requests");
-        return id;
+        record CreatedRequest(Long id, Long ownerId, String tripTitle, String senderName) {}
+        Object lock = SEND_LOCKS.computeIfAbsent(tripId + ":" + userId, k -> new Object());
+        CreatedRequest created;
+        synchronized (lock) {
+            created = tx.execute(status -> {
+                LocalDateTime now = LocalDateTime.now(clock);
+                Trip trip = trip(tripId);
+                if (tripQuery.findPublic(tripId, now.toLocalDate()).isEmpty()) {
+                    throw new DiscoveryRuleException(MSG87_NOT_ACCEPTING);   // full, started or unpublished
+                }
+                TripCriteriaView criteria = criteriaRepository.findByTripId(tripId).orElse(null);
+                String refusal = eligibility.refusal(trip, userId, criteria, now);
+                if (refusal != null) {
+                    throw new DiscoveryRuleException(refusal);
+                }
+                // An old PENDING request past 72 hours is closed first, so there is never more than one PENDING row (DR-14).
+                requestRepository.findFirstByTripIdAndUserIdOrderByCreatedAtDesc(tripId, userId)
+                        .filter(r -> r.getStatus() == JoinRequestStatus.PENDING && r.isOverdue(now))
+                        .ifPresent(r -> {
+                            r.respond(JoinRequestStatus.EXPIRED, null);
+                            requestRepository.save(r);
+                        });
+                // The % at the time of sending is kept for UC023 (R4 II.7.2)
+                MatchResult match = matchScoreService.score(profileRepository.findByUserId(userId).orElse(null), criteria,
+                        TripBudgets.range(trip), now.toLocalDate());
+                BigDecimal score = match.known() ? BigDecimal.valueOf(match.percent()) : null;
+                JoinRequest request = new JoinRequest(tripId, userId, text == null || text.isEmpty() ? null : text, score);
+                request.setCreatedAt(now);
+                Long id = requestRepository.save(request).getId();
+                log.info("User {} asked to join trip {} (match {})", userId, tripId, score);
+                return new CreatedRequest(id, trip.getOwnerId(), trip.getTitle(), nameOf(userId));
+            });
+        }
+        // Notify outside the DB transaction & lock so slow SMTP never holds the lock or causes duplicate PENDING rows
+        notificationService.notify(created.ownerId(), NotificationType.JOIN_REQUEST, "Yêu cầu tham gia mới",
+                created.senderName() + " muốn tham gia chuyến \"" + created.tripTitle() + "\".", "/trips/" + tripId + "/join-requests");
+        return created.id();
     }
 
     // ------------------------------------------------------------------ UC023, UC024
@@ -243,6 +253,16 @@ public class JoinRequestServiceImpl implements JoinRequestService {
         }
         r.respond(JoinRequestStatus.APPROVED, now);
         requestRepository.save(r);
+        // Close any lingering duplicate PENDING requests from the same user on this trip
+        for (JoinRequest dup : requestRepository.findByTripIdOrderByCreatedAtDesc(tripId)) {
+            if (!dup.getId().equals(r.getId())
+                    && dup.getUserId().equals(r.getUserId())
+                    && dup.getType() == JoinRequestType.REQUEST
+                    && dup.getStatus() == JoinRequestStatus.PENDING) {
+                dup.respond(JoinRequestStatus.CANCELLED, now);
+                requestRepository.save(dup);
+            }
+        }
         log.info("Owner {} accepted join request {} of user {} for trip {}", ownerId, requestId, r.getUserId(), tripId);
         notificationService.notify(r.getUserId(), NotificationType.JOIN_REQUEST, "Yêu cầu tham gia được chấp nhận",
                 "Bạn đã trở thành thành viên của chuyến \"" + trip.getTitle() + "\".", "/itineraries/" + tripId);

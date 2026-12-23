@@ -146,6 +146,8 @@
 
         <div class="dc-box" id="join">
           <h2>Đi cùng nhóm này 🎒</h2>
+          <div class="vm-alert vm-alert--success" th:if="${successMessage != null}" style="margin-bottom: 12px; font-size: 13.5px;"><span th:text="${successMessage}">OK</span></div>
+          <div class="vm-alert vm-alert--error" th:if="${errorMessage != null}" style="margin-bottom: 12px; font-size: 13.5px;"><span th:text="${errorMessage}">Lỗi</span></div>
           <div th:if="${t.myRequest != null}" style="margin-bottom: 12px;">
             Yêu cầu gần nhất của bạn: <span th:replace="~{discovery/fragments/discovery :: request-status(${t.myRequest})}"></span>
             <div class="dc-sub" th:if="${t.myRequest.status.name() == 'PENDING' and !t.myRequest.overdue}"
@@ -156,10 +158,10 @@
               <button class="dc-link" type="submit" style="color: var(--vm-error);">Rút yêu cầu</button>
             </form>
           </div>
-          <form class="dc-form" th:if="${t.canRequest}" th:action="@{/discover/{id}/join(id=${c.id})}" method="post">
+          <form id="joinTripForm" class="dc-form" th:if="${t.canRequest}" th:action="@{/discover/{id}/join(id=${c.id})}" method="post">
             <label for="message">Lời nhắn cho chủ chuyến</label>
             <textarea id="message" name="message" maxlength="500" placeholder="Chào anh/chị, mình 22 tuổi, thích chụp ảnh và đi phượt…"></textarea>
-            <button class="vm-btn vm-btn--accent vm-btn--block" type="submit" style="margin-top: 10px;">🙋 Gửi yêu cầu tham gia</button>
+            <button id="joinTripSubmitBtn" class="vm-btn vm-btn--accent vm-btn--block" type="submit" style="margin-top: 10px;">🙋 Gửi yêu cầu tham gia</button>
           </form>
           <p class="dc-sub" th:unless="${t.canRequest}" style="margin: 0;" th:text="${t.cannotReason}">Đã đủ người.</p>
           <a sec:authorize="!isAuthenticated()" class="vm-btn vm-btn--primary vm-btn--block" style="margin-top: 10px;" th:href="@{/sign-in}">Đăng nhập để tham gia</a>
@@ -172,5 +174,25 @@
 </main>
 
 <footer th:replace="~{layout/main :: footer}"></footer>
+<script>
+  (function () {
+    const form = document.getElementById('joinTripForm');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      if (form.dataset.submitting === '1') {
+        e.preventDefault();
+        return;
+      }
+      form.dataset.submitting = '1';
+      const btn = document.getElementById('joinTripSubmitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Đang gửi yêu cầu...';
+        btn.style.opacity = '0.75';
+        btn.style.cursor = 'wait';
+      }
+    });
+  })();
+</script>
 </body>
 </html>

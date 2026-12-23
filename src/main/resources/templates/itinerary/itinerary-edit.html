@@ -18,13 +18,13 @@
         <div class="it-quick__facts">
           <div class="it-fact it-fact--money">
             <small>💳 Ngân sách:</small>
-            <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span data-count th:data-count="${it.perPersonMax()}" th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ/người</b>
+            <b th:if="${it.perPersonMax() != null}"><th:block th:if="${it.budgetMin != null}" th:text="${#numbers.formatInteger(it.budgetMin, 1, 'POINT')} + ' – '">1.500.000 – </th:block><span th:text="${#numbers.formatInteger(it.perPersonMax(), 1, 'POINT')}">2.000.000</span> đ/người</b>
             <b th:unless="${it.perPersonMax() != null}">Chưa đặt</b>
             <span th:if="${it.budget != null}" th:text="'(nhóm ' + ${it.partySize} + ': ' + ${#numbers.formatInteger(it.budget, 1, 'POINT')} + ' đ)'">Cả nhóm</span>
           </div>
           <div class="it-fact" title="Chi phí chưa bao gồm đi lại/di chuyển">
             <small>🧾 Dự kiến chi:</small>
-            <b th:if="${it.partySize > 0}"><span data-count th:data-count="${it.totalCost / it.partySize}" th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ/người</b>
+            <b th:if="${it.partySize > 0}"><span th:text="${#numbers.formatInteger(it.totalCost / it.partySize, 1, 'POINT')}">183.000</span> đ/người</b>
             <span th:text="'(tổng ' + ${#numbers.formatInteger(it.totalCost, 1, 'POINT')} + ' đ · chưa gồm di chuyển)'">Cả nhóm</span>
           </div>
           <div class="it-fact">
@@ -35,16 +35,13 @@
         </div>
 
         <div class="it-quick__actions">
-          <form th:if="${it.canEdit and (feasibility == null or !feasibility.showPanel())}"
-                th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post" style="margin: 0;">
-            <button class="vm-btn vm-btn--secondary vm-btn--sm" type="submit" title="Kiểm tra xung đột giờ, quãng đường di chuyển &amp; chấm điểm sức khỏe lịch trình (Miễn phí)">
-              🩺 Kiểm tra &amp; chấm điểm
-            </button>
-          </form>
           <a class="vm-btn vm-btn--secondary vm-btn--sm" th:if="${it.canEdit}" th:href="@{/itineraries/{id}/edit(id=${it.id})}">✏️ Sửa thông tin</a>
           <details class="it-more it-pop">
             <summary class="vm-btn vm-btn--secondary vm-btn--sm" aria-label="Thao tác khác">⋯</summary>
             <div class="it-more__menu">
+              <form th:action="@{/itineraries/{id}/feasibility/check(id=${it.id})}" method="post">
+                <button type="submit">🔍 Kiểm tra tính khả thi</button>
+              </form>
               <a th:if="${it.canEdit}" th:href="@{/places(tripId=${it.id},q=${it.destination})}">🔎 Khám phá địa điểm</a>
               <a th:href="@{/itineraries/{id}/print(id=${it.id})}" target="_blank" rel="noopener">📄 Xuất bản in / PDF</a>
               <form th:action="@{/itineraries/{id}/share(id=${it.id})}" method="post">
@@ -175,7 +172,7 @@
                  th:data-day-id="${d.id}" th:data-day-num="${d.dayNumber}" th:data-step="${st.count}"
                  th:data-time="${a.startTime != null ? #temporals.format(a.startTime, 'HH:mm') : ''}"
                  th:style="${a.pendingChoice} ? 'border: 1.5px dashed #3b82f6; background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);' : null"
-                 th:with="shift=${timeShifts != null ? timeShifts.get(a.id) : null}, feasIssues=${feasibility != null and feasibility.showPanel()} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
+                 th:with="shift=${timeShifts != null ? timeShifts.get(a.id) : null}, feasIssues=${feasibility != null and showFeasibilityPanel == true} ? ${feasibility.issuesForActivity(a.id)} : ${null}"
                  th:classappend="(${feasIssues != null and #lists.size(feasIssues.?[isError()]) > 0} ? 'it-act--feas-err' : (${feasIssues != null and #lists.size(feasIssues.?[isWarning()]) > 0} ? 'it-act--feas-warn' : '')) + (${shift != null} ? ' it-act--shifted' : '')">
 
               <!-- Left Time & Session Rail -->
