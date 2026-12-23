@@ -16,9 +16,9 @@
   .pl-check { display: flex; align-items: center; gap: 6px; height: 40px; font-size: 14px; }
   .pl-check input { width: auto; height: auto; }
   .pl-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; align-items: start; }
-  .pl-map { width: 100%; height: 560px; border-radius: var(--vm-radius); border: 1px solid var(--vm-border); background: #e8eef4; position: sticky; top: 90px; z-index: 10; isolation: isolate; box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.35); font-family: var(--vm-font-sans); }
+  .pl-map { width: 100%; max-width: 100%; height: 560px; box-sizing: border-box; overflow: hidden; border-radius: var(--vm-radius); border: 1px solid var(--vm-border); background: #e8eef4; position: sticky; top: 90px; z-index: 10; isolation: isolate; box-shadow: 0 18px 40px -28px rgba(15, 23, 42, 0.35); font-family: var(--vm-font-sans); }
   body .leaflet-container { font-family: var(--vm-font-sans) !important; -webkit-font-smoothing: antialiased; }
-  .pl-map--short { height: 360px; position: static; }
+  .pl-map--short { height: 360px; position: relative; top: auto; }
   .pl-list { display: flex; flex-direction: column; gap: 12px; }
   .pl-item { background: var(--vm-surface); border: 1px solid var(--vm-border); border-radius: var(--vm-radius); padding: 15px 18px; transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, transform 0.18s ease; }
   .pl-item--interactive { cursor: pointer; }
@@ -380,10 +380,11 @@
 
   @media (max-width: 900px) {
     .pl-form { grid-template-columns: 1fr 1fr; }
-    .pl-layout { grid-template-columns: 1fr; }
-    .pl-map { height: 340px; position: static; }
-    .pl-layout--map-first > :last-child { order: -1; position: sticky; top: calc(var(--vm-header-h, 72px) + 6px); z-index: 15; }
-    .pl-layout--map-first .pl-map { height: 240px; border-radius: 16px; box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.35); }
+    .pl-layout { grid-template-columns: minmax(0, 1fr); }
+    .pl-layout > * { min-width: 0; max-width: 100%; }
+    .pl-map { height: 300px; position: relative !important; top: auto; width: 100%; max-width: 100%; overflow: hidden !important; z-index: 1; }
+    .pl-layout--map-first > :last-child { order: -1; position: static; top: auto; z-index: auto; min-width: 0; max-width: 100%; overflow: hidden; border-radius: 16px; }
+    .pl-layout--map-first .pl-map { height: 260px; border-radius: 16px; box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.35); }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -485,6 +486,12 @@
         tileLayer.on('tileerror', function () {
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
         });
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(function () { map.invalidateSize(false); });
+        ro.observe(el);
+      } else {
+        window.addEventListener('resize', function () { map.invalidateSize(false); });
       }
       return map;
     };
